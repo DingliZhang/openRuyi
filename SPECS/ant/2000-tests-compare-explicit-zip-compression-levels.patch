@@ -1,0 +1,21 @@
+From: Nan Liu <liunan@microsoft.com>
+Date: Fri, 30 Oct 2026 17:32:11 +0000
+Subject: [PATCH] tests: compare explicit ZIP compression levels
+
+The default compression level with zlib-ng can already produce an archive
+as small as the level-9 archive. Use level 1 for the baseline fixture to
+exercise the compression level on the same inputs.
+
+Upstream: https://github.com/apache/ant/pull/239
+Based on 43974df0efdb9679c180c771b20d91c469a36b52.
+
+diff --git a/src/etc/testcases/taskdefs/zip.xml b/src/etc/testcases/taskdefs/zip.xml
+--- a/src/etc/testcases/taskdefs/zip.xml
++++ b/src/etc/testcases/taskdefs/zip.xml
+@@ -57,5 +57,5 @@
+   <target name="test6">
+-    <zip destFile="${output}/test6.zip" basedir=".">
++    <zip destFile="${output}/test6.zip" basedir="." level="1">
+       <include name="*.xml" />
+       <exclude name="zip.*" />
+     </zip>
