@@ -1,0 +1,31 @@
+Subject: Initialize the Linux file events buffer
+
+The inotify watcher indexes its buffer when reading events. Give the
+vector a size so its elements are valid with libstdc++ bounds checks.
+
+Origin: downstream, openRuyi
+Forwarded: no
+Reference: https://github.com/gradle/gradle-fileevents/blob/0.2.8/src/main/cpp/linux_fsnotifier.cpp
+
+--- a/gradle-fileevents-0.2.8/src/main/cpp/linux_fsnotifier.cpp
++++ b/gradle-fileevents-0.2.8/src/main/cpp/linux_fsnotifier.cpp
+@@ -86,8 +86,8 @@
+ 
+ Server::Server(JNIEnv* env, jobject watcherCallback)
+     : AbstractServer(env, watcherCallback)
+-    , inotify(new Inotify()) {
+-    buffer.reserve(EVENT_BUFFER_SIZE);
++    , inotify(new Inotify())
++    , buffer(EVENT_BUFFER_SIZE) {
+     jclass listClass = env->FindClass("java/util/List");
+     this->listAddMethod = env->GetMethodID(listClass, "add", "(Ljava/lang/Object;)Z");
+ }
+@@ -143,7 +143,7 @@
+     ioctl(inotify->fd, FIONREAD, &available);
+ 
+     while (available > 0) {
+-        ssize_t bytesRead = read(inotify->fd, &buffer[0], buffer.capacity());
++        ssize_t bytesRead = read(inotify->fd, buffer.data(), buffer.size());
+ 
+         switch (bytesRead) {
+             case -1:

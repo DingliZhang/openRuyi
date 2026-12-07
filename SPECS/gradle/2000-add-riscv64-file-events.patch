@@ -1,0 +1,19 @@
+Subject: Add the Linux RISC-V file events library path
+
+Select the RISC-V Linux JNI library built by the distribution.
+
+Origin: downstream, openRuyi
+Forwarded: no
+Reference: https://github.com/gradle/gradle-fileevents/blob/0.2.8/src/main/java/org/gradle/fileevents/FileEvents.java
+
+--- a/gradle-fileevents-0.2.8/src/main/java/org/gradle/fileevents/FileEvents.java
++++ b/gradle-fileevents-0.2.8/src/main/java/org/gradle/fileevents/FileEvents.java
+@@ -87,6 +87,8 @@
+                 return "x86_64-linux-" + getLinuxVariant();
+             case "linux-aarch64":
+                 return "aarch64-linux-" + getLinuxVariant();
++            case "linux-riscv64":
++                return "riscv64-linux-" + getLinuxVariant();
+             case "osx-amd64":
+                 return "x86_64-macos";
+             case "osx-aarch64":
