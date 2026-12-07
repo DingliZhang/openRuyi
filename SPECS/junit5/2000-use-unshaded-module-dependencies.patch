@@ -1,0 +1,58 @@
+Subject: Use separate modules for JUnit dependencies
+
+The distribution builds unshaded JUnit modules. Declare their dependencies on
+the original modules, open the CLI packages to Picocli, and preserve access to
+the optional Kotlin API.
+
+Origin: downstream, openRuyi
+Forwarded: not-needed
+Reference: https://github.com/junit-team/junit-framework/blob/r5.14.5/junit-platform-console/src/module/org.junit.platform.console/module-info.java
+
+--- a/junit-jupiter-api/src/module/org.junit.jupiter.api/module-info.java
++++ b/junit-jupiter-api/src/module/org.junit.jupiter.api/module-info.java
+@@ -16,6 +16,7 @@
+  */
+ module org.junit.jupiter.api {
+ 	requires static transitive org.apiguardian.api;
++	requires static kotlin.stdlib;
+ 	requires transitive org.junit.platform.commons;
+ 	requires transitive org.opentest4j;
+ 
+--- a/junit-jupiter-params/src/module/org.junit.jupiter.params/module-info.java
++++ b/junit-jupiter-params/src/module/org.junit.jupiter.params/module-info.java
+@@ -16,6 +16,8 @@
+  */
+ module org.junit.jupiter.params {
+ 	requires static transitive org.apiguardian.api;
++	requires static kotlin.stdlib;
++	requires univocity.parsers;
+ 	requires transitive org.junit.jupiter.api;
+ 	requires transitive org.junit.platform.commons;
+ 
+--- a/junit-platform-console/src/module/org.junit.platform.console/module-info.java
++++ b/junit-platform-console/src/module/org.junit.platform.console/module-info.java
+@@ -17,10 +17,14 @@
+  */
+ module org.junit.platform.console {
+ 	requires static org.apiguardian.api;
++	requires info.picocli;
+ 	requires org.junit.platform.commons;
+ 	requires org.junit.platform.engine;
+ 	requires org.junit.platform.launcher;
+ 	requires org.junit.platform.reporting;
+ 
++	opens org.junit.platform.console.command to info.picocli;
++	opens org.junit.platform.console.options to info.picocli;
++
+ 	provides java.util.spi.ToolProvider with org.junit.platform.console.ConsoleLauncherToolProvider;
+ }
+--- a/junit-platform-reporting/src/module/org.junit.platform.reporting/module-info.java
++++ b/junit-platform-reporting/src/module/org.junit.platform.reporting/module-info.java
+@@ -21,6 +21,7 @@
+ 	requires transitive org.junit.platform.engine;
+ 	requires transitive org.junit.platform.launcher;
+ 	requires org.opentest4j.reporting.tooling.spi;
++	requires org.opentest4j.reporting.events;
+ 
+ 	// exports org.junit.platform.reporting; empty package
+ 	exports org.junit.platform.reporting.legacy;
