@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+[Unit]
+Description=Apache Tomcat web application server
+After=network.target
+
+[Service]
+Type=exec
+User=tomcat
+Group=tomcat
+Environment=CATALINA_HOME=/usr/share/tomcat
+Environment=CATALINA_BASE=/var/lib/tomcat
+ExecStart=/usr/share/tomcat/bin/catalina.sh run
+SuccessExitStatus=143
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
