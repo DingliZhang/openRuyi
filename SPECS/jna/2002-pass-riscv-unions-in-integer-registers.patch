@@ -1,0 +1,129 @@
+Subject: Pass RISC-V unions with the integer calling convention
+
+Represent unions and aggregates containing unions as opaque values with
+their original size and alignment. The RISC-V psABI excludes these values
+from the floating-point aggregate rules. Verify the explicit size and
+alignment in the union type-info test.
+
+Origin: downstream, openRuyi
+Forwarded: no
+Reference: https://riscv-non-isa.github.io/riscv-elf-psabi-doc/#hardware-floating-point-calling-convention
+
+--- a/src/com/sun/jna/Structure.java
++++ b/src/com/sun/jna/Structure.java
+@@ -2121,6 +2121,7 @@
+         public short alignment;
+         public short type = FFI_TYPE_STRUCT;
+         public Pointer elements;
++        private boolean riscvIntegerAggregate;
+ 
+         public FFIType(FFIType reference) {
+             this.size = reference.size;
+@@ -2135,6 +2136,10 @@
+             Pointer[] els;
+             ref.ensureAllocated(true);
+ 
++            if (Platform.isRISCV() && ref instanceof Union) {
++                initRiscVIntegerAggregate(ref.size(), ref.getStructAlignment());
++                return;
++            }
+             if (ref instanceof Union) {
+                 FFIType unionType = null;
+                 int size = 0;
+@@ -2184,7 +2189,12 @@
+                 els = new Pointer[ref.fields().size() + 1];
+                 int idx = 0;
+                 for (StructField sf : ref.fields().values()) {
+-                    els[idx++] = ref.getFieldTypeInfo(sf).getPointer();
++                    FFIType field = ref.getFieldTypeInfo(sf);
++                    if (field.riscvIntegerAggregate) {
++                        initRiscVIntegerAggregate(ref.size(), ref.getStructAlignment());
++                        return;
++                    }
++                    els[idx++] = field.getPointer();
+                 }
+             }
+             init(els);
+@@ -2193,13 +2203,28 @@
+         // Represent fixed-size arrays as structures of N identical elements
+         public FFIType(Object array, Class<?> type) {
+             int length = Array.getLength(array);
++            FFIType component = get(null, type.getComponentType());
++            if (component.riscvIntegerAggregate && length != 0) {
++                initRiscVIntegerAggregate(length * component.size.longValue(), component.alignment);
++                return;
++            }
+             Pointer[] els = new Pointer[length+1];
+-            Pointer p = get(null, type.getComponentType()).getPointer();
++            Pointer p = component.getPointer();
+             for (int i=0;i < length;i++) {
+                 els[i] = p;
+             }
+             init(els);
+             write();
++        }
++
++        private void initRiscVIntegerAggregate(long size, int alignment) {
++            // RISC-V uses the integer calling convention for unions and aggregates
++            // that contain them. Keep the actual layout and give libffi one integer
++            // leaf so its floating-point aggregate classifier treats the value as opaque.
++            riscvIntegerAggregate = true;
++            this.size = new size_t(size);
++            this.alignment = (short) alignment;
++            init(new Pointer[] { FFITypes.ffi_type_uint8, null });
+         }
+ 
+         private void init(Pointer[] els) {
+--- a/test/com/sun/jna/UnionTest.java
++++ b/test/com/sun/jna/UnionTest.java
+@@ -167,31 +167,26 @@
+     public void testReadTypeInfo() {
+         SizedUnion u = new SizedUnion();
+         assertEquals("Wrong union size: " + u, 16, u.size());
+-        assertNotNull("Type information is missing for union field of type " + BigTestStructure.class, Structure.getTypeInfo(BigTestStructure.class));
+-        assertNotNull("Type information is missing for union instance", u.getTypeInfo());
+-        if (Native.POINTER_SIZE == 4) {
+-            assertEquals("Type size should be that of largest field if no field is active",
+-                         Structure.getTypeInfo(BigTestStructure.class).getPointer().getInt(0),
+-                         u.getTypeInfo().getInt(0));
+-        }
+-        else {
+-            assertEquals("Type size should be that of largest field if no field is active",
+-                         Structure.getTypeInfo(BigTestStructure.class).getPointer().getLong(0),
+-                         u.getTypeInfo().getLong(0));
+-        }
++        Structure.FFIType largestField = Structure.getTypeInfo(BigTestStructure.class);
++        assertNotNull("Type information is missing for union field of type " + BigTestStructure.class, largestField);
++
++        Pointer typeInfo = u.getTypeInfo();
++        assertNotNull("Type information is missing for union instance", typeInfo);
++        // On RISC-V the opaque descriptor carries the union size and alignment.
++        long expectedSize = Platform.isRISCV() ? u.size() : readTypeSize(largestField.getPointer());
++        assertEquals("Wrong union type size if no field is active", expectedSize, readTypeSize(typeInfo));
++        if (Platform.isRISCV()) {
++            assertEquals("Wrong union type alignment", u.getStructAlignment(), typeInfo.getShort(Native.SIZE_T_SIZE));
++        }
++
+         u.setType(int.class);
+-        assertNotNull("Type information is missing for union field of type " + BigTestStructure.class, Structure.getTypeInfo(BigTestStructure.class));
+-        assertNotNull("Type information is missing for union instance after type set", u.getTypeInfo());
+-        if (Native.POINTER_SIZE == 4) {
+-            assertEquals("Type size should be that of largest field if any field is active",
+-                         Structure.getTypeInfo(BigTestStructure.class).getPointer().getInt(0),
+-                         u.getTypeInfo().getInt(0));
+-        }
+-        else {
+-            assertEquals("Type size should be that of largest field if any field is active",
+-                         Structure.getTypeInfo(BigTestStructure.class).getPointer().getLong(0),
+-                         u.getTypeInfo().getLong(0));
+-        }
++        typeInfo = u.getTypeInfo();
++        assertNotNull("Type information is missing for union instance after type set", typeInfo);
++        assertEquals("Wrong union type size if a field is active", expectedSize, readTypeSize(typeInfo));
++    }
++
++    private static long readTypeSize(Pointer typeInfo) {
++        return Native.SIZE_T_SIZE == 4 ? typeInfo.getInt(0) : typeInfo.getLong(0);
+     }
+ 
+     public void testArraysInUnion() {
