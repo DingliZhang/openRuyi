@@ -193,7 +193,9 @@ export JAVA_HOME=%{java_home}
 
 %files provider-junit5 -f .mfiles-junit5
 
+%if %{without bootstrap}
 %files provider-testng -f .mfiles-testng
+%endif
 
 %files -n maven-failsafe-plugin -f .mfiles-failsafe-plugin
 
