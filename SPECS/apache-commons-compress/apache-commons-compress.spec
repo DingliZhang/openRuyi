@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+# Maven and XMvn need this library in the ordinary build environment.
+%bcond bootstrap 1
+%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
+
+Name:           apache-commons-compress
+Version:        1.28.0
+Release:        %autorelease
+Summary:        Archive and compression APIs for Java
+License:        Apache-2.0
+URL:            https://commons.apache.org/proper/commons-compress/
+# Use the same source archive and version as the bootstrap toolchain.
+#!RemoteAsset:  sha256:59e36cb6fdfd42d395dcf6e3f4e09999364d3235838ce0f531e90b0b1796007c
+Source0:        %{fedora_source}/commons-compress.tar.zst/sha512/3a3ea14ca60c146f9ac7a58cd6c76e84aa5da81e9734a0f7ac61c608bb3524d720340fa3d5ec22dd046448725417d6f6eddce4814171d600413d2322532da938/commons-compress.tar.zst
+BuildArch:      noarch
+# JPB downstream patch for the offline toolchain.
+# https://github.com/fedora-java/javapackages-bootstrap/blob/1.28.0/patches/commons-compress/0001-Remove-Brotli-compressor.patch
+Patch0:         2000-remove-brotli-compressor.patch
+# JPB downstream patch for the offline toolchain.
+# https://github.com/fedora-java/javapackages-bootstrap/blob/1.28.0/patches/commons-compress/0002-Remove-ZSTD-compressor.patch
+Patch1:         2001-remove-zstd-compressor.patch
+# JPB downstream patch for the offline toolchain.
+# https://github.com/fedora-java/javapackages-bootstrap/blob/1.28.0/patches/commons-compress/0003-Remove-Pack200-compressor.patch
+Patch2:         2002-remove-pack200-compressor.patch
+
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
+BuildRequires:  maven-local
+BuildRequires:  mvn(commons-codec:commons-codec)
+BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(org.apache.commons:commons-lang3)
+BuildRequires:  mvn(org.apache.commons:commons-parent:pom:)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
+BuildRequires:  mvn(org.osgi:org.osgi.core)
+BuildRequires:  mvn(org.ow2.asm:asm)
+BuildRequires:  mvn(org.tukaani:xz)
+%endif
+
+%description
+Archive and compression APIs for Java.
+
+%prep
+%autosetup -n downstream/commons-compress -p1
+
+%build
+%mvn_build -j
+
+%install
+%mvn_install
+
+%files -f .mfiles
+%license LICENSE.txt NOTICE.txt
+
+%changelog
+%autochangelog
