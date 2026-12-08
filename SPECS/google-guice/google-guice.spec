@@ -50,7 +50,7 @@ Dependency injection framework for Java.
 %pom_remove_parent
 %pom_add_dep com.google.code.findbugs:jsr305 core
 # This annotation only affects static analysis.
-sed -i '/import com.google.errorprone.annotations.Immutable;/d; /^@Immutable$/d' \
+sed -i '/import com.google.errorprone.annotations.CheckReturnValue;/d; /^@CheckReturnValue$/d' \
     core/src/com/google/inject/Key.java
 %if %{with bootstrap}
 # The bootstrap build omits the test-only Guava, OSGi, injection TCK and Truth suites.

@@ -50,6 +50,8 @@ Google core libraries for Java.
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_xpath_remove pom:annotationProcessorPaths
+%pom_xpath_remove "pom:profile[starts-with(pom:id, 'srczip-')]" guava
+%pom_xpath_remove "pom:execution[pom:id='unpack-jdk-sources']" guava
 sed -i /Xplugin:ErrorProne/d pom.xml
 %pom_remove_dep -r :listenablefuture
 %pom_remove_dep -r :checker-qual

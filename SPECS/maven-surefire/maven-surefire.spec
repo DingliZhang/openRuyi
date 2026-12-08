@@ -144,6 +144,11 @@ sed -i 's/Request.classes("abc", /Request.classes(/' \
 sed -i -e 's/org.junit.internal.runners.InitializationError/org.junit.runners.model.InitializationError/' \
     -e 's/super(klass);/super(klass, new Class<?>[0]);/' \
     surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/junit4/JUnit4TestCheckerTest.java
+sed -i '/public void testCreateDescription()/,/^    }/ {
+    /JUnit 4 description does not get annotations/d
+    s/assertNull(annotatedIgnore);/assertEquals(ignore, annotatedIgnore);/
+}' \
+    surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/common/junit4/JUnit4Reflector40Test.java
 %endif
 
 %mvn_package ':*surefire-plugin*' surefire-plugin

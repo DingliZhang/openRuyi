@@ -6,7 +6,6 @@
 
 # Maven and XMvn need this library in the ordinary build environment.
 %bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
 
 Name:           plexus-classworlds
 Version:        2.8.0
@@ -14,9 +13,8 @@ Release:        %autorelease
 Summary:        Class loader management for Plexus
 License:        Apache-2.0 AND Plexus
 URL:            https://github.com/codehaus-plexus/plexus-classworlds
-# Use the same source archive and version as the bootstrap toolchain.
-#!RemoteAsset:  sha256:398b13571528cb380b833513352d276ed69f642cf9c302dc9fe3239436209819
-Source0:        %{fedora_source}/plexus-classworlds.tar.zst/sha512/04060cb286681ae2d7b2e3f0d0e54278ca4f294d0c14903ce97ebd0932217629baa820ad7f6bd0f68ca17aade633c27b00f85dd1f964a6d39e533663e971810c/plexus-classworlds.tar.zst
+#!RemoteAsset:  sha256:6c85f80a054e91b4bc59fc6fc7e26f95645699ecef913ec3489a260a8e82324a
+Source0:        https://github.com/codehaus-plexus/plexus-classworlds/archive/refs/tags/plexus-classworlds-%{version}.tar.gz
 BuildArch:      noarch
 
 %if %{with bootstrap}
@@ -32,7 +30,7 @@ BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 Class loader management for Plexus.
 
 %prep
-%autosetup -n downstream/plexus-classworlds -p1
+%autosetup -n plexus-classworlds-plexus-classworlds-%{version} -p1
 
 %mvn_alias : classworlds:classworlds
 %pom_remove_plugin :maven-dependency-plugin

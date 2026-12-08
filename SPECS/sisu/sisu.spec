@@ -6,7 +6,6 @@
 
 # This library is required to bring up the regular Maven build environment.
 %bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
 
 Name:           sisu
 Version:        1.0.0
@@ -14,9 +13,8 @@ Release:        %autorelease
 Summary:        JSR 330 injection and Plexus integration
 License:        EPL-2.0
 URL:            https://eclipse.org/sisu/
-# Use the same source archive and version as the bootstrap toolchain.
-#!RemoteAsset:  sha256:c12185c06a2aa1a2097e953c5b4273523eba9aae7e4d6060c86cc1be9af096b3
-Source0:        %{fedora_source}/sisu.tar.zst/sha512/0a75d5be790294f4b08262ddafbf3228885d9999f5f2d5d533b5d8015a6105e950afc3a78a01059efab0da21179e3a881a388273630eeab178217b81e2682b75/sisu.tar.zst
+#!RemoteAsset:  sha256:1a24445d175e58327a3fcec70828684c2de87cf3fc0ef51cf60168cf9d31c523
+Source0:        https://github.com/eclipse-sisu/sisu-project/archive/refs/tags/releases/%{version}.tar.gz
 BuildArch:      noarch
 
 %if %{with bootstrap}
@@ -53,13 +51,14 @@ BuildRequires:  mvn(org.testng:testng)
 JSR 330 injection and Plexus integration.
 
 %prep
-%autosetup -n downstream/sisu -p1
+%autosetup -n sisu-project-releases-%{version} -p1
 
 %pom_disable_module org.eclipse.sisu.inject.extender
 %pom_disable_module org.eclipse.sisu.plexus.extender
 %pom_remove_dep :junit-bom
 %pom_change_dep :plexus-utils :::provided org.eclipse.sisu.plexus
 %pom_remove_plugin -r :bnd-maven-plugin
+%pom_xpath_remove -rf pom:manifestFile
 %pom_remove_plugin -r :jacoco-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_remove_plugin -r :spotless-maven-plugin

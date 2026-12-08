@@ -35,6 +35,7 @@ HTTP client implementation for Java.
 %pom_disable_module httpclient-osgi
 
 %pom_remove_plugin -r :maven-javadoc-plugin
+%pom_remove_plugin -r :download-maven-plugin
 
 %build
 %mvn_build -j -- -Dmaven.compiler.release=8

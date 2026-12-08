@@ -42,6 +42,12 @@ cp -p %{SOURCE1} .
 
 # The integration test requires the Mockito Jupiter extension.
 %pom_remove_dep org.mockito:mockito-junit-jupiter plexus-java
+# Retain deliberately malformed class files used by the JPMS tests.
+index_executions='<executions>
+    <execution><id>generate-index</id><phase>none</phase></execution>
+    <execution><id>generate-main-index</id><goals><goal>main-index</goal></goals></execution>
+</executions>'
+%pom_xpath_inject "pom:plugin[pom:artifactId='sisu-maven-plugin']" "$index_executions" plexus-java
 rm plexus-java/src/test/java/org/codehaus/plexus/languages/java/jpms/LocationManagerIT.java
 
 %build

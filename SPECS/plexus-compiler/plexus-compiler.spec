@@ -60,6 +60,7 @@ find plexus-compilers/plexus-compiler-javac/src/test/java -type f -name '*.java'
 %pom_add_dep_mgmt org.junit.jupiter:junit-jupiter-params:5.10.2
 %pom_add_dep_mgmt org.junit.jupiter:junit-jupiter-engine:5.10.2
 %pom_remove_dep org.codehaus.plexus:plexus-xml plexus-compiler-manager
+%pom_add_dep org.eclipse.sisu:org.eclipse.sisu.plexus:1.0.0:test plexus-compilers/plexus-compiler-javac
 %pom_remove_dep -r commons-lang:commons-lang
 
 %build

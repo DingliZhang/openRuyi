@@ -45,13 +45,15 @@ Provides Java helpers for classes, strings, reflection, and other tasks.
 # Omit tests that require JUnit Pioneer.
 %pom_remove_dep org.junit-pioneer:junit-pioneer
 find src/test/java -type f -name '*.java' \
-    -exec grep -q 'org\.junitpioneer\.' {} \; -delete
+    -exec grep -q 'org\.junitpioneer\.' {} \; ! -name StringUtilsTest.java -delete
+sed -i -e '/import org.junitpioneer./d' -e '/^[[:space:]]*@DefaultLocale/d' \
+    src/test/java/org/apache/commons/lang3/StringUtilsTest.java
 find src/test/java -type f -name '*.java' \
     -exec grep -Eq 'org\.openjdk\.jmh\.' {} \; \
     ! -name StringUtilsTest.java -delete
 sed -i -e '/import org.openjdk.jmh./d' -e '/^@\(BenchmarkMode\|OutputTimeUnit\|State\|Warmup\)/d' \
     -e '/^    @Benchmark$/d' src/test/java/org/apache/commons/lang3/StringUtilsTest.java
-rm src/test/java/org/apache/commons/lang3/AppendableJoinerTest.java \
+rm -f src/test/java/org/apache/commons/lang3/AppendableJoinerTest.java \
     src/test/java/org/apache/commons/lang3/time/FastDateFormat_PrinterTest.java
 sed -i '/<argLine>/d' pom.xml
 

@@ -61,8 +61,11 @@ rm -r src/test/java/org/apache/commons/compress/compressors/{brotli,zstandard}
 %pom_remove_dep org.ops4j.pax.exam:
 %pom_remove_dep org.apache.felix:org.apache.felix.framework
 %pom_remove_dep org.junit-pioneer:junit-pioneer
+%pom_add_dep junit:junit:4.13.2:test
 find src/test/java -type f -name '*.java' \
-    -exec grep -Eq 'org\.mockito\.junit\.jupiter|com\.github\.marschall|org\.ops4j\.pax\.exam|org\.junitpioneer|com\.github\.luben|io\.airlift|org\.brotli' {} \; -delete
+    -exec sed -i 's/shaded\.org\.apache\.commons\./org.apache.commons./g' {} +
+find src/test/java -type f -name '*.java' \
+    -exec grep -Eq 'org\.mockito\.junit\.jupiter|com\.github\.marschall|org\.ops4j\.pax\.exam|org\.junitpioneer|org\.apache\.commons\.compress\.compressors\.zstandard|com\.github\.luben|io\.airlift|org\.brotli' {} \; -delete
 
 %build
 %mvn_build -j

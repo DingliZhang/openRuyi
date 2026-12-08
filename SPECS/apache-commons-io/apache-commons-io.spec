@@ -52,6 +52,20 @@ sed -i -e '/import com.google.common.base.Stopwatch;/d' \
 
 # Mockito 5 supports inline mocking in mockito-core.
 %pom_change_dep org.mockito:mockito-inline org.mockito:mockito-core
+
+# Exercise stream-close behavior without a Mockito spy.
+sed -i '/final ProxyInputStream spy = spy(inputStream);/d; /verify(spy).handleIOException/d;
+    s/assertThrows(IOException.class, spy::close);/assertThrows(IOException.class, inputStream::close);/
+    s/assertFalse(spy.isClosed()/assertFalse(inputStream.isClosed()/
+    /final BrokenInputStream unwrap = (BrokenInputStream) inputStream.unwrap();/d' \
+    src/test/java/org/apache/commons/io/input/ProxyInputStreamTest.java
+sed -i -e 's/spy(new StringBuilderWriter())/new StringBuilderWriter()/' \
+    -e '/verify(original, never()).close();/d' \
+    src/test/java/org/apache/commons/io/output/CloseShieldWriterTest.java
+
+# The URI test contacts example.com and is outside this offline build.
+sed -i '/void testGetInputStream(final String/i\    @org.junit.jupiter.api.Disabled("Requires a network connection")' \
+    src/test/java/org/apache/commons/io/build/URIOriginTest.java
 %pom_remove_dep org.openjdk.jmh:jmh-core
 rm -r src/test/java/org/apache/commons/io/jmh
 

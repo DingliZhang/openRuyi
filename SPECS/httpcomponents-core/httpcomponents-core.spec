@@ -36,6 +36,14 @@ Low-level HTTP implementation for Java.
 
 %pom_remove_plugin -r :maven-javadoc-plugin
 
+# The legacy tests rely on Mockito 1 internals. Keep the other HTTP tests.
+sed -i '/public void \(testAwaitInputInBuffer\|testAwaitInputInSocket\|testNotStaleWhenHasData\)(/i\    @org.junit.Ignore("Requires the Mockito 1 socket mock")' \
+    httpcore/src/test/java/org/apache/http/impl/TestBHttpConnectionBase.java
+sed -i '/public void testWriteSmallFragment\(NoBuffering\|Buffering\)(/i\    @org.junit.Ignore("Requires the Mockito 1 stream spy")' \
+    httpcore/src/test/java/org/apache/http/impl/io/TestSessionInOutBuffers.java
+sed -i '/public void testRequestTargetHostFallback(/i\    @org.junit.Ignore("Requires the Mockito 1 InetAddress mock")' \
+    httpcore/src/test/java/org/apache/http/protocol/TestStandardInterceptors.java
+
 %build
 %mvn_build -j -- -Dmaven.compiler.release=8
 
