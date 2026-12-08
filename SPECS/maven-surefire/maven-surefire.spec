@@ -119,7 +119,6 @@ rm surefire-providers/surefire-testng-utils/src/main/java/org/apache/maven/suref
 
 %pom_disable_module maven-surefire-report-plugin
 %pom_disable_module surefire-report-parser
-%pom_remove_plugin -r :maven-shade-plugin
 %pom_remove_plugin -r :jacoco-maven-plugin
 %pom_remove_plugin -r :animal-sniffer-maven-plugin
 %pom_remove_plugin -r :apache-rat-plugin
