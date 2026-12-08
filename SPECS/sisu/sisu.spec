@@ -55,6 +55,8 @@ JSR 330 injection and Plexus integration.
 
 %pom_disable_module org.eclipse.sisu.inject.extender
 %pom_disable_module org.eclipse.sisu.plexus.extender
+# The Maven runtime uses only the injection and Plexus libraries.
+%pom_disable_module org.eclipse.sisu.mojos
 %pom_remove_dep :junit-bom
 %pom_change_dep :plexus-utils :::provided org.eclipse.sisu.plexus
 %pom_remove_plugin -r :bnd-maven-plugin

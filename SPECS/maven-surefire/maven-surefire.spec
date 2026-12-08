@@ -119,6 +119,13 @@ rm -r surefire-its
 
 %pom_remove_dep org.junit:junit-bom
 %pom_remove_dep -r org.jacoco:org.jacoco.agent
+%if %{with bootstrap}
+# JCIP's optional scheduling annotation is outside the bootstrap build root.
+%pom_remove_dep :jcip-annotations surefire-providers/surefire-junit47
+sed -i -e '/import net.jcip.annotations.NotThreadSafe;/d' -e '/^[[:space:]]*@NotThreadSafe$/d' \
+    -e '/void \(notThreadSafeTest\|mixedThreadSafety\|notThreadSafeTestsInSuite\|mixedThreadSafetyInSuite\|inheritanceWithNotThreadSafe\)(/i\    @org.junit.Ignore("Requires JCIP annotations")' \
+    surefire-providers/surefire-junit47/src/test/java/org/apache/maven/surefire/junitcore/pc/ParallelComputerBuilderTest.java
+%endif
 %pom_disable_module surefire-grouper
 %pom_remove_dep :surefire-grouper surefire-providers/common-junit48
 rm surefire-providers/common-junit48/src/test/java/org/apache/maven/surefire/common/junit48/{FilterFactoryTest,GroupMatcherCategoryFilter*Test}.java
