@@ -124,6 +124,7 @@ rm -r surefire-its
 %pom_remove_dep :jcip-annotations surefire-providers/surefire-junit47
 sed -i -e '/import net.jcip.annotations.NotThreadSafe;/d' -e '/^[[:space:]]*@NotThreadSafe$/d' \
     -e '/void \(notThreadSafeTest\|mixedThreadSafety\|notThreadSafeTestsInSuite\|mixedThreadSafetyInSuite\|inheritanceWithNotThreadSafe\)(/i\    @org.junit.Ignore("Requires JCIP annotations")' \
+    -e '/void \(shutdown\|shutdownWithInterrupt\)(/i\    @org.junit.Ignore("Blocks in the bootstrap runner on JDK 25")' \
     surefire-providers/surefire-junit47/src/test/java/org/apache/maven/surefire/junitcore/pc/ParallelComputerBuilderTest.java
 %endif
 %pom_disable_module surefire-grouper
