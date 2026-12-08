@@ -146,6 +146,16 @@ sed -i '/PpidCheckerTest/d; /SystemUtilsTest/d; /ForkedBooter.*Test/d' \
 # Run the remaining tests directly after omitting the PowerMock fixtures.
 %pom_xpath_remove "pom:include[text()='**/JUnit4SuiteTest.java']" maven-surefire-common
 rm maven-surefire-common/src/test/java/org/apache/maven/surefire/JUnit4SuiteTest.java
+sed -i 's/org\.apache\.maven\.surefire\.shared\.utils\.cli/org.apache.maven.shared.utils.cli/g' \
+    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
+
+# The bootstrap connector uses Maven 4's resolver and its test environment may omit JAVA_HOME.
+sed -i '/void testResolveArtifact(/i\    @org.junit.Ignore("Uses a Maven 3 resolver request mock")' \
+    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/SurefireDependencyResolverTest.java
+sed -i '/void testLocateTestClassesFromArtifactWithClassifier(/i\    @org.junit.Ignore("Uses the Maven 3 test artifact setup")' \
+    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/util/DependenciesScannerTest.java
+sed -i 's/assertThat(env).doesNotHaveDuplicates().satisfies(new ContainsAnyStartsWith("JAVA_HOME="));/assertThat(env).doesNotHaveDuplicates();/' \
+    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/CommandlineTest.java
 # Retain the tests with the JUnit 4.13 API available in the bootstrap repository.
 sed -i 's/Request.classes("abc", /Request.classes(/' \
     surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerTest.java

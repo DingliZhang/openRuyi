@@ -66,6 +66,8 @@ sed -i -e 's/spy(new StringBuilderWriter())/new StringBuilderWriter()/' \
 # The URI test contacts example.com and is outside this offline build.
 sed -i '/void testGetInputStream(final String/i\    @org.junit.jupiter.api.Disabled("Requires a network connection")' \
     src/test/java/org/apache/commons/io/build/URIOriginTest.java
+sed -i 's@new URL("https://www.apache.org/")@getClass().getResource("/org/apache/commons/io/testfileNoBOM.xml")@g' \
+    src/test/java/org/apache/commons/io/input/XmlStreamReaderTest.java
 %pom_remove_dep org.openjdk.jmh:jmh-core
 rm -r src/test/java/org/apache/commons/io/jmh
 

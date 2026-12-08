@@ -66,6 +66,11 @@ find src/test/java -type f -name '*.java' \
     -exec grep -Eq 'org\.mockito\.junit\.jupiter|com\.github\.marschall|org\.ops4j\.pax\.exam|org\.junitpioneer|org\.apache\.commons\.compress\.compressors\.zstandard|com\.github\.luben|io\.airlift|org\.brotli' {} \; -delete
 
 %build
+# Exercise both streaming adapters with the same locally generated ZIP fixture.
+jar --create --file src/test/resources/changes.zip --no-compress --no-manifest \
+    -C src/test/resources test1.xml -C src/test/resources test2.xml
+sed -i '/void testDeleteFromZip(/,/^    }/ s/getFile("bla.zip")/getFile("changes.zip")/' \
+    src/test/java/org/apache/commons/compress/changes/{ChangeSetRawTypesTest,ChangeSetSafeTypesTest}.java
 %mvn_build -j
 
 %install

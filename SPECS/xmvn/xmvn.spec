@@ -130,7 +130,7 @@ load %{_javadir}/httpcomponents-client/*.jar
 load %{_javadir}/httpcomponents-core/*.jar
 load %{_javadir}/jakarta-annotations/*.jar
 load %{_javadir}/jakarta-inject1.0/*.jar
-load %{_javadir}/jansi/jansi.jar
+load %{_prefix}/lib/java/jansi/jansi.jar
 load %{_javadir}/maven-shared-utils/maven-shared-utils.jar
 load %{_javadir}/objectweb-asm/*.jar
 load %{_javadir}/plexus-cipher/plexus-cipher.jar
