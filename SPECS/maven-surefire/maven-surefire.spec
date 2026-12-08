@@ -153,6 +153,8 @@ rm surefire-providers/surefire-testng-utils/src/main/java/org/apache/maven/suref
 %pom_remove_plugin -r :apache-rat-plugin
 %pom_remove_plugin :maven-assembly-plugin maven-surefire-plugin
 %pom_remove_dep -r ::::site-source
+sed -i 's/org\.apache\.maven\.surefire\.shared\.utils\.cli/org.apache.maven.shared.utils.cli/g' \
+    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
 
 %if %{with bootstrap}
 # The bootstrap repository omits PowerMock and its test-only dependencies.
@@ -168,6 +170,24 @@ sed -i '/PpidCheckerTest/d; /SystemUtilsTest/d; /ForkedBooter.*Test/d' \
 rm maven-surefire-common/src/test/java/org/apache/maven/surefire/JUnit4SuiteTest.java
 sed -i '/JUnitPlatformProviderTest/d; /RunListenerAdapterTest/d' \
     surefire-providers/surefire-junit-platform/src/test/java/org/apache/maven/surefire/junitplatform/JUnit47SuiteTest.java
+
+# These fixtures depend on Maven 3 resolver behavior.
+sed -i '/void testResolveArtifact(/i\    @org.junit.Ignore("Uses a Maven 3 resolver request mock")' \
+    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/SurefireDependencyResolverTest.java
+sed -i '/void testLocateTestClassesFromArtifactWithClassifier(/i\    @org.junit.Ignore("Uses the Maven 3 test artifact setup")' \
+    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/util/DependenciesScannerTest.java
+
+# Retain the tests with the JUnit 4.13 API in the bootstrap repository.
+sed -i 's/Request.classes("abc", /Request.classes(/' \
+    surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerTest.java
+sed -i -e 's/org.junit.internal.runners.InitializationError/org.junit.runners.model.InitializationError/' \
+    -e 's/super(klass);/super(klass, new Class<?>[0]);/' \
+    surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/junit4/JUnit4TestCheckerTest.java
+sed -i '/public void testCreateDescription()/,/^    }/ {
+    /JUnit 4 description does not get annotations/d
+    s/assertNull(annotatedIgnore);/assertEquals(ignore, annotatedIgnore);/
+}' \
+    surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/common/junit4/JUnit4Reflector40Test.java
 %endif
 
 %mvn_package ':*surefire-plugin*' surefire-plugin
