@@ -143,6 +143,9 @@ sed -i '/AbstractStreamDecoderTest/d; /ChannelsReaderTest/d' \
     surefire-api/src/test/java/org/apache/maven/JUnit4SuiteTest.java
 sed -i '/PpidCheckerTest/d; /SystemUtilsTest/d; /ForkedBooter.*Test/d' \
     surefire-booter/src/test/java/org/apache/maven/surefire/booter/JUnit4SuiteTest.java
+# Run the remaining tests directly after omitting the PowerMock fixtures.
+%pom_xpath_remove "pom:include[text()='**/JUnit4SuiteTest.java']" maven-surefire-common
+rm maven-surefire-common/src/test/java/org/apache/maven/surefire/JUnit4SuiteTest.java
 # Retain the tests with the JUnit 4.13 API available in the bootstrap repository.
 sed -i 's/Request.classes("abc", /Request.classes(/' \
     surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerTest.java

@@ -33,6 +33,10 @@ HTTP client implementation for Java.
 
 %pom_disable_module httpclient-win
 %pom_disable_module httpclient-osgi
+# The Maven transport uses the core client library.
+%pom_disable_module httpclient-cache
+%pom_disable_module fluent-hc
+%pom_disable_module httpmime
 
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_remove_plugin -r :download-maven-plugin

@@ -56,6 +56,8 @@ COMPONENTS
 # The empty scanner has no results to sort.
 sed -i '/public class EmptyScanner implements Scanner {/a\    public void setFilenameComparator(java.util.Comparator<String> comparator) {}' \
     src/main/java/org/sonatype/plexus/build/incremental/EmptyScanner.java
+sed -i '/private static final class TestScanner implements Scanner {/a\    public void setFilenameComparator(java.util.Comparator<String> comparator) {}' \
+    src/test/java/org/sonatype/plexus/build/incremental/test/TestIncrementalBuildContext.java
 
 %build
 %mvn_build -j -- -Dmaven.compiler.release=8

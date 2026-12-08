@@ -72,6 +72,10 @@ JSR 330 injection and Plexus integration.
 %pom_xpath_remove -rf "pom:execution[starts-with(pom:id, 'guice')]"
 %pom_xpath_remove -r "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:executions"
 %pom_xpath_remove -r pom:classpathDependencyExcludes
+# Guice 5 reports invalid deferred bindings as a provision error.
+sed -i -e 's/catch (final NoClassDefFoundError e)/catch (final NoClassDefFoundError | ProvisionException e)/' \
+    -e 's/Expected NoClassDefFoundError/Expected a deferred binding error/' \
+    org.eclipse.sisu.plexus/src/test/java/org/eclipse/sisu/plexus/PlexusRequirementTest.java
 %pom_remove_dep -r org.apache.felix:org.apache.felix.framework
 %pom_remove_dep -r org.springframework.boot:spring-boot-test
 rm org.eclipse.sisu.plexus/src/test/java/org/eclipse/sisu/plexus/PlexusStrictClasspathScanningTest.java
