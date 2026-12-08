@@ -69,8 +69,8 @@ lifecycle to select, execute, and report tests.
 %package plugin
 Summary:        Maven plugin for running unit tests
 Requires:       (%{name}-provider-junit = %{version}-%{release} if junit)
-Requires:       (%{name}-provider-junit5 = %{version}-%{release} if junit5)
 %if %{without bootstrap}
+Requires:       (%{name}-provider-junit5 = %{version}-%{release} if junit5)
 Requires:       (%{name}-provider-testng = %{version}-%{release} if testng)
 %endif
 
@@ -83,13 +83,13 @@ Summary:        JUnit provider for Maven Surefire
 %description provider-junit
 The JUnit provider runs JUnit 3 and JUnit 4 tests through Surefire.
 
+%if %{without bootstrap}
 %package provider-junit5
 Summary:        JUnit Platform provider for Maven Surefire
 
 %description provider-junit5
 The JUnit Platform provider runs JUnit 5 tests through Surefire.
 
-%if %{without bootstrap}
 %package provider-testng
 Summary:        TestNG provider for Maven Surefire
 
@@ -108,7 +108,8 @@ after the post-integration-test phase.
 %autosetup -n surefire-%{version} -p1
 
 %if %{with bootstrap}
-# The initial build toolchain includes the JUnit providers.
+# The initial build toolchain includes the JUnit 3 and JUnit 4 providers.
+%pom_disable_module surefire-junit-platform surefire-providers
 %pom_disable_module surefire-testng surefire-providers
 %pom_disable_module surefire-testng-utils surefire-providers
 %endif
@@ -168,8 +169,6 @@ sed -i '/PpidCheckerTest/d; /SystemUtilsTest/d; /ForkedBooter.*Test/d' \
 # Run the remaining tests directly after omitting the PowerMock fixtures.
 %pom_xpath_remove "pom:include[text()='**/JUnit4SuiteTest.java']" maven-surefire-common
 rm maven-surefire-common/src/test/java/org/apache/maven/surefire/JUnit4SuiteTest.java
-sed -i '/JUnitPlatformProviderTest/d; /RunListenerAdapterTest/d' \
-    surefire-providers/surefire-junit-platform/src/test/java/org/apache/maven/surefire/junitplatform/JUnit47SuiteTest.java
 
 # These fixtures depend on Maven 3 resolver behavior.
 sed -i '/void testResolveArtifact(/i\    @org.junit.Ignore("Uses a Maven 3 resolver request mock")' \
@@ -211,9 +210,9 @@ export JAVA_HOME=%{java_home}
 
 %files provider-junit -f .mfiles-junit
 
+%if %{without bootstrap}
 %files provider-junit5 -f .mfiles-junit5
 
-%if %{without bootstrap}
 %files provider-testng -f .mfiles-testng
 %endif
 
