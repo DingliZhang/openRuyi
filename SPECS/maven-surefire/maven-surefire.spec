@@ -138,6 +138,12 @@ sed -i '/AbstractStreamDecoderTest/d; /ChannelsReaderTest/d' \
     surefire-api/src/test/java/org/apache/maven/JUnit4SuiteTest.java
 sed -i '/PpidCheckerTest/d; /SystemUtilsTest/d; /ForkedBooter.*Test/d' \
     surefire-booter/src/test/java/org/apache/maven/surefire/booter/JUnit4SuiteTest.java
+# Retain the tests with the JUnit 4.13 API available in the bootstrap repository.
+sed -i 's/Request.classes("abc", /Request.classes(/' \
+    surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerTest.java
+sed -i -e 's/org.junit.internal.runners.InitializationError/org.junit.runners.model.InitializationError/' \
+    -e 's/super(klass);/super(klass, new Class<?>[0]);/' \
+    surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/junit4/JUnit4TestCheckerTest.java
 %endif
 
 %mvn_package ':*surefire-plugin*' surefire-plugin

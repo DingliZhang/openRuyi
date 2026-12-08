@@ -44,11 +44,12 @@ ANSI terminal output for Java applications.
 %pom_xpath_remove "pom:build/pom:extensions"
 %pom_remove_plugin :nexus-staging-maven-plugin
 %pom_remove_plugin :exec-maven-plugin
+%pom_remove_dep info.picocli:picocli-codegen
 %pom_remove_plugin :maven-gpg-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 
 %build
-%mvn_build -j
+%mvn_build -j -- -Dmaven.compiler.release=8
 
 %install
 %mvn_install

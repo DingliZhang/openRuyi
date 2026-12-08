@@ -69,6 +69,10 @@ cp -p %{SOURCE1} .
 rm maven-resolver-supplier/src/test/java/org/eclipse/aether/supplier/RepositorySystemSupplierTest.java
 rm maven-resolver-transport-http/src/test/java/org/eclipse/aether/transport/http/{HttpServer,HttpTransporterTest}.java
 
+# Keep the stub repositories out of the build directory during test cleanup.
+sed -i 's@new LocalRepository(new File(""))@new LocalRepository(new File(System.getProperty("java.io.tmpdir"), "resolver-test-" + java.util.UUID.randomUUID()))@' \
+    maven-resolver-impl/src/test/java/org/eclipse/aether/internal/impl/DefaultArtifactResolverTest.java
+
 %pom_remove_plugin -r :bnd-maven-plugin
 %pom_xpath_remove -rf pom:manifestFile
 %pom_remove_plugin -r :animal-sniffer-maven-plugin

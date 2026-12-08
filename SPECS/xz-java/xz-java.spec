@@ -35,7 +35,7 @@ XZ compression library for Java.
 
 %build
 %{?jpb_env} ant jar pom
-%mvn_artifact build/pom/xz.pom build/jar/xz.jar
+%{?jpb_env} %mvn_artifact build/pom/xz.pom build/jar/xz.jar
 
 %install
 %mvn_install

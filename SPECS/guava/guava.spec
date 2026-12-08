@@ -19,6 +19,8 @@ URL:            https://github.com/google/guava
 Source0:        %{fedora_source}/guava.tar.zst/sha512/f83283935692d24ee33778faed7d43f1327d3b7229fbbf36d60318b578364d60949b76f366722235320510db5b4774ee14aeb620e18d0d578683ca98b9057de1/guava.tar.zst
 BuildArch:      noarch
 
+BuildRequires:  jurand
+
 %if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
 %else
@@ -36,6 +38,7 @@ Google core libraries for Java.
 
 %pom_disable_module guava-gwt
 %pom_disable_module guava-tests
+%pom_disable_module guava-testlib
 %pom_disable_module guava-bom
 %pom_xpath_inject pom:modules "<module>futures/failureaccess</module>"
 %pom_xpath_inject pom:parent "<relativePath>../..</relativePath>" futures/failureaccess
@@ -49,8 +52,13 @@ Google core libraries for Java.
 %pom_xpath_remove pom:annotationProcessorPaths
 sed -i /Xplugin:ErrorProne/d pom.xml
 %pom_remove_dep -r :listenablefuture
-%mvn_package :guava-testlib __noinstall
-%mvn_package :guava-bom __noinstall
+%pom_remove_dep -r :checker-qual
+%pom_remove_dep -r :error_prone_annotations
+%pom_remove_dep -r :j2objc-annotations
+jurand -i -s -a guava guava-testlib \
+    -p 'org[.]checkerframework[.]' \
+    -p 'com[.]google[.]errorprone[.]annotations[.]' \
+    -p 'com[.]google[.]j2objc[.]annotations[.]'
 
 %build
 %mvn_build -j

@@ -40,7 +40,7 @@ cp -a aopalliance src/org/
 find src -name '*.java' > sources
 javac --release 8 -d classes @sources
 jar --create --file aopalliance.jar -C classes .
-%mvn_artifact %{SOURCE1} aopalliance.jar
+%{?jpb_env} %mvn_artifact %{SOURCE1} aopalliance.jar
 
 %install
 %mvn_install

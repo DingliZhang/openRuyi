@@ -44,6 +44,9 @@ cp -p %{SOURCE1} .
 %pom_remove_plugin :animal-sniffer-maven-plugin
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_dep :wagon-tck-http wagon-providers/wagon-http
+%pom_remove_dep org.eclipse.jetty.aggregate: wagon-providers/wagon-http
+# The HTTP provider tests require the Jetty test harness omitted above.
+rm -r wagon-providers/wagon-http/src/test/java
 
 # Build the file and HTTP providers with the system HTTP components.
 %pom_disable_module wagon-tcks

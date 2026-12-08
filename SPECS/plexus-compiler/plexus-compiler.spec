@@ -43,9 +43,14 @@ cp -p %{SOURCE1} .
 # Keep the compiler API, manager, and javac implementation.
 %pom_disable_module plexus-compiler-aspectj plexus-compilers
 %pom_disable_module plexus-compiler-eclipse plexus-compilers
+%pom_disable_module plexus-compiler-csharp plexus-compilers
+%pom_disable_module plexus-compiler-javac-errorprone plexus-compilers
 %pom_disable_module plexus-compiler-test
 %pom_disable_module plexus-compiler-its
 %pom_remove_dep -r :plexus-compiler-test
+# These tests use the Maven 2 test harness omitted above.
+find plexus-compilers/plexus-compiler-javac/src/test/java -type f -name '*.java' \
+    -exec grep -Eq 'import .*AbstractCompilerTest|extends AbstractJavacCompilerTest' {} \; -delete
 %pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin :maven-enforcer-plugin
 

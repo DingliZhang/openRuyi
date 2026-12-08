@@ -52,6 +52,11 @@ Logging facade and bridges for Java.
 %pom_xpath_remove pom:extensions
 %pom_remove_plugin -r :maven-javadoc-plugin
 
+%if %{with bootstrap}
+# The bootstrap test runner itself supplies an SLF4J binding.
+sed -i '/public void testLogger()/i\    @org.junit.Ignore("The bootstrap runner supplies a binding")' \
+    slf4j-api/src/test/java/org/slf4j/NoBindingTest.java
+%endif
 %pom_xpath_set pom:properties/pom:required.jdk.version 8
 sed -i -e 's/<tasks>/<target>/' -e 's@</tasks>@</target>@' slf4j-api/pom.xml
 

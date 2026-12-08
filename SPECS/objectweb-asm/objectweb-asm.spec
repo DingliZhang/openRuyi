@@ -6,7 +6,8 @@
 
 # XMvn installs the Maven metadata and also uses this library.
 %bcond bootstrap 1
-%define tagver %(echo %{version} | tr . _)
+# Upstream uses underscores in release tags.
+%global tagver 9_9_1
 
 Name:           objectweb-asm
 Version:        9.9.1
@@ -53,7 +54,9 @@ for index in "${!modules[@]}"; do
     find "$module/src/main/java" -name '*.java' > "$module/sources"
     javac --release 11 -cp "$classpath" -d "$module/classes" @"$module/sources"
     jar --create --file "$module.jar" -C "$module/classes" .
-    %mvn_artifact "${poms[$index]}" "$module.jar"
+    cp "${poms[$index]}" "$module.pom"
+    %pom_remove_parent "$module.pom"
+    %{?jpb_env} %mvn_artifact "$module.pom" "$module.jar"
     classpath="$classpath:$module.jar"
 done
 

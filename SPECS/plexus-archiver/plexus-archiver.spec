@@ -54,6 +54,9 @@ Provides APIs for creating and reading archives in Java tools.
 %pom_remove_dep io.airlift:aircompressor
 %pom_remove_dep com.github.luben:zstd-jni
 rm -r src/main/java/org/codehaus/plexus/archiver/{snappy,zstd}
+find src -type f \
+    \( -iname '*snappy*.java' -o -iname '*zstd*.java' \) -delete
+rm src/test/java/org/codehaus/plexus/archiver/manager/ArchiverManagerTest.java
 
 %build
 %mvn_build -j

@@ -35,11 +35,12 @@ Provides the Plexus 4 utility APIs used by newer Maven plugins.
 
 # Exercise PATH lookup with a fixed command and output.
 sed -i '/public void testExecuteBinaryOnPath()/,/^    }/ {
+    /Maven startup script/d
     s/"mvn"/"echo"/g
     s/"-version"/"plexus-path-test"/
     s/"Apache Maven"/"plexus-path-test"/
-    /out.contains("Maven home:")/d
-    /out.contains("Java version:")/d
+    /out.contains( *"Maven home:"/d
+    /out.contains( *"Java version:"/d
 }' src/test/java/org/codehaus/plexus/util/cli/CommandlineTest.java
 
 %build

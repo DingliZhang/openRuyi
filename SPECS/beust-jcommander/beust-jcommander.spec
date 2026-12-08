@@ -38,7 +38,7 @@ mkdir classes
 find src/main/java -name '*.java' > sources
 javac --release 8 -d classes @sources
 jar --create --file jcommander.jar -C classes .
-%mvn_artifact %{SOURCE1} jcommander.jar
+%{?jpb_env} %mvn_artifact %{SOURCE1} jcommander.jar
 
 %install
 %mvn_install
