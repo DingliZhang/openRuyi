@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+# This library is in the Maven toolchain dependency closure.
+%bcond bootstrap 1
+
+Name:           apache-commons-io
+Version:        2.20.0
+Release:        %autorelease
+Summary:        Java utilities for input and output
+License:        Apache-2.0
+URL:            https://commons.apache.org/proper/commons-io/
+#!RemoteAsset:  sha256:301f655a687bc7cbc0c43b69fef807aba00e6c3bea4a4f7512c957faa379a33c
+Source0:        https://archive.apache.org/dist/commons/io/source/commons-io-%{version}-src.tar.gz
+BuildArch:      noarch
+
+BuildRequires:  jurand
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
+BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.commons:commons-lang3)
+BuildRequires:  mvn(org.apache.commons:commons-parent:pom:)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
+BuildRequires:  mvn(org.mockito:mockito-core)
+%endif
+
+%description
+Provides stream, file, and path utilities for Java applications.
+
+%prep
+%autosetup -n commons-io-%{version}-src -p1
+
+# Exclude the tests that require the Jimfs or JUnit Pioneer libraries.
+%pom_remove_dep org.junit-pioneer:junit-pioneer
+jurand -i -s -a src -n DefaultLocale
+%pom_remove_dep com.google.jimfs:jimfs
+rm src/test/java/org/apache/commons/io/input/ReversedLinesFileReaderParamFileTest.java \
+    src/test/java/org/apache/commons/io/file/PathUtilsContentEqualsTest.java
+
+# Use the build JVM's default test process settings.
+sed -i -e /reuseForks/d -e /forkCount/d -e '/<argLine>/d' pom.xml
+
+%build
+%mvn_build -j
+
+%install
+%mvn_install
+
+%files -f .mfiles
+%license LICENSE.txt NOTICE.txt
+
+%changelog
+%autochangelog
