@@ -27,7 +27,8 @@ install -Dpm 0644 %{SOURCE2} src/test/java/org/openruyi/buildprobe/BuildProbeTes
 install -Dpm 0644 %{SOURCE3} src/main/resources/probe.txt
 
 %build
-rpm -q maven-local maven-lib xmvn
+rpm -q maven-local maven-lib xmvn \
+    maven-compiler-plugin maven-resources-plugin maven-jar-plugin maven-surefire-plugin
 test -z '%{?jpb_env}'
 if rpm -q javapackages-bootstrap >/dev/null 2>&1; then
     echo 'The regular Maven build root must be independent of JPB.'
