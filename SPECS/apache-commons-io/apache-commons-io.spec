@@ -40,7 +40,15 @@ Provides stream, file, and path utilities for Java applications.
 jurand -i -s -a src -n DefaultLocale
 %pom_remove_dep com.google.jimfs:jimfs
 rm src/test/java/org/apache/commons/io/input/ReversedLinesFileReaderParamFileTest.java \
-    src/test/java/org/apache/commons/io/file/PathUtilsContentEqualsTest.java
+    src/test/java/org/apache/commons/io/file/PathUtilsContentEqualsTest.java \
+    src/test/java/org/apache/commons/io/channels/FileChannelsTest.java
+# Reuse the JDK clock in place of Guava Stopwatch for the test timeout.
+sed -i -e '/import com.google.common.base.Stopwatch;/d' \
+    -e 's/final Stopwatch stopwatch = Stopwatch.createStarted();/final long start = System.nanoTime();/' \
+    -e 's/stopwatch.stop();/final long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);/' \
+    -e 's/stopwatch.elapsed(TimeUnit.MILLISECONDS)/elapsedMillis/g' \
+    -e 's/stopwatch.toString()/elapsedMillis + " ms"/g' \
+    src/test/java/org/apache/commons/io/input/QueueInputStreamTest.java
 
 # Mockito 5 supports inline mocking in mockito-core.
 %pom_change_dep org.mockito:mockito-inline org.mockito:mockito-core

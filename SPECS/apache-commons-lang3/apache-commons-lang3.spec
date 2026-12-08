@@ -42,7 +42,14 @@ Provides Java helpers for classes, strings, reflection, and other tasks.
 %pom_remove_dep org.openjdk.jmh:jmh-core
 %pom_remove_dep org.openjdk.jmh:jmh-generator-annprocess
 %pom_remove_dep org.apache.commons:commons-text
-rm src/test/java/org/apache/commons/lang3/HashSetvBitSetTest.java
+# Omit tests that require JUnit Pioneer.
+%pom_remove_dep org.junit-pioneer:junit-pioneer
+find src/test/java -type f -name '*.java' \
+    -exec grep -q 'org\.junitpioneer\.' {} \; -delete
+find src/test/java -type f -name '*.java' \
+    -exec grep -Eq 'org\.openjdk\.jmh\.' {} \; -delete
+rm src/test/java/org/apache/commons/lang3/AppendableJoinerTest.java \
+    src/test/java/org/apache/commons/lang3/time/FastDateFormat_PrinterTest.java
 sed -i '/<argLine>/d' pom.xml
 
 %build

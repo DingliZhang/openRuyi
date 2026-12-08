@@ -51,6 +51,9 @@ cp -p %{SOURCE1} .
 %pom_disable_module wagon-ssh-common-test wagon-providers
 %pom_remove_dep :wagon-provider-test
 %pom_remove_dep :wagon-provider-test wagon-providers
+# Provider tests subclass the test harness omitted above.
+find wagon-providers -type f -path '*/src/test/java/*.java' \
+    -exec grep -Eq 'import org\.apache\.maven\.wagon\.(WagonTestCase|StreamingWagonTestCase|providers\.http\.tck)' {} \; -delete
 %pom_disable_module wagon-ftp wagon-providers
 %pom_disable_module wagon-http-lightweight wagon-providers
 %pom_disable_module wagon-scm wagon-providers
@@ -62,7 +65,7 @@ cp -p %{SOURCE1} .
 %mvn_alias :wagon-http :::shaded:
 
 %build
-%mvn_build -j
+%mvn_build -j -- -Dmaven.compiler.release=8
 
 %install
 %mvn_install

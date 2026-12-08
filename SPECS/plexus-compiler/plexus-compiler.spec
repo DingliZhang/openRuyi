@@ -49,6 +49,14 @@ cp -p %{SOURCE1} .
 %pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin :maven-enforcer-plugin
 
+# Keep the Jupiter dependencies that are available in the bootstrap repository.
+%pom_remove_dep org.junit:junit-bom
+%pom_add_dep_mgmt org.junit.jupiter:junit-jupiter-api:5.10.2
+%pom_add_dep_mgmt org.junit.jupiter:junit-jupiter-params:5.10.2
+%pom_add_dep_mgmt org.junit.jupiter:junit-jupiter-engine:5.10.2
+%pom_remove_dep org.codehaus.plexus:plexus-xml plexus-compiler-manager
+%pom_remove_dep -r commons-lang:commons-lang
+
 %build
 %mvn_build -j
 

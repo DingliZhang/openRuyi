@@ -32,7 +32,7 @@ Cipher library for Maven settings.
 %autosetup -n downstream/plexus-cipher -p1
 
 %build
-%mvn_build -j
+%mvn_build -j -- -Dmaven.compiler.release=8
 
 %install
 %mvn_install

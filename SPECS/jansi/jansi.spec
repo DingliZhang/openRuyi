@@ -42,6 +42,8 @@ ANSI terminal output for Java applications.
 
 # The offline Maven toolchain uses Jansi's Java fallback.
 %pom_xpath_remove "pom:build/pom:extensions"
+%pom_remove_plugin :nexus-staging-maven-plugin
+%pom_remove_plugin :exec-maven-plugin
 %pom_remove_plugin :maven-gpg-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 

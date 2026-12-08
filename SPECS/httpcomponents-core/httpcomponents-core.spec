@@ -34,8 +34,10 @@ Low-level HTTP implementation for Java.
 %pom_disable_module httpcore-ab
 %pom_disable_module httpcore-osgi
 
+%pom_remove_plugin -r :maven-javadoc-plugin
+
 %build
-%mvn_build -j
+%mvn_build -j -- -Dmaven.compiler.release=8
 
 %install
 %mvn_install

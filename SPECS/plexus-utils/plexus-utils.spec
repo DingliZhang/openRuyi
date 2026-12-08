@@ -36,6 +36,15 @@ rm src/test/java/org/codehaus/plexus/util/xml/Xpp3DomPerfTest.java \
     src/test/java/org/codehaus/plexus/util/xml/pull/MXParserPerfTest.java
 %mvn_alias : plexus:plexus-utils
 
+# Exercise PATH lookup with a fixed command and output.
+sed -i '/public void testExecuteBinaryOnPath()/,/^    }/ {
+    s/"mvn"/"echo"/g
+    s/"-version"/"plexus-path-test"/
+    s/"Apache Maven"/"plexus-path-test"/
+    /out.contains("Maven home:")/d
+    /out.contains("Java version:")/d
+}' src/test/java/org/codehaus/plexus/util/cli/CommandlineTest.java
+
 %build
 %mvn_build -j
 

@@ -40,6 +40,12 @@ Java command-line argument parser.
 
 %mvn_alias : org.apache.commons:commons-cli
 
+# The examples use Commons Text, which is unnecessary for the CLI library.
+%pom_remove_dep org.apache.commons:commons-text
+rm -r src/test/java/org/apache/commons/cli/example
+rm src/test/java/org/apache/commons/cli/help/HelpFormatterTest.java
+%pom_add_dep org.apache.commons:commons-lang3:3.19.0:test
+
 %build
 %mvn_build -j
 

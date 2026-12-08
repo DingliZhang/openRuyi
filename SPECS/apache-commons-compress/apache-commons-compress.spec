@@ -49,6 +49,17 @@ Archive and compression APIs for Java.
 %prep
 %autosetup -n downstream/commons-compress -p1
 
+%pom_remove_dep io.airlift:aircompressor
+%pom_remove_dep com.github.luben:zstd-jni
+%pom_remove_dep org.brotli:dec
+%pom_remove_plugin -r :maven-javadoc-plugin
+# The bootstrap repository omits the test-only OSGi and filesystem frameworks.
+%pom_remove_dep org.mockito:mockito-junit-jupiter
+%pom_remove_dep com.github.marschall:memoryfilesystem
+%pom_remove_dep org.ops4j.pax.exam:
+find src/test/java -type f -name '*.java' \
+    -exec grep -Eq 'org\.mockito\.junit\.jupiter|com\.github\.marschall|org\.ops4j\.pax\.exam|com\.github\.luben|io\.airlift|org\.brotli' {} \; -delete
+
 %build
 %mvn_build -j
 

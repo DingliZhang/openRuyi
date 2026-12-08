@@ -52,6 +52,9 @@ Logging facade and bridges for Java.
 %pom_xpath_remove pom:extensions
 %pom_remove_plugin -r :maven-javadoc-plugin
 
+%pom_xpath_set pom:properties/pom:required.jdk.version 8
+sed -i -e 's/<tasks>/<target>/' -e 's@</tasks>@</target>@' slf4j-api/pom.xml
+
 %build
 %mvn_build -j
 

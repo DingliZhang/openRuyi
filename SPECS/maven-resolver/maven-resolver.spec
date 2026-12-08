@@ -70,9 +70,9 @@ rm maven-resolver-supplier/src/test/java/org/eclipse/aether/supplier/RepositoryS
 rm maven-resolver-transport-http/src/test/java/org/eclipse/aether/transport/http/{HttpServer,HttpTransporterTest}.java
 
 %pom_remove_plugin -r :bnd-maven-plugin
+%pom_xpath_remove -rf pom:manifestFile
 %pom_remove_plugin -r :animal-sniffer-maven-plugin
 %pom_remove_plugin -r :japicmp-maven-plugin
-%pom_remove_plugin -r :maven-enforcer-plugin
 %mvn_package :maven-resolver-test-util __noinstall
 %mvn_alias 'org.apache.maven.resolver:maven-resolver{*}' 'org.eclipse.aether:aether@1'
 %mvn_alias :maven-resolver-transport-wagon org.eclipse.aether:aether-connector-wagon

@@ -67,6 +67,14 @@ JSR 330 injection and Plexus integration.
 %pom_xpath_remove "pom:extensions/pom:extension[pom:groupId='eu.maveniverse.maven.njord']"
 %mvn_alias :org.eclipse.sisu.plexus org.sonatype.sisu:sisu-inject-plexus org.codehaus.plexus:plexus-container-default
 
+%if %{with bootstrap}
+%pom_remove_dep -r com.google.inject.extensions:guice-assistedinject
+%pom_xpath_remove -rf "pom:execution[pom:id='guice3' or pom:id='guice4']"
+%pom_remove_dep -r org.apache.felix:org.apache.felix.framework
+find . -type f -path '*/src/test/java/*.java' \
+    -exec grep -Eq 'com\.google\.inject\.assistedinject|org\.apache\.felix' {} \; -delete
+%endif
+
 %build
 %mvn_build -j
 

@@ -42,6 +42,10 @@ Java language model for Plexus.
 cp -p %{SOURCE1} .
 %pom_remove_plugin :maven-enforcer-plugin
 
+# The integration test requires the Mockito Jupiter extension.
+%pom_remove_dep org.mockito:mockito-junit-jupiter plexus-java
+rm plexus-java/src/test/java/org/codehaus/plexus/languages/java/jpms/LocationManagerIT.java
+
 %build
 %mvn_build -j
 

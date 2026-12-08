@@ -36,7 +36,7 @@ Class loader management for Plexus.
 
 %mvn_alias : classworlds:classworlds
 %pom_remove_plugin :maven-dependency-plugin
-%pom_remove_plugin :jacoco-maven-plugin
+%pom_remove_plugin -r :maven-javadoc-plugin
 %pom_xpath_inject pom:properties '<argLine/>'
 
 %build

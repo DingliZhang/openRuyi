@@ -51,6 +51,10 @@ Provides APIs for creating and reading archives in Java tools.
 %prep
 %autosetup -n plexus-archiver-plexus-archiver-%{version} -p1
 
+%pom_remove_dep io.airlift:aircompressor
+%pom_remove_dep com.github.luben:zstd-jni
+rm -r src/main/java/org/codehaus/plexus/archiver/{snappy,zstd}
+
 %build
 %mvn_build -j
 

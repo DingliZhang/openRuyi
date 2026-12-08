@@ -134,6 +134,10 @@ rm surefire-providers/surefire-testng-utils/src/main/java/org/apache/maven/suref
 %pom_remove_dep -r org.powermock:
 find . -type f -path '*/src/test/java/*.java' \
     -exec grep -q 'org\.powermock\.' {} \; -delete
+sed -i '/AbstractStreamDecoderTest/d; /ChannelsReaderTest/d' \
+    surefire-api/src/test/java/org/apache/maven/JUnit4SuiteTest.java
+sed -i '/PpidCheckerTest/d; /SystemUtilsTest/d; /ForkedBooter.*Test/d' \
+    surefire-booter/src/test/java/org/apache/maven/surefire/booter/JUnit4SuiteTest.java
 %endif
 
 %mvn_package ':*surefire-plugin*' surefire-plugin

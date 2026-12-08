@@ -36,6 +36,7 @@ Google core libraries for Java.
 
 %pom_disable_module guava-gwt
 %pom_disable_module guava-tests
+%pom_disable_module guava-bom
 %pom_xpath_inject pom:modules "<module>futures/failureaccess</module>"
 %pom_xpath_inject pom:parent "<relativePath>../..</relativePath>" futures/failureaccess
 %pom_xpath_set pom:parent/pom:version %{version}-jre futures/failureaccess
@@ -44,7 +45,6 @@ Google core libraries for Java.
 %pom_remove_plugin -r :animal-sniffer-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_remove_plugin -r :maven-source-plugin
-%pom_remove_plugin -r :maven-toolchains-plugin
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_xpath_remove pom:annotationProcessorPaths
 sed -i /Xplugin:ErrorProne/d pom.xml

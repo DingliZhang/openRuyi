@@ -49,6 +49,16 @@ Dependency injection framework for Java.
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_remove_parent
 %pom_add_dep com.google.code.findbugs:jsr305 core
+%if %{with bootstrap}
+# The bootstrap build omits the test-only Guava, OSGi, injection TCK and Truth suites.
+%pom_remove_dep javax.inject:javax.inject-tck core
+%pom_remove_dep com.google.guava:guava-testlib core
+%pom_remove_dep biz.aQute:bnd core
+%pom_remove_dep org.apache.felix:org.apache.felix.framework core
+%pom_remove_dep com.google.truth:truth core
+find core/src/test/java -type f -name '*.java' \
+    -exec grep -Eq 'com\.google\.truth\.|javax\.inject\.tck|aQute\.|org\.osgi\.|com\.google\.common\.testing' {} \; -delete
+%endif
 %mvn_alias :guice :::classes:
 %mvn_file :guice google-guice/guice-classes google-guice/guice
 
