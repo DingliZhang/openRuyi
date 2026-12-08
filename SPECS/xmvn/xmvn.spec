@@ -96,6 +96,9 @@ tar -xf %{SOURCE1} "$maven_templates/bin/mvn" "$maven_templates/conf/settings.xm
     "$maven_templates/conf/logging/simplelogger.properties"
 
 install -Dpm 0755 "$maven_templates/bin/mvn" %{buildroot}%{xmvn_home}/bin/mvn
+# Use physical paths so the launcher works through /bin on merged-usr.
+sed -i 's|cd "\$MAVEN_HOME" && pwd|cd -P "$MAVEN_HOME" \&\& pwd -P|' \
+    %{buildroot}%{xmvn_home}/bin/mvn
 install -Dpm 0644 "$maven_templates/conf/settings.xml" \
     %{buildroot}%{xmvn_home}/conf/settings.xml
 install -Dpm 0644 "$maven_templates/conf/logging/simplelogger.properties" \
