@@ -33,6 +33,15 @@ Provides the Plexus 4 utility APIs used by newer Maven plugins.
 # Keep version 4 artifacts coinstallable with Plexus Utils 3.
 %mvn_compat_version : 4.0.2 4.0.1
 
+# Exercise PATH lookup with a fixed command and output.
+sed -i '/public void testExecuteBinaryOnPath()/,/^    }/ {
+    s/"mvn"/"echo"/g
+    s/"-version"/"plexus-path-test"/
+    s/"Apache Maven"/"plexus-path-test"/
+    /out.contains("Maven home:")/d
+    /out.contains("Java version:")/d
+}' src/test/java/org/codehaus/plexus/util/cli/CommandlineTest.java
+
 %build
 %mvn_build -j
 

@@ -30,6 +30,10 @@ Provides utilities for strings, files, streams, and XML used by Plexus.
 %prep
 %autosetup -n plexus-utils-plexus-utils-%{version} -p1
 
+%pom_remove_dep org.openjdk.jmh:jmh-core
+%pom_remove_dep org.openjdk.jmh:jmh-generator-annprocess
+rm src/test/java/org/codehaus/plexus/util/xml/Xpp3DomPerfTest.java \
+    src/test/java/org/codehaus/plexus/util/xml/pull/MXParserPerfTest.java
 %mvn_alias : plexus:plexus-utils
 
 %build

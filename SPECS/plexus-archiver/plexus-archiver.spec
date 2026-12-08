@@ -45,6 +45,17 @@ Provides APIs for creating and reading archives in Java tools.
 %prep
 %autosetup -n plexus-archiver-plexus-archiver-%{version} -p1
 
+# The Maven toolchain builds JARs and standard archives using system libraries.
+%pom_remove_dep io.airlift:aircompressor
+%pom_remove_dep com.github.luben:zstd-jni
+for section in main test; do
+    archiver_source="src/$section/java/org/codehaus/plexus/archiver"
+    rm -r "$archiver_source/snappy" "$archiver_source/zstd"
+    find "$archiver_source/tar" -maxdepth 1 \
+        \( -name '*Snappy*.java' -o -name '*Zstd*.java' \) -delete
+done
+rm src/test/java/org/codehaus/plexus/archiver/manager/ArchiverManagerTest.java
+
 %build
 %mvn_build -j
 

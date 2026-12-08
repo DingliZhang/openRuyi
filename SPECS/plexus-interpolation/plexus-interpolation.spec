@@ -41,6 +41,7 @@ cp -p %{SOURCE1} .
 %pom_remove_plugin :maven-scm-publish-plugin
 
 %build
+export JAVA_HOME=%{java_home}
 %mvn_build -j
 
 %install

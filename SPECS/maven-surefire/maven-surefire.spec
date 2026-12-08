@@ -131,7 +131,8 @@ rm surefire-providers/surefire-testng-utils/src/main/java/org/apache/maven/suref
 %mvn_package ':*tests*' __noinstall
 
 %build
-%mvn_build -j
+# Tests can run without the JaCoCo agent in the offline build.
+%mvn_build -j -- -Djacoco.agent=
 
 %install
 %mvn_install

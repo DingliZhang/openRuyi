@@ -42,6 +42,11 @@ jurand -i -s -a src -n DefaultLocale
 rm src/test/java/org/apache/commons/io/input/ReversedLinesFileReaderParamFileTest.java \
     src/test/java/org/apache/commons/io/file/PathUtilsContentEqualsTest.java
 
+# Mockito 5 supports inline mocking in mockito-core.
+%pom_change_dep org.mockito:mockito-inline org.mockito:mockito-core
+%pom_remove_dep org.openjdk.jmh:jmh-core
+rm -r src/test/java/org/apache/commons/io/jmh
+
 # Use the build JVM's default test process settings.
 sed -i -e /reuseForks/d -e /forkCount/d -e '/<argLine>/d' pom.xml
 

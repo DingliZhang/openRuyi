@@ -40,6 +40,10 @@ Provides the incremental build helpers used by the Maven compiler plugin.
 # Current Plexus components supply the needed component APIs.
 %pom_remove_dep :plexus-component-api
 
+# The 2013 parent supplies release settings for the original project.
+%pom_remove_parent
+%pom_xpath_inject pom:project '<groupId>org.apache.maven.shared</groupId>'
+
 %build
 %mvn_build -j
 

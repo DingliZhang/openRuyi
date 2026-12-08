@@ -38,6 +38,7 @@ Provides Java helpers for classes, strings, reflection, and other tasks.
 %autosetup -n commons-lang3-%{version}-src -p1
 
 # Omit the microbenchmarks and their dependencies from the library build.
+%pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_dep org.openjdk.jmh:jmh-core
 %pom_remove_dep org.openjdk.jmh:jmh-generator-annprocess
 %pom_remove_dep org.apache.commons:commons-text
