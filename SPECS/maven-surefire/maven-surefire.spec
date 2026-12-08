@@ -184,6 +184,7 @@ sed -i '/public void testCreateDescription()/,/^    }/ {
 %mvn_package ':*tests*' __noinstall
 
 %build
+export JAVA_HOME=%{java_home}
 # Tests can run without the JaCoCo agent in the offline build.
 %mvn_build -j -- -Djacoco.agent=
 
