@@ -158,6 +158,8 @@ sed -i '/PpidCheckerTest/d; /SystemUtilsTest/d; /ForkedBooter.*Test/d' \
 rm maven-surefire-common/src/test/java/org/apache/maven/surefire/JUnit4SuiteTest.java
 sed -i '/JUnitPlatformProviderTest/d; /RunListenerAdapterTest/d' \
     surefire-providers/surefire-junit-platform/src/test/java/org/apache/maven/surefire/junitplatform/JUnit47SuiteTest.java
+# The compatibility fixture implements the older TestNG method interface.
+rm surefire-providers/surefire-testng-utils/src/test/java/testng/utils/MethodSelectorTest.java
 sed -i 's/org\.apache\.maven\.surefire\.shared\.utils\.cli/org.apache.maven.shared.utils.cli/g' \
     maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
 
