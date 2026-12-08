@@ -105,7 +105,7 @@ sed -i 's|<offline>false</offline>|<offline>true</offline>|' \
 
 install -d %{buildroot}%{_bindir} %{buildroot}%{xmvn_home}/boot
 ln -s ../share/xmvn/bin/mvn %{buildroot}%{_bindir}/xmvn
-ln -s %{_javadir}/plexus-classworlds/plexus-classworlds.jar \
+ln -s ../../java/plexus-classworlds/plexus-classworlds.jar \
     %{buildroot}%{xmvn_home}/boot/plexus-classworlds-system.jar
 
 # Both Maven core and the XMvn connector use jars owned by system RPMs.

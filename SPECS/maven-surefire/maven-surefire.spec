@@ -49,6 +49,10 @@ BuildRequires:  mvn(org.codehaus.plexus:plexus-java)
 BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.fusesource.jansi:jansi)
 BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
+BuildRequires:  mvn(org.powermock:powermock-api-mockito2)
+BuildRequires:  mvn(org.powermock:powermock-core)
+BuildRequires:  mvn(org.powermock:powermock-module-junit4)
+BuildRequires:  mvn(org.powermock:powermock-reflect)
 BuildRequires:  mvn(org.testng:testng)
 %endif
 
@@ -124,6 +128,13 @@ rm surefire-providers/surefire-testng-utils/src/main/java/org/apache/maven/suref
 %pom_remove_plugin -r :apache-rat-plugin
 %pom_remove_plugin :maven-assembly-plugin maven-surefire-plugin
 %pom_remove_dep -r ::::site-source
+
+%if %{with bootstrap}
+# The bootstrap repository omits PowerMock and its test-only dependencies.
+%pom_remove_dep -r org.powermock:
+find . -type f -path '*/src/test/java/*.java' \
+    -exec grep -q 'org\.powermock\.' {} \; -delete
+%endif
 
 %mvn_package ':*surefire-plugin*' surefire-plugin
 %mvn_package ':*junit-platform*' junit5

@@ -16,6 +16,12 @@ URL:            https://codehaus-plexus.github.io/plexus-archiver
 #!RemoteAsset:  sha256:8b9611281dfb4e0fae306cbc46ef50a6eac104160d15e335eeec53e5a5567f3d
 Source0:        https://github.com/codehaus-plexus/plexus-archiver/archive/refs/tags/plexus-archiver-%{version}.tar.gz
 BuildArch:      noarch
+# JPB downstream patch for the archive formats used by the toolchain.
+# https://github.com/fedora-java/javapackages-bootstrap/blob/1.28.0/patches/plexus-archiver/0001-Remove-support-for-snappy.patch
+Patch0:         2000-remove-snappy-support.patch
+# JPB downstream patch for the archive formats used by the toolchain.
+# https://github.com/fedora-java/javapackages-bootstrap/blob/1.28.0/patches/plexus-archiver/0002-Remove-support-for-zstd.patch
+Patch1:         2001-remove-zstd-support.patch
 
 %if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
@@ -44,17 +50,6 @@ Provides APIs for creating and reading archives in Java tools.
 
 %prep
 %autosetup -n plexus-archiver-plexus-archiver-%{version} -p1
-
-# The Maven toolchain builds JARs and standard archives using system libraries.
-%pom_remove_dep io.airlift:aircompressor
-%pom_remove_dep com.github.luben:zstd-jni
-for section in main test; do
-    archiver_source="src/$section/java/org/codehaus/plexus/archiver"
-    rm -r "$archiver_source/snappy" "$archiver_source/zstd"
-    find "$archiver_source/tar" -maxdepth 1 \
-        \( -name '*Snappy*.java' -o -name '*Zstd*.java' \) -delete
-done
-rm src/test/java/org/codehaus/plexus/archiver/manager/ArchiverManagerTest.java
 
 %build
 %mvn_build -j
