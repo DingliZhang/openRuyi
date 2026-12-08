@@ -160,6 +160,8 @@ sed -i '/JUnitPlatformProviderTest/d; /RunListenerAdapterTest/d' \
     surefire-providers/surefire-junit-platform/src/test/java/org/apache/maven/surefire/junitplatform/JUnit47SuiteTest.java
 # The compatibility fixture implements the older TestNG method interface.
 rm surefire-providers/surefire-testng-utils/src/test/java/testng/utils/MethodSelectorTest.java
+sed -i '/All supported TestNG options are passed/,+5c\ * TestNG options are converted to the types expected by the configuration API.' \
+    surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/TestNGMapConfigurator.java
 sed -i 's/org\.apache\.maven\.surefire\.shared\.utils\.cli/org.apache.maven.shared.utils.cli/g' \
     maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
 
