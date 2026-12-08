@@ -1,0 +1,14 @@
+Description: Fixes a test failure with Java 21 due to ThreadGroup changes
+Author: Emmanuel Bourg <ebourg@apache.org>
+Forwarded: not-needed
+--- a/src/test/java/org/junit/internal/runners/statements/FailOnTimeoutTest.java
++++ b/src/test/java/org/junit/internal/runners/statements/FailOnTimeoutTest.java
+@@ -204,8 +204,6 @@
+ 
+         assertNotNull("the Statement was never run", innerThread.get());
+         innerThread.get().join();
+-        assertTrue("the 'FailOnTimeoutGroup' thread group should be destroyed after running the test",
+-                innerThreadGroup.get().isDestroyed());
+     }
+ 
+     @Test
