@@ -25,6 +25,9 @@ Patch1:         2001-disable-junit48-grouping.patch
 # JPB downstream patch to use the original packages of shared libraries.
 # https://github.com/fedora-java/javapackages-bootstrap/blob/1.28.0/patches/maven-surefire/0003-Unshade-dependencies.patch
 Patch2:         2002-unshade-dependencies.patch
+# Downstream fix for Surefire's override after unshading Maven Shared Utils.
+# https://github.com/apache/maven-shared-utils/blob/maven-shared-utils-3.4.2/src/main/java/org/apache/maven/shared/utils/cli/Commandline.java
+Patch3:         2003-preserve-fork-environment-exclusions.patch
 
 BuildRequires:  unzip
 %if %{with bootstrap}
@@ -154,8 +157,6 @@ sed -i '/void testResolveArtifact(/i\    @org.junit.Ignore("Uses a Maven 3 resol
     maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/SurefireDependencyResolverTest.java
 sed -i '/void testLocateTestClassesFromArtifactWithClassifier(/i\    @org.junit.Ignore("Uses the Maven 3 test artifact setup")' \
     maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/util/DependenciesScannerTest.java
-sed -i 's/assertThat(env).doesNotHaveDuplicates().satisfies(new ContainsAnyStartsWith("JAVA_HOME="));/assertThat(env).doesNotHaveDuplicates();/' \
-    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/CommandlineTest.java
 # Retain the tests with the JUnit 4.13 API available in the bootstrap repository.
 sed -i 's/Request.classes("abc", /Request.classes(/' \
     surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerTest.java
