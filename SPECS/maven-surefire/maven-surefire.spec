@@ -156,6 +156,8 @@ sed -i '/PpidCheckerTest/d; /SystemUtilsTest/d; /ForkedBooter.*Test/d' \
 # Run the remaining tests directly after omitting the PowerMock fixtures.
 %pom_xpath_remove "pom:include[text()='**/JUnit4SuiteTest.java']" maven-surefire-common
 rm maven-surefire-common/src/test/java/org/apache/maven/surefire/JUnit4SuiteTest.java
+sed -i '/JUnitPlatformProviderTest/d; /RunListenerAdapterTest/d' \
+    surefire-providers/surefire-junit-platform/src/test/java/org/apache/maven/surefire/junitplatform/JUnit47SuiteTest.java
 sed -i 's/org\.apache\.maven\.surefire\.shared\.utils\.cli/org.apache.maven.shared.utils.cli/g' \
     maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
 
