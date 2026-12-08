@@ -64,7 +64,12 @@ sed -i '/import com.google.errorprone.annotations.CheckReturnValue;/d; /^@CheckR
 %mvn_file :guice google-guice/guice-classes google-guice/guice
 
 %build
+%if %{with bootstrap}
+# The shared test harness requires Truth, the injection TCK and Guava testlib.
+%mvn_build -j -f
+%else
 %mvn_build -j
+%endif
 
 %install
 %mvn_install

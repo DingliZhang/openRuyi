@@ -37,6 +37,11 @@ HTTP client implementation for Java.
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_remove_plugin -r :download-maven-plugin
 
+# In the packaged Mockito release ArgumentMatcher is an interface.
+sed -i -e 's/extends ArgumentMatcher</implements ArgumentMatcher</' \
+    -e 's/matches(final Object argument)/matches(final HttpRequestWrapper argument)/' \
+    httpclient/src/test/java/org/apache/http/impl/execchain/TestRedirectExec.java
+
 %build
 %mvn_build -j -- -Dmaven.compiler.release=8
 

@@ -34,6 +34,13 @@ Class loader management for Plexus.
 
 %mvn_alias : classworlds:classworlds
 %pom_remove_plugin :maven-dependency-plugin
+
+# The configuration tests only check that the configured files exist and can be loaded.
+# Use the shipped test JARs for the paths formerly populated by the dependency plugin.
+sed -i -e 's@target/test-lib/jakarta.xml.bind-api-4.0.0.jar@src/test/test-data/a.jar@' \
+    -e 's@target/test-lib/ant-1.10.14.jar@src/test/test-data/b.jar@' \
+    -e 's@target/test-lib/xercesImpl-2.12.2.jar@src/test/test-data/c.jar@' \
+    src/test/test-data/{valid,optionally-existent}.conf
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_xpath_inject pom:properties '<argLine/>'
 

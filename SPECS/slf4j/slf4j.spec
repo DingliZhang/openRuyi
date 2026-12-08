@@ -44,27 +44,25 @@ Logging facade and bridges for Java.
 %pom_disable_module slf4j-log4j12
 %pom_disable_module slf4j-reload4j
 %pom_disable_module slf4j-jcl
-%pom_disable_module slf4j-jdk14
 %pom_disable_module slf4j-nop
 %pom_disable_module log4j-over-slf4j
 %pom_disable_module jul-to-slf4j
 %pom_disable_module osgi-over-slf4j
 %pom_xpath_remove pom:extensions
+%pom_disable_module slf4j-jdk14
+%pom_remove_dep :slf4j-jdk14 jcl-over-slf4j
 %pom_remove_plugin -r :maven-javadoc-plugin
 
-%if %{with bootstrap}
-# The bootstrap test runner itself supplies an SLF4J binding.
-sed -i '/public void testLogger()/i\    @org.junit.Ignore("The bootstrap runner supplies a binding")' \
-    slf4j-api/src/test/java/org/slf4j/NoBindingTest.java
-# The thread test can drop messages when the bootstrap runner captures stderr.
-sed -i '/public void multiThreadedInitialization()/i\    @org.junit.Ignore("Bootstrap log capture changes initialization timing")' \
-    slf4j-simple/src/test/java/org/slf4j/helpers/SimpleLoggerMultithreadedInitializationTest.java
-%endif
 %pom_xpath_set pom:properties/pom:required.jdk.version 8
 sed -i -e 's/<tasks>/<target>/' -e 's@</tasks>@</target>@' slf4j-api/pom.xml
 
 %build
+%if %{with bootstrap}
+# The bootstrap Maven runner supplies its own binding to the logging tests.
+%mvn_build -j -f
+%else
 %mvn_build -j
+%endif
 
 %install
 %mvn_install

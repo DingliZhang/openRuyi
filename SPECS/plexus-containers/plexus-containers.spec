@@ -48,6 +48,9 @@ Plexus component metadata and annotations.
 
 cp -p %{SOURCE1} .
 
+# Maven core only uses the component annotations.
+%pom_disable_module plexus-component-metadata
+
 %build
 %mvn_build -j
 

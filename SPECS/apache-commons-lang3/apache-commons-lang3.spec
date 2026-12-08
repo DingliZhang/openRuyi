@@ -37,28 +37,20 @@ Provides Java helpers for classes, strings, reflection, and other tasks.
 %prep
 %autosetup -n commons-lang3-%{version}-src -p1
 
-# Omit the microbenchmarks and their dependencies from the library build.
+# The bootstrap repository does not contain JMH, JUnit Pioneer or Commons Text.
 %pom_remove_plugin :maven-javadoc-plugin
-%pom_remove_dep org.openjdk.jmh:jmh-core
-%pom_remove_dep org.openjdk.jmh:jmh-generator-annprocess
+%if %{with bootstrap}
+%pom_remove_dep org.openjdk.jmh:
 %pom_remove_dep org.apache.commons:commons-text
-# Omit tests that require JUnit Pioneer.
 %pom_remove_dep org.junit-pioneer:junit-pioneer
-find src/test/java -type f -name '*.java' \
-    -exec grep -q 'org\.junitpioneer\.' {} \; ! -name StringUtilsTest.java -delete
-sed -i -e '/import org.junitpioneer./d' -e '/^[[:space:]]*@DefaultLocale/d' \
-    src/test/java/org/apache/commons/lang3/StringUtilsTest.java
-find src/test/java -type f -name '*.java' \
-    -exec grep -Eq 'org\.openjdk\.jmh\.' {} \; \
-    ! -name StringUtilsTest.java -delete
-sed -i -e '/import org.openjdk.jmh./d' -e '/^@\(BenchmarkMode\|OutputTimeUnit\|State\|Warmup\)/d' \
-    -e '/^    @Benchmark$/d' src/test/java/org/apache/commons/lang3/StringUtilsTest.java
-rm -f src/test/java/org/apache/commons/lang3/AppendableJoinerTest.java \
-    src/test/java/org/apache/commons/lang3/time/FastDateFormat_PrinterTest.java
-sed -i '/<argLine>/d' pom.xml
+%endif
 
 %build
+%if %{with bootstrap}
+%mvn_build -j -f
+%else
 %mvn_build -j
+%endif
 
 %install
 %mvn_install

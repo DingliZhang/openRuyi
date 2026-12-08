@@ -117,6 +117,9 @@ rm -r surefire-its
 %pom_remove_dep org.junit:junit-bom
 %pom_disable_module surefire-grouper
 %pom_remove_dep :surefire-grouper surefire-providers/common-junit48
+rm surefire-providers/common-junit48/src/test/java/org/apache/maven/surefire/common/junit48/{FilterFactoryTest,GroupMatcherCategoryFilter*Test}.java
+sed -i '/FilterFactoryTest/d' \
+    surefire-providers/common-junit48/src/test/java/org/apache/maven/surefire/common/junit48/JUnit4SuiteTest.java
 %pom_remove_dep :surefire-grouper surefire-providers/surefire-testng-utils
 rm surefire-providers/common-junit48/src/main/java/org/apache/maven/surefire/common/junit48/{FilterFactory,GroupMatcherCategoryFilter}.java
 rm surefire-providers/surefire-testng-utils/src/main/java/org/apache/maven/surefire/testng/utils/GroupMatcherMethodSelector.java

@@ -58,6 +58,7 @@ JSR 330 injection and Plexus integration.
 %pom_remove_dep :junit-bom
 %pom_change_dep :plexus-utils :::provided org.eclipse.sisu.plexus
 %pom_remove_plugin -r :bnd-maven-plugin
+%pom_remove_plugin -rf :maven-clean-plugin
 %pom_xpath_remove -rf pom:manifestFile
 %pom_remove_plugin -r :jacoco-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
@@ -72,6 +73,8 @@ JSR 330 injection and Plexus integration.
 %pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:executions" org.eclipse.sisu.inject
 %pom_xpath_remove pom:classpathDependencyExcludes org.eclipse.sisu.inject
 %pom_remove_dep -r org.apache.felix:org.apache.felix.framework
+%pom_remove_dep -r org.springframework.boot:spring-boot-test
+rm org.eclipse.sisu.plexus/src/test/java/org/eclipse/sisu/plexus/PlexusStrictClasspathScanningTest.java
 find . -type f -path '*/src/test/java/*.java' \
     -exec grep -Eq 'com\.google\.inject\.assistedinject|org\.apache\.felix' {} \; -delete
 %endif

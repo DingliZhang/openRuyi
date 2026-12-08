@@ -6,7 +6,6 @@
 
 # Maven and XMvn need this library in the ordinary build environment.
 %bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
 
 Name:           apache-commons-compress
 Version:        1.28.0
@@ -14,9 +13,8 @@ Release:        %autorelease
 Summary:        Archive and compression APIs for Java
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-compress/
-# Use the same source archive and version as the bootstrap toolchain.
-#!RemoteAsset:  sha256:59e36cb6fdfd42d395dcf6e3f4e09999364d3235838ce0f531e90b0b1796007c
-Source0:        %{fedora_source}/commons-compress.tar.zst/sha512/3a3ea14ca60c146f9ac7a58cd6c76e84aa5da81e9734a0f7ac61c608bb3524d720340fa3d5ec22dd046448725417d6f6eddce4814171d600413d2322532da938/commons-compress.tar.zst
+#!RemoteAsset:  sha256:5c870fa454221b24c81d10a28031a9183d55f2baab92c160ecc985e51a387662
+Source0:        https://archive.apache.org/dist/commons/compress/source/commons-compress-%{version}-src.tar.gz
 BuildArch:      noarch
 # JPB downstream patch for the offline toolchain.
 # https://github.com/fedora-java/javapackages-bootstrap/blob/1.28.0/patches/commons-compress/0001-Remove-Brotli-compressor.patch
@@ -47,7 +45,7 @@ BuildRequires:  mvn(org.tukaani:xz)
 Archive and compression APIs for Java.
 
 %prep
-%autosetup -n downstream/commons-compress -p1
+%autosetup -n commons-compress-%{version}-src -p1
 
 %pom_remove_dep io.airlift:aircompressor
 %pom_remove_dep com.github.luben:zstd-jni
