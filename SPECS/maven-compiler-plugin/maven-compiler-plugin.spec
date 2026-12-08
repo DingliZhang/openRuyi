@@ -59,6 +59,7 @@ export JAVA_HOME=%{java_home}
 %mvn_install
 
 %files -f .mfiles
+%doc README.md
 %license LICENSE NOTICE
 
 %changelog

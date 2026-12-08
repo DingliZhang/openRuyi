@@ -20,6 +20,7 @@ Patch1:         2000-prefer-packaged-maven-artifacts.patch
 
 BuildRequires:  coreutils
 BuildRequires:  pkgconfig(python3)
+BuildRequires:  python-srpm-macros
 BuildRequires:  python3dist(lxml)
 BuildRequires:  python3dist(pytest)
 BuildRequires:  python3dist(setuptools)
@@ -62,7 +63,8 @@ Requires:       mvn(org.fedoraproject.xmvn:xmvn-mojo)
 %description    -n maven-local
 Build environment for Maven projects that resolve artifacts from RPM
 packages. It includes Maven packaging macros, dependency generators, and
-the plugins required by the standard Maven lifecycle.
+plugins for processing resources, compiling sources, running tests, and
+packaging JARs.
 
 %package        -n python3-javapackages
 Summary:        Python support for Java packaging
@@ -99,6 +101,8 @@ sed -i \
 
 %install
 ./install
+# The upstream installer compiles both normal and optimized bytecode.
+%{__brp_python_hardlink}
 sort -u -o files-filesystem files-filesystem
 ln -sfn ../../bin/abs2rel %{buildroot}%{_datadir}/java-utils/abs2rel.sh
 sed -i 's/\.[17]$/&*/' files-tools files-common

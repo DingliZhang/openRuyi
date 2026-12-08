@@ -32,6 +32,7 @@ Command-line argument parser for Java.
 
 %prep
 %autosetup -n jcommander-%{version}
+chmod 0644 license.txt
 
 %build
 mkdir classes

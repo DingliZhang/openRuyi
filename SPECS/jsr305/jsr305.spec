@@ -44,6 +44,7 @@ jar --create --file jsr305.jar -C classes .
 %mvn_install
 
 %files -f .mfiles
+%license ri/LICENSE
 
 %changelog
 %autochangelog

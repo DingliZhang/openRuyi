@@ -56,6 +56,7 @@ before Maven packages them.
 %mvn_install
 
 %files -f .mfiles
+%doc README.md
 %license LICENSE NOTICE
 
 %changelog

@@ -56,6 +56,7 @@ test JAR archives.
 %mvn_install
 
 %files -f .mfiles
+%doc README.md
 %license LICENSE NOTICE
 
 %changelog
