@@ -28,6 +28,8 @@ Patch2:         2002-unshade-dependencies.patch
 # Downstream fix for Surefire's override after unshading Maven Shared Utils.
 # https://github.com/apache/maven-shared-utils/blob/maven-shared-utils-3.4.2/src/main/java/org/apache/maven/shared/utils/cli/Commandline.java
 Patch3:         2003-preserve-fork-environment-exclusions.patch
+# Use the unshaded dependencies when assembling the test runtime classpath.
+Patch4:         2004-use-unshaded-libraries-in-the-test-classpath.patch
 
 BuildRequires:  unzip
 %if %{with bootstrap}

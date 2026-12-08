@@ -1,0 +1,243 @@
+Subject: Populate the Surefire classpath with unshaded libraries
+
+Resolve the four system artifacts in both launch paths. Looking up the
+shaded artifact after removing it from the POM supplies a null entry to
+the in-process classpath builder.
+
+Upstream-Status: Not submitted
+
+SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+SPDX-License-Identifier: MulanPSL-2.0
+
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/AbstractSurefireMojo.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/AbstractSurefireMojo.java
+@@ -1760,16 +1760,7 @@
+         getConsoleLogger().debug(testClasspath.getCompactLogMessage("test(compact) classpath:"));
+         getConsoleLogger().debug(providerClasspath.getCompactLogMessage("provider(compact) classpath:"));
+ 
+-        Artifact[] additionalInProcArtifacts = {
+-            getCommonArtifact(),
+-            getBooterArtifact(),
+-            getExtensionsArtifact(),
+-            getApiArtifact(),
+-            getSpiArtifact(),
+-            getLoggerApiArtifact(),
+-            getSurefireSharedUtilsArtifact()
+-        };
+-        Set<Artifact> inProcArtifacts = retainInProcArtifactsUnique(providerArtifacts, additionalInProcArtifacts);
++        Set<Artifact> inProcArtifacts = retainInProcArtifactsUnique(providerArtifacts, getInProcArtifacts());
+         Classpath inProcClasspath = createInProcClasspath(providerClasspath, inProcArtifacts);
+         getConsoleLogger().debug(inProcClasspath.getLogMessage("in-process classpath:"));
+         getConsoleLogger().debug(inProcClasspath.getCompactLogMessage("in-process(compact) classpath:"));
+@@ -1883,16 +1874,7 @@
+                 isMainDescriptor ? getTestClassesDirectory() : null,
+                 isMainDescriptor);
+ 
+-        Artifact[] additionalInProcArtifacts = {
+-            getCommonArtifact(),
+-            getBooterArtifact(),
+-            getExtensionsArtifact(),
+-            getApiArtifact(),
+-            getSpiArtifact(),
+-            getLoggerApiArtifact(),
+-            getSurefireSharedUtilsArtifact()
+-        };
+-        Set<Artifact> inProcArtifacts = retainInProcArtifactsUnique(providerArtifacts, additionalInProcArtifacts);
++        Set<Artifact> inProcArtifacts = retainInProcArtifactsUnique(providerArtifacts, getInProcArtifacts());
+         Classpath inProcClasspath = createInProcClasspath(providerClasspath, inProcArtifacts);
+ 
+         ModularClasspathConfiguration classpathConfiguration = new ModularClasspathConfiguration(
+@@ -1934,8 +1916,20 @@
+         return getPluginArtifactMap().get("org.apache.maven.surefire:surefire-api");
+     }
+ 
+-    private Artifact getSurefireSharedUtilsArtifact() {
+-        return getPluginArtifactMap().get("org.apache.maven.surefire:surefire-shared-utils");
++    private Artifact[] getInProcArtifacts() {
++        Map<String, Artifact> pluginArtifacts = getPluginArtifactMap();
++        return new Artifact[] {
++            getCommonArtifact(),
++            getBooterArtifact(),
++            getExtensionsArtifact(),
++            getApiArtifact(),
++            getSpiArtifact(),
++            getLoggerApiArtifact(),
++            pluginArtifacts.get("org.apache.maven.shared:maven-shared-utils"),
++            pluginArtifacts.get("commons-io:commons-io"),
++            pluginArtifacts.get("org.apache.commons:commons-lang3"),
++            pluginArtifacts.get("org.apache.commons:commons-compress")
++        };
+     }
+ 
+     private Artifact getLoggerApiArtifact() {
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoTest.java
+@@ -474,16 +474,6 @@
+                 "org.apache.maven.surefire", "surefire-booter", createFromVersion("1"), "runtime", "jar", "", handler);
+         booter.setFile(mockFile("surefire-booter.jar"));
+ 
+-        Artifact utils = new DefaultArtifact(
+-                "org.apache.maven.surefire",
+-                "surefire-shared-utils",
+-                createFromVersion("1"),
+-                "runtime",
+-                "jar",
+-                "",
+-                handler);
+-        utils.setFile(mockFile("surefire-shared-utils.jar"));
+-
+         Map<String, Artifact> providerArtifactsMap = new HashMap<>();
+         providerArtifactsMap.put("org.apache.maven.surefire:maven-surefire-common", common);
+         providerArtifactsMap.put("org.apache.maven.surefire:surefire-extensions-api", ext);
+@@ -491,7 +481,7 @@
+         providerArtifactsMap.put("org.apache.maven.surefire:surefire-logger-api", loggerApi);
+         providerArtifactsMap.put("org.apache.maven.surefire:surefire-extensions-spi", spi);
+         providerArtifactsMap.put("org.apache.maven.surefire:surefire-booter", booter);
+-        providerArtifactsMap.put("org.apache.maven.surefire:surefire-shared-utils", utils);
++        addUnshadedArtifacts(providerArtifactsMap, handler);
+ 
+         when(mojo.getPluginArtifactMap()).thenReturn(providerArtifactsMap);
+ 
+@@ -543,8 +533,8 @@
+                         "provider classpath:  surefire-provider.jar",
+                         "test(compact) classpath:  test-classes  classes  junit.jar  hamcrest.jar",
+                         "provider(compact) classpath:  surefire-provider.jar",
+-                        "in-process classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  surefire-shared-utils.jar",
+-                        "in-process(compact) classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  surefire-shared-utils.jar");
++                        "in-process classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  maven-shared-utils.jar  commons-io.jar  commons-lang3.jar  commons-compress.jar",
++                        "in-process(compact) classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  maven-shared-utils.jar  commons-io.jar  commons-lang3.jar  commons-compress.jar");
+ 
+         assertThat(conf.getClassLoaderConfiguration()).isSameAs(classLoaderConfiguration);
+ 
+@@ -656,16 +646,6 @@
+                 "org.apache.maven.surefire", "surefire-booter", createFromVersion("1"), "runtime", "jar", "", handler);
+         booter.setFile(mockFile("surefire-booter.jar"));
+ 
+-        Artifact utils = new DefaultArtifact(
+-                "org.apache.maven.surefire",
+-                "surefire-shared-utils",
+-                createFromVersion("1"),
+-                "runtime",
+-                "jar",
+-                "",
+-                handler);
+-        utils.setFile(mockFile("surefire-shared-utils.jar"));
+-
+         Map<String, Artifact> providerArtifactsMap = new HashMap<>();
+         providerArtifactsMap.put("org.apache.maven.surefire:maven-surefire-common", common);
+         providerArtifactsMap.put("org.apache.maven.surefire:surefire-extensions-api", ext);
+@@ -673,7 +653,7 @@
+         providerArtifactsMap.put("org.apache.maven.surefire:surefire-logger-api", loggerApi);
+         providerArtifactsMap.put("org.apache.maven.surefire:surefire-extensions-spi", spi);
+         providerArtifactsMap.put("org.apache.maven.surefire:surefire-booter", booter);
+-        providerArtifactsMap.put("org.apache.maven.surefire:surefire-shared-utils", utils);
++        addUnshadedArtifacts(providerArtifactsMap, handler);
+ 
+         when(mojo.getPluginArtifactMap()).thenReturn(providerArtifactsMap);
+ 
+@@ -733,7 +713,7 @@
+         artifacts.put("org.apache.maven.surefire:surefire-logger-api", dummyArtifact);
+         artifacts.put("org.apache.maven.surefire:surefire-extensions-spi", dummyArtifact);
+         artifacts.put("org.apache.maven.surefire:surefire-booter", dummyArtifact);
+-        artifacts.put("org.apache.maven.surefire:surefire-shared-utils", dummyArtifact);
++        addUnshadedArtifacts(artifacts, handler);
+         mojo.setPluginArtifactMap(artifacts);
+ 
+         ResolvePathResult resolvePathResult = mock(ResolvePathResult.class);
+@@ -2460,6 +2440,20 @@
+         assertThat(result.getClasses()).isEmpty();
+     }
+ 
++    static void addUnshadedArtifacts(Map<String, Artifact> artifacts, ArtifactHandler handler) {
++        for (String coordinate : asList(
++                "org.apache.maven.shared:maven-shared-utils",
++                "commons-io:commons-io",
++                "org.apache.commons:commons-lang3",
++                "org.apache.commons:commons-compress")) {
++            String[] parts = coordinate.split(":");
++            Artifact artifact = new DefaultArtifact(
++                    parts[0], parts[1], createFromVersion("1"), "runtime", "jar", "", handler);
++            artifact.setFile(mockFile(parts[1] + ".jar"));
++            artifacts.put(coordinate, artifact);
++        }
++    }
++
+     private static File mockFile(String absolutePath) {
+         File f = mock(File.class);
+         when(f.getAbsolutePath()).thenReturn(absolutePath);
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoJava7PlusTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoJava7PlusTest.java
+@@ -199,16 +199,6 @@
+                 "org.apache.maven.surefire", "surefire-booter", createFromVersion("1"), "runtime", "jar", "", handler);
+         booter.setFile(mockFile("surefire-booter.jar"));
+ 
+-        Artifact utils = new DefaultArtifact(
+-                "org.apache.maven.surefire",
+-                "surefire-shared-utils",
+-                createFromVersion("1"),
+-                "runtime",
+-                "jar",
+-                "",
+-                handler);
+-        utils.setFile(mockFile("surefire-shared-utils.jar"));
+-
+         Map<String, Artifact> artifacts = new HashMap<>();
+         artifacts.put("org.apache.maven.surefire:maven-surefire-common", common);
+         artifacts.put("org.apache.maven.surefire:surefire-extensions-api", ext);
+@@ -216,7 +206,7 @@
+         artifacts.put("org.apache.maven.surefire:surefire-logger-api", loggerApi);
+         artifacts.put("org.apache.maven.surefire:surefire-extensions-spi", spi);
+         artifacts.put("org.apache.maven.surefire:surefire-booter", booter);
+-        artifacts.put("org.apache.maven.surefire:surefire-shared-utils", utils);
++        AbstractSurefireMojoTest.addUnshadedArtifacts(artifacts, handler);
+         when(mojo.getPluginArtifactMap()).thenReturn(artifacts);
+ 
+         ProviderInfo providerInfo = mock(ProviderInfo.class);
+@@ -259,8 +249,8 @@
+                         "test(compact) classpath:  non-modular.jar  junit.jar  hamcrest.jar",
+                         "test(compact) modulepath:  modular.jar  classes",
+                         "provider(compact) classpath:  surefire-provider.jar",
+-                        "in-process classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  surefire-shared-utils.jar",
+-                        "in-process(compact) classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  surefire-shared-utils.jar");
++                        "in-process classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  maven-shared-utils.jar  commons-io.jar  commons-lang3.jar  commons-compress.jar",
++                        "in-process(compact) classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  maven-shared-utils.jar  commons-io.jar  commons-lang3.jar  commons-compress.jar");
+ 
+         assertThat(conf).isNotNull();
+         assertThat(conf.isShadefire()).isFalse();
+@@ -369,16 +359,6 @@
+                 "org.apache.maven.surefire", "surefire-booter", createFromVersion("1"), "runtime", "jar", "", handler);
+         booter.setFile(mockFile("surefire-booter.jar"));
+ 
+-        Artifact utils = new DefaultArtifact(
+-                "org.apache.maven.surefire",
+-                "surefire-shared-utils",
+-                createFromVersion("1"),
+-                "runtime",
+-                "jar",
+-                "",
+-                handler);
+-        utils.setFile(mockFile("surefire-shared-utils.jar"));
+-
+         Map<String, Artifact> artifacts = new HashMap<>();
+         artifacts.put("org.apache.maven.surefire:maven-surefire-common", common);
+         artifacts.put("org.apache.maven.surefire:surefire-extensions-api", ext);
+@@ -386,7 +366,7 @@
+         artifacts.put("org.apache.maven.surefire:surefire-logger-api", loggerApi);
+         artifacts.put("org.apache.maven.surefire:surefire-extensions-spi", spi);
+         artifacts.put("org.apache.maven.surefire:surefire-booter", booter);
+-        artifacts.put("org.apache.maven.surefire:surefire-shared-utils", utils);
++        AbstractSurefireMojoTest.addUnshadedArtifacts(artifacts, handler);
+         when(mojo.getPluginArtifactMap()).thenReturn(artifacts);
+ 
+         ProviderInfo providerInfo = mock(ProviderInfo.class);
+@@ -417,8 +397,8 @@
+                         "test(compact) classpath:",
+                         "test(compact) modulepath:  test-classes  classes  modular.jar  non-modular.jar  junit.jar  hamcrest.jar",
+                         "provider(compact) classpath:  surefire-provider.jar",
+-                        "in-process classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  surefire-shared-utils.jar",
+-                        "in-process(compact) classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  surefire-shared-utils.jar");
++                        "in-process classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  maven-shared-utils.jar  commons-io.jar  commons-lang3.jar  commons-compress.jar",
++                        "in-process(compact) classpath:  surefire-provider.jar  maven-surefire-common.jar  surefire-booter.jar  surefire-extensions-api.jar  surefire-api.jar  surefire-extensions-spi.jar  surefire-logger-api.jar  maven-shared-utils.jar  commons-io.jar  commons-lang3.jar  commons-compress.jar");
+ 
+         assertThat(conf).isNotNull();
+         assertThat(conf.isShadefire()).isFalse();
