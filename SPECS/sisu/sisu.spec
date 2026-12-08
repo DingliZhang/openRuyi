@@ -70,8 +70,8 @@ JSR 330 injection and Plexus integration.
 %if %{with bootstrap}
 %pom_remove_dep -r com.google.inject.extensions:guice-assistedinject
 %pom_xpath_remove -rf "pom:execution[starts-with(pom:id, 'guice')]"
-%pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:executions" org.eclipse.sisu.inject
-%pom_xpath_remove pom:classpathDependencyExcludes org.eclipse.sisu.inject
+%pom_xpath_remove -r "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:executions"
+%pom_xpath_remove -r pom:classpathDependencyExcludes
 %pom_remove_dep -r org.apache.felix:org.apache.felix.framework
 %pom_remove_dep -r org.springframework.boot:spring-boot-test
 rm org.eclipse.sisu.plexus/src/test/java/org/eclipse/sisu/plexus/PlexusStrictClasspathScanningTest.java

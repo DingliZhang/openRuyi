@@ -11,7 +11,7 @@
 Name:           plexus-containers
 Version:        2.2.0
 Release:        %autorelease
-Summary:        Plexus component metadata and annotations
+Summary:        Plexus component annotations
 License:        Apache-2.0 AND MIT AND xpp
 URL:            https://github.com/codehaus-plexus/plexus-containers
 # Use the same source archive and version as the bootstrap toolchain.
@@ -25,23 +25,13 @@ BuildArch:      noarch
 BuildRequires:  javapackages-bootstrap
 %else
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.thoughtworks.qdox:qdox)
-BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
-BuildRequires:  mvn(org.apache.maven:maven-core)
-BuildRequires:  mvn(org.apache.maven:maven-model)
-BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-testing)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.codehaus.plexus:plexus:pom:)
-BuildRequires:  mvn(org.jdom:jdom2)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
-BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.slf4j:slf4j-simple)
 %endif
 
 %description
-Plexus component metadata and annotations.
+Annotations for components managed by a Plexus container.
 
 %prep
 %autosetup -n downstream/plexus-containers -p1

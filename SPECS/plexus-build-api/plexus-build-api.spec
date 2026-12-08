@@ -37,6 +37,25 @@ cp -p %{SOURCE1} .
 %pom_remove_parent
 %pom_change_dep :plexus-container-default org.eclipse.sisu:org.eclipse.sisu.plexus:1.0.0
 %pom_remove_plugin -rf :maven-javadoc-plugin
+%pom_remove_plugin :plexus-maven-plugin
+
+# Register the default build context without the retired descriptor generator.
+mkdir -p src/main/resources/META-INF/plexus
+cat > src/main/resources/META-INF/plexus/components.xml <<'COMPONENTS'
+<component-set>
+  <components>
+    <component>
+      <role>org.sonatype.plexus.build.incremental.BuildContext</role>
+      <role-hint>default</role-hint>
+      <implementation>org.sonatype.plexus.build.incremental.DefaultBuildContext</implementation>
+    </component>
+  </components>
+</component-set>
+COMPONENTS
+
+# The empty scanner has no results to sort.
+sed -i '/public class EmptyScanner implements Scanner {/a\    public void setFilenameComparator(java.util.Comparator<String> comparator) {}' \
+    src/main/java/org/sonatype/plexus/build/incremental/EmptyScanner.java
 
 %build
 %mvn_build -j -- -Dmaven.compiler.release=8

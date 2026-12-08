@@ -33,10 +33,8 @@ Low-level HTTP implementation for Java.
 
 %pom_disable_module httpcore-ab
 %pom_disable_module httpcore-osgi
-# Test the NIO transport with the JDK SSL provider.
-%pom_remove_dep org.conscrypt:conscrypt-openjdk-uber httpcore-nio
-find httpcore-nio/src/test/java -type f -name '*.java' \
-    -exec grep -q 'org\.conscrypt\.' {} \; -delete
+# Maven's HTTP transport uses the blocking HTTP library.
+%pom_disable_module httpcore-nio
 
 %pom_remove_plugin -r :maven-javadoc-plugin
 

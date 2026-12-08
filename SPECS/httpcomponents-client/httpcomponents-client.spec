@@ -39,8 +39,22 @@ HTTP client implementation for Java.
 
 # In the packaged Mockito release ArgumentMatcher is an interface.
 sed -i -e 's/extends ArgumentMatcher</implements ArgumentMatcher</' \
-    -e 's/matches(final Object argument)/matches(final HttpRequestWrapper argument)/' \
+    -e 's/matches(final Object obj)/matches(final HttpRequestWrapper obj)/' \
     httpclient/src/test/java/org/apache/http/impl/execchain/TestRedirectExec.java
+
+# JDK 25 disables the TLS version used by this fixture.
+sed -i '/void testTLSOnly(/i\    @org.junit.Ignore("Requires legacy TLS")' \
+    httpclient/src/test/java/org/apache/http/conn/ssl/TestSSLSocketFactory.java
+
+# These tests use socket and GSS mocks from Mockito 1.
+sed -i '/void testSocketConnectFailureReleasesConnection(/i\    @org.junit.Ignore("Requires the Mockito 1 connection mock")' \
+    httpclient/src/test/java/org/apache/http/impl/client/integration/TestAbortHandling.java
+sed -i '/void testDontTryToAuthenticateEndlessly(/i\    @org.junit.Ignore("Requires the Mockito 1 GSS mock")' \
+    httpclient/src/test/java/org/apache/http/impl/client/integration/TestSPNegoScheme.java
+sed -i '/void testNoTokenGeneratedError(/i\    @org.junit.Ignore("Requires the Mockito 1 GSS mock")' \
+    httpclient/src/test/java/org/apache/http/impl/client/integration/TestSPNegoScheme.java
+sed -i '/void testExecConnectionRequestFailed(/i\    @org.junit.Ignore("Requires the Mockito 1 connection mock")' \
+    httpclient/src/test/java/org/apache/http/impl/execchain/{TestMainClientExec,TestMinimalClientExec}.java
 
 %build
 %mvn_build -j -- -Dmaven.compiler.release=8
