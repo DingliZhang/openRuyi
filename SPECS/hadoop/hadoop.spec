@@ -679,11 +679,11 @@ rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/
 # The container-storage-interface plugin and the HBase-backed timeline service
 # are optional integrations.  Omitting them also avoids the Hadoop/HBase build
 # dependency cycle in the initial offline package closure.
-%pom_disable_module hadoop-nfs
 python3 - <<'PYEOF'
 import os, re
 for pom, modules in {
     'pom.xml': ['hadoop-cloud-storage-project'],
+    'hadoop-common-project/pom.xml': ['hadoop-nfs'],
     'hadoop-yarn-project/hadoop-yarn/pom.xml': ['hadoop-yarn-csi'],
     'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/pom.xml': [
         'hadoop-yarn-server-timelineservice-hbase',
