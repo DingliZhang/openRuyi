@@ -140,7 +140,9 @@ for path in [
     base + '/oncrpc',
     base + '/portmap',
     base + '/http',
-    base + '/ha',
+    base + '/ha/ActiveStandbyElector.java',
+    base + '/ha/ZKFailoverController.java',
+    base + '/ha/ZKFCRpcServer.java',
     base + '/util/curator',
     base + '/util/ZKUtil.java',
     base + '/io/compress/snappy',
@@ -169,10 +171,6 @@ open(p, 'w').write(s)
 
 p = base + '/ipc/Server.java'
 s = open(p).read()
-s = s.replace('import org.apache.hadoop.ha.HealthCheckFailedException;\n', '')
-s = s.replace('''    this.exceptionsHandler.addTerseLoggingExceptions(
-        HealthCheckFailedException.class);
-''', '')
 open(p, 'w').write(s)
 
 p = base + '/security/SecurityUtil.java'
