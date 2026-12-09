@@ -92,7 +92,7 @@ build_module kerb-util -cp "target/kerby-asn1.jar:target/kerby-util.jar:target/k
 
 %check
 jar tf target/kerb-core.jar | grep -Fx 'org/apache/kerby/kerberos/kerb/KrbException.class'
-jar tf target/kerb-util.jar | grep -Fx 'org/apache/kerby/kerberos/kerb/util/EncryptionUtil.class'
+jar tf target/kerb-util.jar | grep -Fx 'org/apache/kerby/kerberos/kerb/keytab/Keytab.class'
 
 %files -f .mfiles
 %license LICENSE NOTICE
