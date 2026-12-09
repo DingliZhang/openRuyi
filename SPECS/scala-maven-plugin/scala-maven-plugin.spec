@@ -49,7 +49,7 @@ rm -f \
     src/main/java/scala_maven/ScalaHelpMojo.java \
     src/main/java/scala_maven/ScalaRunMojo.java \
     src/main/java/scala_maven/ScalaScriptMojo.java
-%patch0 -p1
+%patch -P 0 -p1
 
 %pom_remove_dep org.scala-sbt:zinc_2.13
 %pom_remove_dep org.apache.maven.reporting:maven-reporting-api
