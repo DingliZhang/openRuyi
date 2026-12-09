@@ -35,7 +35,7 @@ cat > zstd-jni.pom <<'POM'
 POM
 %build
 install -d target/classes target/native-build
-(cd target/native-build && cmake ../../ && make -j%{?_smp_mflags})
+(cd target/native-build && cmake ../../ && make %{?_smp_mflags})
 find src/main/java -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/java-sources
 javac --release 11 -encoding UTF-8 -d target/classes @target/java-sources
 install -d target/classes/linux/amd64
@@ -47,7 +47,6 @@ jar --create --file target/zstd-jni.jar -C target/classes .
 %check
 jar tf target/zstd-jni.jar | grep -Fx 'linux/amd64/libzstd-jni-1.5.7-6.so'
 jar tf target/zstd-jni.jar | grep -Fx 'com/github/luben/zstd/Zstd.class'
-java -cp target/zstd-jni.jar -e 'com.github.luben.zstd.Zstd' 2>/dev/null || true
 %files -f .mfiles
 %license LICENSE
 %changelog
