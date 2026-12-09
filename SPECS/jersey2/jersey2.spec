@@ -54,6 +54,11 @@ install -d jersey-container-servlet
 cp -p jersey-common/META-INF/LICENSE.md LICENSE
 cp -p jersey-common/META-INF/NOTICE.md NOTICE
 python3 - <<'PYEOF'
+p = 'jersey-common/org/glassfish/jersey/internal/jsr166/SubmissionPublisher.java'
+s = open(p).read().replace('    @sun.misc.Contended\n', '')
+open(p, 'w').write(s)
+PYEOF
+python3 - <<'PYEOF'
 import os
 p = 'jersey-container-servlet-core/org/glassfish/jersey/servlet/internal/PersistenceUnitBinder.java'
 if os.path.exists(p):
