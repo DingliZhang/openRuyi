@@ -100,6 +100,7 @@ BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api) = 2.3.3
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 2.1.6
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
+BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) = 4.0.4
@@ -141,6 +142,7 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_plugin -r :build-helper-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
+%pom_remove_dep -r org.apache.hadoop:hadoop-minikdc
 %pom_remove_dep -r org.xerial.snappy:snappy-java
 %pom_remove_dep -r com.nimbusds:nimbus-jose-jwt
 %pom_remove_dep -r org.apache.zookeeper:zookeeper
