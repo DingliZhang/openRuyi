@@ -99,8 +99,9 @@ Requires:       java-25-openjdk-headless
 
 %description
 Apache Spark provides distributed SQL, streaming, and general data
-processing. This package includes the Spark submission client, shell,
-SQL CLI, and YARN integration.
+processing. This bootstrap package includes the Spark submission client,
+SparkPi example, and YARN integration. SQL, streaming, MLlib, GraphX, and
+Spark Connect are not part of this reduced build.
 
 %prep
 %autosetup -n spark-%{version}
@@ -139,11 +140,43 @@ for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
     s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.spark</groupId>\s*<artifactId>spark-(?:mllib|mllib-local|graphx)_\$\{scala\.binary\.version\}</artifactId>.*?</dependency>', '\n', s)
     if s2 != s:
         open(path, 'w').write(s2)
-for root in ['examples/src/main/java/org/apache/spark/examples/ml',
-             'examples/src/main/scala/org/apache/spark/examples/ml',
-             'examples/src/main/scala/org/apache/spark/examples/graphx']:
-    if os.path.isdir(root):
-        shutil.rmtree(root)
+# Keep only the SparkPi examples required by the package smoke test.  This
+# avoids the SQL, streaming, Kafka, MLlib, and GraphX example dependency closure.
+keep = {'SparkPi.scala', 'JavaSparkPi.java'}
+for root in ['examples/src/main/java', 'examples/src/main/scala']:
+    if not os.path.isdir(root):
+        continue
+    for dirpath, dirnames, filenames in os.walk(root, topdown=False):
+        for filename in filenames:
+            if filename not in keep:
+                os.unlink(os.path.join(dirpath, filename))
+        if not os.listdir(dirpath):
+            os.rmdir(dirpath)
+
+# Reduce the reactor to the modules needed by core Spark, SparkPi, the launcher,
+# assembly, and YARN.  SQL/Arrow, streaming, connect, Kafka, Avro, protobuf,
+# and REPL support are outside this bootstrap package.
+root_pom = 'pom.xml'
+text = open(root_pom).read()
+for module in [
+    'tools', 'streaming', 'sql/api', 'sql/catalyst', 'sql/core', 'sql/hive',
+    'sql/pipelines', 'sql/connect/server', 'sql/connect/common',
+    'sql/connect/client/jdbc', 'sql/connect/client/jvm', 'repl',
+    'connector/kafka-0-10-token-provider', 'connector/kafka-0-10',
+    'connector/kafka-0-10-assembly', 'connector/kafka-0-10-sql',
+    'connector/avro', 'connector/protobuf', 'sql/hive-thriftserver',
+]:
+    text = re.sub(r'\s*<module>' + re.escape(module) + r'</module>', '', text)
+open(root_pom, 'w').write(text)
+
+artifact_pattern = re.compile(
+    r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.spark</groupId>\s*'
+    r'<artifactId>spark-(?:streaming|sql|hive|repl|connect|avro|protobuf|sql-kafka-0-10|streaming-kafka-0-10)[^<]*</artifactId>.*?</dependency>')
+for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
+    text = open(path).read()
+    updated = artifact_pattern.sub('\n', text)
+    if updated != text:
+        open(path, 'w').write(updated)
 PYEOF
 
 python3 - <<'PYEOF'
