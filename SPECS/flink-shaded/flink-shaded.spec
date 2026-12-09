@@ -19,6 +19,8 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache:apache:pom:23)
+BuildRequires:  mvn(org.apache:apache-jar-resource-bundle)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-analysis)
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
@@ -40,11 +42,25 @@ reactor.
 %pom_disable_module flink-shaded-zookeeper-parent
 %pom_disable_module flink-shaded-swagger
 %pom_remove_plugin -r :flatten-maven-plugin
-%pom_remove_plugin -r :maven-remote-resources-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_remove_plugin -r :apache-rat-plugin
 %pom_remove_plugin -r :maven-gpg-plugin
 sed -i 's|<guava.version>33.5.0-jre</guava.version>|<guava.version>33.4.8-jre</guava.version>|' pom.xml
+python3 - <<'PYEOF'
+p = 'pom.xml'
+s = open(p).read()
+needle = '                <plugin>\n                    <!-- Used to resolve variables in the \'version\' tag -->'
+insert = '''                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-remote-resources-plugin</artifactId>
+                    <version>3.1.0</version>
+                </plugin>
+
+'''
+if needle not in s:
+    raise SystemExit('pluginManagement insertion point not found')
+open(p, 'w').write(s.replace(needle, insert + needle, 1))
+PYEOF
 sed -i 's|<version>3.6.0</version>|<version>3.6.2</version>|' pom.xml
 
 %build
