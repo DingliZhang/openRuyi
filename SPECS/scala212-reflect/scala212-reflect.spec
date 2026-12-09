@@ -5,23 +5,23 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global scala_bootstrap %{_libexecdir}/scala212-bootstrap
-%global java_home       %{_prefix}/lib64/jvm/java-17-openjdk
+%global java_home       %{_prefix}/lib64/jvm/java-25-openjdk
 
 Name:           scala212-reflect
-Version:        2.12.20
+Version:        2.12.21
 Release:        %autorelease
 Summary:        Scala 2.12 reflection library
 License:        Apache-2.0
 URL:            https://www.scala-lang.org/
 VCS:            git:https://github.com/scala/scala.git
-#!RemoteAsset:  sha256:3ee24d57bfda0f57d32ba46cb6db8ccdbea359b9ffa50e854c8138e477f3ad22
+#!RemoteAsset:  sha256:2f77be2791275ba2b5d5309e8222e38d613b72bbd317981ca64f64c991257a1d
 Source0:        https://github.com/scala/scala/archive/refs/tags/v%{version}.tar.gz#/scala-%{version}.tar.gz
 # Use the Aliyun Maven Central mirror for the release POM.
-#!RemoteAsset:  sha256:6151c44b5ec49f7e9555450d6ace47e994129b511119cf364045e18864af8e96
+#!RemoteAsset:  sha256:66dc35aa4123efd8a550b963d82fdfa2bad17878d627647e39967acb4b7b4167
 Source1:        https://maven.aliyun.com/repository/central/org/scala-lang/scala-reflect/%{version}/scala-reflect-%{version}.pom
 BuildArch:      noarch
 
-BuildRequires:  java-17-openjdk-devel
+BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  scala212-bootstrap
 BuildRequires:  mvn(org.scala-lang:scala-library:%{version})
