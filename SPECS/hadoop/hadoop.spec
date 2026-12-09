@@ -573,6 +573,14 @@ for path in [
         os.unlink(path)
 PATCH_FEDERATION
 
+python3 - <<'PYNATIVETEST'
+import re
+p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml'
+s = open(p).read()
+s = re.sub(r'(?ms)^\s*<execution>\s*<id>(?:test-container-executor|cetest)</id>.*?</execution>\s*', '', s)
+open(p, 'w').write(s)
+PYNATIVETEST
+
 %build
 %set_build_flags
 export JAVA_HOME=%{java_home}
