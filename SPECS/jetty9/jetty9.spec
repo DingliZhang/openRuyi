@@ -96,6 +96,12 @@ methods = """        @Override
         {
         }
 
+        @Override
+        public ServletRegistration.Dynamic addJspFile(String servletName, String jspFile)
+        {
+            return null;
+        }
+
 """
 if needle not in s:
     raise SystemExit('StaticContext insertion point not found')
