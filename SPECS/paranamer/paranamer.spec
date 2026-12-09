@@ -21,6 +21,7 @@ BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
+BuildRequires:  mvn(javax.inject:javax.inject)
 
 %description
 ParaNamer discovers constructor and method parameter names using reflection,
@@ -37,13 +38,16 @@ cat > paranamer.pom <<'POM'
   <artifactId>paranamer</artifactId>
   <version>%{version}</version>
   <packaging>jar</packaging>
+  <dependencies>
+    <dependency><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1.0.5</version><optional>true</optional></dependency>
+  </dependencies>
 </project>
 POM
 
 %build
 install -d target/classes
 find com -type f -name '*.java' -print | LC_ALL=C sort > sources
-javac --release 8 -encoding UTF-8 -d target/classes @sources
+javac --release 8 -encoding UTF-8 -cp "$(xmvn-resolve javax.inject:javax.inject)" -d target/classes @sources
 cp -a META-INF target/classes/ 2>/dev/null || true
 jar --create --file target/paranamer.jar -C target/classes .
 %mvn_artifact paranamer.pom target/paranamer.jar
