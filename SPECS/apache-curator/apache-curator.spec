@@ -25,7 +25,7 @@ BuildRequires:  unzip
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
-BuildRequires:  mvn(com.google.guava:failureaccess) = 1.0.3
+BuildRequires:  mvn(com.google.guava:failureaccess:1.0.3) = 1.0.3
 BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper) = 3.8.6
 BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
@@ -55,7 +55,7 @@ POMS
 zk=$(xmvn-resolve org.apache.zookeeper:zookeeper:3.8.6)
 jute=$(xmvn-resolve org.apache.zookeeper:zookeeper-jute:3.8.6)
 guava=$(xmvn-resolve com.google.guava:guava:33.4.8-jre)
-failureaccess=$(xmvn-resolve com.google.guava:failureaccess:1.0.3)
+failureaccess=$(xmvn-resolve com.google.guava:failureaccess)
 slf4j=$(xmvn-resolve org.slf4j:slf4j-api:2.0.17)
 jackson_core=$(xmvn-resolve com.fasterxml.jackson.core:jackson-core)
 jackson_databind=$(xmvn-resolve com.fasterxml.jackson.core:jackson-databind)
