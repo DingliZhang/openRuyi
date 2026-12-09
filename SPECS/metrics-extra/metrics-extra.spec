@@ -65,7 +65,7 @@ compile_one jmx "$core:$slf4j"
 %install
 %mvn_install
 %check
-jar tf target/metrics-jvm.jar | grep -Fx 'com/codahale/metrics/JvmAttributeGaugeSet.class'
+jar tf target/metrics-jvm.jar | grep -Fx 'com/codahale/metrics/jvm/JvmAttributeGaugeSet.class'
 jar tf target/metrics-json.jar | grep -Fx 'com/codahale/metrics/json/MetricsModule.class'
 jar tf target/metrics-jmx.jar | grep -Fx 'com/codahale/metrics/jmx/JmxReporter.class'
 ! jar tf target/metrics-graphite.jar | grep RabbitMQ
