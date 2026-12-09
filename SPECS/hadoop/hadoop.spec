@@ -145,6 +145,30 @@ s = s.replace('<groupId>com.google.code.findbugs</groupId>\n      <artifactId>fi
 open(p, 'w').write(s)
 PYEOF
 cp -a hadoop-common-project/hadoop-common/src/main/proto2-generated/. hadoop-common-project/hadoop-common/src/main/java/
+python3 - <<'PATCH_MR_MOXY'
+import os
+base = 'hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-app/src/main/java/org/apache/hadoop/mapreduce/v2/app'
+for rel in (
+    'webapp/JAXBContextResolver.java',
+    'webapp/jsonprovider/JsonProviderFeature.java',
+    'webapp/jsonprovider/IncludeRootJSONProvider.java',
+    'webapp/jsonprovider/ExcludeRootJSONProvider.java',
+):
+    path = os.path.join(base, rel)
+    if os.path.exists(path):
+        os.unlink(path)
+path = os.path.join(base, 'client/MRClientService.java')
+s = open(path).read()
+s = s.replace('import org.apache.hadoop.mapreduce.v2.app.webapp.JAXBContextResolver;
+', '')
+s = s.replace('import org.apache.hadoop.mapreduce.v2.app.webapp.jsonprovider.JsonProviderFeature;
+', '')
+s = s.replace('    config.register(JsonProviderFeature.class);
+', '')
+s = s.replace('    config.register(JAXBContextResolver.class);
+', '')
+open(path, 'w').write(s)
+PATCH_MR_MOXY
 sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' -e 's|<metrics.version>3.2.4</metrics.version>|<metrics.version>4.2.37</metrics.version>|' hadoop-project/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_plugin -r :build-helper-maven-plugin
