@@ -52,7 +52,6 @@ BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-war-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
@@ -72,6 +71,7 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :license-maven-plugin
 %pom_remove_plugin -r :cyclonedx-maven-plugin
+%pom_remove_plugin -r :maven-enforcer-plugin
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
