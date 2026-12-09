@@ -83,6 +83,12 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 11.0.26
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 11.0.26
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 11.0.26
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax) = 11.0.26
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common) = 3.0.18
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client) = 3.0.18
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server) = 3.0.18
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core) = 3.0.18
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet) = 3.0.18
+BuildRequires:  mvn(com.github.luben:zstd-jni) = 1.5.7-6
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -113,6 +119,7 @@ SQL CLI, and YARN integration.
 %pom_remove_dep -r org.apache.curator:curator-recipes
 %pom_remove_dep -r org.apache.zookeeper:zookeeper
 %pom_remove_dep -r org.xerial.snappy:snappy-java
+%pom_remove_dep -r org.glassfish.jersey.inject:jersey-hk2
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
