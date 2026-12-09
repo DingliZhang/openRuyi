@@ -26,19 +26,30 @@ BuildRequires:  mvn(org.ow2.asm:asm-analysis)
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
 BuildRequires:  mvn(org.ow2.asm:asm-tree)
 BuildRequires:  mvn(io.netty:netty-all) = 4.2.7.Final
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations) = 2.21
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core) = 2.21.2
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = 2.21.2
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-yaml) = 2.21.2
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-csv) = 2.21.2
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-smile) = 2.21.2
+BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jsr310) = 2.21.2
+BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jdk8) = 2.21.2
+BuildRequires:  mvn(ch.randelshofer:fastdoubleparser) = 2.0.1
+BuildRequires:  mvn(org.yaml:snakeyaml) = 2.5
 
 %description
 Shaded third-party dependency artifacts used by Apache Flink. This bootstrap
-package currently builds the ASM, Guava, and Netty shaded artifacts; the
-ZooKeeper, Jackson, and Swagger shaded modules remain outside this reduced
-reactor.
+package currently builds the ASM, Guava, Netty, and core Jackson shaded
+artifacts; the ZooKeeper, Swagger, JSON Schema, and JSONPath shaded modules
+remain outside this reduced reactor.
 
 %prep
 %autosetup -n flink-shaded-release-%{version}
 %pom_xpath_set pom:project/pom:parent/pom:version 23
 %pom_disable_module flink-shaded-netty-tcnative-dynamic
 %pom_disable_module flink-shaded-netty-tcnative-static
-%pom_disable_module flink-shaded-jackson-parent
+%pom_disable_module flink-shaded-jackson-module-jsonSchema-2
+%pom_disable_module flink-shaded-jsonpath
 %pom_disable_module flink-shaded-zookeeper-parent
 %pom_disable_module flink-shaded-swagger
 %pom_remove_plugin -r :flatten-maven-plugin
@@ -48,6 +59,15 @@ reactor.
 %pom_remove_plugin -r :maven-gpg-plugin
 sed -i 's|<guava.version>33.5.0-jre</guava.version>|<guava.version>33.4.8-jre</guava.version>|' pom.xml
 sed -i 's|<netty.version>4.2.6.Final</netty.version>|<netty.version>4.2.7.Final</netty.version>|' pom.xml
+sed -i 's|<jackson.version>2.20.1</jackson.version>|<jackson.version>2.21.2</jackson.version>|' pom.xml
+sed -i 's|2.20.1-21.0|2.21.2-21.0|g' flink-shaded-jackson-parent/pom.xml flink-shaded-jackson-parent/flink-shaded-jackson-2/pom.xml
+python3 - <<'PYFDSHADE'
+p = 'flink-shaded-jackson-parent/pom.xml'
+s = open(p).read()
+s = s.replace('<include>com.fasterxml.jackson.*:*</include>', '<include>com.fasterxml.jackson.*:*</include>\n                                    <include>ch.randelshofer:fastdoubleparser</include>')
+s = s.replace('</relocations>', '    <relocation><pattern>ch.randelshofer.fastdoubleparser</pattern><shadedPattern>${shading.prefix}.jackson2.ch.randelshofer.fastdoubleparser</shadedPattern></relocation>\n                            </relocations>')
+open(p, 'w').write(s)
+PYFDSHADE
 python3 - <<'PYEOF'
 import xml.etree.ElementTree as ET
 uri = 'http://maven.apache.org/POM/4.0.0'
@@ -79,6 +99,8 @@ sed -i 's|<version>3.6.0</version>|<version>3.6.2</version>|' pom.xml
 jar tf flink-shaded-asm-9/target/flink-shaded-asm-9-9.9.1-%{version}.jar | grep -F 'org/apache/flink/shaded/asm9/org/objectweb/asm/ClassReader.class'
 jar tf flink-shaded-guava-33/target/flink-shaded-guava-33.4.8-jre-%{version}.jar | grep -F 'org/apache/flink/shaded/guava33/com/google/common/collect/ImmutableList.class'
 jar tf flink-shaded-netty-4/target/flink-shaded-netty-4.2.7.Final-%{version}.jar | grep -F 'org/apache/flink/shaded/netty4/io/netty/channel/Channel.class'
+jar tf flink-shaded-jackson-parent/flink-shaded-jackson-2/target/flink-shaded-jackson-2.21.2-%{version}.jar | grep -F 'org/apache/flink/shaded/jackson2/com/fasterxml/jackson/databind/ObjectMapper.class'
+jar tf flink-shaded-jackson-parent/flink-shaded-jackson-2/target/flink-shaded-jackson-2.21.2-%{version}.jar | grep -F 'org/apache/flink/shaded/jackson2/ch/randelshofer/fastdoubleparser/JavaDoubleParser.class'
 
 %files -f .mfiles
 %license LICENSE NOTICE
