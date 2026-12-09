@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+%global maven_central_mirror https://maven.aliyun.com/repository/central
+Name:           kryo-shaded
+Version:        4.0.3
+Release:        %autorelease
+Summary:        Kryo serialization library with shaded dependencies
+License:        BSD-3-Clause
+URL:            https://github.com/EsotericSoftware/kryo
+VCS:            git:https://github.com/EsotericSoftware/kryo.git
+#!RemoteAsset:  sha256:66ba1c1ad055f4c7c71f424483fcc2b7621d6842c2f6e78f95add50916ecf758
+Source0:        %{maven_central_mirror}/com/esotericsoftware/kryo-shaded/%{version}/kryo-shaded-%{version}-sources.jar
+Source1:        LICENSE
+BuildArch:      noarch
+BuildRequires:  java-25-openjdk-devel
+BuildRequires:  maven-local
+BuildRequires:  unzip
+BuildRequires:  mvn(org.objenesis:objenesis) = 3.4
+%description
+Kryo is a fast binary serialization framework. This package builds the
+kryo-shaded artifact used by Apache Spark.
+%prep
+%autosetup -c -T
+unzip -q %{SOURCE0}
+cp -p %{SOURCE1} LICENSE
+cat > kryo-shaded.pom <<'POM'
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.esotericsoftware</groupId><artifactId>kryo-shaded</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>org.objenesis</groupId><artifactId>objenesis</artifactId><version>3.4</version></dependency></dependencies></project>
+POM
+%build
+install -d target/classes
+find com -type f -name '*.java' -print | LC_ALL=C sort > sources
+javac -source 8 -target 8 -XDignore.symbol.file -encoding UTF-8 -cp /usr/share/java/objenesis/objenesis.jar -d target/classes @sources
+cp -a META-INF target/classes/ 2>/dev/null || true
+jar --create --file target/kryo-shaded.jar -C target/classes .
+%mvn_artifact kryo-shaded.pom target/kryo-shaded.jar
+%install
+%mvn_install
+%check
+jar tf target/kryo-shaded.jar | grep -Fx 'com/esotericsoftware/kryo/Kryo.class'
+%files -f .mfiles
+%license LICENSE
+%changelog
+%autochangelog
