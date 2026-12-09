@@ -49,8 +49,8 @@ sed -i 's|<guava.version>33.5.0-jre</guava.version>|<guava.version>33.4.8-jre</g
 python3 - <<'PYEOF'
 p = 'pom.xml'
 s = open(p).read()
-needle = '\n        </pluginManagement>'
-insert = '''                <plugin>
+needle = '\n            </plugins>\n        </pluginManagement>'
+insert = '''\n                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-remote-resources-plugin</artifactId>
                     <version>3.1.0</version>
