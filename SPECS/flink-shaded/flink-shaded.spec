@@ -40,6 +40,7 @@ reactor.
 %pom_disable_module flink-shaded-zookeeper-parent
 %pom_disable_module flink-shaded-swagger
 %pom_remove_plugin -r :flatten-maven-plugin
+%pom_remove_plugin -r :maven-remote-resources-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_remove_plugin -r :apache-rat-plugin
 %pom_remove_plugin -r :maven-gpg-plugin
