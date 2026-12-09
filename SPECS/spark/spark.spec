@@ -241,6 +241,7 @@ p = 'examples/src/main/scala/org/apache/spark/examples/SparkPi.scala'
 s = open(p).read()
 s = s.replace('import org.apache.spark.sql.SparkSession', 'import org.apache.spark.{SparkConf, SparkContext}')
 s = s.replace('    val spark = SparkSession\n      .builder()\n      .appName("Spark Pi")\n      .getOrCreate()\n', '    val spark = new SparkContext(new SparkConf().setAppName("Spark Pi"))\n')
+s = s.replace('spark.sparkContext.parallelize', 'spark.parallelize')
 open(p, 'w').write(s)
 p = 'examples/src/main/java/org/apache/spark/examples/JavaSparkPi.java'
 s = open(p).read()
