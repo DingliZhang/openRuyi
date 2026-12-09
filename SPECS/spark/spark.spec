@@ -112,6 +112,7 @@ SQL CLI, and YARN integration.
 %pom_remove_dep -r org.eclipse.jetty:jetty-servlets
 %pom_remove_dep -r org.apache.curator:curator-recipes
 %pom_remove_dep -r org.apache.zookeeper:zookeeper
+%pom_remove_dep -r org.xerial.snappy:snappy-java
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
@@ -158,6 +159,21 @@ if count != 1:
 open(p, 'w').write(s)
 PYEOF
 rm -f .mvn/extensions.xml
+python3 - <<'PYEOF'
+# Snappy compression is omitted because the upstream snappy-java source archive
+# depends on a missing native-source submodule. LZ4 remains the fallback codec.
+p = 'core/src/main/scala/org/apache/spark/io/CompressionCodec.scala'
+s = open(p).read()
+s = s.replace('import org.xerial.snappy.{Snappy, SnappyInputStream, SnappyOutputStream}\n', '')
+s = s.replace('(codec.isInstanceOf[SnappyCompressionCodec] || codec.isInstanceOf[LZFCompressionCodec]\n      || codec.isInstanceOf[LZ4CompressionCodec] || codec.isInstanceOf[ZStdCompressionCodec])',
+              '(codec.isInstanceOf[LZFCompressionCodec] || codec.isInstanceOf[LZ4CompressionCodec]\n      || codec.isInstanceOf[ZStdCompressionCodec])')
+s = s.replace('    SNAPPY -> classOf[SnappyCompressionCodec].getName,\n', '')
+s = s.replace('val FALLBACK_COMPRESSION_CODEC = SNAPPY', 'val FALLBACK_COMPRESSION_CODEC = LZ4')
+start = s.index('/**\n * :: DeveloperApi ::\n * Snappy implementation')
+end = s.index('/**\n * :: DeveloperApi ::\n * ZStandard implementation')
+s = s[:start] + s[end:]
+open(p, 'w').write(s)
+PYEOF
 python3 - <<'PYEOF'
 for p in [
     'core/src/main/scala/org/apache/spark/deploy/SparkCuratorUtil.scala',
