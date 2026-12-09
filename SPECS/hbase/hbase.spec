@@ -45,6 +45,15 @@ on the Hadoop Distributed File System.
 %autosetup -n hbase-%{version}
 %pom_disable_module hbase-shell
 %pom_remove_dep org.apache.hbase:hbase-shell hbase-assembly/pom.xml
+python3 - <<'PYHBASEMODEL'
+import re
+p = 'pom.xml'
+s = open(p).read()
+s = re.sub(r'(?ms)^\s*<extensions>.*?</extensions>\n', '', s, count=1)
+for artifact in ('junit-bom', 'mockito-bom', 'opentelemetry-bom', 'netty-bom'):
+    s = re.sub(r'(?ms)^\s*<dependency>\s*<groupId>[^<]+</groupId>\s*<artifactId>' + artifact + r'</artifactId>.*?^\s*</dependency>\n', '', s)
+open(p, 'w').write(s)
+PYHBASEMODEL
 
 %build
 export JAVA_HOME=%{java_home}
