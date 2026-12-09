@@ -58,6 +58,12 @@ BuildRequires:  mvn(com.google.crypto.tink:tink) = 1.16.0
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin) = 0.6.1
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  protobuf25-compiler
+BuildRequires:  mvn(org.scala-lang.modules:scala-parallel-collections_2.13) = 1.2.0
+BuildRequires:  mvn(org.scala-lang.modules:scala-xml_2.13) = 2.5.0
+BuildRequires:  mvn(org.json4s:json4s-jackson_2.13) = 4.0.7
+BuildRequires:  mvn(com.ning:compress-lzf) = 1.1.2
+BuildRequires:  mvn(com.clearspring.analytics:stream) = 2.9.8
+BuildRequires:  mvn(org.lz4:lz4-java) = 1.10.4
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -131,6 +137,8 @@ import re
 p = 'pom.xml'
 s = open(p).read()
 s = s.replace('<protobuf.version>4.33.0</protobuf.version>', '<protobuf.version>3.25.5</protobuf.version>')
+s = s.replace('<lz4.version>1.8.0</lz4.version>', '<lz4.version>1.10.4</lz4.version>')
+s = s.replace('<scala-xml.version>2.4.0</scala-xml.version>', '<scala-xml.version>2.5.0</scala-xml.version>')
 open(p, 'w').write(s)
 
 p = 'core/pom.xml'
