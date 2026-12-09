@@ -46,6 +46,8 @@ find src/main/java -type f -name '*.java' -exec sed -i \
 %pom_remove_plugin :maven-pmd-plugin
 %pom_remove_dep junit:junit
 %pom_remove_dep org.mockito:mockito-all
+%pom_remove_dep xerces:xercesImpl
+%pom_remove_dep org.hamcrest:hamcrest-all
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-plugin-plugin']/pom:executions" pom.xml
 sed -i \
     -e 's|<groupId>commons-lang</groupId>|<groupId>org.apache.commons</groupId>|' \
