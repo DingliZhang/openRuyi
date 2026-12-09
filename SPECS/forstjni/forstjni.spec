@@ -46,7 +46,11 @@ sed -i '
 }
 ' java/CMakeLists.txt
 
+# The main JNI classes do not use the test-only dependency jars.
+sed -i 's/INCLUDE_JARS ${ROCKSDBJNI_CLASSES_JAR_FILE} ${JAVA_TESTCLASSPATH}//' java/CMakeLists.txt
+
 # Use the shared library name expected by the ForSt Java loader.
+printf '\n' >> java/CMakeLists.txt
 cat >> java/CMakeLists.txt <<'CMAKE'
 set_target_properties(rocksdbjni PROPERTIES OUTPUT_NAME forstjni)
 CMAKE

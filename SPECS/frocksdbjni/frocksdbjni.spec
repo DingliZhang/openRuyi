@@ -46,6 +46,9 @@ sed -i '
 }
 ' java/CMakeLists.txt
 
+# The main JNI classes do not use the test-only dependency jars.
+sed -i 's/INCLUDE_JARS ${ROCKSDBJNI_CLASSES_JAR_FILE} ${JAVA_TESTCLASSPATH}//' java/CMakeLists.txt
+
 sed 's/\${FROCKSDB_JAVA_VERSION}/%{artifact_version}/' java/pom.xml.template > java/pom.xml
 
 %build
