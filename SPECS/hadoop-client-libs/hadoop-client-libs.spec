@@ -18,7 +18,7 @@ BuildArch:      noarch
 BuildRequires:  maven-local
 BuildRequires:  protobuf25-compiler
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
-BuildRequires:  mvn(org.apache.avro:avro-maven-plugin)
+BuildRequires:  mvn(org.apache.avro:avro-maven-plugin:1.11.4)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-math3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
