@@ -128,10 +128,16 @@ Spark Connect are not part of this reduced build.
 %pom_remove_dep -r org.apache.zookeeper:zookeeper
 %pom_remove_dep -r org.xerial.snappy:snappy-java
 %pom_remove_dep -r org.glassfish.jersey.inject:jersey-hk2
-%pom_remove_dep com.github.scopt:scopt_2.13 examples/pom.xml
 %pom_disable_module graphx
 %pom_disable_module mllib
 %pom_disable_module mllib-local
+python3 - <<'PYEOF'
+import re
+p = 'examples/pom.xml'
+s = open(p).read()
+s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>com\.github\.scopt</groupId>\s*<artifactId>scopt_\$\{scala\.binary\.version\}</artifactId>.*?</dependency>', '\n', s)
+open(p, 'w').write(s)
+PYEOF
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='exec-maven-plugin']" assembly/pom.xml
 python3 - <<'PYEOF'
 import os
