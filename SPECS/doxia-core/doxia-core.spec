@@ -50,6 +50,9 @@ report generation.
 %pom_remove_dep -r :doxia-test-docs
 %pom_remove_plugin -r :clirr-maven-plugin
 %pom_remove_plugin -r :maven-scm-publish-plugin
+# The Checkstyle execution inherited from Maven Parent is a source lint step.
+%pom_add_plugin org.apache.maven.plugins:maven-checkstyle-plugin . \
+    '<executions><execution><id>checkstyle-check</id><phase>none</phase></execution></executions>'
 
 %build
 %mvn_build -j -f -- -pl :doxia-core,:doxia-module-xhtml,:doxia-module-xhtml5 -am \
