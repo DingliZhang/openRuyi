@@ -17,6 +17,8 @@ BuildArch:      noarch
 Patch0:         1000-set-gzip-compression-level.patch
 # Downstream configuration for the XMvn 5 bootstrap toolchain.
 Patch1:         2000-prefer-packaged-maven-artifacts.patch
+# Downstream: OpenJDK provides capabilities with epochless feature versions.
+Patch2:         2001-use-openruyi-java-dependency-versions.patch
 
 BuildRequires:  coreutils
 BuildRequires:  pkgconfig(python3)
