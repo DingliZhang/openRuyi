@@ -65,14 +65,38 @@ XZ_JAR=$(find /usr/share/java /usr/lib/java -name 'xz*.jar' 2>/dev/null | LC_ALL
 ASM_JAR=$(for cand in /usr/share/java/asm.jar /usr/share/java/asm-9*.jar /usr/share/java/objectweb-asm/asm.jar; do if [ -f "$cand" ]; then echo "$cand"; break; fi; done)
 javac --release 11 -encoding UTF-8 -cp "$IO_JAR:$LANG_JAR:$ZSTD_JAR:$XZ_JAR:$ASM_JAR" -d target/classes @sources
 jar --create --file target/commons-compress.jar -C target/classes .
-%mvn_artifact commons-compress.pom target/commons-compress.jar
 %install
-%mvn_install
+install -Dpm0644 target/commons-compress.jar %{buildroot}/usr/share/java/apache-commons-compress/commons-compress.jar
+install -Dpm0644 commons-compress.pom %{buildroot}/usr/share/maven-poms/apache-commons-compress/commons-compress.pom
+install -d %{buildroot}/usr/share/maven-metadata
+cat > %{buildroot}/usr/share/maven-metadata/apache-commons-compress.xml <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata xmlns="http://fedorahosted.org/xmvn/METADATA/3.2.0">
+  <artifacts>
+    <artifact>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-compress</artifactId>
+      <extension>pom</extension>
+      <version>%{version}</version>
+      <path>/usr/share/maven-poms/apache-commons-compress/commons-compress.pom</path>
+    </artifact>
+    <artifact>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-compress</artifactId>
+      <version>%{version}</version>
+      <path>/usr/share/java/apache-commons-compress/commons-compress.jar</path>
+    </artifact>
+  </artifacts>
+</metadata>
+XML
 %check
 jar tf target/commons-compress.jar | grep -Fx 'org/apache/commons/compress/compressors/zstandard/ZstdCompressorInputStream.class'
 jar tf target/commons-compress.jar | grep -Fx 'org/apache/commons/compress/compressors/bzip2/BZip2CompressorInputStream.class'
 jar tf target/commons-compress.jar | grep -Fx 'org/apache/commons/compress/archivers/zip/ZipArchiveOutputStream.class'
-%files -f .mfiles
+%files
+/usr/share/java/apache-commons-compress/
+/usr/share/maven-poms/apache-commons-compress/
+/usr/share/maven-metadata/apache-commons-compress.xml
 %doc NOTICE.txt
 %license LICENSE.txt
 %changelog
