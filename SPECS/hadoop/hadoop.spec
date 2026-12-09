@@ -72,6 +72,7 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :license-maven-plugin
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
+%pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
