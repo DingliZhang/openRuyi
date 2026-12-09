@@ -37,7 +37,7 @@ BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.lmax:disruptor)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.jspecify:jspecify)
-BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
 
 %description
 Apache Log4j 2 is a widely used Java logging framework. This package builds
@@ -286,7 +286,7 @@ javac --release 8 -encoding UTF-8 -cp "core/classes:$corecp" \
 jar --create --file target-log4j-core.jar -C core/classes-processed .
 
 fullcp="target-log4j-api.jar:target-log4j-core.jar:$(xmvn-resolve com.lmax:disruptor):$(xmvn-resolve org.apache.commons:commons-compress):$jackson:$annotations"
-compile_module slf4j2 log4j-slf4j2-impl "$fullcp:$(xmvn-resolve org.slf4j:slf4j-api)"
+compile_module slf4j2 log4j-slf4j2-impl "$fullcp:$(xmvn-resolve org.slf4j:slf4j-api:2.0.17)"
 compile_module api12 log4j-1.2-api "$fullcp"
 compile_module json log4j-layout-template-json "$fullcp"
 
