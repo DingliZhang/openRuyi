@@ -24,7 +24,6 @@ BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-runtime)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-client)
-BuildRequires:  mvn(org.apache.hive:hive-exec:2.3.10)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
@@ -45,7 +44,7 @@ SQL CLI, and YARN integration.
 
 %build
 export JAVA_HOME=%{java_home}
-%mvn_build -j -f -- -Dscala.version=2.13.18 -Pyarn,hive,hive-thriftserver,hadoop-provided
+%mvn_build -j -f -- -Dscala.version=2.13.18 -Pyarn,hadoop-provided
 
 %install
 %mvn_install
