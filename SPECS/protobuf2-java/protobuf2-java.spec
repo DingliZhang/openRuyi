@@ -13,12 +13,14 @@ URL:            https://protobuf.dev/
 VCS:            git:https://github.com/protocolbuffers/protobuf.git
 #!RemoteAsset:  sha256:c55aa3dc538e6fd5eaf732f4eb6b98bdcb7cedb5b91d3b5bdcf29c98c293f58e
 Source0:        https://github.com/protocolbuffers/protobuf/releases/download/v%{version}/protobuf-%{version}.tar.gz
+# The upstream Java source archive includes the generated descriptor classes.
+# Use the Aliyun Maven Central mirror for downloads by the build service.
+#!RemoteAsset:  sha256:cc1258607ad776853e42397f06cb05053c26910910f7d8fc6a735b9a97001519
+Source1:        https://maven.aliyun.com/repository/central/com/google/protobuf/protobuf-java/%{version}/protobuf-java-%{version}-sources.jar
 BuildArch:      noarch
 
-BuildRequires:  config
-BuildRequires:  gcc-c++
-BuildRequires:  make
 BuildRequires:  maven-local
+BuildRequires:  unzip
 
 %description
 Protocol Buffers 2.5 Java classes for older Hadoop and HBase modules
@@ -26,19 +28,13 @@ that still use the 2.5-generated Java API.
 
 %prep
 %autosetup -n protobuf-%{version}
-cp -p %{_bindir}/config.guess %{_bindir}/config.sub .
+%pom_remove_parent java
+install -d java/target/upstream-sources
+unzip -q %{SOURCE1} -d java/target/upstream-sources
 
 %build
-%set_build_flags
-CXXFLAGS="$CXXFLAGS -std=c++11"
-
-# Build the matching generator for DescriptorProtos.java.
-%configure --disable-shared --enable-static
-%make_build -C src protoc
-
-install -d java/target/generated-sources java/target/classes/META-INF
-src/protoc -I src --java_out=java/target/generated-sources src/google/protobuf/descriptor.proto
-find java/src/main/java java/target/generated-sources -type f -name '*.java' -print | \
+install -d java/target/classes/META-INF
+find java/target/upstream-sources/com -type f -name '*.java' -print | \
     LC_ALL=C sort > java/target/sources
 javac --release 8 -encoding UTF-8 -d java/target/classes @java/target/sources
 install -pm 0644 COPYING.txt java/target/classes/META-INF/
