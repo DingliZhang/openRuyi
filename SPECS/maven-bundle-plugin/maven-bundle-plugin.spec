@@ -56,6 +56,14 @@ and builds bundles from Maven projects.
 %pom_xpath_replace "pom:project/pom:parent/pom:relativePath" "<relativePath/>"
 
 %pom_remove_plugin :maven-invoker-plugin
+# OBR repository and site-report goals are peripheral to bundle creation and
+# require dependencies outside the available Maven closure.
+rm -rf src/main/java/org/apache/felix/obrplugin
+rm src/main/java/org/apache/felix/bundleplugin/baseline/BaselineReport.java
+%pom_remove_dep :org.apache.felix.bundlerepository
+%pom_remove_dep :maven-reporting-api
+%pom_remove_dep :doxia-sink-api
+%pom_remove_dep :doxia-site-renderer
 
 %build
 %mvn_build -j -f
