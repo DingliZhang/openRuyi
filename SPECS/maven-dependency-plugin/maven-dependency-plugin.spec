@@ -49,11 +49,6 @@ BuildRequires:  mvn(org.eclipse.aether:aether-util)
 BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
 %endif
-BuildRequires:  mvn(org.apache.commons:commons-collections4)
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api)
-BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-api)
-BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-impl)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-i18n)
 
 %description
 The Maven Dependency Plugin copies, unpacks, resolves, and analyzes
@@ -62,6 +57,18 @@ project dependencies.
 %prep
 %autosetup -n downstream/%{name}
 cp -p %{SOURCE1} LICENSE-2.0.txt
+
+%pom_remove_dep :maven-reporting-impl
+%pom_remove_dep :maven-reporting-api
+%pom_remove_dep :doxia-sink-api
+%pom_remove_dep :plexus-i18n
+%pom_remove_dep :commons-io
+%pom_remove_dep :commons-collections4
+%pom_remove_dep :jetty-server
+%pom_remove_dep :jetty-util
+%pom_remove_dep :jetty-security
+rm src/main/java/org/apache/maven/plugins/dependency/analyze/AnalyzeReportMojo.java
+rm src/main/java/org/apache/maven/plugins/dependency/analyze/AnalyzeReportRenderer.java
 
 %build
 %mvn_build -j -f
