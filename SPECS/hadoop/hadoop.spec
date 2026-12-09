@@ -119,6 +119,24 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/JWTRedirectAuthenticationHandler.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZKSignerSecretProvider.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZookeeperClient.java
+python3 - <<'PATCH'
+p = 'hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java'
+s = open(p).read()
+s = s.replace("""    } else if (\"zookeeper\".equals(name)) {
+      provider = new ZKSignerSecretProvider();
+      provider.init(config, ctx, validity);
+""", """    } else if (\"zookeeper\".equals(name)) {
+      throw new UnsupportedOperationException(
+          \"The ZooKeeper signer secret provider is not available\");
+""")
+s = s.replace("""    return clazz != FileSignerSecretProvider.class && clazz !=
+        RandomSignerSecretProvider.class && clazz != ZKSignerSecretProvider
+        .class;
+""", """    return clazz != FileSignerSecretProvider.class &&
+        clazz != RandomSignerSecretProvider.class;
+""")
+open(p, 'w').write(s)
+PATCH
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:compilerArgs" hadoop-common-project/hadoop-annotations/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
