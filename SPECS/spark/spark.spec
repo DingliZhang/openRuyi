@@ -110,6 +110,8 @@ SQL CLI, and YARN integration.
 %pom_remove_dep -r javax.servlet:javax.servlet-api
 %pom_remove_dep -r org.eclipse.jetty:jetty-plus
 %pom_remove_dep -r org.eclipse.jetty:jetty-servlets
+%pom_remove_dep -r org.apache.curator:curator-recipes
+%pom_remove_dep -r org.apache.zookeeper:zookeeper
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
@@ -156,6 +158,25 @@ if count != 1:
 open(p, 'w').write(s)
 PYEOF
 rm -f .mvn/extensions.xml
+python3 - <<'PYEOF'
+for p in [
+    'core/src/main/scala/org/apache/spark/deploy/SparkCuratorUtil.scala',
+    'core/src/main/scala/org/apache/spark/deploy/master/ZooKeeperLeaderElectionAgent.scala',
+    'core/src/main/scala/org/apache/spark/deploy/master/ZooKeeperPersistenceEngine.scala',
+    'core/src/main/scala/org/apache/spark/deploy/FaultToleranceTest.scala',
+]:
+    import os
+    if os.path.exists(p):
+        os.unlink(p)
+
+p = 'core/src/main/scala/org/apache/spark/deploy/master/RecoveryModeFactory.scala'
+s = open(p).read()
+s = s.replace('new ZooKeeperPersistenceEngine(conf, serializer)',
+    'throw new UnsupportedOperationException("ZooKeeper recovery is not available in this build")')
+s = s.replace('new ZooKeeperLeaderElectionAgent(master, conf)',
+    'throw new UnsupportedOperationException("ZooKeeper recovery is not available in this build")')
+open(p, 'w').write(s)
+PYEOF
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
