@@ -5,12 +5,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-module-jaxb-annotations
-Version:        2.18.6
+Version:        2.14.3
 Release:        %autorelease
 Summary:        Jackson JAXB annotations module
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-modules-base
-#!RemoteAsset:  sha256:d1f7576016991ffff404c5612c6fa85ea3759dc9d22e6c3c7d1c609bed5bc8c5
+#!RemoteAsset:  sha256:b60c59f06cb0d71ce9295b64719f98cbf356d905e19bb98fa0fc788558f445da
 Source0:        https://maven.aliyun.com/repository/central/com/fasterxml/jackson/module/jackson-module-jaxb-annotations/%{version}/jackson-module-jaxb-annotations-%{version}-sources.jar
 Source1:        jackson-module-jaxb-annotations.pom
 BuildArch:      noarch
