@@ -292,6 +292,11 @@ open(p, 'w').write(s)
 p = 'hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/tools/DFSZKFailoverController.java'
 if os.path.exists(p):
     os.unlink(p)
+p = 'hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/tools/NNHAServiceTarget.java'
+s = open(p).read()
+s = s.replace('    if (autoFailoverEnabled) {\n      int port = DFSZKFailoverController.getZkfcPort(targetConf);\n      if (port != 0) {\n        setZkfcPort(port);\n      }\n    }\n', '')
+open(p, 'w').write(s)
+
 p = 'hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/web/resources/ExceptionHandler.java'
 s = open(p).read()
 s = s.replace('import org.glassfish.hk2.api.MultiException;\n', '')
