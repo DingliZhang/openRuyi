@@ -51,11 +51,12 @@ the plugin processor remain enabled.
 
 %prep
 %autosetup -c -T
-for spec in 'api 0' 'core 1' 'slf4j2 2' 'api12 3' 'json 4'; do
-    set -- $spec
-    install -d "$1"
-    (cd "$1" && unzip -qq "%{SOURCE$2}")
-done
+install -d api core slf4j2 api12 json
+(cd api && unzip -qq %{SOURCE0})
+(cd core && unzip -qq %{SOURCE1})
+(cd slf4j2 && unzip -qq %{SOURCE2})
+(cd api12 && unzip -qq %{SOURCE3})
+(cd json && unzip -qq %{SOURCE4})
 cp -p api/META-INF/LICENSE LICENSE
 cp -p api/META-INF/NOTICE NOTICE
 
