@@ -79,7 +79,7 @@ done
 cp -p %{SOURCE12} LICENSE
 # HTTP content compression and websocket deflate support require optional
 # compression backends outside this bootstrap.  Keep the core HTTP codec.
-rm -rf modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression
+rm -rf modules/netty-codec-http/io/netty/handler/codec/http/websocketx
 for file in \
     modules/netty-codec-http/io/netty/handler/codec/spdy/SpdyHeaderBlockJZlibEncoder.java \
     modules/netty-codec-http/io/netty/handler/codec/http/HttpContentDecompressor.java \
