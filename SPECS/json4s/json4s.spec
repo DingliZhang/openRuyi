@@ -31,7 +31,7 @@ BuildRequires:  mvn(org.scala-lang:scala-compiler:%{scala_version})
 BuildRequires:  mvn(org.scala-lang:scala-library:%{scala_version})
 BuildRequires:  mvn(org.scala-lang:scala-reflect:%{scala_version})
 BuildRequires:  mvn(com.thoughtworks.paranamer:paranamer) = 2.8
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = 2.14.3
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = 2.21.2
 %description
 JSON library for Scala. This package builds the AST, core, Scalap, and
 Jackson-backed modules used by Apache Spark.
@@ -54,7 +54,7 @@ scalap_dep='<dependency><groupId>org.json4s</groupId><artifactId>json4s-scalap_2
 core_dep='<dependency><groupId>org.json4s</groupId><artifactId>json4s-core_2.13</artifactId><version>%{version}</version></dependency>'
 jackson_core_dep='<dependency><groupId>org.json4s</groupId><artifactId>json4s-jackson-core_2.13</artifactId><version>%{version}</version></dependency>'
 paranamer_dep='<dependency><groupId>com.thoughtworks.paranamer</groupId><artifactId>paranamer</artifactId><version>2.8</version></dependency>'
-jackson_dep='<dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.14.3</version></dependency>'
+jackson_dep='<dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.21.2</version></dependency>'
 make_pom json4s-ast "$scala_dep"
 make_pom json4s-scalap "$scala_dep"
 make_pom json4s-core "$scala_dep$ast_dep$scalap_dep$paranamer_dep"
@@ -65,9 +65,9 @@ scala_compiler=$(xmvn-resolve org.scala-lang:scala-compiler:%{scala_version})
 scala_library=$(xmvn-resolve org.scala-lang:scala-library:%{scala_version})
 scala_reflect=$(xmvn-resolve org.scala-lang:scala-reflect:%{scala_version})
 paranamer=$(xmvn-resolve com.thoughtworks.paranamer:paranamer:2.8)
-jackson_databind=$(xmvn-resolve com.fasterxml.jackson.core:jackson-databind:2.14.3)
-jackson_core=$(xmvn-resolve com.fasterxml.jackson.core:jackson-core:2.14.3)
-jackson_annotations=$(xmvn-resolve com.fasterxml.jackson.core:jackson-annotations:2.14.3)
+jackson_databind=$(xmvn-resolve com.fasterxml.jackson.core:jackson-databind:2.21.2)
+jackson_core=$(xmvn-resolve com.fasterxml.jackson.core:jackson-core:2.21.2)
+jackson_annotations=$(xmvn-resolve com.fasterxml.jackson.core:jackson-annotations:2.21)
 scala_cp="$scala_compiler:$scala_library:$scala_reflect"
 compile_scala() {
     module=$1
