@@ -183,6 +183,17 @@ s = s.replace('''                        if (Loader.isJansiAvailable()) {
 ''')
 open(path, 'w').write(s)
 
+# Disruptor 4 folded the sequence-reporting contract into EventHandler.
+for path in (
+    'core/org/apache/logging/log4j/core/async/AsyncLoggerConfigDisruptor.java',
+    'core/org/apache/logging/log4j/core/async/RingBufferLogEventHandler.java',
+):
+    s = open(path).read()
+    s = s.replace('import com.lmax.disruptor.SequenceReportingEventHandler;\n', 'import com.lmax.disruptor.EventHandler;\n')
+    s = s.replace('SequenceReportingEventHandler<Log4jEventWrapper>', 'EventHandler<Log4jEventWrapper>')
+    s = s.replace('SequenceReportingEventHandler<RingBufferLogEvent>', 'EventHandler<RingBufferLogEvent>')
+    open(path, 'w').write(s)
+
 # Use the JDK ArrayBlockingQueue fallback. JCTools remains optional upstream.
 path = 'json/org/apache/logging/log4j/layout/template/json/util/RecyclerFactories.java'
 s = open(path).read()
@@ -202,7 +213,7 @@ modules = {
     'api': ('log4j-api', ''),
     'core': ('log4j-core', '''  <dependencies>
     <dependency><groupId>org.apache.logging.log4j</groupId><artifactId>log4j-api</artifactId><version>%{version}</version></dependency>
-    <dependency><groupId>com.lmax</groupId><artifactId>disruptor</artifactId><version>3.4.4</version></dependency>
+    <dependency><groupId>com.lmax</groupId><artifactId>disruptor</artifactId><version>4.0.0</version></dependency>
     <dependency><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><version>1.28.0</version></dependency>
   </dependencies>
 '''),

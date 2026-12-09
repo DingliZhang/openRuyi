@@ -7,13 +7,13 @@
 %global maven_central_mirror https://maven.aliyun.com/repository/central
 
 Name:           lmax-disruptor
-Version:        3.4.4
+Version:        4.0.0
 Release:        %autorelease
 Summary:        LMAX Disruptor concurrent programming framework
 License:        Apache-2.0
 URL:            https://lmax-exchange.github.io/disruptor/
 VCS:            git:https://github.com/LMAX-Exchange/disruptor.git
-#!RemoteAsset:  sha256:f1b0079fc8c8dcfc84f6c33259a0f09316f2901e7efb3eb601f6355058d3523c
+#!RemoteAsset:  sha256:f852c63e075871b273a92c46632b8bb53547d38afc0575ae9a4c88bf9dd0b167
 Source0:        %{maven_central_mirror}/com/lmax/disruptor/%{version}/disruptor-%{version}-sources.jar
 Source1:        LICENSE
 BuildArch:      noarch
@@ -43,7 +43,7 @@ POM
 %build
 install -d target/classes
 find com -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > sources
-javac -source 8 -target 8 -encoding UTF-8 -d target/classes @sources
+javac --release 11 -encoding UTF-8 -d target/classes @sources
 cp -a META-INF target/classes/ 2>/dev/null || true
 jar --create --file target/disruptor.jar -C target/classes .
 %mvn_artifact disruptor.pom target/disruptor.jar
