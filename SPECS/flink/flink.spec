@@ -30,6 +30,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.scala-lang:scala-compiler:2.12.21)
 BuildRequires:  mvn(org.scala-lang:scala-library:2.12.21)
 
@@ -46,6 +47,13 @@ a distributed runtime.
 # FLINK-40459 enables Maven 3.9 upstream. Keep the Java and dependency checks.
 %pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
+python3 - <<'PYEOF'
+import re
+p = 'pom.xml'
+s = open(p).read()
+s = re.sub(r'(<artifactId>maven-remote-resources-plugin</artifactId>\s*<version>)3\.2\.0(</version>)', r'\g<1>3.1.0\g<2>', s)
+open(p, 'w').write(s)
+PYEOF
 %pom_disable_module flink-quickstart
 %pom_disable_module flink-python
 %pom_disable_module flink-walkthroughs
