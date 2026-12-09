@@ -142,6 +142,9 @@ for path in [
     base + '/http',
     base + '/ha',
     base + '/util/curator',
+    base + '/util/ZKUtil.java',
+    base + '/io/compress/snappy',
+    base + '/io/compress/SnappyCodec.java',
     base + '/security/http',
     base + '/security/token/delegation/ZKDelegationTokenSecretManager.java',
     base + '/conf/ConfServlet.java',
@@ -205,6 +208,19 @@ s = s.replace('''    if (conf.getBoolean(ENABLE_ZK_KEY, false)) {
     }
     this.secretManager = new DelegationTokenSecretManager(conf, tokenKind);
 ''')
+open(p, 'w').write(s)
+p = base + '/security/token/delegation/web/DelegationTokenAuthenticationFilter.java'
+s = open(p).read()
+s = s.replace('import org.apache.curator.framework.CuratorFramework;\n', '')
+start = s.index('  @Override\n  protected void initializeAuthHandler')
+end = s.index('  protected void setHandlerAuthMethod', start)
+s = s[:start] + s[end:]
+open(p, 'w').write(s)
+
+p = base + '/util/StringUtils.java'
+s = open(p).read()
+s = s.replace('import org.apache.log4j.LogManager;\n', '')
+s = s.replace('          LogManager.shutdown();\n', '')
 open(p, 'w').write(s)
 PATCH_CLIENT_SERVER
 python3 - <<'PATCH'
