@@ -71,6 +71,7 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_remove_plugin -r :maven-site-plugin
 %pom_remove_plugin -r :maven-source-plugin
+%pom_remove_plugin -r :maven-javadoc-plugin
 %pom_remove_plugin -r :license-maven-plugin
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
