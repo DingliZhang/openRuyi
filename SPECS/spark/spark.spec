@@ -121,6 +121,27 @@ SQL CLI, and YARN integration.
 %pom_remove_dep -r org.apache.zookeeper:zookeeper
 %pom_remove_dep -r org.xerial.snappy:snappy-java
 %pom_remove_dep -r org.glassfish.jersey.inject:jersey-hk2
+%pom_disable_module graphx
+%pom_disable_module mllib
+%pom_disable_module mllib-local
+python3 - <<'PYEOF'
+import os
+import re
+import shutil
+# The Breeze/Netlib closure is outside this bootstrap.  Keep GraphX and MLlib
+# out of the reduced reactor and remove references to those reactor artifacts.
+for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
+    s = open(path).read()
+    s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.spark</groupId>\s*<artifactId>spark-(?:mllib|mllib-local|graphx)_\$\{scala\.binary\.version\}</artifactId>.*?</dependency>', '\n', s)
+    if s2 != s:
+        open(path, 'w').write(s2)
+for root in ['examples/src/main/java/org/apache/spark/examples/ml',
+             'examples/src/main/scala/org/apache/spark/examples/ml',
+             'examples/src/main/scala/org/apache/spark/examples/graphx']:
+    if os.path.isdir(root):
+        shutil.rmtree(root)
+PYEOF
+
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
