@@ -39,6 +39,35 @@ cp -p src/main/java/LICENSE.txt LICENSE
 
 find src/main/java -type f -name '*.java' -exec sed -i \
     -e 's/org\.apache\.commons\.lang\./org.apache.commons.lang3./g' {} +
+python3 - <<'PATCH'
+p = 'src/main/java/com/google/code/maven_replacer_plugin/XPathReplacer.java'
+s = open(p).read()
+s = s.replace('import javax.xml.transform.Transformer;\n', 'import javax.xml.transform.OutputKeys;\nimport javax.xml.transform.Transformer;\n')
+s = s.replace('import org.apache.xml.serialize.OutputFormat;\nimport org.apache.xml.serialize.XMLSerializer;\n', '')
+old = '''\tprivate String writeXml(Document doc) throws Exception {
+\t\tOutputFormat of = new OutputFormat(doc);
+\t\tof.setPreserveSpace(true);
+\t\tof.setEncoding(doc.getXmlEncoding());
+
+\t\tStringWriter sw = new StringWriter();
+\t\tXMLSerializer serializer = new XMLSerializer(sw, of);
+\t\tserializer.serialize(doc);
+\t\treturn sw.toString();
+\t}
+'''
+new = '''\tprivate String writeXml(Document doc) throws Exception {
+\t\tif (doc.getXmlEncoding() != null) {
+\t\t\ttransformer.setOutputProperty(OutputKeys.ENCODING, doc.getXmlEncoding());
+\t\t}
+\t\tStringWriter sw = new StringWriter();
+\t\ttransformer.transform(new DOMSource(doc), new StreamResult(sw));
+\t\treturn sw.toString();
+\t}
+'''
+if old not in s:
+    raise SystemExit('XPathReplacer serialization block not found')
+open(p, 'w').write(s.replace(old, new))
+PATCH
 
 %pom_remove_parent
 %pom_remove_plugin :dashboard-maven-plugin
