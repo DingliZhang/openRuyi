@@ -64,6 +64,17 @@ BuildRequires:  mvn(org.json4s:json4s-jackson_2.13) = 4.0.7
 BuildRequires:  mvn(com.ning:compress-lzf) = 1.1.2
 BuildRequires:  mvn(com.clearspring.analytics:stream) = 2.9.8
 BuildRequires:  mvn(at.yawk.lz4:lz4-java) = 1.10.4
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm) = 4.2.37
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-json) = 4.2.37
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-graphite) = 4.2.37
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx) = 4.2.37
+BuildRequires:  mvn(net.razorvine:pickle) = 1.5
+BuildRequires:  mvn(net.sf.py4j:py4j) = 0.10.9.9
+BuildRequires:  mvn(io.jsonwebtoken:jjwt-api) = 0.12.6
+BuildRequires:  mvn(io.jsonwebtoken:jjwt-impl) = 0.12.6
+BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson) = 0.12.6
+BuildRequires:  mvn(org.apache.avro:avro) = 1.11.4
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) = 5.0.0
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -87,6 +98,8 @@ SQL CLI, and YARN integration.
 %pom_remove_dep -r io.netty:netty-tcnative-boringssl-static
 %pom_remove_dep -r com.google.protobuf:protobuf-java-util
 %pom_change_dep -r org.lz4:lz4-java at.yawk.lz4:lz4-java
+%pom_remove_dep -r org.apache.avro:avro-mapred
+%pom_remove_dep -r javax.servlet:javax.servlet-api
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
@@ -140,6 +153,7 @@ s = open(p).read()
 s = s.replace('<protobuf.version>4.33.0</protobuf.version>', '<protobuf.version>3.25.5</protobuf.version>')
 s = s.replace('<lz4.version>1.8.0</lz4.version>', '<lz4.version>1.10.4</lz4.version>')
 s = s.replace('<scala-xml.version>2.4.0</scala-xml.version>', '<scala-xml.version>2.5.0</scala-xml.version>')
+s = s.replace('<avro.version>1.12.1</avro.version>', '<avro.version>1.11.4</avro.version>')
 open(p, 'w').write(s)
 
 p = 'core/pom.xml'
