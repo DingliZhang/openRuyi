@@ -86,7 +86,6 @@ export PATH="$JAVA_HOME/bin:$PATH"
 %mvn_install
 install -Dpm 0755 %{__cmake_builddir}/java/librocksdbjni-linux64.so %{buildroot}%{_libdir}/librocksdbjni-linux64.so
 ln -s librocksdbjni-linux64.so %{buildroot}%{_libdir}/librocksdbjni.so
-%{_libdir}/librocksdbjni.so
 
 %check
 export JAVA_HOME=%{java_home}
