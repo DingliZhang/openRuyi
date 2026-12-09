@@ -70,7 +70,7 @@ Maven Plugin Tools generates plugin descriptors from Maven Mojo
 annotations and source metadata.
 
 %prep
-%autosetup -n downstream/%{name}
+%autosetup -p1 -n downstream/%{name}
 cp -p %{SOURCE1} LICENSE-2.0.txt
 
 %pom_disable_module maven-script
