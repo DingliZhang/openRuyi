@@ -15,8 +15,8 @@ VCS:            git:https://github.com/apache/commons-text.git
 Source0:        https://archive.apache.org/dist/commons/text/source/commons-text-%{version}-src.tar.gz
 BuildArch:      noarch
 
+BuildRequires:  glibc
 BuildRequires:  maven-local
-BuildRequires:  %{_bindir}/iconv
 BuildRequires:  mvn(org.apache.commons:commons-lang3) >= 3.18.0
 
 Requires:       mvn(org.apache.commons:commons-lang3) >= 3.18.0
