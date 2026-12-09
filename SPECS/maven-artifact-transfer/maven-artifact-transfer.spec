@@ -61,7 +61,7 @@ find . -name 'Maven30*.java' -delete
 %mvn_install
 
 %check
-jar tf target/%{name}.jar | grep -Fx 'org/apache/maven/shared/transfer/artifact/resolve/ArtifactResolver.class'
+jar tf target/%{name}-%{version}.jar | grep -Fx 'org/apache/maven/shared/transfer/artifact/resolve/ArtifactResolver.class'
 
 %files -f .mfiles
 %license LICENSE NOTICE

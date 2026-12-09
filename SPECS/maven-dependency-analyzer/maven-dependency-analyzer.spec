@@ -49,7 +49,7 @@ Analyzes project bytecode for undeclared or unused Maven dependencies.
 %mvn_install
 
 %check
-jar tf target/%{name}.jar | grep -Fx 'org/apache/maven/shared/dependency/analyzer/ProjectDependencyAnalyzer.class'
+jar tf target/%{name}-%{version}.jar | grep -Fx 'org/apache/maven/shared/dependency/analyzer/ProjectDependencyAnalyzer.class'
 
 %files -f .mfiles
 %license LICENSE NOTICE

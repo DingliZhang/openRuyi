@@ -47,7 +47,7 @@ Apache Maven dependency tree artifact, originally part of maven-shared.
 %mvn_install
 
 %check
-jar tf target/%{name}.jar | grep -Fx 'org/apache/maven/shared/dependency/graph/DependencyGraphBuilder.class'
+jar tf target/%{name}-%{version}.jar | grep -Fx 'org/apache/maven/shared/dependency/graph/DependencyGraphBuilder.class'
 
 %files -f .mfiles
 %license LICENSE NOTICE
