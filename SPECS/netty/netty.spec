@@ -36,7 +36,9 @@ Source8:        %{maven_central_mirror}/io/netty/netty-transport-classes-kqueue/
 Source9:        %{maven_central_mirror}/io/netty/netty-tcnative-classes/%{tcnative_version}/netty-tcnative-classes-%{tcnative_version}-sources.jar
 #!RemoteAsset:  sha256:e715f4fed83a385912b87b1206ffe01ab693ef5cd5dcc7af30256797c2469a6b
 Source10:       %{maven_central_mirror}/io/netty/netty-pkitesting/%{version}/netty-pkitesting-%{version}-sources.jar
-Source11:       LICENSE
+#!RemoteAsset:  sha256:6cbd0b5dde73ef587366662ac4fde9446165d7d40b2074d8992d98c7296a7552
+Source11:       %{maven_central_mirror}/io/netty/netty-codec-http/%{version}/netty-codec-http-%{version}-sources.jar
+Source12:       LICENSE
 BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
@@ -67,13 +69,26 @@ for spec in \
     netty-transport-classes-epoll:%{SOURCE7} \
     netty-transport-classes-kqueue:%{SOURCE8} \
     netty-tcnative-classes:%{SOURCE9} \
-    netty-pkitesting:%{SOURCE10}; do
+    netty-pkitesting:%{SOURCE10} \
+    netty-codec-http:%{SOURCE11}; do
     module=${spec%%:*}
     source=${spec#*:}
     install -d "modules/$module"
     unzip -q "$source" -d "modules/$module"
 done
-cp -p %{SOURCE11} LICENSE
+cp -p %{SOURCE12} LICENSE
+# HTTP content compression and websocket deflate support require optional
+# compression backends outside this bootstrap.  Keep the core HTTP codec.
+for file in \
+    modules/netty-codec-http/io/netty/handler/codec/spdy/SpdyHeaderBlockJZlibEncoder.java \
+    modules/netty-codec-http/io/netty/handler/codec/http/HttpContentDecompressor.java \
+    modules/netty-codec-http/io/netty/handler/codec/http/HttpContentCompressor.java \
+    modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression/PerMessageDeflateServerExtensionHandshaker.java \
+    modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression/PerMessageDeflateClientExtensionHandshaker.java \
+    modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression/DeflateEncoder.java \
+    modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression/DeflateDecoder.java; do
+    rm -f "$file"
+done
 python3 - <<'PYEOF'
 import os
 import re
@@ -164,6 +179,7 @@ poms = {
     'netty-transport': pom('netty-transport', v, [dep('netty-common'), dep('netty-buffer'), dep('netty-resolver')]),
     'netty-codec-base': pom('netty-codec-base', v, [dep('netty-common'), dep('netty-buffer'), dep('netty-transport')]),
     'netty-codec': pom('netty-codec', v, [dep('netty-codec-base')]),
+    'netty-codec-http': pom('netty-codec-http', v, [dep('netty-common'), dep('netty-buffer'), dep('netty-transport'), dep('netty-codec-base'), dep('netty-handler')]),
     'netty-tcnative-classes': pom('netty-tcnative-classes', tv),
     'netty-pkitesting': pom('netty-pkitesting', v, [dep('netty-common'), ('org.bouncycastle', 'bcprov-jdk18on', '1.82')]),
     'netty-transport-native-unix-common': pom('netty-transport-native-unix-common', v, [dep('netty-common'), dep('netty-buffer'), dep('netty-transport')]),
@@ -173,7 +189,7 @@ poms = {
 }
 poms['netty-all'] = pom('netty-all', v, [dep(x) for x in (
     'netty-common', 'netty-buffer', 'netty-transport', 'netty-resolver', 'netty-codec-base', 'netty-codec',
-    'netty-handler', 'netty-transport-native-unix-common', 'netty-transport-classes-epoll',
+    'netty-handler', 'netty-codec-http', 'netty-transport-native-unix-common', 'netty-transport-classes-epoll',
     'netty-transport-classes-kqueue')])
 for artifact, xml in poms.items():
     open(artifact + '.pom', 'w').write(xml)
@@ -209,10 +225,11 @@ compile_module netty-transport-classes-kqueue "modules/netty-common/classes:modu
 compile_module netty-codec-base "modules/netty-common/classes:modules/netty-resolver/classes:modules/netty-buffer/classes:modules/netty-transport/classes:$basecp"
 compile_module netty-pkitesting "modules/netty-common/classes:$bcprov:$basecp"
 compile_module netty-handler "modules/netty-common/classes:modules/netty-resolver/classes:modules/netty-buffer/classes:modules/netty-transport/classes:modules/netty-codec-base/classes:modules/netty-transport-native-unix-common/classes:modules/netty-tcnative-classes/classes:modules/netty-pkitesting/classes:$bcprov:$basecp"
+compile_module netty-codec-http "modules/netty-common/classes:modules/netty-resolver/classes:modules/netty-buffer/classes:modules/netty-transport/classes:modules/netty-codec-base/classes:modules/netty-handler/classes:$basecp"
 
 jar --create --file target/netty-codec.jar -C modules/netty-codec-base/classes .
 install -d target/netty-all-classes
-for module in     netty-common netty-resolver netty-buffer netty-transport netty-codec-base     netty-tcnative-classes netty-pkitesting netty-transport-native-unix-common     netty-transport-classes-epoll netty-transport-classes-kqueue netty-handler; do
+for module in     netty-common netty-resolver netty-buffer netty-transport netty-codec-base     netty-tcnative-classes netty-pkitesting netty-transport-native-unix-common     netty-transport-classes-epoll netty-transport-classes-kqueue netty-handler netty-codec-http; do
     (cd "modules/$module/classes" && tar -cf - .) | (cd target/netty-all-classes && tar -xf -)
 done
 jar --create --file target/netty-all.jar -C target/netty-all-classes .
@@ -220,7 +237,7 @@ jar --create --file target/netty-all.jar -C target/netty-all-classes .
 for artifact in \
     netty-common netty-resolver netty-buffer netty-transport netty-codec-base netty-codec \
     netty-tcnative-classes netty-pkitesting netty-transport-native-unix-common \
-    netty-transport-classes-epoll netty-transport-classes-kqueue netty-handler netty-all; do
+    netty-transport-classes-epoll netty-transport-classes-kqueue netty-handler netty-codec-http netty-all; do
     %mvn_artifact "$artifact.pom" "target/$artifact.jar"
 done
 
