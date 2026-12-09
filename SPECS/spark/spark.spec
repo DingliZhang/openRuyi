@@ -209,9 +209,10 @@ install -d "$antlr_out" "$antlr_java"
 java -cp "$antlr_cp" org.antlr.v4.Tool \
     -visitor -package org.apache.spark.sql.catalyst.parser \
     -lib "$antlr_src" -o "$antlr_out" "$antlr_src/SqlBaseLexer.g4"
+antlr_token_dir=$(dirname "$(find "$antlr_out" -type f -name SqlBaseLexer.tokens | head -n 1)")
 java -cp "$antlr_cp" org.antlr.v4.Tool \
     -visitor -package org.apache.spark.sql.catalyst.parser \
-    -lib "$antlr_out" -o "$antlr_out" "$antlr_src/SqlBaseParser.g4"
+    -lib "$antlr_token_dir" -o "$antlr_out" "$antlr_src/SqlBaseParser.g4"
 find "$antlr_out" -type f -name '*.java' -exec cp -p '{}' "$antlr_java/" ';'
 python3 - <<'PYEOF'
 # Snappy compression is omitted because the upstream snappy-java source archive
