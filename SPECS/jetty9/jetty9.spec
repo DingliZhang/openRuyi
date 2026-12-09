@@ -59,6 +59,49 @@ unzip -q %{SOURCE8} -d jetty-xml
 unzip -q %{SOURCE9} -d jetty-webapp
 cp -p jetty-util/META-INF/LICENSE LICENSE
 cp -p jetty-util/META-INF/NOTICE.txt NOTICE
+python3 - <<'PATCH'
+p = 'jetty-server/org/eclipse/jetty/server/handler/ContextHandler.java'
+s = open(p).read()
+needle = "    public static class StaticContext extends AttributesMap implements ServletContext\n    {\n"
+methods = """        @Override
+        public int getSessionTimeout()
+        {
+            return 0;
+        }
+
+        @Override
+        public void setSessionTimeout(int sessionTimeout)
+        {
+        }
+
+        @Override
+        public String getRequestCharacterEncoding()
+        {
+            return null;
+        }
+
+        @Override
+        public void setRequestCharacterEncoding(String encoding)
+        {
+        }
+
+        @Override
+        public String getResponseCharacterEncoding()
+        {
+            return null;
+        }
+
+        @Override
+        public void setResponseCharacterEncoding(String encoding)
+        {
+        }
+
+"""
+if needle not in s:
+    raise SystemExit('StaticContext insertion point not found')
+s = s.replace(needle, needle + methods, 1)
+open(p, 'w').write(s)
+PATCH
 python3 - <<'PYEOF'
 deps = {'jetty-util': [('jakarta.servlet', 'jakarta.servlet-api'), ('org.slf4j', 'slf4j-api')], 'jetty-jmx': [('org.eclipse.jetty', 'jetty-util')], 'jetty-io': [('org.eclipse.jetty', 'jetty-util'), ('org.eclipse.jetty', 'jetty-jmx')], 'jetty-http': [('org.eclipse.jetty', 'jetty-util'), ('org.eclipse.jetty', 'jetty-io'), ('jakarta.servlet', 'jakarta.servlet-api')], 'jetty-server': [('jakarta.servlet', 'jakarta.servlet-api'), ('org.eclipse.jetty', 'jetty-http'), ('org.eclipse.jetty', 'jetty-io'), ('org.eclipse.jetty', 'jetty-jmx')], 'jetty-security': [('org.eclipse.jetty', 'jetty-server')], 'jetty-util-ajax': [('org.eclipse.jetty', 'jetty-util'), ('jakarta.servlet', 'jakarta.servlet-api')], 'jetty-servlet': [('org.eclipse.jetty', 'jetty-security'), ('org.eclipse.jetty', 'jetty-util-ajax'), ('org.eclipse.jetty', 'jetty-jmx')], 'jetty-xml': [('org.eclipse.jetty', 'jetty-util')], 'jetty-webapp': [('org.eclipse.jetty', 'jetty-xml'), ('org.eclipse.jetty', 'jetty-servlet'), ('org.eclipse.jetty', 'jetty-jmx')]}
 version = '9.4.58.v20250814'
