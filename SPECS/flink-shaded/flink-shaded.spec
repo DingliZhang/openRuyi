@@ -72,7 +72,7 @@ python3 - <<'PYZKSHADE'
 p = 'flink-shaded-zookeeper-parent/flink-shaded-zookeeper-37/pom.xml'
 s = open(p).read()
 import re
-s = re.sub(r'(?ms)^\s*<dependency>\s*<groupId>io\\.netty</groupId>\s*<artifactId>netty-bom</artifactId>.*?^\s*</dependency>\n', '', s)
+s = re.sub(r'(?ms)^\s*<dependency>\s*<groupId>io\.netty</groupId>\s*<artifactId>netty-bom</artifactId>.*?^\s*</dependency>\n', '', s)
 open(p, 'w').write(s)
 PYZKSHADE
 sed -i 's|2.20.1-21.0|2.21.2-21.0|g' flink-shaded-jackson-parent/pom.xml flink-shaded-jackson-parent/flink-shaded-jackson-2/pom.xml
