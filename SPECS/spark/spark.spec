@@ -32,6 +32,13 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.scala-lang:scala-compiler:2.13.18)
 BuildRequires:  mvn(org.scala-lang:scala-library:2.13.18)
+BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
+BuildRequires:  mvn(org.slf4j:jul-to-slf4j) = 2.0.17
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-api) = 2.24.3
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-core) = 2.24.3
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl) = 2.24.3
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api) = 2.24.3
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-layout-template-json) = 2.24.3
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
