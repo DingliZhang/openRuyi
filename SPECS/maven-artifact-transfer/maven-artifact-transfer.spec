@@ -25,6 +25,7 @@ BuildArch:      noarch
 
 %if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
+BuildRequires:  unzip
 %else
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.maven.shared:maven-common-artifact-filters)

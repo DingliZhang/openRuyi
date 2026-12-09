@@ -20,6 +20,7 @@ BuildArch:      noarch
 
 %if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
+BuildRequires:  unzip
 %else
 BuildRequires:  maven-local
 BuildRequires:  mvn(javax.inject:javax.inject)
