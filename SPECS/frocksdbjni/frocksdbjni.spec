@@ -40,11 +40,13 @@ This package contains its Java classes and the Linux JNI library.
 %autosetup -n frocksdb-%{upstream_commit}
 
 # Skip downloads used solely by the upstream JNI test targets.
-sed -i '/^if (DEFINED CUSTOM_DEPS_URL)/,/^if(.*CMAKE_VERSION.*VERSION_LESS "3\.11\.4")/{\
-/^if(.*CMAKE_VERSION.*VERSION_LESS "3\.11\.4")/!d\
-}' java/CMakeLists.txt
+sed -i '
+/^if (DEFINED CUSTOM_DEPS_URL)/,/^if(.*CMAKE_VERSION.*VERSION_LESS "3\.11\.4")/ {
+    /^if(.*CMAKE_VERSION.*VERSION_LESS "3\.11\.4")/!d
+}
+' java/CMakeLists.txt
 
-sed 's/${dollar}{FROCKSDB_JAVA_VERSION}/%{artifact_version}/' java/pom.xml.template > java/pom.xml
+sed 's/\${FROCKSDB_JAVA_VERSION}/%{artifact_version}/' java/pom.xml.template > java/pom.xml
 
 %build
 export JAVA_HOME=%{java_home}
