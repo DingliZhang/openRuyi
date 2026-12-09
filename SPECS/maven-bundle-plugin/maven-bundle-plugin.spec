@@ -55,6 +55,8 @@ and builds bundles from Maven projects.
 # Resolve the Felix parent from the Maven repository.
 %pom_xpath_replace "pom:project/pom:parent/pom:relativePath" "<relativePath/>"
 
+%pom_remove_plugin :maven-invoker-plugin
+
 %build
 %mvn_build -j -f
 
