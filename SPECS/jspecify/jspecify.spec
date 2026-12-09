@@ -30,7 +30,8 @@ consumed by compilers and static analysis tools.
 %build
 install -d target/classes/META-INF target/java9
 find src/main/java -type f -name '*.java' -print | LC_ALL=C sort > target/sources
-javac --release 8 -encoding UTF-8 -d target/classes @target/sources
+# Match the upstream build, which uses ElementType.MODULE with Java 8 bytecode.
+javac -source 8 -target 8 -encoding UTF-8 -d target/classes @target/sources
 javac --release 9 --patch-module org.jspecify=target/classes \
     -d target/java9 src/java9/java/module-info.java
 install -pm 0644 LICENSE target/classes/META-INF/
