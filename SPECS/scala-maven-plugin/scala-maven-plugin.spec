@@ -61,7 +61,21 @@ rm -f \
 %pom_remove_dep org.codehaus.plexus:plexus-archiver
 %pom_remove_dep junit:junit
 %pom_remove_dep uk.org.webcompere:system-stubs-junit4
-sed -i 's|<maven.version.max>3.9</maven.version.max>|<maven.version.max>4.0</maven.version.max>|' pom.xml
+%pom_remove_plugin :maven-javadoc-plugin
+%pom_remove_plugin :maven-site-plugin
+%pom_remove_plugin :maven-source-plugin
+%pom_remove_plugin :maven-release-plugin
+%pom_remove_plugin :spotless-maven-plugin
+%pom_remove_plugin :animal-sniffer-maven-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
+sed -i \
+    -e 's|<maven.version.max>3.9</maven.version.max>|<maven.version.max>4.0</maven.version.max>|' \
+    -e 's|<version>3.15.1</version>|<version>3.9.0</version>|g' \
+    -e 's|<version>3.3.0</version>|<version>3.2.1</version>|' \
+    -e 's|<version>3.14.0</version>|<version>3.12.1</version>|' \
+    -e 's|<version>3.5.2</version>|<version>3.2.2</version>|' \
+    -e 's|<version>3.4.2</version>|<version>3.3.0</version>|' \
+    pom.xml
 
 %build
 %mvn_build -j -f -- -Dmaven.test.skip=true
