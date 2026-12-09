@@ -68,8 +68,8 @@ BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm) = 4.2.37
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-json) = 4.2.37
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-graphite) = 4.2.37
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx) = 4.2.37
-BuildRequires:  mvn(net.razorvine:pickle) = 1.5
-BuildRequires:  mvn(net.sf.py4j:py4j) = 0.10.9.9
+BuildRequires:  pickle
+BuildRequires:  py4j
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-api) = 0.12.6
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-impl) = 0.12.6
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson) = 0.12.6
