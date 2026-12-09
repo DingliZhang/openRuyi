@@ -50,14 +50,23 @@ rules, and the Maven extension.
 
 %prep
 %autosetup -n enforcer-%{version}
+
 # The downstream build skips the plugin's external integration builds.
 %pom_remove_plugin -r :maven-invoker-plugin
 
-# Enforcer cannot run its own Maven Parent bytecode check during bootstrap.
+# Enforcer cannot run its own checks while the plugin is being built.
 %pom_add_plugin org.apache.maven.plugins:maven-enforcer-plugin . \
-    '<executions><execution><id>enforce-bytecode-version</id><phase>none</phase></execution></executions>'
+    '<executions>
+       <execution><id>enforce-maven-version</id><phase>none</phase></execution>
+       <execution><id>enforce-java-version</id><phase>none</phase></execution>
+       <execution><id>enforce-bytecode-version</id><phase>none</phase></execution>
+     </executions>'
 %pom_add_plugin org.apache.maven.plugins:maven-checkstyle-plugin . \
     '<executions><execution><id>checkstyle-check</id><phase>none</phase></execution></executions>'
+%pom_add_plugin org.apache.rat:apache-rat-plugin . \
+    '<executions><execution><id>rat-check</id><phase>none</phase></execution></executions>'
+%pom_add_plugin org.apache.maven.plugins:maven-remote-resources-plugin . \
+    '<executions><execution><id>process-resource-bundles</id><phase>none</phase></execution></executions>'
 
 %build
 %mvn_build -j -f
