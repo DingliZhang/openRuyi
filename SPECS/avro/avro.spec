@@ -20,8 +20,8 @@ BuildArch:      noarch
 BuildRequires:  javacc
 BuildRequires:  javapackages-bootstrap
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core:2.14.3)
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind:2.14.3)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.commons:commons-text)
