@@ -59,6 +59,35 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-war-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 
+BuildRequires:  mvn(org.apache.commons:commons-configuration2)
+BuildRequires:  mvn(com.fasterxml.jackson.module:jackson-module-jaxb-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider)
+BuildRequires:  mvn(com.google.inject.extensions:guice-servlet)
+BuildRequires:  mvn(org.codehaus.jettison:jettison)
+BuildRequires:  mvn(com.google.inject:guice)
+BuildRequires:  mvn(commons-cli:commons-cli)
+BuildRequires:  mvn(commons-codec:commons-codec)
+BuildRequires:  mvn(net.jodah:failsafe)
+BuildRequires:  mvn(org.apache.commons:commons-compress)
+BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
+BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
+BuildRequires:  mvn(org.apache.kerby:kerb-core)
+BuildRequires:  mvn(org.apache.kerby:kerb-util)
+BuildRequires:  mvn(at.yawk.lz4:lz4-java)
+BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
+BuildRequires:  mvn(com.google.code.gson:gson)
+BuildRequires:  mvn(com.google.re2j:re2j)
+BuildRequires:  mvn(com.jcraft:jsch)
+BuildRequires:  mvn(commons-net:commons-net)
+BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
+BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
+BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
+BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
+BuildRequires:  mvn(ch.qos.reload4j:reload4j)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
 Requires:       java-25-openjdk-headless
 
 %description
@@ -76,8 +105,16 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
+sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' -e 's|<artifactId>slf4j-reload4j</artifactId>|<artifactId>slf4j-simple</artifactId>|g' hadoop-project/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
+%pom_remove_dep -r org.xerial.snappy:snappy-java
+%pom_remove_dep -r com.nimbusds:nimbus-jose-jwt
+%pom_remove_dep -r org.apache.zookeeper:zookeeper
+%pom_remove_dep -r org.apache.curator:curator-client
+%pom_remove_dep -r org.apache.curator:curator-framework
+%pom_remove_dep -r org.apache.curator:curator-recipes
+%pom_remove_dep -r io.dropwizard.metrics:metrics-core
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:compilerArgs" hadoop-common-project/hadoop-annotations/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
