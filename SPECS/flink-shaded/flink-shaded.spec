@@ -71,11 +71,8 @@ sed -i -e 's|<zookeeper.version>3.7.2</zookeeper.version>|<zookeeper.version>3.8
 python3 - <<'PYZKSHADE'
 p = 'flink-shaded-zookeeper-parent/flink-shaded-zookeeper-37/pom.xml'
 s = open(p).read()
-start = s.find('        <dependency>\n            <groupId>io.netty</groupId>\n            <artifactId>netty-bom</artifactId>')
-if start >= 0:
-    end = s.find('        </dependency>', start)
-    end = s.find('\n', end) + 1
-    s = s[:start] + s[end:]
+import re
+s = re.sub(r'(?ms)^\s*<dependency>\s*<groupId>io\\.netty</groupId>\s*<artifactId>netty-bom</artifactId>.*?^\s*</dependency>\n', '', s)
 open(p, 'w').write(s)
 PYZKSHADE
 sed -i 's|2.20.1-21.0|2.21.2-21.0|g' flink-shaded-jackson-parent/pom.xml flink-shaded-jackson-parent/flink-shaded-jackson-2/pom.xml
