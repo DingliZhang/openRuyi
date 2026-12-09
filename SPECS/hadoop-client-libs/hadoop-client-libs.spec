@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           hadoop-client-libs
+Version:        3.5.0
+Release:        %autorelease
+Summary:        Java client libraries for Apache Hadoop
+License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT
+URL:            https://hadoop.apache.org/
+VCS:            git:https://github.com/apache/hadoop.git
+#!RemoteAsset:  sha256:45328a7e5a8fb29ca8503f33e5f0269f8fbbce8824ec9127426aad6d1d9af023
+Source0:        https://downloads.apache.org/hadoop/common/hadoop-%{version}/hadoop-%{version}-src.tar.gz
+BuildArch:      noarch
+
+BuildRequires:  maven-local
+BuildRequires:  protobuf25-compiler
+BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
+BuildRequires:  mvn(org.apache.avro:avro-maven-plugin)
+BuildRequires:  mvn(org.apache.commons:commons-collections4)
+BuildRequires:  mvn(org.apache.commons:commons-math3)
+BuildRequires:  mvn(org.apache.commons:commons-text)
+BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-guava)
+BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-war-plugin)
+BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
+
+Requires:       mvn(org.slf4j:slf4j-api)
+
+%description
+The Apache Hadoop Java client API and runtime and their supporting modules.
+The selected reactor builds the client libraries independently of the HBase
+backed YARN Timeline Service.
+
+%prep
+%autosetup -n hadoop-%{version}-src
+
+%build
+export HADOOP_PROTOC_PATH=%{_libexecdir}/protobuf25/protoc
+# Use the release's generated legacy Protobuf sources on both architectures.
+%mvn_build -j -f -- -P'non-x86_64,!x86_64' \
+    -pl :hadoop-assemblies,:hadoop-client-api,:hadoop-client-runtime -am \
+    -Dmaven.compiler.release=17 -DprotocExecutable="$HADOOP_PROTOC_PATH"
+
+%install
+%mvn_install
+
+%check
+client_api=hadoop-client-modules/hadoop-client-api/target/hadoop-client-api-%{version}.jar
+client_runtime=hadoop-client-modules/hadoop-client-runtime/target/hadoop-client-runtime-%{version}.jar
+jar tf "$client_api" > client-api-contents
+grep -Fx 'org/apache/hadoop/fs/FileSystem.class' client-api-contents
+java -cp "$client_api:$client_runtime:$(xmvn-resolve org.slf4j:slf4j-api)" org.apache.hadoop.util.VersionInfo > hadoop-version.txt
+grep -Fx 'Hadoop %{version}' hadoop-version.txt
+
+%files -f .mfiles
+%doc README.txt
+%license LICENSE.txt NOTICE.txt LICENSE-binary NOTICE-binary licenses-binary/
+
+%changelog
+%autochangelog
