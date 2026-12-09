@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           maven-replacer-plugin
+Version:        1.5.3
+Release:        %autorelease
+Summary:        Maven plugin for token and regex replacement in files
+License:        Apache-2.0
+URL:            https://github.com/jdenglund/maven-replacer-plugin
+VCS:            git:https://github.com/jdenglund/maven-replacer-plugin.git
+#!RemoteAsset:  sha256:32b81704f30d10cd845788ac8107001345673f760fed491ac3174517caa8606e
+Source0:        https://maven.aliyun.com/repository/central/com/google/code/maven-replacer-plugin/replacer/%{version}/replacer-%{version}-sources.jar
+#!RemoteAsset:  sha256:18c9a57ab958cd8e7b8821e7db977896a395c477bd9f16a78c3e45ef0b6aa10a
+Source1:        https://maven.aliyun.com/repository/central/com/google/code/maven-replacer-plugin/replacer/%{version}/replacer-%{version}.pom
+BuildArch:      noarch
+
+BuildRequires:  maven-local
+BuildRequires:  unzip
+BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(commons-lang:commons-lang)
+BuildRequires:  mvn(org.apache.ant:ant)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
+BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
+
+%description
+The replacer Maven plugin replaces tokens and regular-expression matches in
+files. Hadoop uses it to rewrite generated Protobuf sources to Hadoop's shaded
+Protobuf namespace.
+
+%prep
+%autosetup -c -T
+install -d src/main/java
+(cd src/main/java && unzip -q %{SOURCE0})
+cp -p %{SOURCE1} pom.xml
+cp -p src/main/java/LICENSE.txt LICENSE
+
+%pom_remove_parent
+%pom_remove_plugin :dashboard-maven-plugin
+%pom_remove_plugin :maven-release-plugin
+%pom_remove_plugin :maven-pmd-plugin
+%pom_remove_dep junit:junit
+%pom_remove_dep org.mockito:mockito-all
+%pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-plugin-plugin']/pom:executions" pom.xml
+sed -i \
+    -e 's|<version>3.1</version>|<version>3.9.0</version>|' \
+    -e 's|<source>1.5</source>|<source>8</source>|' \
+    -e 's|<target>1.5</target>|<target>8</target>|' \
+    pom.xml
+
+%build
+%mvn_build -j -f -- -Dmaven.test.skip=true
+
+%install
+%mvn_install
+
+%check
+jar tf target/replacer-%{version}.jar > plugin-contents
+grep -Fx 'META-INF/maven/plugin.xml' plugin-contents
+unzip -p target/replacer-%{version}.jar META-INF/maven/plugin.xml | grep -F '<goal>replace</goal>'
+
+%files -f .mfiles
+%license LICENSE
+
+%changelog
+%autochangelog
