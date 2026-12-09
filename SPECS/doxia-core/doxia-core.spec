@@ -52,10 +52,10 @@ report generation.
 %pom_remove_dep -r :doxia-test-docs
 %pom_remove_plugin -r :clirr-maven-plugin
 %pom_remove_plugin -r :maven-scm-publish-plugin
-%pom_remove_plugin -r :apache-rat-plugin
-%pom_remove_plugin -r :maven-checkstyle-plugin
-%pom_remove_plugin -r :maven-enforcer-plugin
-%pom_remove_plugin -r :maven-site-plugin
+%pom_remove_plugin -r :apache-rat-plugin || true
+%pom_remove_plugin -r :maven-checkstyle-plugin || true
+%pom_remove_plugin -r :maven-enforcer-plugin || true
+%pom_remove_plugin -r :maven-site-plugin || true
 
 %build
 %mvn_build -j -f -- -pl :doxia-core,:doxia-module-xhtml,:doxia-module-xhtml5 -am \
