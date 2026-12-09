@@ -51,7 +51,10 @@ compile_one() {
     jar --create --file "target/$artifact.jar" -C "target/$module-classes" .
 }
 compile_one annotation-versioning osgi-annotation-versioning
-compile_one annotation-bundle osgi-annotation-bundle
+install -d target/annotation-bundle-classes
+find annotation-bundle -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/annotation-bundle-sources
+javac --release 11 -encoding UTF-8 -cp target/osgi-annotation-versioning.jar -d target/annotation-bundle-classes @target/annotation-bundle-sources
+jar --create --file target/osgi-annotation-bundle.jar -C target/annotation-bundle-classes .
 install -d target/osgi-core-classes
 find osgi-core -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/osgi-core-sources
 javac --release 11 -encoding UTF-8 -cp target/osgi-annotation-versioning.jar:target/osgi-annotation-bundle.jar -d target/osgi-core-classes @target/osgi-core-sources
