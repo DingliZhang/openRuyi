@@ -90,7 +90,13 @@ install -pm 0644 target/javacc/*.java \
 
 %install
 # XMvn records a transient generated consumer POM that is deleted before installation.
-install -pm 0644 pom.xml target/consumer-18394834994909565283.pom
+python3 - <<'PYEOF'
+import os, re, shutil
+plan = open('.xmvn-reactor').read()
+for path in sorted(set(re.findall(r'[^"<>]*target/consumer-[0-9]+\.pom', plan))):
+    if not os.path.exists(path):
+        shutil.copyfile('pom.xml', path)
+PYEOF
 %mvn_install
 
 %check
