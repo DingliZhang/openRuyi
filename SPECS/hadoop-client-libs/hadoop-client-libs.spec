@@ -259,8 +259,170 @@ open(p, 'w').write(s)
 # interfaces, but make their remote implementation factories fail explicitly.
 import shutil
 yarnbase = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn'
-if os.path.isdir(yarnbase + '/webapp'):
-    shutil.rmtree(yarnbase + '/webapp')
+webapp = yarnbase + '/webapp'
+if os.path.isdir(webapp):
+    keep = {
+        os.path.join(webapp, 'dao', 'ConfInfo.java'),
+        os.path.join(webapp, 'dao', 'QueueConfigInfo.java'),
+        os.path.join(webapp, 'dao', 'SchedConfUpdateInfo.java'),
+        os.path.join(webapp, 'util', 'YarnWebServiceUtils.java'),
+    }
+    for root, dirs, files in os.walk(webapp, topdown=False):
+        for name in files:
+            path = os.path.join(root, name)
+            if path not in keep:
+                os.unlink(path)
+        for name in dirs:
+            path = os.path.join(root, name)
+            if os.path.isdir(path) and not os.listdir(path):
+                os.rmdir(path)
+os.makedirs(os.path.join(webapp, 'util'), exist_ok=True)
+with open(os.path.join(webapp, 'util', 'WebServiceClient.java'), 'w') as f:
+    f.write('''package org.apache.hadoop.yarn.webapp.util;
+
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.ClientBuilder;
+import org.apache.hadoop.conf.Configuration;
+
+/** Reduced web service client factory for the client-only build. */
+public class WebServiceClient {
+  private static volatile WebServiceClient instance;
+
+  public static void initialize(Configuration conf) {
+    instance = new WebServiceClient();
+  }
+
+  public static WebServiceClient getWebServiceClient() {
+    return instance;
+  }
+
+  public Client createClient() {
+    return ClientBuilder.newClient();
+  }
+
+  public static synchronized void destroy() {
+    instance = null;
+  }
+}
+''')
+with open(os.path.join(webapp, 'util', 'WebAppUtils.java'), 'w') as f:
+    f.write('''package org.apache.hadoop.yarn.webapp.util;
+
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.http.HttpConfig.Policy;
+import org.apache.hadoop.net.NetUtils;
+import org.apache.hadoop.yarn.conf.HAUtil;
+import org.apache.hadoop.yarn.conf.YarnConfiguration;
+
+/** Reduced URL helpers needed by YARN command-line clients. */
+public final class WebAppUtils {
+  private WebAppUtils() {
+  }
+
+  @FunctionalInterface
+  public interface ThrowingBiFunction<T, U, R> {
+    R apply(T t, U u) throws Exception;
+  }
+
+  public static <T, R> R execOnActiveRM(Configuration conf,
+      ThrowingBiFunction<String, T, R> func, T arg) throws Exception {
+    return func.apply(getRMWebAppURLWithScheme(conf), arg);
+  }
+
+  public static String getRMWebAppURLWithoutScheme(Configuration conf,
+      boolean isHAEnabled, int haIdIndex) {
+    YarnConfiguration yarnConfig = new YarnConfiguration(conf);
+    if (isHAEnabled) {
+      String rmId = yarnConfig.get(YarnConfiguration.RM_HA_ID);
+      if (rmId == null || rmId.isEmpty()) {
+        List<String> rmIds = new ArrayList<>(HAUtil.getRMHAIds(conf));
+        if (!rmIds.isEmpty()) {
+          yarnConfig.set(YarnConfiguration.RM_HA_ID, rmIds.get(haIdIndex));
+        }
+      }
+      return HAUtil.getConfValueForRMInstance(
+          YarnConfiguration.useHttps(yarnConfig)
+              ? YarnConfiguration.RM_WEBAPP_HTTPS_ADDRESS
+              : YarnConfiguration.RM_WEBAPP_ADDRESS,
+          yarnConfig);
+    }
+    return YarnConfiguration.useHttps(yarnConfig)
+        ? yarnConfig.get(YarnConfiguration.RM_WEBAPP_HTTPS_ADDRESS,
+            YarnConfiguration.DEFAULT_RM_WEBAPP_HTTPS_ADDRESS)
+        : yarnConfig.get(YarnConfiguration.RM_WEBAPP_ADDRESS,
+            YarnConfiguration.DEFAULT_RM_WEBAPP_ADDRESS);
+  }
+
+  public static String getRMWebAppURLWithScheme(Configuration conf,
+      int haIdIndex) {
+    return getHttpSchemePrefix(conf) + getRMWebAppURLWithoutScheme(
+        conf, HAUtil.isHAEnabled(conf), haIdIndex);
+  }
+
+  public static String getRMWebAppURLWithScheme(Configuration conf) {
+    return getRMWebAppURLWithScheme(conf, 0);
+  }
+
+  public static String getAHSWebAppURLWithoutScheme(Configuration conf) {
+    return YarnConfiguration.useHttps(conf)
+        ? conf.get(YarnConfiguration.TIMELINE_SERVICE_WEBAPP_HTTPS_ADDRESS,
+            YarnConfiguration.DEFAULT_TIMELINE_SERVICE_WEBAPP_HTTPS_ADDRESS)
+        : conf.get(YarnConfiguration.TIMELINE_SERVICE_WEBAPP_ADDRESS,
+            YarnConfiguration.DEFAULT_TIMELINE_SERVICE_WEBAPP_ADDRESS);
+  }
+
+  public static String getTimelineReaderWebAppURLWithoutScheme(
+      Configuration conf) {
+    return YarnConfiguration.useHttps(conf)
+        ? conf.get(YarnConfiguration.TIMELINE_SERVICE_READER_WEBAPP_HTTPS_ADDRESS,
+            YarnConfiguration.DEFAULT_TIMELINE_SERVICE_READER_WEBAPP_HTTPS_ADDRESS)
+        : conf.get(YarnConfiguration.TIMELINE_SERVICE_READER_WEBAPP_ADDRESS,
+            YarnConfiguration.DEFAULT_TIMELINE_SERVICE_READER_WEBAPP_ADDRESS);
+  }
+
+  public static String getResolvedRemoteRMWebAppURLWithoutScheme(
+      Configuration conf, Policy httpPolicy, String rmId) {
+    boolean https = httpPolicy == Policy.HTTPS_ONLY;
+    String key = https ? YarnConfiguration.RM_WEBAPP_HTTPS_ADDRESS
+        : YarnConfiguration.RM_WEBAPP_ADDRESS;
+    if (rmId != null) {
+      key = HAUtil.addSuffix(key, rmId);
+    }
+    InetSocketAddress address = conf.getSocketAddr(key,
+        https ? YarnConfiguration.DEFAULT_RM_WEBAPP_HTTPS_ADDRESS
+            : YarnConfiguration.DEFAULT_RM_WEBAPP_ADDRESS,
+        https ? YarnConfiguration.DEFAULT_RM_WEBAPP_HTTPS_PORT
+            : YarnConfiguration.DEFAULT_RM_WEBAPP_PORT);
+    return getResolvedAddress(address);
+  }
+
+  public static String getResolvedAddress(InetSocketAddress address) {
+    address = NetUtils.getConnectAddress(address);
+    InetAddress resolved = address.getAddress();
+    String host = address.getHostName();
+    if (resolved == null || resolved.isAnyLocalAddress()
+        || resolved.isLoopbackAddress()) {
+      try {
+        host = InetAddress.getLocalHost().getCanonicalHostName();
+      } catch (UnknownHostException e) {
+        // Keep the configured host name.
+      }
+    } else {
+      host = resolved.getCanonicalHostName();
+    }
+    return host + ":" + address.getPort();
+  }
+
+  public static String getHttpSchemePrefix(Configuration conf) {
+    return YarnConfiguration.useHttps(conf) ? "https://" : "http://";
+  }
+}
+''')
 for rel in [
     'client/api/impl/TimelineClientImpl.java',
     'client/api/impl/TimelineV2ClientImpl.java',
@@ -365,10 +527,23 @@ s = s.replace('import org.apache.hadoop.yarn.webapp.util.WebAppUtils;\n', 'impor
 s = s.replace('WebAppUtils.getHttpSchemePrefix(conf)', '(YarnConfiguration.useHttps(conf) ? "https://" : "http://")')
 open(p, 'w').write(s)
 
-# TimelineUtils only supported the removed remote timeline REST client.
-path = yarnbase + '/util/timeline/TimelineUtils.java'
-if os.path.exists(path):
-    os.unlink(path)
+# TimelineUtils only needs Jackson mapper configuration, not the JAX-RS
+# provider class from the server web application framework.
+p = yarnbase + '/util/timeline/TimelineUtils.java'
+s = open(p).read()
+s = s.replace('import com.fasterxml.jackson.databind.JsonMappingException;\n',
+    'import com.fasterxml.jackson.annotation.JsonInclude;\n'
+    'import com.fasterxml.jackson.databind.JsonMappingException;\n')
+s = s.replace('import com.fasterxml.jackson.databind.ObjectMapper;\n',
+    'import com.fasterxml.jackson.databind.ObjectMapper;\n'
+    'import com.fasterxml.jackson.databind.type.TypeFactory;\n'
+    'import com.fasterxml.jackson.module.jaxb.JaxbAnnotationIntrospector;\n')
+s = s.replace('import org.apache.hadoop.yarn.webapp.YarnJacksonJaxbJsonProvider;\n', '')
+s = s.replace('YarnJacksonJaxbJsonProvider.configObjectMapper(mapper);',
+    'mapper.setAnnotationIntrospector(\n'
+    '        new JaxbAnnotationIntrospector(TypeFactory.defaultInstance()));\n'
+    '    mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);')
+open(p, 'w').write(s)
 
 # Container shell uses a server-side websocket endpoint and JLine.  It is not
 # needed by the reduced client libraries.
