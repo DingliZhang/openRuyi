@@ -58,6 +58,7 @@ project dependencies.
 %autosetup -n downstream/%{name}
 cp -p %{SOURCE1} LICENSE-2.0.txt
 
+%pom_add_dep org.apache.commons:commons-lang3:3.19.0
 %pom_remove_dep :maven-reporting-impl
 %pom_remove_dep :maven-reporting-api
 %pom_remove_dep :doxia-sink-api
