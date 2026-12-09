@@ -105,7 +105,7 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
-sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' -e 's|<artifactId>slf4j-reload4j</artifactId>|<artifactId>slf4j-simple</artifactId>|g' hadoop-project/pom.xml
+sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' hadoop-project/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
 %pom_remove_dep -r org.xerial.snappy:snappy-java
@@ -115,6 +115,7 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_dep -r org.apache.curator:curator-framework
 %pom_remove_dep -r org.apache.curator:curator-recipes
 %pom_remove_dep -r io.dropwizard.metrics:metrics-core
+%pom_remove_dep -r org.slf4j:slf4j-reload4j
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:compilerArgs" hadoop-common-project/hadoop-annotations/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
