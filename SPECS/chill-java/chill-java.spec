@@ -40,7 +40,7 @@ jar --create --file target/chill-java.jar -C target/classes .
 %install
 %mvn_install
 %check
-jar tf target/chill-java.jar | grep -Fx 'com/twitter/chill/java/Package.class'
+jar tf target/chill-java.jar | grep -Fx 'com/twitter/chill/KryoPool.class'
 %files -f .mfiles
 %license LICENSE
 %changelog
