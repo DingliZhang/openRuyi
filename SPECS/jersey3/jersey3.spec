@@ -101,7 +101,7 @@ compile_one() {
 install -d target
 compile_one jersey-common "$wsrs:$annotation:$inject:$activation:$osgi:$locator"
 compile_one jersey-client target/jersey-common.jar:"$wsrs:$annotation:$inject"
-compile_one jersey-server target/jersey-common.jar:target/jersey-client.jar:"$wsrs:$annotation:$inject:$jaxb:$validation"
+compile_one jersey-server target/jersey-common.jar:target/jersey-client.jar:"$wsrs:$annotation:$inject:$jaxb:$validation:$osgi:$locator"
 compile_one jersey-container-servlet-core target/jersey-common.jar:target/jersey-client.jar:target/jersey-server.jar:"$wsrs:$annotation:$inject:$servlet:$persistence"
 compile_one jersey-container-servlet target/jersey-common.jar:target/jersey-client.jar:target/jersey-server.jar:target/jersey-container-servlet-core.jar:"$wsrs:$servlet"
 for module in jersey-common jersey-client jersey-server jersey-container-servlet-core jersey-container-servlet; do
