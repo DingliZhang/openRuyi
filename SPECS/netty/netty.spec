@@ -79,14 +79,11 @@ done
 cp -p %{SOURCE12} LICENSE
 # HTTP content compression and websocket deflate support require optional
 # compression backends outside this bootstrap.  Keep the core HTTP codec.
+rm -rf modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression
 for file in \
     modules/netty-codec-http/io/netty/handler/codec/spdy/SpdyHeaderBlockJZlibEncoder.java \
     modules/netty-codec-http/io/netty/handler/codec/http/HttpContentDecompressor.java \
-    modules/netty-codec-http/io/netty/handler/codec/http/HttpContentCompressor.java \
-    modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression/PerMessageDeflateServerExtensionHandshaker.java \
-    modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression/PerMessageDeflateClientExtensionHandshaker.java \
-    modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression/DeflateEncoder.java \
-    modules/netty-codec-http/io/netty/handler/codec/http/websocketx/extensions/compression/DeflateDecoder.java; do
+    modules/netty-codec-http/io/netty/handler/codec/http/HttpContentCompressor.java; do
     rm -f "$file"
 done
 python3 - <<'PYEOF'
