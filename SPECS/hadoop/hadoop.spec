@@ -121,6 +121,12 @@ line clients and the native compression and filesystem libraries.
 %pom_disable_module hadoop-yarn-server-timelineservice hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
 %pom_disable_module hadoop-yarn-server-timelineservice-hbase hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
 %pom_disable_module hadoop-yarn-server-timelineservice-hbase-tests hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
+%pom_disable_module hadoop-yarn-server-resourcemanager hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
+%pom_disable_module hadoop-yarn-server-sharedcachemanager hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
+%pom_disable_module hadoop-yarn-server-tests hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
+%pom_disable_module hadoop-yarn-server-router hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
+%pom_disable_module hadoop-yarn-server-timelineservice-documentstore hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
+%pom_disable_module hadoop-yarn-server-globalpolicygenerator hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
 %pom_remove_plugin -r :maven-site-plugin
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :maven-javadoc-plugin
