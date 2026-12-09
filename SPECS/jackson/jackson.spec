@@ -15,16 +15,13 @@ URL:            https://github.com/FasterXML/jackson
 VCS:            git:https://github.com/FasterXML/jackson-core.git
 #!RemoteAsset:  sha256:e6f7f659bb4abd9be1fe2f259f95a2340744aff373eb34c134d6e2210bdc300d
 Source0:        %{maven_central_mirror}/com/fasterxml/jackson/core/jackson-annotations/%{version}/jackson-annotations-%{version}-sources.jar
-#!RemoteAsset:  sha256:0dbd47bbf3bff518db60bc5333c5d0e4439cf5f07d1d8a439ae0e0dede8ec85d
-Source1:        %{maven_central_mirror}/com/fasterxml/jackson/core/jackson-annotations/%{version}/jackson-annotations-%{version}.pom
+Source1:        jackson-annotations.pom
 #!RemoteAsset:  sha256:3ee18051ff11ca9e0fd203bb163f2322c09573c76b6c1b13e2bd1031fb6f962a
 Source2:        %{maven_central_mirror}/com/fasterxml/jackson/core/jackson-core/%{version}/jackson-core-%{version}-sources.jar
-#!RemoteAsset:  sha256:2e5668cce9f07cae116522e91eca12a87825f07a771c407aa0a915dc4a9200d0
-Source3:        %{maven_central_mirror}/com/fasterxml/jackson/core/jackson-core/%{version}/jackson-core-%{version}.pom
+Source3:        jackson-core.pom
 #!RemoteAsset:  sha256:f9f6c8dd8b543c02eefc5844d068d90ff070ab913115be5df704b99b1988264b
 Source4:        %{maven_central_mirror}/com/fasterxml/jackson/core/jackson-databind/%{version}/jackson-databind-%{version}-sources.jar
-#!RemoteAsset:  sha256:676d37ef88cf9b8c01a3830dc1115de5ac1fee4e02a715e8e7d52ea37b12daa1
-Source5:        %{maven_central_mirror}/com/fasterxml/jackson/core/jackson-databind/%{version}/jackson-databind-%{version}.pom
+Source5:        jackson-databind.pom
 BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
