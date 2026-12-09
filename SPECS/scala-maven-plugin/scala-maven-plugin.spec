@@ -33,7 +33,7 @@ is a bootstrap-oriented build which retains direct Scala compilation and omits
 the upstream sbt zinc incremental-compiler integration.
 
 %prep
-%autosetup -c -T
+%setup -c -T
 install -d src/main/java
 (cd src/main/java && unzip -q %{SOURCE0})
 cp -p src/main/java/META-INF/maven/net.alchim31.maven/scala-maven-plugin/pom.xml pom.xml
