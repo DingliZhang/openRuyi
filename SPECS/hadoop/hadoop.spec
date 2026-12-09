@@ -147,6 +147,9 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_dep -r com.zaxxer:HikariCP
 %pom_remove_dep -r com.microsoft.sqlserver:mssql-jdbc
 %pom_remove_dep -r javax.cache:cache-api
+%pom_remove_dep -r org.eclipse.persistence:org.eclipse.persistence.moxy
+%pom_remove_dep -r net.java.dev.jna:jna
+%pom_remove_dep -r org.eclipse.jetty.websocket:javax-websocket-server-impl
 %pom_remove_dep -r jakarta.activation:jakarta.activation-api
 %pom_remove_dep -r org.glassfish.jaxb:jaxb-runtime
 %pom_remove_dep -r org.eclipse.jetty.websocket:websocket-client
@@ -539,6 +542,26 @@ p = registry + '/client/binding/RegistryUtils.java'
 s = open(p).read()
 s = s.replace('import org.apache.hadoop.registry.client.impl.zk.RegistryInternalConstants;\n', '')
 s = s.replace('RegistryInternalConstants.HADOOP_USER_NAME', '"HADOOP_USER_NAME"')
+open(p, 'w').write(s)
+# Optional NodeManager websocket shell, NEC vector-engine discovery, and MOXy
+# JSON support are outside this bootstrap closure.
+nm = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager'
+for path in [
+    nm + '/webapp/ContainerShellWebSocket.java',
+    nm + '/webapp/ContainerShellWebSocketServlet.java',
+    nm + '/webapp/JAXBContextResolver.java',
+    nm + '/webapp/jsonprovider/NMJsonProvider.java',
+]:
+    if os.path.exists(path):
+        os.unlink(path)
+if os.path.isdir(nm + '/containermanager/resourceplugin/com/nec'):
+    shutil.rmtree(nm + '/containermanager/resourceplugin/com/nec')
+p = nm + '/webapp/WebServer.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.yarn.server.nodemanager.webapp.jsonprovider.NMJsonProvider;\n', '')
+s = s.replace('    NMJsonProvider nmJsonProvider = new NMJsonProvider();\n\n', '')
+s = s.replace('    config.register(nmJsonProvider);\n', '')
+s = s.replace('    config.register(JAXBContextResolver.class);\n', '')
 open(p, 'w').write(s)
 # The ZooKeeper-backed federation state store is outside this bootstrap.
 for path in [
