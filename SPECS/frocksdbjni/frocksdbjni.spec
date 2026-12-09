@@ -62,6 +62,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 %cmake -G Ninja \
     -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
     -DCMAKE_SKIP_RPATH=ON \
+    -DCMAKE_CXX_FLAGS='-include cstdint' \
     -DCMAKE_JAVA_COMPILE_FLAGS='--release;8' \
     -DPORTABLE=ON \
     -DFAIL_ON_WARNINGS=OFF \
