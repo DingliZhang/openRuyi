@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+# Build plugins are declared by packages that invoke Maven with these parents.
+%global __maven_requires %{nil}
+
+Name:           maven-parent-47
+Version:        47
+Release:        %autorelease
+Summary:        Apache Maven project parent POMs, version %{version}
+License:        Apache-2.0
+URL:            https://maven.apache.org/pom/maven/
+VCS:            git:https://github.com/apache/maven-parent.git
+#!RemoteAsset:  sha256:6a625c84c439a834d1e6cf4a1c69edc1e8d32bfae96236542a931fc73e03fa02
+Source0:        https://archive.apache.org/dist/maven/pom/maven-parent-%{version}-source-release.zip
+BuildArch:      noarch
+
+BuildRequires:  maven-local
+BuildRequires:  unzip
+BuildRequires:  mvn(org.apache:apache:pom:37)
+
+Requires:       javapackages-filesystem
+Requires:       mvn(org.apache:apache:pom:37)
+
+%description
+Version %{version} of the parent POMs used by Apache Maven packages. This
+package installs alongside other versions of the parent POMs.
+
+%prep
+%autosetup -n maven-parent-%{version}
+
+%build
+%mvn_compat_version org.apache.maven:maven-parent %{version}
+%mvn_compat_version org.apache.maven.extensions:maven-extensions %{version}
+%mvn_compat_version org.apache.maven.plugins:maven-plugins %{version}
+%mvn_compat_version org.apache.maven.shared:maven-shared-components %{version}
+%mvn_compat_version org.apache.maven.skins:maven-skins %{version}
+%mvn_artifact pom.xml
+%mvn_artifact maven-extensions/pom.xml
+%mvn_artifact maven-plugins/pom.xml
+%mvn_artifact maven-shared-components/pom.xml
+%mvn_artifact maven-skins/pom.xml
+
+%install
+%mvn_install
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE NOTICE
+
+%changelog
+%autochangelog
