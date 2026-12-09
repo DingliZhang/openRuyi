@@ -48,8 +48,8 @@ remain outside this reduced reactor.
 %pom_xpath_set pom:project/pom:parent/pom:version 23
 %pom_disable_module flink-shaded-netty-tcnative-dynamic
 %pom_disable_module flink-shaded-netty-tcnative-static
-%pom_disable_module flink-shaded-jackson-module-jsonSchema-2
-%pom_disable_module flink-shaded-jsonpath
+%pom_disable_module flink-shaded-jackson-module-jsonSchema-2 flink-shaded-jackson-parent
+%pom_disable_module flink-shaded-jsonpath flink-shaded-jackson-parent
 %pom_disable_module flink-shaded-zookeeper-parent
 %pom_disable_module flink-shaded-swagger
 %pom_remove_plugin -r :flatten-maven-plugin
