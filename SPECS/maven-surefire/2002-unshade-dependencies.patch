@@ -1,0 +1,1387 @@
+From a4164e8680ac87a6276fd837489c5d039817a4dc Mon Sep 17 00:00:00 2001
+From: Mikolaj Izdebski <mizdebsk@redhat.com>
+Date: Thu, 12 May 2022 06:57:19 +0200
+Subject: [PATCH 3/3] Unshade dependencies
+
+Patch can be generated with:
+
+    find -name \*.java -exec sed \
+      -e s/org.apache.maven.surefire.shared.utils/org.apache.maven.shared.utils/ \
+      -e s/org.apache.maven.surefire.shared.io/org.apache.commons.io/ \
+      -e s/org.apache.maven.surefire.shared.lang3/org.apache.commons.lang3/ \
+      -e s/org.apache.maven.surefire.shared.compress/org.apache.commons.compress/ \
+      -i \{\} \;
+
+Forwarded: not-needed
+---
+ .../maven/plugin/failsafe/VerifyMojo.java     |  2 +-
+ .../util/FailsafeSummaryXmlUtils.java         |  8 +++----
+ .../plugin/surefire/AbstractSurefireMojo.java | 22 +++++++++----------
+ .../surefire/StartupReportConfiguration.java  |  2 +-
+ .../maven/plugin/surefire/SurefireHelper.java |  2 +-
+ .../plugin/surefire/SurefireProperties.java   |  2 +-
+ .../maven/plugin/surefire/TestClassPath.java  |  2 +-
+ .../ClasspathForkConfiguration.java           |  2 +-
+ .../DefaultForkConfiguration.java             |  2 +-
+ .../surefire/booterclient/ForkStarter.java    |  4 ++--
+ .../JarManifestForkConfiguration.java         |  8 +++----
+ .../ModularClasspathForkConfiguration.java    |  2 +-
+ .../lazytestprovider/Commandline.java         |  6 ++---
+ .../extensions/SurefireForkChannel.java       |  4 ++--
+ .../surefire/report/ConsoleReporter.java      |  4 ++--
+ .../report/DefaultReporterFactory.java        |  4 ++--
+ .../plugin/surefire/report/FileReporter.java  |  2 +-
+ .../surefire/report/FileReporterUtils.java    |  2 +-
+ .../surefire/report/StatelessXmlReporter.java |  6 ++---
+ .../plugin/surefire/report/TestSetStats.java  |  4 ++--
+ .../surefire/report/WrappedReportEntry.java   |  2 +-
+ .../plugin/surefire/util/FileScanner.java     |  2 +-
+ .../plugin/surefire/util/ScannerUtil.java     |  2 +-
+ .../surefire/util/SpecificFileFilter.java     |  2 +-
+ .../maven/surefire/stream/EventDecoder.java   |  2 +-
+ .../surefire/AbstractSurefireMojoTest.java    |  6 ++---
+ .../AbstractSurefireMojoToolchainsTest.java   |  2 +-
+ .../plugin/surefire/SurefireHelperTest.java   |  2 +-
+ ...DeserializerProviderConfigurationTest.java |  2 +-
+ ...rDeserializerStartupConfigurationTest.java |  2 +-
+ .../booterclient/ForkConfigurationTest.java   | 16 +++++++-------
+ .../booterclient/ForkStarterTest.java         |  6 ++---
+ ...ModularClasspathForkConfigurationTest.java |  2 +-
+ .../lazytestprovider/CommandlineTest.java     |  4 ++--
+ .../report/DefaultReporterFactoryTest.java    |  2 +-
+ .../report/StatelessXmlReporterTest.java      |  6 ++---
+ .../surefire/report/TestSetStatsTest.java     |  2 +-
+ .../runorder/RunEntryStatisticsMapTest.java   |  2 +-
+ .../StatelessTestsetInfoReporterTest.java     |  2 +-
+ .../report/ConsoleOutputFileReporterTest.java |  2 +-
+ .../maven/surefire/api/booter/Command.java    |  2 +-
+ .../api/filter/SpecificTestClassFilter.java   |  2 +-
+ .../api/report/CategorizedReportEntry.java    |  2 +-
+ .../report/LegacyPojoStackTraceWriter.java    |  2 +-
+ .../api/stream/AbstractStreamDecoder.java     |  2 +-
+ .../surefire/api/testset/ResolvedTest.java    | 14 ++++++------
+ .../api/testset/TestListResolver.java         | 10 ++++-----
+ .../api/util/DefaultDirectoryScanner.java     |  4 ++--
+ .../api/util/internal/ClassMethod.java        |  2 +-
+ .../api/util/internal/ObjectUtils.java        |  4 ++--
+ .../api/util/internal/ObjectUtilsTest.java    |  4 ++--
+ .../maven/surefire/booter/CommandReader.java  |  4 ++--
+ .../maven/surefire/booter/ForkedBooter.java   |  2 +-
+ .../maven/surefire/booter/PpidChecker.java    | 12 +++++-----
+ .../surefire/booter/ProcessCheckerType.java   |  2 +-
+ .../surefire/booter/PropertiesWrapper.java    |  2 +-
+ .../booter/SurefireBooterForkException.java   |  2 +-
+ .../maven/surefire/booter/SystemUtils.java    | 14 ++++++------
+ .../booter/stream/CommandDecoder.java         |  2 +-
+ .../surefire/booter/ForkedBooterMockTest.java |  2 +-
+ .../surefire/booter/ForkedBooterTest.java     |  2 +-
+ .../booter/IsolatedClassLoaderTest.java       |  2 +-
+ .../surefire/booter/NewClassLoaderRunner.java |  2 +-
+ .../surefire/booter/PpidCheckerTest.java      |  4 ++--
+ .../surefire/booter/SystemUtilsTest.java      | 12 +++++-----
+ .../extensions/ConsoleOutputReporter.java     |  2 +-
+ .../extensions/StatelessReporter.java         |  2 +-
+ .../extensions/util/CommandlineExecutor.java  |  8 +++----
+ .../extensions/CommandlineExecutorTest.java   |  4 ++--
+ .../report/SmartStackTraceParser.java         |  4 ++--
+ .../junit4/JUnit4RunListenerFactory.java      |  2 +-
+ .../common/junit48/FilterFactory.java         |  2 +-
+ .../common/junit48/FilterFactoryTest.java     |  2 +-
+ .../junitplatform/JUnitPlatformProvider.java  |  4 ++--
+ .../junitplatform/RunListenerAdapter.java     |  2 +-
+ .../surefire/junit/JUnitTestSetTest.java      |  4 ++--
+ .../testng/TestNGDirectoryTestSuite.java      |  2 +-
+ .../maven/surefire/testng/TestNGExecutor.java |  2 +-
+ 78 files changed, 155 insertions(+), 155 deletions(-)
+
+diff --git a/maven-failsafe-plugin/src/main/java/org/apache/maven/plugin/failsafe/VerifyMojo.java b/maven-failsafe-plugin/src/main/java/org/apache/maven/plugin/failsafe/VerifyMojo.java
+index b097ce11f..e2a29c62a 100644
+--- a/maven-failsafe-plugin/src/main/java/org/apache/maven/plugin/failsafe/VerifyMojo.java
++++ b/maven-failsafe-plugin/src/main/java/org/apache/maven/plugin/failsafe/VerifyMojo.java
+@@ -40,7 +40,7 @@
+ 
+ import static org.apache.maven.plugin.surefire.SurefireHelper.reportExecution;
+ import static org.apache.maven.surefire.api.suite.RunResult.noTestsRun;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.capitalizeFirstLetter;
++import static org.apache.maven.shared.utils.StringUtils.capitalizeFirstLetter;
+ 
+ /**
+  * Verify integration tests ran using Surefire.
+diff --git a/maven-failsafe-plugin/src/main/java/org/apache/maven/plugin/failsafe/util/FailsafeSummaryXmlUtils.java b/maven-failsafe-plugin/src/main/java/org/apache/maven/plugin/failsafe/util/FailsafeSummaryXmlUtils.java
+index ccd826c20..500972abc 100644
+--- a/maven-failsafe-plugin/src/main/java/org/apache/maven/plugin/failsafe/util/FailsafeSummaryXmlUtils.java
++++ b/maven-failsafe-plugin/src/main/java/org/apache/maven/plugin/failsafe/util/FailsafeSummaryXmlUtils.java
+@@ -30,7 +30,7 @@
+ import java.util.Locale;
+ 
+ import org.apache.maven.surefire.api.suite.RunResult;
+-import org.apache.maven.surefire.shared.io.IOUtils;
++import org.apache.commons.io.IOUtils;
+ import org.w3c.dom.Node;
+ import org.xml.sax.InputSource;
+ 
+@@ -39,9 +39,9 @@
+ import static java.lang.String.format;
+ import static java.nio.charset.StandardCharsets.UTF_8;
+ import static javax.xml.xpath.XPathConstants.NODE;
+-import static org.apache.maven.surefire.shared.lang3.StringEscapeUtils.escapeXml10;
+-import static org.apache.maven.surefire.shared.lang3.StringEscapeUtils.unescapeXml;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.commons.lang3.StringEscapeUtils.escapeXml10;
++import static org.apache.commons.lang3.StringEscapeUtils.unescapeXml;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ /**
+  * @author <a href="mailto:tibordigana@apache.org">Tibor Digana (tibor17)</a>
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/AbstractSurefireMojo.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/AbstractSurefireMojo.java
+index 7cbe8bbb2..6b364c0f7 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/AbstractSurefireMojo.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/AbstractSurefireMojo.java
+@@ -110,7 +110,7 @@
+ import org.apache.maven.surefire.providerapi.ProviderDetector;
+ import org.apache.maven.surefire.providerapi.ProviderInfo;
+ import org.apache.maven.surefire.providerapi.ProviderRequirements;
+-import org.apache.maven.surefire.shared.utils.io.FileUtils;
++import org.apache.maven.shared.utils.io.FileUtils;
+ import org.apache.maven.toolchain.DefaultToolchain;
+ import org.apache.maven.toolchain.Toolchain;
+ import org.apache.maven.toolchain.ToolchainManager;
+@@ -147,16 +147,16 @@
+ import static org.apache.maven.surefire.booter.SystemUtils.isJava9AtLeast;
+ import static org.apache.maven.surefire.booter.SystemUtils.toJdkHomeFromJvmExec;
+ import static org.apache.maven.surefire.booter.SystemUtils.toJdkVersionFromReleaseFile;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_RECENT;
+-import static org.apache.maven.surefire.shared.lang3.StringUtils.substringBeforeLast;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.capitalizeFirstLetter;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isEmpty;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotBlank;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotEmpty;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.split;
+-import static org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
+-import static org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils.removeShutdownHook;
++import static org.apache.commons.lang3.JavaVersion.JAVA_RECENT;
++import static org.apache.commons.lang3.StringUtils.substringBeforeLast;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.maven.shared.utils.StringUtils.capitalizeFirstLetter;
++import static org.apache.maven.shared.utils.StringUtils.isEmpty;
++import static org.apache.maven.shared.utils.StringUtils.isNotBlank;
++import static org.apache.maven.shared.utils.StringUtils.isNotEmpty;
++import static org.apache.maven.shared.utils.StringUtils.split;
++import static org.apache.maven.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
++import static org.apache.maven.shared.utils.cli.ShutdownHookUtils.removeShutdownHook;
+ 
+ /**
+  * Abstract base class for running tests using Surefire.
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/StartupReportConfiguration.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/StartupReportConfiguration.java
+index d42e22cda..09e11122f 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/StartupReportConfiguration.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/StartupReportConfiguration.java
+@@ -44,7 +44,7 @@
+ import static org.apache.maven.plugin.surefire.SurefireHelper.replaceForkThreadsInPath;
+ import static org.apache.maven.plugin.surefire.report.ConsoleReporter.BRIEF;
+ import static org.apache.maven.plugin.surefire.report.ConsoleReporter.PLAIN;
+-import static org.apache.maven.surefire.shared.lang3.StringUtils.trimToNull;
++import static org.apache.commons.lang3.StringUtils.trimToNull;
+ 
+ /**
+  * All the parameters used to construct reporters
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/SurefireHelper.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/SurefireHelper.java
+index 03158be67..a1cedc173 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/SurefireHelper.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/SurefireHelper.java
+@@ -46,7 +46,7 @@
+ import static org.apache.maven.surefire.api.cli.CommandLineOption.LOGGING_LEVEL_WARN;
+ import static org.apache.maven.surefire.api.cli.CommandLineOption.SHOW_ERRORS;
+ import static org.apache.maven.surefire.api.util.internal.DumpFileUtils.newFormattedDateFileName;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
+ 
+ /**
+  * Helper class for surefire plugins
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/SurefireProperties.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/SurefireProperties.java
+index 96e3cdaef..af239f665 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/SurefireProperties.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/SurefireProperties.java
+@@ -34,7 +34,7 @@
+ 
+ import org.apache.maven.surefire.booter.Classpath;
+ import org.apache.maven.surefire.booter.KeyValueSource;
+-import org.apache.maven.surefire.shared.utils.StringUtils;
++import org.apache.maven.shared.utils.StringUtils;
+ 
+ import static java.util.Arrays.asList;
+ import static java.util.Map.Entry;
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/TestClassPath.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/TestClassPath.java
+index d86910342..feb2b6025 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/TestClassPath.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/TestClassPath.java
+@@ -28,7 +28,7 @@
+ import org.apache.maven.surefire.booter.Classpath;
+ 
+ import static java.util.Collections.addAll;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.split;
++import static org.apache.maven.shared.utils.StringUtils.split;
+ 
+ final class TestClassPath {
+     private final Iterable<Artifact> artifacts;
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ClasspathForkConfiguration.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ClasspathForkConfiguration.java
+index 16b4800da..3fff286d2 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ClasspathForkConfiguration.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ClasspathForkConfiguration.java
+@@ -32,7 +32,7 @@
+ import org.apache.maven.surefire.booter.SurefireBooterForkException;
+ import org.apache.maven.surefire.extensions.ForkNodeFactory;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.join;
++import static org.apache.maven.shared.utils.StringUtils.join;
+ 
+ /**
+  * @author <a href="mailto:tibordigana@apache.org">Tibor Digana (tibor17)</a>
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/DefaultForkConfiguration.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/DefaultForkConfiguration.java
+index d78f6807d..8f4ee7aa5 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/DefaultForkConfiguration.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/DefaultForkConfiguration.java
+@@ -37,7 +37,7 @@
+ import org.apache.maven.surefire.booter.StartupConfiguration;
+ import org.apache.maven.surefire.booter.SurefireBooterForkException;
+ import org.apache.maven.surefire.extensions.ForkNodeFactory;
+-import org.apache.maven.surefire.shared.utils.cli.CommandLineException;
++import org.apache.maven.shared.utils.cli.CommandLineException;
+ 
+ import static org.apache.maven.plugin.surefire.SurefireHelper.replaceForkThreadsInPath;
+ import static org.apache.maven.plugin.surefire.SurefireHelper.replaceThreadNumberPlaceholders;
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ForkStarter.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ForkStarter.java
+index c612861eb..97b3dfc7c 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ForkStarter.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ForkStarter.java
+@@ -104,8 +104,8 @@
+ import static org.apache.maven.surefire.api.util.internal.DaemonThreadFactory.newDaemonThreadFactory;
+ import static org.apache.maven.surefire.api.util.internal.StringUtils.NL;
+ import static org.apache.maven.surefire.booter.SystemPropertyManager.writePropertiesFile;
+-import static org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
+-import static org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils.removeShutdownHook;
++import static org.apache.maven.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
++import static org.apache.maven.shared.utils.cli.ShutdownHookUtils.removeShutdownHook;
+ 
+ /**
+  * Starts the fork or runs in-process.
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/JarManifestForkConfiguration.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/JarManifestForkConfiguration.java
+index 5e29d1ed3..f3c9f549f 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/JarManifestForkConfiguration.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/JarManifestForkConfiguration.java
+@@ -46,9 +46,9 @@
+ import org.apache.maven.surefire.booter.StartupConfiguration;
+ import org.apache.maven.surefire.booter.SurefireBooterForkException;
+ import org.apache.maven.surefire.extensions.ForkNodeFactory;
+-import org.apache.maven.surefire.shared.compress.archivers.zip.Zip64Mode;
+-import org.apache.maven.surefire.shared.compress.archivers.zip.ZipArchiveEntry;
+-import org.apache.maven.surefire.shared.compress.archivers.zip.ZipArchiveOutputStream;
++import org.apache.commons.compress.archivers.zip.Zip64Mode;
++import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
++import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream;
+ 
+ import static java.nio.charset.StandardCharsets.UTF_8;
+ import static java.nio.file.Files.isDirectory;
+@@ -56,7 +56,7 @@
+ import static org.apache.maven.plugin.surefire.booterclient.JarManifestForkConfiguration.ClasspathElementUri.absolute;
+ import static org.apache.maven.plugin.surefire.booterclient.JarManifestForkConfiguration.ClasspathElementUri.relative;
+ import static org.apache.maven.surefire.api.util.internal.StringUtils.NL;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotBlank;
++import static org.apache.maven.shared.utils.StringUtils.isNotBlank;
+ 
+ /**
+  * @author <a href="mailto:tibordigana@apache.org">Tibor Digana (tibor17)</a>
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ModularClasspathForkConfiguration.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ModularClasspathForkConfiguration.java
+index 5a2576117..97a0c2e58 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ModularClasspathForkConfiguration.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/ModularClasspathForkConfiguration.java
+@@ -46,7 +46,7 @@
+ import static java.io.File.pathSeparatorChar;
+ import static org.apache.maven.plugin.surefire.SurefireHelper.escapeToPlatformPath;
+ import static org.apache.maven.surefire.api.util.internal.StringUtils.NL;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.replace;
++import static org.apache.maven.shared.utils.StringUtils.replace;
+ 
+ /**
+  * @author <a href="mailto:tibordigana@apache.org">Tibor Digana (tibor17)</a>
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/Commandline.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/Commandline.java
+index 651e80ca3..4377d5c40 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/Commandline.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/Commandline.java
+@@ -24,16 +24,16 @@
+ import java.util.Set;
+ import java.util.concurrent.ConcurrentLinkedDeque;
+ 
+-import org.apache.maven.surefire.shared.utils.cli.CommandLineUtils;
++import org.apache.maven.shared.utils.cli.CommandLineUtils;
+ 
+ import static java.util.Collections.addAll;
+ 
+ /**
+- * A {@link org.apache.maven.surefire.shared.utils.cli.Commandline} implementation.
++ * A {@link org.apache.maven.shared.utils.cli.Commandline} implementation.
+  *
+  * @author Andreas Gudian
+  */
+-public class Commandline extends org.apache.maven.surefire.shared.utils.cli.Commandline {
++public class Commandline extends org.apache.maven.shared.utils.cli.Commandline {
+     private final Collection<String> excludedEnvironmentVariables;
+     private final Set<String> addedEnvironmentVariables;
+ 
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/extensions/SurefireForkChannel.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/extensions/SurefireForkChannel.java
+index 99e6e0304..952acbfcc 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/extensions/SurefireForkChannel.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/extensions/SurefireForkChannel.java
+@@ -58,8 +58,8 @@
+ import static org.apache.maven.surefire.api.util.internal.Channels.newInputStream;
+ import static org.apache.maven.surefire.api.util.internal.Channels.newOutputStream;
+ import static org.apache.maven.surefire.api.util.internal.DaemonThreadFactory.newDaemonThreadFactory;
+-import static org.apache.maven.surefire.shared.lang3.StringUtils.isBlank;
+-import static org.apache.maven.surefire.shared.lang3.StringUtils.isNotBlank;
++import static org.apache.commons.lang3.StringUtils.isBlank;
++import static org.apache.commons.lang3.StringUtils.isNotBlank;
+ 
+ /**
+  * The TCP/IP server accepting only one client connection. The forked JVM connects to the server using the
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/ConsoleReporter.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/ConsoleReporter.java
+index f6645e6ca..cf084e73c 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/ConsoleReporter.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/ConsoleReporter.java
+@@ -24,11 +24,11 @@
+ import org.apache.maven.plugin.surefire.log.api.Level;
+ import org.apache.maven.surefire.api.report.TestSetReportEntry;
+ import org.apache.maven.surefire.extensions.StatelessTestsetInfoConsoleReportEventListener;
+-import org.apache.maven.surefire.shared.utils.logging.MessageBuilder;
++import org.apache.maven.shared.utils.logging.MessageBuilder;
+ 
+ import static org.apache.maven.plugin.surefire.log.api.Level.resolveLevel;
+ import static org.apache.maven.plugin.surefire.report.TestSetStats.concatenateWithTestGroup;
+-import static org.apache.maven.surefire.shared.utils.logging.MessageUtils.buffer;
++import static org.apache.maven.shared.utils.logging.MessageUtils.buffer;
+ 
+ /**
+  * Base class for console reporters.
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/DefaultReporterFactory.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/DefaultReporterFactory.java
+index 762e1348c..86890ebc8 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/DefaultReporterFactory.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/DefaultReporterFactory.java
+@@ -41,7 +41,7 @@
+ import org.apache.maven.surefire.extensions.StatelessTestsetInfoConsoleReportEventListener;
+ import org.apache.maven.surefire.extensions.StatelessTestsetInfoFileReportEventListener;
+ import org.apache.maven.surefire.report.RunStatistics;
+-import org.apache.maven.surefire.shared.utils.logging.MessageBuilder;
++import org.apache.maven.shared.utils.logging.MessageBuilder;
+ 
+ import static org.apache.maven.plugin.surefire.log.api.Level.resolveLevel;
+ import static org.apache.maven.plugin.surefire.report.ConsoleReporter.PLAIN;
+@@ -55,7 +55,7 @@
+ import static org.apache.maven.plugin.surefire.report.ReportEntryType.FAILURE;
+ import static org.apache.maven.plugin.surefire.report.ReportEntryType.SUCCESS;
+ import static org.apache.maven.surefire.api.util.internal.ObjectUtils.useNonNull;
+-import static org.apache.maven.surefire.shared.utils.logging.MessageUtils.buffer;
++import static org.apache.maven.shared.utils.logging.MessageUtils.buffer;
+ 
+ /**
+  * Provides reporting modules on the plugin side.
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/FileReporter.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/FileReporter.java
+index dfafeb531..8f2c137b7 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/FileReporter.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/FileReporter.java
+@@ -31,7 +31,7 @@
+ import org.apache.maven.surefire.extensions.StatelessTestsetInfoFileReportEventListener;
+ 
+ import static org.apache.maven.plugin.surefire.report.FileReporterUtils.stripIllegalFilenameChars;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotBlank;
++import static org.apache.maven.shared.utils.StringUtils.isNotBlank;
+ 
+ /**
+  * Base class for file reporters.
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/FileReporterUtils.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/FileReporterUtils.java
+index fb54edaeb..aebd48e01 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/FileReporterUtils.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/FileReporterUtils.java
+@@ -18,7 +18,7 @@
+  */
+ package org.apache.maven.plugin.surefire.report;
+ 
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
+ 
+ /**
+  * Utils class for file-based reporters
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/StatelessXmlReporter.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/StatelessXmlReporter.java
+index 62299da4e..eb9966815 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/StatelessXmlReporter.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/StatelessXmlReporter.java
+@@ -38,15 +38,15 @@
+ import org.apache.maven.plugin.surefire.booterclient.output.InPluginProcessDumpSingleton;
+ import org.apache.maven.surefire.api.report.SafeThrowable;
+ import org.apache.maven.surefire.extensions.StatelessReportEventListener;
+-import org.apache.maven.surefire.shared.utils.xml.PrettyPrintXMLWriter;
+-import org.apache.maven.surefire.shared.utils.xml.XMLWriter;
++import org.apache.maven.shared.utils.xml.PrettyPrintXMLWriter;
++import org.apache.maven.shared.utils.xml.XMLWriter;
+ 
+ import static java.nio.charset.StandardCharsets.UTF_8;
+ import static org.apache.maven.plugin.surefire.report.DefaultReporterFactory.TestResultType;
+ import static org.apache.maven.plugin.surefire.report.FileReporterUtils.stripIllegalFilenameChars;
+ import static org.apache.maven.plugin.surefire.report.ReportEntryType.SKIPPED;
+ import static org.apache.maven.plugin.surefire.report.ReportEntryType.SUCCESS;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ // CHECKSTYLE_OFF: LineLength
+ /**
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/TestSetStats.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/TestSetStats.java
+index 96b4fb451..61c027bd9 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/TestSetStats.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/TestSetStats.java
+@@ -25,10 +25,10 @@
+ import java.util.concurrent.ConcurrentLinkedQueue;
+ 
+ import org.apache.maven.surefire.api.report.ReportEntry;
+-import org.apache.maven.surefire.shared.utils.logging.MessageBuilder;
++import org.apache.maven.shared.utils.logging.MessageBuilder;
+ 
+ import static org.apache.maven.surefire.api.report.CategorizedReportEntry.GROUP_PREFIX;
+-import static org.apache.maven.surefire.shared.utils.logging.MessageUtils.buffer;
++import static org.apache.maven.shared.utils.logging.MessageUtils.buffer;
+ 
+ /**
+  * Maintains per-thread test result state. Not thread safe.
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/WrappedReportEntry.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/WrappedReportEntry.java
+index 606936415..c377e9054 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/WrappedReportEntry.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/report/WrappedReportEntry.java
+@@ -32,7 +32,7 @@
+ 
+ import static java.util.Collections.unmodifiableMap;
+ import static org.apache.maven.surefire.api.util.internal.StringUtils.NL;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ /**
+  * @author Kristian Rosenvold
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/FileScanner.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/FileScanner.java
+index 48d72f230..a525edbed 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/FileScanner.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/FileScanner.java
+@@ -23,7 +23,7 @@
+ 
+ import org.apache.maven.surefire.api.testset.TestFilter;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ final class FileScanner {
+     private final File basedir;
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/ScannerUtil.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/ScannerUtil.java
+index 7541db72c..004dce86f 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/ScannerUtil.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/ScannerUtil.java
+@@ -20,7 +20,7 @@
+ 
+ import javax.annotation.Nonnull;
+ 
+-import org.apache.maven.surefire.shared.lang3.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ 
+ final class ScannerUtil {
+ 
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/SpecificFileFilter.java b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/SpecificFileFilter.java
+index 8246180dc..94aced9ee 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/SpecificFileFilter.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/util/SpecificFileFilter.java
+@@ -23,7 +23,7 @@
+ import java.util.HashSet;
+ import java.util.Set;
+ 
+-import org.apache.maven.surefire.shared.utils.io.SelectorUtils;
++import org.apache.maven.shared.utils.io.SelectorUtils;
+ 
+ import static org.apache.maven.plugin.surefire.util.ScannerUtil.convertSlashToSystemFileSeparator;
+ 
+diff --git a/maven-surefire-common/src/main/java/org/apache/maven/surefire/stream/EventDecoder.java b/maven-surefire-common/src/main/java/org/apache/maven/surefire/stream/EventDecoder.java
+index 0bfc1e26b..061c3a586 100644
+--- a/maven-surefire-common/src/main/java/org/apache/maven/surefire/stream/EventDecoder.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/surefire/stream/EventDecoder.java
+@@ -72,7 +72,7 @@
+ import static org.apache.maven.surefire.api.stream.SegmentType.RUN_MODE;
+ import static org.apache.maven.surefire.api.stream.SegmentType.STRING_ENCODING;
+ import static org.apache.maven.surefire.api.stream.SegmentType.TEST_RUN_ID;
+-import static org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
++import static org.apache.maven.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
+ 
+ /**
+  *
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoTest.java
+index dee5e3926..6fb91c126 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoTest.java
+@@ -90,9 +90,9 @@
+ import static org.apache.maven.artifact.ArtifactUtils.artifactMapByVersionlessId;
+ import static org.apache.maven.artifact.versioning.VersionRange.createFromVersion;
+ import static org.apache.maven.artifact.versioning.VersionRange.createFromVersionSpec;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_9;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_RECENT;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.commons.lang3.JavaVersion.JAVA_9;
++import static org.apache.commons.lang3.JavaVersion.JAVA_RECENT;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.codehaus.plexus.languages.java.jpms.ModuleNameSource.MODULEDESCRIPTOR;
+ import static org.mockito.ArgumentMatchers.any;
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoToolchainsTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoToolchainsTest.java
+index 822c709eb..67a057752 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoToolchainsTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/AbstractSurefireMojoToolchainsTest.java
+@@ -27,7 +27,7 @@
+ 
+ import org.apache.maven.execution.MavenSession;
+ import org.apache.maven.plugin.MojoFailureException;
+-import org.apache.maven.surefire.shared.io.FilenameUtils;
++import org.apache.commons.io.FilenameUtils;
+ import org.apache.maven.toolchain.Toolchain;
+ import org.apache.maven.toolchain.ToolchainManager;
+ import org.apache.maven.toolchain.java.DefaultJavaToolChain;
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/SurefireHelperTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/SurefireHelperTest.java
+index 61f01f77c..b8f1ff8f1 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/SurefireHelperTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/SurefireHelperTest.java
+@@ -39,7 +39,7 @@
+ import static java.util.Collections.singleton;
+ import static org.apache.maven.plugin.surefire.SurefireHelper.escapeToPlatformPath;
+ import static org.apache.maven.plugin.surefire.SurefireHelper.reportExecution;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.hamcrest.Matchers.containsString;
+ import static org.junit.Assume.assumeTrue;
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/BooterDeserializerProviderConfigurationTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/BooterDeserializerProviderConfigurationTest.java
+index 9f3a37e21..758e28597 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/BooterDeserializerProviderConfigurationTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/BooterDeserializerProviderConfigurationTest.java
+@@ -46,7 +46,7 @@
+ import org.apache.maven.surefire.booter.ProviderConfiguration;
+ import org.apache.maven.surefire.booter.StartupConfiguration;
+ import org.apache.maven.surefire.booter.TypeEncodedValue;
+-import org.apache.maven.surefire.shared.io.FileUtils;
++import org.apache.commons.io.FileUtils;
+ import org.junit.After;
+ import org.junit.Before;
+ 
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/BooterDeserializerStartupConfigurationTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/BooterDeserializerStartupConfigurationTest.java
+index 68f97be62..f7ce947ab 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/BooterDeserializerStartupConfigurationTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/BooterDeserializerStartupConfigurationTest.java
+@@ -45,7 +45,7 @@
+ import org.apache.maven.surefire.booter.PropertiesWrapper;
+ import org.apache.maven.surefire.booter.ProviderConfiguration;
+ import org.apache.maven.surefire.booter.StartupConfiguration;
+-import org.apache.maven.surefire.shared.io.FileUtils;
++import org.apache.commons.io.FileUtils;
+ import org.junit.After;
+ import org.junit.Before;
+ 
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
+index 2209a808d..41a0903bb 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
+@@ -43,7 +43,7 @@
+ import org.apache.maven.surefire.booter.StartupConfiguration;
+ import org.apache.maven.surefire.booter.SurefireBooterForkException;
+ import org.apache.maven.surefire.extensions.ForkNodeFactory;
+-import org.apache.maven.surefire.shared.io.FileUtils;
++import org.apache.commons.io.FileUtils;
+ import org.junit.After;
+ import org.junit.Before;
+ import org.junit.Test;
+@@ -55,7 +55,7 @@
+ import static org.apache.maven.surefire.api.util.internal.StringUtils.NL;
+ import static org.apache.maven.surefire.booter.Classpath.emptyClasspath;
+ import static org.apache.maven.surefire.booter.ProcessCheckerType.ALL;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.junit.Assert.assertEquals;
+ import static org.junit.Assert.assertTrue;
+@@ -137,7 +137,7 @@ protected void resolveClasspath(
+         ClassLoaderConfiguration clc = new ClassLoaderConfiguration(true, true);
+         StartupConfiguration startup = new StartupConfiguration("cls", cpConfig, clc, ALL, providerJpmsArgs);
+ 
+-        org.apache.maven.surefire.shared.utils.cli.Commandline cli =
++        org.apache.maven.shared.utils.cli.Commandline cli =
+                 config.createCommandLine(startup, 1, getTempDirectory());
+ 
+         assertThat(cli.getEnvironmentVariables())
+@@ -241,7 +241,7 @@ public void testCliArgs() throws Exception {
+         ClassLoaderConfiguration clc = new ClassLoaderConfiguration(true, true);
+         StartupConfiguration startup = new StartupConfiguration("cls", cpConfig, clc, ALL, providerJpmsArgs);
+ 
+-        org.apache.maven.surefire.shared.utils.cli.Commandline cli =
++        org.apache.maven.shared.utils.cli.Commandline cli =
+                 config.createCommandLine(startup, 1, getTempDirectory());
+         String cliAsString = cli.toString();
+ 
+@@ -316,7 +316,7 @@ protected void resolveClasspath(
+ 
+         assertThat(startup.isShadefire()).isFalse();
+ 
+-        org.apache.maven.surefire.shared.utils.cli.Commandline cli =
++        org.apache.maven.shared.utils.cli.Commandline cli =
+                 config.createCommandLine(startup, 1, getTempDirectory());
+ 
+         assertThat(cli.toString()).contains("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005");
+@@ -336,7 +336,7 @@ public void testCreateCommandLine_UseSystemClassLoaderForkOnce_ShouldConstructMa
+         StartupConfiguration startup =
+                 new StartupConfiguration("", cpConfig, clc, ALL, Collections.<String[]>emptyList());
+ 
+-        org.apache.maven.surefire.shared.utils.cli.Commandline cli =
++        org.apache.maven.shared.utils.cli.Commandline cli =
+                 config.createCommandLine(startup, 1, getTempDirectory());
+ 
+         String line = join(" ", cli.getCommandline());
+@@ -356,7 +356,7 @@ public void testArglineWithNewline() throws IOException, SurefireBooterForkExcep
+         StartupConfiguration startup =
+                 new StartupConfiguration("", cpConfig, clc, ALL, Collections.<String[]>emptyList());
+ 
+-        org.apache.maven.surefire.shared.utils.cli.Commandline commandLine =
++        org.apache.maven.shared.utils.cli.Commandline commandLine =
+                 config.createCommandLine(startup, 1, getTempDirectory());
+         assertThat(commandLine.toString()).contains(IS_OS_WINDOWS ? "abc def" : "'abc' 'def'");
+     }
+@@ -372,7 +372,7 @@ public void testCurrentWorkingDirectoryPropagationIncludingForkNumberExpansion()
+         StartupConfiguration startup =
+                 new StartupConfiguration("", cpConfig, clc, ALL, Collections.<String[]>emptyList());
+         ForkConfiguration config = getForkConfiguration(cwd.getCanonicalFile());
+-        org.apache.maven.surefire.shared.utils.cli.Commandline commandLine =
++        org.apache.maven.shared.utils.cli.Commandline commandLine =
+                 config.createCommandLine(startup, 1, getTempDirectory());
+ 
+         File forkDirectory = new File(basedir, "fork_1");
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkStarterTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkStarterTest.java
+index 7419ff3f7..810879786 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkStarterTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkStarterTest.java
+@@ -53,9 +53,9 @@
+ import org.apache.maven.surefire.booter.StartupConfiguration;
+ import org.apache.maven.surefire.booter.SurefireBooterForkException;
+ import org.apache.maven.surefire.extensions.ForkNodeFactory;
+-import org.apache.maven.surefire.shared.compress.archivers.zip.Zip64Mode;
+-import org.apache.maven.surefire.shared.compress.archivers.zip.ZipArchiveEntry;
+-import org.apache.maven.surefire.shared.compress.archivers.zip.ZipArchiveOutputStream;
++import org.apache.commons.compress.archivers.zip.Zip64Mode;
++import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
++import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream;
+ import org.junit.AfterClass;
+ import org.junit.BeforeClass;
+ import org.junit.Rule;
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ModularClasspathForkConfigurationTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ModularClasspathForkConfigurationTest.java
+index fbf3e54fd..358436ec7 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ModularClasspathForkConfigurationTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ModularClasspathForkConfigurationTest.java
+@@ -44,7 +44,7 @@
+ import static java.util.Arrays.asList;
+ import static java.util.Collections.singleton;
+ import static org.apache.maven.surefire.booter.Classpath.emptyClasspath;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.replace;
++import static org.apache.maven.shared.utils.StringUtils.replace;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.mockito.Mockito.mock;
+ 
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/CommandlineTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/CommandlineTest.java
+index 2ebcd3e85..e89f4dc85 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/CommandlineTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/CommandlineTest.java
+@@ -18,11 +18,11 @@
+  */
+ package org.apache.maven.plugin.surefire.booterclient.lazytestprovider;
+ 
+-import org.apache.maven.surefire.shared.utils.cli.CommandLineException;
++import org.apache.maven.shared.utils.cli.CommandLineException;
+ import org.assertj.core.api.Condition;
+ import org.junit.Test;
+ 
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
+ import static org.assertj.core.api.Assertions.assertThat;
+ 
+ /**
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/DefaultReporterFactoryTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/DefaultReporterFactoryTest.java
+index 9d4c9f924..ac0845d6a 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/DefaultReporterFactoryTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/DefaultReporterFactoryTest.java
+@@ -37,7 +37,7 @@
+ import org.apache.maven.surefire.api.report.TestReportListener;
+ import org.apache.maven.surefire.api.suite.RunResult;
+ import org.apache.maven.surefire.report.RunStatistics;
+-import org.apache.maven.surefire.shared.utils.logging.MessageUtils;
++import org.apache.maven.shared.utils.logging.MessageUtils;
+ 
+ import static java.nio.charset.StandardCharsets.UTF_8;
+ import static java.util.Arrays.asList;
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/StatelessXmlReporterTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/StatelessXmlReporterTest.java
+index d2e871f63..c3eb8bbaa 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/StatelessXmlReporterTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/StatelessXmlReporterTest.java
+@@ -37,8 +37,8 @@
+ import org.apache.maven.surefire.api.report.ReportEntry;
+ import org.apache.maven.surefire.api.report.SimpleReportEntry;
+ import org.apache.maven.surefire.api.report.StackTraceWriter;
+-import org.apache.maven.surefire.shared.utils.xml.Xpp3Dom;
+-import org.apache.maven.surefire.shared.utils.xml.Xpp3DomBuilder;
++import org.apache.maven.shared.utils.xml.Xpp3Dom;
++import org.apache.maven.shared.utils.xml.Xpp3DomBuilder;
+ 
+ import static java.nio.charset.StandardCharsets.UTF_8;
+ import static java.nio.file.Files.readAllLines;
+@@ -49,7 +49,7 @@
+ import static org.apache.maven.surefire.api.report.RunMode.RERUN_TEST_AFTER_FAILURE;
+ import static org.apache.maven.surefire.api.util.internal.ObjectUtils.systemProps;
+ import static org.apache.maven.surefire.api.util.internal.StringUtils.NL;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isEmpty;
++import static org.apache.maven.shared.utils.StringUtils.isEmpty;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.mockito.Mockito.doThrow;
+ import static org.mockito.Mockito.mock;
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/TestSetStatsTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/TestSetStatsTest.java
+index f7cab66e7..b93e92c57 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/TestSetStatsTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/report/TestSetStatsTest.java
+@@ -25,7 +25,7 @@
+ import org.powermock.core.classloader.annotations.PowerMockIgnore;
+ import org.powermock.modules.junit4.PowerMockRunner;
+ 
+-import static org.apache.maven.surefire.shared.utils.logging.MessageUtils.buffer;
++import static org.apache.maven.shared.utils.logging.MessageUtils.buffer;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.mockito.Mockito.atLeastOnce;
+ import static org.mockito.Mockito.times;
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/runorder/RunEntryStatisticsMapTest.java b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/runorder/RunEntryStatisticsMapTest.java
+index 324d51584..4f7eae9f7 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/runorder/RunEntryStatisticsMapTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/runorder/RunEntryStatisticsMapTest.java
+@@ -39,7 +39,7 @@
+ import static java.nio.charset.StandardCharsets.UTF_8;
+ import static org.apache.maven.surefire.api.report.RunMode.NORMAL_RUN;
+ import static org.apache.maven.surefire.api.util.internal.StringUtils.NL;
+-import static org.apache.maven.surefire.shared.io.IOUtils.readLines;
++import static org.apache.commons.io.IOUtils.readLines;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.powermock.reflect.Whitebox.getInternalState;
+ 
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/surefire/extensions/StatelessTestsetInfoReporterTest.java b/maven-surefire-common/src/test/java/org/apache/maven/surefire/extensions/StatelessTestsetInfoReporterTest.java
+index 0c2a98a50..c605bbecd 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/surefire/extensions/StatelessTestsetInfoReporterTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/surefire/extensions/StatelessTestsetInfoReporterTest.java
+@@ -31,7 +31,7 @@
+ import org.apache.maven.plugin.surefire.report.TestSetStats;
+ import org.apache.maven.plugin.surefire.report.WrappedReportEntry;
+ import org.apache.maven.surefire.api.report.TestSetReportEntry;
+-import org.apache.maven.surefire.shared.utils.logging.MessageUtils;
++import org.apache.maven.shared.utils.logging.MessageUtils;
+ import org.junit.Test;
+ import org.junit.runner.RunWith;
+ import org.mockito.ArgumentCaptor;
+diff --git a/maven-surefire-common/src/test/java/org/apache/maven/surefire/report/ConsoleOutputFileReporterTest.java b/maven-surefire-common/src/test/java/org/apache/maven/surefire/report/ConsoleOutputFileReporterTest.java
+index ca9382fb5..6643d9634 100644
+--- a/maven-surefire-common/src/test/java/org/apache/maven/surefire/report/ConsoleOutputFileReporterTest.java
++++ b/maven-surefire-common/src/test/java/org/apache/maven/surefire/report/ConsoleOutputFileReporterTest.java
+@@ -30,7 +30,7 @@
+ import org.apache.maven.surefire.api.report.SimpleReportEntry;
+ import org.apache.maven.surefire.api.report.TestOutputReportEntry;
+ import org.apache.maven.surefire.api.report.TestSetReportEntry;
+-import org.apache.maven.surefire.shared.utils.io.FileUtils;
++import org.apache.maven.shared.utils.io.FileUtils;
+ 
+ import static java.nio.charset.StandardCharsets.US_ASCII;
+ import static org.apache.maven.surefire.api.report.RunMode.NORMAL_RUN;
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/booter/Command.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/booter/Command.java
+index df86fee54..9c30bdd8f 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/booter/Command.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/booter/Command.java
+@@ -21,7 +21,7 @@
+ import java.util.Objects;
+ 
+ import static java.util.Objects.requireNonNull;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ /**
+  * Encapsulates data and command sent from master to forked process.
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/filter/SpecificTestClassFilter.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/filter/SpecificTestClassFilter.java
+index 5efc91c17..d85e1faf3 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/filter/SpecificTestClassFilter.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/filter/SpecificTestClassFilter.java
+@@ -23,7 +23,7 @@
+ import java.util.Set;
+ 
+ import org.apache.maven.surefire.api.util.ScannerFilter;
+-import org.apache.maven.surefire.shared.utils.io.SelectorUtils;
++import org.apache.maven.shared.utils.io.SelectorUtils;
+ 
+ /**
+  * Filter for test class files
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/report/CategorizedReportEntry.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/report/CategorizedReportEntry.java
+index 4dc6d7f2a..69ae007e3 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/report/CategorizedReportEntry.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/report/CategorizedReportEntry.java
+@@ -25,7 +25,7 @@
+ import java.util.Map;
+ import java.util.Objects;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ /**
+  * @author Kristian Rosenvold
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/report/LegacyPojoStackTraceWriter.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/report/LegacyPojoStackTraceWriter.java
+index 21466f41b..219f9bd6f 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/report/LegacyPojoStackTraceWriter.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/report/LegacyPojoStackTraceWriter.java
+@@ -23,7 +23,7 @@
+ 
+ import org.apache.maven.surefire.api.util.internal.StringUtils;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotEmpty;
++import static org.apache.maven.shared.utils.StringUtils.isNotEmpty;
+ 
+ /**
+  * Write the trace out for a POJO test. Java 1.5 compatible.
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/stream/AbstractStreamDecoder.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/stream/AbstractStreamDecoder.java
+index 400f74f6c..240e73b21 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/stream/AbstractStreamDecoder.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/stream/AbstractStreamDecoder.java
+@@ -46,7 +46,7 @@
+ import static org.apache.maven.surefire.api.booter.Constants.DEFAULT_STREAM_ENCODING;
+ import static org.apache.maven.surefire.api.stream.AbstractStreamDecoder.StreamReadStatus.OVERFLOW;
+ import static org.apache.maven.surefire.api.stream.AbstractStreamDecoder.StreamReadStatus.UNDERFLOW;
+-import static org.apache.maven.surefire.shared.lang3.StringUtils.isBlank;
++import static org.apache.commons.lang3.StringUtils.isBlank;
+ 
+ /**
+  * @param <M> message object
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/testset/ResolvedTest.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/testset/ResolvedTest.java
+index 9e976c291..6168ea5db 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/testset/ResolvedTest.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/testset/ResolvedTest.java
+@@ -20,16 +20,16 @@
+ 
+ import java.util.regex.Pattern;
+ 
+-import org.apache.maven.surefire.shared.utils.StringUtils;
+-import org.apache.maven.surefire.shared.utils.io.MatchPatterns;
++import org.apache.maven.shared.utils.StringUtils;
++import org.apache.maven.shared.utils.io.MatchPatterns;
+ 
+ import static java.io.File.separatorChar;
+ import static java.util.regex.Pattern.compile;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
+-import static org.apache.maven.surefire.shared.utils.io.MatchPatterns.from;
+-import static org.apache.maven.surefire.shared.utils.io.SelectorUtils.PATTERN_HANDLER_SUFFIX;
+-import static org.apache.maven.surefire.shared.utils.io.SelectorUtils.REGEX_HANDLER_PREFIX;
+-import static org.apache.maven.surefire.shared.utils.io.SelectorUtils.matchPath;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.io.MatchPatterns.from;
++import static org.apache.maven.shared.utils.io.SelectorUtils.PATTERN_HANDLER_SUFFIX;
++import static org.apache.maven.shared.utils.io.SelectorUtils.REGEX_HANDLER_PREFIX;
++import static org.apache.maven.shared.utils.io.SelectorUtils.matchPath;
+ 
+ /**
+  * Single pattern test filter resolved from multi pattern filter -Dtest=MyTest#test,AnotherTest#otherTest.
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/testset/TestListResolver.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/testset/TestListResolver.java
+index ab8938dc2..bdf8489cd 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/testset/TestListResolver.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/testset/TestListResolver.java
+@@ -28,11 +28,11 @@
+ import static java.util.Collections.unmodifiableSet;
+ import static org.apache.maven.surefire.api.testset.ResolvedTest.Type.CLASS;
+ import static org.apache.maven.surefire.api.testset.ResolvedTest.Type.METHOD;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotBlank;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.split;
+-import static org.apache.maven.surefire.shared.utils.io.SelectorUtils.PATTERN_HANDLER_SUFFIX;
+-import static org.apache.maven.surefire.shared.utils.io.SelectorUtils.REGEX_HANDLER_PREFIX;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isNotBlank;
++import static org.apache.maven.shared.utils.StringUtils.split;
++import static org.apache.maven.shared.utils.io.SelectorUtils.PATTERN_HANDLER_SUFFIX;
++import static org.apache.maven.shared.utils.io.SelectorUtils.REGEX_HANDLER_PREFIX;
+ 
+ // TODO In Surefire 3.0 see SUREFIRE-1309 and use normal fully qualified class name regex instead.
+ /**
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/util/DefaultDirectoryScanner.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/util/DefaultDirectoryScanner.java
+index c4d4bb342..12a48e719 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/util/DefaultDirectoryScanner.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/util/DefaultDirectoryScanner.java
+@@ -95,8 +95,8 @@ private static Class<?> loadClass(ClassLoader classLoader, String className) {
+     String[] collectTests() {
+         String[] tests = EMPTY_STRING_ARRAY;
+         if (basedir.exists()) {
+-            org.apache.maven.surefire.shared.utils.io.DirectoryScanner scanner =
+-                    new org.apache.maven.surefire.shared.utils.io.DirectoryScanner();
++            org.apache.maven.shared.utils.io.DirectoryScanner scanner =
++                    new org.apache.maven.shared.utils.io.DirectoryScanner();
+ 
+             scanner.setBasedir(basedir);
+ 
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/util/internal/ClassMethod.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/util/internal/ClassMethod.java
+index a4436e702..b88fc6dcb 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/util/internal/ClassMethod.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/util/internal/ClassMethod.java
+@@ -20,7 +20,7 @@
+ 
+ import java.util.Objects;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ /**
+  * Data transfer object of class and method literals.
+diff --git a/surefire-api/src/main/java/org/apache/maven/surefire/api/util/internal/ObjectUtils.java b/surefire-api/src/main/java/org/apache/maven/surefire/api/util/internal/ObjectUtils.java
+index 4dda97583..01d24d1e6 100644
+--- a/surefire-api/src/main/java/org/apache/maven/surefire/api/util/internal/ObjectUtils.java
++++ b/surefire-api/src/main/java/org/apache/maven/surefire/api/util/internal/ObjectUtils.java
+@@ -21,8 +21,8 @@
+ import java.lang.management.ManagementFactory;
+ import java.util.Map;
+ 
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_17;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_RECENT;
++import static org.apache.commons.lang3.JavaVersion.JAVA_17;
++import static org.apache.commons.lang3.JavaVersion.JAVA_RECENT;
+ 
+ /**
+  * Similar to Java 7 java.util.Objects.
+diff --git a/surefire-api/src/test/java/org/apache/maven/surefire/api/util/internal/ObjectUtilsTest.java b/surefire-api/src/test/java/org/apache/maven/surefire/api/util/internal/ObjectUtilsTest.java
+index 9e1640b6a..1717b05c0 100644
+--- a/surefire-api/src/test/java/org/apache/maven/surefire/api/util/internal/ObjectUtilsTest.java
++++ b/surefire-api/src/test/java/org/apache/maven/surefire/api/util/internal/ObjectUtilsTest.java
+@@ -20,8 +20,8 @@
+ 
+ import org.junit.Test;
+ 
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_17;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_RECENT;
++import static org.apache.commons.lang3.JavaVersion.JAVA_17;
++import static org.apache.commons.lang3.JavaVersion.JAVA_RECENT;
+ import static org.assertj.core.api.Assertions.assertThat;
+ 
+ /**
+diff --git a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/CommandReader.java b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/CommandReader.java
+index b1dba3bb5..35bdede98 100644
+--- a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/CommandReader.java
++++ b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/CommandReader.java
+@@ -54,8 +54,8 @@
+ import static org.apache.maven.surefire.api.booter.MasterProcessCommand.SHUTDOWN;
+ import static org.apache.maven.surefire.api.booter.MasterProcessCommand.SKIP_SINCE_NEXT_TEST;
+ import static org.apache.maven.surefire.api.util.internal.DaemonThreadFactory.newDaemonThread;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isNotBlank;
+ 
+ /**
+  * Reader of commands coming from plugin(master) process.
+diff --git a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/ForkedBooter.java b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/ForkedBooter.java
+index 1bcdc8b09..529086536 100644
+--- a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/ForkedBooter.java
++++ b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/ForkedBooter.java
+@@ -51,7 +51,7 @@
+ import org.apache.maven.surefire.api.testset.TestSetFailedException;
+ import org.apache.maven.surefire.booter.spi.LegacyMasterProcessChannelProcessorFactory;
+ import org.apache.maven.surefire.booter.spi.SurefireMasterProcessChannelProcessorFactory;
+-import org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils;
++import org.apache.maven.shared.utils.cli.ShutdownHookUtils;
+ import org.apache.maven.surefire.spi.MasterProcessChannelProcessorFactory;
+ 
+ import static java.lang.Thread.currentThread;
+diff --git a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/PpidChecker.java b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/PpidChecker.java
+index fcdad391c..4d12a77e4 100644
+--- a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/PpidChecker.java
++++ b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/PpidChecker.java
+@@ -49,12 +49,12 @@
+ import static org.apache.maven.surefire.booter.ProcessInfo.INVALID_PROCESS_INFO;
+ import static org.apache.maven.surefire.booter.ProcessInfo.unixProcessInfo;
+ import static org.apache.maven.surefire.booter.ProcessInfo.windowsProcessInfo;
+-import static org.apache.maven.surefire.shared.io.IOUtils.closeQuietly;
+-import static org.apache.maven.surefire.shared.lang3.StringUtils.isNotBlank;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_HP_UX;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_LINUX;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_UNIX;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.commons.io.IOUtils.closeQuietly;
++import static org.apache.commons.lang3.StringUtils.isNotBlank;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_HP_UX;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_LINUX;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_UNIX;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
+ 
+ /**
+  * Recognizes PID of Plugin process and determines lifetime.
+diff --git a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/ProcessCheckerType.java b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/ProcessCheckerType.java
+index 9b49055a4..911735fe8 100644
+--- a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/ProcessCheckerType.java
++++ b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/ProcessCheckerType.java
+@@ -18,7 +18,7 @@
+  */
+ package org.apache.maven.surefire.booter;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ /**
+  *
+diff --git a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/PropertiesWrapper.java b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/PropertiesWrapper.java
+index 91cdb4f8c..059d1f808 100644
+--- a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/PropertiesWrapper.java
++++ b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/PropertiesWrapper.java
+@@ -23,7 +23,7 @@
+ import java.util.List;
+ import java.util.Map;
+ 
+-import org.apache.maven.surefire.shared.utils.StringUtils;
++import org.apache.maven.shared.utils.StringUtils;
+ 
+ /**
+  * @author Kristian Rosenvold
+diff --git a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/SurefireBooterForkException.java b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/SurefireBooterForkException.java
+index 56c5e4408..839fe32ab 100644
+--- a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/SurefireBooterForkException.java
++++ b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/SurefireBooterForkException.java
+@@ -20,7 +20,7 @@
+ 
+ import org.apache.maven.surefire.api.suite.RunResult;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotBlank;
++import static org.apache.maven.shared.utils.StringUtils.isNotBlank;
+ 
+ /**
+  * Encapsulates exceptions thrown during Surefire forking.
+diff --git a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/SystemUtils.java b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/SystemUtils.java
+index 3f7b4aa5b..a8ac37fed 100644
+--- a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/SystemUtils.java
++++ b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/SystemUtils.java
+@@ -37,13 +37,13 @@
+ import static org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodChain;
+ import static org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray;
+ import static org.apache.maven.surefire.api.util.ReflectionUtils.tryLoadClass;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_9;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_RECENT;
+-import static org.apache.maven.surefire.shared.lang3.StringUtils.isNumeric;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_FREE_BSD;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_LINUX;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_NET_BSD;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_OPEN_BSD;
++import static org.apache.commons.lang3.JavaVersion.JAVA_9;
++import static org.apache.commons.lang3.JavaVersion.JAVA_RECENT;
++import static org.apache.commons.lang3.StringUtils.isNumeric;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_FREE_BSD;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_LINUX;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_NET_BSD;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_OPEN_BSD;
+ 
+ /**
+  * JDK 9 support.
+diff --git a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/stream/CommandDecoder.java b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/stream/CommandDecoder.java
+index 3a48ca92d..f53554fed 100644
+--- a/surefire-booter/src/main/java/org/apache/maven/surefire/booter/stream/CommandDecoder.java
++++ b/surefire-booter/src/main/java/org/apache/maven/surefire/booter/stream/CommandDecoder.java
+@@ -48,7 +48,7 @@
+ import static org.apache.maven.surefire.api.stream.SegmentType.DATA_STRING;
+ import static org.apache.maven.surefire.api.stream.SegmentType.END_OF_FRAME;
+ import static org.apache.maven.surefire.api.stream.SegmentType.STRING_ENCODING;
+-import static org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
++import static org.apache.maven.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
+ 
+ /**
+  *
+diff --git a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/ForkedBooterMockTest.java b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/ForkedBooterMockTest.java
+index 0c5dff743..907144981 100644
+--- a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/ForkedBooterMockTest.java
++++ b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/ForkedBooterMockTest.java
+@@ -43,7 +43,7 @@
+ import org.apache.maven.surefire.booter.spi.EventChannelEncoder;
+ import org.apache.maven.surefire.booter.spi.LegacyMasterProcessChannelProcessorFactory;
+ import org.apache.maven.surefire.booter.spi.SurefireMasterProcessChannelProcessorFactory;
+-import org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils;
++import org.apache.maven.shared.utils.cli.ShutdownHookUtils;
+ import org.apache.maven.surefire.spi.MasterProcessChannelProcessorFactory;
+ import org.junit.Rule;
+ import org.junit.Test;
+diff --git a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/ForkedBooterTest.java b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/ForkedBooterTest.java
+index 2f047faf2..25bec1b14 100644
+--- a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/ForkedBooterTest.java
++++ b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/ForkedBooterTest.java
+@@ -33,7 +33,7 @@
+ import java.util.concurrent.Semaphore;
+ 
+ import org.apache.maven.surefire.api.util.SureFireFileManager;
+-import org.apache.maven.surefire.shared.io.FileUtils;
++import org.apache.commons.io.FileUtils;
+ import org.junit.Test;
+ 
+ import static java.nio.charset.StandardCharsets.UTF_8;
+diff --git a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/IsolatedClassLoaderTest.java b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/IsolatedClassLoaderTest.java
+index ccc1c1f66..fd9a7e033 100644
+--- a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/IsolatedClassLoaderTest.java
++++ b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/IsolatedClassLoaderTest.java
+@@ -22,7 +22,7 @@
+ import java.net.URL;
+ 
+ import org.apache.maven.surefire.api.provider.AbstractProvider;
+-import org.apache.maven.surefire.shared.utils.io.FileUtils;
++import org.apache.maven.shared.utils.io.FileUtils;
+ import org.junit.Before;
+ import org.junit.Test;
+ 
+diff --git a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/NewClassLoaderRunner.java b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/NewClassLoaderRunner.java
+index 1bb96440c..37b3d1c4e 100644
+--- a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/NewClassLoaderRunner.java
++++ b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/NewClassLoaderRunner.java
+@@ -28,7 +28,7 @@
+ import java.util.HashSet;
+ import java.util.List;
+ 
+-import org.apache.maven.surefire.shared.utils.io.FileUtils;
++import org.apache.maven.shared.utils.io.FileUtils;
+ import org.junit.After;
+ import org.junit.Before;
+ import org.junit.Test;
+diff --git a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/PpidCheckerTest.java b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/PpidCheckerTest.java
+index c0473800b..6582575d0 100644
+--- a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/PpidCheckerTest.java
++++ b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/PpidCheckerTest.java
+@@ -40,8 +40,8 @@
+ import static java.util.concurrent.TimeUnit.SECONDS;
+ import static org.apache.maven.surefire.booter.ProcessInfo.unixProcessInfo;
+ import static org.apache.maven.surefire.booter.ProcessInfo.windowsProcessInfo;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_UNIX;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_UNIX;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.hamcrest.CoreMatchers.is;
+ import static org.hamcrest.CoreMatchers.not;
+diff --git a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/SystemUtilsTest.java b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/SystemUtilsTest.java
+index 2e7017d0f..4c6f73c73 100644
+--- a/surefire-booter/src/test/java/org/apache/maven/surefire/booter/SystemUtilsTest.java
++++ b/surefire-booter/src/test/java/org/apache/maven/surefire/booter/SystemUtilsTest.java
+@@ -31,12 +31,12 @@
+ import org.powermock.modules.junit4.PowerMockRunner;
+ 
+ import static java.io.File.separator;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_9;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_RECENT;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_FREE_BSD;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_LINUX;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_NET_BSD;
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_OPEN_BSD;
++import static org.apache.commons.lang3.JavaVersion.JAVA_9;
++import static org.apache.commons.lang3.JavaVersion.JAVA_RECENT;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_FREE_BSD;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_LINUX;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_NET_BSD;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_OPEN_BSD;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.junit.Assume.assumeTrue;
+ import static org.mockito.Matchers.any;
+diff --git a/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/ConsoleOutputReporter.java b/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/ConsoleOutputReporter.java
+index 5f32f9b78..2129e8589 100644
+--- a/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/ConsoleOutputReporter.java
++++ b/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/ConsoleOutputReporter.java
+@@ -21,7 +21,7 @@
+ import java.io.File;
+ import java.io.PrintStream;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ /**
+  * Extension for logger.
+diff --git a/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/StatelessReporter.java b/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/StatelessReporter.java
+index 5d91fca16..f243d88c4 100644
+--- a/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/StatelessReporter.java
++++ b/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/StatelessReporter.java
+@@ -20,7 +20,7 @@
+ 
+ import org.apache.maven.surefire.api.report.TestSetReportEntry;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ 
+ /**
+  * Extension for stateless reporter.
+diff --git a/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/util/CommandlineExecutor.java b/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/util/CommandlineExecutor.java
+index 737fd5af1..9fa7ade79 100644
+--- a/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/util/CommandlineExecutor.java
++++ b/surefire-extensions-api/src/main/java/org/apache/maven/surefire/extensions/util/CommandlineExecutor.java
+@@ -20,11 +20,11 @@
+ 
+ import java.io.Closeable;
+ 
+-import org.apache.maven.surefire.shared.utils.cli.CommandLineException;
+-import org.apache.maven.surefire.shared.utils.cli.Commandline;
++import org.apache.maven.shared.utils.cli.CommandLineException;
++import org.apache.maven.shared.utils.cli.Commandline;
+ 
+-import static org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
+-import static org.apache.maven.surefire.shared.utils.cli.ShutdownHookUtils.removeShutdownHook;
++import static org.apache.maven.shared.utils.cli.ShutdownHookUtils.addShutDownHook;
++import static org.apache.maven.shared.utils.cli.ShutdownHookUtils.removeShutdownHook;
+ 
+ /**
+  * Programming model with this class:
+diff --git a/surefire-extensions-api/src/test/java/org/apache/maven/plugin/surefire/extensions/CommandlineExecutorTest.java b/surefire-extensions-api/src/test/java/org/apache/maven/plugin/surefire/extensions/CommandlineExecutorTest.java
+index 1443947df..ed2c76559 100644
+--- a/surefire-extensions-api/src/test/java/org/apache/maven/plugin/surefire/extensions/CommandlineExecutorTest.java
++++ b/surefire-extensions-api/src/test/java/org/apache/maven/plugin/surefire/extensions/CommandlineExecutorTest.java
+@@ -26,12 +26,12 @@
+ import org.apache.maven.surefire.extensions.util.CommandlineStreams;
+ import org.apache.maven.surefire.extensions.util.CountdownCloseable;
+ import org.apache.maven.surefire.extensions.util.LineConsumerThread;
+-import org.apache.maven.surefire.shared.utils.cli.Commandline;
++import org.apache.maven.shared.utils.cli.Commandline;
+ import org.junit.After;
+ import org.junit.Before;
+ import org.junit.Test;
+ 
+-import static org.apache.maven.surefire.shared.lang3.SystemUtils.IS_OS_WINDOWS;
++import static org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.assertj.core.util.Files.delete;
+ import static org.mockito.ArgumentMatchers.contains;
+diff --git a/surefire-providers/common-java5/src/main/java/org/apache/maven/surefire/report/SmartStackTraceParser.java b/surefire-providers/common-java5/src/main/java/org/apache/maven/surefire/report/SmartStackTraceParser.java
+index e5c66dde8..171d267f1 100644
+--- a/surefire-providers/common-java5/src/main/java/org/apache/maven/surefire/report/SmartStackTraceParser.java
++++ b/surefire-providers/common-java5/src/main/java/org/apache/maven/surefire/report/SmartStackTraceParser.java
+@@ -26,8 +26,8 @@
+ 
+ import static java.util.Arrays.asList;
+ import static java.util.Collections.reverse;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.chompLast;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotEmpty;
++import static org.apache.maven.shared.utils.StringUtils.chompLast;
++import static org.apache.maven.shared.utils.StringUtils.isNotEmpty;
+ 
+ /**
+  * @author Kristian Rosenvold
+diff --git a/surefire-providers/common-junit4/src/main/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerFactory.java b/surefire-providers/common-junit4/src/main/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerFactory.java
+index b0a74a4f7..26be9beac 100644
+--- a/surefire-providers/common-junit4/src/main/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerFactory.java
++++ b/surefire-providers/common-junit4/src/main/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerFactory.java
+@@ -24,7 +24,7 @@
+ import org.apache.maven.surefire.api.util.ReflectionUtils;
+ import org.junit.runner.notification.RunListener;
+ 
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotBlank;
++import static org.apache.maven.shared.utils.StringUtils.isNotBlank;
+ 
+ /**
+  * @author Kristian Rosenvold
+diff --git a/surefire-providers/common-junit48/src/main/java/org/apache/maven/surefire/common/junit48/FilterFactory.java b/surefire-providers/common-junit48/src/main/java/org/apache/maven/surefire/common/junit48/FilterFactory.java
+index 45d21b751..cce871c26 100644
+--- a/surefire-providers/common-junit48/src/main/java/org/apache/maven/surefire/common/junit48/FilterFactory.java
++++ b/surefire-providers/common-junit48/src/main/java/org/apache/maven/surefire/common/junit48/FilterFactory.java
+@@ -31,7 +31,7 @@
+ 
+ import static org.apache.maven.surefire.api.booter.ProviderParameterNames.TESTNG_EXCLUDEDGROUPS_PROP;
+ import static org.apache.maven.surefire.api.booter.ProviderParameterNames.TESTNG_GROUPS_PROP;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isNotBlank;
++import static org.apache.maven.shared.utils.StringUtils.isNotBlank;
+ 
+ /**
+  * @author Todd Lipcon
+diff --git a/surefire-providers/common-junit48/src/test/java/org/apache/maven/surefire/common/junit48/FilterFactoryTest.java b/surefire-providers/common-junit48/src/test/java/org/apache/maven/surefire/common/junit48/FilterFactoryTest.java
+index ddb772ae6..499013d88 100644
+--- a/surefire-providers/common-junit48/src/test/java/org/apache/maven/surefire/common/junit48/FilterFactoryTest.java
++++ b/surefire-providers/common-junit48/src/test/java/org/apache/maven/surefire/common/junit48/FilterFactoryTest.java
+@@ -26,7 +26,7 @@
+ import org.apache.maven.surefire.api.testset.ResolvedTest;
+ import org.apache.maven.surefire.api.testset.TestListResolver;
+ import org.apache.maven.surefire.common.junit48.tests.pt.PT;
+-import org.apache.maven.surefire.shared.utils.io.MatchPatterns;
++import org.apache.maven.shared.utils.io.MatchPatterns;
+ import org.junit.Test;
+ import org.junit.runner.Description;
+ import org.junit.runner.JUnitCore;
+diff --git a/surefire-providers/surefire-junit-platform/src/main/java/org/apache/maven/surefire/junitplatform/JUnitPlatformProvider.java b/surefire-providers/surefire-junit-platform/src/main/java/org/apache/maven/surefire/junitplatform/JUnitPlatformProvider.java
+index 5e8255490..71c77da0d 100644
+--- a/surefire-providers/surefire-junit-platform/src/main/java/org/apache/maven/surefire/junitplatform/JUnitPlatformProvider.java
++++ b/surefire-providers/surefire-junit-platform/src/main/java/org/apache/maven/surefire/junitplatform/JUnitPlatformProvider.java
+@@ -39,7 +39,7 @@
+ import org.apache.maven.surefire.api.util.ScanResult;
+ import org.apache.maven.surefire.api.util.SurefireReflectionException;
+ import org.apache.maven.surefire.api.util.TestsToRun;
+-import org.apache.maven.surefire.shared.utils.StringUtils;
++import org.apache.maven.shared.utils.StringUtils;
+ import org.junit.platform.engine.DiscoverySelector;
+ import org.junit.platform.engine.Filter;
+ import org.junit.platform.launcher.EngineFilter;
+@@ -64,7 +64,7 @@
+ import static org.apache.maven.surefire.api.report.RunMode.RERUN_TEST_AFTER_FAILURE;
+ import static org.apache.maven.surefire.api.testset.TestListResolver.optionallyWildcardFilter;
+ import static org.apache.maven.surefire.api.util.TestsToRun.fromClass;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
+ import static org.junit.platform.engine.discovery.DiscoverySelectors.selectUniqueId;
+ import static org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder.request;
+diff --git a/surefire-providers/surefire-junit-platform/src/main/java/org/apache/maven/surefire/junitplatform/RunListenerAdapter.java b/surefire-providers/surefire-junit-platform/src/main/java/org/apache/maven/surefire/junitplatform/RunListenerAdapter.java
+index 8c274fd1c..900b6a339 100644
+--- a/surefire-providers/surefire-junit-platform/src/main/java/org/apache/maven/surefire/junitplatform/RunListenerAdapter.java
++++ b/surefire-providers/surefire-junit-platform/src/main/java/org/apache/maven/surefire/junitplatform/RunListenerAdapter.java
+@@ -50,7 +50,7 @@
+ import static java.util.stream.Collectors.joining;
+ import static java.util.stream.Collectors.toList;
+ import static org.apache.maven.surefire.api.util.internal.ObjectUtils.systemProps;
+-import static org.apache.maven.surefire.shared.lang3.StringUtils.isNotBlank;
++import static org.apache.commons.lang3.StringUtils.isNotBlank;
+ import static org.junit.platform.engine.TestExecutionResult.Status.FAILED;
+ 
+ /**
+diff --git a/surefire-providers/surefire-junit3/src/test/java/org/apache/maven/surefire/junit/JUnitTestSetTest.java b/surefire-providers/surefire-junit3/src/test/java/org/apache/maven/surefire/junit/JUnitTestSetTest.java
+index 35979a1ec..1824cb983 100644
+--- a/surefire-providers/surefire-junit3/src/test/java/org/apache/maven/surefire/junit/JUnitTestSetTest.java
++++ b/surefire-providers/surefire-junit3/src/test/java/org/apache/maven/surefire/junit/JUnitTestSetTest.java
+@@ -35,8 +35,8 @@
+ import org.apache.maven.surefire.api.testset.TestSetFailedException;
+ import org.apache.maven.surefire.common.junit3.JUnit3Reflector;
+ 
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_17;
+-import static org.apache.maven.surefire.shared.lang3.JavaVersion.JAVA_RECENT;
++import static org.apache.commons.lang3.JavaVersion.JAVA_17;
++import static org.apache.commons.lang3.JavaVersion.JAVA_RECENT;
+ 
+ /**
+  *
+diff --git a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/TestNGDirectoryTestSuite.java b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/TestNGDirectoryTestSuite.java
+index 871ed9f49..f4a2a9494 100644
+--- a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/TestNGDirectoryTestSuite.java
++++ b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/TestNGDirectoryTestSuite.java
+@@ -32,7 +32,7 @@
+ import org.apache.maven.surefire.api.util.TestsToRun;
+ 
+ import static java.util.Collections.singleton;
+-import static org.apache.maven.surefire.shared.utils.StringUtils.isBlank;
++import static org.apache.maven.shared.utils.StringUtils.isBlank;
+ import static org.apache.maven.surefire.testng.TestNGExecutor.run;
+ 
+ /**
+diff --git a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/TestNGExecutor.java b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/TestNGExecutor.java
+index 531fe50a5..299b6bf49 100644
+--- a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/TestNGExecutor.java
++++ b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/TestNGExecutor.java
+@@ -33,7 +33,7 @@
+ import org.apache.maven.surefire.api.report.RunListener;
+ import org.apache.maven.surefire.api.testset.TestListResolver;
+ import org.apache.maven.surefire.api.testset.TestSetFailedException;
+-import org.apache.maven.surefire.shared.utils.StringUtils;
++import org.apache.maven.shared.utils.StringUtils;
+ import org.apache.maven.surefire.testng.conf.Configurator;
+ import org.apache.maven.surefire.testng.utils.FailFastEventsSingleton;
+ import org.apache.maven.surefire.testng.utils.FailFastListener;
+-- 
+2.46.0
+
