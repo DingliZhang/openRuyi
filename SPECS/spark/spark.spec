@@ -466,7 +466,11 @@ done
 
 %check
 export JAVA_HOME=%{java_home}
-SPARK_JARS_DIR="$PWD/assembly/target/scala-2.13/jars" bin/spark-submit --version > spark-version.txt 2>&1
+if ! SPARK_JARS_DIR="$PWD/assembly/target/scala-2.13/jars" bin/spark-submit --version > spark-version.txt 2>&1; then
+    cat spark-version.txt
+    exit 1
+fi
+cat spark-version.txt
 grep -F "version %{version}" spark-version.txt
 
 %files -f .mfiles
