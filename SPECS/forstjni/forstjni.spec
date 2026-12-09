@@ -40,16 +40,18 @@ This package contains its Java classes and the Linux JNI library.
 %autosetup -n ForSt-%{upstream_commit}
 
 # Skip downloads used solely by the upstream JNI test targets.
-sed -i '/^if (DEFINED CUSTOM_DEPS_URL)/,/^if(.*CMAKE_VERSION.*VERSION_LESS "3\.11\.4")/{\
-/^if(.*CMAKE_VERSION.*VERSION_LESS "3\.11\.4")/!d\
-}' java/CMakeLists.txt
+sed -i '
+/^if (DEFINED CUSTOM_DEPS_URL)/,/^if(.*CMAKE_VERSION.*VERSION_LESS "3\.11\.4")/ {
+    /^if(.*CMAKE_VERSION.*VERSION_LESS "3\.11\.4")/!d
+}
+' java/CMakeLists.txt
 
 # Use the shared library name expected by the ForSt Java loader.
 cat >> java/CMakeLists.txt <<'CMAKE'
 set_target_properties(rocksdbjni PROPERTIES OUTPUT_NAME forstjni)
 CMAKE
 
-sed 's/${dollar}{FORST_JAVA_VERSION}/%{artifact_version}/' java/pom.xml.template > java/pom.xml
+sed 's/\${FORST_JAVA_VERSION}/%{artifact_version}/' java/pom.xml.template > java/pom.xml
 
 %build
 export JAVA_HOME=%{java_home}
