@@ -80,6 +80,8 @@ cp -p %{SOURCE1} LICENSE-2.0.txt
 %pom_remove_dep -r :plexus-velocity
 %pom_remove_dep -r :velocity
 %pom_remove_dep -r :jtidy
+%pom_remove_dep :maven-plugin-tools-ant maven-plugin-plugin
+%pom_remove_dep :maven-plugin-tools-beanshell maven-plugin-plugin
 %pom_remove_plugin -r :spotless-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_xpath_remove "pom:execution[pom:id='generated-helpmojo']" maven-plugin-plugin
