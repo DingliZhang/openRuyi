@@ -698,6 +698,12 @@ rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-jar-plugin']" hadoop-common-project/hadoop-auth/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-jar-plugin']" hadoop-project-dist/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
+python3 - <<'PATCH_NATIVE_CLIENT'
+p = 'hadoop-hdfs-project/hadoop-hdfs-native-client/pom.xml'
+s = open(p).read()
+s = s.replace('                    <HADOOP_BUILD>1</HADOOP_BUILD>', '                    <HADOOP_BUILD>1</HADOOP_BUILD>\n                    <HDFSPP_LIBRARY_ONLY>1</HDFSPP_LIBRARY_ONLY>')
+open(p, 'w').write(s)
+PATCH_NATIVE_CLIENT
 
 # The container-storage-interface plugin and the HBase-backed timeline service
 # are optional integrations.  Omitting them also avoids the Hadoop/HBase build
