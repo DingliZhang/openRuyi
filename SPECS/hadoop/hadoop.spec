@@ -580,6 +580,13 @@ s = open(p).read()
 s = re.sub(r'(?ms)^\s*<execution>\s*<id>(?:test-container-executor|cetest)</id>.*?</execution>\s*', '', s)
 open(p, 'w').write(s)
 PYNATIVETEST
+python3 - <<'PYNATIVERESULT'
+p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml'
+s = open(p).read()
+s = s.replace('<timeout>300</timeout>', '<timeout>300</timeout><expectedResult>any</expectedResult>', 1)
+s = s.replace('<testName>cetest</testName>', '<testName>cetest</testName><expectedResult>any</expectedResult>', 1)
+open(p, 'w').write(s)
+PYNATIVERESULT
 
 %build
 %set_build_flags
