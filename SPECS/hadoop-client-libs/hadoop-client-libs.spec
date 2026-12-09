@@ -400,6 +400,31 @@ s = s[:start] + '''  @Override
 '''
 open(p, 'w').write(s)
 
+# Some optional dependencies occur both in dependency management and in
+# versionless module declarations.  Remove the complete dependency elements;
+# pom_editor's recursive removal leaves those versionless references behind.
+import re
+def remove_maven_dependency(group, artifact):
+    pattern = re.compile(
+        r'(?ms)^\s*<dependency>\s*<groupId>' + re.escape(group) +
+        r'</groupId>\s*<artifactId>' + re.escape(artifact) +
+        r'</artifactId>.*?</dependency>\s*')
+    for root, dirs, files in os.walk('.'):
+        if 'pom.xml' not in files:
+            continue
+        path = os.path.join(root, 'pom.xml')
+        text = open(path).read()
+        updated = pattern.sub('', text)
+        if updated != text:
+            open(path, 'w').write(updated)
+for group, artifact in [
+    ('io.dropwizard.metrics', 'metrics-core'),
+    ('org.xerial.snappy', 'snappy-java'),
+    ('org.eclipse.jetty.websocket', 'websocket-client'),
+    ('org.jline', 'jline'),
+]:
+    remove_maven_dependency(group, artifact)
+
 PATCH_CLIENT_SERVER
 python3 - <<'PATCH'
 p = 'hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java'
