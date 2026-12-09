@@ -87,15 +87,15 @@ compile() {
     jar --create --file "target/$module.jar" -C "$module/classes" .
 }
 compile jetty-util "$servlet:$slf4j"
-compile jetty-jmx target/jetty-util.jar
-compile jetty-io target/jetty-util.jar:target/jetty-jmx.jar
-compile jetty-http target/jetty-util.jar:target/jetty-io.jar:"$servlet"
-compile jetty-server "$servlet":target/jetty-http.jar:target/jetty-io.jar:target/jetty-jmx.jar
-compile jetty-security target/jetty-server.jar
-compile jetty-util-ajax target/jetty-util.jar:"$servlet"
-compile jetty-servlet target/jetty-security.jar:target/jetty-util-ajax.jar:target/jetty-jmx.jar
-compile jetty-xml target/jetty-util.jar
-compile jetty-webapp target/jetty-xml.jar:target/jetty-servlet.jar:target/jetty-jmx.jar
+compile jetty-jmx target/jetty-util.jar:"$slf4j"
+compile jetty-io target/jetty-util.jar:target/jetty-jmx.jar:"$servlet:$slf4j"
+compile jetty-http target/jetty-util.jar:target/jetty-io.jar:target/jetty-jmx.jar:"$servlet:$slf4j"
+compile jetty-server "$servlet:$slf4j":target/jetty-util.jar:target/jetty-http.jar:target/jetty-io.jar:target/jetty-jmx.jar
+compile jetty-security "$servlet:$slf4j":target/jetty-util.jar:target/jetty-http.jar:target/jetty-io.jar:target/jetty-jmx.jar:target/jetty-server.jar
+compile jetty-util-ajax target/jetty-util.jar:"$servlet:$slf4j"
+compile jetty-servlet "$servlet:$slf4j":target/jetty-util.jar:target/jetty-http.jar:target/jetty-io.jar:target/jetty-jmx.jar:target/jetty-server.jar:target/jetty-security.jar:target/jetty-util-ajax.jar
+compile jetty-xml target/jetty-util.jar:"$slf4j"
+compile jetty-webapp "$servlet:$slf4j":target/jetty-util.jar:target/jetty-http.jar:target/jetty-io.jar:target/jetty-jmx.jar:target/jetty-server.jar:target/jetty-security.jar:target/jetty-util-ajax.jar:target/jetty-servlet.jar:target/jetty-xml.jar
 for module in jetty-util jetty-jmx jetty-io jetty-http jetty-server jetty-security jetty-util-ajax jetty-servlet jetty-xml jetty-webapp; do
     %mvn_artifact "$module.pom" "target/$module.jar"
 done
