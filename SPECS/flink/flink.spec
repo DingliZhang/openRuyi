@@ -54,6 +54,7 @@ a distributed runtime.
 
 # FLINK-40459 enables Maven 3.9 upstream. Keep the Java and dependency checks.
 %pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
+%pom_disable_module flink-hadoop-fs flink-filesystems
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
 %pom_remove_plugin -r org.apache.rat:apache-rat-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
