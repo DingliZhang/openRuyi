@@ -31,6 +31,7 @@ BuildRequires:  cmake
 BuildRequires:  gcc-c++
 BuildRequires:  grpc-java-protoc-plugin
 BuildRequires:  gtest-devel
+BuildRequires:  java-25-openjdk
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf25-devel
