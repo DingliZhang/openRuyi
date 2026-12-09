@@ -50,6 +50,7 @@ for pair in \
     (cd "$1" && unzip -q "$2")
 done
 cp -p %{SOURCE5} LICENSE
+rm -f antlr-runtime/org/antlr/runtime/tree/DOTTreeGenerator.java
 python3 - <<'PYEOF'
 def write(path, group, artifact, version, deps=''):
     with open(path, 'w') as f:
