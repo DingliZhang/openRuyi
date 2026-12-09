@@ -46,7 +46,6 @@ SQL CLI, and YARN integration.
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_remove_dep -r org.spark-project.spark:unused
 %pom_remove_plugin -r :maven-enforcer-plugin
-%pom_remove_plugin -r :maven-remote-resources-plugin
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :scalastyle-maven-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
@@ -73,7 +72,7 @@ rm -f .mvn/extensions.xml
 
 %build
 export JAVA_HOME=%{java_home}
-%mvn_build -j -f -- -Dscala.version=2.13.18 -Pyarn,hadoop-provided
+%mvn_build -j -f -- -Dscala.version=2.13.18 -Pyarn,hadoop-provided -Dmaven.remote-resources.skip=true
 
 %install
 %mvn_install
