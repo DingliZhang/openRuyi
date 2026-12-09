@@ -76,7 +76,8 @@ done
 %pom_remove_dep org.apache.maven.plugin-testing:maven-plugin-testing-harness lang/java/maven-plugin || true
 
 %build
-%mvn_build -j -f -- -pl :avro,:avro-compiler,:avro-maven-plugin -am
+%mvn_build -j -f -- -pl :avro,:avro-compiler,:avro-maven-plugin -am \
+    -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
 
 %install
 %mvn_install
