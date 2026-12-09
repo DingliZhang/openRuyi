@@ -127,6 +127,11 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_dep -r org.glassfish.jersey.core:jersey-server
 %pom_remove_dep -r org.glassfish.jersey.containers:jersey-container-servlet
 %pom_remove_dep -r org.glassfish.jersey.inject:jersey-hk2
+%pom_remove_dep -r io.netty:netty-handler
+%pom_remove_dep -r io.netty:netty-transport-native-epoll
+%pom_remove_dep -r dnsjava:dnsjava
+%pom_remove_dep -r org.wildfly.openssl:wildfly-openssl
+%pom_remove_dep -r org.wildfly.openssl:wildfly-openssl-java
 %pom_remove_dep -r org.slf4j:slf4j-reload4j
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/JWTRedirectAuthenticationHandler.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZKSignerSecretProvider.java
