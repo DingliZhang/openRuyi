@@ -458,7 +458,7 @@ for command in spark-shell spark-sql spark-submit spark-class; do
     cat > "%{buildroot}%{_bindir}/$command" <<SCRIPT
 #!/bin/sh
 export JAVA_HOME=\${JAVA_HOME:-%{java_home}}
-export SPARK_DIST_CLASSPATH="\${SPARK_DIST_CLASSPATH:-\$(%{_bindir}/hadoop classpath)}"
+if command -v hadoop >/dev/null 2>&1; then\n    export SPARK_DIST_CLASSPATH="\${SPARK_DIST_CLASSPATH:-\$(hadoop classpath)}"\nelse\n    export SPARK_DIST_CLASSPATH="\${SPARK_DIST_CLASSPATH:-/usr/share/java/hadoop-client-libs/*}"\nfi
 exec %{spark_home}/bin/$command "\$@"
 SCRIPT
     chmod 0755 "%{buildroot}%{_bindir}/$command"
@@ -466,7 +466,7 @@ done
 
 %check
 export JAVA_HOME=%{java_home}
-if ! SPARK_JARS_DIR="$PWD/assembly/target/scala-2.13/jars" bin/spark-submit --version > spark-version.txt 2>&1; then
+if ! SPARK_DIST_CLASSPATH='/usr/share/java/hadoop-client-libs/*' SPARK_JARS_DIR="$PWD/assembly/target/scala-2.13/jars" bin/spark-submit --version > spark-version.txt 2>&1; then
     cat spark-version.txt
     exit 1
 fi
