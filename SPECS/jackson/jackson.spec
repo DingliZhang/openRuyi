@@ -22,6 +22,8 @@ Source3:        jackson-core.pom
 #!RemoteAsset:  sha256:f9f6c8dd8b543c02eefc5844d068d90ff070ab913115be5df704b99b1988264b
 Source4:        %{maven_central_mirror}/com/fasterxml/jackson/core/jackson-databind/%{version}/jackson-databind-%{version}-sources.jar
 Source5:        jackson-databind.pom
+#!RemoteAsset:  sha256:e845063c4d0c57b43ae04f3e640f85bd8a276bb47c42f2030b78262d6785f252
+Source6:        %{maven_central_mirror}/com/fasterxml/jackson/jackson-bom/%{version}/jackson-bom-%{version}.pom
 BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
@@ -42,6 +44,8 @@ unzip -q %{SOURCE2} -d jackson-core
 unzip -q %{SOURCE4} -d jackson-databind
 cp -p jackson-core/META-INF/LICENSE LICENSE
 cp -p jackson-core/META-INF/bigint-BSD-LICENSE BSD-LICENSE
+cp -p %{SOURCE6} jackson-bom.pom
+%pom_remove_parent jackson-bom.pom
 
 %build
 build_module() {
@@ -60,6 +64,7 @@ build_module jackson-databind -cp target/jackson-annotations.jar:target/jackson-
 %mvn_artifact %{SOURCE1} target/jackson-annotations.jar
 %mvn_artifact %{SOURCE3} target/jackson-core.jar
 %mvn_artifact %{SOURCE5} target/jackson-databind.jar
+%mvn_artifact -Dtype=pom jackson-bom.pom
 
 %install
 %mvn_install
