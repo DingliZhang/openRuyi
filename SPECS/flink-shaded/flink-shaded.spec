@@ -36,12 +36,17 @@ BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jsr310) = 2.
 BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jdk8) = 2.21.2
 BuildRequires:  mvn(ch.randelshofer:fastdoubleparser) = 2.0.1
 BuildRequires:  mvn(org.yaml:snakeyaml) = 2.5
+BuildRequires:  mvn(org.apache.zookeeper:zookeeper) = 3.8.6
+BuildRequires:  mvn(org.apache.zookeeper:zookeeper-jute) = 3.8.6
+BuildRequires:  mvn(org.apache.curator:curator-recipes) = 5.4.0
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core) = 4.2.37
 
 %description
 Shaded third-party dependency artifacts used by Apache Flink. This bootstrap
 package currently builds the ASM, Guava, Netty, and core Jackson shaded
-artifacts; the ZooKeeper, Swagger, JSON Schema, and JSONPath shaded modules
-remain outside this reduced reactor.
+artifacts; the Swagger, JSON Schema, and JSONPath shaded modules
+remain outside this reduced reactor. ZooKeeper uses the source-built 3.8.6
+artifacts and Curator 5.4.0.
 
 %prep
 %autosetup -n flink-shaded-release-%{version}
@@ -50,7 +55,9 @@ remain outside this reduced reactor.
 %pom_disable_module flink-shaded-netty-tcnative-static
 %pom_disable_module flink-shaded-jackson-module-jsonSchema-2 flink-shaded-jackson-parent
 %pom_disable_module flink-shaded-jsonpath flink-shaded-jackson-parent
-%pom_disable_module flink-shaded-zookeeper-parent
+%pom_disable_module flink-shaded-zookeeper-35 flink-shaded-zookeeper-parent
+%pom_disable_module flink-shaded-zookeeper-36 flink-shaded-zookeeper-parent
+%pom_disable_module flink-shaded-zookeeper-38 flink-shaded-zookeeper-parent
 %pom_disable_module flink-shaded-swagger
 %pom_remove_plugin -r :flatten-maven-plugin
 %pom_remove_plugin -r :maven-antrun-plugin
@@ -60,6 +67,17 @@ remain outside this reduced reactor.
 sed -i 's|<guava.version>33.5.0-jre</guava.version>|<guava.version>33.4.8-jre</guava.version>|' pom.xml
 sed -i 's|<netty.version>4.2.6.Final</netty.version>|<netty.version>4.2.7.Final</netty.version>|' pom.xml
 sed -i 's|<jackson.version>2.20.1</jackson.version>|<jackson.version>2.21.2</jackson.version>|' pom.xml
+sed -i -e 's|<zookeeper.version>3.7.2</zookeeper.version>|<zookeeper.version>3.8.6</zookeeper.version>|' -e 's|<curator.version>5.9.0</curator.version>|<curator.version>5.4.0</curator.version>|' -e 's|<version>4.1.12.1</version>|<version>4.2.37</version>|' flink-shaded-zookeeper-parent/flink-shaded-zookeeper-37/pom.xml
+python3 - <<'PYZKSHADE'
+p = 'flink-shaded-zookeeper-parent/flink-shaded-zookeeper-37/pom.xml'
+s = open(p).read()
+start = s.find('        <dependency>\n            <groupId>io.netty</groupId>\n            <artifactId>netty-bom</artifactId>')
+if start >= 0:
+    end = s.find('        </dependency>', start)
+    end = s.find('\n', end) + 1
+    s = s[:start] + s[end:]
+open(p, 'w').write(s)
+PYZKSHADE
 sed -i 's|2.20.1-21.0|2.21.2-21.0|g' flink-shaded-jackson-parent/pom.xml flink-shaded-jackson-parent/flink-shaded-jackson-2/pom.xml
 python3 - <<'PYFDSHADE'
 p = 'flink-shaded-jackson-parent/pom.xml'
@@ -102,6 +120,8 @@ jar tf flink-shaded-netty-4/target/flink-shaded-netty-4.2.7.Final-%{version}.jar
 jar tf flink-shaded-jackson-parent/flink-shaded-jackson-2/target/flink-shaded-jackson-2.21.2-%{version}.jar | grep -F 'org/apache/flink/shaded/jackson2/com/fasterxml/jackson/databind/ObjectMapper.class'
 jar tf flink-shaded-jackson-parent/flink-shaded-jackson-2/target/flink-shaded-jackson-2.21.2-%{version}.jar | grep -F 'org/apache/flink/shaded/jackson2/ch/randelshofer/fastdoubleparser/JavaDoubleParser.class'
 
+jar tf flink-shaded-zookeeper-parent/flink-shaded-zookeeper-37/target/flink-shaded-zookeeper-3-3.8.6-%{version}.jar | grep -F 'org/apache/flink/shaded/zookeeper3/org/apache/zookeeper/ZooKeeper.class'
+jar tf flink-shaded-zookeeper-parent/flink-shaded-zookeeper-37/target/flink-shaded-zookeeper-3-3.8.6-%{version}.jar | grep -F 'org/apache/flink/shaded/curator5/org/apache/curator/framework/CuratorFramework.class'
 %files -f .mfiles
 %license LICENSE NOTICE
 
