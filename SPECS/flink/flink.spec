@@ -51,6 +51,7 @@ a distributed runtime.
 %pom_remove_plugin -r :maven-checkstyle-plugin
 %pom_remove_plugin -r :spotless-maven-plugin
 %pom_remove_plugin -r :directory-maven-plugin
+%pom_remove_plugin -r :cyclonedx-maven-plugin
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
