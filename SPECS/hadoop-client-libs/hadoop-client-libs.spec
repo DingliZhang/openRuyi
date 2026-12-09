@@ -26,6 +26,16 @@ BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-guava)
 BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25)
 BuildRequires:  mvn(org.apache.kerby:kerb-core)
 BuildRequires:  mvn(org.apache.kerby:kerb-util)
+BuildRequires:  mvn(at.yawk.lz4:lz4-java)
+BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
+BuildRequires:  mvn(com.google.code.gson:gson)
+BuildRequires:  mvn(com.google.re2j:re2j)
+BuildRequires:  mvn(com.jcraft:jsch)
+BuildRequires:  mvn(commons-net:commons-net)
+BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
+BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
+BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
@@ -59,11 +69,58 @@ rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/
 %pom_remove_dep -r io.dropwizard.metrics:metrics-core
 %pom_remove_dep -r org.xerial.snappy:snappy-java
 %pom_remove_dep -r com.nimbusds:nimbus-jose-jwt
+%pom_remove_dep -r jakarta.activation:jakarta.activation-api
+%pom_remove_dep -r org.glassfish.jaxb:jaxb-runtime
+%pom_remove_dep -r org.wildfly.openssl:wildfly-openssl
+%pom_remove_dep -r org.wildfly.openssl:wildfly-openssl-java
+%pom_remove_dep -r dnsjava:dnsjava
 %pom_remove_dep -r org.apache.zookeeper:zookeeper
 %pom_remove_dep -r org.apache.curator:curator-framework
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/JWTRedirectAuthenticationHandler.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZKSignerSecretProvider.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZookeeperClient.java
+python3 - <<'PATCH_SECURITY'
+p = 'hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/SecurityUtil.java'
+s = open(p).read()
+s = s.replace('import org.xbill.DNS.Name;\nimport org.xbill.DNS.ResolverConfig;\n', '')
+s = s.replace('''    {
+      ResolverConfig resolverConfig = ResolverConfig.getCurrentConfig();
+      for (Name name : resolverConfig.searchPath()) {
+        searchDomains.add(name.toString());
+      }
+    }
+''', '''    {
+      try {
+        for (String line : java.nio.file.Files.readAllLines(
+            java.nio.file.Paths.get("/etc/resolv.conf"))) {
+          String[] fields = line.trim().split("\\s+");
+          if (fields.length > 1 && "search".equals(fields[0])) {
+            for (int i = 1; i < fields.length; i++) {
+              searchDomains.add(fields[i]);
+            }
+          } else if (fields.length > 1 && "domain".equals(fields[0])) {
+            searchDomains.add(fields[1]);
+          }
+        }
+      } catch (IOException ignored) {
+        // Use exact-name resolution when the resolver configuration is absent.
+      }
+    }
+''')
+open(p, 'w').write(s)
+
+p = 'hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/ssl/DelegatingSSLSocketFactory.java'
+s = open(p).read()
+start = s.index('  private void bindToOpenSSLProvider()')
+end = s.index('\n  public String getProviderName()', start)
+s = s[:start] + '''  private void bindToOpenSSLProvider()
+      throws NoSuchAlgorithmException {
+    throw new NoSuchAlgorithmException(
+        "The optional WildFly OpenSSL provider is not available");
+  }
+''' + s[end:]
+open(p, 'w').write(s)
+PATCH_SECURITY
 python3 - <<'PATCH'
 p = 'hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java'
 s = open(p).read()
