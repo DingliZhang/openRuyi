@@ -77,8 +77,8 @@ build_module kerby-util
 build_module kerby-config -cp "$slf4j"
 build_module kerby-pkix -cp "target/kerby-asn1.jar:target/kerby-util.jar:$slf4j"
 build_module kerb-core -cp "target/kerby-asn1.jar:target/kerby-util.jar:target/kerby-pkix.jar:$slf4j"
-build_module kerb-crypto -cp "target/kerby-util.jar:target/kerb-core.jar:$slf4j"
-build_module kerb-util -cp "target/kerby-config.jar:target/kerb-core.jar:target/kerb-crypto.jar:$slf4j"
+build_module kerb-crypto -cp "target/kerby-asn1.jar:target/kerby-util.jar:target/kerby-pkix.jar:target/kerb-core.jar:$slf4j"
+build_module kerb-util -cp "target/kerby-asn1.jar:target/kerby-util.jar:target/kerby-config.jar:target/kerby-pkix.jar:target/kerb-core.jar:target/kerb-crypto.jar:$slf4j"
 %mvn_artifact %{SOURCE1} target/kerby-asn1.jar
 %mvn_artifact %{SOURCE3} target/kerby-util.jar
 %mvn_artifact %{SOURCE5} target/kerby-config.jar
