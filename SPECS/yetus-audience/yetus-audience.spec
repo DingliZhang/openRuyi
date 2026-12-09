@@ -26,7 +26,7 @@ unzip -q %{SOURCE0}
 cp -p %{SOURCE1} LICENSE
 %build
 install -d target/classes
-find . -path './target' -prune -o -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/sources
+find org/apache/yetus/audience -maxdepth 1 -type f -name '*.java' -print | LC_ALL=C sort > target/sources
 javac --release 11 -encoding UTF-8 -d target/classes @target/sources
 find . -path './target' -prune -o -type f ! -name '*.java' ! -path './META-INF/MANIFEST.MF' ! -path './META-INF/maven/*' -exec cp --parents {} target/classes \;
 jar --create --file target/audience-annotations.jar -C target/classes .
