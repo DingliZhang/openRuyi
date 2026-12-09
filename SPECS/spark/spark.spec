@@ -131,6 +131,7 @@ Spark Connect are not part of this reduced build.
 %pom_disable_module graphx
 %pom_disable_module mllib
 %pom_disable_module mllib-local
+%pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='exec-maven-plugin']" assembly/pom.xml
 python3 - <<'PYEOF'
 import os
 import re
