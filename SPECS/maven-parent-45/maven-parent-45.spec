@@ -24,6 +24,7 @@ BuildRequires:  mvn(org.apache:apache:pom:35)
 
 Requires:       javapackages-filesystem
 Requires:       mvn(org.apache:apache:pom:35)
+Requires:       mvn(org.junit:junit-bom:pom:5.13.1)
 
 %description
 Version %{version} of the parent POMs used by Apache Maven packages. This
