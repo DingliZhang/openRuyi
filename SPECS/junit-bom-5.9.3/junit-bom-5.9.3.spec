@@ -31,7 +31,7 @@ cp -p %{SOURCE1} LICENSE.md
 
 %build
 %mvn_compat_version org.junit:junit-bom %{version}
-%mvn_artifact pom.xml
+%mvn_artifact -Dtype=pom pom.xml
 
 %install
 %mvn_install
