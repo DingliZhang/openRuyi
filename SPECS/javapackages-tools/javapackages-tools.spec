@@ -48,6 +48,24 @@ Requires:       python3-javapackages = %{version}-%{release}
 %description    -n javapackages-common
 RPM macros for configuring Maven builds and editing Maven POM files.
 
+%package        -n maven-local
+Summary:        Offline Maven build environment for RPM packages
+Requires:       java-devel
+Requires:       javapackages-common = %{version}-%{release}
+Requires:       maven-lib
+Requires:       xmvn
+Requires:       mvn(org.apache.maven.plugins:maven-compiler-plugin)
+Requires:       mvn(org.apache.maven.plugins:maven-jar-plugin)
+Requires:       mvn(org.apache.maven.plugins:maven-resources-plugin)
+Requires:       mvn(org.apache.maven.plugins:maven-surefire-plugin)
+Requires:       mvn(org.fedoraproject.xmvn:xmvn-mojo)
+
+%description    -n maven-local
+Build environment for Maven projects that resolve artifacts from RPM
+packages. It includes Maven packaging macros, dependency generators, and
+plugins for processing resources, compiling sources, running tests, and
+packaging JARs.
+
 %package        -n python3-javapackages
 Summary:        Python support for Java packaging
 Requires:       python3dist(lxml)
@@ -75,9 +93,10 @@ sed -i \
     --pyinterpreter=%{_bindir}/python3 \
     --rpmmacrodir=%{_rpmmacrodir} \
     --rpmconfigdir=%{_rpmconfigdir} \
+    --jvm=openjdk25=%{_prefix}/lib64/jvm/java-25-openjdk \
     --without-gradle \
     --without-ivy \
-    --without-generators
+    --with-generators
 ./build
 
 %install
@@ -100,6 +119,8 @@ sed -i 's/\.[17]$/&*/' files-tools files-common
 
 %files -n javapackages-common -f files-common
 %license LICENSE
+
+%files -n maven-local -f files-generators -f files-local-openjdk25
 
 %files -n python3-javapackages -f files-python
 %license LICENSE
