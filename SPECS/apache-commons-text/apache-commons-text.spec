@@ -16,6 +16,7 @@ Source0:        https://archive.apache.org/dist/commons/text/source/commons-text
 BuildArch:      noarch
 
 BuildRequires:  maven-local
+BuildRequires:  %{_bindir}/iconv
 BuildRequires:  mvn(org.apache.commons:commons-lang3) >= 3.18.0
 
 Requires:       mvn(org.apache.commons:commons-lang3) >= 3.18.0
@@ -26,6 +27,8 @@ escaping, interpolation, and string similarity.
 
 %prep
 %autosetup -n commons-text-%{version}-src
+iconv -f ISO-8859-1 -t UTF-8 RELEASE-NOTES.txt > RELEASE-NOTES.utf8
+mv RELEASE-NOTES.utf8 RELEASE-NOTES.txt
 
 # Keep the runtime dependency on Commons Lang while omitting upstream build profiles.
 %pom_remove_parent
