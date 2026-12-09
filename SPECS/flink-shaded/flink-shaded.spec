@@ -47,20 +47,23 @@ reactor.
 %pom_remove_plugin -r :maven-gpg-plugin
 sed -i 's|<guava.version>33.5.0-jre</guava.version>|<guava.version>33.4.8-jre</guava.version>|' pom.xml
 python3 - <<'PYEOF'
-p = 'pom.xml'
-s = open(p).read()
-needle = '\n            </plugins>\n        </pluginManagement>'
-insert = '''\n                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-remote-resources-plugin</artifactId>
-                    <version>3.1.0</version>
-                </plugin>
-
-'''
-pos = s.rfind(needle)
-if pos < 0:
-    raise SystemExit('pluginManagement insertion point not found')
-open(p, 'w').write(s[:pos] + insert + s[pos:])
+import xml.etree.ElementTree as ET
+uri = 'http://maven.apache.org/POM/4.0.0'
+ns = '{%s}' % uri
+ET.register_namespace('', uri)
+tree = ET.parse('pom.xml')
+plugins = tree.getroot().find(ns + 'build/' + ns + 'pluginManagement/' + ns + 'plugins')
+if plugins is None:
+    raise SystemExit('root pluginManagement not found')
+plugin = ET.SubElement(plugins, ns + 'plugin')
+for tag, text in [
+    ('groupId', 'org.apache.maven.plugins'),
+    ('artifactId', 'maven-remote-resources-plugin'),
+    ('version', '3.1.0'),
+]:
+    node = ET.SubElement(plugin, ns + tag)
+    node.text = text
+tree.write('pom.xml', encoding='UTF-8', xml_declaration=True)
 PYEOF
 sed -i 's|<version>3.6.0</version>|<version>3.6.2</version>|' pom.xml
 
