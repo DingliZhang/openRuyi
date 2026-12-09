@@ -21,7 +21,7 @@ BuildRequires:  unzip
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
-BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 2.1.6
 
 %description
 Jackson JAX-RS base support built from upstream Java sources for the offline Maven package

@@ -21,7 +21,7 @@ BuildRequires:  unzip
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
-BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
+BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api) = 2.3.3
 
 %description
 Jackson JAXB annotations module built from upstream Java sources for the offline Maven package
