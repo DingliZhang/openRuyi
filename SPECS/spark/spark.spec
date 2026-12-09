@@ -39,6 +39,10 @@ BuildRequires:  mvn(org.apache.logging.log4j:log4j-core) = 2.24.3
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl) = 2.24.3
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api) = 2.24.3
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-layout-template-json) = 2.24.3
+BuildRequires:  mvn(org.apache.xbean:xbean-asm9-shaded) = 4.28
+BuildRequires:  mvn(com.fasterxml.jackson.module:jackson-module-scala_2.13) = 2.14.3
+BuildRequires:  mvn(org.apache.ivy:ivy) = 2.5.3
+BuildRequires:  mvn(oro:oro) = 2.0.8
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
