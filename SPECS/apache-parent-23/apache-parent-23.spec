@@ -33,7 +33,7 @@ inherit its Maven build settings.
 
 %build
 %mvn_compat_version org.apache:apache %{version}
-%mvn_artifact pom.xml
+%mvn_artifact -Dtype=pom pom.xml
 
 %install
 %mvn_install
