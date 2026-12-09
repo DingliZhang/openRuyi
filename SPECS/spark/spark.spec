@@ -59,6 +59,8 @@ BuildRequires:  mvn(com.google.crypto.tink:tink) = 1.16.0
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin) = 0.6.1
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  protobuf25-compiler
+BuildRequires:  mvn(org.antlr:antlr4) = 4.13.1
+BuildRequires:  mvn(org.antlr:antlr4-runtime) = 4.13.1
 BuildRequires:  mvn(org.scala-lang.modules:scala-parallel-collections_2.13) = 1.2.0
 BuildRequires:  mvn(org.scala-lang.modules:scala-xml_2.13) = 2.5.0
 BuildRequires:  mvn(org.json4s:json4s-jackson_2.13) = 4.0.7
@@ -108,6 +110,7 @@ SQL CLI, and YARN integration.
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :scalastyle-maven-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
+%pom_remove_plugin -r :antlr4-maven-plugin
 %pom_remove_plugin -r :scalatest-maven-plugin
 %pom_remove_dep -r io.netty:netty-transport-native-epoll
 %pom_remove_dep -r io.netty:netty-transport-native-kqueue
@@ -188,6 +191,25 @@ if count != 1:
 open(p, 'w').write(s)
 PYEOF
 rm -f .mvn/extensions.xml
+
+# Generate the SQL parser with the source-built ANTLR tool.  The upstream
+# Maven plugin is only a thin wrapper around org.antlr.v4.Tool; invoking the
+# tool directly avoids another plugin dependency closure.
+antlr_tool=$(xmvn-resolve org.antlr:antlr4:4.13.1)
+antlr_runtime=$(xmvn-resolve org.antlr:antlr4-runtime:4.13.1)
+antlr3_runtime=$(xmvn-resolve org.antlr:antlr-runtime:3.5.3)
+st4=$(xmvn-resolve org.antlr:ST4:4.3.4)
+treelayout=$(xmvn-resolve org.abego.treelayout:org.abego.treelayout.core:1.0.3)
+icu=$(xmvn-resolve com.ibm.icu:icu4j:77.1)
+antlr_cp="$antlr_tool:$antlr_runtime:$antlr3_runtime:$st4:$treelayout:$icu"
+antlr_src=sql/api/src/main/antlr4/org/apache/spark/sql/catalyst/parser
+antlr_out=sql/api/src/main/java
+java -cp "$antlr_cp" org.antlr.v4.Tool \
+    -visitor -package org.apache.spark.sql.catalyst.parser \
+    -lib "$antlr_src" -o "$antlr_out" "$antlr_src/SqlBaseLexer.g4"
+java -cp "$antlr_cp" org.antlr.v4.Tool \
+    -visitor -package org.apache.spark.sql.catalyst.parser \
+    -lib "$antlr_src" -o "$antlr_out" "$antlr_src/SqlBaseParser.g4"
 python3 - <<'PYEOF'
 # Snappy compression is omitted because the upstream snappy-java source archive
 # depends on a missing native-source submodule. LZ4 remains the fallback codec.
