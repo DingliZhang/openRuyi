@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+%global hbase_home   %{_libexecdir}/hbase
+%global java_home    %{_libdir}/jvm/java-25-openjdk
+
+Name:           hbase
+Version:        2.6.7
+Release:        %autorelease
+Summary:        Distributed column-family data store
+License:        Apache-2.0 AND BSD-3-Clause AND MIT
+URL:            https://hbase.apache.org/
+VCS:            git:https://github.com/apache/hbase.git
+#!RemoteAsset:  sha256:c452b472439cc254925e42876b510d942af2fdcbf925c70eec9e1506d2c77374
+Source0:        https://downloads.apache.org/hbase/%{version}/hbase-%{version}-src.tar.gz
+
+BuildRequires:  java-25-openjdk-devel
+BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache:apache:pom:23)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-protobuf)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
+BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
+BuildRequires:  mvn(org.jruby:jruby-complete)
+
+Requires:       java-25-openjdk-headless
+
+%description
+Apache HBase provides random, real-time read and write access to large
+datasets. It supports a standalone mode as well as distributed operation
+on the Hadoop Distributed File System.
+
+%prep
+%autosetup -n hbase-%{version}
+
+%build
+export JAVA_HOME=%{java_home}
+%mvn_build -j -f -G assembly:single -- -Dhadoop.profile=3.0 -pl hbase-assembly -am
+
+%install
+%mvn_install
+
+install -d target/openruyi-dist
+tar -xf hbase-assembly/target/hbase-%{version}-bin.tar.gz --strip-components=1 -C target/openruyi-dist
+distribution=target/openruyi-dist
+install -d %{buildroot}%{hbase_home} %{buildroot}%{_sysconfdir}/hbase %{buildroot}%{_bindir}
+cp -a "$distribution/bin" "$distribution/lib" %{buildroot}%{hbase_home}/
+cp -a "$distribution/conf/." %{buildroot}%{_sysconfdir}/hbase/
+ln -rs %{buildroot}%{_sysconfdir}/hbase %{buildroot}%{hbase_home}/conf
+find %{buildroot}%{hbase_home} %{buildroot}%{_sysconfdir}/hbase \
+    -type f -name '*.cmd' -delete
+%mvn_subst %{buildroot}%{hbase_home}/lib
+
+for command in hbase; do
+    cat > "%{buildroot}%{_bindir}/$command" <<SCRIPT
+#!/bin/sh
+export JAVA_HOME=\${JAVA_HOME:-%{java_home}}
+export HBASE_DISABLE_HADOOP_CLASSPATH_LOOKUP=\${HBASE_DISABLE_HADOOP_CLASSPATH_LOOKUP:-true}
+exec %{hbase_home}/bin/$command "\$@"
+SCRIPT
+    chmod 0755 "%{buildroot}%{_bindir}/$command"
+done
+
+%check
+export JAVA_HOME=%{java_home}
+export HBASE_DISABLE_HADOOP_CLASSPATH_LOOKUP=true
+"$PWD/target/openruyi-dist/bin/hbase" version > hbase-version.txt
+grep -F "HBase %{version}" hbase-version.txt
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE.txt NOTICE.txt
+%config(noreplace) %{_sysconfdir}/hbase/
+%{_bindir}/hbase
+%{hbase_home}/
+
+%changelog
+%autochangelog
