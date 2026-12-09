@@ -19,6 +19,8 @@ BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations)
 BuildRequires:  mvn(commons-cli:commons-cli)
@@ -27,10 +29,13 @@ BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(io.netty:netty-all)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(org.apache.yetus:audience-annotations) = 0.15.1
-BuildRequires:  mvn(org.eclipse.jetty:jetty-client)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-security)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-client) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-io) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-security) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 9.4.58.v20250814
 BuildRequires:  mvn(org.jline:jline)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 %description
@@ -90,7 +95,7 @@ javac --release 11 -encoding UTF-8 -cp "$aud" -d target/jute-classes @target/jut
 cp zookeeper-jute/src/main/resources/zookeeper.jute target/
 (cd target/generated && java -cp "../jute-classes:$aud" org.apache.jute.compiler.generated.Rcc --language java ../zookeeper.jute)
 cp_dep() { xmvn-resolve "$1" 2>/dev/null || true; }
-cp="$(echo $(cp_dep com.github.spotbugs:spotbugs-annotations) $(cp_dep commons-cli:commons-cli) $(cp_dep commons-io:commons-io) $(cp_dep io.dropwizard.metrics:metrics-core) $(cp_dep io.netty:netty-all) $(cp_dep javax.servlet:javax.servlet-api) $(cp_dep org.eclipse.jetty:jetty-server) $(cp_dep org.eclipse.jetty:jetty-servlet) $(cp_dep org.eclipse.jetty:jetty-client) $(cp_dep org.eclipse.jetty:jetty-security) $(cp_dep com.fasterxml.jackson.core:jackson-databind) $(cp_dep org.jline:jline) $(cp_dep org.slf4j:slf4j-api) | tr ' ' ':')"
+cp="$(echo $(cp_dep com.github.spotbugs:spotbugs-annotations) $(cp_dep commons-cli:commons-cli) $(cp_dep commons-io:commons-io) $(cp_dep io.dropwizard.metrics:metrics-core) $(cp_dep io.netty:netty-all) $(cp_dep javax.servlet:javax.servlet-api) $(cp_dep org.eclipse.jetty:jetty-server:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-servlet:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-client:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-security:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-http:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-io:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-util:9.4.58.v20250814) $(cp_dep com.fasterxml.jackson.core:jackson-annotations) $(cp_dep com.fasterxml.jackson.core:jackson-core) $(cp_dep com.fasterxml.jackson.core:jackson-databind) $(cp_dep org.jline:jline) $(cp_dep org.slf4j:slf4j-api) | tr ' ' ':')"
 cp="$cp:$aud:target/jute-classes"
 cp -a zookeeper-server/src/main/java/. target/server-src
 cp -a target/generated/org target/server-src/
