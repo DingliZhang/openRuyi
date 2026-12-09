@@ -16,7 +16,7 @@ Source1:        LICENSE
 BuildArch:      noarch
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java) = 4.34.0
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 
 %description
