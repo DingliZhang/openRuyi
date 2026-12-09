@@ -46,6 +46,7 @@ cp -p jackson-core/META-INF/LICENSE LICENSE
 cp -p jackson-core/META-INF/bigint-BSD-LICENSE BSD-LICENSE
 cp -p %{SOURCE6} jackson-bom.pom
 %pom_remove_parent jackson-bom.pom
+sed -i 's|<artifactId>jackson-bom</artifactId>|<groupId>com.fasterxml.jackson</groupId>\n  <artifactId>jackson-bom</artifactId>|' jackson-bom.pom
 
 %build
 build_module() {
