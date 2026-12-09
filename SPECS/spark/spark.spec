@@ -73,8 +73,16 @@ BuildRequires:  mvn(net.sf.py4j:py4j) = 0.10.9.9
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-api) = 0.12.6
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-impl) = 0.12.6
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson) = 0.12.6
-BuildRequires:  mvn(org.apache.avro:avro) = 1.11.4
+BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) = 5.0.0
+BuildRequires:  mvn(org.eclipse.jetty:jetty-client) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-proxy) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-security) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax) = 11.0.26
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -100,6 +108,8 @@ SQL CLI, and YARN integration.
 %pom_change_dep -r org.lz4:lz4-java at.yawk.lz4:lz4-java
 %pom_remove_dep -r org.apache.avro:avro-mapred
 %pom_remove_dep -r javax.servlet:javax.servlet-api
+%pom_remove_dep -r org.eclipse.jetty:jetty-plus
+%pom_remove_dep -r org.eclipse.jetty:jetty-servlets
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
