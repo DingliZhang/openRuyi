@@ -146,6 +146,7 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_dep -r com.github.ben-manes.caffeine:caffeine
 %pom_remove_dep -r com.zaxxer:HikariCP
 %pom_remove_dep -r com.microsoft.sqlserver:mssql-jdbc
+%pom_remove_dep -r javax.cache:cache-api
 %pom_remove_dep -r jakarta.activation:jakarta.activation-api
 %pom_remove_dep -r org.glassfish.jaxb:jaxb-runtime
 %pom_remove_dep -r org.eclipse.jetty.websocket:websocket-client
@@ -717,7 +718,7 @@ python3 - <<'PYEOF'
 import os, re
 for pom, modules in {
     'pom.xml': ['hadoop-cloud-storage-project'],
-    'hadoop-common-project/pom.xml': ['hadoop-nfs', 'hadoop-minikdc', 'hadoop-kms', 'hadoop-registry'],
+    'hadoop-common-project/pom.xml': ['hadoop-nfs', 'hadoop-minikdc', 'hadoop-kms'],
     'hadoop-hdfs-project/pom.xml': ['hadoop-hdfs-native-client', 'hadoop-hdfs-httpfs', 'hadoop-hdfs-nfs'],
     'hadoop-yarn-project/hadoop-yarn/pom.xml': ['hadoop-yarn-csi'],
     'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/pom.xml': [
@@ -777,6 +778,58 @@ p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-api/src/main/java/org/apache/ha
 s = open(p).read()
 s = s.replace('org.apache.hadoop.yarn.server.federation.cache.FederationJCache',
               'org.apache.hadoop.yarn.server.federation.cache.FederationGuavaCache')
+open(p, 'w').write(s)
+# cache-api only supplied the JCache retry exception type.
+p = base + '/utils/FederationStateStoreFacade.java'
+s = open(p).read()
+s = s.replace('import javax.cache.integration.CacheLoaderException;\n', '')
+s = s.replace('    exceptionToPolicyMap.put(CacheLoaderException.class, basePolicy);\n', '')
+open(p, 'w').write(s)
+
+# Reduce hadoop-registry to its client API/types and filesystem-backed
+# implementation.  The ZooKeeper/Curator registry server and client binding are
+# outside this bootstrap closure.
+registry = 'hadoop-common-project/hadoop-registry/src/main/java/org/apache/hadoop/registry'
+import shutil
+for path in [
+    registry + '/cli',
+    registry + '/server',
+    registry + '/client/impl/zk',
+]:
+    if os.path.isdir(path):
+        shutil.rmtree(path)
+for path in [
+    registry + '/client/impl/RegistryOperationsClient.java',
+    registry + '/client/api/RegistryOperationsFactory.java',
+    registry + '/client/api/DNSOperationsFactory.java',
+]:
+    if os.path.exists(path):
+        os.unlink(path)
+
+p = registry + '/client/binding/RegistryPathUtils.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.registry.client.impl.zk.RegistryInternalConstants;\n', '')
+s = s.replace('import org.apache.zookeeper.common.PathUtils;\n', '')
+s = s.replace('Pattern.compile(RegistryInternalConstants.VALID_PATH_ENTRY_PATTERN);',
+              'Pattern.compile("([a-z0-9]|[a-z0-9][a-z0-9\\-]*[a-z0-9])");')
+start = s.index('  public static String validateZKPath(String path) throws')
+end = s.index('\n  /**', start)
+s = (s[:start]
+     + '  public static String validateZKPath(String path) throws\n'
+     + '      InvalidPathnameException {\n'
+     + '    if (path == null || path.isEmpty() || !path.startsWith("/")\n'
+     + '        || (path.length() > 1 && path.endsWith("/")) || path.contains("//")) {\n'
+     + '      throw new InvalidPathnameException(path, "Invalid Path \"" + path + "\"");\n'
+     + '    }\n'
+     + '    return path;\n'
+     + '  }\n'
+     + s[end:])
+open(p, 'w').write(s)
+
+p = registry + '/client/binding/RegistryUtils.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.registry.client.impl.zk.RegistryInternalConstants;\n', '')
+s = s.replace('RegistryInternalConstants.HADOOP_USER_NAME', '"HADOOP_USER_NAME"')
 open(p, 'w').write(s)
 PATCH_FEDERATION
 
