@@ -48,7 +48,10 @@ jar --create --file target/%{name}.jar -C target/classes .
 %mvn_install
 
 %check
-echo '<html><head><title>JTidy</title></head><body><p>openRuyi</p></body></html>' > test.html
+cat > test.html <<'HTML'
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head><title>JTidy</title></head><body><p>openRuyi</p></body></html>
+HTML
 java -cp target/%{name}.jar org.w3c.tidy.Tidy -q test.html > formatted.html
 grep -F '<p>openRuyi</p>' formatted.html
 
