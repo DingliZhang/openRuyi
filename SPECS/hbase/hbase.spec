@@ -49,7 +49,7 @@ python3 - <<'PYHBASEMODEL'
 import re
 p = 'pom.xml'
 s = open(p).read()
-s = re.sub(r'(?ms)^\s*<extensions>.*?</extensions>\n', '', s, count=1)
+s = re.sub(r'(?ms)^\s*<extensions>\s*<extension>.*?</extensions>\n', '', s, count=1)
 for artifact in ('junit-bom', 'mockito-bom', 'opentelemetry-bom', 'netty-bom'):
     s = re.sub(r'(?ms)^\s*<dependency>\s*<groupId>[^<]+</groupId>\s*<artifactId>' + artifact + r'</artifactId>.*?^\s*</dependency>\n', '', s)
 open(p, 'w').write(s)
