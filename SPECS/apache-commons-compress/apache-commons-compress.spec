@@ -18,6 +18,7 @@ BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
 BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
 %description
 Apache Commons Compress provides compression stream implementations. This
@@ -30,7 +31,7 @@ unzip -q %{SOURCE0}
 cp -p META-INF/LICENSE.txt LICENSE.txt
 cp -p META-INF/NOTICE.txt NOTICE.txt
 cat > commons-compress.pom <<'POM'
-<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>commons-io</groupId><artifactId>commons-io</artifactId><version>2.19.0</version></dependency><dependency><groupId>com.github.luben</groupId><artifactId>zstd-jni</artifactId><version>1.5.7-6</version></dependency></dependencies></project>
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>commons-io</groupId><artifactId>commons-io</artifactId><version>2.20.0</version></dependency><dependency><groupId>com.github.luben</groupId><artifactId>zstd-jni</artifactId><version>1.5.7-6</version></dependency></dependencies></project>
 POM
 %build
 install -d target/classes
@@ -43,7 +44,10 @@ org/apache/commons/compress/utils/InputStreamStatistics.java
 org/apache/commons/compress/utils/OsgiUtils.java
 SRCS
 find org/apache/commons/compress/compressors/bzip2 org/apache/commons/compress/compressors/zstandard -type f -name '*.java' ! -name 'package-info.java' | LC_ALL=C sort >> sources
-javac --release 11 -encoding UTF-8 -cp /usr/share/java/commons-io/commons-io.jar:/usr/lib/java/zstd-jni/zstd-jni.jar -d target/classes @sources
+IO_JAR=$(find /usr/share/java /usr/lib/java -name 'commons-io*.jar' 2>/dev/null | LC_ALL=C sort | head -1)
+LANG_JAR=$(find /usr/share/java /usr/lib/java -name 'commons-lang3*.jar' 2>/dev/null | LC_ALL=C sort | head -1)
+ZSTD_JAR=$(find /usr/share/java /usr/lib/java -path '*zstd-jni/zstd-jni.jar' 2>/dev/null | LC_ALL=C sort | head -1)
+javac --release 11 -encoding UTF-8 -cp "$IO_JAR:$LANG_JAR:$ZSTD_JAR" -d target/classes @sources
 jar --create --file target/commons-compress.jar -C target/classes .
 %mvn_artifact commons-compress.pom target/commons-compress.jar
 %install
