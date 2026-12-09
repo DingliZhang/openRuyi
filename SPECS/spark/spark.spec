@@ -126,6 +126,37 @@ if count != 1:
 open(p, 'w').write(s)
 PYEOF
 rm -f .mvn/extensions.xml
+python3 - <<'PYEOF'
+import re
+p = 'pom.xml'
+s = open(p).read()
+s = s.replace('<protobuf.version>4.33.0</protobuf.version>', '<protobuf.version>3.25.5</protobuf.version>')
+open(p, 'w').write(s)
+
+p = 'core/pom.xml'
+s = open(p).read()
+plugin = '''<plugin>
+            <groupId>org.xolstice.maven.plugins</groupId>
+            <artifactId>protobuf-maven-plugin</artifactId>
+            <version>0.6.1</version>
+            <configuration>
+              <protocExecutable>%{_libexecdir}/protobuf25/protoc</protocExecutable>
+            </configuration>
+            <executions>
+              <execution>
+                <phase>generate-sources</phase>
+                <goals>
+                  <goal>compile</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>'''
+pattern = re.compile(r'(?ms)^\s*<plugin>\s*<groupId>com\.github\.os72</groupId>\s*<artifactId>protoc-jar-maven-plugin</artifactId>.*?</plugin>')
+s, count = pattern.subn(plugin, s)
+if count < 1:
+    raise SystemExit('protoc-jar-maven-plugin block not found')
+open(p, 'w').write(s)
+PYEOF
 
 %build
 export JAVA_HOME=%{java_home}
