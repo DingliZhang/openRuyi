@@ -5,23 +5,23 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global scala_bootstrap %{_libexecdir}/scala213-bootstrap
-%global java_home       %{_prefix}/lib64/jvm/java-17-openjdk
+%global java_home       %{_prefix}/lib64/jvm/java-25-openjdk
 
 Name:           scala213-reflect
-Version:        2.13.17
+Version:        2.13.18
 Release:        %autorelease
 Summary:        Scala 2.13 reflection library
 License:        Apache-2.0
 URL:            https://www.scala-lang.org/
 VCS:            git:https://github.com/scala/scala.git
-#!RemoteAsset:  sha256:881a650436da42bb9fc401973d9041f3061eddfb75dd978f0749f738fa9ff74c
+#!RemoteAsset:  sha256:7eb4e84b20967e49540c288214816f826314bae6c44ec81800b0426a885cd438
 Source0:        https://github.com/scala/scala/archive/refs/tags/v%{version}.tar.gz#/scala-%{version}.tar.gz
 # Use the Aliyun Maven Central mirror for the release POM.
-#!RemoteAsset:  sha256:1625e9a491166351dcd73626d6332e38967cb184ddbb183a3c495bb5c0b937e2
+#!RemoteAsset:  sha256:039a53586af54d820caaaf916fa6223c1ae5b6ae04202c8a3bc982f8efaba75f
 Source1:        https://maven.aliyun.com/repository/central/org/scala-lang/scala-reflect/%{version}/scala-reflect-%{version}.pom
 BuildArch:      noarch
 
-BuildRequires:  java-17-openjdk-devel
+BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  scala213-bootstrap
 BuildRequires:  mvn(org.scala-lang:scala-library:%{version})
