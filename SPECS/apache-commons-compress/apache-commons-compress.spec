@@ -36,6 +36,7 @@ POM
 %build
 install -d target/classes
 cat > sources <<'SRCS'
+org/apache/commons/compress/CompressFilterOutputStream.java
 org/apache/commons/compress/compressors/CompressorInputStream.java
 org/apache/commons/compress/compressors/CompressorOutputStream.java
 org/apache/commons/compress/compressors/FileNameUtil.java
