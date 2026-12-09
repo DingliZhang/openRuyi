@@ -5,23 +5,23 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global scala_bootstrap %{_libexecdir}/scala212-bootstrap
-%global java_home       %{_prefix}/lib64/jvm/java-17-openjdk
+%global java_home       %{_prefix}/lib64/jvm/java-25-openjdk
 
 Name:           scala212-library
-Version:        2.12.20
+Version:        2.12.21
 Release:        %autorelease
 Summary:        Scala 2.12 standard library
 License:        Apache-2.0
 URL:            https://www.scala-lang.org/
 VCS:            git:https://github.com/scala/scala.git
-#!RemoteAsset:  sha256:3ee24d57bfda0f57d32ba46cb6db8ccdbea359b9ffa50e854c8138e477f3ad22
+#!RemoteAsset:  sha256:2f77be2791275ba2b5d5309e8222e38d613b72bbd317981ca64f64c991257a1d
 Source0:        https://github.com/scala/scala/archive/refs/tags/v%{version}.tar.gz#/scala-%{version}.tar.gz
 # Use the Aliyun Maven Central mirror for the release POM.
-#!RemoteAsset:  sha256:94c315b4c51a4c8d0a33f177e160ddad63b68595feb3997fa25791c5a14a03c9
+#!RemoteAsset:  sha256:f0cb22adb1668ede4b19e273096e9d97cd35f9864c7f28b5a2e5c21e08ca6847
 Source1:        https://maven.aliyun.com/repository/central/org/scala-lang/scala-library/%{version}/scala-library-%{version}.pom
 BuildArch:      noarch
 
-BuildRequires:  java-17-openjdk-devel
+BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  scala212-bootstrap
 
