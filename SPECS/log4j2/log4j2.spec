@@ -265,7 +265,8 @@ compile_module() {
     (cd "$module" && find org -type f -name '*.java' ! -name module-info.java -print 2>/dev/null | LC_ALL=C sort > sources.tmp)
     sed "s|^|$module/|" "$module/sources.tmp" > "$module/sources"
     javac --release 8 -encoding UTF-8 -cp "$extra_cp" -d "$module/classes" @"$module/sources"
-    (cd "$module" && find . -type f ! -name '*.java' ! -name sources ! -name "$artifact.pom" -print0 | tar --null -cf - -T -) | \
+    (cd "$module" && find . \( -path './classes' -o -path './classes-processed' \) -prune -o \
+        -type f ! -name '*.java' ! -name 'sources*' ! -name "$artifact.pom" -print0 | tar --null -cf - -T -) | \
         (cd "$module/classes" && tar xf -)
     jar --create --file "target-$artifact.jar" -C "$module/classes" .
 }
@@ -281,8 +282,16 @@ javac --release 8 -encoding UTF-8 -cp "core/classes:$corecp" \
     -processorpath "core/classes:$corecp" \
     -processor org.apache.logging.log4j.core.config.plugins.processor.PluginProcessor \
     -d core/classes-processed @core/sources
-(cd core && find . -type f ! -name '*.java' ! -name sources ! -name 'log4j-core.pom' -print0 | tar --null -cf - -T -) | \
+(cd core && find . \( -path './classes' -o -path './classes-processed' \) -prune -o \
+    -type f ! -name '*.java' ! -name 'sources*' ! -name 'log4j-core.pom' -print0 | tar --null -cf - -T -) | \
     (cd core/classes-processed && tar xf -)
+install -d core/classes-processed/META-INF/services
+echo org.apache.logging.log4j.core.impl.Log4jProvider > \
+    core/classes-processed/META-INF/services/org.apache.logging.log4j.spi.Provider
+echo org.apache.logging.log4j.core.impl.ThreadContextDataProvider > \
+    core/classes-processed/META-INF/services/org.apache.logging.log4j.core.util.ContextDataProvider
+echo org.apache.logging.log4j.core.message.ExtendedThreadInfoFactory > \
+    'core/classes-processed/META-INF/services/org.apache.logging.log4j.message.ThreadDumpMessage$ThreadInfoFactory'
 jar --create --file target-log4j-core.jar -C core/classes-processed .
 
 fullcp="target-log4j-api.jar:target-log4j-core.jar:$(xmvn-resolve com.lmax:disruptor):$(xmvn-resolve org.apache.commons:commons-compress):$jackson:$annotations"
@@ -303,6 +312,8 @@ compile_module json log4j-layout-template-json "$fullcp"
 jar tf target-log4j-api.jar | grep -Fx 'org/apache/logging/log4j/LogManager.class'
 jar tf target-log4j-core.jar | grep -Fx 'org/apache/logging/log4j/core/LoggerContext.class'
 jar tf target-log4j-core.jar | grep -Fx 'META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat'
+jar tf target-log4j-core.jar | grep -Fx 'META-INF/services/org.apache.logging.log4j.spi.Provider'
+! jar tf target-log4j-core.jar | grep -q '^classes/'
 jar tf target-log4j-slf4j2-impl.jar | grep -Fx 'org/apache/logging/slf4j/SLF4JServiceProvider.class'
 jar tf target-log4j-1.2-api.jar | grep -Fx 'org/apache/log4j/Logger.class'
 jar tf target-log4j-layout-template-json.jar | grep -Fx 'org/apache/logging/log4j/layout/template/json/JsonTemplateLayout.class'
