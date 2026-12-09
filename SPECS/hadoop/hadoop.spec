@@ -43,14 +43,12 @@ BuildRequires:  pkgconfig(zlib)
 BuildRequires:  cyrus-sasl-devel
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
 BuildRequires:  mvn(commons-io:commons-io)
-BuildRequires:  mvn(io.github.ascopes:protobuf-maven-plugin)
-BuildRequires:  mvn(org.apache.avro:avro-maven-plugin)
+BuildRequires:  mvn(org.apache.avro:avro-maven-plugin:1.11.4)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-math3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-guava)
 BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25)
-BuildRequires:  mvn(org.apache.hbase:hbase-client)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
@@ -70,14 +68,38 @@ line clients and the native compression and filesystem libraries.
 %prep
 %autosetup -n hadoop-%{version}-src -p1
 
+# The container-storage-interface plugin and the HBase-backed timeline service
+# are optional integrations.  Omitting them also avoids the Hadoop/HBase build
+# dependency cycle in the initial offline package closure.
+python3 - <<'PYEOF'
+import os, re
+for pom, modules in {
+    'hadoop-yarn-project/hadoop-yarn/pom.xml': ['hadoop-yarn-csi'],
+    'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/pom.xml': [
+        'hadoop-yarn-server-timelineservice-hbase',
+        'hadoop-yarn-server-timelineservice-hbase-tests',
+    ],
+}.items():
+    text = open(pom).read()
+    for module in modules:
+        text = re.sub(r'\s*<module>' + re.escape(module) + r'</module>', '', text)
+    open(pom, 'w').write(text)
+for root, dirs, files in os.walk('.'):
+    if 'pom.xml' not in files:
+        continue
+    path = os.path.join(root, 'pom.xml')
+    text = open(path).read()
+    updated = re.sub(
+        r'(?ms)^\s*<dependency>\s*<groupId>org\.apache\.hbase</groupId>\s*'
+        r'<artifactId>hbase-client</artifactId>.*?</dependency>\s*',
+        '', text)
+    if updated != text:
+        open(path, 'w').write(updated)
+PYEOF
+
 # Use the system Protobuf 25 compiler for generated Java sources.
 %pom_xpath_replace "pom:plugin[pom:groupId='org.xolstice.maven.plugins']/pom:configuration/pom:protocArtifact" \
     '<protocExecutable>${protoc.path}</protocExecutable>' hadoop-project
-
-# The YARN CSI plugin also needs a native gRPC Java generator.
-%pom_xpath_replace "pom:plugin[pom:groupId='io.github.ascopes']/pom:configuration/pom:binaryMavenPlugins" \
-    '<binaryPathPlugins><binaryPathPlugin><name>protoc-gen-grpc-java</name></binaryPathPlugin></binaryPathPlugins>' \
-    hadoop-yarn-project/hadoop-yarn/hadoop-yarn-csi
 
 %build
 %set_build_flags
