@@ -11,8 +11,9 @@ Summary:        Maven dependency management for JUnit 5.9.3
 License:        EPL-2.0
 URL:            https://junit.org/junit5/
 VCS:            git:https://github.com/junit-team/junit5.git
+# Use the Maven Central mirror reachable by the OBS source service.
 #!RemoteAsset:  sha256:4d0329cd9e72f2420e5ca15724cbfe6ffa6e5fd2888361516271190fdc342ed7
-Source0:        https://repo.maven.apache.org/maven2/org/junit/junit-bom/%{version}/junit-bom-%{version}.pom
+Source0:        https://maven.aliyun.com/repository/central/org/junit/junit-bom/%{version}/junit-bom-%{version}.pom
 #!RemoteAsset:  sha256:5aa4cd44c111add178d1c2e2fe36d58a484012c80167df925f826cd64d411bf0
 Source1:        https://raw.githubusercontent.com/junit-team/junit5/r%{version}/LICENSE.md
 BuildArch:      noarch
