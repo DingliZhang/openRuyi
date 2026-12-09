@@ -4,17 +4,18 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global guava_version         33.4.8
 %global failureaccess_version 1.0.3
 
 Name:           guava33
-Version:        33.4.8
+Version:        %{guava_version}
 Release:        %autorelease
 Summary:        Google core Java libraries, version 33
 License:        Apache-2.0
 URL:            https://github.com/google/guava
 VCS:            git:https://github.com/google/guava.git
 #!RemoteAsset:  sha256:9f0e1452af74b3d48c9b08b1ad963e7340dc40c12de6655ead17c031719329c7
-Source0:        https://github.com/google/guava/archive/refs/tags/v%{version}.tar.gz#/guava-%{version}.tar.gz
+Source0:        https://github.com/google/guava/archive/refs/tags/v%{guava_version}.tar.gz#/guava-%{guava_version}.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  maven-local
@@ -38,14 +39,14 @@ The support classes for accessing failures in Guava's future
 implementations.
 
 %prep
-%autosetup -n guava-%{version}
+%autosetup -n guava-%{guava_version}
 
 %pom_remove_parent futures/failureaccess
 %pom_xpath_inject pom:project '<groupId>com.google.guava</groupId>' futures/failureaccess
 %pom_xpath_remove 'pom:project/pom:build' futures/failureaccess
 
 %pom_remove_parent guava
-%pom_xpath_inject pom:project '<groupId>com.google.guava</groupId><version>%{version}-jre</version>' guava
+%pom_xpath_inject pom:project '<groupId>com.google.guava</groupId><version>%{guava_version}-jre</version>' guava
 %pom_xpath_remove 'pom:project/pom:build|pom:project/pom:profiles' guava
 # Guava supplies ListenableFuture. The upstream placeholder JAR is empty.
 %pom_remove_dep :listenablefuture guava
@@ -79,7 +80,7 @@ javac --release 9 --module-path "$compile_path" --patch-module com.google.common
 install -pm 0644 LICENSE guava/target/classes/META-INF/
 jar --create --file guava/target/guava.jar -C guava/target/classes . --release 9 -C guava/target/java9 .
 
-%mvn_compat_version com.google.guava:guava %{version}-jre
+%mvn_compat_version com.google.guava:guava %{guava_version}-jre
 %mvn_compat_version com.google.guava:failureaccess %{failureaccess_version}
 %mvn_package :failureaccess failureaccess
 %mvn_artifact "$failureaccess/pom.xml" "$failureaccess/target/failureaccess.jar"
