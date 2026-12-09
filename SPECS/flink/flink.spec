@@ -33,6 +33,7 @@ BuildRequires:  mvn(org.apache.flink:flink-shaded-guava)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-jackson)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-netty)
 BuildRequires:  mvn(org.apache.pekko:pekko-slf4j_2.12) = 1.4.0
+BuildRequires:  mvn(org.apache.pekko:pekko-remote_2.12) = 1.4.0
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
