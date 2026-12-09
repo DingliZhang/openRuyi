@@ -61,7 +61,7 @@ compile_module pkix bcpkix-jdk18on "$bcprov:target-bcutil-jdk18on.jar"
 %mvn_install
 
 %check
-jar tf target-bcutil-jdk18on.jar | grep -Fx 'org/bouncycastle/util/Objects.class'
+jar tf target-bcutil-jdk18on.jar | grep -Fx 'org/bouncycastle/asn1/bsi/BSIObjectIdentifiers.class'
 jar tf target-bcpkix-jdk18on.jar | grep -Fx 'org/bouncycastle/cert/X509v3CertificateBuilder.class'
 
 %files -f .mfiles
