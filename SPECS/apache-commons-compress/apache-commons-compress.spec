@@ -62,7 +62,7 @@ IO_JAR=$(find /usr/share/java /usr/lib/java -name 'commons-io*.jar' 2>/dev/null 
 LANG_JAR=$(find /usr/share/java /usr/lib/java -name 'commons-lang3*.jar' 2>/dev/null | LC_ALL=C sort | head -1)
 ZSTD_JAR=$(find /usr/share/java /usr/lib/java -path '*zstd-jni/zstd-jni.jar' 2>/dev/null | LC_ALL=C sort | head -1)
 XZ_JAR=$(find /usr/share/java /usr/lib/java -name 'xz*.jar' 2>/dev/null | LC_ALL=C sort | head -1)
-ASM_JAR=$(find /usr/share/java /usr/lib/java -name 'asm-9*.jar' ! -name 'asm-all*' 2>/dev/null | LC_ALL=C sort | head -1)
+ASM_JAR=$(for cand in /usr/share/java/asm.jar /usr/share/java/asm-9*.jar /usr/share/java/objectweb-asm/asm.jar; do if [ -f "$cand" ]; then echo "$cand"; break; fi; done)
 javac --release 11 -encoding UTF-8 -cp "$IO_JAR:$LANG_JAR:$ZSTD_JAR:$XZ_JAR:$ASM_JAR" -d target/classes @sources
 jar --create --file target/commons-compress.jar -C target/classes .
 %mvn_artifact commons-compress.pom target/commons-compress.jar
