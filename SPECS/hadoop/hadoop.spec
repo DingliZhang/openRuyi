@@ -93,6 +93,7 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-webapp) = 9.4.58.v20250814
 BuildRequires:  mvn(io.netty:netty-handler) = 4.2.7.Final
 BuildRequires:  mvn(io.netty:netty-all) = 4.2.7.Final
 BuildRequires:  mvn(com.google.re2j:re2j)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(com.jcraft:jsch)
 BuildRequires:  mvn(commons-net:commons-net)
 BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
@@ -131,7 +132,7 @@ s = s.replace('<groupId>com.google.code.findbugs</groupId>\n      <artifactId>fi
 open(p, 'w').write(s)
 PYEOF
 cp -a hadoop-common-project/hadoop-common/src/main/proto2-generated/. hadoop-common-project/hadoop-common/src/main/java/
-sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' hadoop-project/pom.xml
+sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' -e 's|<metrics.version>3.2.4</metrics.version>|<metrics.version>4.2.37</metrics.version>|' hadoop-project/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_plugin -r :build-helper-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
@@ -141,7 +142,6 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_dep -r org.apache.curator:curator-client
 %pom_remove_dep -r org.apache.curator:curator-framework
 %pom_remove_dep -r org.apache.curator:curator-recipes
-%pom_remove_dep -r io.dropwizard.metrics:metrics-core
 %pom_remove_dep -r org.ehcache:ehcache
 %pom_remove_dep -r com.github.ben-manes.caffeine:caffeine
 %pom_remove_dep -r com.zaxxer:HikariCP
@@ -562,6 +562,8 @@ s = s.replace('import org.apache.hadoop.yarn.server.nodemanager.webapp.jsonprovi
 s = s.replace('    NMJsonProvider nmJsonProvider = new NMJsonProvider();\n\n', '')
 s = s.replace('    config.register(nmJsonProvider);\n', '')
 s = s.replace('    config.register(JAXBContextResolver.class);\n', '')
+s = s.replace('    ContainerShellWebSocket.init(nmContext);\\n', '')
+s = s.replace('          .withServlet("ContainerShellWebSocket", "/container/*",\\n           ContainerShellWebSocketServlet.class, params, false)\\n', '')
 open(p, 'w').write(s)
 # The ZooKeeper-backed federation state store is outside this bootstrap.
 for path in [
