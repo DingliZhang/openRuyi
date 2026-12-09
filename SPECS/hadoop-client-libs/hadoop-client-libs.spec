@@ -600,6 +600,24 @@ for group, artifact in [
 ]:
     remove_maven_dependency(group, artifact)
 
+# SchedConfCLI only needs a JAX-RS client in the reduced client build.  Use
+# the standard client builder rather than Jersey-specific connector tuning.
+p = yarnclient + '/cli/SchedConfCLI.java'
+s = open(p).read()
+for line in [
+    'import org.glassfish.jersey.client.ClientConfig;\n',
+    'import org.glassfish.jersey.client.ClientProperties;\n',
+    'import org.glassfish.jersey.client.HttpUrlConnectorProvider;\n',
+]:
+    s = s.replace(line, '')
+start = s.index('  private Client createWebServiceClient(')
+end = s.index('\n  @VisibleForTesting', start)
+s = s[:start] + '''  private Client createWebServiceClient(SSLFactory clientSslFactory) {
+    return ClientBuilder.newClient();
+  }
+''' + s[end:]
+open(p, 'w').write(s)
+
 PATCH_CLIENT_SERVER
 python3 - <<'PATCH'
 p = 'hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java'
