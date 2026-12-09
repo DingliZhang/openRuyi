@@ -24,6 +24,7 @@ BuildArch:      noarch
 
 %if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.9.3)
 %else
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.thoughtworks.qdox:qdox)
