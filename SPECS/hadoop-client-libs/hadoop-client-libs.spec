@@ -85,6 +85,8 @@ PATCH
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:compilerArgs" hadoop-common-project/hadoop-annotations/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-jar-plugin']" hadoop-common-project/hadoop-auth/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
+%pom_remove_plugin -r :build-helper-maven-plugin
+cp -a hadoop-common-project/hadoop-common/src/main/proto2-generated/. hadoop-common-project/hadoop-common/src/main/java/
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
 %pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
 # Keep the reduced client reactor offline-resolvable. Distribution, cloud,
