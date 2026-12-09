@@ -89,6 +89,12 @@ rm maven-plugin-tools-generators/src/main/java/org/apache/maven/tools/plugin/gen
 
 %build
 %mvn_build -j -f
+install -d target/sisu-meta/META-INF/sisu
+cat > target/sisu-meta/META-INF/sisu/javax.inject.Named <<'EOF'
+org.apache.maven.tools.plugin.extractor.javadoc.JavaJavadocMojoDescriptorExtractor
+EOF
+jar uf maven-plugin-tools-java/target/maven-plugin-tools-java-%{version}.jar \
+    -C target/sisu-meta META-INF/sisu/javax.inject.Named
 
 %install
 %mvn_install
