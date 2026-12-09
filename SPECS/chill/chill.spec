@@ -36,6 +36,20 @@ cp -p %{SOURCE1} LICENSE
 # Chill's ASM use is source-compatible with the ASM 9 relocation for the
 # visitor surface used by ClosureCleaner.
 find com -type f -name '*.scala' -exec sed -i 's/org\.apache\.xbean\.asm7/org.apache.xbean.asm9/g' {} +
+python3 - <<'PYEOF'
+p = 'com/twitter/chill/ClosureCleaner.scala'
+s = open(p).read()
+old = """sun.reflect.ReflectionFactory.getReflectionFactory
+      .newConstructorForSerialization(cls, objectCtor)
+      .newInstance()
+      .asInstanceOf[AnyRef]"""
+new = 'new org.objenesis.ObjenesisStd().newInstance(cls).asInstanceOf[AnyRef]'
+if old not in s:
+    raise SystemExit('ReflectionFactory instantiation not found')
+s = s.replace(old, new)
+s = s.replace('    val objectCtor = classOf[_root_.java.lang.Object].getDeclaredConstructor()\n\n', '')
+open(p, 'w').write(s)
+PYEOF
 cat > chill_2.13.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.twitter</groupId><artifactId>chill_2.13</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>org.scala-lang</groupId><artifactId>scala-library</artifactId><version>%{scala_version}</version></dependency><dependency><groupId>com.twitter</groupId><artifactId>chill-java</artifactId><version>%{version}</version></dependency><dependency><groupId>com.esotericsoftware</groupId><artifactId>kryo-shaded</artifactId><version>4.0.3</version></dependency><dependency><groupId>org.objenesis</groupId><artifactId>objenesis</artifactId><version>3.4</version></dependency></dependencies></project>
 POM
