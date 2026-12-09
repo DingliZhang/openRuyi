@@ -32,6 +32,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-war-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
@@ -53,6 +54,34 @@ backed YARN Timeline Service.
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
+%pom_remove_dep -r ch.qos.reload4j:reload4j
+%pom_remove_dep -r org.slf4j:slf4j-reload4j
+%pom_remove_dep -r io.dropwizard.metrics:metrics-core
+%pom_remove_dep -r org.xerial.snappy:snappy-java
+%pom_remove_dep -r com.nimbusds:nimbus-jose-jwt
+%pom_remove_dep -r org.apache.zookeeper:zookeeper
+%pom_remove_dep -r org.apache.curator:curator-framework
+rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/JWTRedirectAuthenticationHandler.java
+rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZKSignerSecretProvider.java
+rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZookeeperClient.java
+python3 - <<'PATCH'
+p = 'hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java'
+s = open(p).read()
+s = s.replace("""    } else if (\"zookeeper\".equals(name)) {
+      provider = new ZKSignerSecretProvider();
+      provider.init(config, ctx, validity);
+""", """    } else if (\"zookeeper\".equals(name)) {
+      throw new UnsupportedOperationException(
+          \"The ZooKeeper signer secret provider is not available\");
+""")
+s = s.replace("""    return clazz != FileSignerSecretProvider.class && clazz !=
+        RandomSignerSecretProvider.class && clazz != ZKSignerSecretProvider
+        .class;
+""", """    return clazz != FileSignerSecretProvider.class &&
+        clazz != RandomSignerSecretProvider.class;
+""")
+open(p, 'w').write(s)
+PATCH
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:compilerArgs" hadoop-common-project/hadoop-annotations/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
