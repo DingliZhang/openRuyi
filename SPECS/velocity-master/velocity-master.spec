@@ -35,7 +35,7 @@ Velocity projects.
 
 %build
 %mvn_compat_version org.apache.velocity:velocity-master %{version}
-%mvn_artifact pom.xml
+%mvn_artifact -Dtype=pom pom.xml
 
 %install
 %mvn_install
