@@ -58,6 +58,7 @@ a distributed runtime.
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :maven-remote-resources-plugin
+%pom_remove_plugin org.apache.maven.plugins:maven-compiler-plugin flink-core || true
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
