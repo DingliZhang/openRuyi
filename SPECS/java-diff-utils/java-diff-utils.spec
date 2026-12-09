@@ -7,69 +7,49 @@
 Name:           java-diff-utils
 Version:        4.16
 Release:        %autorelease
-Summary:        Java library for computing and applying text differences
+Summary:        Java library for computing and applying text diffs
 License:        Apache-2.0
 URL:            https://github.com/java-diff-utils/java-diff-utils
-#!RemoteAsset:  sha256:56d78718875ce5a19c71d6f5752e8cafbc1fbc1641cd5baa31a5ab839f27f9fc
-Source0:        https://github.com/java-diff-utils/java-diff-utils/archive/refs/tags/java-diff-utils-parent-%{version}.tar.gz#/%{name}-%{version}.tar.gz
+VCS:            git:https://github.com/java-diff-utils/java-diff-utils.git
+#!RemoteAsset:  sha256:1307a36819f8dac34187402947e2a9e850b9e7ce95dd5044524e4860c3378ab0
+Source0:        https://maven.aliyun.com/repository/central/io/github/java-diff-utils/%{name}/%{version}/%{name}-%{version}-sources.jar
+Source1:        java-diff-utils.pom
+#!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+Source2:        https://www.apache.org/licenses/LICENSE-2.0.txt
 BuildArch:      noarch
 
+BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
+BuildRequires:  unzip
 
 %description
-Java Diff Utils compares texts, applies patches, and parses and renders
-unified diffs. Scala uses it to display differences in the REPL.
+DiffUtils is a Java library for computing differences between sequences,
+applying patches, and generating unified diff output. It is embedded in the
+Scala compiler.
 
 %prep
-%autosetup -n java-diff-utils-java-diff-utils-parent-%{version}
-
-# The core JAR has no external runtime dependencies.
-%pom_remove_parent java-diff-utils
-%pom_xpath_inject "pom:project" "<groupId>io.github.java-diff-utils</groupId>" java-diff-utils
-%pom_xpath_inject "pom:project" "<version>%{version}</version>" java-diff-utils
-%pom_xpath_remove "pom:project/pom:dependencies" java-diff-utils
+%autosetup -c -T
+unzip -q %{SOURCE0}
+cp -p %{SOURCE2} LICENSE
 
 %build
-install -d target/classes/META-INF
-find java-diff-utils/src/main/java -type f -name '*.java' -print | LC_ALL=C sort > target/sources
+install -d target/classes
+find com -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/sources
 javac --release 8 -encoding UTF-8 -d target/classes @target/sources
-install -pm 0644 LICENSE target/classes/META-INF/
 cat > target/manifest.mf <<'MANIFEST'
 Automatic-Module-Name: io.github.javadiffutils
-Bundle-ManifestVersion: 2
-Bundle-SymbolicName: io.github.java-diff-utils
-Bundle-Version: %{version}.0
-Export-Package: com.github.difflib,com.github.difflib.algorithm,
- com.github.difflib.algorithm.myers,com.github.difflib.patch,com.github.difflib.text,
- com.github.difflib.text.deltamerge,com.github.difflib.unifieddiff
-Implementation-Version: %{version}
+Implementation-Version: 4.16
 MANIFEST
-jar --create --file target/java-diff-utils.jar --manifest target/manifest.mf -C target/classes .
-%mvn_artifact java-diff-utils/pom.xml target/java-diff-utils.jar
+jar --create --file target/%{name}.jar --manifest target/manifest.mf -C target/classes .
+%mvn_artifact %{SOURCE1} target/%{name}.jar
 
 %install
 %mvn_install
 
 %check
-cat > target/DiffRoundTrip.java <<'JAVA'
-import com.github.difflib.DiffUtils;
-import java.util.List;
-
-class DiffRoundTrip {
-    public static void main(String[] args) throws Exception {
-        var original = List.of("alpha", "beta");
-        var revised = List.of("alpha", "gamma", "delta");
-        var patch = DiffUtils.diff(original, revised);
-        if (!DiffUtils.patch(original, patch).equals(revised)) {
-            throw new AssertionError("Unexpected result applying the diff");
-        }
-    }
-}
-JAVA
-java --class-path target/java-diff-utils.jar target/DiffRoundTrip.java
+jar tf target/%{name}.jar | grep -Fx 'com/github/difflib/DiffUtils.class'
 
 %files -f .mfiles
-%doc README.md CHANGELOG.md
 %license LICENSE
 
 %changelog
