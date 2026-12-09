@@ -31,7 +31,10 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-war-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
+
+Requires:       mvn(org.slf4j:slf4j-api)
 
 %description
 The Apache Hadoop Java client API and runtime and their supporting modules.
@@ -56,7 +59,7 @@ client_api=hadoop-client-modules/hadoop-client-api/target/hadoop-client-api-%{ve
 client_runtime=hadoop-client-modules/hadoop-client-runtime/target/hadoop-client-runtime-%{version}.jar
 jar tf "$client_api" > client-api-contents
 grep -Fx 'org/apache/hadoop/fs/FileSystem.class' client-api-contents
-java -cp "$client_api:$client_runtime" org.apache.hadoop.util.VersionInfo > hadoop-version.txt
+java -cp "$client_api:$client_runtime:$(xmvn-resolve org.slf4j:slf4j-api)" org.apache.hadoop.util.VersionInfo > hadoop-version.txt
 grep -Fx 'Hadoop %{version}' hadoop-version.txt
 
 %files -f .mfiles
