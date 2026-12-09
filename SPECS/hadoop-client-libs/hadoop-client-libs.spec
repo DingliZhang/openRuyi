@@ -24,7 +24,6 @@ BuildRequires:  mvn(org.apache.commons:commons-math3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-guava)
 BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
@@ -44,7 +43,7 @@ backed YARN Timeline Service.
 
 %prep
 %autosetup -n hadoop-%{version}-src
-%pom_xpath_set pom:properties/pom:maven-bundle-plugin.version 5.1.9
+%pom_remove_plugin -r :maven-bundle-plugin
 
 %build
 export HADOOP_PROTOC_PATH=%{_libexecdir}/protobuf25/protoc
