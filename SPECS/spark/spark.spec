@@ -79,6 +79,33 @@ s = open(p).read()
 s = s.replace('<properties>', '<properties>\n    <version.maven-remote-resources-plugin>3.1.0</version.maven-remote-resources-plugin>', 1)
 open(p, 'w').write(s)
 PYEOF
+
+# The zinc-free Scala compiler analyses but does not emit bytecode for Java
+# sources. Run javac once after Scala compilation so mixed Java/Scala modules
+# still contain their Java classes.
+python3 - <<'PYEOF'
+import re
+p = 'pom.xml'
+s = open(p).read()
+pattern = re.compile(r'(<plugin>\s*<groupId>org\.apache\.maven\.plugins</groupId>\s*<artifactId>maven-compiler-plugin</artifactId>\s*<version>[^<]+</version>)(\s*<configuration>)', re.S)
+execution = """
+          <executions>
+            <execution>
+              <id>java-compile-after-scala</id>
+              <phase>process-classes</phase>
+              <goals>
+                <goal>compile</goal>
+              </goals>
+              <configuration>
+                <skipMain>false</skipMain>
+              </configuration>
+            </execution>
+          </executions>"""
+s, count = pattern.subn(lambda match: match.group(1) + execution + match.group(2), s, count=1)
+if count != 1:
+    raise SystemExit('maven-compiler-plugin insertion point not found')
+open(p, 'w').write(s)
+PYEOF
 rm -f .mvn/extensions.xml
 
 %build
