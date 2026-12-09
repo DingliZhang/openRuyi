@@ -142,6 +142,10 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_dep -r org.apache.curator:curator-framework
 %pom_remove_dep -r org.apache.curator:curator-recipes
 %pom_remove_dep -r io.dropwizard.metrics:metrics-core
+%pom_remove_dep -r org.ehcache:ehcache
+%pom_remove_dep -r com.github.ben-manes.caffeine:caffeine
+%pom_remove_dep -r com.zaxxer:HikariCP
+%pom_remove_dep -r com.microsoft.sqlserver:mssql-jdbc
 %pom_remove_dep -r jakarta.activation:jakarta.activation-api
 %pom_remove_dep -r org.glassfish.jaxb:jaxb-runtime
 %pom_remove_dep -r org.eclipse.jetty.websocket:websocket-client
@@ -741,6 +745,40 @@ PYEOF
 # Use the system Protobuf 25 compiler for generated Java sources.
 %pom_xpath_replace "pom:plugin[pom:groupId='org.xolstice.maven.plugins']/pom:configuration/pom:protocArtifact" \
     '<protocExecutable>${protoc.path}</protocExecutable>' hadoop-project
+
+# SQL/JCache/Caffeine federation backends are optional YARN federation
+# integrations. Keep the Guava-backed cache and memory/Zookeeper-less state
+# stores in this bootstrap build, and omit their external database/cache
+# dependency closure.
+python3 - <<'PATCH_FEDERATION'
+import os, re
+base = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-common/src/main/java/org/apache/hadoop/yarn/server/federation'
+for path in [
+    base + '/cache/FederationJCache.java',
+    base + '/cache/FederationCaffeineCache.java',
+    base + '/store/impl/SQLFederationStateStore.java',
+]:
+    if os.path.exists(path):
+        os.unlink(path)
+
+p = base + '/store/utils/FederationStateStoreUtils.java'
+s = open(p).read()
+s = s.replace('import com.zaxxer.hikari.HikariDataSource;\n', '')
+s = re.sub(r'(?ms)^  /\*\*\n   \* Sets a specific value for a specific property of\n   \* <code>HikariDataSource</code> SQL connections\..*?^  /\*\*\n   \* Filter HomeSubCluster', '  /**\n   * Filter HomeSubCluster', s)
+open(p, 'w').write(s)
+
+p = base + '/utils/FederationStateStoreFacade.java'
+s = open(p).read()
+s = s.replace('import com.zaxxer.hikari.pool.HikariPool.PoolInitializationException;\n', '')
+s = s.replace('    exceptionToPolicyMap.put(PoolInitializationException.class, basePolicy);\n', '')
+open(p, 'w').write(s)
+
+p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-api/src/main/java/org/apache/hadoop/yarn/conf/YarnConfiguration.java'
+s = open(p).read()
+s = s.replace('org.apache.hadoop.yarn.server.federation.cache.FederationJCache',
+              'org.apache.hadoop.yarn.server.federation.cache.FederationGuavaCache')
+open(p, 'w').write(s)
+PATCH_FEDERATION
 
 %build
 %set_build_flags
