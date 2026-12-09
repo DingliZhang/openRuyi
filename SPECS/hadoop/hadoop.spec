@@ -105,6 +105,7 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
+%pom_xpath_set pom:properties/pom:avro.version 1.11.4 hadoop-project/pom.xml
 sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' hadoop-project/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_plugin -r :build-helper-maven-plugin
