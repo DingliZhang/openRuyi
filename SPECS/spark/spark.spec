@@ -54,6 +54,7 @@ BuildRequires:  mvn(com.esotericsoftware:kryo-shaded) = 4.0.3
 BuildRequires:  mvn(org.objenesis:objenesis) = 3.4
 BuildRequires:  mvn(com.twitter:chill-java) = 0.10.0
 BuildRequires:  mvn(com.twitter:chill_2.13) = 0.10.0
+BuildRequires:  mvn(com.google.crypto.tink:tink) = 1.16.0
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
