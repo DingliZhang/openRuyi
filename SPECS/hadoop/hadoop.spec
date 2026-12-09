@@ -542,7 +542,7 @@ s = s.replace('RegistryInternalConstants.HADOOP_USER_NAME', '"HADOOP_USER_NAME"'
 open(p, 'w').write(s)
 # The ZooKeeper-backed federation state store is outside this bootstrap.
 for path in [
-    base + '/../../hadoop-yarn/lib/ZKClient.java',
+    'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-common/src/main/java/org/apache/hadoop/yarn/lib/ZKClient.java',
     base + '/store/impl/ZookeeperFederationStateStore.java',
 ]:
     if os.path.exists(path):
