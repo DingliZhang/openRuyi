@@ -212,6 +212,8 @@ open(p, 'w').write(s)
 p = base + '/security/token/delegation/web/DelegationTokenAuthenticationFilter.java'
 s = open(p).read()
 s = s.replace('import org.apache.curator.framework.CuratorFramework;\n', '')
+s = s.replace('import org.apache.hadoop.security.authentication.util.ZKSignerSecretProvider;\n', '')
+s = s.replace('import org.apache.hadoop.security.token.delegation.ZKDelegationTokenSecretManager;\n', '')
 start = s.index('  @Override\n  protected void initializeAuthHandler')
 end = s.index('  protected void setHandlerAuthMethod', start)
 s = s[:start] + s[end:]
