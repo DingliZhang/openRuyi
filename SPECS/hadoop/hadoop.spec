@@ -366,7 +366,6 @@ def remove_maven_dependency(group, artifact):
         if updated != text:
             open(path, 'w').write(updated)
 for group, artifact in [
-    ('io.dropwizard.metrics', 'metrics-core'),
     ('org.xerial.snappy', 'snappy-java'),
     ('org.eclipse.jetty.websocket', 'websocket-client'),
     ('org.jline', 'jline'),
