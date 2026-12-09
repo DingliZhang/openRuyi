@@ -129,7 +129,8 @@ done
 %install
 %mvn_install
 %check
-jar tf target/jersey-common.jar | grep -Fx 'META-INF/services/javax.ws.rs.ext.RuntimeDelegate'
+jar tf target/jersey-common.jar | grep -Fx 'META-INF/services/org.glassfish.jersey.internal.spi.AutoDiscoverable'
+jar tf target/jersey-server.jar | grep -Fx 'META-INF/services/javax.ws.rs.ext.RuntimeDelegate'
 jar tf target/jersey-server.jar | grep -Fx 'org/glassfish/jersey/server/ResourceConfig.class'
 jar tf target/jersey-container-servlet-core.jar | grep -Fx 'org/glassfish/jersey/servlet/ServletContainer.class'
 jar tf target/jersey-container-servlet.jar | grep -Fx 'org/glassfish/jersey/servlet/init/JerseyServletContainerInitializer.class'
