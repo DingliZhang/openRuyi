@@ -98,6 +98,8 @@ jar uf maven-plugin-tools-java/target/maven-plugin-tools-java-%{version}.jar \
 
 %install
 %mvn_install
+jar uf %{buildroot}%{_javadir}/maven-plugin-tools/maven-plugin-tools-java.jar \
+    -C target/sisu-meta META-INF/sisu/javax.inject.Named
 
 %check
 jar tf maven-plugin-plugin/target/maven-plugin-plugin-%{version}.jar > plugin-contents
