@@ -4,15 +4,15 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global upstream_version 9.8.0-scala-1
+%global upstream_version 9.9.0-scala-1
 
-Name:           scala213-asm
-Version:        9.8.0.scala.1
+Name:           scala-asm
+Version:        9.9.0.scala.1
 Release:        %autorelease
-Summary:        ASM bytecode library for the Scala 2.13 compiler
+Summary:        ASM bytecode library for the Scala compiler
 License:        BSD-3-Clause
 URL:            https://github.com/scala/scala-asm
-#!RemoteAsset:  sha256:d2876d7650b1b9f2ecc0b7ea0d729b91eb17f0aaedcb77fc6ce58220f99735cd
+#!RemoteAsset:  sha256:58b09df692a888634eb0c174e656adc3d4ecddc42f8cb6076b2b114fe9b12576
 Source0:        https://github.com/scala/scala-asm/archive/refs/tags/v%{upstream_version}.tar.gz#/scala-asm-%{upstream_version}.tar.gz
 BuildArch:      noarch
 
@@ -20,7 +20,7 @@ BuildRequires:  maven-local
 
 %description
 This fork of ASM provides bytecode generation and inspection classes in the
-scala.tools.asm namespace for the Scala 2.13 compiler.
+scala.tools.asm namespace for the Scala compiler.
 
 %prep
 %autosetup -n scala-asm-%{upstream_version}
