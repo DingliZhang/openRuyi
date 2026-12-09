@@ -252,6 +252,117 @@ s = s.replace('import org.apache.hadoop.ha.ActiveStandbyElector;\n', '')
 s = s.replace('{@link ActiveStandbyElector}', 'the ZooKeeper active-standby elector')
 open(p, 'w').write(s)
 
+# The reduced client reactor does not include the YARN web application
+# framework or remote timeline REST clients.  Keep the public timeline client
+# interfaces, but make their remote implementation factories fail explicitly.
+import shutil
+yarnbase = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn'
+if os.path.isdir(yarnbase + '/webapp'):
+    shutil.rmtree(yarnbase + '/webapp')
+for rel in [
+    'client/api/impl/TimelineClientImpl.java',
+    'client/api/impl/TimelineV2ClientImpl.java',
+    'client/api/impl/TimelineConnector.java',
+    'client/api/impl/TimelineReaderClientImpl.java',
+    'logaggregation/LogAggregationWebUtils.java',
+    'logaggregation/filecontroller/LogAggregationHtmlBlock.java',
+    'logaggregation/filecontroller/ifile/IndexedFileAggregatedLogsBlock.java',
+    'logaggregation/filecontroller/tfile/TFileAggregatedLogsBlock.java',
+]:
+    path = yarnbase + '/' + rel
+    if os.path.exists(path):
+        os.unlink(path)
+
+p = yarnbase + '/client/api/TimelineClient.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.yarn.client.api.impl.TimelineClientImpl;\n', '')
+s = s.replace('''  public static TimelineClient createTimelineClient() {
+    TimelineClient client = new TimelineClientImpl();
+    return client;
+  }
+''','''  public static TimelineClient createTimelineClient() {
+    throw new UnsupportedOperationException(
+        "The remote timeline client is not part of the reduced client libraries");
+  }
+''')
+open(p, 'w').write(s)
+
+p = yarnbase + '/client/api/TimelineV2Client.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.yarn.client.api.impl.TimelineV2ClientImpl;\n', '')
+s = s.replace('''  public static TimelineV2Client createTimelineClient(ApplicationId appId) {
+    TimelineV2Client client = new TimelineV2ClientImpl(appId);
+    return client;
+  }
+''','''  public static TimelineV2Client createTimelineClient(ApplicationId appId) {
+    throw new UnsupportedOperationException(
+        "The remote timeline client is not part of the reduced client libraries");
+  }
+''')
+open(p, 'w').write(s)
+
+p = yarnbase + '/client/api/TimelineReaderClient.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.yarn.client.api.impl.TimelineReaderClientImpl;\n', '')
+s = s.replace('''  public static TimelineReaderClient createTimelineReaderClient() {
+    return new TimelineReaderClientImpl();
+  }
+''','''  public static TimelineReaderClient createTimelineReaderClient() {
+    throw new UnsupportedOperationException(
+        "The remote timeline reader client is not part of the reduced client libraries");
+  }
+''')
+open(p, 'w').write(s)
+
+p = yarnbase + '/logaggregation/filecontroller/LogAggregationFileController.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.yarn.webapp.View.ViewContext;\n', '')
+s = s.replace('import org.apache.hadoop.yarn.webapp.view.HtmlBlock.Block;\n', '')
+s = s.replace('''  /**
+   * Render Aggregated Logs block.
+   * @param html the html
+   * @param context the ViewContext
+   */
+  public abstract void renderAggregatedLogsBlock(Block html,
+      ViewContext context);
+
+''','')
+open(p, 'w').write(s)
+
+p = yarnbase + '/logaggregation/filecontroller/tfile/LogAggregationTFileController.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.yarn.webapp.View.ViewContext;\n', '')
+s = s.replace('import org.apache.hadoop.yarn.webapp.view.HtmlBlock.Block;\n', '')
+s = s.replace('''  @Override
+  public void renderAggregatedLogsBlock(Block html, ViewContext context) {
+    TFileAggregatedLogsBlock block = new TFileAggregatedLogsBlock(
+        context, conf, remoteRootLogDir, remoteRootLogDirSuffix);
+    block.render(html);
+  }
+
+''','')
+open(p, 'w').write(s)
+
+p = yarnbase + '/logaggregation/filecontroller/ifile/LogAggregationIndexedFileController.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.yarn.webapp.View.ViewContext;\n', '')
+s = s.replace('import org.apache.hadoop.yarn.webapp.view.HtmlBlock.Block;\n', '')
+s = s.replace('''  @Override
+  public void renderAggregatedLogsBlock(Block html, ViewContext context) {
+    IndexedFileAggregatedLogsBlock block = new IndexedFileAggregatedLogsBlock(
+        context, this.conf, this);
+    block.render(html);
+  }
+
+''','')
+open(p, 'w').write(s)
+
+p = yarnbase + '/logaggregation/LogToolUtils.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.yarn.webapp.util.WebAppUtils;\n', 'import org.apache.hadoop.yarn.conf.YarnConfiguration;\n')
+s = s.replace('WebAppUtils.getHttpSchemePrefix(conf)', '(YarnConfiguration.useHttps(conf) ? "https://" : "http://")')
+open(p, 'w').write(s)
+
 PATCH_CLIENT_SERVER
 python3 - <<'PATCH'
 p = 'hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java'
