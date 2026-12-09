@@ -10,7 +10,7 @@ Name:           jackson
 Version:        2.21.2
 Release:        %autorelease
 Summary:        Jackson JSON processor core artifacts
-License:        Apache-2.0 AND BSD-2-Clause AND MIT
+License:        Apache-2.0 AND MIT
 URL:            https://github.com/FasterXML/jackson
 VCS:            git:https://github.com/FasterXML/jackson-core.git
 #!RemoteAsset:  sha256:71fe6323d91b16d5d1007fd1e1533fa06bb369abde74f68a42a68c0f8f061a8b
@@ -46,7 +46,6 @@ unzip -q %{SOURCE2} -d jackson-core
 unzip -q %{SOURCE4} -d jackson-databind
 unzip -q %{SOURCE7} -d fastdoubleparser
 cp -p jackson-core/META-INF/LICENSE LICENSE
-cp -p jackson-core/META-INF/bigint-BSD-LICENSE BSD-LICENSE
 cp -p fastdoubleparser/META-INF/LICENSE FASTDOUBLEPARSER-LICENSE
 cp -p %{SOURCE6} jackson-bom.pom
 %pom_remove_parent jackson-bom.pom
@@ -86,7 +85,7 @@ jar tf target/jackson-core.jar | grep -Fx 'com/fasterxml/jackson/core/StreamRead
 jar tf target/fastdoubleparser.jar | grep -Fx 'ch/randelshofer/fastdoubleparser/JavaDoubleParser.class'
 
 %files -f .mfiles
-%license LICENSE BSD-LICENSE FASTDOUBLEPARSER-LICENSE
+%license LICENSE FASTDOUBLEPARSER-LICENSE
 
 %changelog
 %autochangelog
