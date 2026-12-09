@@ -286,6 +286,19 @@ s = open(p).read()
 s = s.replace('import org.apache.log4j.LogManager;\n', '')
 s = s.replace('          LogManager.shutdown();\n', '')
 open(p, 'w').write(s)
+# ZooKeeper failover control is outside this bootstrap.  The HDFS web
+# exception mapper otherwise needs only the HK2 MultiException type; dropping
+# that special case keeps the mapper independent of the HK2 injection closure.
+p = 'hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/tools/DFSZKFailoverController.java'
+if os.path.exists(p):
+    os.unlink(p)
+p = 'hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/web/resources/ExceptionHandler.java'
+s = open(p).read()
+s = s.replace('import org.glassfish.hk2.api.MultiException;\n', '')
+s = s.replace('    if(e instanceof MultiException) {\n      e = toCause(e);\n    }\n', '')
+s = s.replace('    } else if (e instanceof MultiException) {\n      s = Response.Status.FORBIDDEN;\n', '')
+open(p, 'w').write(s)
+
 p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-api/src/main/java/org/apache/hadoop/yarn/conf/YarnConfiguration.java'
 s = open(p).read()
 s = s.replace('import org.apache.hadoop.ha.ActiveStandbyElector;\n', '')
