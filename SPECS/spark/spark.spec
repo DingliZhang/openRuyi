@@ -41,6 +41,7 @@ BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api) = 2.24.3
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-layout-template-json) = 2.24.3
 BuildRequires:  mvn(org.apache.xbean:xbean-asm9-shaded) = 4.28
 BuildRequires:  mvn(com.fasterxml.jackson.module:jackson-module-scala_2.13) = 2.21.2
+BuildRequires:  mvn(org.clapper:classutil_2.13) = 1.5.1
 BuildRequires:  mvn(org.apache.ivy:ivy) = 2.5.3
 BuildRequires:  mvn(oro:oro) = 2.0.8
 BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all) = 1.8
