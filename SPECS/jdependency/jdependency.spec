@@ -28,6 +28,8 @@ classes and packages they reference.
 
 %prep
 %autosetup -n %{name}-%{name}-%{version}
+# Test fixture preparation is unused when test compilation is skipped.
+%pom_remove_plugin :maven-antrun-plugin
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin org.jacoco:jacoco-maven-plugin
 %pom_remove_plugin org.sonatype.central:central-publishing-maven-plugin
