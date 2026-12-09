@@ -1,0 +1,18 @@
+Load installed RPM metadata after the bootstrap metadata. XMvn 5 uses
+the last entry when both repositories provide a coordinate.
+
+diff --git a/configs/configuration.xml b/configs/configuration.xml
+--- a/configs/configuration.xml
++++ b/configs/configuration.xml
+@@ -59,9 +59,10 @@
+     </skippedPlugins>
+   </buildSettings>
+   <resolverSettings>
++    <ignoreDuplicateMetadata>false</ignoreDuplicateMetadata>
+     <metadataRepositories>
+-      <repository>/usr/share/maven-metadata</repository>
+       <repository>/usr/share/javapackages-bootstrap/maven-metadata</repository>
++      <repository>/usr/share/maven-metadata</repository>
+     </metadataRepositories>
+   </resolverSettings>
+   <installerSettings>
