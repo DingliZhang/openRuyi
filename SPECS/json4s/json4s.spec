@@ -85,8 +85,8 @@ compile_scala() {
 compile_scala ast
 compile_scala scalap
 compile_scala core target/json4s-ast.jar:target/json4s-scalap.jar:$paranamer
-compile_scala jackson-core target/json4s-core.jar:$jackson_databind:$jackson_core:$jackson_annotations
-compile_scala jackson target/json4s-core.jar:target/json4s-jackson-core.jar:$jackson_databind:$jackson_core:$jackson_annotations
+compile_scala jackson-core target/json4s-ast.jar:target/json4s-core.jar:$jackson_databind:$jackson_core:$jackson_annotations
+compile_scala jackson target/json4s-ast.jar:target/json4s-core.jar:target/json4s-jackson-core.jar:$jackson_databind:$jackson_core:$jackson_annotations
 %mvn_artifact json4s-ast.pom target/json4s-ast.jar
 %mvn_artifact json4s-scalap.pom target/json4s-scalap.jar
 %mvn_artifact json4s-core.pom target/json4s-core.jar
