@@ -713,6 +713,7 @@ import os, re
 for pom, modules in {
     'pom.xml': ['hadoop-cloud-storage-project'],
     'hadoop-common-project/pom.xml': ['hadoop-nfs', 'hadoop-minikdc', 'hadoop-kms', 'hadoop-registry'],
+    'hadoop-hdfs-project/pom.xml': ['hadoop-hdfs-native-client'],
     'hadoop-yarn-project/hadoop-yarn/pom.xml': ['hadoop-yarn-csi'],
     'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/pom.xml': [
         'hadoop-yarn-server-timelineservice-hbase',
