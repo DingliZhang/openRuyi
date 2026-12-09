@@ -77,6 +77,7 @@ backed YARN Timeline Service.
 %pom_remove_plugin -r :maven-site-plugin
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
+%pom_remove_plugin -r :license-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
 %pom_remove_dep -r org.slf4j:slf4j-reload4j
