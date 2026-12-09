@@ -23,11 +23,9 @@ BuildRequires:  maven-local
 BuildRequires:  unzip
 
 %description
-LevelDB JNI API classes bundled with the pure Java IQ80 LevelDB
-implementation. This reduced package is built from upstream Java sources and
-does not include the platform-specific JNI native library; features that use
-the stock pure Java implementation remain available, while callers that force
-the JNI factory require a future native subpackage.
+LevelDB JNI API classes built from upstream Java sources. This reduced
+package does not include the platform-specific JNI native library, so callers
+that force the JNI factory require a future native subpackage.
 
 %prep
 %autosetup -c -T
@@ -56,7 +54,6 @@ jar --create --file target/leveldbjni-all.jar -C target/classes .
 
 %check
 jar tf target/leveldbjni-all.jar | grep -Fx 'org/fusesource/leveldbjni/JniDBFactory.class'
-jar tf target/leveldbjni-all.jar | grep -Fx 'org/iq80/leveldb/impl/Iq80DBFactory.class'
 
 %files -f .mfiles
 %license LICENSE
