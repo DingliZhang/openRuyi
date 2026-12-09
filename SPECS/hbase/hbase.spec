@@ -33,7 +33,6 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
-BuildRequires:  mvn(org.jruby:jruby-complete)
 
 Requires:       java-25-openjdk-headless
 
@@ -44,6 +43,8 @@ on the Hadoop Distributed File System.
 
 %prep
 %autosetup -n hbase-%{version}
+%pom_disable_module hbase-shell
+%pom_remove_dep org.apache.hbase:hbase-shell hbase-assembly/pom.xml
 
 %build
 export JAVA_HOME=%{java_home}
