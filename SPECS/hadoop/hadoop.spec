@@ -562,8 +562,8 @@ s = s.replace('import org.apache.hadoop.yarn.server.nodemanager.webapp.jsonprovi
 s = s.replace('    NMJsonProvider nmJsonProvider = new NMJsonProvider();\n\n', '')
 s = s.replace('    config.register(nmJsonProvider);\n', '')
 s = s.replace('    config.register(JAXBContextResolver.class);\n', '')
-s = s.replace('    ContainerShellWebSocket.init(nmContext);\\n', '')
-s = s.replace('          .withServlet("ContainerShellWebSocket", "/container/*",\\n           ContainerShellWebSocketServlet.class, params, false)\\n', '')
+s = s.replace('    ContainerShellWebSocket.init(nmContext);\n', '')
+s = s.replace('          .withServlet("ContainerShellWebSocket", "/container/*",\n           ContainerShellWebSocketServlet.class, params, false)\n', '')
 open(p, 'w').write(s)
 # The ZooKeeper-backed federation state store is outside this bootstrap.
 for path in [
