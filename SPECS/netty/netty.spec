@@ -94,7 +94,9 @@ for root, dirs, files in os.walk(common):
             os.remove(os.path.join(root, f))
     for f in files:
         if f.startswith(('CommonsLogger', 'Log4JLogger')) or 'Substitution' in f:
-            os.remove(os.path.join(root, f))
+            victim = os.path.join(root, f)
+            if os.path.exists(victim):
+                os.remove(victim)
 p = common + '/io/netty/util/internal/logging/InternalLoggerFactory.java'
 s = open(p).read()
 s = re.sub(r'\n        f = useLog4JLoggerFactory\(name\);\n        if \(f != null\) \{\n            return f;\n        \}\n', '\n', s)
