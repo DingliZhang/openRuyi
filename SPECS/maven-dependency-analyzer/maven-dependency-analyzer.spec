@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Bootstrap with the Maven plugin and shared-library generation toolchain.
+%bcond bootstrap 1
+
 Name:           maven-dependency-analyzer
 Version:        1.13.2
 Release:        %autorelease
@@ -15,6 +18,9 @@ VCS:            git:https://github.com/apache/maven-dependency-analyzer.git
 Source0:        https://maven.aliyun.com/repository/central/org/apache/maven/shared/%{name}/%{version}/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(javax.inject:javax.inject)
@@ -22,9 +28,9 @@ BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:45)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-model)
-BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+%endif
 
 %description
 Analyzes project bytecode for undeclared or unused Maven dependencies.

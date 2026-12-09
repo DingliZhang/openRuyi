@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Bootstrap with the Maven plugin and shared-library generation toolchain.
+%bcond bootstrap 1
+
 Name:           maven-dependency-tree
 Version:        3.2.1
 Release:        %autorelease
@@ -15,14 +18,17 @@ VCS:            git:https://github.com/apache/maven-dependency-tree.git
 Source0:        https://maven.aliyun.com/repository/central/org/apache/maven/shared/%{name}/%{version}/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
 BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:45)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.eclipse.aether:aether-api)
 BuildRequires:  mvn(org.eclipse.aether:aether-util)
-BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+%endif
 
 %description
 Apache Maven dependency tree artifact, originally part of maven-shared.

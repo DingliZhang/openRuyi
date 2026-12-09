@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Bootstrap with the Maven plugin and shared-library generation toolchain.
+%bcond bootstrap 1
+
 Name:           maven-artifact-transfer
 Version:        0.13.1
 Release:        %autorelease
@@ -20,18 +23,21 @@ Patch2:         0002-Remove-support-for-maven-3.0.X.patch
 Patch3:         0003-Port-to-maven-3.8.1.patch
 BuildArch:      noarch
 
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.maven.shared:maven-common-artifact-filters)
 BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:34)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-component-annotations)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-component-metadata)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.eclipse.aether:aether-api)
 BuildRequires:  mvn(org.eclipse.aether:aether-impl)
 BuildRequires:  mvn(org.eclipse.aether:aether-util)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+%endif
 
 %description
 API and components used by Maven plugins to install, deploy, and resolve
