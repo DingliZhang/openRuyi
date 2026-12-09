@@ -43,6 +43,17 @@ BuildRequires:  mvn(org.apache.xbean:xbean-asm9-shaded) = 4.28
 BuildRequires:  mvn(com.fasterxml.jackson.module:jackson-module-scala_2.13) = 2.14.3
 BuildRequires:  mvn(org.apache.ivy:ivy) = 2.5.3
 BuildRequires:  mvn(oro:oro) = 2.0.8
+BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all) = 1.8
+BuildRequires:  mvn(org.rocksdb:rocksdbjni) = 9.8.4
+BuildRequires:  mvn(io.netty:netty-all) = 4.2.7.Final
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core) = 4.2.37
+BuildRequires:  mvn(org.roaringbitmap:RoaringBitmap) = 1.3.0
+BuildRequires:  mvn(org.apache.commons:commons-crypto) = 1.1.0
+BuildRequires:  mvn(com.ibm.icu:icu4j) = 77.1
+BuildRequires:  mvn(com.esotericsoftware:kryo-shaded) = 4.0.3
+BuildRequires:  mvn(org.objenesis:objenesis) = 3.4
+BuildRequires:  mvn(com.twitter:chill-java) = 0.10.0
+BuildRequires:  mvn(com.twitter:chill_2.13) = 0.10.0
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -61,6 +72,9 @@ SQL CLI, and YARN integration.
 %pom_remove_plugin -r :scalastyle-maven-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
 %pom_remove_plugin -r :scalatest-maven-plugin
+%pom_remove_dep -r io.netty:netty-transport-native-epoll
+%pom_remove_dep -r io.netty:netty-transport-native-kqueue
+%pom_remove_dep -r io.netty:netty-tcnative-boringssl-static
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
