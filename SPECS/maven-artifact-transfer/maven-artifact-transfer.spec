@@ -47,6 +47,7 @@ artifacts.
 %prep
 %autosetup -p1 -n %{name}-%{version}
 find . -name '*.java' -exec sed -i 's/\r//' {} +
+%pom_xpath_remove pom:project/pom:parent/pom:relativePath pom.xml
 %pom_remove_plugin :apache-rat-plugin
 %pom_remove_plugin :maven-shade-plugin
 %pom_remove_plugin :animal-sniffer-maven-plugin
