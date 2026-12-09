@@ -25,7 +25,7 @@ BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
-BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 3.1.0
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 3.0.0
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api) = 4.0.2
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api) = 2.1.3
 BuildRequires:  mvn(jakarta.inject:jakarta.inject-api) = 2.0.1
@@ -59,9 +59,9 @@ version = '3.0.18'
 def dep(group, artifact, depver=None):
     return (group, artifact, depver or version)
 deps = {
-'jersey-common': [dep('jakarta.ws.rs','jakarta.ws.rs-api','3.1.0'),dep('jakarta.annotation','jakarta.annotation-api','2.1.1'),dep('jakarta.inject','jakarta.inject-api','2.0.1'),dep('jakarta.activation','jakarta.activation-api','2.1.3'),dep('org.osgi','org.osgi.core','6.0.0'),dep('org.glassfish.hk2','osgi-resource-locator','1.0.3')],
-'jersey-client': [dep('org.glassfish.jersey.core','jersey-common'),dep('jakarta.ws.rs','jakarta.ws.rs-api','3.1.0'),dep('jakarta.inject','jakarta.inject-api','2.0.1')],
-'jersey-server': [dep('org.glassfish.jersey.core','jersey-common'),dep('org.glassfish.jersey.core','jersey-client'),dep('jakarta.ws.rs','jakarta.ws.rs-api','3.1.0'),dep('jakarta.xml.bind','jakarta.xml.bind-api','4.0.2'),dep('jakarta.validation','jakarta.validation-api','3.0.2'),dep('jakarta.inject','jakarta.inject-api','2.0.1')],
+'jersey-common': [dep('jakarta.ws.rs','jakarta.ws.rs-api','3.0.0'),dep('jakarta.annotation','jakarta.annotation-api','2.1.1'),dep('jakarta.inject','jakarta.inject-api','2.0.1'),dep('jakarta.activation','jakarta.activation-api','2.1.3'),dep('org.osgi','org.osgi.core','6.0.0'),dep('org.glassfish.hk2','osgi-resource-locator','1.0.3')],
+'jersey-client': [dep('org.glassfish.jersey.core','jersey-common'),dep('jakarta.ws.rs','jakarta.ws.rs-api','3.0.0'),dep('jakarta.inject','jakarta.inject-api','2.0.1')],
+'jersey-server': [dep('org.glassfish.jersey.core','jersey-common'),dep('org.glassfish.jersey.core','jersey-client'),dep('jakarta.ws.rs','jakarta.ws.rs-api','3.0.0'),dep('jakarta.xml.bind','jakarta.xml.bind-api','4.0.2'),dep('jakarta.validation','jakarta.validation-api','3.0.2'),dep('jakarta.inject','jakarta.inject-api','2.0.1')],
 'jersey-container-servlet-core': [dep('org.glassfish.jersey.core','jersey-server'),dep('jakarta.servlet','jakarta.servlet-api','5.0.0'),dep('jakarta.persistence','jakarta.persistence-api','3.1.0')],
 'jersey-container-servlet': [dep('org.glassfish.jersey.containers','jersey-container-servlet-core'),dep('jakarta.servlet','jakarta.servlet-api','5.0.0')],
 }
@@ -74,7 +74,7 @@ for artifact, dependencies in deps.items():
     open(artifact + '.pom', 'w').write('\n'.join(lines) + '\n')
 PYEOF
 %build
-wsrs=$(xmvn-resolve jakarta.ws.rs:jakarta.ws.rs-api:3.1.0)
+wsrs=$(xmvn-resolve jakarta.ws.rs:jakarta.ws.rs-api:3.0.0)
 jaxb=$(xmvn-resolve jakarta.xml.bind:jakarta.xml.bind-api:4.0.2)
 activation=$(xmvn-resolve jakarta.activation:jakarta.activation-api:2.1.3)
 inject=$(xmvn-resolve jakarta.inject:jakarta.inject-api:2.0.1)
@@ -88,7 +88,7 @@ compile_one() {
     module="$1"
     shift
     install -d "target/$module-classes"
-    find "$module" -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > "target/$module-sources"
+    find "$module" -type f -name '*.java' ! -name module-info.java ! -path '*/META-INF/versions/*' -print | LC_ALL=C sort > "target/$module-sources"
     javac --release 11 -encoding UTF-8 -cp "$*" -d "target/$module-classes" @"target/$module-sources"
     (cd "$module" && find . -type f ! -name '*.java' -print0 | tar --null -cf - -T - | tar -xf - -C "../target/$module-classes")
     jar --create --file "target/$module.jar" -C "target/$module-classes" .

@@ -5,12 +5,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 %global maven_central_mirror https://maven.aliyun.com/repository/central
 Name:           jakarta-ws-rs3-api
-Version:        3.1.0
+Version:        3.0.0
 Release:        %autorelease
 Summary:        Jakarta RESTful Web Services API
 License:        EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0
 URL:            https://jakarta.ee/
-#!RemoteAsset:  sha256:9daf5a26dd3dce53049784a7d5258037f7b3da7df07eaa19a02efb785719052e
+#!RemoteAsset:  sha256:3f4e305ff53f9e2a5385778a2be6ff79834b84308a90d34fc0ce28bacaaa5f36
 Source0:        %{maven_central_mirror}/jakarta/ws/rs/jakarta.ws.rs-api/%{version}/jakarta.ws.rs-api-%{version}-sources.jar
 BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
