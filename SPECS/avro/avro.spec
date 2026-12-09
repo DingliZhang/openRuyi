@@ -41,6 +41,13 @@ available in openRuyi.
 %autosetup -n avro-src-%{version} -p1
 rm -f .mvn/extensions.xml
 rm lang/java/avro/src/main/java/org/apache/avro/file/{SnappyCodec,ZstandardCodec,ZstandardLoader}.java
+for module in android ipc ipc-jetty ipc-netty trevni tools mapred protobuf thrift archetypes grpc integration-test perf; do
+    %pom_disable_module "$module" lang/java
+done
+%pom_remove_dep com.fasterxml.jackson:jackson-bom lang/java || true
+%pom_change_dep :jackson-core com.fasterxml.jackson.core:jackson-core:2.14.3 lang/java/avro
+%pom_change_dep :jackson-databind com.fasterxml.jackson.core:jackson-databind:2.14.3 lang/java/avro
+%pom_change_dep :jackson-databind com.fasterxml.jackson.core:jackson-databind:2.14.3 lang/java/compiler
 sed -i 's|<packaging>bundle</packaging>|<packaging>jar</packaging>|' \
     lang/java/avro/pom.xml lang/java/compiler/pom.xml
 %pom_xpath_set pom:properties/pom:maven-plugin-plugin.version 3.9.0
