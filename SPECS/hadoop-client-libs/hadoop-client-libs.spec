@@ -82,8 +82,6 @@ rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/
 %pom_remove_dep -r org.slf4j:slf4j-reload4j
 %pom_remove_dep -r io.dropwizard.metrics:metrics-core
 %pom_remove_dep -r org.xerial.snappy:snappy-java
-%pom_remove_dep io.dropwizard.metrics:metrics-core hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client
-%pom_remove_dep org.xerial.snappy:snappy-java hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client
 %pom_remove_dep org.eclipse.jetty.websocket:websocket-client hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client
 %pom_remove_dep org.jline:jline hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client
 %pom_remove_dep -r com.nimbusds:nimbus-jose-jwt
