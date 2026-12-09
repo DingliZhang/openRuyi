@@ -33,13 +33,13 @@ inherit its Maven build settings.
 
 for pom in pom.xml */pom.xml; do
     [ -f "$pom" ] || continue
-    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']" "$pom"
-    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-checkstyle-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-checkstyle-plugin']" "$pom"
-    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-enforcer-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-enforcer-plugin']" "$pom"
-    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='spotless-maven-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='spotless-maven-plugin']" "$pom"
-    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-dependency-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-dependency-plugin']" "$pom"
-    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-invoker-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-invoker-plugin']" "$pom"
-    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='jacoco-maven-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='jacoco-maven-plugin']" "$pom"
+    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']" "$pom" || true
+    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-checkstyle-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-checkstyle-plugin']" "$pom" || true
+    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-enforcer-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-enforcer-plugin']" "$pom" || true
+    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='spotless-maven-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='spotless-maven-plugin']" "$pom" || true
+    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-dependency-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-dependency-plugin']" "$pom" || true
+    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-invoker-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-invoker-plugin']" "$pom" || true
+    %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='jacoco-maven-plugin']|pom:project/pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='jacoco-maven-plugin']" "$pom" || true
 done
 
 %build
