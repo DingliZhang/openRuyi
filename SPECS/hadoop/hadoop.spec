@@ -107,6 +107,7 @@ line clients and the native compression and filesystem libraries.
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
 sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' hadoop-project/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
+%pom_remove_plugin -r :build-helper-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
 %pom_remove_dep -r org.xerial.snappy:snappy-java
 %pom_remove_dep -r com.nimbusds:nimbus-jose-jwt
