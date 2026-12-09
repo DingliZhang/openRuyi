@@ -78,6 +78,9 @@ done
 %pom_remove_dep org.apache.maven.plugin-testing:maven-plugin-testing-harness lang/java/maven-plugin || true
 
 %build
+%mvn_compat_version org.apache.avro:avro %{version}
+%mvn_compat_version org.apache.avro:avro-compiler %{version}
+%mvn_compat_version org.apache.avro:avro-maven-plugin %{version}
 javacc_jar=$(xmvn-resolve net.java.dev.javacc:javacc)
 install -d target/javacc
 java -cp "$javacc_jar" javacc \
