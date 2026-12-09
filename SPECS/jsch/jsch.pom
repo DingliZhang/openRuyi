@@ -4,4 +4,5 @@
   <artifactId>jsch</artifactId>
   <version>0.1.55</version>
   <packaging>jar</packaging>
+  <dependencies><dependency><groupId>com.jcraft</groupId><artifactId>jzlib</artifactId><version>1.0.7</version></dependency></dependencies>
 </project>

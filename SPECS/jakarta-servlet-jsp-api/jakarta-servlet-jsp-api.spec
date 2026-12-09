@@ -21,6 +21,7 @@ BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
+BuildRequires:  mvn(jakarta.el:jakarta.el-api)
 
 %description
 Jakarta Servlet JSP API built from upstream Java sources for the offline Maven package
@@ -34,7 +35,7 @@ cp -p %{SOURCE1} LICENSE
 %build
 install -d target/classes
 find . -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/sources
-javac --release 8 -encoding UTF-8 -cp "$(xmvn-resolve jakarta.servlet:jakarta.servlet-api)" -d target/classes @target/sources
+javac --release 8 -encoding UTF-8 -cp "$(xmvn-resolve jakarta.servlet:jakarta.servlet-api):$(xmvn-resolve jakarta.el:jakarta.el-api)" -d target/classes @target/sources
 jar --create --file target/jakarta.servlet.jsp-api.jar -C target/classes .
 %mvn_artifact %{SOURCE2} target/jakarta.servlet.jsp-api.jar
 

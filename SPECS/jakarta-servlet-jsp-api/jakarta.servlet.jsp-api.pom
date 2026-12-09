@@ -4,5 +4,5 @@
   <artifactId>jakarta.servlet.jsp-api</artifactId>
   <version>2.3.6</version>
   <packaging>jar</packaging>
-  <dependencies><dependency><groupId>jakarta.servlet</groupId><artifactId>jakarta.servlet-api</artifactId><version>4.0.4</version></dependency></dependencies>
+  <dependencies><dependency><groupId>jakarta.servlet</groupId><artifactId>jakarta.servlet-api</artifactId><version>4.0.4</version></dependency><dependency><groupId>jakarta.el</groupId><artifactId>jakarta.el-api</artifactId><version>3.0.2</version></dependency></dependencies>
 </project>
