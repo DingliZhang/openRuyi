@@ -59,7 +59,10 @@ install -d target/osgi-core-classes
 find osgi-core -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/osgi-core-sources
 javac --release 11 -encoding UTF-8 -cp target/osgi-annotation-versioning.jar:target/osgi-annotation-bundle.jar -d target/osgi-core-classes @target/osgi-core-sources
 jar --create --file target/org.osgi.core.jar -C target/osgi-core-classes .
-compile_one resource-locator osgi-resource-locator
+install -d target/resource-locator-classes
+find resource-locator -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/resource-locator-sources
+javac --release 11 -encoding UTF-8 -cp target/org.osgi.core.jar -d target/resource-locator-classes @target/resource-locator-sources
+jar --create --file target/osgi-resource-locator.jar -C target/resource-locator-classes .
 %mvn_artifact org.osgi.core.pom target/org.osgi.core.jar
 %mvn_artifact osgi-resource-locator.pom target/osgi-resource-locator.jar
 %install
