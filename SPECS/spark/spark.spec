@@ -63,7 +63,7 @@ BuildRequires:  mvn(org.scala-lang.modules:scala-xml_2.13) = 2.5.0
 BuildRequires:  mvn(org.json4s:json4s-jackson_2.13) = 4.0.7
 BuildRequires:  mvn(com.ning:compress-lzf) = 1.1.2
 BuildRequires:  mvn(com.clearspring.analytics:stream) = 2.9.8
-BuildRequires:  mvn(org.lz4:lz4-java) = 1.10.4
+BuildRequires:  mvn(at.yawk.lz4:lz4-java) = 1.10.4
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -86,6 +86,7 @@ SQL CLI, and YARN integration.
 %pom_remove_dep -r io.netty:netty-transport-native-kqueue
 %pom_remove_dep -r io.netty:netty-tcnative-boringssl-static
 %pom_remove_dep -r com.google.protobuf:protobuf-java-util
+%pom_change_dep -r org.lz4:lz4-java at.yawk.lz4:lz4-java
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
