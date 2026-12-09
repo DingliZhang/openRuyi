@@ -22,14 +22,14 @@ BuildRequires:  javapackages-bootstrap
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core:2.14.3)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind:2.14.3)
-BuildRequires:  mvn(org.apache.ant:ant:1.10.15)
-BuildRequires:  mvn(org.apache.commons:commons-compress:1.28.0)
-BuildRequires:  mvn(org.apache.commons:commons-text:1.14.0)
+BuildRequires:  mvn(org.apache.ant:ant)
+BuildRequires:  mvn(org.apache.commons:commons-compress)
+BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
-BuildRequires:  mvn(org.apache.maven.shared:file-management:3.1.0)
-BuildRequires:  mvn(org.apache.velocity:velocity-engine-core:2.4.1)
-BuildRequires:  mvn(org.slf4j:slf4j-api:1.7.36)
-BuildRequires:  mvn(org.tukaani:xz:1.12)
+BuildRequires:  mvn(org.apache.maven.shared:file-management)
+BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.tukaani:xz)
 
 %description
 Apache Avro is a data serialization system. This package builds the core Java
