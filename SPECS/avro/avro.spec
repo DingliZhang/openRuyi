@@ -39,6 +39,7 @@ available in openRuyi.
 
 %prep
 %autosetup -n avro-src-%{version} -p1
+rm -f .mvn/extensions.xml
 rm lang/java/avro/src/main/java/org/apache/avro/file/{SnappyCodec,ZstandardCodec,ZstandardLoader}.java
 sed -i 's|<packaging>bundle</packaging>|<packaging>jar</packaging>|' \
     lang/java/avro/pom.xml lang/java/compiler/pom.xml
