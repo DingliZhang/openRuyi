@@ -60,6 +60,7 @@ BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-war-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
+BuildRequires:  mvn(ch.qos.reload4j:reload4j)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 
@@ -78,7 +79,6 @@ backed YARN Timeline Service.
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
-%pom_remove_dep -r ch.qos.reload4j:reload4j
 %pom_remove_dep -r org.slf4j:slf4j-reload4j
 %pom_remove_dep -r io.dropwizard.metrics:metrics-core
 %pom_remove_dep -r org.xerial.snappy:snappy-java
@@ -362,6 +362,11 @@ s = open(p).read()
 s = s.replace('import org.apache.hadoop.yarn.webapp.util.WebAppUtils;\n', 'import org.apache.hadoop.yarn.conf.YarnConfiguration;\n')
 s = s.replace('WebAppUtils.getHttpSchemePrefix(conf)', '(YarnConfiguration.useHttps(conf) ? "https://" : "http://")')
 open(p, 'w').write(s)
+
+# TimelineUtils only supported the removed remote timeline REST client.
+path = yarnbase + '/util/timeline/TimelineUtils.java'
+if os.path.exists(path):
+    os.unlink(path)
 
 PATCH_CLIENT_SERVER
 python3 - <<'PATCH'
