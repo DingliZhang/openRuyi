@@ -69,7 +69,7 @@ rm -f \
 %pom_remove_plugin :animal-sniffer-maven-plugin
 %pom_remove_plugin :central-publishing-maven-plugin
 sed -i \
-    -e 's|<maven.version.max>3.9</maven.version.max>|<maven.version.max>4.0</maven.version.max>|' \
+    -e 's|<maven.version.max>3.9</maven.version.max>|<maven.version.max>3.10</maven.version.max>|' \
     -e 's|<version>3.15.1</version>|<version>3.9.0</version>|g' \
     -e 's|<version>3.3.0</version>|<version>3.2.1</version>|' \
     -e 's|<version>3.14.0</version>|<version>3.12.1</version>|' \
