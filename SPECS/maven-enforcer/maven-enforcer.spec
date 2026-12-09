@@ -50,12 +50,17 @@ rules, and the Maven extension.
 
 %prep
 %autosetup -n enforcer-%{version}
-
 # The downstream build skips the plugin's external integration builds.
 %pom_remove_plugin -r :maven-invoker-plugin
 
+# Enforcer cannot run its own Maven Parent bytecode check during bootstrap.
+%pom_add_plugin org.apache.maven.plugins:maven-enforcer-plugin . \
+    '<executions><execution><id>enforce-bytecode-version</id><phase>none</phase></execution></executions>'
+%pom_add_plugin org.apache.maven.plugins:maven-checkstyle-plugin . \
+    '<executions><execution><id>checkstyle-check</id><phase>none</phase></execution></executions>'
+
 %build
-%mvn_build -j -f -- -Dversion.maven-enforcer-plugin=SYSTEM
+%mvn_build -j -f
 
 %install
 %mvn_install
