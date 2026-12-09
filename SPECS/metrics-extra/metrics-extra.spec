@@ -35,6 +35,7 @@ RabbitMQ Graphite sender is omitted to avoid the RabbitMQ client dependency.
 for pair in 'jvm %{SOURCE0}' 'json %{SOURCE1}' 'graphite %{SOURCE2}' 'jmx %{SOURCE3}';do set -- $pair;install -d "$1-src";(cd "$1-src" && unzip -q "$2");done
 cp -p %{SOURCE4} LICENSE
 rm -f graphite-src/com/codahale/metrics/graphite/GraphiteRabbitMQ.java
+rm -f json-src/com/codahale/metrics/json/HealthCheckModule.java
 make_pom(){ cat > "metrics-$1.pom" <<POM
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>io.dropwizard.metrics</groupId><artifactId>metrics-$1</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies>$2</dependencies></project>
 POM
