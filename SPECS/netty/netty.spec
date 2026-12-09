@@ -211,7 +211,11 @@ compile_module netty-pkitesting "modules/netty-common/classes:$bcprov:$basecp"
 compile_module netty-handler "modules/netty-common/classes:modules/netty-resolver/classes:modules/netty-buffer/classes:modules/netty-transport/classes:modules/netty-codec-base/classes:modules/netty-transport-native-unix-common/classes:modules/netty-tcnative-classes/classes:modules/netty-pkitesting/classes:$bcprov:$basecp"
 
 jar --create --file target/netty-codec.jar -C modules/netty-codec-base/classes .
-jar --create --file target/netty-all.jar -C modules/netty-common/classes .
+install -d target/netty-all-classes
+for module in     netty-common netty-resolver netty-buffer netty-transport netty-codec-base     netty-tcnative-classes netty-pkitesting netty-transport-native-unix-common     netty-transport-classes-epoll netty-transport-classes-kqueue netty-handler; do
+    (cd "modules/$module/classes" && tar -cf - .) | (cd target/netty-all-classes && tar -xf -)
+done
+jar --create --file target/netty-all.jar -C target/netty-all-classes .
 
 for artifact in \
     netty-common netty-resolver netty-buffer netty-transport netty-codec-base netty-codec \
@@ -226,6 +230,8 @@ done
 %check
 jar tf target/netty-common.jar | grep -Fx 'io/netty/util/concurrent/EventExecutor.class'
 jar tf target/netty-transport.jar | grep -Fx 'io/netty/channel/nio/NioEventLoopGroup.class'
+jar tf target/netty-all.jar | grep -Fx 'io/netty/handler/codec/http/HttpRequest.class'
+jar tf target/netty-all.jar | grep -Fx 'io/netty/channel/Channel.class'
 jar tf target/netty-handler.jar | grep -Fx 'io/netty/handler/ssl/SslContext.class'
 jar tf target/netty-transport-classes-epoll.jar | grep -Fx 'io/netty/channel/epoll/EpollEventLoopGroup.class'
 
