@@ -72,7 +72,7 @@ rm -f .mvn/extensions.xml
 
 %build
 export JAVA_HOME=%{java_home}
-%mvn_build -j -f -- -Dscala.version=2.13.18 -Pyarn,hadoop-provided -Dmaven.remote-resources.skip=true
+%mvn_build -j -f -- -Dscala.version=2.13.18 -Pyarn,hadoop-provided -Dremoteresources.skip=true
 
 %install
 %mvn_install
