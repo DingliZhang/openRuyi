@@ -24,6 +24,7 @@ BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  scala212-bootstrap
 BuildRequires:  mvn(org.scala-lang.modules:scala-asm:%{scala_asm_version})
 BuildRequires:  mvn(org.scala-lang.modules:scala-xml_2.12)
@@ -48,7 +49,8 @@ scala_library=$(xmvn-resolve org.scala-lang:scala-library:%{version})
 scala_reflect=$(xmvn-resolve org.scala-lang:scala-reflect:%{version})
 scala_xml=$(xmvn-resolve org.scala-lang.modules:scala-xml_2.12)
 scala_asm=$(xmvn-resolve org.scala-lang.modules:scala-asm:%{scala_asm_version})
-classpath="$scala_library:$scala_reflect:$scala_xml:$scala_asm"
+ant=$(xmvn-resolve org.apache.ant:ant)
+classpath="$scala_library:$scala_reflect:$scala_xml:$scala_asm:$ant"
 
 install -d target/classes
 find src/compiler src/interactive -type f \( -name '*.scala' -o -name '*.java' \) \
