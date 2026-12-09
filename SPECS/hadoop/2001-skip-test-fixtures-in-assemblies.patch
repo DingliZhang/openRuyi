@@ -1,0 +1,51 @@
+Subject: Ship the Hadoop distribution without test fixture JARs
+
+The RPM build skips test compilation. Drop the YARN and MapReduce
+assembly module sets that expect the corresponding tests classifiers.
+
+--- a/hadoop-assemblies/src/main/resources/assemblies/hadoop-yarn-dist.xml
++++ b/hadoop-assemblies/src/main/resources/assemblies/hadoop-yarn-dist.xml
+@@ -295,19 +295,8 @@
+         <includeDependencies>false</includeDependencies>
+         <unpack>false</unpack>
+       </binaries>
+     </moduleSet>
+-    <moduleSet>
+-      <includes>
+-        <include>org.apache.hadoop:hadoop-yarn-server-tests</include>
+-      </includes>
+-      <binaries>
+-        <attachmentClassifier>tests</attachmentClassifier>
+-        <outputDirectory>share/hadoop/${hadoop.component}/test</outputDirectory>
+-        <includeDependencies>false</includeDependencies>
+-        <unpack>false</unpack>
+-      </binaries>
+-    </moduleSet>
+   </moduleSets>
+   <dependencySets>
+     <dependencySet>
+       <useProjectArtifact>false</useProjectArtifact>
+
+--- a/hadoop-assemblies/src/main/resources/assemblies/hadoop-mapreduce-dist.xml
++++ b/hadoop-assemblies/src/main/resources/assemblies/hadoop-mapreduce-dist.xml
+@@ -155,20 +155,8 @@
+         <includeDependencies>false</includeDependencies>
+         <unpack>false</unpack>
+       </binaries>
+     </moduleSet>
+-    <moduleSet>
+-      <includes>
+-        <include>org.apache.hadoop:hadoop-mapreduce-client-jobclient</include>
+-        <include>org.apache.hadoop:hadoop-yarn-server-tests</include>
+-      </includes>
+-      <binaries>
+-        <attachmentClassifier>tests</attachmentClassifier>
+-        <outputDirectory>share/hadoop/${hadoop.component}</outputDirectory>
+-        <includeDependencies>false</includeDependencies>
+-        <unpack>false</unpack>
+-      </binaries>
+-    </moduleSet>
+   </moduleSets>
+   <dependencySets>
+     <dependencySet>
+       <useProjectArtifact>false</useProjectArtifact>
