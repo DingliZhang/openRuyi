@@ -38,7 +38,7 @@ CP="$(xmvn-resolve com.fasterxml.jackson.core:jackson-core):$(xmvn-resolve com.f
 javac --release 8 -encoding UTF-8 -cp "$CP" -d target/classes @target/sources
 find . -path './target' -prune -o -type f ! -name '*.java' ! -path './META-INF/MANIFEST.MF' ! -path './META-INF/maven/*' ! -path './META-INF/versions/*' -exec cp --parents {} target/classes \;
 jar --create --file target/jackson-module-jaxb-annotations.jar -C target/classes .
-%mvn_artifact %{SOURCE2 if x['licsrc']=='remote' else '%SOURCE1'} target/jackson-module-jaxb-annotations.jar
+%mvn_artifact %{SOURCE1} target/jackson-module-jaxb-annotations.jar
 
 %install
 %mvn_install
