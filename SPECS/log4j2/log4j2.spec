@@ -123,6 +123,9 @@ files = [
     'core/org/apache/logging/log4j/core/net/MimeMessageBuilder.java',
     'core/org/apache/logging/log4j/core/net/SmtpManager.java',
     'core/org/apache/logging/log4j/core/pattern/JAnsiTextRenderer.java',
+    'core/org/apache/logging/log4j/core/layout/AbstractCsvLayout.java',
+    'core/org/apache/logging/log4j/core/layout/CsvLogEventLayout.java',
+    'core/org/apache/logging/log4j/core/layout/CsvParameterLayout.java',
     'core/org/apache/logging/log4j/core/layout/AbstractJacksonLayout.java',
     'core/org/apache/logging/log4j/core/layout/JsonLayout.java',
     'core/org/apache/logging/log4j/core/layout/XmlLayout.java',
@@ -194,6 +197,8 @@ for path in (
     s = s.replace('import com.lmax.disruptor.SequenceReportingEventHandler;\n', 'import com.lmax.disruptor.EventHandler;\n')
     s = s.replace('SequenceReportingEventHandler<Log4jEventWrapper>', 'EventHandler<Log4jEventWrapper>')
     s = s.replace('SequenceReportingEventHandler<RingBufferLogEvent>', 'EventHandler<RingBufferLogEvent>')
+    s = s.replace('import com.lmax.disruptor.LifecycleAware;\n', '')
+    s = s.replace(', LifecycleAware {}', ' {}')
     open(path, 'w').write(s)
 
 # Use the JDK ArrayBlockingQueue fallback. JCTools remains optional upstream.
