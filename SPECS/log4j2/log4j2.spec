@@ -116,6 +116,7 @@ deletions = [
     'core/org/apache/logging/log4j/core/config/json',
     'core/org/apache/logging/log4j/core/config/yaml',
     'core/org/apache/logging/log4j/core/jackson',
+    'core/org/apache/logging/log4j/core/osgi',
 ]
 files = [
     'core/org/apache/logging/log4j/core/appender/SmtpAppender.java',
