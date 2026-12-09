@@ -66,6 +66,7 @@ done
 %pom_remove_plugin org.cyclonedx:cyclonedx-maven-plugin lang/java || true
 %pom_remove_plugin org.apache.felix:maven-bundle-plugin lang/java || true
 %pom_remove_plugin org.codehaus.mojo:exec-maven-plugin lang/java/compiler || true
+%pom_remove_plugin org.javacc.plugin:javacc-maven-plugin lang/java/compiler || true
 %pom_remove_plugin org.codehaus.mojo:build-helper-maven-plugin lang/java/compiler || true
 %pom_xpath_remove "pom:plugin[pom:artifactId='maven-plugin-plugin']/pom:executions/pom:execution[pom:id='generated-helpmojo']" lang/java/maven-plugin || true
 %pom_remove_dep org.xerial.snappy:snappy-java lang/java/avro || true
@@ -77,6 +78,13 @@ done
 %pom_remove_dep org.apache.maven.plugin-testing:maven-plugin-testing-harness lang/java/maven-plugin || true
 
 %build
+javacc_jar=$(xmvn-resolve net.java.dev.javacc:javacc)
+install -d target/javacc
+java -cp "$javacc_jar" javacc \
+    -OUTPUT_DIRECTORY="$PWD/target/javacc" \
+    lang/java/compiler/src/main/javacc/org/apache/avro/compiler/idl/idl.jj
+install -pm 0644 target/javacc/*.java \
+    lang/java/compiler/src/main/java/org/apache/avro/compiler/idl/
 %mvn_build -j -f -- -pl :avro,:avro-compiler,:avro-maven-plugin -am \
     -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
 

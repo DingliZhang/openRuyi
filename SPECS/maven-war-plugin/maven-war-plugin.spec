@@ -36,6 +36,7 @@ dependencies.
 %prep
 %autosetup -n %{name}-%{version}
 %pom_remove_parent
+sed -i '0,/  <artifactId>maven-war-plugin<\/artifactId>/s//  <groupId>org.apache.maven.plugins<\/groupId>\n  <artifactId>maven-war-plugin<\/artifactId>/' pom.xml
 %pom_xpath_set pom:properties/pom:mavenVersion 3.9.11
 %pom_xpath_set pom:properties/pom:mavenArchiverVersion 3.6.2
 %pom_xpath_set pom:properties/pom:mavenFilteringVersion 3.3.2

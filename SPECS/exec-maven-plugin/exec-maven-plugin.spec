@@ -30,6 +30,7 @@ a Maven build.
 %prep
 %autosetup -n %{name}-%{version}
 %pom_remove_parent
+sed -i '0,/  <artifactId>exec-maven-plugin<\/artifactId>/s//  <groupId>org.codehaus.mojo<\/groupId>\n  <artifactId>exec-maven-plugin<\/artifactId>/' pom.xml
 %pom_xpath_set pom:properties/pom:mavenVersion 3.9.11
 %pom_change_dep :maven-plugin-annotations org.apache.maven.plugin-tools:maven-plugin-annotations:3.9.0
 %pom_change_dep :plexus-utils org.codehaus.plexus:plexus-utils:3.5.1
