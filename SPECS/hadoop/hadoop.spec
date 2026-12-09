@@ -67,6 +67,14 @@ line clients and the native compression and filesystem libraries.
 
 %prep
 %autosetup -n hadoop-%{version}-src -p1
+%pom_remove_plugin -r :maven-bundle-plugin
+%pom_remove_plugin -r :maven-site-plugin
+%pom_remove_plugin -r :maven-source-plugin
+%pom_remove_plugin -r :license-maven-plugin
+%pom_remove_plugin -r :directory-maven-plugin
+%pom_remove_dep -r io.github.zhtttylz:jdiff
+rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
+%pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
 
 # The container-storage-interface plugin and the HBase-backed timeline service
 # are optional integrations.  Omitting them also avoids the Hadoop/HBase build
@@ -111,7 +119,7 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
 # Use the legacy Protobuf sources shipped by upstream on both architectures.
 %mvn_build -j -f -- -P'dist,native,non-x86_64,!x86_64' -Dtar \
-    -Dprotobuf.compiler.version=PATH -Drequire.openssl -Drequire.snappy -Drequire.zstd
+    -Dprotobuf.compiler.version=PATH -Drequire.openssl -Drequire.snappy -Drequire.zstd -Dmaven.compiler.release=17
 
 %install
 %mvn_install
