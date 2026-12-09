@@ -47,7 +47,13 @@ SQL CLI, and YARN integration.
 %pom_remove_plugin -r :scalastyle-maven-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
 %pom_remove_plugin -r :scalatest-maven-plugin
-%pom_remove_plugin org.antipathy:mvn-scalafmt_2.13 pom.xml
+python3 - <<'PYEOF'
+import re
+p = 'pom.xml'
+s = open(p).read()
+s = re.sub(r'(?ms)^\s*<plugin>\s*<groupId>org\.antipathy</groupId>\s*<artifactId>mvn-scalafmt_.*?</plugin>\s*', '', s)
+open(p, 'w').write(s)
+PYEOF
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 sed -i \
     -e 's|<fasterxml.jackson.version>2.21.2</fasterxml.jackson.version>|<fasterxml.jackson.version>2.14.3</fasterxml.jackson.version>|' \
