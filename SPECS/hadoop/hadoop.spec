@@ -77,6 +77,12 @@ BuildRequires:  mvn(org.apache.kerby:kerb-util)
 BuildRequires:  mvn(at.yawk.lz4:lz4-java)
 BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
 BuildRequires:  mvn(com.google.code.gson:gson)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax) = 9.4.58.v20250814
+BuildRequires:  mvn(commons-daemon:commons-daemon) = 1.0.13
+BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all) = 1.8
+BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations) = 4.9.3
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common) = 2.46
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client) = 2.46
 BuildRequires:  mvn(com.google.re2j:re2j)
 BuildRequires:  mvn(com.jcraft:jsch)
 BuildRequires:  mvn(commons-net:commons-net)
@@ -107,6 +113,14 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
 %pom_xpath_set pom:properties/pom:avro.version 1.11.4 hadoop-project/pom.xml
+python3 - <<'PYEOF'
+# HDFS only needs the annotations artifact, not the complete legacy FindBugs
+# distribution.
+p = 'hadoop-hdfs-project/hadoop-hdfs/pom.xml'
+s = open(p).read()
+s = s.replace('<groupId>com.google.code.findbugs</groupId>\n      <artifactId>findbugs</artifactId>\n      <version>3.0.1</version>', '<groupId>com.github.spotbugs</groupId>\n      <artifactId>spotbugs-annotations</artifactId>\n      <version>4.9.3</version>')
+open(p, 'w').write(s)
+PYEOF
 cp -a hadoop-common-project/hadoop-common/src/main/proto2-generated/. hadoop-common-project/hadoop-common/src/main/java/
 sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' hadoop-project/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
