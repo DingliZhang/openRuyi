@@ -106,6 +106,7 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
 %pom_xpath_set pom:properties/pom:avro.version 1.11.4 hadoop-project/pom.xml
+cp -a hadoop-common-project/hadoop-common/src/main/proto2-generated/. hadoop-common-project/hadoop-common/src/main/java/
 sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' hadoop-project/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_plugin -r :build-helper-maven-plugin
@@ -136,6 +137,48 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/JWTRedirectAuthenticationHandler.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZKSignerSecretProvider.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZookeeperClient.java
+python3 - <<'PATCH_SECURITY'
+p = 'hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/SecurityUtil.java'
+s = open(p).read()
+s = s.replace('import org.xbill.DNS.Name;\nimport org.xbill.DNS.ResolverConfig;\n', '')
+s = s.replace('''    {
+      ResolverConfig resolverConfig = ResolverConfig.getCurrentConfig();
+      for (Name name : resolverConfig.searchPath()) {
+        searchDomains.add(name.toString());
+      }
+    }
+''', '''    {
+      try {
+        for (String line : java.nio.file.Files.readAllLines(
+            java.nio.file.Paths.get("/etc/resolv.conf"))) {
+          String[] fields = line.trim().split("\\s+");
+          if (fields.length > 1 && "search".equals(fields[0])) {
+            for (int i = 1; i < fields.length; i++) {
+              searchDomains.add(fields[i]);
+            }
+          } else if (fields.length > 1 && "domain".equals(fields[0])) {
+            searchDomains.add(fields[1]);
+          }
+        }
+      } catch (IOException ignored) {
+        // Use exact-name resolution when the resolver configuration is absent.
+      }
+    }
+''')
+open(p, 'w').write(s)
+
+p = 'hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/ssl/DelegatingSSLSocketFactory.java'
+s = open(p).read()
+start = s.index('  private void bindToOpenSSLProvider()')
+end = s.index('\n  public String getProviderName()', start)
+s = s[:start] + '''  private void bindToOpenSSLProvider()
+      throws NoSuchAlgorithmException {
+    throw new NoSuchAlgorithmException(
+        "The optional WildFly OpenSSL provider is not available");
+  }
+''' + s[end:]
+open(p, 'w').write(s)
+PATCH_SECURITY
 python3 - <<'PATCH_CLIENT_SERVER'
 base = 'hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop'
 import os
