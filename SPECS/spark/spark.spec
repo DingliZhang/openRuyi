@@ -56,7 +56,7 @@ BuildRequires:  mvn(com.twitter:chill-java) = 0.10.0
 BuildRequires:  mvn(com.twitter:chill_2.13) = 0.10.0
 BuildRequires:  mvn(com.google.crypto.tink:tink) = 1.16.0
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin) = 0.6.1
-BuildRequires:  mvn(com.google.protobuf:protobuf-java) = 3.25.5
+BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  protobuf25-compiler
 
 Requires:       hadoop
