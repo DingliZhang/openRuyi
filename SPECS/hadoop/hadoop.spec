@@ -81,8 +81,8 @@ BuildRequires:  mvn(com.google.re2j:re2j)
 BuildRequires:  mvn(com.jcraft:jsch)
 BuildRequires:  mvn(commons-net:commons-net)
 BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
-BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
-BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
+BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api) = 2.3.3
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 2.1.6
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
