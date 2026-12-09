@@ -109,6 +109,7 @@ Spark Connect are not part of this reduced build.
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_remove_dep -r org.spark-project.spark:unused
 %pom_remove_plugin -r :maven-enforcer-plugin
+%pom_remove_plugin -r org.codehaus.mojo:build-helper-maven-plugin
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :scalastyle-maven-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
