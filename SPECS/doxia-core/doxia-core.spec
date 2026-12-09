@@ -56,6 +56,9 @@ report generation.
 # The Checkstyle execution inherited from Maven Parent is a source lint step.
 %pom_add_plugin org.apache.maven.plugins:maven-checkstyle-plugin . \
     '<executions><execution><id>checkstyle-check</id><phase>none</phase></execution></executions>'
+# The site plugin depends on Doxia and is only needed for site descriptors.
+%pom_add_plugin org.apache.maven.plugins:maven-site-plugin . \
+    '<executions><execution><id>attach-descriptor</id><phase>none</phase></execution></executions>'
 
 %build
 %mvn_build -j -f -- -pl :doxia-core,:doxia-module-xhtml,:doxia-module-xhtml5 -am \
