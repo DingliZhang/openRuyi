@@ -140,6 +140,13 @@ for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
     s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.spark</groupId>\s*<artifactId>spark-(?:mllib|mllib-local|graphx)_\$\{scala\.binary\.version\}</artifactId>.*?</dependency>', '\n', s)
     if s2 != s:
         open(path, 'w').write(s2)
+# The reduced Hadoop client does not expose the optional RM proxy helper.
+p = 'resource-managers/yarn/src/main/scala/org/apache/spark/deploy/yarn/YarnRMClient.scala'
+s = open(p).read()
+s = s.replace('val proxies = WebAppUtils.getProxyHostsAndPortsForAmFilter(conf)',
+              'val proxies = java.util.Collections.emptyList[String]()')
+open(p, 'w').write(s)
+
 # The YARN module still declares Jetty helper artifacts with a SYSTEM version.
 for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
     s = open(path).read()
