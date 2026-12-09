@@ -1,0 +1,29 @@
+Subject: Preserve Surefire fork environment exclusions with Maven Shared Utils
+
+Maven Shared Utils 3.4.2 copies the inherited environment internally and
+no longer calls addSystemEnvironment. Use Surefire's filtering method
+before requesting the environment from the unshaded library.
+
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/Commandline.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/booterclient/lazytestprovider/Commandline.java
+@@ -47,6 +47,7 @@
+     public Commandline(String[] excludedEnvironmentVariables) {
+         this.excludedEnvironmentVariables = new ConcurrentLinkedDeque<>();
+         addedEnvironmentVariables = new HashSet<>();
++        setShellEnvironmentInherited(false);
+         addAll(this.excludedEnvironmentVariables, excludedEnvironmentVariables);
+     }
+ 
+@@ -54,6 +55,12 @@
+     public void addEnvironment(String name, String value) {
+         super.addEnvironment(name, value);
+         addedEnvironmentVariables.add(name);
++    }
++
++    @Override
++    public String[] getEnvironmentVariables() {
++        addSystemEnvironment();
++        return super.getEnvironmentVariables();
+     }
+ 
+     @Override
