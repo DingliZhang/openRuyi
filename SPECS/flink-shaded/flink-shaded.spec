@@ -57,9 +57,10 @@ insert = '''                <plugin>
                 </plugin>
 
 '''
-if needle not in s:
+pos = s.rfind(needle)
+if pos < 0:
     raise SystemExit('pluginManagement insertion point not found')
-open(p, 'w').write(s.replace(needle, insert + needle, 1))
+open(p, 'w').write(s[:pos] + insert + s[pos:])
 PYEOF
 sed -i 's|<version>3.6.0</version>|<version>3.6.2</version>|' pom.xml
 
