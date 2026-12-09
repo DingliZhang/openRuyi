@@ -86,7 +86,7 @@ BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
-BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) = 4.0.4
 BuildRequires:  mvn(ch.qos.reload4j:reload4j)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 Requires:       java-25-openjdk-headless
