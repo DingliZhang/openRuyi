@@ -84,7 +84,9 @@ export PATH="$JAVA_HOME/bin:$PATH"
 
 %install
 %mvn_install
-install -Dpm 0755 %{__cmake_builddir}/java/librocksdbjni.so %{buildroot}%{_libdir}/librocksdbjni.so
+install -Dpm 0755 %{__cmake_builddir}/java/librocksdbjni-linux64.so %{buildroot}%{_libdir}/librocksdbjni-linux64.so
+ln -s librocksdbjni-linux64.so %{buildroot}%{_libdir}/librocksdbjni-linux64.so
+%{_libdir}/librocksdbjni.so
 
 %check
 export JAVA_HOME=%{java_home}
@@ -116,6 +118,7 @@ java -Djava.library.path=%{buildroot}%{_libdir} \
 %files -f .mfiles
 %doc README.md
 %license COPYING LICENSE.Apache LICENSE.leveldb
+%{_libdir}/librocksdbjni-linux64.so
 %{_libdir}/librocksdbjni.so
 
 %changelog
