@@ -53,6 +53,7 @@ sed -i 's/INCLUDE_JARS ${ROCKSDBJNI_CLASSES_JAR_FILE} ${JAVA_TESTCLASSPATH}//' j
 sed -i '\#src/test/java/.*/\(NativeComparatorWrapperTest\|RocksDBExceptionTest\|TestableEventListener\|WriteBatchTest\|RocksNativeLibraryResource\|CapturingWriteBatchHandler\|WriteBatchGetter\)\.java#d' java/CMakeLists.txt
 sed -i '/\(native_comparator_wrapper_test\|rocksdb_exception_test\|testable_event_listener\|write_batch_test\)\.cc/d' java/CMakeLists.txt
 
+sed -i '1i #include <cstdint>' db/blob/blob_file_meta.h
 sed 's/\${FROCKSDB_JAVA_VERSION}/%{artifact_version}/' java/pom.xml.template > java/pom.xml
 
 %build

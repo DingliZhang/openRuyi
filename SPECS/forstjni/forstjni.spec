@@ -52,6 +52,7 @@ sed -i 's/INCLUDE_JARS ${ROCKSDBJNI_CLASSES_JAR_FILE} ${JAVA_TESTCLASSPATH}//' j
 # The remaining test helper classes are used only by upstream JNI tests.
 sed -i '\#src/test/java/.*/\(NativeComparatorWrapperTest\|RocksDBExceptionTest\|TestableEventListener\|WriteBatchTest\|RocksNativeLibraryResource\|CapturingWriteBatchHandler\|WriteBatchGetter\)\.java#d' java/CMakeLists.txt
 sed -i '/\(native_comparator_wrapper_test\|rocksdb_exception_test\|testable_event_listener\|write_batch_test\)\.cc/d' java/CMakeLists.txt
+sed -i '/src\/main\/java\/org\/forstdb\/WriteOptions\.java/a\        src/main/java/org/forstdb/RocksDBShutdownHook.java' java/CMakeLists.txt
 
 # Use the shared library name expected by the ForSt Java loader.
 printf '\n' >> java/CMakeLists.txt
