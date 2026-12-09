@@ -34,11 +34,11 @@ Buffers to isolate their classes from applications that use the same libraries.
 
 %prep
 %autosetup -n hadoop-thirdparty-%{version}-src
-%pom_remove_plugin org.apache.rat:apache-rat-plugin
-%pom_remove_plugin org.apache.felix:maven-bundle-plugin
-%pom_remove_plugin org.apache.maven.plugins:maven-site-plugin
-%pom_remove_plugin org.apache.maven.plugins:maven-enforcer-plugin
-%pom_remove_plugin org.owasp:dependency-check-maven
+%pom_remove_plugin :apache-rat-plugin
+%pom_remove_plugin :maven-bundle-plugin
+%pom_remove_plugin :maven-site-plugin
+%pom_remove_plugin :maven-enforcer-plugin
+%pom_remove_plugin :dependency-check-maven
 
 %build
 %mvn_build -j
