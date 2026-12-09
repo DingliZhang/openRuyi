@@ -55,6 +55,9 @@ BuildRequires:  mvn(org.objenesis:objenesis) = 3.4
 BuildRequires:  mvn(com.twitter:chill-java) = 0.10.0
 BuildRequires:  mvn(com.twitter:chill_2.13) = 0.10.0
 BuildRequires:  mvn(com.google.crypto.tink:tink) = 1.16.0
+BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin) = 0.6.1
+BuildRequires:  mvn(com.google.protobuf:protobuf-java) = 3.25.5
+BuildRequires:  protobuf25-compiler
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -76,6 +79,7 @@ SQL CLI, and YARN integration.
 %pom_remove_dep -r io.netty:netty-transport-native-epoll
 %pom_remove_dep -r io.netty:netty-transport-native-kqueue
 %pom_remove_dep -r io.netty:netty-tcnative-boringssl-static
+%pom_remove_dep -r com.google.protobuf:protobuf-java-util
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
