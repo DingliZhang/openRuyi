@@ -112,7 +112,8 @@ done
 %check
 jar tf target/jersey-common.jar | grep -Fx 'META-INF/services/jakarta.ws.rs.ext.RuntimeDelegate'
 jar tf target/jersey-server.jar | grep -Fx 'org/glassfish/jersey/server/ResourceConfig.class'
-jar tf target/jersey-container-servlet.jar | grep -Fx 'org/glassfish/jersey/servlet/ServletContainer.class'
+jar tf target/jersey-container-servlet-core.jar | grep -Fx 'org/glassfish/jersey/servlet/ServletContainer.class'
+jar tf target/jersey-container-servlet.jar | grep -Fx 'org/glassfish/jersey/servlet/init/JerseyServletContainerInitializer.class'
 %files -f .mfiles
 %license LICENSE NOTICE
 %changelog
