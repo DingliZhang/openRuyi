@@ -20,7 +20,7 @@ BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
-BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) = 4.0.4
 BuildRequires:  mvn(jakarta.el:jakarta.el-api)
 
 %description

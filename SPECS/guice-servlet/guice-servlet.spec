@@ -21,7 +21,7 @@ BuildRequires:  unzip
 BuildRequires:  mvn(com.google.inject:guice)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(javax.inject:javax.inject)
-BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) = 4.0.4
 
 %description
 Google Guice servlet extension built from upstream Java sources for the offline Maven package
