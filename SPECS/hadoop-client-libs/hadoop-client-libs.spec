@@ -597,6 +597,7 @@ for group, artifact in [
     ('org.xerial.snappy', 'snappy-java'),
     ('org.eclipse.jetty.websocket', 'websocket-client'),
     ('org.jline', 'jline'),
+    ('io.netty', 'netty-all'),
 ]:
     remove_maven_dependency(group, artifact)
 
