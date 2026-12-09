@@ -82,6 +82,10 @@ rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/
 %pom_remove_dep -r org.slf4j:slf4j-reload4j
 %pom_remove_dep -r io.dropwizard.metrics:metrics-core
 %pom_remove_dep -r org.xerial.snappy:snappy-java
+%pom_remove_dep io.dropwizard.metrics:metrics-core hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client
+%pom_remove_dep org.xerial.snappy:snappy-java hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client
+%pom_remove_dep org.eclipse.jetty.websocket:websocket-client hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client
+%pom_remove_dep org.jline:jline hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client
 %pom_remove_dep -r com.nimbusds:nimbus-jose-jwt
 %pom_remove_dep -r jakarta.activation:jakarta.activation-api
 %pom_remove_dep -r org.glassfish.jaxb:jaxb-runtime
@@ -367,6 +371,36 @@ open(p, 'w').write(s)
 path = yarnbase + '/util/timeline/TimelineUtils.java'
 if os.path.exists(path):
     os.unlink(path)
+
+# Container shell uses a server-side websocket endpoint and JLine.  It is not
+# needed by the reduced client libraries.
+yarnclient = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client/src/main/java/org/apache/hadoop/yarn/client'
+path = yarnclient + '/api/ContainerShellWebSocket.java'
+if os.path.exists(path):
+    os.unlink(path)
+p = yarnclient + '/api/impl/YarnClientImpl.java'
+s = open(p).read()
+for line in [
+    'import java.net.URI;\n',
+    'import java.util.concurrent.Future;\n',
+    'import org.apache.hadoop.yarn.client.api.ContainerShellWebSocket;\n',
+    'import org.eclipse.jetty.websocket.api.Session;\n',
+    'import org.eclipse.jetty.websocket.api.WebSocketException;\n',
+    'import org.eclipse.jetty.websocket.client.ClientUpgradeRequest;\n',
+    'import org.eclipse.jetty.websocket.client.WebSocketClient;\n',
+]:
+    s = s.replace(line, '')
+start = s.index('  @Override\n  public void shellToContainer(')
+assert s.rstrip().endswith('}')
+s = s[:start] + '''  @Override
+  public void shellToContainer(ContainerId containerId,
+      ShellContainerCommand command) throws IOException {
+    throw new UnsupportedOperationException(
+        "Container shell websocket support is not part of the reduced client libraries");
+  }
+}
+'''
+open(p, 'w').write(s)
 
 PATCH_CLIENT_SERVER
 python3 - <<'PATCH'
