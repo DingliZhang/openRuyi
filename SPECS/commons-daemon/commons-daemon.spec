@@ -32,6 +32,8 @@ the scope of this Java-only package.
 %autosetup -c -T
 unzip -q %{SOURCE0}
 cp -p %{SOURCE1} commons-daemon.pom
+cp -p %{SOURCE2} LICENSE
+cp -p %{SOURCE3} NOTICE
 %pom_remove_parent commons-daemon.pom
 sed -i 's|<artifactId>commons-daemon</artifactId>|<groupId>commons-daemon</groupId>\n  <artifactId>commons-daemon</artifactId>|' commons-daemon.pom
 

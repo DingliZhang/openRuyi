@@ -37,10 +37,11 @@ unzip -q %{SOURCE0} -d slf4j-api
 unzip -q %{SOURCE2} -d jul-to-slf4j
 cp -p %{SOURCE1} slf4j-api.pom
 cp -p %{SOURCE3} jul-to-slf4j.pom
+cp -p %{SOURCE4} LICENSE
 for pom in *.pom; do
     %pom_remove_parent "$pom"
-    sed -i 's|<artifactId>slf4j-api</artifactId>|<groupId>org.slf4j</groupId>\n  <artifactId>slf4j-api</artifactId>|' "$pom"
-    sed -i 's|<artifactId>jul-to-slf4j</artifactId>|<groupId>org.slf4j</groupId>\n  <artifactId>jul-to-slf4j</artifactId>|' "$pom"
+    sed -i 's|<artifactId>slf4j-api</artifactId>|<groupId>org.slf4j</groupId>\n  <artifactId>slf4j-api</artifactId>\n  <version>%{version}</version>|' "$pom"
+    sed -i 's|<artifactId>jul-to-slf4j</artifactId>|<groupId>org.slf4j</groupId>\n  <artifactId>jul-to-slf4j</artifactId>\n  <version>%{version}</version>|' "$pom"
 done
 
 %build
