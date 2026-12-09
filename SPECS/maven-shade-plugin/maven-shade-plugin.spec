@@ -52,11 +52,11 @@ third-party dependencies.
 %autosetup
 
 %pom_remove_plugin -r :maven-invoker-plugin
-%pom_remove_plugin -r :apache-rat-plugin
-%pom_remove_plugin -r :maven-checkstyle-plugin
-%pom_remove_plugin -r :maven-dependency-plugin
-%pom_remove_plugin -r :maven-enforcer-plugin
-%pom_remove_plugin -r :spotless-maven-plugin
+%pom_remove_plugin -r :apache-rat-plugin || true
+%pom_remove_plugin -r :maven-checkstyle-plugin || true
+%pom_remove_plugin -r :maven-dependency-plugin || true
+%pom_remove_plugin -r :maven-enforcer-plugin || true
+%pom_remove_plugin -r :spotless-maven-plugin || true
 
 %build
 %mvn_build -j -f
