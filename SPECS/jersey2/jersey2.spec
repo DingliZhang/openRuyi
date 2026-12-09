@@ -21,6 +21,10 @@ Source2:        %{maven_central_mirror}/org/glassfish/jersey/core/jersey-server/
 Source3:        %{maven_central_mirror}/org/glassfish/jersey/containers/jersey-container-servlet-core/%{version}/jersey-container-servlet-core-%{version}-sources.jar
 #!RemoteAsset:  sha256:8628b190d626fa6e2810b0fce97c239054fd6c10a8c485106ef1d60195f5eb5f
 Source4:        %{maven_central_mirror}/org/glassfish/jersey/containers/jersey-container-servlet/%{version}/jersey-container-servlet-%{version}-sources.jar
+#!RemoteAsset:  sha256:3868c15b46fed2e74676ee5a36d0905bf759b2a55dcc8f5b1e15be1a04d41278
+Source5:        %{maven_central_mirror}/org/glassfish/jersey/media/jersey-media-jaxb/%{version}/jersey-media-jaxb-%{version}-sources.jar
+#!RemoteAsset:  sha256:2533682cbf357806e702805e0f81f2caa6ce645d12c6ccf41d5be9024793ce71
+Source6:        %{maven_central_mirror}/org/glassfish/jersey/media/jersey-media-json-jettison/%{version}/jersey-media-json-jettison-%{version}-sources.jar
 BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
@@ -34,6 +38,7 @@ BuildRequires:  mvn(jakarta.validation:jakarta.validation-api) = 2.0.2
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) = 4.0.4
 BuildRequires:  mvn(org.osgi:org.osgi.core) = 6.0.0
 BuildRequires:  mvn(org.glassfish.hk2:osgi-resource-locator) = 1.0.3
+BuildRequires:  mvn(org.codehaus.jettison:jettison) = 1.5.4
 %description
 Jersey 2 common, client, server, and servlet container modules built from
 upstream sources. JPA persistence-unit injection is omitted; the remaining
@@ -51,6 +56,10 @@ install -d jersey-container-servlet-core
 (cd jersey-container-servlet-core && unzip -q %{SOURCE3})
 install -d jersey-container-servlet
 (cd jersey-container-servlet && unzip -q %{SOURCE4})
+install -d jersey-media-jaxb
+(cd jersey-media-jaxb && unzip -q %{SOURCE5})
+install -d jersey-media-json-jettison
+(cd jersey-media-json-jettison && unzip -q %{SOURCE6})
 cp -p jersey-common/META-INF/LICENSE.md LICENSE
 cp -p jersey-common/META-INF/NOTICE.md NOTICE
 python3 - <<'PYEOF'
@@ -89,8 +98,10 @@ deps = {
 'jersey-server': [dep('org.glassfish.jersey.core','jersey-common'),dep('org.glassfish.jersey.core','jersey-client'),dep('jakarta.ws.rs','jakarta.ws.rs-api','2.1.6'),dep('jakarta.xml.bind','jakarta.xml.bind-api','2.3.3'),dep('jakarta.validation','jakarta.validation-api','2.0.2'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1')],
 'jersey-container-servlet-core': [dep('org.glassfish.jersey.core','jersey-server'),dep('jakarta.servlet','jakarta.servlet-api','4.0.4'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1')],
 'jersey-container-servlet': [dep('org.glassfish.jersey.containers','jersey-container-servlet-core'),dep('jakarta.servlet','jakarta.servlet-api','4.0.4')],
+'jersey-media-jaxb': [dep('org.glassfish.jersey.core','jersey-common'),dep('jakarta.ws.rs','jakarta.ws.rs-api','2.1.6'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1'),dep('jakarta.xml.bind','jakarta.xml.bind-api','2.3.3')],
+'jersey-media-json-jettison': [dep('org.glassfish.jersey.core','jersey-common'),dep('org.glassfish.jersey.media','jersey-media-jaxb'),dep('org.codehaus.jettison','jettison','1.5.4'),dep('jakarta.xml.bind','jakarta.xml.bind-api','2.3.3')],
 }
-groups = {'jersey-common':'org.glassfish.jersey.core','jersey-client':'org.glassfish.jersey.core','jersey-server':'org.glassfish.jersey.core','jersey-container-servlet-core':'org.glassfish.jersey.containers','jersey-container-servlet':'org.glassfish.jersey.containers'}
+groups = {'jersey-common':'org.glassfish.jersey.core','jersey-client':'org.glassfish.jersey.core','jersey-server':'org.glassfish.jersey.core','jersey-container-servlet-core':'org.glassfish.jersey.containers','jersey-container-servlet':'org.glassfish.jersey.containers','jersey-media-jaxb':'org.glassfish.jersey.media','jersey-media-json-jettison':'org.glassfish.jersey.media'}
 for artifact, dependencies in deps.items():
     lines = ['<project xmlns="http://maven.apache.org/POM/4.0.0">','  <modelVersion>4.0.0</modelVersion>','  <groupId>'+groups[artifact]+'</groupId>','  <artifactId>'+artifact+'</artifactId>','  <version>'+version+'</version>','  <packaging>jar</packaging>','  <dependencies>']
     for group, departifact, depver in dependencies:
@@ -108,6 +119,7 @@ validation=$(xmvn-resolve jakarta.validation:jakarta.validation-api:2.0.2)
 servlet=$(xmvn-resolve jakarta.servlet:jakarta.servlet-api:4.0.4)
 osgi=$(xmvn-resolve org.osgi:org.osgi.core:6.0.0)
 locator=$(xmvn-resolve org.glassfish.hk2:osgi-resource-locator:1.0.3)
+jettison=$(xmvn-resolve org.codehaus.jettison:jettison:1.5.4)
 compile_one() {
     module="$1"
     shift
@@ -119,11 +131,13 @@ compile_one() {
 }
 install -d target
 compile_one jersey-common "$wsrs:$annotation:$inject:$activation:$osgi:$locator"
+compile_one jersey-media-jaxb target/jersey-common.jar:"$wsrs:$annotation:$inject:$jaxb:$osgi:$locator"
+compile_one jersey-media-json-jettison target/jersey-common.jar:target/jersey-media-jaxb.jar:"$wsrs:$annotation:$inject:$jaxb:$jettison"
 compile_one jersey-client target/jersey-common.jar:"$wsrs:$annotation:$inject"
 compile_one jersey-server target/jersey-common.jar:target/jersey-client.jar:"$wsrs:$annotation:$inject:$jaxb:$validation:$osgi:$locator"
 compile_one jersey-container-servlet-core target/jersey-common.jar:target/jersey-client.jar:target/jersey-server.jar:"$wsrs:$annotation:$inject:$servlet"
 compile_one jersey-container-servlet target/jersey-common.jar:target/jersey-client.jar:target/jersey-server.jar:target/jersey-container-servlet-core.jar:"$wsrs:$servlet"
-for module in jersey-common jersey-client jersey-server jersey-container-servlet-core jersey-container-servlet; do
+for module in jersey-common jersey-media-jaxb jersey-media-json-jettison jersey-client jersey-server jersey-container-servlet-core jersey-container-servlet; do
     %mvn_artifact "$module.pom" "target/$module.jar"
 done
 %install
@@ -132,6 +146,8 @@ done
 jar tf target/jersey-common.jar | grep -Fx 'META-INF/services/org.glassfish.jersey.internal.spi.AutoDiscoverable'
 jar tf target/jersey-server.jar | grep -Fx 'META-INF/services/javax.ws.rs.ext.RuntimeDelegate'
 jar tf target/jersey-server.jar | grep -Fx 'org/glassfish/jersey/server/ResourceConfig.class'
+jar tf target/jersey-media-jaxb.jar | grep -Fx 'org/glassfish/jersey/jaxb/internal/XmlRootElementJaxbProvider.class'
+jar tf target/jersey-media-json-jettison.jar | grep -Fx 'org/glassfish/jersey/jettison/JettisonFeature.class'
 jar tf target/jersey-container-servlet-core.jar | grep -Fx 'org/glassfish/jersey/servlet/ServletContainer.class'
 jar tf target/jersey-container-servlet.jar | grep -Fx 'org/glassfish/jersey/servlet/init/JerseyServletContainerInitializer.class'
 %files -f .mfiles
