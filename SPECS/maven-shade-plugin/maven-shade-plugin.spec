@@ -52,18 +52,11 @@ third-party dependencies.
 %autosetup
 
 %pom_remove_plugin -r :maven-invoker-plugin
-# The RPM build uses the distribution's Java toolchain and source archives.
-%pom_add_plugin org.apache.maven.plugins:maven-enforcer-plugin . \
-    '<executions>
-       <execution><id>enforce-maven-version</id><phase>none</phase></execution>
-       <execution><id>enforce-java-version</id><phase>none</phase></execution>
-       <execution><id>enforce-bytecode-version</id><phase>none</phase></execution>
-       <execution><id>ensure-no-container-api</id><phase>none</phase></execution>
-     </executions>'
-%pom_add_plugin org.apache.maven.plugins:maven-checkstyle-plugin . \
-    '<executions><execution><id>checkstyle-check</id><phase>none</phase></execution></executions>'
-%pom_add_plugin org.apache.rat:apache-rat-plugin . \
-    '<executions><execution><id>rat-check</id><phase>none</phase></execution></executions>'
+%pom_remove_plugin -r :apache-rat-plugin
+%pom_remove_plugin -r :maven-checkstyle-plugin
+%pom_remove_plugin -r :maven-dependency-plugin
+%pom_remove_plugin -r :maven-enforcer-plugin
+%pom_remove_plugin -r :spotless-maven-plugin
 
 %build
 %mvn_build -j -f
