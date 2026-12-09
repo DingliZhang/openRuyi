@@ -35,6 +35,7 @@ cat > zstd-jni.pom <<'POM'
 POM
 %build
 install -d target/classes target/native-build
+export JAVA_HOME=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")
 (cd target/native-build && cmake ../../ && make %{?_smp_mflags})
 find src/main/java -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/java-sources
 javac --release 11 -encoding UTF-8 -d target/classes @target/java-sources
