@@ -21,7 +21,7 @@ BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.esotericsoftware:kryo) = 5.6.2
 BuildRequires:  mvn(commons-collections:commons-collections) = 3.2.2
-BuildRequires:  mvn(org.apache.commons:commons-compress) = 1.26.0
+BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.roaringbitmap:RoaringBitmap) = 1.3.0
 BuildRequires:  mvn(org.snakeyaml:snakeyaml-engine) = 2.6
@@ -61,22 +61,12 @@ a distributed runtime.
 %pom_remove_plugin -r :maven-remote-resources-plugin
 %pom_remove_plugin org.apache.maven.plugins:maven-compiler-plugin flink-core || true
 python3 - <<'PYEOF'
-p = 'flink-core/src/main/java/org/apache/flink/api/common/io/FileInputFormat.java'
-s = open(p).read()
-s = s.replace('import org.apache.flink.api.common.io.compression.XZInputStreamFactory;\n', '')
-s = s.replace('            XZInputStreamFactory.getInstance(),\n', '')
-open(p, 'w').write(s)
-import os
-path = 'flink-core/src/main/java/org/apache/flink/api/common/io/compression/XZInputStreamFactory.java'
-if os.path.exists(path):
-    os.unlink(path)
-PYEOF
-python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
 s = open(p).read()
 s = re.sub(r'(<artifactId>maven-remote-resources-plugin</artifactId>\s*<version>)3\.2\.0(</version>)', r'\g<1>3.1.0\g<2>', s)
 s = re.sub(r'(<artifactId>commons-text</artifactId>\s*<version>)1\.10\.0(</version>)', r'\g<1>1.14.0\g<2>', s)
+s = re.sub(r'(<artifactId>commons-compress</artifactId>\s*<version>)1\.26\.0(</version>)', r'\g<1>1.28.0\g<2>', s)
 open(p, 'w').write(s)
 PYEOF
 %pom_disable_module flink-quickstart
