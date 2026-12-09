@@ -128,6 +128,7 @@ Spark Connect are not part of this reduced build.
 %pom_remove_dep -r org.apache.zookeeper:zookeeper
 %pom_remove_dep -r org.xerial.snappy:snappy-java
 %pom_remove_dep -r org.glassfish.jersey.inject:jersey-hk2
+%pom_remove_dep -r com.github.scopt:scopt_2.13
 %pom_disable_module graphx
 %pom_disable_module mllib
 %pom_disable_module mllib-local
