@@ -25,6 +25,7 @@ iterators, comparators, and utilities to the Java Collections Framework.
 
 %prep
 %autosetup -n commons-collections4-%{version}-src
+sed -i 's/\r$//' RELEASE-NOTES.txt
 
 # This standalone library has no dependencies for its compiled classes.
 %pom_remove_parent
