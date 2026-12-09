@@ -250,11 +250,12 @@ plugin = '''<plugin>
             </executions>
           </plugin>'''
 pattern = re.compile(r'(?ms)^\s*<plugin>\s*<groupId>com\.github\.os72</groupId>\s*<artifactId>protoc-jar-maven-plugin</artifactId>.*?</plugin>')
-s, count = pattern.subn(plugin, s)
+s, count = pattern.subn('', s)
 if count < 1:
     raise SystemExit('protoc-jar-maven-plugin block not found')
 open(p, 'w').write(s)
 PYEOF
+%{_libexecdir}/protobuf25/protoc -Icore/src/main/protobuf --java_out=core/src/main/java core/src/main/protobuf/org/apache/spark/status/protobuf/store_types.proto
 
 %build
 export JAVA_HOME=%{java_home}
