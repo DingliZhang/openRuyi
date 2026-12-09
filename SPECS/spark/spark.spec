@@ -47,7 +47,7 @@ sed -i \
     -e 's|<fasterxml.jackson.version>2.21.2</fasterxml.jackson.version>|<fasterxml.jackson.version>2.14.3</fasterxml.jackson.version>|' \
     -e 's|<artifactId>maven-bundle-plugin</artifactId>|<artifactId>maven-bundle-plugin</artifactId>|' \
     pom.xml
-sed -i 's|<maven-remote-resources-plugin.version>3.3.0</maven-remote-resources-plugin.version>|<maven-remote-resources-plugin.version>3.1.0</maven-remote-resources-plugin.version>|' pom.xml
+sed -i '0,|<properties>|s||<properties>\n    <version.maven-remote-resources-plugin>3.1.0</version.maven-remote-resources-plugin>|' pom.xml
 rm -f .mvn/extensions.xml
 
 %build
