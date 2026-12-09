@@ -149,7 +149,6 @@ import os
 for path in [
     base + '/oncrpc',
     base + '/portmap',
-    base + '/http',
     base + '/ha/ActiveStandbyElector.java',
     base + '/ha/ZKFailoverController.java',
     base + '/ha/ZKFCRpcServer.java',
@@ -172,6 +171,18 @@ for path in [
         shutil.rmtree(path)
     elif os.path.exists(path):
         os.unlink(path)
+
+httpdir = base + '/http'
+if os.path.isdir(httpdir):
+    import shutil
+    for root, dirs, files in os.walk(httpdir, topdown=False):
+        for name in files:
+            if os.path.relpath(os.path.join(root, name), httpdir) != 'HttpConfig.java':
+                os.unlink(os.path.join(root, name))
+        for name in dirs:
+            path = os.path.join(root, name)
+            if os.path.isdir(path) and not os.listdir(path):
+                os.rmdir(path)
 
 p = base + '/fs/CommonConfigurationKeys.java'
 s = open(p).read()
@@ -232,6 +243,12 @@ s = open(p).read()
 s = s.replace('import org.apache.log4j.LogManager;\n', '')
 s = s.replace('          LogManager.shutdown();\n', '')
 open(p, 'w').write(s)
+p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-api/src/main/java/org/apache/hadoop/yarn/conf/YarnConfiguration.java'
+s = open(p).read()
+s = s.replace('import org.apache.hadoop.ha.ActiveStandbyElector;\n', '')
+s = s.replace('{@link ActiveStandbyElector}', 'the ZooKeeper active-standby elector')
+open(p, 'w').write(s)
+
 PATCH_CLIENT_SERVER
 python3 - <<'PATCH'
 p = 'hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java'
