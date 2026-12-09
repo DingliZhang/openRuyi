@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 %global maven_central_mirror https://maven.aliyun.com/repository/central
 Name:           apache-commons-compress
-Version:        1.26.0
+Version:        1.28.0
 Release:        %autorelease
 Summary:        Apache Commons Compress compression library
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-compress/
 VCS:            git:https://github.com/apache/commons-compress.git
-#!RemoteAsset:  sha256:e5f7753743ae75d4d76ca1bd437343ccdfc79f963afc6e0ab77f6cbec184f0a7
+#!RemoteAsset:  sha256:6de9de4559f12bba6d41789c72f6a2a424514f2d2a3f7f49e2a3c52414db9632
 Source0:        %{maven_central_mirror}/org/apache/commons/commons-compress/%{version}/commons-compress-%{version}-sources.jar
 BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
@@ -43,7 +43,7 @@ org/apache/commons/compress/utils/InputStreamStatistics.java
 org/apache/commons/compress/utils/OsgiUtils.java
 SRCS
 find org/apache/commons/compress/compressors/bzip2 org/apache/commons/compress/compressors/zstandard -type f -name '*.java' ! -name 'package-info.java' | LC_ALL=C sort >> sources
-javac --release 11 -encoding UTF-8 -cp /usr/share/java/commons-io.jar:/usr/share/java/zstd-jni.jar -d target/classes @sources
+javac --release 11 -encoding UTF-8 -cp /usr/share/java/commons-io/commons-io.jar:/usr/lib/java/zstd-jni/zstd-jni.jar -d target/classes @sources
 jar --create --file target/commons-compress.jar -C target/classes .
 %mvn_artifact commons-compress.pom target/commons-compress.jar
 %install
