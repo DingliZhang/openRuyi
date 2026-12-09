@@ -46,6 +46,12 @@ a distributed runtime.
 # FLINK-40459 enables Maven 3.9 upstream. Keep the Java and dependency checks.
 %pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
+%pom_disable_module flink-quickstart
+%pom_disable_module flink-python
+%pom_disable_module flink-walkthroughs
+%pom_disable_module flink-docs
+%pom_disable_module flink-gs-fs-hadoop flink-filesystems
+%pom_disable_module flink-parquet flink-formats
 
 # The package build skips Maven tests, so the reactor does not produce test JARs.
 python3 - <<'PYEOF'
