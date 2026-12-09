@@ -4,21 +4,21 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global scala212_version 2.12.20
-%global scala213_version 2.13.17
-%global java_home        %{_prefix}/lib64/jvm/java-17-openjdk
+%global scala212_version 2.12.21
+%global scala213_version 2.13.18
+%global java_home        %{_prefix}/lib64/jvm/java-25-openjdk
 
 Name:           scala-xml
-Version:        2.3.0
+Version:        2.5.0
 Release:        %autorelease
 Summary:        XML processing library for Scala 2.13
 License:        Apache-2.0
 URL:            https://github.com/scala/scala-xml
-#!RemoteAsset:  sha256:5c85afdbda62235c15e491979a061ed0655ca306a9f891a4ec8a1cfec0cec71c
+#!RemoteAsset:  sha256:9d7f38f03592b42cec5cafa037808b67114a16ebc92ecebff1f34fe3f6eaae13
 Source0:        https://github.com/scala/scala-xml/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
-BuildRequires:  java-17-openjdk-devel
+BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  scala212-bootstrap
 BuildRequires:  scala213-bootstrap
