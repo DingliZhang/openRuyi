@@ -26,9 +26,9 @@ BuildRequires:  javapackages-bootstrap
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.velocity:velocity-master:pom:)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 %endif
+BuildRequires:  mvn(org.apache.velocity:velocity-master:pom:4)
 
 %description
 Apache Velocity renders text templates from Java objects. It is used by
