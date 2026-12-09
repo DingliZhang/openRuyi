@@ -34,7 +34,7 @@ cp -p %{SOURCE1} LICENSE
 install -d target/classes
 find org -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/sources
 javac --release 8 -encoding UTF-8 -d target/classes @target/sources
-find . -type f ! -name '*.java' ! -path './META-INF/MANIFEST.MF' ! -path './META-INF/maven/*' ! -path './META-INF/versions/*' -exec cp --parents {} target/classes \;
+find . -path './target' -prune -o -type f ! -name '*.java' ! -path './META-INF/MANIFEST.MF' ! -path './META-INF/maven/*' ! -path './META-INF/versions/*' -exec cp --parents {} target/classes \;
 jar --create --file target/bcprov-jdk18on.jar -C target/classes .
 %mvn_artifact %{SOURCE2} target/bcprov-jdk18on.jar
 

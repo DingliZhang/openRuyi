@@ -36,7 +36,7 @@ rm -rf com/ctc/wstx/msv com/ctc/wstx/osgi
 install -d target/classes
 find . -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/sources
 javac --release 8 -encoding UTF-8 -cp "$(xmvn-resolve org.codehaus.woodstox:stax2-api)" -d target/classes @target/sources
-find . -type f ! -name '*.java' ! -path './META-INF/MANIFEST.MF' ! -path './META-INF/maven/*' -exec cp --parents {} target/classes \;
+find . -path './target' -prune -o -type f ! -name '*.java' ! -path './META-INF/MANIFEST.MF' ! -path './META-INF/maven/*' -exec cp --parents {} target/classes \;
 jar --create --file target/woodstox-core.jar -C target/classes .
 %mvn_artifact %{SOURCE2} target/woodstox-core.jar
 
