@@ -29,7 +29,6 @@ BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(io.netty:netty-all)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(org.apache.yetus:audience-annotations) = 0.15.1
-BuildRequires:  mvn(org.eclipse.jetty:jetty-client) = 9.4.58.v20250814
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 9.4.58.v20250814
 BuildRequires:  mvn(org.eclipse.jetty:jetty-io) = 9.4.58.v20250814
 BuildRequires:  mvn(org.eclipse.jetty:jetty-security) = 9.4.58.v20250814
@@ -48,6 +47,7 @@ cp -p %{SOURCE2} LICENSE
 mkdir parser-src
 (cd parser-src && unzip -q ../zookeeper-jute-sources.jar 'org/apache/jute/compiler/generated/*.java')
 cp -a parser-src/org/apache/jute/compiler/generated/*.java zookeeper-jute/src/main/java/org/apache/jute/compiler/generated/
+rm -rf zookeeper-server/src/main/java/org/apache/zookeeper/server/controller
 python3 - <<'PATCH'
 import os
 # Process the upstream filtered version template.
@@ -95,7 +95,7 @@ javac --release 11 -encoding UTF-8 -cp "$aud" -d target/jute-classes @target/jut
 cp zookeeper-jute/src/main/resources/zookeeper.jute target/
 (cd target/generated && java -cp "../jute-classes:$aud" org.apache.jute.compiler.generated.Rcc --language java ../zookeeper.jute)
 cp_dep() { xmvn-resolve "$1" 2>/dev/null || true; }
-cp="$(echo $(cp_dep com.github.spotbugs:spotbugs-annotations) $(cp_dep commons-cli:commons-cli) $(cp_dep commons-io:commons-io) $(cp_dep io.dropwizard.metrics:metrics-core) $(cp_dep io.netty:netty-all) $(cp_dep javax.servlet:javax.servlet-api) $(cp_dep org.eclipse.jetty:jetty-server:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-servlet:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-client:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-security:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-http:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-io:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-util:9.4.58.v20250814) $(cp_dep com.fasterxml.jackson.core:jackson-annotations) $(cp_dep com.fasterxml.jackson.core:jackson-core) $(cp_dep com.fasterxml.jackson.core:jackson-databind) $(cp_dep org.jline:jline) $(cp_dep org.slf4j:slf4j-api) | tr ' ' ':')"
+cp="$(echo $(cp_dep com.github.spotbugs:spotbugs-annotations) $(cp_dep commons-cli:commons-cli) $(cp_dep commons-io:commons-io) $(cp_dep io.dropwizard.metrics:metrics-core) $(cp_dep io.netty:netty-all) $(cp_dep javax.servlet:javax.servlet-api) $(cp_dep org.eclipse.jetty:jetty-server:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-servlet:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-security:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-http:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-io:9.4.58.v20250814) $(cp_dep org.eclipse.jetty:jetty-util:9.4.58.v20250814) $(cp_dep com.fasterxml.jackson.core:jackson-annotations) $(cp_dep com.fasterxml.jackson.core:jackson-core) $(cp_dep com.fasterxml.jackson.core:jackson-databind) $(cp_dep org.jline:jline) $(cp_dep org.slf4j:slf4j-api) | tr ' ' ':')"
 cp="$cp:$aud:target/jute-classes"
 cp -a zookeeper-server/src/main/java/. target/server-src
 cp -a target/generated/org target/server-src/
