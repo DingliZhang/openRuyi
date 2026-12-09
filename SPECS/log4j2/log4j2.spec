@@ -256,7 +256,8 @@ compile_module() {
     artifact="$2"
     extra_cp="$3"
     install -d "$module/classes"
-    (cd "$module" && find org -type f -name '*.java' ! -name module-info.java -print 2>/dev/null | LC_ALL=C sort > sources)
+    (cd "$module" && find org -type f -name '*.java' ! -name module-info.java -print 2>/dev/null | LC_ALL=C sort > sources.tmp)
+    sed "s|^|$module/|" "$module/sources.tmp" > "$module/sources"
     javac --release 8 -encoding UTF-8 -cp "$extra_cp" -d "$module/classes" @"$module/sources"
     (cd "$module" && find . -type f ! -name '*.java' ! -name sources ! -name "$artifact.pom" -print0 | tar --null -cf - -T -) | \
         (cd "$module/classes" && tar xf -)
