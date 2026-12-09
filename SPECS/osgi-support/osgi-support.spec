@@ -16,6 +16,10 @@ Source0:        %{maven_central_mirror}/org/osgi/org.osgi.core/6.0.0/org.osgi.co
 Source1:        %{maven_central_mirror}/org/glassfish/hk2/osgi-resource-locator/1.0.3/osgi-resource-locator-1.0.3-sources.jar
 #!RemoteAsset:  sha256:6e1f002892b81cbe0647019b150c8a056efc1add565671a4f8af629b6cd2cc7b
 Source2:        https://raw.githubusercontent.com/jakartaee/servlet/5.0.0/LICENSE.md
+#!RemoteAsset:  sha256:9dd6798709f0c1a4108951153ce43d96777b1bcd5ea27a1d510bb60e5177e9bf
+Source3:        %{maven_central_mirror}/org/osgi/org.osgi.annotation.versioning/1.1.2/org.osgi.annotation.versioning-1.1.2-sources.jar
+#!RemoteAsset:  sha256:e6721114ac9c07c66b81cf917656b591aeccd42a23fb1942742b760546723d6b
+Source4:        %{maven_central_mirror}/org/osgi/org.osgi.annotation.bundle/2.0.0/org.osgi.annotation.bundle-2.0.0-sources.jar
 BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
@@ -24,9 +28,11 @@ BuildRequires:  unzip
 OSGi core API and the HK2 OSGi resource locator used by Jersey.
 %prep
 %autosetup -c -T
-install -d osgi-core resource-locator
+install -d osgi-core resource-locator annotation-versioning annotation-bundle
 (cd osgi-core && unzip -q %{SOURCE0})
 (cd resource-locator && unzip -q %{SOURCE1})
+(cd annotation-versioning && unzip -q %{SOURCE3})
+(cd annotation-bundle && unzip -q %{SOURCE4})
 cp -p osgi-core/LICENSE LICENSE-osgi
 cp -p %{SOURCE2} LICENSE-epl
 cat > org.osgi.core.pom <<'POM'
@@ -44,7 +50,12 @@ compile_one() {
     javac --release 11 -encoding UTF-8 -d "target/$module-classes" @"target/$module-sources"
     jar --create --file "target/$artifact.jar" -C "target/$module-classes" .
 }
-compile_one osgi-core org.osgi.core
+compile_one annotation-versioning osgi-annotation-versioning
+compile_one annotation-bundle osgi-annotation-bundle
+install -d target/osgi-core-classes
+find osgi-core -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/osgi-core-sources
+javac --release 11 -encoding UTF-8 -cp target/osgi-annotation-versioning.jar:target/osgi-annotation-bundle.jar -d target/osgi-core-classes @target/osgi-core-sources
+jar --create --file target/org.osgi.core.jar -C target/osgi-core-classes .
 compile_one resource-locator osgi-resource-locator
 %mvn_artifact org.osgi.core.pom target/org.osgi.core.jar
 %mvn_artifact osgi-resource-locator.pom target/osgi-resource-locator.jar
