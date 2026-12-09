@@ -203,13 +203,16 @@ treelayout=$(xmvn-resolve org.abego.treelayout:org.abego.treelayout.core:1.0.3)
 icu=$(xmvn-resolve com.ibm.icu:icu4j:77.1)
 antlr_cp="$antlr_tool:$antlr_runtime:$antlr3_runtime:$st4:$treelayout:$icu"
 antlr_src=sql/api/src/main/antlr4/org/apache/spark/sql/catalyst/parser
-antlr_out=sql/api/src/main/java
+antlr_out=target/generated-antlr
+antlr_java=sql/api/src/main/java/org/apache/spark/sql/catalyst/parser
+install -d "$antlr_out" "$antlr_java"
 java -cp "$antlr_cp" org.antlr.v4.Tool \
     -visitor -package org.apache.spark.sql.catalyst.parser \
     -lib "$antlr_src" -o "$antlr_out" "$antlr_src/SqlBaseLexer.g4"
 java -cp "$antlr_cp" org.antlr.v4.Tool \
     -visitor -package org.apache.spark.sql.catalyst.parser \
-    -lib "$antlr_src" -o "$antlr_out" "$antlr_src/SqlBaseParser.g4"
+    -lib "$antlr_out" -o "$antlr_out" "$antlr_src/SqlBaseParser.g4"
+find "$antlr_out" -type f -name '*.java' -exec cp -p '{}' "$antlr_java/" ';'
 python3 - <<'PYEOF'
 # Snappy compression is omitted because the upstream snappy-java source archive
 # depends on a missing native-source submodule. LZ4 remains the fallback codec.
