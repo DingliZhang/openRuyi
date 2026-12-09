@@ -21,11 +21,8 @@ BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  mvn(org.apache:apache:pom:21)
 BuildRequires:  mvn(org.apache:apache-jar-resource-bundle)
 BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.apache.rat:apache-rat-plugin)
 
 Provides:       bundled(avro) = 1.11.4
 Provides:       bundled(guava) = 33.4.8
@@ -37,6 +34,11 @@ Buffers to isolate their classes from applications that use the same libraries.
 
 %prep
 %autosetup -n hadoop-thirdparty-%{version}-src
+%pom_remove_plugin org.apache.rat:apache-rat-plugin
+%pom_remove_plugin org.apache.felix:maven-bundle-plugin
+%pom_remove_plugin org.apache.maven.plugins:maven-site-plugin
+%pom_remove_plugin org.apache.maven.plugins:maven-enforcer-plugin
+%pom_remove_plugin org.owasp:dependency-check-maven
 
 %build
 %mvn_build -j
