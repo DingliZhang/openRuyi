@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           avro
+Version:        1.11.4
+Release:        %autorelease
+Summary:        Apache Avro Java serialization library and Maven plugin
+License:        Apache-2.0
+URL:            https://avro.apache.org/
+VCS:            git:https://github.com/apache/avro.git
+#!RemoteAsset:  sha256:b9ccb61994b7827f84cbbcf66f3a15b536d08aee079e43d26226650382164d8c
+Source0:        https://archive.apache.org/dist/avro/avro-%{version}/avro-src-%{version}.tar.gz
+# Downstream-only: omit codecs requiring unavailable native JNI packages.
+Patch0:         avro-no-snappy-zstd.patch
+BuildArch:      noarch
+
+BuildRequires:  javacc
+BuildRequires:  javapackages-bootstrap
+BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core:2.14.3)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind:2.14.3)
+BuildRequires:  mvn(org.apache.ant:ant:1.10.15)
+BuildRequires:  mvn(org.apache.commons:commons-compress:1.28.0)
+BuildRequires:  mvn(org.apache.commons:commons-text:1.14.0)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
+BuildRequires:  mvn(org.apache.maven.shared:file-management:3.1.0)
+BuildRequires:  mvn(org.apache.velocity:velocity-engine-core:2.4.1)
+BuildRequires:  mvn(org.slf4j:slf4j-api:1.7.36)
+BuildRequires:  mvn(org.tukaani:xz:1.12)
+
+%description
+Apache Avro is a data serialization system. This package builds the core Java
+library, compiler, and Maven plugin needed by the Hadoop ecosystem. The Snappy
+and Zstandard codecs are omitted because their JNI dependencies are not yet
+available in openRuyi.
+
+%prep
+%autosetup -n avro-src-%{version} -p1
+rm lang/java/avro/src/main/java/org/apache/avro/file/{SnappyCodec,ZstandardCodec,ZstandardLoader}.java
+sed -i 's|<packaging>bundle</packaging>|<packaging>jar</packaging>|' \
+    lang/java/avro/pom.xml lang/java/compiler/pom.xml
+%pom_xpath_set pom:properties/pom:maven-plugin-plugin.version 3.9.0
+%pom_xpath_set pom:properties/pom:maven-surefire-plugin.version 3.2.2
+for prop in velocity.version=2.4.1 commons-text.version=1.14.0 commons-compress.version=1.28.0 tukaani.version=1.12 maven-core.version=3.9.11 ant.version=1.10.15 javacc-plugin.version=3.0.1; do
+    name=${prop%%=*}
+    value=${prop#*=}
+    %pom_xpath_set "pom:properties/pom:${name}" "$value" lang/java
+done
+%pom_remove_plugin org.apache.rat:apache-rat-plugin || true
+%pom_remove_plugin org.apache.maven.plugins:maven-enforcer-plugin || true
+%pom_remove_plugin org.apache.maven.plugins:maven-gpg-plugin || true
+%pom_remove_plugin org.apache.maven.plugins:maven-checkstyle-plugin lang/java || true
+%pom_remove_plugin com.diffplug.spotless:spotless-maven-plugin lang/java || true
+%pom_remove_plugin org.cyclonedx:cyclonedx-maven-plugin lang/java || true
+%pom_remove_plugin org.apache.felix:maven-bundle-plugin lang/java || true
+%pom_remove_plugin org.codehaus.mojo:exec-maven-plugin lang/java/compiler || true
+%pom_remove_plugin org.codehaus.mojo:build-helper-maven-plugin lang/java/compiler || true
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-plugin-plugin']/pom:executions/pom:execution[pom:id='generated-helpmojo']" lang/java/maven-plugin || true
+%pom_remove_dep org.xerial.snappy:snappy-java lang/java/avro || true
+%pom_remove_dep com.github.luben:zstd-jni lang/java/avro || true
+%pom_remove_dep org.hamcrest:hamcrest-library lang/java/avro || true
+%pom_remove_dep org.mockito:mockito-core lang/java/avro || true
+%pom_remove_dep org.apache.maven:maven-compat lang/java/maven-plugin || true
+%pom_remove_dep org.apache.maven.plugin-testing:maven-plugin-testing-tools lang/java/maven-plugin || true
+%pom_remove_dep org.apache.maven.plugin-testing:maven-plugin-testing-harness lang/java/maven-plugin || true
+
+%build
+%mvn_build -j -f -- -pl :avro,:avro-compiler,:avro-maven-plugin -am
+
+%install
+%mvn_install
+
+%check
+jar tf lang/java/avro/target/avro-%{version}.jar | grep -Fx 'org/apache/avro/Schema.class'
+jar tf lang/java/compiler/target/avro-compiler-%{version}.jar | grep -Fx 'org/apache/avro/compiler/specific/SpecificCompiler.class'
+jar tf lang/java/maven-plugin/target/avro-maven-plugin-%{version}.jar | grep -Fx 'org/apache/avro/mojo/SchemaMojo.class'
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE.txt NOTICE.txt
+
+%changelog
+%autochangelog
