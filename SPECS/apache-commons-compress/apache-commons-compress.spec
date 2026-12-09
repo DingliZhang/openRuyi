@@ -20,35 +20,50 @@ BuildRequires:  unzip
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
+BuildRequires:  mvn(org.ow2.asm:asm)
+BuildRequires:  mvn(org.tukaani:xz)
 %description
 Apache Commons Compress provides compression stream implementations. This
-bootstrap build contains the core stream interfaces plus the bzip2 and
-Zstandard codecs needed by Apache Flink. Other archive formats and optional
-compression backends are outside this bootstrap package.
+bootstrap build contains the core archive formats and codecs needed by XMvn
+and Apache Flink. Brotli, LZ4, and Snappy compression backends are outside
+this bootstrap package because their native Java dependencies are not yet
+packaged.
 %prep
 %autosetup -c -T
 unzip -q %{SOURCE0}
 cp -p META-INF/LICENSE.txt LICENSE.txt
 cp -p META-INF/NOTICE.txt NOTICE.txt
 cat > commons-compress.pom <<'POM'
-<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>commons-io</groupId><artifactId>commons-io</artifactId><version>2.20.0</version></dependency><dependency><groupId>com.github.luben</groupId><artifactId>zstd-jni</artifactId><version>1.5.7-6</version></dependency></dependencies></project>
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>commons-io</groupId><artifactId>commons-io</artifactId><version>2.20.0</version></dependency><dependency><groupId>org.apache.commons</groupId><artifactId>commons-lang3</artifactId><version>3.19.0</version></dependency><dependency><groupId>org.ow2.asm</groupId><artifactId>asm</artifactId><version>9.9.1</version></dependency><dependency><groupId>org.tukaani</groupId><artifactId>xz</artifactId><version>1.12</version></dependency><dependency><groupId>com.github.luben</groupId><artifactId>zstd-jni</artifactId><version>1.5.7-6</version></dependency></dependencies></project>
 POM
+python3 - <<'PYCODEC'
+import re
+p = 'org/apache/commons/compress/compressors/CompressorStreamFactory.java'
+s = open(p).read()
+s = re.sub(r'import org\.apache\.commons\.compress\.compressors\.(?:brotli|lz4|snappy)\.[^\n]+\n', '', s)
+for name in ['SNAPPY_FRAMED', 'LZ4_FRAMED']:
+    pattern = r'\n        if \(compressorNames\.contains\(' + name + r'\) && [^\n]+\) \{\n(?:.|\n)*?\n        \}'
+    s = re.sub(pattern, '', s, count=1)
+for name in ['BROTLI', 'SNAPPY_RAW', 'SNAPPY_FRAMED', 'LZ4_BLOCK', 'LZ4_FRAMED']:
+    pattern = r'\n            if \(' + name + r'\.equalsIgnoreCase\(name\)\) \{\n(?:.|\n)*?\n            \}'
+    s = re.sub(pattern, '', s)
+open(p, 'w').write(s)
+PYCODEC
+
 %build
 install -d target/classes
-cat > sources <<'SRCS'
-org/apache/commons/compress/CompressFilterOutputStream.java
-org/apache/commons/compress/compressors/CompressorInputStream.java
-org/apache/commons/compress/compressors/CompressorOutputStream.java
-org/apache/commons/compress/compressors/FileNameUtil.java
-org/apache/commons/compress/utils/BitInputStream.java
-org/apache/commons/compress/utils/InputStreamStatistics.java
-org/apache/commons/compress/utils/OsgiUtils.java
-SRCS
-find org/apache/commons/compress/compressors/bzip2 org/apache/commons/compress/compressors/zstandard -type f -name '*.java' ! -name 'package-info.java' | LC_ALL=C sort >> sources
+find org/apache/commons/compress -type f -name '*.java' \
+    ! -name 'package-info.java' \
+    ! -path '*/compressors/brotli/*' \
+    ! -path '*/compressors/lz4/*' \
+    ! -path '*/compressors/snappy/*' \
+    -print | LC_ALL=C sort > sources
 IO_JAR=$(find /usr/share/java /usr/lib/java -name 'commons-io*.jar' 2>/dev/null | LC_ALL=C sort | head -1)
 LANG_JAR=$(find /usr/share/java /usr/lib/java -name 'commons-lang3*.jar' 2>/dev/null | LC_ALL=C sort | head -1)
 ZSTD_JAR=$(find /usr/share/java /usr/lib/java -path '*zstd-jni/zstd-jni.jar' 2>/dev/null | LC_ALL=C sort | head -1)
-javac --release 11 -encoding UTF-8 -cp "$IO_JAR:$LANG_JAR:$ZSTD_JAR" -d target/classes @sources
+XZ_JAR=$(find /usr/share/java /usr/lib/java -name 'xz*.jar' 2>/dev/null | LC_ALL=C sort | head -1)
+ASM_JAR=$(find /usr/share/java /usr/lib/java -name 'asm-9*.jar' ! -name 'asm-all*' 2>/dev/null | LC_ALL=C sort | head -1)
+javac --release 11 -encoding UTF-8 -cp "$IO_JAR:$LANG_JAR:$ZSTD_JAR:$XZ_JAR:$ASM_JAR" -d target/classes @sources
 jar --create --file target/commons-compress.jar -C target/classes .
 %mvn_artifact commons-compress.pom target/commons-compress.jar
 %install
@@ -56,7 +71,7 @@ jar --create --file target/commons-compress.jar -C target/classes .
 %check
 jar tf target/commons-compress.jar | grep -Fx 'org/apache/commons/compress/compressors/zstandard/ZstdCompressorInputStream.class'
 jar tf target/commons-compress.jar | grep -Fx 'org/apache/commons/compress/compressors/bzip2/BZip2CompressorInputStream.class'
-! jar tf target/commons-compress.jar | grep -q 'archivers/tar'
+jar tf target/commons-compress.jar | grep -Fx 'org/apache/commons/compress/archivers/zip/ZipArchiveOutputStream.class'
 %files -f .mfiles
 %doc NOTICE.txt
 %license LICENSE.txt
