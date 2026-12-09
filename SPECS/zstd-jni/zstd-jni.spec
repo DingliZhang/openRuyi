@@ -30,6 +30,7 @@ public final class ZstdVersion {
     }
 }
 JAVA
+echo 'include_directories("/usr/lib64/jvm/java-25-openjdk/include" "/usr/lib64/jvm/java-25-openjdk/include/linux")' >> CMakeLists.txt
 cat > zstd-jni.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.github.luben</groupId><artifactId>zstd-jni</artifactId><version>1.5.7-6</version><packaging>jar</packaging></project>
 POM
