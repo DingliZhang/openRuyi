@@ -43,7 +43,7 @@ POM
 %build
 install -d target/classes
 find com -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > sources
-javac --release 8 -encoding UTF-8 -d target/classes @sources
+javac -source 8 -target 8 -encoding UTF-8 -d target/classes @sources
 cp -a META-INF target/classes/ 2>/dev/null || true
 jar --create --file target/disruptor.jar -C target/classes .
 %mvn_artifact disruptor.pom target/disruptor.jar
