@@ -45,6 +45,14 @@ backed YARN Timeline Service.
 %autosetup -n hadoop-%{version}-src
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
+# Keep the reduced client reactor offline-resolvable. Distribution, cloud,
+# tool, and minicluster modules are not dependencies of the Hadoop client
+# artifacts, but Maven still reads their POMs when they remain in the root
+# aggregator.
+%pom_disable_module hadoop-tools
+%pom_disable_module hadoop-minicluster
+%pom_disable_module hadoop-cloud-storage-project
+%pom_disable_module hadoop-dist
 
 %build
 export HADOOP_PROTOC_PATH=%{_libexecdir}/protobuf25/protoc
