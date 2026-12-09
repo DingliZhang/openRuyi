@@ -46,6 +46,7 @@ SQL CLI, and YARN integration.
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :scalastyle-maven-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
+%pom_remove_plugin -r :scalatest-maven-plugin
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 sed -i \
     -e 's|<fasterxml.jackson.version>2.21.2</fasterxml.jackson.version>|<fasterxml.jackson.version>2.14.3</fasterxml.jackson.version>|' \
