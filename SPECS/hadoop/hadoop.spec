@@ -82,6 +82,7 @@ rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/
 python3 - <<'PYEOF'
 import os, re
 for pom, modules in {
+    'pom.xml': ['hadoop-cloud-storage-project'],
     'hadoop-yarn-project/hadoop-yarn/pom.xml': ['hadoop-yarn-csi'],
     'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/pom.xml': [
         'hadoop-yarn-server-timelineservice-hbase',
