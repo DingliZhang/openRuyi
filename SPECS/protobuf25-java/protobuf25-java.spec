@@ -6,7 +6,7 @@
 
 %global protobuf_version 25.5
 
-Name:           protobuf-java25
+Name:           protobuf25-java
 Version:        3.%{protobuf_version}
 Release:        %autorelease
 Summary:        Protocol Buffers Java runtime for the Protobuf 25 compiler
