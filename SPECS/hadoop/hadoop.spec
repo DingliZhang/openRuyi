@@ -79,6 +79,7 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
+%pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:compilerArgs" hadoop-common-project/hadoop-annotations/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
 
 # The container-storage-interface plugin and the HBase-backed timeline service
