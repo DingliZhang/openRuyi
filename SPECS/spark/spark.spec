@@ -83,6 +83,7 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 11.0.26
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 11.0.26
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 11.0.26
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax) = 11.0.26
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 3.0.0
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common) = 3.0.18
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client) = 3.0.18
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server) = 3.0.18
@@ -179,6 +180,26 @@ s = s.replace('val FALLBACK_COMPRESSION_CODEC = SNAPPY', 'val FALLBACK_COMPRESSI
 start = s.index('/**\n * :: DeveloperApi ::\n * Snappy implementation')
 end = s.index('/**\n * :: DeveloperApi ::\n * ZStandard implementation')
 s = s[:start] + s[end:]
+open(p, 'w').write(s)
+PYEOF
+python3 - <<'PYEOF'
+# Make the JAX-RS API explicit. The reduced offline Maven metadata does not
+# always propagate transitive dependencies onto the Scala compiler classpath.
+p = 'core/pom.xml'
+s = open(p).read()
+needle = '''    <dependency>
+      <groupId>org.glassfish.jersey.core</groupId>
+      <artifactId>jersey-common</artifactId>
+    </dependency>
+'''
+replacement = '''    <dependency>
+      <groupId>jakarta.ws.rs</groupId>
+      <artifactId>jakarta.ws.rs-api</artifactId>
+      <version>3.0.0</version>
+    </dependency>
+''' + needle
+if 'jakarta.ws.rs-api' not in s:
+    s = s.replace(needle, replacement)
 open(p, 'w').write(s)
 PYEOF
 python3 - <<'PYEOF'
