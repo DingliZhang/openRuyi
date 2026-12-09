@@ -236,6 +236,19 @@ for root in ['examples/src/main/java', 'examples/src/main/scala']:
         if not os.listdir(dirpath):
             os.rmdir(dirpath)
 
+# SQL is outside this bootstrap reactor, so use the core-only Pi examples.
+p = 'examples/src/main/scala/org/apache/spark/examples/SparkPi.scala'
+s = open(p).read()
+s = s.replace('import org.apache.spark.sql.SparkSession', 'import org.apache.spark.{SparkConf, SparkContext}')
+s = s.replace('    val spark = SparkSession\n      .builder()\n      .appName("Spark Pi")\n      .getOrCreate()\n', '    val spark = new SparkContext(new SparkConf().setAppName("Spark Pi"))\n')
+open(p, 'w').write(s)
+p = 'examples/src/main/java/org/apache/spark/examples/JavaSparkPi.java'
+s = open(p).read()
+s = s.replace('import org.apache.spark.sql.SparkSession;', 'import org.apache.spark.SparkConf;')
+s = s.replace('    SparkSession spark = SparkSession\n      .builder()\n      .appName("JavaSparkPi")\n      .getOrCreate();\n\n    JavaSparkContext jsc = new JavaSparkContext(spark.sparkContext());\n', '    JavaSparkContext jsc = new JavaSparkContext(\n        new SparkConf().setAppName("JavaSparkPi"));\n')
+s = s.replace('    spark.stop();', '    jsc.stop();')
+open(p, 'w').write(s)
+
 # Reduce the reactor to the modules needed by core Spark, SparkPi, the launcher,
 # assembly, and YARN.  SQL/Arrow, streaming, connect, Kafka, Avro, protobuf,
 # and REPL support are outside this bootstrap package.
