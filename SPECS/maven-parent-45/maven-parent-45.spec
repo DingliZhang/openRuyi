@@ -39,12 +39,12 @@ package installs alongside other versions of the parent POMs.
 %mvn_compat_version org.apache.maven.plugins:maven-plugins %{version}
 %mvn_compat_version org.apache.maven.shared:maven-shared-components %{version}
 %mvn_compat_version org.apache.maven.skins:maven-skins %{version}
-%mvn_artifact pom.xml
-%mvn_artifact doxia-tools/pom.xml
-%mvn_artifact maven-extensions/pom.xml
-%mvn_artifact maven-plugins/pom.xml
-%mvn_artifact maven-shared-components/pom.xml
-%mvn_artifact maven-skins/pom.xml
+%mvn_artifact -Dtype=pom pom.xml
+%mvn_artifact -Dtype=pom doxia-tools/pom.xml
+%mvn_artifact -Dtype=pom maven-extensions/pom.xml
+%mvn_artifact -Dtype=pom maven-plugins/pom.xml
+%mvn_artifact -Dtype=pom maven-shared-components/pom.xml
+%mvn_artifact -Dtype=pom maven-skins/pom.xml
 
 %install
 %mvn_install
