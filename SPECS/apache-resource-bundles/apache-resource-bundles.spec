@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# XMvn records a Java version for resource-only JARs with no class files.
+%global __requires_exclude ^java-headless([[:space:]]|$)
+
 Name:           apache-resource-bundles
 Version:        1.8
 Release:        %autorelease
