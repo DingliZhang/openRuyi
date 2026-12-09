@@ -36,6 +36,13 @@ mkdir minlog-src reflectasm-src
 cp -a minlog-src/com/esotericsoftware/minlog com/esotericsoftware/
 cp -a reflectasm-src/com/esotericsoftware/reflectasm com/esotericsoftware/
 cp -p %{SOURCE1} LICENSE
+# JDK 25 removed the sun.misc.Cleaner compile-time type. Invoke the cleaner
+# reflectively so the optional direct-buffer cleanup still works when the
+# runtime exposes it.
+sed -i \
+    -e '/import sun\.misc\.Cleaner;/d' \
+    -e 's|if (cleaner != null) ((Cleaner)cleaner)\.clean();|if (cleaner != null) { try { cleaner.getClass().getMethod("clean").invoke(cleaner); } catch (Exception ignored) { } }|' \
+    com/esotericsoftware/kryo/util/UnsafeUtil.java
 cat > kryo-shaded.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.esotericsoftware</groupId><artifactId>kryo-shaded</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>org.objenesis</groupId><artifactId>objenesis</artifactId><version>3.4</version></dependency></dependencies></project>
 POM
