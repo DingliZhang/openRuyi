@@ -83,6 +83,15 @@ BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all) = 1.8
 BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations) = 4.9.3
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common) = 2.46
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client) = 2.46
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server) = 2.46
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet) = 2.46
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core) = 2.46
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-webapp) = 9.4.58.v20250814
+BuildRequires:  mvn(io.netty:netty-handler) = 4.2.7.Final
+BuildRequires:  mvn(io.netty:netty-all) = 4.2.7.Final
 BuildRequires:  mvn(com.google.re2j:re2j)
 BuildRequires:  mvn(com.jcraft:jsch)
 BuildRequires:  mvn(commons-net:commons-net)
@@ -135,15 +144,8 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_dep -r io.dropwizard.metrics:metrics-core
 %pom_remove_dep -r jakarta.activation:jakarta.activation-api
 %pom_remove_dep -r org.glassfish.jaxb:jaxb-runtime
-%pom_remove_dep -r org.eclipse.jetty:jetty-server
-%pom_remove_dep -r org.eclipse.jetty:jetty-util
-%pom_remove_dep -r org.eclipse.jetty:jetty-servlet
-%pom_remove_dep -r org.eclipse.jetty:jetty-webapp
 %pom_remove_dep -r org.eclipse.jetty.websocket:websocket-client
-%pom_remove_dep -r org.glassfish.jersey.core:jersey-server
-%pom_remove_dep -r org.glassfish.jersey.containers:jersey-container-servlet
 %pom_remove_dep -r org.glassfish.jersey.inject:jersey-hk2
-%pom_remove_dep -r io.netty:netty-handler
 %pom_remove_dep -r io.netty:netty-transport-native-epoll
 %pom_remove_dep -r dnsjava:dnsjava
 %pom_remove_dep -r org.wildfly.openssl:wildfly-openssl
@@ -207,15 +209,7 @@ for path in [
     base + '/util/ZKUtil.java',
     base + '/io/compress/snappy',
     base + '/io/compress/SnappyCodec.java',
-    base + '/security/http',
     base + '/security/token/delegation/ZKDelegationTokenSecretManager.java',
-    base + '/conf/ConfServlet.java',
-    base + '/jmx/JMXJsonServlet.java',
-    base + '/jmx/JMXJsonServletNaNFiltered.java',
-    base + '/log/LogLevel.java',
-    base + '/security/AuthenticationFilterInitializer.java',
-    base + '/security/HttpCrossOriginFilterInitializer.java',
-    base + '/security/authentication/server/ProxyUserAuthenticationFilterInitializer.java',
 ]:
     if os.path.isdir(path):
         import shutil
@@ -224,7 +218,7 @@ for path in [
         os.unlink(path)
 
 httpdir = base + '/http'
-if os.path.isdir(httpdir):
+if False and os.path.isdir(httpdir):
     import shutil
     for root, dirs, files in os.walk(httpdir, topdown=False):
         for name in files:
@@ -237,8 +231,6 @@ if os.path.isdir(httpdir):
 
 p = base + '/fs/CommonConfigurationKeys.java'
 s = open(p).read()
-s = s.replace('import org.apache.hadoop.http.lib.StaticUserWebFilter;\n', '')
-s = s.replace('   * See {@link StaticUserWebFilter}.\n', '')
 open(p, 'w').write(s)
 
 p = base + '/ipc/Server.java'
@@ -643,7 +635,6 @@ for group, artifact in [
     ('org.xerial.snappy', 'snappy-java'),
     ('org.eclipse.jetty.websocket', 'websocket-client'),
     ('org.jline', 'jline'),
-    ('io.netty', 'netty-all'),
 ]:
     remove_maven_dependency(group, artifact)
 
