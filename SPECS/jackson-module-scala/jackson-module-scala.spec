@@ -8,20 +8,20 @@
 %global scala_version 2.13.18
 
 Name:           jackson-module-scala
-Version:        2.14.3
+Version:        2.21.2
 Release:        %autorelease
 Summary:        Jackson Scala module for Scala 2.13
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-module-scala
 VCS:            git:https://github.com/FasterXML/jackson-module-scala.git
-#!RemoteAsset:  sha256:c81ed9bb99575e23b12d844fb46e53912e6afa481fef68a3b36cf9b01cc7c1ef
+#!RemoteAsset:  sha256:67535199ce62238e5f1180ecc1ee1ec9210aff141383581679e9c683fa52a601
 Source0:        %{maven_central_mirror}/com/fasterxml/jackson/module/jackson-module-scala_2.13/%{version}/jackson-module-scala_2.13-%{version}-sources.jar
 BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations) = %{version}
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations) = 2.21
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core) = %{version}
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = %{version}
 BuildRequires:  mvn(com.thoughtworks.paranamer:paranamer) = 2.8
@@ -47,7 +47,7 @@ cat > jackson-module-scala_2.13.pom <<'POM'
   <dependencies>
     <dependency><groupId>org.scala-lang</groupId><artifactId>scala-library</artifactId><version>%{scala_version}</version></dependency>
     <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-core</artifactId><version>%{version}</version></dependency>
-    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-annotations</artifactId><version>%{version}</version></dependency>
+    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-annotations</artifactId><version>2.21</version></dependency>
     <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>%{version}</version></dependency>
     <dependency><groupId>com.thoughtworks.paranamer</groupId><artifactId>paranamer</artifactId><version>2.8</version></dependency>
   </dependencies>
@@ -65,7 +65,7 @@ classpath="$scala_library:$scala_reflect:$jackson:$paranamer"
 install -d target/classes
 find com -type f \( -name '*.scala' -o -name '*.java' \) -print | LC_ALL=C sort > sources
 java -Xmx2g -cp "$scala_compiler:$scala_library:$scala_reflect" scala.tools.nsc.Main \
-    -release:8 -classpath "$classpath" -d target/classes @sources
+    -release:21 -classpath "$classpath" -d target/classes @sources
 cp -a META-INF target/classes/ 2>/dev/null || true
 jar --create --file target/jackson-module-scala_2.13.jar -C target/classes .
 %mvn_artifact jackson-module-scala_2.13.pom target/jackson-module-scala_2.13.jar
