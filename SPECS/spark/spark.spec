@@ -147,6 +147,66 @@ s = s.replace('val proxies = WebAppUtils.getProxyHostsAndPortsForAmFilter(conf)'
               'val proxies = java.util.Collections.emptyList[String]()')
 open(p, 'w').write(s)
 
+# The reduced Hadoop webapp library does not provide the Hamlet HTML classes
+# used by this copied YARN proxy helper.  Emit the small redirect and error
+# pages directly instead.
+p = 'resource-managers/yarn/src/main/java/org/apache/spark/deploy/yarn/ProxyUtils.java'
+open(p, 'w').write(r"""
+package org.apache.spark.deploy.yarn;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.PrintWriter;
+
+import org.apache.spark.internal.SparkLogger;
+import org.apache.spark.internal.SparkLoggerFactory;
+
+public class ProxyUtils {
+  private static final SparkLogger LOG = SparkLoggerFactory.getLogger(ProxyUtils.class);
+  public static final String E_HTTP_HTTPS_ONLY =
+      "This filter only works for HTTP/HTTPS";
+  public static final String LOCATION = "Location";
+
+  public static void sendRedirect(HttpServletRequest request,
+      HttpServletResponse response,
+      String target)
+      throws IOException {
+    LOG.debug("Redirecting {} {} to {}",
+          request.getMethod(),
+          request.getRequestURI(),
+          target);
+    String location = response.encodeRedirectURL(target);
+    response.setStatus(HttpServletResponse.SC_FOUND);
+    response.setHeader(LOCATION, location);
+    response.setContentType("text/html");
+    PrintWriter writer = response.getWriter();
+    writer.write("<html><head><title>Moved</title></head><body>");
+    writer.write("<h1>Moved</h1><div>Content has moved <a href=\"" + location + "\">here</a></div>");
+    writer.write("</body></html>");
+    writer.close();
+  }
+
+  public static void notFound(HttpServletResponse resp, String message)
+      throws IOException {
+    resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    resp.setContentType("text/html");
+    PrintWriter writer = resp.getWriter();
+    writer.write("<html><body><h1>" + message + "</h1></body></html>");
+    writer.close();
+  }
+
+  public static void rejectNonHttpRequests(ServletRequest req) throws
+      ServletException {
+    if (!(req instanceof HttpServletRequest)) {
+      throw new ServletException(E_HTTP_HTTPS_ONLY);
+    }
+  }
+}
+""")
+
 # The YARN module still declares Jetty helper artifacts with a SYSTEM version.
 for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
     s = open(path).read()
