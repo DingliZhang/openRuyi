@@ -21,6 +21,7 @@ BuildArch:      noarch
 
 BuildRequires:  maven-local
 BuildRequires:  unzip
+BuildRequires:  mvn(org.apache:apache:pom:23)
 
 Requires:       javapackages-filesystem
 Requires:       mvn(org.apache:apache:pom:23)
