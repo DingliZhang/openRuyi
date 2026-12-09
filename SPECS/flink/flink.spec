@@ -50,6 +50,7 @@ a distributed runtime.
 %pom_remove_plugin -r org.apache.rat:apache-rat-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
 %pom_remove_plugin -r :spotless-maven-plugin
+%pom_remove_plugin -r :directory-maven-plugin
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
