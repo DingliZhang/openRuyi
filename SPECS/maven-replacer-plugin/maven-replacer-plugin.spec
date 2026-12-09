@@ -20,7 +20,7 @@ BuildArch:      noarch
 BuildRequires:  maven-local
 BuildRequires:  unzip
 BuildRequires:  mvn(commons-io:commons-io)
-BuildRequires:  mvn(commons-lang:commons-lang)
+BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
@@ -37,6 +37,9 @@ install -d src/main/java
 cp -p %{SOURCE1} pom.xml
 cp -p src/main/java/LICENSE.txt LICENSE
 
+find src/main/java -type f -name '*.java' -exec sed -i \
+    -e 's/org\.apache\.commons\.lang\./org.apache.commons.lang3./g' {} +
+
 %pom_remove_parent
 %pom_remove_plugin :dashboard-maven-plugin
 %pom_remove_plugin :maven-release-plugin
@@ -45,6 +48,9 @@ cp -p src/main/java/LICENSE.txt LICENSE
 %pom_remove_dep org.mockito:mockito-all
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-plugin-plugin']/pom:executions" pom.xml
 sed -i \
+    -e 's|<groupId>commons-lang</groupId>|<groupId>org.apache.commons</groupId>|' \
+    -e 's|<artifactId>commons-lang</artifactId>|<artifactId>commons-lang3</artifactId>|' \
+    -e 's|<version>2.6</version>|<version>3.19.0</version>|' \
     -e 's|<version>3.1</version>|<version>3.9.0</version>|' \
     -e 's|<source>1.5</source>|<source>8</source>|' \
     -e 's|<target>1.5</target>|<target>8</target>|' \
