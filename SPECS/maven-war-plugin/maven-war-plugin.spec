@@ -16,6 +16,7 @@ Source0:        https://maven.aliyun.com/repository/central/org/apache/maven/plu
 BuildArch:      noarch
 
 BuildRequires:  maven-local
+BuildRequires:  unzip
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(org.apache.maven:maven-archiver)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)

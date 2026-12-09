@@ -16,6 +16,7 @@ Source0:        https://maven.aliyun.com/repository/central/org/codehaus/mojo/%{
 BuildArch:      noarch
 
 BuildRequires:  maven-local
+BuildRequires:  unzip
 BuildRequires:  mvn(org.apache.commons:commons-exec)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
