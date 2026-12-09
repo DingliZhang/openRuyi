@@ -52,6 +52,8 @@ and builds bundles from Maven projects.
 
 %prep
 %autosetup -n downstream/%{name}
+# Resolve the Felix parent from the Maven repository.
+%pom_xpath_replace "pom:project/pom:parent/pom:relativePath" "<relativePath/>"
 
 %build
 %mvn_build -j -f
