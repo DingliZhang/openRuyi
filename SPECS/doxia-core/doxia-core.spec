@@ -33,7 +33,6 @@ BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-logging-api)
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:34)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-component-annotations)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-container-default)
@@ -53,12 +52,10 @@ report generation.
 %pom_remove_dep -r :doxia-test-docs
 %pom_remove_plugin -r :clirr-maven-plugin
 %pom_remove_plugin -r :maven-scm-publish-plugin
-# The Checkstyle execution inherited from Maven Parent is a source lint step.
-%pom_add_plugin org.apache.maven.plugins:maven-checkstyle-plugin . \
-    '<executions><execution><id>checkstyle-check</id><phase>none</phase></execution></executions>'
-# The site plugin depends on Doxia and is only needed for site descriptors.
-%pom_add_plugin org.apache.maven.plugins:maven-site-plugin . \
-    '<executions><execution><id>attach-descriptor</id><phase>none</phase></execution></executions>'
+%pom_remove_plugin -r :apache-rat-plugin
+%pom_remove_plugin -r :maven-checkstyle-plugin
+%pom_remove_plugin -r :maven-enforcer-plugin
+%pom_remove_plugin -r :maven-site-plugin
 
 %build
 %mvn_build -j -f -- -pl :doxia-core,:doxia-module-xhtml,:doxia-module-xhtml5 -am \
