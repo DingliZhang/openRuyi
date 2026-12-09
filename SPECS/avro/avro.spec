@@ -89,6 +89,8 @@ install -pm 0644 target/javacc/*.java \
     -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
 
 %install
+# XMvn records a transient generated consumer POM that is deleted before installation.
+install -pm 0644 pom.xml target/consumer-18394834994909565283.pom
 %mvn_install
 
 %check
