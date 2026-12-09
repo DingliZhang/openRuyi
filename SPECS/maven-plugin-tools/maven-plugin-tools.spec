@@ -20,6 +20,9 @@ VCS:            git:https://github.com/apache/maven-plugin-tools.git
 Source0:        %{fedora_source}/maven-plugin-tools.tar.zst/sha512/7fa6e3bd59dd93836bbbd71630422f7781dac9a448976058f239e777996c4f89f6016e77524651f64bd0eefa55ae159785faad958c5df26e1de53d9a4c7fb9a4/maven-plugin-tools.tar.zst
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
+Patch2000:      2000-disable-help-mojo-generation.patch
+Patch2001:      2001-remove-dependency-on-jtidy.patch
+Patch2002:      2002-disable-reporting.patch
 BuildArch:      noarch
 
 %if %{with bootstrap}
@@ -69,6 +72,18 @@ annotations and source metadata.
 %prep
 %autosetup -n downstream/%{name}
 cp -p %{SOURCE1} LICENSE-2.0.txt
+
+%pom_disable_module maven-script
+%pom_disable_module maven-plugin-report-plugin
+%pom_remove_dep -r :maven-reporting-impl
+%pom_remove_dep -r :maven-reporting-api
+%pom_remove_dep -r :plexus-velocity
+%pom_remove_dep -r :velocity
+%pom_remove_dep -r :jtidy
+%pom_remove_plugin -r :spotless-maven-plugin
+%pom_remove_plugin -r :maven-enforcer-plugin
+%pom_xpath_remove "pom:execution[pom:id='generated-helpmojo']" maven-plugin-plugin
+rm maven-plugin-tools-generators/src/main/java/org/apache/maven/tools/plugin/generator/PluginXdocGenerator.java
 
 %build
 %mvn_build -j -f
