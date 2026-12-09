@@ -41,6 +41,7 @@ SQL CLI, and YARN integration.
 
 %prep
 %autosetup -n spark-%{version}
+rm -f .mvn/extensions.xml
 
 %build
 export JAVA_HOME=%{java_home}
