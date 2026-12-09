@@ -86,7 +86,7 @@ PYEOF
 
 %build
 export JAVA_HOME=%{java_home}
-%mvn_build -j -f -- -Dscala.version=2.12.21 -pl flink-dist -am
+%mvn_build -j -f -- -Dscala.version=2.12.21 -Dremoteresources.skip=true -pl flink-dist -am
 
 %install
 %mvn_install
