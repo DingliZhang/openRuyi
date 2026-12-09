@@ -140,6 +140,12 @@ for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
     s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.spark</groupId>\s*<artifactId>spark-(?:mllib|mllib-local|graphx)_\$\{scala\.binary\.version\}</artifactId>.*?</dependency>', '\n', s)
     if s2 != s:
         open(path, 'w').write(s2)
+# The YARN module still declares Jetty helper artifacts with a SYSTEM version.
+for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
+    s = open(path).read()
+    s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.eclipse\.jetty</groupId>\s*<artifactId>jetty-(?:plus|servlets)</artifactId>.*?</dependency>', '\n', s)
+    if s2 != s:
+        open(path, 'w').write(s2)
 # Keep only the SparkPi examples required by the package smoke test.  This
 # avoids the SQL, streaming, Kafka, MLlib, and GraphX example dependency closure.
 keep = {'SparkPi.scala', 'JavaSparkPi.java'}
