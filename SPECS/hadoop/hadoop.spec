@@ -140,6 +140,7 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_remove_plugin -r :phantomjs-maven-plugin
 %pom_remove_plugin -r :jasmine-maven-plugin
+%pom_remove_plugin -r :frontend-maven-plugin
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
 %pom_xpath_set pom:properties/pom:avro.version 1.11.4 hadoop-project/pom.xml
 python3 - <<'PYEOF'
