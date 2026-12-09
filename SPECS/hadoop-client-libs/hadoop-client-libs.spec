@@ -45,6 +45,7 @@ backed YARN Timeline Service.
 %autosetup -n hadoop-%{version}-src
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_remove_plugin -r :maven-site-plugin
+%pom_remove_plugin -r :maven-enforcer-plugin
 %pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
 # Keep the reduced client reactor offline-resolvable. Distribution, cloud,
 # tool, and minicluster modules are not dependencies of the Hadoop client
