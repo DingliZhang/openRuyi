@@ -20,9 +20,9 @@ BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
 BuildRequires:  mvn(org.scala-lang.modules:scala-xml_2.12)
-BuildRequires:  mvn(org.scala-lang:scala-compiler) = 2.12.21
-BuildRequires:  mvn(org.scala-lang:scala-library) = 2.12.21
-BuildRequires:  mvn(org.scala-lang:scala-reflect) = 2.12.21
+BuildRequires:  mvn(org.scala-lang:scala-compiler:2.12.21)
+BuildRequires:  mvn(org.scala-lang:scala-library:2.12.21)
+BuildRequires:  mvn(org.scala-lang:scala-reflect:2.12.21)
 %description
 Scala Java 8 compatibility utilities. The upstream source distribution
 generates part of the API with Scala code generators; this package runs those

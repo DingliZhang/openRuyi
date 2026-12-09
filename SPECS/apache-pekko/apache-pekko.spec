@@ -22,9 +22,9 @@ BuildRequires:  unzip
 BuildRequires:  mvn(com.typesafe:config) = 1.4.5
 BuildRequires:  mvn(org.scala-lang.modules:scala-java8-compat_2.12) = 1.0.2
 BuildRequires:  mvn(org.scala-lang.modules:scala-xml_2.12)
-BuildRequires:  mvn(org.scala-lang:scala-compiler) = 2.12.21
-BuildRequires:  mvn(org.scala-lang:scala-library) = 2.12.21
-BuildRequires:  mvn(org.scala-lang:scala-reflect) = 2.12.21
+BuildRequires:  mvn(org.scala-lang:scala-compiler:2.12.21)
+BuildRequires:  mvn(org.scala-lang:scala-library:2.12.21)
+BuildRequires:  mvn(org.scala-lang:scala-reflect:2.12.21)
 BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
 %description
 Apache Pekko actor runtime and SLF4J integration. This package builds the
