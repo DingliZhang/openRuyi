@@ -1,0 +1,148 @@
+# Downstream bootstrap simplification: compile Scala sources directly with the
+# Scala compiler instead of requiring the sbt zinc incremental-compiler stack.
+# Upstream: https://github.com/davidB/scala-maven-plugin
+# Status: downstream-only bootstrap reduction; incremental compilation omitted.
+--- a/src/main/java/scala_maven/ScalaCompilerSupport.java
++++ b/src/main/java/scala_maven/ScalaCompilerSupport.java
+@@ -6,17 +6,11 @@
+ 
+ import java.io.File;
+ import java.util.*;
+-import java.util.stream.Collectors;
+-import org.apache.maven.artifact.Artifact;
+ import org.apache.maven.plugin.MojoFailureException;
+ import org.apache.maven.plugins.annotations.Parameter;
+-import sbt_inc.SbtIncrementalCompiler;
+-import sbt_inc.SbtIncrementalCompilers;
+ import scala_maven_dependency.Context;
+ import scala_maven_executions.JavaMainCaller;
+ import util.FileUtils;
+-import util.JavaLocator;
+-import xsbti.compile.CompileOrder;
+ 
+ /** Abstract parent of all Scala Mojo who run compilation */
+ public abstract class ScalaCompilerSupport extends ScalaSourceMojoSupport {
+@@ -47,28 +41,11 @@
+   @Parameter(property = "notifyCompilation", defaultValue = "true")
+   private boolean notifyCompilation;
+ 
+-  /**
+-   * Compile order for Scala and Java sources for sbt incremental compile.
+-   *
+-   * <p>Can be Mixed, JavaThenScala, or ScalaThenJava.
+-   */
+-  @Parameter(property = "compileOrder", defaultValue = "Mixed")
+-  private CompileOrder compileOrder;
+-
+-  /**
+-   * Location of the incremental compile will install compiled compiler bridge jars. Default is
+-   * sbt's "~/.sbt/1.0/zinc/org.scala-sbt".
+-   */
+-  @Parameter(property = "secondaryCacheDir")
+-  private File secondaryCacheDir;
+-
+   protected abstract File getOutputDir() throws Exception;
+ 
+   protected abstract Set<File> getClasspathElements() throws Exception;
+ 
+   private long _lastCompileAt = -1;
+-
+-  private SbtIncrementalCompiler incremental;
+ 
+   /** Analysis cache file for incremental recompilation. */
+   protected abstract File getAnalysisCacheFile() throws Exception;
+@@ -112,16 +89,6 @@
+       Set<File> classpathElements,
+       boolean compileInLoop)
+       throws Exception {
+-    if (!compileInLoop && recompileMode == RecompileMode.incremental) {
+-      // if not compileInLoop, invoke incrementalCompile immediately
+-      long n0 = System.nanoTime();
+-      int res =
+-          incrementalCompile(
+-              classpathElements, sourceRootDirs, outputDir, analysisCacheFile, false);
+-      getLog().info(String.format("compile in %.1f s", (System.nanoTime() - n0) / 1_000_000_000.0));
+-      return res;
+-    }
+-
+     long t0 = System.currentTimeMillis();
+     long n0 = System.nanoTime();
+     LastCompilationInfo lastCompilationInfo = LastCompilationInfo.find(sourceRootDirs, outputDir);
+@@ -143,17 +110,6 @@
+     }
+     long n1 = System.nanoTime();
+     long t1 = t0 + ((n1 - n0) / 1_000_000);
+-
+-    if (compileInLoop && recompileMode == RecompileMode.incremental) {
+-      // if compileInLoop, do not invoke incrementalCompile when there's no change
+-      int retCode =
+-          incrementalCompile(classpathElements, sourceRootDirs, outputDir, analysisCacheFile, true);
+-      _lastCompileAt = t1;
+-      if (retCode == 1) {
+-        lastCompilationInfo.setLastSuccessfulTS(t1);
+-      }
+-      return retCode;
+-    }
+ 
+     getLog()
+         .info(
+@@ -279,59 +235,4 @@
+     }
+   }
+ 
+-  // Incremental compilation
+-  private int incrementalCompile(
+-      Set<File> classpathElements,
+-      List<File> sourceRootDirs,
+-      File outputDir,
+-      File cacheFile,
+-      boolean compileInLoop)
+-      throws Exception {
+-    List<File> sources = findSourceWithFilters(sourceRootDirs);
+-    if (sources.isEmpty()) {
+-      return -1;
+-    }
+-
+-    // TODO - Do we really need this duplicated here?
+-    if (!outputDir.exists()) {
+-      outputDir.mkdirs();
+-    }
+-
+-    if (incremental == null) {
+-      Context sc = findScalaContext();
+-      File javaHome = JavaLocator.findHomeFromToolchain(getToolchain());
+-
+-      incremental =
+-          SbtIncrementalCompilers.make(
+-              javaHome,
+-              new MavenArtifactResolver(factory, session),
+-              secondaryCacheDir,
+-              getLog(),
+-              cacheFile,
+-              compileOrder,
+-              sc.version(),
+-              sc.findCompilerAndDependencies().stream()
+-                  .map(Artifact::getFile)
+-                  .collect(Collectors.toList()),
+-              sc.findLibraryAndDependencies().stream()
+-                  .map(Artifact::getFile)
+-                  .collect(Collectors.toList()),
+-              jvmArgs,
+-              JavaLocator.findExecutableFromToolchain(getToolchain()),
+-              pluginArtifacts.stream().map(Artifact::getFile).collect(Collectors.toList()));
+-    }
+-
+-    try {
+-      incremental.compile(
+-          classpathElements, sources, outputDir, getScalacOptions(), getJavacOptions());
+-    } catch (xsbti.CompileFailed e) {
+-      if (compileInLoop) {
+-        compileErrors = true;
+-      } else {
+-        throw e;
+-      }
+-    }
+-
+-    return 1;
+-  }
+ }
