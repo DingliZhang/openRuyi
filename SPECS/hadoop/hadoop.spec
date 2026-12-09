@@ -171,6 +171,7 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_plugin -r :build-helper-maven-plugin
 %pom_remove_dep -r io.github.zhtttylz:jdiff
 %pom_remove_dep -r org.apache.hadoop:hadoop-minikdc
+%pom_remove_dep -r org.apache.hadoop:hadoop-minicluster
 %pom_remove_dep -r org.jsonschema2pojo:jsonschema2pojo-core
 %pom_remove_dep -r org.xerial.snappy:snappy-java
 %pom_remove_dep -r com.nimbusds:nimbus-jose-jwt
