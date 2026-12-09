@@ -811,7 +811,7 @@ s = open(p).read()
 s = s.replace('import org.apache.hadoop.registry.client.impl.zk.RegistryInternalConstants;\n', '')
 s = s.replace('import org.apache.zookeeper.common.PathUtils;\n', '')
 s = s.replace('Pattern.compile(RegistryInternalConstants.VALID_PATH_ENTRY_PATTERN);',
-              'Pattern.compile("([a-z0-9]|[a-z0-9][a-z0-9\\-]*[a-z0-9])");')
+              'Pattern.compile("([a-z0-9]|[a-z0-9][a-z0-9\\\\-]*[a-z0-9])");')
 start = s.index('  public static String validateZKPath(String path) throws')
 end = s.index('\n  /**', start)
 s = (s[:start]
@@ -819,7 +819,7 @@ s = (s[:start]
      + '      InvalidPathnameException {\n'
      + '    if (path == null || path.isEmpty() || !path.startsWith("/")\n'
      + '        || (path.length() > 1 && path.endsWith("/")) || path.contains("//")) {\n'
-     + '      throw new InvalidPathnameException(path, "Invalid Path \"" + path + "\"");\n'
+     + '      throw new InvalidPathnameException(path, "Invalid Path \\"" + path + "\\"");\n'
      + '    }\n'
      + '    return path;\n'
      + '  }\n'
