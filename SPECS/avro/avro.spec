@@ -41,6 +41,7 @@ available in openRuyi.
 %autosetup -n avro-src-%{version} -p1
 rm -f .mvn/extensions.xml
 rm lang/java/avro/src/main/java/org/apache/avro/file/{SnappyCodec,ZstandardCodec,ZstandardLoader}.java
+rm lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java
 for module in android ipc ipc-jetty ipc-netty trevni tools mapred protobuf thrift archetypes grpc integration-test perf; do
     %pom_disable_module "$module" lang/java
 done

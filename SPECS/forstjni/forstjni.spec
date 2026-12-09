@@ -60,6 +60,7 @@ cat >> java/CMakeLists.txt <<'CMAKE'
 set_target_properties(rocksdbjni PROPERTIES OUTPUT_NAME forstjni)
 CMAKE
 
+sed -i '1i #include <cstdint>' db/blob/blob_file_meta.h
 sed 's/\${FORST_JAVA_VERSION}/%{artifact_version}/' java/pom.xml.template > java/pom.xml
 
 %build
