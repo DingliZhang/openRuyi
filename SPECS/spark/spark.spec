@@ -24,7 +24,6 @@ BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-runtime)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-client)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
@@ -42,11 +41,11 @@ SQL CLI, and YARN integration.
 
 %prep
 %autosetup -n spark-%{version}
+%pom_remove_plugin -r :maven-bundle-plugin
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 sed -i \
     -e 's|<fasterxml.jackson.version>2.21.2</fasterxml.jackson.version>|<fasterxml.jackson.version>2.14.3</fasterxml.jackson.version>|' \
     -e 's|<artifactId>maven-bundle-plugin</artifactId>|<artifactId>maven-bundle-plugin</artifactId>|' \
-    -e 's|<version>4.2.0</version>|<version>5.1.9</version>|' \
     pom.xml
 rm -f .mvn/extensions.xml
 
