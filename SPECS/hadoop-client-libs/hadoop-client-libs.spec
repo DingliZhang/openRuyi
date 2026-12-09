@@ -44,6 +44,7 @@ backed YARN Timeline Service.
 %prep
 %autosetup -n hadoop-%{version}-src
 %pom_remove_plugin -r :maven-bundle-plugin
+%pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
 
 %build
 export HADOOP_PROTOC_PATH=%{_libexecdir}/protobuf25/protoc
