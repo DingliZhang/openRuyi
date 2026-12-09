@@ -74,8 +74,12 @@ compile_scala() {
     shift
     install -d "target/$module-classes"
     find "$module-src" -type f -name '*.scala' -print | LC_ALL=C sort > "target/$module-sources"
+    find "$module-src" -type f -name '*.java' -print | LC_ALL=C sort > "target/$module-java-sources"
+    if test -s "target/$module-java-sources"; then
+        javac --release 8 -cp "$scala_library:$*" -d "target/$module-classes" @"target/$module-java-sources"
+    fi
     java -Xmx2g -cp "$scala_cp" scala.tools.nsc.Main \
-        -release:8 -classpath "$scala_library:$*" -d "target/$module-classes" @"target/$module-sources"
+        -release:8 -classpath "$scala_library:target/$module-classes:$*" -d "target/$module-classes" @"target/$module-sources"
     jar --create --file "target/json4s-$module.jar" -C "target/$module-classes" .
 }
 compile_scala ast
