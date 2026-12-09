@@ -88,7 +88,7 @@ BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client) = 3.0.18
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server) = 3.0.18
 BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core) = 3.0.18
 BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet) = 3.0.18
-BuildRequires:  mvn(com.github.luben:zstd-jni) = 1.5.7-6
+BuildRequires:  mvn(com.github.luben:zstd-jni)
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
