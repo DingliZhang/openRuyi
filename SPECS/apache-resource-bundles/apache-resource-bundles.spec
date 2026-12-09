@@ -17,7 +17,6 @@ BuildArch:      noarch
 
 BuildRequires:  maven-local
 BuildRequires:  unzip
-BuildRequires:  mvn(org.apache.maven:maven-parent:pom:47)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 
 %description
@@ -26,6 +25,11 @@ notices, and source release archives.
 
 %prep
 %autosetup
+
+# Build the resource descriptors without the release checks from Maven Parent.
+%pom_remove_parent
+%pom_xpath_inject "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-remote-resources-plugin']" \
+    '<version>3.1.0</version>'
 %pom_disable_module resources-bundles-sample
 %mvn_alias :apache-jar-resource-bundle org.apache:
 
