@@ -57,6 +57,7 @@ BuildRequires:  mvn(com.twitter:chill-java) = 0.10.0
 BuildRequires:  mvn(com.twitter:chill_2.13) = 0.10.0
 BuildRequires:  mvn(com.google.crypto.tink:tink) = 1.16.0
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin) = 0.6.1
+BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin) = 3.1.0
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  protobuf25-compiler
 BuildRequires:  mvn(org.antlr:antlr4) = 4.13.1
@@ -111,6 +112,7 @@ Spark Connect are not part of this reduced build.
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :scalastyle-maven-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
+%pom_xpath_set pom:properties/pom:exec-maven-plugin.version 3.1.0
 %pom_remove_plugin -r :antlr4-maven-plugin
 %pom_remove_plugin -r :scalatest-maven-plugin
 %pom_remove_dep -r io.netty:netty-transport-native-epoll
