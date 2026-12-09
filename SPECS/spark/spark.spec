@@ -1,0 +1,89 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+%global spark_home   %{_libexecdir}/spark
+%global java_home    %{_libdir}/jvm/java-25-openjdk
+
+Name:           spark
+Version:        4.1.4
+Release:        %autorelease
+Summary:        Distributed data processing and analytics engine
+License:        Apache-2.0 AND BSD-3-Clause AND MIT
+URL:            https://spark.apache.org/
+VCS:            git:https://github.com/apache/spark.git
+#!RemoteAsset:  sha256:54092b3bb507c2bb1ceec1032bec775d7f6abe024249a6227a7f8366bac46aab
+Source0:        https://archive.apache.org/dist/spark/spark-%{version}/spark-%{version}.tgz
+
+BuildRequires:  java-25-openjdk-devel
+BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache:apache:pom:34)
+BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-client-runtime)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-client)
+BuildRequires:  mvn(org.apache.hive:hive-exec:2.3.10)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.scala-lang:scala-compiler:2.13.18)
+BuildRequires:  mvn(org.scala-lang:scala-library:2.13.18)
+
+Requires:       hadoop
+Requires:       java-25-openjdk-headless
+
+%description
+Apache Spark provides distributed SQL, streaming, and general data
+processing. This package includes the Spark submission client, shell,
+SQL CLI, and YARN integration.
+
+%prep
+%autosetup -n spark-%{version}
+
+%build
+export JAVA_HOME=%{java_home}
+%mvn_build -j -f -- -Dscala.version=2.13.18 -Pyarn,hive,hive-thriftserver,hadoop-provided
+
+%install
+%mvn_install
+
+distribution=.
+install -d %{buildroot}%{spark_home} %{buildroot}%{_sysconfdir}/spark %{buildroot}%{_bindir}
+cp -a "$distribution/bin" "$distribution/sbin" %{buildroot}%{spark_home}/
+cp -a assembly/target/scala-2.13/jars "%{buildroot}%{spark_home}/"
+cp -a "$distribution/conf/." %{buildroot}%{_sysconfdir}/spark/
+ln -rs %{buildroot}%{_sysconfdir}/spark %{buildroot}%{spark_home}/conf
+find %{buildroot}%{spark_home} %{buildroot}%{_sysconfdir}/spark \
+    -type f -name '*.cmd' -delete
+%mvn_subst %{buildroot}%{spark_home}/jars
+
+for command in spark-shell spark-sql spark-submit spark-class; do
+    cat > "%{buildroot}%{_bindir}/$command" <<SCRIPT
+#!/bin/sh
+export JAVA_HOME=\${JAVA_HOME:-%{java_home}}
+export SPARK_DIST_CLASSPATH="\${SPARK_DIST_CLASSPATH:-\$(%{_bindir}/hadoop classpath)}"
+exec %{spark_home}/bin/$command "\$@"
+SCRIPT
+    chmod 0755 "%{buildroot}%{_bindir}/$command"
+done
+
+%check
+export JAVA_HOME=%{java_home}
+SPARK_JARS_DIR="$PWD/assembly/target/scala-2.13/jars" bin/spark-submit --version > spark-version.txt 2>&1
+grep -F "version %{version}" spark-version.txt
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE NOTICE licenses/
+%config(noreplace) %{_sysconfdir}/spark/
+%{_bindir}/spark-shell
+%{_bindir}/spark-sql
+%{_bindir}/spark-submit
+%{_bindir}/spark-class
+%{spark_home}/
+
+%changelog
+%autochangelog
