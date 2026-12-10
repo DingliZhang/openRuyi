@@ -126,6 +126,23 @@ s = s.replace('import org.xerial.snappy.SnappyFramedOutputStream;\n', '')
 s = s.replace('return new SnappyFramedOutputStream(stream, COMPRESSION_BLOCK_SIZE, MIN_COMPRESSION_RATIO);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
 s = s.replace('return new SnappyFramedInputStream(stream, false);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
 open(p, 'w').write(s)
+# JCIP annotations are documentation-only in this build.
+for path in (
+    'flink-runtime/src/main/java/org/apache/flink/runtime/checkpoint/filemerging/FileMergingMetricGroup.java',
+    'flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/disk/SubpartitionDiskCacheManager.java',
+    'flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/remote/SubpartitionRemoteCacheManager.java',
+):
+    s = open(path).read()
+    s = re.sub(r'import net\.jcip\.annotations\.[A-Za-z]+;\n', '', s)
+    s = re.sub(r'@ThreadSafe\n', '', s)
+    s = re.sub(r'\s*@GuardedBy\("[^"]+"\)\n', '\n', s)
+    open(path, 'w').write(s)
+# Remove both Optional<Duration> entry points into the omitted OSHI probe.
+p = 'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/MetricUtils.java'
+s = open(p).read()
+s = s.replace('        systemResourceProbeInterval.ifPresent(\n                interval -> instantiateSystemMetrics(processMetricGroup, interval));\n', '')
+s = s.replace('        if (systemResourceProbeInterval.isPresent()) {\n            instantiateSystemMetrics(taskManagerMetricGroup, systemResourceProbeInterval.get());\n        }\n', '')
+open(p, 'w').write(s)
 # The async-profiler integration is optional REST/TaskManager tooling. Keep the
 # API endpoint alive but report profiling as unavailable in this offline build.
 p = 'flink-runtime/src/main/java/org/apache/flink/runtime/util/profiler/ProfilingService.java'
