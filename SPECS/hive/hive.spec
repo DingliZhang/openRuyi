@@ -720,6 +720,21 @@ for line in [
 p.write_text(s)
 Path('service/src/java/org/apache/hive/service/servlet/QueryProfileServlet.java').unlink()
 shutil.rmtree('service/src/jamon')
+# JPAM is a small JNI wrapper around libpam. Keep the bootstrap build pure Java
+# and make the optional PAM mode fail explicitly.
+Path('service/src/java/org/apache/hive/service/auth/PamAuthenticationProviderImpl.java').unlink()
+p = Path('service/src/java/org/apache/hive/service/auth/AuthenticationProviderFactory.java')
+s = p.read_text()
+old = '''    } else if (authMethod == AuthMethods.PAM) {
+      return new PamAuthenticationProviderImpl((conf == null) ? AuthMethods.PAM.getConf() : conf);
+'''
+new = '''    } else if (authMethod == AuthMethods.PAM) {
+      throw new AuthenticationException("PAM authentication is not available in this build");
+'''
+assert old in s
+s = s.replace(old, new, 1)
+assert 'PamAuthenticationProviderImpl' not in s
+p.write_text(s)
 shutil.rmtree('service/src/java/org/apache/hive/service/auth/saml')
 print('saml-and-jsp-trimmed')
 PYHIVESAMLTRIM
