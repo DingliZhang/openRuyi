@@ -66,10 +66,10 @@ ln -rs %{buildroot}%{protoc_dir}/bin/protoc %{buildroot}%{_libexecdir}/protobuf3
 # Install only the standard schema files needed as compiler inputs. The
 # compiler links Protobuf and abseil statically, so no C++ development files
 # are required in this package.
-find src/google/protobuf -type f -name '*.proto' -printf '%P\n' | while IFS= read -r schema; do
+find src/google/protobuf -type f -name '*.proto' -printf '%%P\n' | while IFS= read -r schema; do
     install -Dpm0644 "src/google/protobuf/${schema}"         "%{buildroot}%{protoc_dir}/include/google/protobuf/${schema}"
 done
-find %{buildroot}%{protoc_dir}/include -type f -name '*.proto' -printf '%p\n' | \
+find %{buildroot}%{protoc_dir}/include -type f -name '*.proto' -printf '%%p\n' | \
     LC_ALL=C sort | sed 's|^%{buildroot}||' > schemas.files
 
 %check
