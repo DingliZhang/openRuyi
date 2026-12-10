@@ -72,7 +72,9 @@ for name in [
     'datanucleus-core/org/datanucleus/schema/SchemaToolTask.java',
     'datanucleus-core/org/datanucleus/store/schema/SchemaToolTask.java',
 ]:
-    Path(name).unlink()
+    path = Path(name)
+    if path.exists():
+        path.unlink()
 
 p = Path('datanucleus-core/org/datanucleus/util/NucleusLogger.java')
 s = p.read_text()
