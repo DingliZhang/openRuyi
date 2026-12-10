@@ -58,6 +58,7 @@ on the Hadoop Distributed File System.
 %pom_remove_plugin -r com.diffplug.spotless:spotless-maven-plugin
 %pom_remove_plugin -r org.codehaus.mojo:flatten-maven-plugin
 %pom_remove_plugin -r org.apache.maven.plugins:maven-enforcer-plugin
+%pom_remove_plugin -r net.revelc.code:warbucks-maven-plugin
 %pom_remove_plugin -r org.apache.maven.plugins:maven-remote-resources-plugin
 python3 - <<'PYHBASEREMOTE'
 p = 'pom.xml'
