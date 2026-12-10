@@ -30,6 +30,12 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.tez:tez-api)
 BuildRequires:  mvn(org.apache.tez:tez-runtime-library)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
+BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
+BuildRequires:  mvn(org.apache.curator:curator-client)
+BuildRequires:  mvn(org.apache.curator:curator-framework)
+BuildRequires:  mvn(org.apache.curator:curator-recipes)
+BuildRequires:  mvn(org.apache.avro:avro)
+BuildRequires:  mvn(org.apache.orc:orc-core)
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
