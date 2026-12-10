@@ -26,6 +26,7 @@ BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(io.netty:netty-all) = 4.2.7.Final
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
 
 %description
 Shaded third-party artifacts used by Apache HBase. This bootstrap package
@@ -49,6 +50,8 @@ cat > pom.xml <<'POMROOT'
     <module>hbase-shaded-protobuf</module>
     <module>hbase-shaded-netty</module>
     <module>hbase-shaded-miscellaneous</module>
+    <module>hbase-shaded-gson</module>
+    <module>hbase-unsafe</module>
   </modules>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -232,6 +235,70 @@ cat > hbase-shaded-miscellaneous/pom.xml <<'POMMISC'
 </project>
 POMMISC
 
+cat > hbase-shaded-gson/pom.xml <<'POMGSON'
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.apache.hbase.thirdparty</groupId>
+    <artifactId>hbase-thirdparty</artifactId>
+    <version>4.1.14</version>
+  </parent>
+  <artifactId>hbase-shaded-gson</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+      <version>2.9.0</version>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.2</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <artifactSet>
+                <includes><include>com.google.code.gson:gson</include></includes>
+              </artifactSet>
+              <relocations>
+                <relocation>
+                  <pattern>com.google.gson</pattern>
+                  <shadedPattern>org.apache.hbase.thirdparty.com.google.gson</shadedPattern>
+                </relocation>
+              </relocations>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+POMGSON
+
+cat > hbase-unsafe/pom.xml <<'POMUNSAFE'
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.apache.hbase.thirdparty</groupId>
+    <artifactId>hbase-thirdparty</artifactId>
+    <version>4.1.14</version>
+  </parent>
+  <artifactId>hbase-unsafe</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>2.0.17</version>
+    </dependency>
+  </dependencies>
+</project>
+POMUNSAFE
+
 %build
 %mvn_build -j -f -- -Dmaven.test.skip=true
 
@@ -243,6 +310,8 @@ jar tf hbase-shaded-protobuf/target/hbase-shaded-protobuf-%{version}.jar | grep 
 jar tf hbase-shaded-netty/target/hbase-shaded-netty-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/io/netty/channel/Channel.class'
 jar tf hbase-shaded-miscellaneous/target/hbase-shaded-miscellaneous-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/com/google/common/collect/ImmutableList.class'
 jar tf hbase-shaded-miscellaneous/target/hbase-shaded-miscellaneous-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/org/apache/commons/collections4/IterableUtils.class'
+jar tf hbase-shaded-gson/target/hbase-shaded-gson-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/com/google/gson/Gson.class'
+jar tf hbase-unsafe/target/hbase-unsafe-%{version}.jar | grep -F 'org/apache/hadoop/hbase/unsafe/HBaseUnsafeInternal.class'
 
 %files -f .mfiles
 %doc NOTICE.txt
