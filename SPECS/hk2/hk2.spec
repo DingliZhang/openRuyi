@@ -108,7 +108,7 @@ jar --update --file target/hk2-locator.jar -C target/hk2-locator-services META-I
 %mvn_install
 %check
 jar tf target/hk2-api.jar | grep -Fx 'org/glassfish/hk2/api/Factory.class'
-jar tf target/hk2-utils.jar | grep -Fx 'org/glassfish/hk2/utilities/binding/AbstractBinder.class'
+jar tf target/hk2-api.jar | grep -Fx 'org/glassfish/hk2/utilities/binding/AbstractBinder.class'
 jar tf target/hk2-locator.jar | grep -Fx 'META-INF/services/org.glassfish.hk2.extension.ServiceLocatorGenerator'
 ! jar tf target/hk2-utils.jar | grep -q 'ValidatorUtilities.class'
 %files -f .mfiles
