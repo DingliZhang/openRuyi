@@ -86,6 +86,9 @@ PYHIVEREMOTE
 %pom_disable_module testutils
 %pom_disable_module kafka-handler
 %pom_disable_module iceberg
+%pom_disable_module packaging standalone-metastore
+%pom_disable_module metastore-rest-catalog standalone-metastore
+%pom_disable_module metastore-tools standalone-metastore
 %pom_remove_dep org.apache.hive:hive-llap-server service/pom.xml
 rm -f service/src/java/org/apache/hive/http/LlapServlet.java
 python3 - <<'PYHIVELLAPSERVER'
@@ -97,6 +100,44 @@ if 'LlapServlet' in s:
     raise SystemExit('LlapServlet references remain')
 open(p, 'w').write(s)
 PYHIVELLAPSERVER
+python3 - <<'PYHIVETRIMDEPS'
+import pathlib, re
+# Runtime database drivers, disabled handler artifacts, test-only cluster
+# artifacts, benchmarks, and pure pom-only parent dependencies are not part of
+# the basic Derby/Beeline bootstrap path.
+targets = {
+    ('com.microsoft.sqlserver', 'mssql-jdbc'),
+    ('com.mysql', 'mysql-connector-j'),
+    ('com.oracle.database.jdbc', 'ojdbc8'),
+    ('org.mariadb.jdbc', 'mariadb-java-client'),
+    ('org.postgresql', 'postgresql'),
+    ('org.apache.hbase', 'hbase-common'),
+    ('org.apache.hadoop', 'hadoop-yarn-server-resourcemanager'),
+    ('org.apache.hadoop', 'hadoop-yarn-server-tests'),
+    ('org.apache.tez', 'tez-tests'),
+    ('org.mockito', 'mockito-core'),
+    ('org.openjdk.jmh', 'jmh-core'),
+    ('org.openjdk.jmh', 'jmh-generator-annprocess'),
+    ('org.apache.maven.plugins', 'maven-jxr-plugin'),
+    ('org.apache.curator', 'apache-curator'),
+}
+for path in pathlib.Path('.').rglob('pom.xml'):
+    if 'target' in path.parts:
+        continue
+    s = path.read_text()
+    original = s
+    for group, artifact in sorted(targets):
+        pattern = (r'(?ms)^\s*<dependency>\s*(?:(?!</dependency>).)*?<groupId>' + re.escape(group) +
+                   r'</groupId>(?:(?!</dependency>).)*?<artifactId>' + re.escape(artifact) +
+                   r'</artifactId>(?:(?!</dependency>).)*?</dependency>\n?')
+        s = re.sub(pattern, '', s)
+    # HCatalog is disabled, including references in the distribution assembly.
+    pattern = (r'(?ms)^\s*<dependency>\s*(?:(?!</dependency>).)*?<groupId>org\.apache\.hive\.hcatalog</groupId>'
+               r'(?:(?!</dependency>).)*?</dependency>\n?')
+    s = re.sub(pattern, '', s)
+    if s != original:
+        path.write_text(s)
+PYHIVETRIMDEPS
 
 %build
 export JAVA_HOME=%{java_home}
