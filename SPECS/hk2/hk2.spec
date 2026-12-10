@@ -26,7 +26,7 @@ BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
 BuildRequires:  mvn(org.glassfish.hk2.external:jakarta.inject) = 2.6.1
-BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.4
+BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.5
 BuildRequires:  mvn(org.javassist:javassist) = 3.30.2-GA
 %description
 HK2 dependency injection framework used by Jersey 2. Optional validation and
@@ -52,7 +52,7 @@ def pom(group, artifact, version, deps=()):
 v = '%{version}'
 inject = ('org.glassfish.hk2.external', 'jakarta.inject', v)
 aop = ('org.glassfish.hk2.external', 'aopalliance-repackaged', v)
-ann = ('jakarta.annotation', 'jakarta.annotation-api', '1.3.4')
+ann = ('jakarta.annotation', 'jakarta.annotation-api', '1.3.5')
 utils = ('org.glassfish.hk2', 'hk2-utils', v)
 api = ('org.glassfish.hk2', 'hk2-api', v)
 jva = ('org.javassist', 'javassist', '3.30.2-GA')
@@ -68,7 +68,7 @@ for artifact, xml in poms.items():
 PYEOF
 %build
 inject=$(xmvn-resolve org.glassfish.hk2.external:jakarta.inject:2.6.1)
-ann=$(xmvn-resolve jakarta.annotation:jakarta.annotation-api:1.3.4)
+ann=$(xmvn-resolve jakarta.annotation:jakarta.annotation-api:1.3.5)
 jassist=$(xmvn-resolve org.javassist:javassist:3.30.2-GA)
 compile_tree() {
     module="$1"

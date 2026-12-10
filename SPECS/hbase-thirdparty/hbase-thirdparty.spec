@@ -37,7 +37,7 @@ BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server) = 2.46
 BuildRequires:  mvn(org.glassfish.jersey.media:jersey-media-jaxb) = 2.46
 BuildRequires:  mvn(org.glassfish.jersey.inject:jersey-hk2) = 2.46
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 2.1.6
-BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.4
+BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.5
 BuildRequires:  mvn(jakarta.validation:jakarta.validation-api) = 2.0.2
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api) = 2.3.3
 BuildRequires:  mvn(org.glassfish.hk2.external:jakarta.inject) = 2.6.1
@@ -406,7 +406,7 @@ cat > hbase-shaded-jersey/pom.xml <<'POMJERSEY'
     <dependency><groupId>org.glassfish.jersey.media</groupId><artifactId>jersey-media-jaxb</artifactId><version>2.46</version></dependency>
     <dependency><groupId>org.glassfish.jersey.inject</groupId><artifactId>jersey-hk2</artifactId><version>2.46</version></dependency>
     <dependency><groupId>jakarta.ws.rs</groupId><artifactId>jakarta.ws.rs-api</artifactId><version>2.1.6</version></dependency>
-    <dependency><groupId>jakarta.annotation</groupId><artifactId>jakarta.annotation-api</artifactId><version>1.3.4</version></dependency>
+    <dependency><groupId>jakarta.annotation</groupId><artifactId>jakarta.annotation-api</artifactId><version>1.3.5</version></dependency>
     <dependency><groupId>jakarta.validation</groupId><artifactId>jakarta.validation-api</artifactId><version>2.0.2</version></dependency>
     <dependency><groupId>org.glassfish.hk2.external</groupId><artifactId>jakarta.inject</artifactId><version>2.6.1</version></dependency>
     <dependency><groupId>org.javassist</groupId><artifactId>javassist</artifactId><version>3.30.2-GA</version></dependency>
