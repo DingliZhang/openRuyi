@@ -29,6 +29,21 @@ It uses a versioned installation path.
 %autosetup -n protobuf-%{version}
 cp -p %{_bindir}/config.guess .
 cp -p %{_bindir}/config.sub .
+python3 - <<'PYPROTO2RISCV'
+from pathlib import Path
+p = Path('src/google/protobuf/stubs/platform_macros.h')
+s = p.read_text()
+old = '#elif defined(__pnacl__)\n#define GOOGLE_PROTOBUF_ARCH_32_BIT 1'
+new = '#elif defined(__riscv) && (__riscv_xlen == 64)\n#define GOOGLE_PROTOBUF_ARCH_RISCV64 1\n#define GOOGLE_PROTOBUF_ARCH_64_BIT 1\n' + old
+assert old in s
+p.write_text(s.replace(old, new, 1))
+p = Path('src/google/protobuf/stubs/atomicops.h')
+s = p.read_text()
+old = '#elif defined(GOOGLE_PROTOBUF_ARCH_MIPS)\n#include <google/protobuf/stubs/atomicops_internals_mips_gcc.h>'
+new = '#elif defined(GOOGLE_PROTOBUF_ARCH_RISCV64)\n#include <google/protobuf/stubs/atomicops_internals_pnacl.h>\n' + old
+assert old in s
+p.write_text(s.replace(old, new, 1))
+PYPROTO2RISCV
 
 %build
 %configure --disable-shared --enable-static --prefix=%{protoc_dir}
