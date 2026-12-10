@@ -79,6 +79,25 @@ a distributed runtime.
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :maven-remote-resources-plugin
 %pom_remove_plugin org.apache.maven.plugins:maven-compiler-plugin flink-core || true
+python3 - <<'PYFLINKSTARTUP'
+p = 'flink-clients/src/main/java/org/apache/flink/client/cli/CliFrontend.java'
+s = open(p).read()
+old = '''        try {
+            retCode = mainInternal(args);
+        } finally {
+            System.exit(retCode);
+        }'''
+new = '''        try {
+            retCode = mainInternal(args);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        } finally {
+            System.exit(retCode);
+        }'''
+if old in s and 'catch (Throwable t) {\n            t.printStackTrace();' not in s:
+    s = s.replace(old, new, 1)
+open(p, 'w').write(s)
+PYFLINKSTARTUP
 python3 - <<'PYEOF'
 import re
 p = 'pom.xml'
