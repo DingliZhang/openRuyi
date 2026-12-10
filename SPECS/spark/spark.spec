@@ -78,17 +78,7 @@ BuildRequires:  mvn(io.jsonwebtoken:jjwt-impl) = 0.12.6
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson) = 0.12.6
 BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) = 5.0.0
-BuildRequires:  mvn(org.eclipse.jetty:jetty-client) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-proxy) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-security) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-io) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-alpn-client) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx) = 11.0.26
+BuildRequires:  jetty11
 BuildRequires:  mvn(javax.servlet:javax.servlet-api) = 4.0.1
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 3.0.0
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common) = 3.0.18
