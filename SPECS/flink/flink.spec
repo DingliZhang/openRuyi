@@ -47,6 +47,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
+BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(org.scala-lang:scala-compiler:2.12.21)
 BuildRequires:  mvn(org.scala-lang:scala-library:2.12.21)
 
@@ -79,9 +80,18 @@ p = 'pom.xml'
 s = open(p).read()
 s = re.sub(r'(<artifactId>maven-remote-resources-plugin</artifactId>\s*<version>)3\.2\.0(</version>)', r'\g<1>3.1.0\g<2>', s)
 s = re.sub(r'(<artifactId>commons-text</artifactId>\s*<version>)1\.10\.0(</version>)', r'\g<1>1.14.0\g<2>', s)
+s = re.sub(r'commons\.io\.version>[^<]+<', 'commons.io.version>2.20.0<', s)
 s = re.sub(r'(<artifactId>commons-compress</artifactId>\s*<version>)1\.26\.0(</version>)', r'\g<1>1.28.0\g<2>', s)
 open(p, 'w').write(s)
 PYEOF
+python3 - <<'PYFLINKCSV'
+p = 'flink-formats/flink-csv/pom.xml'
+s = open(p).read()
+dep = '\n\t\t<dependency>\n\t\t\t<groupId>commons-io</groupId>\n\t\t\t<artifactId>commons-io</artifactId>\n\t\t</dependency>\n'
+if '<artifactId>commons-io</artifactId>' not in s:
+    s = s.replace('\n\t\t<!-- Table ecosystem and filesystem connector -->', dep + '\n\t\t<!-- Table ecosystem and filesystem connector -->')
+open(p, 'w').write(s)
+PYFLINKCSV
 %pom_disable_module flink-quickstart
 %pom_disable_module flink-python
 %pom_disable_module flink-walkthroughs
