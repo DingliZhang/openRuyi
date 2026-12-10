@@ -64,6 +64,7 @@ a distributed runtime.
 %pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
 %pom_remove_plugin -r com.github.eirslett:frontend-maven-plugin
+%pom_remove_plugin org.apache.maven.plugins:maven-jar-plugin flink-runtime-web/pom.xml
 %pom_remove_plugin -r :git-commit-id-plugin
 %pom_remove_plugin -r org.apache.rat:apache-rat-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
