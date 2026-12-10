@@ -151,10 +151,14 @@ PY
 # Generate protocol buffers with the system protobuf 3.25 compiler. The output
 # is placed in the normal source tree, so neither protoc-jar nor build-helper
 # is required.
+proto_includes=
+for include_dir in $(find . -type d -path '*/src/main/proto'); do
+    proto_includes="$proto_includes -I$include_dir"
+done
 find . -type d -path '*/src/main/proto' | while read -r proto_dir; do
     java_dir=${proto_dir/src\/main\/proto/src\/main\/java}
     mkdir -p "$java_dir"
-    %{_libexecdir}/protobuf25/protoc -I"$proto_dir" --java_out="$java_dir" "$proto_dir"/*.proto
+    %{_libexecdir}/protobuf25/protoc $proto_includes -I"$proto_dir" --java_out="$java_dir" "$proto_dir"/*.proto
 done
 
 %build
