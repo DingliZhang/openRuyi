@@ -118,6 +118,7 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_disable_module hadoop-minicluster
 %pom_disable_module hadoop-client-modules
+%pom_disable_module hadoop-auth-examples hadoop-common-project
 %pom_remove_dep org.apache.hadoop:hadoop-hdfs-native-client hadoop-dist/pom.xml
 python3 - <<'PYHADOOPDISTLAYOUT'
 p = 'dev-support/bin/dist-layout-stitching'
