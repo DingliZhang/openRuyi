@@ -41,6 +41,7 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client) = 3.5.0
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core) = 3.5.0
 BuildRequires:  mvn(at.yawk.lz4:lz4-java) = 1.10.4
 BuildRequires:  mvn(io.airlift:aircompressor) = 0.27
+BuildRequires:  mvn(com.ibm.icu:icu4j) = 77.1
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
@@ -87,6 +88,7 @@ PYEOF
 sed -i 's|<flink.hadoop.version>2.10.2</flink.hadoop.version>|<flink.hadoop.version>3.5.0</flink.hadoop.version>|' pom.xml
 sed -i 's|<zookeeper.version>3.7.2</zookeeper.version>|<zookeeper.version>3.8.6</zookeeper.version>|' pom.xml
 sed -i 's|<lz4.version>1.10.3</lz4.version>|<lz4.version>1.10.4</lz4.version>|' pom.xml
+sed -i 's|<version>67.1</version>|<version>77.1</version>|' flink-table/flink-table-common/pom.xml
 sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</artifactId>|g' pom.xml flink-filesystems/flink-hadoop-fs/pom.xml flink-runtime/pom.xml
 %pom_remove_dep org.codehaus.jackson:jackson-mapper-asl flink-filesystems/flink-hadoop-fs/pom.xml
 %pom_remove_dep org.javassist:javassist flink-runtime/pom.xml
