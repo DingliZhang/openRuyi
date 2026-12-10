@@ -280,6 +280,7 @@ PYHIVEPROTOCSRC
 %pom_remove_dep org.apache.hive.hcatalog:hive-webhcat-java-client packaging/pom.xml
 %pom_remove_dep org.apache.hive:hive-standalone-metastore-rest-catalog packaging/pom.xml
 %pom_remove_dep org.apache.hive:hive-kudu-handler packaging/pom.xml
+%pom_remove_plugin org.codehaus.mojo:license-maven-plugin packaging/pom.xml
 sed -i 's|<avro.version>1.12.0</avro.version>|<avro.version>1.11.4</avro.version>|' pom.xml
 sed -i 's|<curator.version>5.7.1</curator.version>|<curator.version>5.4.0</curator.version>|' pom.xml
 sed -i 's|<jjwt.version>0.10.5</jjwt.version>|<jjwt.version>0.12.6</jjwt.version>|' pom.xml
@@ -1392,6 +1393,12 @@ assert 'MiniDFSCluster' not in s
 assert 'MiniDFSNNTopology' not in s
 p.write_text(s)
 PYHIVEMINIDFS
+
+install -d packaging/target/generated-resources/licenses
+printf '%s
+' '<licenses/>' > packaging/target/generated-resources/licenses.xml
+printf '%s
+' 'License texts for bundled dependencies are provided by their RPM packages.' > packaging/target/generated-resources/licenses/README
 
 %build
 export JAVA_HOME=%{java_home}
