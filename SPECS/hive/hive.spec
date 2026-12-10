@@ -34,6 +34,7 @@ BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.apache.tez:tez-api)
 BuildRequires:  mvn(org.apache.tez:tez-runtime-library)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
+BuildRequires:  mvn(org.checkerframework:checker-qual)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache.curator:curator-client)
 BuildRequires:  mvn(org.apache.curator:curator-framework)
@@ -682,6 +683,48 @@ p = Path('standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/
 s = p.read_text().replace('import com.codahale.metrics.JmxReporter;', 'import com.codahale.metrics.jmx.JmxReporter;')
 p.write_text(s)
 PYHIVEMETRICS4
+python3 - <<'PYHIVEMETASTORECOMPAT'
+from pathlib import Path
+p = Path('standalone-metastore/metastore-server/pom.xml')
+s = p.read_text()
+if '<artifactId>checker-qual</artifactId>' not in s:
+    dep = ('    <dependency>\n'
+           '      <groupId>org.checkerframework</groupId>\n'
+           '      <artifactId>checker-qual</artifactId>\n'
+           '      <version>3.12.0</version>\n'
+           '    </dependency>\n')
+    marker = '    <!-- test scope dependencies -->\n'
+    assert marker in s, 'metastore-server dependency insertion point not found'
+    p.write_text(s.replace(marker, dep + marker, 1))
+p = Path('standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/metrics/Metrics.java')
+s = p.read_text().replace('import com.codahale.metrics.JmxReporter;', 'import com.codahale.metrics.jmx.JmxReporter;')
+p.write_text(s)
+p = Path('standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/TUGIBasedProcessor.java')
+s = p.read_text()
+s = s.replace('org.apache.thrift.ProcessFunction<Iface, ? extends  TBase>',
+              'org.apache.thrift.ProcessFunction<Iface, ? extends TBase, ? extends TBase>')
+s = s.replace('ProcessFunction<Iface, ? extends  TBase> fn',
+              'ProcessFunction<Iface, ? extends TBase, ? extends TBase> fn')
+assert 'ProcessFunction<Iface, ? extends TBase, ? extends TBase>' in s
+p.write_text(s)
+p = Path('standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/datasource/DbCPDataSourceProvider.java')
+s = p.read_text()
+repl = {
+ 'BaseObjectPoolConfig.DEFAULT_MIN_EVICTABLE_IDLE_DURATION.toMillis()': 'BaseObjectPoolConfig.DEFAULT_MIN_EVICTABLE_IDLE_TIME_MILLIS',
+ 'BaseObjectPoolConfig.DEFAULT_DURATION_BETWEEN_EVICTION_RUNS.toMillis()': 'BaseObjectPoolConfig.DEFAULT_TIME_BETWEEN_EVICTION_RUNS_MILLIS',
+ 'BaseObjectPoolConfig.DEFAULT_SOFT_MIN_EVICTABLE_IDLE_DURATION.toMillis()': 'BaseObjectPoolConfig.DEFAULT_SOFT_MIN_EVICTABLE_IDLE_TIME_MILLIS',
+ 'objectPool.setMinEvictableIdleDuration(Duration.ofMillis(evictionTimeMillis));': 'objectPool.setMinEvictableIdleTimeMillis(evictionTimeMillis);',
+ 'objectPool.setDurationBetweenEvictionRuns(Duration.ofMillis(timeBetweenEvictionRuns));': 'objectPool.setTimeBetweenEvictionRunsMillis(timeBetweenEvictionRuns);',
+ 'objectPool.setSoftMinEvictableIdleDuration(Duration.ofMillis(softMinEvictableIdleTimeMillis));': 'objectPool.setSoftMinEvictableIdleTimeMillis(softMinEvictableIdleTimeMillis);',
+ 'objectPool.setDurationBetweenEvictionRuns(Duration.ofMillis(30 * 1000));': 'objectPool.setTimeBetweenEvictionRunsMillis(30 * 1000);',
+ 'objectPool.setSoftMinEvictableIdleDuration(Duration.ofMillis(600 * 1000));': 'objectPool.setSoftMinEvictableIdleTimeMillis(600 * 1000);',
+}
+for old, new in repl.items():
+    assert old in s, old
+    s = s.replace(old, new)
+p.write_text(s)
+print('metastore-compat-patch-ok')
+PYHIVEMETASTORECOMPAT
 rm -f service/src/java/org/apache/hive/http/LlapServlet.java
 python3 - <<'PYHIVEOPTIONALTRIM'
 from pathlib import Path
