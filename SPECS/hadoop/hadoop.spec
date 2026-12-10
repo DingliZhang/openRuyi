@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global hadoop_home   %{_libexecdir}/hadoop
+%global __requires_exclude ^libjvm\.so.*
 %global java_home     %{_libdir}/jvm/java-25-openjdk
 %global protobuf_home %{_libdir}/protobuf25
 
