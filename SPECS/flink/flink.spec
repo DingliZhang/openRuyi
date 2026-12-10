@@ -358,7 +358,11 @@ done
 
 %check
 export JAVA_HOME=%{java_home}
-"$PWD/flink-dist/target/flink-%{version}-bin/flink-%{version}/bin/flink" --version > flink-version.txt
+if ! "$PWD/flink-dist/target/flink-%{version}-bin/flink-%{version}/bin/flink" --version > flink-version.txt 2>&1; then
+    cat flink-version.txt
+    exit 1
+fi
+cat flink-version.txt
 grep -F "Version: %{version}" flink-version.txt
 
 %files -f .mfiles
