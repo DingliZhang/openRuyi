@@ -66,6 +66,14 @@ install -d target/classes
 find com -type f \( -name '*.scala' -o -name '*.java' \) -print | LC_ALL=C sort > sources
 java -Xmx2g -cp "$scala_compiler:$scala_library:$scala_reflect" scala.tools.nsc.Main \
     -release:21 -classpath "$classpath" -d target/classes @sources
+find com -type f -name '*.java' -print | LC_ALL=C sort > target/java-sources
+javac --release 8 -encoding UTF-8 -cp "target/classes:$classpath" -d target/classes @target/java-sources
+install -d target/classes/com/fasterxml/jackson/module/scala
+cat > target/classes/com/fasterxml/jackson/module/scala/build.properties <<'PROPERTIES'
+version=%{version}
+groupId=com.fasterxml.jackson.module
+artifactId=jackson-module-scala
+PROPERTIES
 cp -a META-INF target/classes/ 2>/dev/null || true
 jar --create --file target/jackson-module-scala_2.13.jar -C target/classes .
 %mvn_artifact jackson-module-scala_2.13.pom target/jackson-module-scala_2.13.jar
@@ -76,6 +84,8 @@ jar --create --file target/jackson-module-scala_2.13.jar -C target/classes .
 %check
 jar tf target/jackson-module-scala_2.13.jar | grep -Fx 'com/fasterxml/jackson/module/scala/DefaultScalaModule.class'
 jar tf target/jackson-module-scala_2.13.jar | grep -Fx 'META-INF/services/com.fasterxml.jackson.databind.Module'
+jar tf target/jackson-module-scala_2.13.jar | grep -Fx 'com/fasterxml/jackson/module/scala/build.properties'
+jar tf target/jackson-module-scala_2.13.jar | grep -Fx 'com/fasterxml/jackson/module/scala/deser/ContainerDeserializerWithNullValueAsEmpty.class'
 
 %files -f .mfiles
 %license LICENSE

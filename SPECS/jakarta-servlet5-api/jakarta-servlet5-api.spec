@@ -30,12 +30,15 @@ cp -p %{SOURCE1} LICENSE.md
 install -d target/classes
 find jakarta -type f -name '*.java' -print | LC_ALL=C sort > target/sources
 javac --release 8 -encoding UTF-8 -d target/classes @target/sources
+find jakarta -type f \( -name '*.properties' -o -name '*.html' \) -exec cp --parents -p {} target/classes \;
 jar --create --file target/jakarta.servlet-api.jar -C target/classes .
 %mvn_artifact %{SOURCE2} target/jakarta.servlet-api.jar
 %install
 %mvn_install
 %check
 jar tf target/jakarta.servlet-api.jar | grep -Fx 'jakarta/servlet/Servlet.class'
+jar tf target/jakarta.servlet-api.jar | grep -Fx 'jakarta/servlet/LocalStrings.properties'
+jar tf target/jakarta.servlet-api.jar | grep -Fx 'jakarta/servlet/http/LocalStrings.properties'
 %files -f .mfiles
 %license LICENSE.md
 %changelog

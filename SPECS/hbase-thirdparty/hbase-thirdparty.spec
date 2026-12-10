@@ -46,6 +46,7 @@ BuildRequires:  mvn(org.glassfish.hk2:hk2-locator) = 2.6.1
 BuildRequires:  mvn(org.javassist:javassist) = 3.30.2.GA
 BuildRequires:  mvn(com.google.code.gson:gson) = 2.13.2
 BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
+BuildRequires:  mvn(com.google.guava:failureaccess:1.0.3)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java) = 4.34.0
 BuildRequires:  mvn(com.google.protobuf:protobuf-java-util) = 4.34.0
 BuildRequires:  mvn(commons-cli:commons-cli)
@@ -203,6 +204,11 @@ cat > hbase-shaded-miscellaneous/pom.xml <<'POMMISC'
       <version>33.4.8-jre</version>
     </dependency>
     <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>failureaccess</artifactId>
+      <version>1.0.3</version>
+    </dependency>
+    <dependency>
       <groupId>com.google.code.gson</groupId>
       <artifactId>gson</artifactId>
       <version>2.9.0</version>
@@ -237,6 +243,7 @@ cat > hbase-shaded-miscellaneous/pom.xml <<'POMMISC'
               <artifactSet>
                 <includes>
                   <include>com.google.guava:guava</include>
+                  <include>com.google.guava:failureaccess</include>
                   <include>com.google.code.gson:gson</include>
                   <include>com.google.protobuf:protobuf-java-util</include>
                   <include>commons-cli:commons-cli</include>
@@ -425,6 +432,8 @@ POMJERSEY
 jar tf hbase-shaded-protobuf/target/hbase-shaded-protobuf-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/com/google/protobuf/Message.class'
 jar tf hbase-shaded-netty/target/hbase-shaded-netty-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/io/netty/channel/Channel.class'
 jar tf hbase-shaded-miscellaneous/target/hbase-shaded-miscellaneous-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/com/google/common/collect/ImmutableList.class'
+jar tf hbase-shaded-miscellaneous/target/hbase-shaded-miscellaneous-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/com/google/common/util/concurrent/internal/InternalFutureFailureAccess.class'
+jar tf hbase-shaded-miscellaneous/target/hbase-shaded-miscellaneous-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/com/google/common/util/concurrent/internal/InternalFutures.class'
 jar tf hbase-shaded-miscellaneous/target/hbase-shaded-miscellaneous-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/org/apache/commons/collections4/IterableUtils.class'
 jar tf hbase-shaded-gson/target/hbase-shaded-gson-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/com/google/gson/Gson.class'
 jar tf hbase-shaded-jetty/target/hbase-shaded-jetty-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/org/eclipse/jetty/server/Server.class'
