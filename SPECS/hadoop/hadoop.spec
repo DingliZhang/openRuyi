@@ -59,7 +59,7 @@ BuildRequires:  pkgconfig(zlib)
 BuildRequires:  cyrus-sasl-devel
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
 BuildRequires:  mvn(commons-io:commons-io)
-BuildRequires:  mvn(org.apache.avro:avro-maven-plugin:1.11.4)
+BuildRequires:  avro-bootstrap
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-math3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
