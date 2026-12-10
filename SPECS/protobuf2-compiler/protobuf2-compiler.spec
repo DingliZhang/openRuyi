@@ -29,6 +29,8 @@ It uses a versioned installation path.
 %autosetup -n protobuf-%{version}
 cp -p %{_bindir}/config.guess .
 cp -p %{_bindir}/config.sub .
+cp -p %{_bindir}/config.guess gtest/build-aux/config.guess
+cp -p %{_bindir}/config.sub gtest/build-aux/config.sub
 python3 - <<'PYPROTO2RISCV'
 from pathlib import Path
 p = Path('src/google/protobuf/stubs/platform_macros.h')
