@@ -379,8 +379,10 @@ fi
 cat bash-java-utils.txt
 cp "$(xmvn-resolve org.slf4j:slf4j-api:2.0.17)" "$dist/lib/slf4j-api-2.0.17.jar"
 cp "$(xmvn-resolve org.apache.logging.log4j:log4j-slf4j2-impl:2.24.3)" "$dist/lib/log4j-slf4j2-impl-2.24.3.jar"
+set +e
 "$dist/bin/flink" --version > flink-version.txt 2>&1
 rc=$?
+set -e
 echo flink-version-rc=$rc
 if [ "$rc" -ne 0 ]; then
     cat flink-version.txt
