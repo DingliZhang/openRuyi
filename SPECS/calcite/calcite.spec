@@ -17,6 +17,8 @@ VCS:            git:https://github.com/apache/calcite.git
 Source0:        %{maven_central_mirror}/org/apache/calcite/calcite-linq4j/%{version}/calcite-linq4j-%{version}-sources.jar
 #!RemoteAsset:  sha256:f60b900e7b8c8c615d322c999bc327a2013881d36e80cbb90caa3a9ddc9584ef
 Source1:        %{maven_central_mirror}/org/apache/calcite/calcite-core/%{version}/calcite-core-%{version}-sources.jar
+#!RemoteAsset:  sha256:23420aeb00ef9123dbc682cdf0b011b271f216c992114b1b3f6aa5a857383a3e
+Source2:        %{maven_central_mirror}/org/apache/calcite/calcite-druid/%{version}/calcite-druid-%{version}-sources.jar
 BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
@@ -51,6 +53,7 @@ BuildRequires:  mvn(org.locationtech.jts:jts-core)
 BuildRequires:  mvn(org.locationtech.jts.io:jts-io-common)
 BuildRequires:  mvn(org.locationtech.proj4j:proj4j)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(joda-time:joda-time)
 
 %description
 Apache Calcite is a SQL parser, validator, optimizer, and relational
@@ -61,9 +64,10 @@ omitted because that library depends on removed sun.misc.Unsafe APIs.
 
 %prep
 %autosetup -c -T
-install -d linq core
+install -d linq core druid
 (cd linq && unzip -q %{SOURCE0})
 (cd core && unzip -q %{SOURCE1})
+(cd druid && unzip -q %{SOURCE2})
 # The profiler requires com.yahoo.sketches.memory, whose old implementation
 # uses sun.misc.Unsafe and sun.nio.ch internals removed from modern JDKs.
 # No other core consumer references Lattices.PROFILER, so remove that
@@ -114,9 +118,20 @@ Path('calcite-core.pom').write_text(pom('org.apache.calcite','calcite-core','%{v
     ('org.locationtech.jts.io','jts-io-common','1.19.0'),
     ('org.locationtech.proj4j','proj4j','1.2.2'),
     ('org.slf4j','slf4j-api','2.0.17')]))
+Path('calcite-druid.pom').write_text(pom('org.apache.calcite','calcite-druid','%{version}',[
+    ('org.apache.calcite','calcite-core','%{version}'),
+    ('org.apache.calcite','calcite-linq4j','%{version}'),
+    ('org.apache.calcite.avatica','avatica-core','1.23.0'),
+    ('com.fasterxml.jackson.core','jackson-core','2.21.2'),
+    ('com.fasterxml.jackson.core','jackson-databind','2.21.2'),
+    ('com.google.guava','guava','32.1.3-jre'),
+    ('joda-time','joda-time','2.13.0'),
+    ('org.apache.commons','commons-lang3','3.19.0'),
+    ('org.slf4j','slf4j-api','2.0.17')]))
 PYCALCITEPOMS
 %mvn_artifact calcite-linq4j.pom target/calcite-linq4j.jar
 %mvn_artifact calcite-core.pom target/calcite-core.jar
+%mvn_artifact calcite-druid.pom target/calcite-druid.jar
 
 %build
 install -d target/linq-classes target/core-classes target/generated-annotations
@@ -179,6 +194,19 @@ javac -source 11 -target 11 -encoding UTF-8 -cp "$core_cp" \
     -d target/core-classes @target/core-sources
 cp -p core/META-INF/LICENSE core/META-INF/NOTICE target/core-classes/ 2>/dev/null || true
 jar --create --file target/calcite-core.jar -C target/core-classes .
+install -d target/druid-classes target/generated-druid-annotations
+druid_cp="target/calcite-core.jar:target/calcite-linq4j.jar:$core_cp:$(xmvn-resolve joda-time:joda-time)"
+find druid -type f -name '*.java' ! -name module-info.java | LC_ALL=C sort > target/druid-sources
+javac -source 11 -target 11 -encoding UTF-8 -cp "$druid_cp" \
+    -processorpath "$processor_cp:$druid_cp" -s target/generated-druid-annotations \
+    --add-exports jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED \
+    -d target/druid-classes @target/druid-sources
+cp -p druid/META-INF/LICENSE druid/META-INF/NOTICE target/druid-classes/ 2>/dev/null || true
+jar --create --file target/calcite-druid.jar -C target/druid-classes .
 
 %install
 %mvn_install
@@ -188,6 +216,7 @@ jar tf target/calcite-linq4j.jar | grep -Fx 'org/apache/calcite/linq4j/Enumerabl
 jar tf target/calcite-core.jar | grep -Fx 'org/apache/calcite/sql/parser/impl/SqlParserImpl.class'
 jar tf target/calcite-core.jar | grep -Fx 'org/apache/calcite/adapter/enumerable/ImmutableEnumerableCalcRule.class'
 jar tf target/calcite-core.jar | grep -Fx 'org/apache/calcite/runtime/JsonFunctions.class'
+jar tf target/calcite-druid.jar | grep -Fx 'org/apache/calcite/adapter/druid/DruidTable.class'
 if jar tf target/calcite-core.jar | grep -q 'ProfilerImpl'; then exit 1; fi
 
 %files -f .mfiles
