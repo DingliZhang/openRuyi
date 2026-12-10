@@ -141,6 +141,18 @@ for path in pathlib.Path('.').rglob('pom.xml'):
                    r'</groupId>(?:(?!</dependency>).)*?<artifactId>' + re.escape(artifact) +
                    r'</artifactId>(?:(?!</dependency>).)*?</dependency>\n?')
         s = re.sub(pattern, '', s)
+    # Mini-cluster test jars are compile-scoped upstream only because the
+    # production shim exposes a MiniDFS helper. They are not part of a server.
+    test_classifier_artifacts = {'hadoop-hdfs', 'hadoop-mapreduce-client-jobclient'}
+    dep_pattern = re.compile(r'(?ms)^\s*<dependency>.*?</dependency>\n?')
+    def drop_test_classifier(match):
+        block = match.group(0)
+        if '<classifier>tests</classifier>' in block and any(
+                '<artifactId>' + artifact + '</artifactId>' in block
+                for artifact in test_classifier_artifacts):
+            return ''
+        return block
+    s = dep_pattern.sub(drop_test_classifier, s)
     # HCatalog is disabled, including references in the distribution assembly.
     pattern = (r'(?ms)^\s*<dependency>\s*(?:(?!</dependency>).)*?<groupId>org\.apache\.hive\.hcatalog</groupId>'
                r'(?:(?!</dependency>).)*?</dependency>\n?')
@@ -148,6 +160,37 @@ for path in pathlib.Path('.').rglob('pom.xml'):
     if s != original:
         path.write_text(s)
 PYHIVETRIMDEPS
+python3 - <<'PYHIVEMINIDFS'
+from pathlib import Path
+p = Path('shims/0.23/src/main/java/org/apache/hadoop/hive/shims/Hadoop23Shims.java')
+s = p.read_text()
+s = s.replace('import org.apache.hadoop.hdfs.MiniDFSCluster;\n', '')
+s = s.replace('import org.apache.hadoop.hdfs.MiniDFSNNTopology;\n', '')
+start = s.index('  @Override\n  public HadoopShims.MiniDFSShim getMiniDfs(Configuration conf,')
+end = s.index('  private volatile HCatHadoopShims hcatShimInstance;', start)
+replacement = """  @Override
+  public HadoopShims.MiniDFSShim getMiniDfs(Configuration conf,
+      int numDataNodes,
+      boolean format,
+      String[] racks) throws IOException {
+    throw new UnsupportedOperationException(\"MiniDFS is not supported in this build\");
+  }
+
+  @Override
+  public HadoopShims.MiniDFSShim getMiniDfs(Configuration conf,
+      int numDataNodes,
+      boolean format,
+      String[] racks,
+      boolean isHA) throws IOException {
+    throw new UnsupportedOperationException(\"MiniDFS is not supported in this build\");
+  }
+
+"""
+s = s[:start] + replacement + s[end:]
+assert 'MiniDFSCluster' not in s
+assert 'MiniDFSNNTopology' not in s
+p.write_text(s)
+PYHIVEMINIDFS
 
 %build
 export JAVA_HOME=%{java_home}
