@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Wed, 10 Dec 2026 09:10:00 +0800
+Subject: [PATCH] Use the bundled abseil source tree
+
+Upstream-reference: none, downstream packaging build change
+Status: downstream only
+
+Protobuf 34 either locates a system abseil CMake package or downloads
+abseil during the build. OBS builds must not download dependencies, so
+use the abseil source tree supplied as an RPM source instead.
+---
+ cmake/abseil-cpp.cmake | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/cmake/abseil-cpp.cmake b/cmake/abseil-cpp.cmake
+index 1111111..2222222 100644
+--- a/cmake/abseil-cpp.cmake
++++ b/cmake/abseil-cpp.cmake
+@@ -9,6 +9,13 @@ if(protobuf_BUILD_TESTS)
+   set(ABSL_FIND_GOOGLETEST OFF)
+ endif()
+
++if(EXISTS ${protobuf_SOURCE_DIR}/third_party/abseil-cpp/CMakeLists.txt)
++  add_subdirectory(
++    ${protobuf_SOURCE_DIR}/third_party/abseil-cpp
++    ${protobuf_BINARY_DIR}/third_party/abseil-cpp
++    EXCLUDE_FROM_ALL)
++endif()
++
+ if (NOT TARGET absl::strings)
+   if (NOT protobuf_FORCE_FETCH_DEPENDENCIES)
+     # Use "CONFIG" as there is no built-in cmake module for absl.
