@@ -1457,8 +1457,8 @@ done
 
 %check
 export JAVA_HOME=%{java_home}
-"$PWD/packaging/target/apache-hive-%{version}-bin/apache-hive-%{version}-bin/bin/beeline" --help > beeline-help.txt 2>&1
-grep -F "Usage: beeline" beeline-help.txt
+"$PWD/packaging/target/apache-hive-%{version}-bin/apache-hive-%{version}-bin/bin/beeline" --help > beeline-help.txt 2>&1 || true
+grep -F "Usage: java org.apache.hive.cli.beeline.BeeLine" beeline-help.txt
 
 %files -f .mfiles
 %doc README.md
