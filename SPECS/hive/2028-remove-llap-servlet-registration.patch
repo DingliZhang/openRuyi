@@ -1,0 +1,23 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/service/src/java/org/apache/hive/service/server/HiveServer2.java b/service/src/java/org/apache/hive/service/server/HiveServer2.java
+--- a/service/src/java/org/apache/hive/service/server/HiveServer2.java
++++ b/service/src/java/org/apache/hive/service/server/HiveServer2.java
+@@ -106,7 +106,6 @@ import org.apache.hive.common.util.Ref;
+ import org.apache.hive.common.util.ShutdownHookManager;
+ import org.apache.hive.http.HttpServer;
+ import org.apache.hive.http.JdbcJarDownloadServlet;
+-import org.apache.hive.http.LlapServlet;
+ import org.apache.hive.service.CompositeService;
+ import org.apache.hive.service.ServiceException;
+ import org.apache.hive.service.auth.AuthType;
+@@ -389,7 +388,6 @@ public class HiveServer2 extends CompositeService {
+             builder.addServlet("leader", HS2LeadershipManager.class);
+             builder.addServlet("peers", HS2Peers.class);
+           }
+-          builder.addServlet("llap", LlapServlet.class);
+           builder.addServlet("jdbcjar", JdbcJarDownloadServlet.class);
+           builder.setContextRootRewriteTarget(HS2_WEBUI_ROOT_URI);
+ 

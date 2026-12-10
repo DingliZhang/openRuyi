@@ -1,0 +1,46 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/ServletSecurity.java b/standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/ServletSecurity.java
+--- a/standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/ServletSecurity.java
++++ b/standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/ServletSecurity.java
+@@ -33,9 +33,6 @@ import org.apache.hadoop.hive.metastore.utils.MetaStoreUtils;
+ import org.apache.hadoop.security.SecurityUtil;
+ import org.apache.hadoop.security.UserGroupInformation;
+ import org.eclipse.jetty.util.ssl.SslContextFactory;
+-import org.pac4j.core.context.JEEContext;
+-import org.pac4j.core.credentials.TokenCredentials;
+-import org.pac4j.core.credentials.extractor.BearerAuthExtractor;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -48,7 +45,6 @@ import java.security.PrivilegedAction;
+ import java.security.PrivilegedExceptionAction;
+ import java.util.Arrays;
+ import java.util.Enumeration;
+-import java.util.Optional;
+ 
+ /**
+  * Secures servlet processing.
+@@ -305,10 +301,16 @@ public class ServletSecurity {
+    */
+   private String extractBearerToken(HttpServletRequest request,
+                                     HttpServletResponse response) {
+-    BearerAuthExtractor extractor = new BearerAuthExtractor();
+-    Optional<TokenCredentials> tokenCredentials = extractor.extract(new JEEContext(
+-        request, response));
+-    return tokenCredentials.map(TokenCredentials::getToken).orElse(null);
++    String authorization = request.getHeader("Authorization");
++    if (authorization == null) {
++      return null;
++    }
++    String prefix = "Bearer ";
++    if (!authorization.regionMatches(true, 0, prefix, 0, prefix.length())) {
++      return null;
++    }
++    String token = authorization.substring(prefix.length()).trim();
++    return token.isEmpty() ? null : token;
+   }
+ 
+   /**

@@ -1,0 +1,82 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/serde/src/java/org/apache/hadoop/hive/serde2/thrift/TBinarySortableProtocol.java b/serde/src/java/org/apache/hadoop/hive/serde2/thrift/TBinarySortableProtocol.java
+--- a/serde/src/java/org/apache/hadoop/hive/serde2/thrift/TBinarySortableProtocol.java
++++ b/serde/src/java/org/apache/hadoop/hive/serde2/thrift/TBinarySortableProtocol.java
+@@ -22,6 +22,7 @@ import java.nio.ByteBuffer;
+ import java.nio.charset.StandardCharsets;
+ import java.util.Arrays;
+ import java.util.Properties;
++import java.util.UUID;
+ 
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -298,6 +299,12 @@ public class TBinarySortableProtocol extends TProtocol implements
+     writeRawBytes(i64out, 0, 8);
+   }
+ 
++  @Override
++  public void writeUuid(UUID uuid) throws TException {
++    writeI64(uuid.getMostSignificantBits());
++    writeI64(uuid.getLeastSignificantBits());
++  }
++
+   @Override
+   public void writeDouble(double dub) throws TException {
+     long i64 = Double.doubleToLongBits(dub);
+@@ -577,6 +584,11 @@ public class TBinarySortableProtocol extends TProtocol implements
+         | ((i64rd[7] & 0xff));
+   }
+ 
++  @Override
++  public UUID readUuid() throws TException {
++    return new UUID(readI64(), readI64());
++  }
++
+   @Override
+   public double readDouble() throws TException {
+     if (readIsNull()) {
+diff --git a/serde/src/java/org/apache/hadoop/hive/serde2/thrift/TCTLSeparatedProtocol.java b/serde/src/java/org/apache/hadoop/hive/serde2/thrift/TCTLSeparatedProtocol.java
+--- a/serde/src/java/org/apache/hadoop/hive/serde2/thrift/TCTLSeparatedProtocol.java
++++ b/serde/src/java/org/apache/hadoop/hive/serde2/thrift/TCTLSeparatedProtocol.java
+@@ -25,6 +25,7 @@ import java.util.ArrayList;
+ import java.util.NoSuchElementException;
+ import java.util.Properties;
+ import java.util.StringTokenizer;
++import java.util.UUID;
+ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+ 
+@@ -586,6 +587,11 @@ public class TCTLSeparatedProtocol extends TProtocol implements
+     writeString(String.valueOf(i64));
+   }
+ 
++  @Override
++  public void writeUuid(UUID uuid) throws TException {
++    writeString(uuid == null ? null : uuid.toString());
++  }
++
+   @Override
+   public void writeDouble(double dub) throws TException {
+     writeString(String.valueOf(dub));
+@@ -821,6 +827,18 @@ public class TCTLSeparatedProtocol extends TProtocol implements
+     }
+   }
+ 
++  @Override
++  public UUID readUuid() throws TException {
++    String val = readString();
++    lastPrimitiveWasNullFlag = val == null;
++    try {
++      return val == null || val.isEmpty() ? null : UUID.fromString(val);
++    } catch (IllegalArgumentException e) {
++      lastPrimitiveWasNullFlag = true;
++      return null;
++    }
++  }
++
+   @Override
+   public double readDouble() throws TException {
+     String val = readString();

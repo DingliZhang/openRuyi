@@ -1,0 +1,272 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/shims/0.23/src/main/java/org/apache/hadoop/hive/shims/Hadoop23Shims.java b/shims/0.23/src/main/java/org/apache/hadoop/hive/shims/Hadoop23Shims.java
+--- a/shims/0.23/src/main/java/org/apache/hadoop/hive/shims/Hadoop23Shims.java
++++ b/shims/0.23/src/main/java/org/apache/hadoop/hive/shims/Hadoop23Shims.java
+@@ -63,8 +63,6 @@ import org.apache.hadoop.fs.permission.FsPermission;
+ import org.apache.hadoop.hdfs.DFSClient;
+ import org.apache.hadoop.hdfs.DFSUtilClient;
+ import org.apache.hadoop.hdfs.DistributedFileSystem;
+-import org.apache.hadoop.hdfs.MiniDFSCluster;
+-import org.apache.hadoop.hdfs.MiniDFSNNTopology;
+ import org.apache.hadoop.hdfs.client.HdfsAdmin;
+ import org.apache.hadoop.hdfs.protocol.DirectoryListing;
+ import org.apache.hadoop.hdfs.protocol.EncryptionZone;
+@@ -79,7 +77,6 @@ import org.apache.hadoop.ipc.CallerContext;
+ import org.apache.hadoop.mapred.ClusterStatus;
+ import org.apache.hadoop.mapred.InputSplit;
+ import org.apache.hadoop.mapred.JobConf;
+-import org.apache.hadoop.mapred.MiniMRCluster;
+ import org.apache.hadoop.mapred.RecordReader;
+ import org.apache.hadoop.mapred.Reporter;
+ import org.apache.hadoop.mapred.WebHCatJTShim23;
+@@ -106,7 +103,6 @@ import org.apache.hadoop.util.SuppressFBWarnings;
+ import org.apache.hadoop.yarn.conf.YarnConfiguration;
+ import org.apache.tez.dag.api.TezConfiguration;
+ import org.apache.tez.runtime.library.api.TezRuntimeConfiguration;
+-import org.apache.tez.test.MiniTezCluster;
+ 
+ import static org.apache.hadoop.hive.shims.Utils.RAW_RESERVED_VIRTUAL_PATH;
+ import static org.apache.hadoop.tools.DistCpConstants.CONF_LABEL_DISTCP_JOB_ID;
+@@ -276,71 +272,32 @@ public class Hadoop23Shims extends HadoopShimsSecure {
+         equalsIgnoreCase(conf.get(YarnConfiguration.RM_SCHEDULER));
+   }
+ 
+-  /**
+-   * Returns a shim to wrap MiniMrCluster
+-   */
+   @Override
+   public MiniMrShim getMiniMrCluster(Configuration conf, int numberOfTaskTrackers,
+                                      String nameNode, int numDir) throws IOException {
+-    return new MiniMrShim(conf, numberOfTaskTrackers, nameNode, numDir);
++    throw new UnsupportedOperationException("MiniMR is not supported in this build");
+   }
+ 
+-  /**
+-   * Shim for MiniMrCluster
+-   */
+   public static class MiniMrShim implements HadoopShims.MiniMrShim {
+-
+-    private final MiniMRCluster mr;
+-    private final Configuration conf;
+-
+     public MiniMrShim() {
+-      mr = null;
+-      conf = null;
+     }
+ 
+     public MiniMrShim(Configuration conf, int numberOfTaskTrackers,
+                       String nameNode, int numDir) throws IOException {
+-      this.conf = new Configuration(conf);
+-
+-      JobConf jConf = new JobConf(conf);
+-      jConf.set("yarn.scheduler.capacity.root.queues", "default");
+-      jConf.set("yarn.scheduler.capacity.root.default.capacity", "100");
+-      jConf.setInt(MRJobConfig.MAP_MEMORY_MB, 512);
+-      jConf.setInt(MRJobConfig.REDUCE_MEMORY_MB, 512);
+-      jConf.setInt(MRJobConfig.MR_AM_VMEM_MB, 128);
+-      jConf.setInt(YarnConfiguration.YARN_MINICLUSTER_NM_PMEM_MB, 512);
+-      jConf.setInt(YarnConfiguration.RM_SCHEDULER_MINIMUM_ALLOCATION_MB, 128);
+-      jConf.setInt(YarnConfiguration.RM_SCHEDULER_MAXIMUM_ALLOCATION_MB, 512);
+-
+-      mr = new MiniMRCluster(numberOfTaskTrackers, nameNode, numDir, null, null, jConf);
++      throw new UnsupportedOperationException("MiniMR is not supported in this build");
+     }
+ 
+     @Override
+     public int getJobTrackerPort() throws UnsupportedOperationException {
+-      String address = conf.get("yarn.resourcemanager.address");
+-      address = StringUtils.substringAfterLast(address, ":");
+-
+-      if (StringUtils.isBlank(address)) {
+-        throw new IllegalArgumentException("Invalid YARN resource manager port.");
+-      }
+-
+-      return Integer.parseInt(address);
++      throw new UnsupportedOperationException("No JobTracker is available in this build");
+     }
+ 
+     @Override
+     public void shutdown() throws IOException {
+-      mr.shutdown();
+     }
+ 
+     @Override
+     public void setupConfiguration(Configuration conf) {
+-      JobConf jConf = mr.createJobConf();
+-      for (Map.Entry<String, String> pair: jConf) {
+-        conf.set(pair.getKey(), pair.getValue());
+-      }
+-      conf.setInt(MRJobConfig.MAP_MEMORY_MB, 512);
+-      conf.setInt(MRJobConfig.REDUCE_MEMORY_MB, 512);
+-      conf.setInt(MRJobConfig.MR_AM_VMEM_MB, 128);
+     }
+   }
+ 
+@@ -389,67 +346,10 @@ public class Hadoop23Shims extends HadoopShimsSecure {
+     }
+   }
+ 
+-  /**
+-   * Returns a shim to wrap MiniMrTez
+-   */
+   @Override
+   public MiniMrShim getMiniTezCluster(Configuration conf, int numberOfTaskTrackers,
+       String nameNode, boolean usingLlap) throws IOException {
+-    return new MiniTezShim(conf, numberOfTaskTrackers, nameNode, usingLlap);
+-  }
+-
+-  /**
+-   * Shim for MiniTezCluster
+-   */
+-  public static class MiniTezShim extends Hadoop23Shims.MiniMrShim {
+-
+-    private final MiniTezCluster mr;
+-    private final Configuration conf;
+-    private final boolean isLlap;
+-
+-    public MiniTezShim(Configuration conf, int numberOfTaskTrackers, String nameNode,
+-                       boolean usingLlap) throws IOException {
+-      mr = new MiniTezCluster("hive", numberOfTaskTrackers);
+-      conf.setInt(YarnConfiguration.YARN_MINICLUSTER_NM_PMEM_MB, 4096);
+-      conf.setInt(YarnConfiguration.RM_SCHEDULER_MINIMUM_ALLOCATION_MB, 128);
+-      conf.setInt(YarnConfiguration.RM_SCHEDULER_MAXIMUM_ALLOCATION_MB, 4096);
+-
+-      conf.set("fs.defaultFS", nameNode);
+-      conf.set("tez.am.log.level", "DEBUG");
+-      conf.set(MRJobConfig.MR_AM_STAGING_DIR, "/apps_staging_dir");
+-      mr.init(conf);
+-      mr.start();
+-      this.conf = mr.getConfig();
+-      this.isLlap = usingLlap;
+-    }
+-
+-    @Override
+-    public int getJobTrackerPort() throws UnsupportedOperationException {
+-      String address = conf.get("yarn.resourcemanager.address");
+-      address = StringUtils.substringAfterLast(address, ":");
+-
+-      if (StringUtils.isBlank(address)) {
+-        throw new IllegalArgumentException("Invalid YARN resource manager port.");
+-      }
+-
+-      return Integer.parseInt(address);
+-    }
+-
+-    @Override
+-    public void shutdown() throws IOException {
+-      mr.stop();
+-    }
+-
+-    @Override
+-    public void setupConfiguration(Configuration conf) {
+-      Configuration config = mr.getConfig();
+-      for (Map.Entry<String, String> pair : config) {
+-        conf.set(pair.getKey(), pair.getValue());
+-      }
+-      if (isLlap) {
+-        conf.set("hive.llap.execution.mode", "all");
+-      }
+-    }
++    throw new UnsupportedOperationException("MiniTez is not supported in this build");
+   }
+ 
+   private void configureImpersonation(Configuration conf) {
+@@ -483,91 +383,19 @@ public class Hadoop23Shims extends HadoopShimsSecure {
+   public HadoopShims.MiniDFSShim getMiniDfs(Configuration conf,
+       int numDataNodes,
+       boolean format,
+-      String[] racks) throws IOException{
+-    return getMiniDfs(conf, numDataNodes, format, racks, false);
++      String[] racks) throws IOException {
++    throw new UnsupportedOperationException("MiniDFS is not supported in this build");
+   }
+-  // Don't move this code to the parent class. There's a binary
+-  // incompatibility between hadoop 1 and 2 wrt MiniDFSCluster and we
+-  // need to have two different shim classes even though they are
+-  // exactly the same.
++
+   @Override
+   public HadoopShims.MiniDFSShim getMiniDfs(Configuration conf,
+       int numDataNodes,
+       boolean format,
+       String[] racks,
+       boolean isHA) throws IOException {
+-    configureImpersonation(conf);
+-    MiniDFSCluster miniDFSCluster;
+-    if (isHA) {
+-      MiniDFSNNTopology topo = new MiniDFSNNTopology()
+-        .addNameservice(new MiniDFSNNTopology.NSConf("minidfs").addNN(
+-          new MiniDFSNNTopology.NNConf("nn1")).addNN(
+-          new MiniDFSNNTopology.NNConf("nn2")));
+-      miniDFSCluster = new MiniDFSCluster.Builder(conf)
+-        .numDataNodes(numDataNodes).format(format)
+-        .racks(racks).nnTopology(topo).build();
+-      miniDFSCluster.waitActive();
+-      miniDFSCluster.transitionToActive(0);
+-    } else {
+-      miniDFSCluster = new MiniDFSCluster.Builder(conf)
+-        .numDataNodes(numDataNodes).format(format)
+-        .racks(racks).build();
+-    }
+-
+-    // Need to set the client's KeyProvider to the NN's for JKS,
+-    // else the updates do not get flushed properly
+-    KeyProviderCryptoExtension keyProvider =  miniDFSCluster.getNameNode(0).getNamesystem().getProvider();
+-    if (keyProvider != null) {
+-      try {
+-        setKeyProvider(miniDFSCluster.getFileSystem(0).getClient(), keyProvider);
+-      } catch (Exception err) {
+-        throw new IOException(err);
+-      }
+-    }
+-
+-    cluster = new MiniDFSShim(miniDFSCluster);
+-    return cluster;
+-  }
+-
+-  private static void setKeyProvider(DFSClient dfsClient, KeyProviderCryptoExtension provider)
+-      throws Exception {
+-    Method setKeyProviderHadoop27Method = null;
+-    try {
+-      setKeyProviderHadoop27Method = DFSClient.class.getMethod("setKeyProvider", KeyProvider.class);
+-    } catch (NoSuchMethodException err) {
+-      // We can just use setKeyProvider() as it is
+-    }
+-
+-    if (setKeyProviderHadoop27Method != null) {
+-      // Method signature changed in Hadoop 2.7. Cast provider to KeyProvider
+-      setKeyProviderHadoop27Method.invoke(dfsClient, (KeyProvider) provider);
+-    } else {
+-      dfsClient.setKeyProvider(provider);
+-    }
++    throw new UnsupportedOperationException("MiniDFS is not supported in this build");
+   }
+ 
+-  /**
+-   * MiniDFSShim.
+-   *
+-   */
+-  public static class MiniDFSShim implements HadoopShims.MiniDFSShim {
+-    private final MiniDFSCluster cluster;
+-
+-    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "intended")
+-    public MiniDFSShim(MiniDFSCluster cluster) {
+-      this.cluster = cluster;
+-    }
+-
+-    @Override
+-    public FileSystem getFileSystem() throws IOException {
+-      return cluster.getFileSystem(0);
+-    }
+-
+-    @Override
+-    public void shutdown() {
+-      cluster.shutdown();
+-    }
+-  }
+   private volatile HCatHadoopShims hcatShimInstance;
+   @Override
+   public HCatHadoopShims getHCatShim() {

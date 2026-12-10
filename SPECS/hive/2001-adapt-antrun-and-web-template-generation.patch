@@ -1,0 +1,326 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/common/pom.xml b/common/pom.xml
+--- a/common/pom.xml
++++ b/common/pom.xml
+@@ -371,6 +371,7 @@
+           <plugin>
+             <groupId>org.apache.maven.plugins</groupId>
+             <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+             <executions>
+               <execution>
+                 <id>generate-template</id>
+@@ -417,6 +418,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>generate-version-annotation</id>
+diff --git a/itests/hive-blobstore/pom.xml b/itests/hive-blobstore/pom.xml
+--- a/itests/hive-blobstore/pom.xml
++++ b/itests/hive-blobstore/pom.xml
+@@ -331,6 +331,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-metastore-scripts</id>
+diff --git a/itests/hive-iceberg/pom.xml b/itests/hive-iceberg/pom.xml
+--- a/itests/hive-iceberg/pom.xml
++++ b/itests/hive-iceberg/pom.xml
+@@ -127,6 +127,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-metastore-scripts</id>
+diff --git a/itests/hive-unit-hadoop2/pom.xml b/itests/hive-unit-hadoop2/pom.xml
+--- a/itests/hive-unit-hadoop2/pom.xml
++++ b/itests/hive-unit-hadoop2/pom.xml
+@@ -259,6 +259,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-metastore-scripts</id>
+diff --git a/itests/hive-unit/pom.xml b/itests/hive-unit/pom.xml
+--- a/itests/hive-unit/pom.xml
++++ b/itests/hive-unit/pom.xml
+@@ -518,6 +518,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-metastore-scripts</id>
+diff --git a/itests/pom.xml b/itests/pom.xml
+--- a/itests/pom.xml
++++ b/itests/pom.xml
+@@ -504,6 +504,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>validate testconfiguration.properties</id>
+diff --git a/itests/qtest-accumulo/pom.xml b/itests/qtest-accumulo/pom.xml
+--- a/itests/qtest-accumulo/pom.xml
++++ b/itests/qtest-accumulo/pom.xml
+@@ -475,6 +475,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-metastore-scripts</id>
+diff --git a/itests/qtest-druid/pom.xml b/itests/qtest-druid/pom.xml
+--- a/itests/qtest-druid/pom.xml
++++ b/itests/qtest-druid/pom.xml
+@@ -292,6 +292,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-metastore-scripts</id>
+diff --git a/itests/qtest-iceberg/pom.xml b/itests/qtest-iceberg/pom.xml
+--- a/itests/qtest-iceberg/pom.xml
++++ b/itests/qtest-iceberg/pom.xml
+@@ -517,6 +517,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-metastore-scripts</id>
+diff --git a/itests/qtest-kudu/pom.xml b/itests/qtest-kudu/pom.xml
+--- a/itests/qtest-kudu/pom.xml
++++ b/itests/qtest-kudu/pom.xml
+@@ -416,6 +416,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-metastore-scripts</id>
+diff --git a/itests/qtest/pom.xml b/itests/qtest/pom.xml
+--- a/itests/qtest/pom.xml
++++ b/itests/qtest/pom.xml
+@@ -505,6 +505,7 @@
+           <plugin>
+             <groupId>org.apache.maven.plugins</groupId>
+             <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+             <executions>
+               <execution>
+                 <id>generate-split-tests</id>
+@@ -569,6 +570,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-metastore-scripts</id>
+diff --git a/itests/test-jdbc/pom.xml b/itests/test-jdbc/pom.xml
+--- a/itests/test-jdbc/pom.xml
++++ b/itests/test-jdbc/pom.xml
+@@ -50,6 +50,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-test-dirs</id>
+diff --git a/packaging/pom.xml b/packaging/pom.xml
+--- a/packaging/pom.xml
++++ b/packaging/pom.xml
+@@ -99,6 +99,7 @@
+           <plugin>
+             <groupId>org.apache.maven.plugins</groupId>
+             <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+             <executions>
+               <execution>
+                 <id>create-bin-license</id>
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -1529,19 +1529,7 @@
+         <plugin>
+           <groupId>org.apache.maven.plugins</groupId>
+           <artifactId>maven-antrun-plugin</artifactId>
+-          <dependencies>
+-            <dependency>
+-              <groupId>ant-contrib</groupId>
+-              <artifactId>ant-contrib</artifactId>
+-              <version>${ant.contrib.version}</version>
+-              <exclusions>
+-                <exclusion>
+-                  <groupId>ant</groupId>
+-                  <artifactId>ant</artifactId>
+-                </exclusion>
+-              </exclusions>
+-            </dependency>
+-          </dependencies>
++          <version>3.1.0</version>
+         </plugin>
+         <plugin>
+           <groupId>org.apache.maven.plugins</groupId>
+@@ -1597,6 +1585,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>define-classpath</id>
+@@ -1766,6 +1755,7 @@
+           <plugin>
+             <groupId>org.apache.maven.plugins</groupId>
+             <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+             <executions>
+               <execution>
+                 <id>generate-thrift-sources</id>
+diff --git a/ql/pom.xml b/ql/pom.xml
+--- a/ql/pom.xml
++++ b/ql/pom.xml
+@@ -890,6 +890,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>generate-sources</id>
+diff --git a/service/pom.xml b/service/pom.xml
+--- a/service/pom.xml
++++ b/service/pom.xml
+@@ -413,7 +413,6 @@
+             <configuration>
+               <sources>
+                 <source>${project.build.directory}/generated-sources/java</source>
+-                <source>${project.build.directory}/generated-jamon</source>
+               </sources>
+             </configuration>
+           </execution>
+@@ -438,9 +437,7 @@
+                     <exclude name="**/.*"/>
+                   </fileset>
+                 </copy>
+-                <taskdef classname="org.apache.jasper.JspC" name="jspcompiler" classpathref="maven.compile.classpath"/>
+                 <mkdir dir="${build.webapps}/hiveserver2/WEB-INF"/>
+-                <jspcompiler uriroot="${src.webapps}/hiveserver2" outputdir="${generated.sources}/java" package="org.apache.hive.generated.hiveserver2" webxml="${build.webapps}/hiveserver2/WEB-INF/web.xml"/>
+               </target>
+             </configuration>
+             <goals>
+diff --git a/standalone-metastore/metastore-common/pom.xml b/standalone-metastore/metastore-common/pom.xml
+--- a/standalone-metastore/metastore-common/pom.xml
++++ b/standalone-metastore/metastore-common/pom.xml
+@@ -344,6 +344,7 @@
+           <plugin>
+             <groupId>org.apache.maven.plugins</groupId>
+             <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+             <executions>
+               <execution>
+                 <id>generate-thrift-sources</id>
+@@ -451,19 +452,7 @@
+         <plugin>
+           <groupId>org.apache.maven.plugins</groupId>
+           <artifactId>maven-antrun-plugin</artifactId>
+-          <dependencies>
+-            <dependency>
+-              <groupId>ant-contrib</groupId>
+-              <artifactId>ant-contrib</artifactId>
+-              <version>${ant.contrib.version}</version>
+-              <exclusions>
+-                <exclusion>
+-                  <groupId>ant</groupId>
+-                  <artifactId>ant</artifactId>
+-                </exclusion>
+-              </exclusions>
+-            </dependency>
+-          </dependencies>
++          <version>3.1.0</version>
+         </plugin>
+         <plugin>
+           <groupId>org.codehaus.mojo</groupId>
+@@ -477,6 +466,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>generate-version-annotation</id>
+diff --git a/standalone-metastore/metastore-server/pom.xml b/standalone-metastore/metastore-server/pom.xml
+--- a/standalone-metastore/metastore-server/pom.xml
++++ b/standalone-metastore/metastore-server/pom.xml
+@@ -485,6 +485,7 @@
+           <plugin>
+             <groupId>org.apache.maven.plugins</groupId>
+             <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+             <executions>
+             </executions>
+           </plugin>
+@@ -560,19 +561,7 @@
+         <plugin>
+           <groupId>org.apache.maven.plugins</groupId>
+           <artifactId>maven-antrun-plugin</artifactId>
+-          <dependencies>
+-            <dependency>
+-              <groupId>ant-contrib</groupId>
+-              <artifactId>ant-contrib</artifactId>
+-              <version>${ant.contrib.version}</version>
+-              <exclusions>
+-                <exclusion>
+-                  <groupId>ant</groupId>
+-                  <artifactId>ant</artifactId>
+-                </exclusion>
+-              </exclusions>
+-            </dependency>
+-          </dependencies>
++          <version>3.1.0</version>
+         </plugin>
+         <plugin>
+           <groupId>org.codehaus.mojo</groupId>
+@@ -596,6 +585,7 @@
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+         <executions>
+           <execution>
+             <id>setup-test-dirs</id>
+diff --git a/standalone-metastore/packaging/pom.xml b/standalone-metastore/packaging/pom.xml
+--- a/standalone-metastore/packaging/pom.xml
++++ b/standalone-metastore/packaging/pom.xml
+@@ -45,6 +45,7 @@
+           <plugin>
+             <groupId>org.apache.maven.plugins</groupId>
+             <artifactId>maven-antrun-plugin</artifactId>
++          <version>3.1.0</version>
+             <executions>
+               <execution>
+                 <id>create-bin-license</id>

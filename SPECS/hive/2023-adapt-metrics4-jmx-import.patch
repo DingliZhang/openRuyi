@@ -1,0 +1,16 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/common/metrics/metrics2/JmxMetricsReporter.java b/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/common/metrics/metrics2/JmxMetricsReporter.java
+--- a/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/common/metrics/metrics2/JmxMetricsReporter.java
++++ b/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/common/metrics/metrics2/JmxMetricsReporter.java
+@@ -17,7 +17,7 @@
+  */
+ package org.apache.hadoop.hive.common.metrics.metrics2;
+ 
+-import com.codahale.metrics.JmxReporter;
++import com.codahale.metrics.jmx.JmxReporter;
+ import com.codahale.metrics.MetricRegistry;
+ import java.util.concurrent.TimeUnit;
+ 

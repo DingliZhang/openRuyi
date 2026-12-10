@@ -1,0 +1,19 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/standalone-metastore/metastore-client/pom.xml b/standalone-metastore/metastore-client/pom.xml
+--- a/standalone-metastore/metastore-client/pom.xml
++++ b/standalone-metastore/metastore-client/pom.xml
+@@ -28,6 +28,11 @@
+       <artifactId>hive-standalone-metastore-common</artifactId>
+       <version>${project.version}</version>
+     </dependency>
++    <dependency>
++      <groupId>org.jetbrains</groupId>
++      <artifactId>annotations</artifactId>
++      <version>26.0.2</version>
++    </dependency>
+     <!-- test scope dependencies -->
+     <dependency>
+       <groupId>junit</groupId>

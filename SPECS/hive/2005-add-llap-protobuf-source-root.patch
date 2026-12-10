@@ -1,0 +1,16 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/llap-common/pom.xml b/llap-common/pom.xml
+--- a/llap-common/pom.xml
++++ b/llap-common/pom.xml
+@@ -245,7 +245,7 @@
+             </goals>
+             <configuration>
+               <sources>
+-                <source>src/gen/thrift/gen-javabean</source>
++                <source>src/gen/thrift/gen-javabean</source><source>src/gen/protobuf</source>
+               </sources>
+             </configuration>
+           </execution>

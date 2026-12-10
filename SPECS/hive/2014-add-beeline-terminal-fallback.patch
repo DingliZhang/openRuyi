@@ -1,0 +1,20 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/beeline/src/java/org/apache/hive/beeline/BeeLine.java b/beeline/src/java/org/apache/hive/beeline/BeeLine.java
+--- a/beeline/src/java/org/apache/hive/beeline/BeeLine.java
++++ b/beeline/src/java/org/apache/hive/beeline/BeeLine.java
+@@ -1551,7 +1551,11 @@ public class BeeLine implements Closeable {
+     if (inputStream != null) { // typically when there is a file script to read from
+       terminal = TerminalBuilder.builder().streams(inputStream, getErrorStream()).build();
+     } else { // no input stream, normal operation: proper behavior needs a system terminal (which needs system streams)
+-      terminal = TerminalBuilder.builder().system(true).dumb(false).streams(System.in, System.err).build();
++      try {
++        terminal = TerminalBuilder.builder().system(true).dumb(false).streams(System.in, System.err).build();
++      } catch (IllegalStateException e) {
++        terminal = TerminalBuilder.builder().system(true).dumb(true).streams(System.in, System.err).build();
++      }
+     }
+     this.terminalsToClose.add(terminal);
+     return terminal;

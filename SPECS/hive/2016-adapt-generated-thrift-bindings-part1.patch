@@ -1,0 +1,1007 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/service-rpc/src/gen/thrift/gen-javabean/org/apache/hive/service/rpc/thrift/TCLIService.java b/service-rpc/src/gen/thrift/gen-javabean/org/apache/hive/service/rpc/thrift/TCLIService.java
+--- a/service-rpc/src/gen/thrift/gen-javabean/org/apache/hive/service/rpc/thrift/TCLIService.java
++++ b/service-rpc/src/gen/thrift/gen-javabean/org/apache/hive/service/rpc/thrift/TCLIService.java
+@@ -1572,7 +1572,7 @@ package org.apache.hive.service.rpc.thrift;
+       return processMap;
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class OpenSession<I extends Iface> extends org.apache.thrift.ProcessFunction<I, OpenSession_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class OpenSession<I extends Iface> extends org.apache.thrift.ProcessFunction<I, OpenSession_args, OpenSession_result> {
+       public OpenSession() {
+         super("OpenSession");
+       }
+@@ -1581,6 +1581,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new OpenSession_args();
+       }
+ 
++      public OpenSession_result getEmptyResultInstance() {
++        return new OpenSession_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1597,7 +1601,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CloseSession<I extends Iface> extends org.apache.thrift.ProcessFunction<I, CloseSession_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CloseSession<I extends Iface> extends org.apache.thrift.ProcessFunction<I, CloseSession_args, CloseSession_result> {
+       public CloseSession() {
+         super("CloseSession");
+       }
+@@ -1606,6 +1610,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new CloseSession_args();
+       }
+ 
++      public CloseSession_result getEmptyResultInstance() {
++        return new CloseSession_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1622,7 +1630,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetInfo<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetInfo_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetInfo<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetInfo_args, GetInfo_result> {
+       public GetInfo() {
+         super("GetInfo");
+       }
+@@ -1631,6 +1639,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetInfo_args();
+       }
+ 
++      public GetInfo_result getEmptyResultInstance() {
++        return new GetInfo_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1647,7 +1659,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class ExecuteStatement<I extends Iface> extends org.apache.thrift.ProcessFunction<I, ExecuteStatement_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class ExecuteStatement<I extends Iface> extends org.apache.thrift.ProcessFunction<I, ExecuteStatement_args, ExecuteStatement_result> {
+       public ExecuteStatement() {
+         super("ExecuteStatement");
+       }
+@@ -1656,6 +1668,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new ExecuteStatement_args();
+       }
+ 
++      public ExecuteStatement_result getEmptyResultInstance() {
++        return new ExecuteStatement_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1672,7 +1688,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTypeInfo<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetTypeInfo_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTypeInfo<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetTypeInfo_args, GetTypeInfo_result> {
+       public GetTypeInfo() {
+         super("GetTypeInfo");
+       }
+@@ -1681,6 +1697,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetTypeInfo_args();
+       }
+ 
++      public GetTypeInfo_result getEmptyResultInstance() {
++        return new GetTypeInfo_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1697,7 +1717,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetCatalogs<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetCatalogs_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetCatalogs<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetCatalogs_args, GetCatalogs_result> {
+       public GetCatalogs() {
+         super("GetCatalogs");
+       }
+@@ -1706,6 +1726,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetCatalogs_args();
+       }
+ 
++      public GetCatalogs_result getEmptyResultInstance() {
++        return new GetCatalogs_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1722,7 +1746,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetSchemas<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetSchemas_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetSchemas<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetSchemas_args, GetSchemas_result> {
+       public GetSchemas() {
+         super("GetSchemas");
+       }
+@@ -1731,6 +1755,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetSchemas_args();
+       }
+ 
++      public GetSchemas_result getEmptyResultInstance() {
++        return new GetSchemas_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1747,7 +1775,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTables<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetTables_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTables<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetTables_args, GetTables_result> {
+       public GetTables() {
+         super("GetTables");
+       }
+@@ -1756,6 +1784,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetTables_args();
+       }
+ 
++      public GetTables_result getEmptyResultInstance() {
++        return new GetTables_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1772,7 +1804,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTableTypes<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetTableTypes_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTableTypes<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetTableTypes_args, GetTableTypes_result> {
+       public GetTableTypes() {
+         super("GetTableTypes");
+       }
+@@ -1781,6 +1813,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetTableTypes_args();
+       }
+ 
++      public GetTableTypes_result getEmptyResultInstance() {
++        return new GetTableTypes_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1797,7 +1833,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetColumns<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetColumns_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetColumns<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetColumns_args, GetColumns_result> {
+       public GetColumns() {
+         super("GetColumns");
+       }
+@@ -1806,6 +1842,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetColumns_args();
+       }
+ 
++      public GetColumns_result getEmptyResultInstance() {
++        return new GetColumns_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1822,7 +1862,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetFunctions<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetFunctions_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetFunctions<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetFunctions_args, GetFunctions_result> {
+       public GetFunctions() {
+         super("GetFunctions");
+       }
+@@ -1831,6 +1871,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetFunctions_args();
+       }
+ 
++      public GetFunctions_result getEmptyResultInstance() {
++        return new GetFunctions_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1847,7 +1891,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetPrimaryKeys<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetPrimaryKeys_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetPrimaryKeys<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetPrimaryKeys_args, GetPrimaryKeys_result> {
+       public GetPrimaryKeys() {
+         super("GetPrimaryKeys");
+       }
+@@ -1856,6 +1900,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetPrimaryKeys_args();
+       }
+ 
++      public GetPrimaryKeys_result getEmptyResultInstance() {
++        return new GetPrimaryKeys_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1872,7 +1920,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetCrossReference<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetCrossReference_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetCrossReference<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetCrossReference_args, GetCrossReference_result> {
+       public GetCrossReference() {
+         super("GetCrossReference");
+       }
+@@ -1881,6 +1929,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetCrossReference_args();
+       }
+ 
++      public GetCrossReference_result getEmptyResultInstance() {
++        return new GetCrossReference_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1897,7 +1949,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetOperationStatus<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetOperationStatus_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetOperationStatus<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetOperationStatus_args, GetOperationStatus_result> {
+       public GetOperationStatus() {
+         super("GetOperationStatus");
+       }
+@@ -1906,6 +1958,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetOperationStatus_args();
+       }
+ 
++      public GetOperationStatus_result getEmptyResultInstance() {
++        return new GetOperationStatus_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1922,7 +1978,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CancelOperation<I extends Iface> extends org.apache.thrift.ProcessFunction<I, CancelOperation_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CancelOperation<I extends Iface> extends org.apache.thrift.ProcessFunction<I, CancelOperation_args, CancelOperation_result> {
+       public CancelOperation() {
+         super("CancelOperation");
+       }
+@@ -1931,6 +1987,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new CancelOperation_args();
+       }
+ 
++      public CancelOperation_result getEmptyResultInstance() {
++        return new CancelOperation_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1947,7 +2007,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CloseOperation<I extends Iface> extends org.apache.thrift.ProcessFunction<I, CloseOperation_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CloseOperation<I extends Iface> extends org.apache.thrift.ProcessFunction<I, CloseOperation_args, CloseOperation_result> {
+       public CloseOperation() {
+         super("CloseOperation");
+       }
+@@ -1956,6 +2016,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new CloseOperation_args();
+       }
+ 
++      public CloseOperation_result getEmptyResultInstance() {
++        return new CloseOperation_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1972,7 +2036,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetResultSetMetadata<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetResultSetMetadata_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetResultSetMetadata<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetResultSetMetadata_args, GetResultSetMetadata_result> {
+       public GetResultSetMetadata() {
+         super("GetResultSetMetadata");
+       }
+@@ -1981,6 +2045,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetResultSetMetadata_args();
+       }
+ 
++      public GetResultSetMetadata_result getEmptyResultInstance() {
++        return new GetResultSetMetadata_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -1997,7 +2065,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class FetchResults<I extends Iface> extends org.apache.thrift.ProcessFunction<I, FetchResults_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class FetchResults<I extends Iface> extends org.apache.thrift.ProcessFunction<I, FetchResults_args, FetchResults_result> {
+       public FetchResults() {
+         super("FetchResults");
+       }
+@@ -2006,6 +2074,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new FetchResults_args();
+       }
+ 
++      public FetchResults_result getEmptyResultInstance() {
++        return new FetchResults_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -2022,7 +2094,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetDelegationToken<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetDelegationToken_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetDelegationToken<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetDelegationToken_args, GetDelegationToken_result> {
+       public GetDelegationToken() {
+         super("GetDelegationToken");
+       }
+@@ -2031,6 +2103,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetDelegationToken_args();
+       }
+ 
++      public GetDelegationToken_result getEmptyResultInstance() {
++        return new GetDelegationToken_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -2047,7 +2123,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CancelDelegationToken<I extends Iface> extends org.apache.thrift.ProcessFunction<I, CancelDelegationToken_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CancelDelegationToken<I extends Iface> extends org.apache.thrift.ProcessFunction<I, CancelDelegationToken_args, CancelDelegationToken_result> {
+       public CancelDelegationToken() {
+         super("CancelDelegationToken");
+       }
+@@ -2056,6 +2132,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new CancelDelegationToken_args();
+       }
+ 
++      public CancelDelegationToken_result getEmptyResultInstance() {
++        return new CancelDelegationToken_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -2072,7 +2152,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class RenewDelegationToken<I extends Iface> extends org.apache.thrift.ProcessFunction<I, RenewDelegationToken_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class RenewDelegationToken<I extends Iface> extends org.apache.thrift.ProcessFunction<I, RenewDelegationToken_args, RenewDelegationToken_result> {
+       public RenewDelegationToken() {
+         super("RenewDelegationToken");
+       }
+@@ -2081,6 +2161,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new RenewDelegationToken_args();
+       }
+ 
++      public RenewDelegationToken_result getEmptyResultInstance() {
++        return new RenewDelegationToken_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -2097,7 +2181,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetQueryId<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetQueryId_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetQueryId<I extends Iface> extends org.apache.thrift.ProcessFunction<I, GetQueryId_args, GetQueryId_result> {
+       public GetQueryId() {
+         super("GetQueryId");
+       }
+@@ -2106,6 +2190,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetQueryId_args();
+       }
+ 
++      public GetQueryId_result getEmptyResultInstance() {
++        return new GetQueryId_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -2122,7 +2210,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class SetClientInfo<I extends Iface> extends org.apache.thrift.ProcessFunction<I, SetClientInfo_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class SetClientInfo<I extends Iface> extends org.apache.thrift.ProcessFunction<I, SetClientInfo_args, SetClientInfo_result> {
+       public SetClientInfo() {
+         super("SetClientInfo");
+       }
+@@ -2131,6 +2219,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new SetClientInfo_args();
+       }
+ 
++      public SetClientInfo_result getEmptyResultInstance() {
++        return new SetClientInfo_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -2147,7 +2239,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class UploadData<I extends Iface> extends org.apache.thrift.ProcessFunction<I, UploadData_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class UploadData<I extends Iface> extends org.apache.thrift.ProcessFunction<I, UploadData_args, UploadData_result> {
+       public UploadData() {
+         super("UploadData");
+       }
+@@ -2156,6 +2248,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new UploadData_args();
+       }
+ 
++      public UploadData_result getEmptyResultInstance() {
++        return new UploadData_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -2172,7 +2268,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class DownloadData<I extends Iface> extends org.apache.thrift.ProcessFunction<I, DownloadData_args> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class DownloadData<I extends Iface> extends org.apache.thrift.ProcessFunction<I, DownloadData_args, DownloadData_result> {
+       public DownloadData() {
+         super("DownloadData");
+       }
+@@ -2181,6 +2277,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new DownloadData_args();
+       }
+ 
++      public DownloadData_result getEmptyResultInstance() {
++        return new DownloadData_result();
++      }
++
+       protected boolean isOneway() {
+         return false;
+       }
+@@ -2238,7 +2338,7 @@ package org.apache.hive.service.rpc.thrift;
+       return processMap;
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class OpenSession<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, OpenSession_args, TOpenSessionResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class OpenSession<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, OpenSession_args, TOpenSessionResp, OpenSession_result> {
+       public OpenSession() {
+         super("OpenSession");
+       }
+@@ -2247,6 +2347,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new OpenSession_args();
+       }
+ 
++      public OpenSession_result getEmptyResultInstance() {
++        return new OpenSession_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TOpenSessionResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TOpenSessionResp>() { 
+@@ -2299,7 +2403,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CloseSession<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, CloseSession_args, TCloseSessionResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CloseSession<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, CloseSession_args, TCloseSessionResp, CloseSession_result> {
+       public CloseSession() {
+         super("CloseSession");
+       }
+@@ -2308,6 +2412,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new CloseSession_args();
+       }
+ 
++      public CloseSession_result getEmptyResultInstance() {
++        return new CloseSession_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TCloseSessionResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TCloseSessionResp>() { 
+@@ -2360,7 +2468,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetInfo<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetInfo_args, TGetInfoResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetInfo<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetInfo_args, TGetInfoResp, GetInfo_result> {
+       public GetInfo() {
+         super("GetInfo");
+       }
+@@ -2369,6 +2477,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetInfo_args();
+       }
+ 
++      public GetInfo_result getEmptyResultInstance() {
++        return new GetInfo_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetInfoResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetInfoResp>() { 
+@@ -2421,7 +2533,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class ExecuteStatement<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, ExecuteStatement_args, TExecuteStatementResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class ExecuteStatement<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, ExecuteStatement_args, TExecuteStatementResp, ExecuteStatement_result> {
+       public ExecuteStatement() {
+         super("ExecuteStatement");
+       }
+@@ -2430,6 +2542,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new ExecuteStatement_args();
+       }
+ 
++      public ExecuteStatement_result getEmptyResultInstance() {
++        return new ExecuteStatement_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TExecuteStatementResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TExecuteStatementResp>() { 
+@@ -2482,7 +2598,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTypeInfo<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetTypeInfo_args, TGetTypeInfoResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTypeInfo<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetTypeInfo_args, TGetTypeInfoResp, GetTypeInfo_result> {
+       public GetTypeInfo() {
+         super("GetTypeInfo");
+       }
+@@ -2491,6 +2607,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetTypeInfo_args();
+       }
+ 
++      public GetTypeInfo_result getEmptyResultInstance() {
++        return new GetTypeInfo_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetTypeInfoResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetTypeInfoResp>() { 
+@@ -2543,7 +2663,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetCatalogs<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetCatalogs_args, TGetCatalogsResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetCatalogs<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetCatalogs_args, TGetCatalogsResp, GetCatalogs_result> {
+       public GetCatalogs() {
+         super("GetCatalogs");
+       }
+@@ -2552,6 +2672,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetCatalogs_args();
+       }
+ 
++      public GetCatalogs_result getEmptyResultInstance() {
++        return new GetCatalogs_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetCatalogsResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetCatalogsResp>() { 
+@@ -2604,7 +2728,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetSchemas<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetSchemas_args, TGetSchemasResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetSchemas<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetSchemas_args, TGetSchemasResp, GetSchemas_result> {
+       public GetSchemas() {
+         super("GetSchemas");
+       }
+@@ -2613,6 +2737,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetSchemas_args();
+       }
+ 
++      public GetSchemas_result getEmptyResultInstance() {
++        return new GetSchemas_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetSchemasResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetSchemasResp>() { 
+@@ -2665,7 +2793,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTables<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetTables_args, TGetTablesResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTables<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetTables_args, TGetTablesResp, GetTables_result> {
+       public GetTables() {
+         super("GetTables");
+       }
+@@ -2674,6 +2802,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetTables_args();
+       }
+ 
++      public GetTables_result getEmptyResultInstance() {
++        return new GetTables_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetTablesResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetTablesResp>() { 
+@@ -2726,7 +2858,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTableTypes<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetTableTypes_args, TGetTableTypesResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetTableTypes<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetTableTypes_args, TGetTableTypesResp, GetTableTypes_result> {
+       public GetTableTypes() {
+         super("GetTableTypes");
+       }
+@@ -2735,6 +2867,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetTableTypes_args();
+       }
+ 
++      public GetTableTypes_result getEmptyResultInstance() {
++        return new GetTableTypes_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetTableTypesResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetTableTypesResp>() { 
+@@ -2787,7 +2923,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetColumns<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetColumns_args, TGetColumnsResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetColumns<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetColumns_args, TGetColumnsResp, GetColumns_result> {
+       public GetColumns() {
+         super("GetColumns");
+       }
+@@ -2796,6 +2932,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetColumns_args();
+       }
+ 
++      public GetColumns_result getEmptyResultInstance() {
++        return new GetColumns_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetColumnsResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetColumnsResp>() { 
+@@ -2848,7 +2988,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetFunctions<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetFunctions_args, TGetFunctionsResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetFunctions<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetFunctions_args, TGetFunctionsResp, GetFunctions_result> {
+       public GetFunctions() {
+         super("GetFunctions");
+       }
+@@ -2857,6 +2997,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetFunctions_args();
+       }
+ 
++      public GetFunctions_result getEmptyResultInstance() {
++        return new GetFunctions_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetFunctionsResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetFunctionsResp>() { 
+@@ -2909,7 +3053,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetPrimaryKeys<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetPrimaryKeys_args, TGetPrimaryKeysResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetPrimaryKeys<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetPrimaryKeys_args, TGetPrimaryKeysResp, GetPrimaryKeys_result> {
+       public GetPrimaryKeys() {
+         super("GetPrimaryKeys");
+       }
+@@ -2918,6 +3062,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetPrimaryKeys_args();
+       }
+ 
++      public GetPrimaryKeys_result getEmptyResultInstance() {
++        return new GetPrimaryKeys_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetPrimaryKeysResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetPrimaryKeysResp>() { 
+@@ -2970,7 +3118,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetCrossReference<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetCrossReference_args, TGetCrossReferenceResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetCrossReference<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetCrossReference_args, TGetCrossReferenceResp, GetCrossReference_result> {
+       public GetCrossReference() {
+         super("GetCrossReference");
+       }
+@@ -2979,6 +3127,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetCrossReference_args();
+       }
+ 
++      public GetCrossReference_result getEmptyResultInstance() {
++        return new GetCrossReference_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetCrossReferenceResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetCrossReferenceResp>() { 
+@@ -3031,7 +3183,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetOperationStatus<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetOperationStatus_args, TGetOperationStatusResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetOperationStatus<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetOperationStatus_args, TGetOperationStatusResp, GetOperationStatus_result> {
+       public GetOperationStatus() {
+         super("GetOperationStatus");
+       }
+@@ -3040,6 +3192,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetOperationStatus_args();
+       }
+ 
++      public GetOperationStatus_result getEmptyResultInstance() {
++        return new GetOperationStatus_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetOperationStatusResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetOperationStatusResp>() { 
+@@ -3092,7 +3248,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CancelOperation<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, CancelOperation_args, TCancelOperationResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CancelOperation<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, CancelOperation_args, TCancelOperationResp, CancelOperation_result> {
+       public CancelOperation() {
+         super("CancelOperation");
+       }
+@@ -3101,6 +3257,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new CancelOperation_args();
+       }
+ 
++      public CancelOperation_result getEmptyResultInstance() {
++        return new CancelOperation_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TCancelOperationResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TCancelOperationResp>() { 
+@@ -3153,7 +3313,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CloseOperation<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, CloseOperation_args, TCloseOperationResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CloseOperation<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, CloseOperation_args, TCloseOperationResp, CloseOperation_result> {
+       public CloseOperation() {
+         super("CloseOperation");
+       }
+@@ -3162,6 +3322,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new CloseOperation_args();
+       }
+ 
++      public CloseOperation_result getEmptyResultInstance() {
++        return new CloseOperation_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TCloseOperationResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TCloseOperationResp>() { 
+@@ -3214,7 +3378,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetResultSetMetadata<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetResultSetMetadata_args, TGetResultSetMetadataResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetResultSetMetadata<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetResultSetMetadata_args, TGetResultSetMetadataResp, GetResultSetMetadata_result> {
+       public GetResultSetMetadata() {
+         super("GetResultSetMetadata");
+       }
+@@ -3223,6 +3387,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetResultSetMetadata_args();
+       }
+ 
++      public GetResultSetMetadata_result getEmptyResultInstance() {
++        return new GetResultSetMetadata_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetResultSetMetadataResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetResultSetMetadataResp>() { 
+@@ -3275,7 +3443,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class FetchResults<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, FetchResults_args, TFetchResultsResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class FetchResults<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, FetchResults_args, TFetchResultsResp, FetchResults_result> {
+       public FetchResults() {
+         super("FetchResults");
+       }
+@@ -3284,6 +3452,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new FetchResults_args();
+       }
+ 
++      public FetchResults_result getEmptyResultInstance() {
++        return new FetchResults_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TFetchResultsResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TFetchResultsResp>() { 
+@@ -3336,7 +3508,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetDelegationToken<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetDelegationToken_args, TGetDelegationTokenResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetDelegationToken<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetDelegationToken_args, TGetDelegationTokenResp, GetDelegationToken_result> {
+       public GetDelegationToken() {
+         super("GetDelegationToken");
+       }
+@@ -3345,6 +3517,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetDelegationToken_args();
+       }
+ 
++      public GetDelegationToken_result getEmptyResultInstance() {
++        return new GetDelegationToken_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetDelegationTokenResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetDelegationTokenResp>() { 
+@@ -3397,7 +3573,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CancelDelegationToken<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, CancelDelegationToken_args, TCancelDelegationTokenResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class CancelDelegationToken<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, CancelDelegationToken_args, TCancelDelegationTokenResp, CancelDelegationToken_result> {
+       public CancelDelegationToken() {
+         super("CancelDelegationToken");
+       }
+@@ -3406,6 +3582,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new CancelDelegationToken_args();
+       }
+ 
++      public CancelDelegationToken_result getEmptyResultInstance() {
++        return new CancelDelegationToken_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TCancelDelegationTokenResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TCancelDelegationTokenResp>() { 
+@@ -3458,7 +3638,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class RenewDelegationToken<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, RenewDelegationToken_args, TRenewDelegationTokenResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class RenewDelegationToken<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, RenewDelegationToken_args, TRenewDelegationTokenResp, RenewDelegationToken_result> {
+       public RenewDelegationToken() {
+         super("RenewDelegationToken");
+       }
+@@ -3467,6 +3647,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new RenewDelegationToken_args();
+       }
+ 
++      public RenewDelegationToken_result getEmptyResultInstance() {
++        return new RenewDelegationToken_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TRenewDelegationTokenResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TRenewDelegationTokenResp>() { 
+@@ -3519,7 +3703,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetQueryId<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetQueryId_args, TGetQueryIdResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class GetQueryId<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, GetQueryId_args, TGetQueryIdResp, GetQueryId_result> {
+       public GetQueryId() {
+         super("GetQueryId");
+       }
+@@ -3528,6 +3712,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new GetQueryId_args();
+       }
+ 
++      public GetQueryId_result getEmptyResultInstance() {
++        return new GetQueryId_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TGetQueryIdResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TGetQueryIdResp>() { 
+@@ -3580,7 +3768,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class SetClientInfo<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, SetClientInfo_args, TSetClientInfoResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class SetClientInfo<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, SetClientInfo_args, TSetClientInfoResp, SetClientInfo_result> {
+       public SetClientInfo() {
+         super("SetClientInfo");
+       }
+@@ -3589,6 +3777,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new SetClientInfo_args();
+       }
+ 
++      public SetClientInfo_result getEmptyResultInstance() {
++        return new SetClientInfo_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TSetClientInfoResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TSetClientInfoResp>() { 
+@@ -3641,7 +3833,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class UploadData<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, UploadData_args, TUploadDataResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class UploadData<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, UploadData_args, TUploadDataResp, UploadData_result> {
+       public UploadData() {
+         super("UploadData");
+       }
+@@ -3650,6 +3842,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new UploadData_args();
+       }
+ 
++      public UploadData_result getEmptyResultInstance() {
++        return new UploadData_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TUploadDataResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TUploadDataResp>() { 
+@@ -3702,7 +3898,7 @@ package org.apache.hive.service.rpc.thrift;
+       }
+     }
+ 
+-    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class DownloadData<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, DownloadData_args, TDownloadDataResp> {
++    @org.apache.hadoop.hive.common.classification.InterfaceAudience.Public @org.apache.hadoop.hive.common.classification.InterfaceStability.Stable public static class DownloadData<I extends AsyncIface> extends org.apache.thrift.AsyncProcessFunction<I, DownloadData_args, TDownloadDataResp, DownloadData_result> {
+       public DownloadData() {
+         super("DownloadData");
+       }
+@@ -3711,6 +3907,10 @@ package org.apache.hive.service.rpc.thrift;
+         return new DownloadData_args();
+       }
+ 
++      public DownloadData_result getEmptyResultInstance() {
++        return new DownloadData_result();
++      }
++
+       public org.apache.thrift.async.AsyncMethodCallback<TDownloadDataResp> getResultHandler(final org.apache.thrift.server.AbstractNonblockingServer.AsyncFrameBuffer fb, final int seqid) {
+         final org.apache.thrift.AsyncProcessFunction fcall = this;
+         return new org.apache.thrift.async.AsyncMethodCallback<TDownloadDataResp>() { 

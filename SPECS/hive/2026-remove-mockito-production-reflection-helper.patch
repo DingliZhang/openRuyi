@@ -1,0 +1,31 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/common/src/java/org/apache/hive/common/util/ReflectionUtil.java b/common/src/java/org/apache/hive/common/util/ReflectionUtil.java
+--- a/common/src/java/org/apache/hive/common/util/ReflectionUtil.java
++++ b/common/src/java/org/apache/hive/common/util/ReflectionUtil.java
+@@ -29,7 +29,6 @@ import java.util.concurrent.TimeUnit;
+ import org.apache.commons.lang3.reflect.FieldUtils;
+ import org.apache.hadoop.conf.Configurable;
+ import org.apache.hadoop.conf.Configuration;
+-import org.mockito.internal.util.reflection.InstanceField;
+ 
+ import com.google.common.cache.Cache;
+ import com.google.common.cache.CacheBuilder;
+@@ -171,15 +170,4 @@ public class ReflectionUtil {
+     }
+   }
+ 
+-  public static List<InstanceField> allDeclaredFieldsOf(Object testInstance) {
+-    List<InstanceField> result = new ArrayList<>();
+-    for (Class<?> clazz = testInstance.getClass();
+-         clazz != Object.class;
+-         clazz = clazz.getSuperclass()) {
+-      for (Field field : clazz.getDeclaredFields()) {
+-        result.add(new InstanceField(field, testInstance));
+-      }
+-    }
+-    return result;
+-  }
+ }

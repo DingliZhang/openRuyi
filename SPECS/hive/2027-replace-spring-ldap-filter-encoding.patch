@@ -1,0 +1,138 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/service/src/java/org/apache/hive/service/auth/ldap/LdapSearch.java b/service/src/java/org/apache/hive/service/auth/ldap/LdapSearch.java
+--- a/service/src/java/org/apache/hive/service/auth/ldap/LdapSearch.java
++++ b/service/src/java/org/apache/hive/service/auth/ldap/LdapSearch.java
+@@ -30,7 +30,6 @@ import javax.naming.directory.SearchResult;
+ import org.apache.hadoop.hive.conf.HiveConf;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+-import org.springframework.ldap.support.LdapEncoder;
+ 
+ /**
+  * Implements search for LDAP.
+@@ -182,7 +181,7 @@ public final class LdapSearch implements DirSearch {
+    */
+   @Override
+   public List<String> executeUserAndGroupFilterQuery(String user, String userDn, String groupSearchFilter, String groupBaseDn) throws NamingException {
+-    String userDnTransformed = Matcher.quoteReplacement(LdapEncoder.filterEncode(userDn));
++    String userDnTransformed = Matcher.quoteReplacement(LdapUtils.filterEncode(userDn));
+     Query query = queries.findDnByUserAndGroupSearch(user, userDnTransformed, groupSearchFilter);
+     return execute(Collections.singletonList(groupBaseDn), query).getAllLdapNames();
+   }
+diff --git a/service/src/java/org/apache/hive/service/auth/ldap/LdapUtils.java b/service/src/java/org/apache/hive/service/auth/ldap/LdapUtils.java
+--- a/service/src/java/org/apache/hive/service/auth/ldap/LdapUtils.java
++++ b/service/src/java/org/apache/hive/service/auth/ldap/LdapUtils.java
+@@ -44,6 +44,43 @@ public final class LdapUtils {
+    * @param dn distinguished name
+    * @return base DN
+    */
++
++  /**
++   * Encodes a value for use inside an LDAP search filter, as specified by
++   * RFC 4515. This replaces the single Spring LDAP helper used by Hive.
++   */
++  public static String filterEncode(String value) {
++    if (value == null) {
++      return null;
++    }
++    String slash = new String(new char[] {92});
++    StringBuilder result = new StringBuilder(value.length());
++    for (int i = 0; i < value.length(); i++) {
++      char c = value.charAt(i);
++      switch (c) {
++        case 92:
++          result.append(slash).append("5c");
++          break;
++        case '(':
++          result.append(slash).append("28");
++          break;
++        case ')':
++          result.append(slash).append("29");
++          break;
++        case '*':
++          result.append(slash).append("2a");
++          break;
++        case 0:
++          result.append(slash).append("00");
++          break;
++        default:
++          result.append(c);
++      }
++    }
++    return result.toString();
++  }
++
++
+   public static String extractBaseDn(String dn) {
+     final int indexOfFirstDelimiter = dn.indexOf(",");
+     if (indexOfFirstDelimiter > -1) {
+diff --git a/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/ldap/LdapSearch.java b/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/ldap/LdapSearch.java
+--- a/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/ldap/LdapSearch.java
++++ b/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/ldap/LdapSearch.java
+@@ -31,7 +31,6 @@ import org.apache.hadoop.conf.Configuration;
+ import org.apache.hadoop.hive.metastore.conf.MetastoreConf;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+-import org.springframework.ldap.support.LdapEncoder;
+ 
+ /**
+  * Implements search for LDAP.
+@@ -183,7 +182,7 @@ public final class LdapSearch implements DirSearch {
+    */
+   @Override
+   public List<String> executeUserAndGroupFilterQuery(String user, String userDn, String groupSearchFilter, String groupBaseDn) throws NamingException {
+-    String userDnTransformed = Matcher.quoteReplacement(LdapEncoder.filterEncode(userDn));
++    String userDnTransformed = Matcher.quoteReplacement(LdapUtils.filterEncode(userDn));
+     Query query = queries.findDnByUserAndGroupSearch(user, userDnTransformed, groupSearchFilter);
+     return execute(Collections.singletonList(groupBaseDn), query).getAllLdapNames();
+   }
+diff --git a/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/ldap/LdapUtils.java b/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/ldap/LdapUtils.java
+--- a/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/ldap/LdapUtils.java
++++ b/standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/ldap/LdapUtils.java
+@@ -45,6 +45,43 @@ public final class LdapUtils {
+    * @param dn distinguished name
+    * @return base DN
+    */
++
++  /**
++   * Encodes a value for use inside an LDAP search filter, as specified by
++   * RFC 4515. This replaces the single Spring LDAP helper used by Hive.
++   */
++  public static String filterEncode(String value) {
++    if (value == null) {
++      return null;
++    }
++    String slash = new String(new char[] {92});
++    StringBuilder result = new StringBuilder(value.length());
++    for (int i = 0; i < value.length(); i++) {
++      char c = value.charAt(i);
++      switch (c) {
++        case 92:
++          result.append(slash).append("5c");
++          break;
++        case '(':
++          result.append(slash).append("28");
++          break;
++        case ')':
++          result.append(slash).append("29");
++          break;
++        case '*':
++          result.append(slash).append("2a");
++          break;
++        case 0:
++          result.append(slash).append("00");
++          break;
++        default:
++          result.append(c);
++      }
++    }
++    return result.toString();
++  }
++
++
+   public static String extractBaseDn(String dn) {
+     final int indexOfFirstDelimiter = dn.indexOf(",");
+     if (indexOfFirstDelimiter > -1) {

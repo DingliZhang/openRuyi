@@ -1,0 +1,32 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/llap-common/src/java/org/apache/hadoop/hive/llap/security/LlapExtClientJwtHelper.java b/llap-common/src/java/org/apache/hadoop/hive/llap/security/LlapExtClientJwtHelper.java
+--- a/llap-common/src/java/org/apache/hadoop/hive/llap/security/LlapExtClientJwtHelper.java
++++ b/llap-common/src/java/org/apache/hadoop/hive/llap/security/LlapExtClientJwtHelper.java
+@@ -48,9 +48,9 @@ public class LlapExtClientJwtHelper {
+    */
+   public String buildJwtForLlap(ApplicationId extClientAppId) {
+     return Jwts.builder()
+-        .setSubject(LLAP_JWT_SUBJECT)
+-        .setIssuedAt(new Date())
+-        .setId(UUID.randomUUID().toString())
++        .subject(LLAP_JWT_SUBJECT)
++        .issuedAt(new Date())
++        .id(UUID.randomUUID().toString())
+         .claim(LLAP_EXT_CLIENT_APP_ID, extClientAppId.toString())
+         .signWith(jwtSecretProvider.getEncryptionSecret())
+         .compact();
+@@ -63,8 +63,9 @@ public class LlapExtClientJwtHelper {
+    */
+   public Jws<Claims> parseClaims(String jwt) {
+     return Jwts.parser()
+-        .setSigningKey(jwtSecretProvider.getDecryptionSecret())
+-        .parseClaimsJws(jwt);
++        .verifyWith((javax.crypto.SecretKey) jwtSecretProvider.getDecryptionSecret())
++        .build()
++        .parseSignedClaims(jwt);
+   }
+ 
+ }

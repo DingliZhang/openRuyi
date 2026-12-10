@@ -1,0 +1,22 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -1520,6 +1520,14 @@
+   <build>
+     <pluginManagement>
+       <plugins>
++        <plugin>
++          <groupId>org.apache.maven.plugins</groupId>
++          <artifactId>maven-remote-resources-plugin</artifactId>
++          <version>3.1.0</version>
++          <configuration>
++            <skip>true</skip>
++          </configuration>
++        </plugin>
+         <!-- plugins are always listed in sorted order by groupId, artifactId -->
+         <plugin>
+           <groupId>org.apache.avro</groupId>

@@ -1,0 +1,1089 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/common/src/java/org/apache/hadoop/hive/common/OTELJavaMetrics.java b/common/src/java/org/apache/hadoop/hive/common/OTELJavaMetrics.java
+deleted file mode 100644
+--- a/common/src/java/org/apache/hadoop/hive/common/OTELJavaMetrics.java
++++ /dev/null
+@@ -1,142 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one
+- * or more contributor license agreements.  See the NOTICE file
+- * distributed with this work for additional information
+- * regarding copyright ownership.  The ASF licenses this file
+- * to you under the Apache License, Version 2.0 (the
+- * "License"); you may not use this file except in compliance
+- * with the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-package org.apache.hadoop.hive.common;
+-
+-import java.lang.management.ManagementFactory;
+-import java.lang.management.MemoryMXBean;
+-import java.lang.management.MemoryUsage;
+-import java.lang.management.OperatingSystemMXBean;
+-import java.lang.management.ThreadMXBean;
+-
+-import com.sun.management.UnixOperatingSystemMXBean;
+-import io.opentelemetry.api.metrics.DoubleGauge;
+-import io.opentelemetry.api.metrics.Meter;
+-
+-public class OTELJavaMetrics {
+-
+-  // The MXBean used to fetch values
+-  private final MemoryMXBean memoryMXBean;
+-  private final ThreadMXBean threadMXBean;
+-  private final OperatingSystemMXBean osMXBean;
+-
+-  // Memory Level Gauge
+-  private final DoubleGauge memNonHeapUsedMGauge;
+-  private final DoubleGauge memNonHeapMaxM;
+-  private final DoubleGauge memHeapUsedM;
+-  private final DoubleGauge memHeapCommittedM;
+-  private final DoubleGauge memHeapMaxM;
+-  private final DoubleGauge memMaxM;
+-  private final DoubleGauge memNonHeapCommittedM;
+-
+-  // Thread Level Gauge
+-  private final DoubleGauge threadsNew;
+-  private final DoubleGauge threadsRunnable;
+-  private final DoubleGauge threadsBlocked;
+-  private final DoubleGauge threadsWaiting;
+-  private final DoubleGauge threadsTimedWaiting;
+-  private final DoubleGauge threadsTerminated;
+-
+-  // OS Level Gauge
+-  private final DoubleGauge systemLoadAverage;
+-  private final DoubleGauge systemCpuLoad;
+-  private final DoubleGauge committedVirtualMemorySize;
+-  private final DoubleGauge processCpuTime;
+-  private final DoubleGauge freePhysicalMemorySize;
+-  private final DoubleGauge freeSwapSpaceSize;
+-  private final DoubleGauge totalPhysicalMemorySize;
+-  private final DoubleGauge processCpuLoad;
+-
+-  // 1 MB Constant
+-  static final float M = 1024 * 1024;
+-
+-  public OTELJavaMetrics(Meter meter) {
+-    memoryMXBean = ManagementFactory.getMemoryMXBean();
+-    threadMXBean = ManagementFactory.getThreadMXBean();
+-    osMXBean = ManagementFactory.getOperatingSystemMXBean();
+-    memNonHeapUsedMGauge = meter.gaugeBuilder(JvmMetricsInfo.MemNonHeapUsedM.name()).build();
+-    memNonHeapCommittedM = meter.gaugeBuilder(JvmMetricsInfo.MemNonHeapCommittedM.name()).build();
+-    memNonHeapMaxM = meter.gaugeBuilder(JvmMetricsInfo.MemNonHeapMaxM.name()).build();
+-    memHeapUsedM = meter.gaugeBuilder(JvmMetricsInfo.MemHeapUsedM.name()).build();
+-    memHeapCommittedM = meter.gaugeBuilder(JvmMetricsInfo.MemHeapCommittedM.name()).build();
+-    memHeapMaxM = meter.gaugeBuilder(JvmMetricsInfo.MemHeapMaxM.name()).build();
+-    memMaxM = meter.gaugeBuilder(JvmMetricsInfo.MemMaxM.name()).build();
+-
+-    // Thread Level Counters
+-    threadsNew = meter.gaugeBuilder(JvmMetricsInfo.ThreadsNew.name()).build();
+-    threadsRunnable = meter.gaugeBuilder(JvmMetricsInfo.ThreadsRunnable.name()).build();
+-    threadsBlocked = meter.gaugeBuilder(JvmMetricsInfo.ThreadsBlocked.name()).build();
+-    threadsWaiting = meter.gaugeBuilder(JvmMetricsInfo.ThreadsWaiting.name()).build();
+-    threadsTimedWaiting = meter.gaugeBuilder(JvmMetricsInfo.ThreadsTimedWaiting.name()).build();
+-    threadsTerminated = meter.gaugeBuilder(JvmMetricsInfo.ThreadsTerminated.name()).build();
+-
+-    // Os Level Counters
+-    systemLoadAverage = meter.gaugeBuilder("SystemLoadAverage").build();
+-    systemCpuLoad = meter.gaugeBuilder("SystemCpuLoad").build();
+-    committedVirtualMemorySize = meter.gaugeBuilder("CommittedVirtualMemorySize").build();
+-
+-    processCpuTime = meter.gaugeBuilder("ProcessCpuTime").build();
+-    freePhysicalMemorySize = meter.gaugeBuilder("FreePhysicalMemorySize").build();
+-
+-    freeSwapSpaceSize = meter.gaugeBuilder("FreeSwapSpaceSize").build();
+-    totalPhysicalMemorySize = meter.gaugeBuilder("TotalPhysicalMemorySize").build();
+-    processCpuLoad = meter.gaugeBuilder("ProcessCpuLoad").build();
+-  }
+-
+-  public void setJvmMetrics() {
+-    setMemoryValuesValues();
+-    setThreadCountValues();
+-    setOsLevelValues();
+-  }
+-
+-  private void setMemoryValuesValues() {
+-    MemoryUsage memNonHeap = memoryMXBean.getNonHeapMemoryUsage();
+-    MemoryUsage memHeap = memoryMXBean.getHeapMemoryUsage();
+-    Runtime runtime = Runtime.getRuntime();
+-    memNonHeapUsedMGauge.set(memNonHeap.getUsed() / M);
+-    memNonHeapCommittedM.set(memNonHeap.getCommitted() / M);
+-    memNonHeapMaxM.set(memNonHeap.getMax() / M);
+-    memHeapUsedM.set(memHeap.getUsed() / M);
+-    memHeapCommittedM.set(memHeap.getCommitted() / M);
+-    memHeapMaxM.set(memHeap.getMax() / M);
+-    memMaxM.set(runtime.maxMemory() / M);
+-  }
+-
+-  private void setThreadCountValues() {
+-    JvmMetrics.ThreadCountResult threadCountResult = JvmMetrics.getThreadCountResult(threadMXBean);
+-    threadsNew.set(threadCountResult.threadsNew);
+-    threadsRunnable.set(threadCountResult.threadsRunnable);
+-    threadsBlocked.set(threadCountResult.threadsBlocked);
+-    threadsWaiting.set(threadCountResult.threadsWaiting);
+-    threadsTimedWaiting.set(threadCountResult.threadsTimedWaiting);
+-    threadsTerminated.set(threadCountResult.threadsTerminated);
+-  }
+-
+-  private void setOsLevelValues() {
+-    systemLoadAverage.set(osMXBean.getSystemLoadAverage());
+-    if (osMXBean instanceof UnixOperatingSystemMXBean) {
+-      UnixOperatingSystemMXBean unixMxBean = (UnixOperatingSystemMXBean) osMXBean;
+-      systemCpuLoad.set(unixMxBean.getSystemCpuLoad());
+-      committedVirtualMemorySize.set(unixMxBean.getCommittedVirtualMemorySize());
+-      processCpuTime.set(unixMxBean.getProcessCpuTime());
+-      freePhysicalMemorySize.set(unixMxBean.getFreePhysicalMemorySize());
+-      freeSwapSpaceSize.set(unixMxBean.getFreeSwapSpaceSize());
+-      totalPhysicalMemorySize.set(unixMxBean.getTotalPhysicalMemorySize());
+-      processCpuLoad.set(unixMxBean.getProcessCpuLoad());
+-    }
+-  }
+-}
+diff --git a/common/src/java/org/apache/hadoop/hive/common/OTELUtils.java b/common/src/java/org/apache/hadoop/hive/common/OTELUtils.java
+deleted file mode 100644
+--- a/common/src/java/org/apache/hadoop/hive/common/OTELUtils.java
++++ /dev/null
+@@ -1,97 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one
+- * or more contributor license agreements.  See the NOTICE file
+- * distributed with this work for additional information
+- * regarding copyright ownership.  The ASF licenses this file
+- * to you under the Apache License, Version 2.0 (the
+- * "License"); you may not use this file except in compliance
+- * with the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-package org.apache.hadoop.hive.common;
+-
+-import java.time.Duration;
+-import java.util.concurrent.TimeUnit;
+-
+-import io.opentelemetry.api.OpenTelemetry;
+-import io.opentelemetry.api.common.AttributeKey;
+-import io.opentelemetry.api.common.Attributes;
+-import io.opentelemetry.exporter.otlp.metrics.OtlpGrpcMetricExporter;
+-import io.opentelemetry.exporter.otlp.trace.OtlpGrpcSpanExporter;
+-import io.opentelemetry.sdk.OpenTelemetrySdk;
+-import io.opentelemetry.sdk.common.export.RetryPolicy;
+-import io.opentelemetry.sdk.metrics.SdkMeterProvider;
+-import io.opentelemetry.sdk.metrics.export.MetricExporter;
+-import io.opentelemetry.sdk.metrics.export.PeriodicMetricReader;
+-import io.opentelemetry.sdk.resources.Resource;
+-import io.opentelemetry.sdk.trace.SdkTracerProvider;
+-import io.opentelemetry.sdk.trace.export.BatchSpanProcessor;
+-import io.opentelemetry.sdk.trace.export.SpanExporter;
+-
+-import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hive.conf.HiveConf;
+-
+-import static org.apache.hadoop.hive.conf.HiveConf.ConfVars.HIVE_OTEL_COLLECTOR_ENDPOINT;
+-import static org.apache.hadoop.hive.conf.HiveConf.ConfVars.HIVE_OTEL_EXPORTER_TIMEOUT;
+-import static org.apache.hadoop.hive.conf.HiveConf.ConfVars.HIVE_OTEL_RETRY_BACKOFF_MULTIPLIER;
+-import static org.apache.hadoop.hive.conf.HiveConf.ConfVars.HIVE_OTEL_RETRY_INITIAL_BACKOFF;
+-import static org.apache.hadoop.hive.conf.HiveConf.ConfVars.HIVE_OTEL_RETRY_MAX_BACKOFF;
+-import static org.apache.hadoop.hive.conf.HiveConf.ConfVars.HIVE_OTEL_METRICS_FREQUENCY_SECONDS;
+-
+-public class OTELUtils {
+-
+-  private static OpenTelemetry otel =  null;
+-  public static OpenTelemetry getOpenTelemetry(Configuration conf) {
+-    if (otel == null || otel == OpenTelemetry.noop()) {
+-
+-      String endPoint = HiveConf.getVar(conf, HIVE_OTEL_COLLECTOR_ENDPOINT);
+-      long otelExporterFrequency = HiveConf.getTimeVar(conf, HIVE_OTEL_METRICS_FREQUENCY_SECONDS, TimeUnit.SECONDS);
+-      long timeOut = HiveConf.getTimeVar(conf, HIVE_OTEL_EXPORTER_TIMEOUT, TimeUnit.SECONDS);
+-      long initialBackOff = HiveConf.getTimeVar(conf, HIVE_OTEL_RETRY_INITIAL_BACKOFF, TimeUnit.SECONDS);
+-      long maxBackOff = HiveConf.getTimeVar(conf, HIVE_OTEL_RETRY_MAX_BACKOFF, TimeUnit.SECONDS);
+-      double backoff = HiveConf.getFloatVar(conf, HIVE_OTEL_RETRY_BACKOFF_MULTIPLIER);
+-      RetryPolicy retryPolicy = RetryPolicy.builder()
+-          .setInitialBackoff(Duration.ofSeconds(initialBackOff))
+-          .setMaxAttempts(5)
+-          .setMaxBackoff(Duration.ofSeconds(maxBackOff))
+-          .setBackoffMultiplier(backoff)
+-          .build();
+-
+-      SpanExporter otlpExporter =
+-          OtlpGrpcSpanExporter.builder()
+-              .setEndpoint(endPoint)
+-              .setTimeout(timeOut, TimeUnit.SECONDS)
+-              .setRetryPolicy(retryPolicy).build();
+-
+-      // Set up BatchSpanProcessor (with retry logic) to handle telemetry data
+-      BatchSpanProcessor batchSpanProcessor =
+-          BatchSpanProcessor.builder(otlpExporter).setExporterTimeout(timeOut, TimeUnit.SECONDS).build();
+-
+-      MetricExporter otlpMetricExporter =
+-          OtlpGrpcMetricExporter.builder()
+-              .setEndpoint(endPoint)
+-              .setTimeout(timeOut, TimeUnit.SECONDS)
+-              .build();
+-
+-      PeriodicMetricReader metricReader =
+-          PeriodicMetricReader.builder(otlpMetricExporter)
+-              .setInterval(Duration.ofSeconds(otelExporterFrequency))
+-              .build();
+-
+-      otel = OpenTelemetrySdk.builder().setTracerProvider(
+-              SdkTracerProvider.builder().addSpanProcessor(batchSpanProcessor)
+-                  .addResource(Resource.create(Attributes.of(AttributeKey.stringKey("service.name"), "hive_otel"))).build())
+-          .setMeterProvider(SdkMeterProvider.builder().registerMetricReader(metricReader)
+-              .addResource(Resource.create(Attributes.of(AttributeKey.stringKey("service.name"), "hive_otel"))).build())
+-          .buildAndRegisterGlobal();
+-    }
+-    return otel;
+-  }
+-}
+diff --git a/common/src/java/org/apache/hive/http/HttpServer.java b/common/src/java/org/apache/hive/http/HttpServer.java
+--- a/common/src/java/org/apache/hive/http/HttpServer.java
++++ b/common/src/java/org/apache/hive/http/HttpServer.java
+@@ -26,7 +26,6 @@ import java.nio.file.Path;
+ import java.nio.file.Paths;
+ import java.security.KeyStore;
+ import java.util.Arrays;
+-import java.util.Collections;
+ import java.util.Enumeration;
+ import java.util.HashMap;
+ import java.util.LinkedHashMap;
+@@ -66,10 +65,6 @@ import org.apache.hadoop.security.authentication.server.AuthenticationFilter;
+ import org.apache.hadoop.security.authorize.AccessControlList;
+ import org.apache.hadoop.hive.common.classification.InterfaceAudience;
+ import org.apache.hadoop.security.http.CrossOriginFilter;
+-import org.apache.hive.http.security.PamAuthenticator;
+-import org.apache.hive.http.security.PamConstraint;
+-import org.apache.hive.http.security.PamConstraintMapping;
+-import org.apache.hive.http.security.PamLoginService;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.core.Appender;
+ import org.apache.logging.log4j.core.Logger;
+@@ -79,9 +74,6 @@ import org.apache.logging.log4j.core.appender.FileManager;
+ import org.apache.logging.log4j.core.appender.OutputStreamManager;
+ import org.eclipse.jetty.rewrite.handler.RewriteHandler;
+ import org.eclipse.jetty.rewrite.handler.RewriteRegexRule;
+-import org.eclipse.jetty.security.ConstraintMapping;
+-import org.eclipse.jetty.security.ConstraintSecurityHandler;
+-import org.eclipse.jetty.security.LoginService;
+ import org.eclipse.jetty.server.Handler;
+ import org.eclipse.jetty.server.HttpConfiguration;
+ import org.eclipse.jetty.server.HttpConnectionFactory;
+@@ -168,12 +160,10 @@ public class HttpServer {
+     private String spnegoKeytab;
+     private boolean useSPNEGO;
+     private boolean useSSL;
+-    private boolean usePAM;
+     private boolean enableCORS;
+     private String allowedOrigins;
+     private String allowedMethods;
+     private String allowedHeaders;
+-    private PamAuthenticator pamAuthenticator;
+     private String contextRootRewriteTarget = "/index.html";
+     private boolean xFrameEnabled;
+     private XFrameOption xFrameOption = XFrameOption.SAMEORIGIN;
+@@ -256,16 +246,6 @@ public class HttpServer {
+       return this;
+     }
+ 
+-    public Builder setUsePAM(boolean usePAM) {
+-      this.usePAM = usePAM;
+-      return this;
+-    }
+-
+-    public Builder setPAMAuthenticator(PamAuthenticator pamAuthenticator){
+-      this.pamAuthenticator = pamAuthenticator;
+-      return this;
+-    }
+-
+     public Builder setUseSPNEGO(boolean useSPNEGO) {
+       this.useSPNEGO = useSPNEGO;
+       return this;
+@@ -694,22 +674,6 @@ public class HttpServer {
+     return connector;
+   }
+ 
+-  /**
+-   * Secure the web server with PAM.
+-   */
+-  void setupPam(Builder b, Handler handler) {
+-    LoginService loginService = new PamLoginService();
+-    webServer.addBean(loginService);
+-    ConstraintSecurityHandler security = new ConstraintSecurityHandler();
+-    Constraint constraint = new PamConstraint();
+-    ConstraintMapping mapping = new PamConstraintMapping(constraint);
+-    security.setConstraintMappings(Collections.singletonList(mapping));
+-    security.setAuthenticator(b.pamAuthenticator);
+-    security.setLoginService(loginService);
+-    security.setHandler(handler);
+-    webServer.setHandler(security);
+-  }
+-
+   /**
+    * Set servlet context attributes that can be used in jsp.
+    */
+@@ -743,10 +707,6 @@ public class HttpServer {
+     portHandlerWrapper = new PortHandlerWrapper();
+     webServer.setHandler(portHandlerWrapper);
+ 
+-    if (b.usePAM) {
+-      setupPam(b, portHandlerWrapper);
+-    }
+-
+     // Configures the web server connector and port handler to listen on
+     // Also creates and adds the web application context to the server to which the servlets will be added
+     ContextHandlerCollection portHandler = createAndAddWebApp(b);
+diff --git a/common/src/java/org/apache/hive/http/security/PamAuthenticator.java b/common/src/java/org/apache/hive/http/security/PamAuthenticator.java
+deleted file mode 100644
+--- a/common/src/java/org/apache/hive/http/security/PamAuthenticator.java
++++ /dev/null
+@@ -1,140 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to you under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- * http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-package org.apache.hive.http.security;
+-
+-import org.apache.hadoop.hive.conf.HiveConf;
+-import org.eclipse.jetty.http.HttpHeader;
+-import org.eclipse.jetty.security.ServerAuthException;
+-import org.eclipse.jetty.security.UserAuthentication;
+-import org.eclipse.jetty.security.authentication.DeferredAuthentication;
+-import org.eclipse.jetty.security.authentication.LoginAuthenticator;
+-import org.eclipse.jetty.server.Authentication;
+-import org.eclipse.jetty.server.UserIdentity;
+-import org.eclipse.jetty.util.B64Code;
+-
+-import javax.security.sasl.AuthenticationException;
+-import javax.servlet.ServletRequest;
+-import javax.servlet.ServletResponse;
+-import javax.servlet.http.HttpServletRequest;
+-import javax.servlet.http.HttpServletResponse;
+-import java.io.IOException;
+-import java.nio.charset.StandardCharsets;
+-
+-import net.sf.jpam.Pam;
+-
+-/*
+-
+-  This class authenticates HS2 web UI via PAM. To authenticate use
+-
+-   * httpGet with header name "Authorization"
+-   * and header value "Basic authB64Code"
+-
+-    where  authB64Code is Base64 string for "login:password"
+- */
+-
+-public class PamAuthenticator extends LoginAuthenticator {
+-  private final String pamServiceNames;
+-
+-  public PamAuthenticator(HiveConf conf) throws AuthenticationException {
+-    super();
+-    pamServiceNames = conf.getVar(HiveConf.ConfVars.HIVE_SERVER2_PAM_SERVICES);
+-    if (pamServiceNames == null || pamServiceNames.trim().isEmpty()) {
+-      throw new AuthenticationException("No PAM services are set.");
+-    }
+-  }
+-
+-  @Override
+-  public String getAuthMethod() {
+-    return "pam";
+-  }
+-
+-  @Override
+-  public Authentication validateRequest(ServletRequest req, ServletResponse res, boolean mandatory)
+-      throws ServerAuthException {
+-    HttpServletRequest request = (HttpServletRequest) req;
+-    HttpServletResponse response = (HttpServletResponse) res;
+-    String credentials = request.getHeader(HttpHeader.AUTHORIZATION.asString());
+-
+-    try {
+-      if (!mandatory)
+-        return new DeferredAuthentication(this);
+-
+-      if (credentials != null) {
+-        int space = credentials.indexOf(' ');
+-        if (space > 0) {
+-          String method = credentials.substring(0, space);
+-          if ("basic".equalsIgnoreCase(method)) {
+-            credentials = credentials.substring(space + 1);
+-            credentials = B64Code.decode(credentials, StandardCharsets.ISO_8859_1);
+-            int i = credentials.indexOf(':');
+-            if (i > 0) {
+-              String username = credentials.substring(0, i);
+-              String password = credentials.substring(i + 1);
+-
+-              UserIdentity user = login(username, password);
+-              if (user != null) {
+-                return new UserAuthentication(getAuthMethod(), user);
+-              }
+-            }
+-          }
+-        }
+-      }
+-
+-      if (DeferredAuthentication.isDeferred(response))
+-        return Authentication.UNAUTHENTICATED;
+-
+-      response.setHeader(HttpHeader.WWW_AUTHENTICATE.asString(), "basic realm=\"" + _loginService.getName() + '"');
+-      response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+-      return Authentication.SEND_CONTINUE;
+-    } catch (IOException e) {
+-      throw new ServerAuthException(e);
+-    }
+-  }
+-
+-  protected UserIdentity login(String username, String password) throws AuthenticationException {
+-    UserIdentity user = null;
+-    if (authenticate(username, password)) {
+-      user = new PamUserIdentity(username);
+-    }
+-    return user;
+-  }
+-
+-  private boolean authenticate(String user, String password) throws AuthenticationException {
+-    String[] pamServices = pamServiceNames.split(",");
+-    String errorMsg = "Error authenticating with the PAM service: ";
+-    for (String pamService : pamServices) {
+-      try {
+-        Pam pam = new Pam(pamService);
+-        if (!pam.authenticateSuccessful(user, password)) {
+-          return false;
+-        }
+-      } catch (Throwable e) {
+-        // Catch the exception caused by missing jpam.so which otherwise would
+-        // crashes the thread and causes the client hanging rather than notifying
+-        // the client nicely
+-        throw new AuthenticationException(errorMsg + pamService, e);
+-      }
+-    }
+-    return true;
+-  }
+-
+-  @Override
+-  public boolean secureResponse(ServletRequest servletRequest, ServletResponse servletResponse, boolean b,
+-      Authentication.User user) throws ServerAuthException {
+-    return true;
+-  }
+-}
+diff --git a/common/src/java/org/apache/hive/http/security/PamConstraint.java b/common/src/java/org/apache/hive/http/security/PamConstraint.java
+deleted file mode 100644
+--- a/common/src/java/org/apache/hive/http/security/PamConstraint.java
++++ /dev/null
+@@ -1,36 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to you under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- * http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-package org.apache.hive.http.security;
+-
+-import org.apache.hive.common.util.SuppressFBWarnings;
+-import org.eclipse.jetty.util.security.Constraint;
+-
+-public class PamConstraint extends Constraint {
+-  private static final String[] roles = { "pam" };
+-
+-  @Override
+-  public boolean getAuthenticate() {
+-    return true;
+-  }
+-
+-  @Override
+-  @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Ref external obj for efficiency")
+-  public String[] getRoles() {
+-    return roles;
+-  }
+-}
+-
+diff --git a/common/src/java/org/apache/hive/http/security/PamConstraintMapping.java b/common/src/java/org/apache/hive/http/security/PamConstraintMapping.java
+deleted file mode 100644
+--- a/common/src/java/org/apache/hive/http/security/PamConstraintMapping.java
++++ /dev/null
+@@ -1,27 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to you under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- * http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-package org.apache.hive.http.security;
+-
+-import org.eclipse.jetty.security.ConstraintMapping;
+-import org.eclipse.jetty.util.security.Constraint;
+-
+-public class PamConstraintMapping extends ConstraintMapping {
+-  public PamConstraintMapping(Constraint constraint) {
+-    setPathSpec("/*");
+-    setConstraint(constraint);
+-  }
+-}
+\ No newline at end of file
+diff --git a/common/src/java/org/apache/hive/http/security/PamLoginService.java b/common/src/java/org/apache/hive/http/security/PamLoginService.java
+deleted file mode 100644
+--- a/common/src/java/org/apache/hive/http/security/PamLoginService.java
++++ /dev/null
+@@ -1,78 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to you under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- * http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-package org.apache.hive.http.security;
+-
+-import org.eclipse.jetty.security.DefaultIdentityService;
+-import org.eclipse.jetty.security.IdentityService;
+-import org.eclipse.jetty.security.LoginService;
+-import org.eclipse.jetty.server.UserIdentity;
+-import org.eclipse.jetty.util.component.AbstractLifeCycle;
+-import org.eclipse.jetty.util.log.Log;
+-import org.eclipse.jetty.util.log.Logger;
+-
+-import javax.servlet.ServletRequest;
+-import java.util.concurrent.ConcurrentHashMap;
+-import java.util.concurrent.ConcurrentMap;
+-
+-public class PamLoginService extends AbstractLifeCycle implements LoginService {
+-  private final ConcurrentMap<String, UserIdentity> users = new ConcurrentHashMap<>();
+-
+-  private IdentityService identityService = new DefaultIdentityService();
+-
+-  private static final Logger LOG = Log.getLogger(PamLoginService.class);
+-
+-  @Override
+-  public String getName() {
+-    return "pam";
+-  }
+-
+-  @Override
+-  public UserIdentity login(String username, Object credentials, ServletRequest request) {
+-    UserIdentity user = users.get(username);
+-
+-    if (user != null) {
+-      return user;
+-    }
+-
+-    user = new PamUserIdentity(username);
+-    users.put(username, user);
+-    return user;
+-  }
+-
+-  @Override
+-  public boolean validate(UserIdentity user) {
+-    return users.containsKey(user.getUserPrincipal().getName());
+-  }
+-
+-  @Override
+-  public IdentityService getIdentityService() {
+-    return identityService;
+-  }
+-
+-  @Override
+-  public void setIdentityService(IdentityService identityService) {
+-    if (isRunning())
+-      throw new IllegalStateException("Running");
+-    this.identityService = identityService;
+-  }
+-
+-  @Override
+-  public void logout(UserIdentity user) {
+-    users.remove(user.getUserPrincipal().getName());
+-    LOG.debug("logout {}", user);
+-  }
+-}
+diff --git a/common/src/java/org/apache/hive/http/security/PamUserIdentity.java b/common/src/java/org/apache/hive/http/security/PamUserIdentity.java
+deleted file mode 100644
+--- a/common/src/java/org/apache/hive/http/security/PamUserIdentity.java
++++ /dev/null
+@@ -1,38 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to you under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- * http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-package org.apache.hive.http.security;
+-
+-import com.sun.security.auth.UserPrincipal;
+-import org.eclipse.jetty.security.DefaultUserIdentity;
+-
+-import javax.security.auth.Subject;
+-
+-public class PamUserIdentity extends DefaultUserIdentity {
+-  public PamUserIdentity(String username) {
+-    super(new Subject(), new UserPrincipal(username), new String[] { "pam" });
+-  }
+-
+-  @Override
+-  public boolean isUserInRole(String role, Scope scope) {
+-    return true;
+-  }
+-
+-  @Override
+-  public String toString() {
+-    return PamUserIdentity.class.getSimpleName();
+-  }
+-}
+diff --git a/service/src/java/org/apache/hive/service/server/HiveServer2.java b/service/src/java/org/apache/hive/service/server/HiveServer2.java
+--- a/service/src/java/org/apache/hive/service/server/HiveServer2.java
++++ b/service/src/java/org/apache/hive/service/server/HiveServer2.java
+@@ -56,7 +56,6 @@ import org.apache.curator.framework.recipes.leader.LeaderLatchListener;
+ import org.apache.hadoop.hive.common.JvmPauseMonitor;
+ import org.apache.hadoop.hive.common.LogUtils;
+ import org.apache.hadoop.hive.common.LogUtils.LogInitializationException;
+-import org.apache.hadoop.hive.common.OTELUtils;
+ import org.apache.hadoop.hive.common.ServerUtils;
+ import org.apache.hadoop.hive.common.metrics.common.MetricsFactory;
+ import org.apache.hadoop.hive.common.ZKDeRegisterWatcher;
+@@ -108,7 +107,6 @@ import org.apache.hive.common.util.ShutdownHookManager;
+ import org.apache.hive.http.HttpServer;
+ import org.apache.hive.http.JdbcJarDownloadServlet;
+ import org.apache.hive.http.LlapServlet;
+-import org.apache.hive.http.security.PamAuthenticator;
+ import org.apache.hive.service.CompositeService;
+ import org.apache.hive.service.ServiceException;
+ import org.apache.hive.service.auth.AuthType;
+@@ -125,7 +123,6 @@ import org.apache.hive.service.servlet.HS2LeadershipManager;
+ import org.apache.hive.service.servlet.HS2Peers;
+ import org.apache.hive.service.servlet.LDAPAuthenticationFilter;
+ import org.apache.hive.service.servlet.LoginServlet;
+-import org.apache.hive.service.servlet.OTELExporter;
+ import org.apache.hive.service.servlet.QueriesRESTfulAPIServlet;
+ import org.apache.http.StatusLine;
+ import org.apache.http.client.methods.CloseableHttpResponse;
+@@ -170,7 +167,6 @@ public class HiveServer2 extends CompositeService {
+   private HttpServer webServer; // Web UI
+   private TezSessionPoolManager tezSessionPoolManager;
+   private WorkloadManager wm;
+-  private PamAuthenticator pamAuthenticator;
+   private PasswdAuthenticationProvider passwdAuthenticationProvider;
+   private LdapAuthService ldapAuthService;
+   private Map<String, String> confsToPublish = new HashMap<String, String>();
+@@ -189,7 +185,6 @@ public class HiveServer2 extends CompositeService {
+   private ZooKeeperHiveHelper zooKeeperHelper = null;
+   private ScheduledQueryExecutionService scheduledQueryService;
+   private ServiceContext serviceContext;
+-  private OTELExporter otelExporter;
+   private QueryHistoryService queryHistoryService;
+ 
+   public enum WebUIAuthMethod {
+@@ -211,13 +206,6 @@ public class HiveServer2 extends CompositeService {
+     HiveConf.setLoadHiveServer2Config(true);
+   }
+ 
+-  @VisibleForTesting
+-  public HiveServer2(PamAuthenticator pamAuthenticator) {
+-    super(HiveServer2.class.getSimpleName());
+-    HiveConf.setLoadHiveServer2Config(true);
+-    this.pamAuthenticator = pamAuthenticator;
+-  }
+-
+   @VisibleForTesting
+   public HiveServer2(PasswdAuthenticationProvider passwdAuthenticationProvider) {
+     super(HiveServer2.class.getSimpleName());
+@@ -230,11 +218,6 @@ public class HiveServer2 extends CompositeService {
+     return this.cliService;
+   }
+ 
+-  @VisibleForTesting
+-  public void setPamAuthenticator(PamAuthenticator pamAuthenticator) {
+-    this.pamAuthenticator = pamAuthenticator;
+-  }
+-
+   @VisibleForTesting
+   public SettableFuture<Boolean> getIsLeaderTestFuture() {
+     return isLeaderTestFuture;
+@@ -400,7 +383,7 @@ public class HiveServer2 extends CompositeService {
+         } else {
+           LOG.info("Starting Web UI on port "+ webUIPort);
+           HttpServer.Builder builder = createHttpServerBuilder(webHost, webUIPort, "hiveserver2", "/", 
+-              hiveConf, cliService, pamAuthenticator);
++              hiveConf, cliService);
+           if (serviceDiscovery && activePassiveHA) {
+             addHAContextAttributes(builder, hiveConf);
+             builder.addServlet("leader", HS2LeadershipManager.class);
+@@ -428,23 +411,6 @@ public class HiveServer2 extends CompositeService {
+       throw new ServiceException(e);
+     }
+ 
+-    long otelExporterFrequency =
+-        hiveConf.getTimeVar(ConfVars.HIVE_OTEL_METRICS_FREQUENCY_SECONDS, TimeUnit.MILLISECONDS);
+-    if (otelExporterFrequency > 0) {
+-      try {
+-        otelExporter = new OTELExporter(OTELUtils.getOpenTelemetry(hiveConf), cliService.getSessionManager(),
+-            otelExporterFrequency, getServerHost());
+-
+-        otelExporter.setName("OTEL Exporter");
+-        otelExporter.setDaemon(true);
+-        otelExporter.start();
+-
+-        LOG.info("Started OTEL exporter with frequency {}", otelExporterFrequency);
+-      } catch (Exception e) {
+-        throw new RuntimeException(e);
+-      }
+-    }
+-
+     // Add a shutdown hook for catching SIGTERM & SIGINT
+     long timeout = HiveConf.getTimeVar(getHiveConf(),
+         HiveConf.ConfVars.HIVE_SERVER2_GRACEFUL_STOP_TIMEOUT, TimeUnit.SECONDS);
+@@ -458,7 +424,7 @@ public class HiveServer2 extends CompositeService {
+   }
+   
+   private static HttpServer.Builder createHttpServerBuilder(String webHost, int port, String name, String contextPath,
+-      HiveConf hiveConf, CLIService cliService, PamAuthenticator pamAuthenticator) throws IOException {
++      HiveConf hiveConf, CLIService cliService) throws IOException {
+     HttpServer.Builder builder = new HttpServer.Builder(name);
+     builder.setConf(hiveConf);
+     builder.setHost(webHost);
+@@ -519,19 +485,7 @@ public class HiveServer2 extends CompositeService {
+       builder.configureXFrame(true).setXFrameOption(hiveConf.getVar(ConfVars.HIVE_SERVER2_WEBUI_XFRAME_VALUE));
+     }
+     if (hiveConf.getBoolVar(ConfVars.HIVE_SERVER2_WEBUI_USE_PAM)) {
+-      if (hiveConf.getBoolVar(ConfVars.HIVE_SERVER2_WEBUI_USE_SSL)) {
+-        String hiveServer2PamServices = hiveConf.getVar(ConfVars.HIVE_SERVER2_PAM_SERVICES);
+-        if (hiveServer2PamServices == null || hiveServer2PamServices.isEmpty()) {
+-          throw new IllegalArgumentException(ConfVars.HIVE_SERVER2_PAM_SERVICES.varname + " are not configured.");
+-        }
+-        builder.setPAMAuthenticator(pamAuthenticator == null ? new PamAuthenticator(hiveConf) : pamAuthenticator);
+-        builder.setUsePAM(true);
+-      } else if (hiveConf.getBoolVar(ConfVars.HIVE_IN_TEST)) {
+-        builder.setPAMAuthenticator(pamAuthenticator == null ? new PamAuthenticator(hiveConf) : pamAuthenticator);
+-        builder.setUsePAM(true);
+-      } else {
+-        throw new IllegalArgumentException(ConfVars.HIVE_SERVER2_WEBUI_USE_SSL.varname + " has false value. It is recommended to set to true when PAM is used.");
+-      }
++      throw new IllegalArgumentException("PAM WebUI authentication is not supported in this build");
+     }
+     
+     return builder;
+@@ -542,7 +496,7 @@ public class HiveServer2 extends CompositeService {
+       String webHost = hiveConf.getVar(ConfVars.HIVE_SERVER2_WEBUI_BIND_HOST);
+       int healthCheckPort = hiveConf.getIntVar(ConfVars.HIVE_SERVER2_ACTIVE_PASSIVE_HA_HEALTHCHECK_PORT);
+       HttpServer.Builder builder = createHttpServerBuilder(webHost, healthCheckPort, "ha-healthcheck", 
+-          "/ha-healthcheck", hiveConf, cliService, pamAuthenticator);
++          "/ha-healthcheck", hiveConf, cliService);
+       addHAContextAttributes(builder, hiveConf);
+       builder.addServlet("health-ha", HS2LeadershipStatus.class);
+       webServer.createAndAddWebApp(builder); 
+@@ -1111,9 +1065,6 @@ public class HiveServer2 extends CompositeService {
+     if (zKClientForPrivSync != null) {
+       zKClientForPrivSync.close();
+     }
+-    if (otelExporter != null) {
+-      otelExporter.interrupt();
+-    }
+ 
+   }
+ 
+diff --git a/service/src/java/org/apache/hive/service/servlet/OTELExporter.java b/service/src/java/org/apache/hive/service/servlet/OTELExporter.java
+deleted file mode 100644
+--- a/service/src/java/org/apache/hive/service/servlet/OTELExporter.java
++++ /dev/null
+@@ -1,239 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one
+- * or more contributor license agreements.  See the NOTICE file
+- * distributed with this work for additional information
+- * regarding copyright ownership.  The ASF licenses this file
+- * to you under the Apache License, Version 2.0 (the
+- * "License"); you may not use this file except in compliance
+- * with the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-package org.apache.hive.service.servlet;
+-
+-import java.util.HashMap;
+-import java.util.HashSet;
+-import java.util.List;
+-import java.util.Map;
+-import java.util.Set;
+-import java.util.concurrent.TimeUnit;
+-
+-import io.opentelemetry.api.OpenTelemetry;
+-import io.opentelemetry.api.common.AttributeKey;
+-import io.opentelemetry.api.trace.Span;
+-import io.opentelemetry.api.trace.Tracer;
+-import io.opentelemetry.context.Context;
+-import io.opentelemetry.sdk.internal.AttributesMap;
+-import org.slf4j.Logger;
+-import org.slf4j.LoggerFactory;
+-
+-import org.apache.commons.lang3.StringUtils;
+-import org.apache.hadoop.hive.common.OTELJavaMetrics;
+-import org.apache.hadoop.hive.ql.QueryDisplay;
+-import org.apache.hadoop.hive.ql.QueryInfo;
+-import org.apache.hive.service.cli.operation.OperationManager;
+-import org.apache.hive.service.cli.session.SessionManager;
+-
+-public class OTELExporter extends Thread {
+-  private static final String QUERY_SCOPE = OTELExporter.class.getName();
+-  private static final String JVM_SCOPE = OTELJavaMetrics.class.getName();
+-  private static final Logger LOG = LoggerFactory.getLogger(OTELExporter.class);
+-  private final OperationManager operationManager;
+-  private final Set<String> historicalQueryId;
+-  private final long frequency;
+-  private final Tracer tracer;
+-  private final Map<String, Span> queryIdToSpanMap;
+-  private final Map<String, Set<String>> queryIdToTasksMap;
+-  private final OTELJavaMetrics jvmMetrics;
+-
+-  public OTELExporter(OpenTelemetry openTelemetry, SessionManager sessionManager, long frequency, String addr) {
+-    this.tracer = openTelemetry.getTracer(QUERY_SCOPE + ":" + addr);
+-    this.jvmMetrics = new OTELJavaMetrics(openTelemetry.getMeter(JVM_SCOPE + ":" + addr));
+-    this.operationManager = sessionManager.getOperationManager();
+-    this.historicalQueryId = new HashSet<>();
+-    this.frequency = frequency;
+-    this.queryIdToSpanMap = new HashMap<>();
+-    this.queryIdToTasksMap = new HashMap<>();
+-  }
+-
+-  @Override
+-  public void run() {
+-    while (true) {
+-      try {
+-        jvmMetrics.setJvmMetrics();
+-        exposeMetricsToOTEL();
+-      } catch (Throwable e) {
+-        LOG.error("Exception occurred in OTELExporter thread ", e);
+-      }
+-      
+-      try {
+-        Thread.sleep(frequency);
+-      } catch (InterruptedException e) {
+-        throw new RuntimeException(e);
+-      }
+-    }
+-  }
+-
+-  public void exposeMetricsToOTEL() {
+-    List<QueryInfo> liveQueries = operationManager.getLiveQueryInfos();
+-    List<QueryInfo> historicalQueries = operationManager.getHistoricalQueryInfos();
+-
+-    LOG.debug("Found {} liveQueries and {} historicalQueries", liveQueries.size(), historicalQueries.size());
+-
+-    for (QueryInfo lQuery : liveQueries) {
+-      if (lQuery.getQueryDisplay() == null || StringUtils.isEmpty(lQuery.getQueryDisplay().getQueryId())) {
+-        continue;
+-      }
+-      String queryID = lQuery.getQueryDisplay().getQueryId();
+-      Span rootspan = queryIdToSpanMap.get(queryID);
+-
+-      //In case of live query previously encountered in past loops
+-      if (rootspan != null) {
+-        for (QueryDisplay.TaskDisplay task : lQuery.getQueryDisplay().getTaskDisplays()) {
+-          if (task.getReturnValue() != null && task.getEndTime() != null
+-                  && queryIdToTasksMap.get(queryID).add(task.getTaskId())) {
+-            Context parentContext = Context.current().with(rootspan);
+-            tracer.spanBuilder(queryID + " - " + task.getTaskId())
+-                    .setParent(parentContext).setAllAttributes(addTaskAttributes(task))
+-                    .setStartTimestamp(task.getBeginTime(), TimeUnit.MILLISECONDS).startSpan()
+-                    .end(task.getEndTime(), TimeUnit.MILLISECONDS);
+-          }
+-        }
+-      } else {
+-        // In case of live queries being seen for first time and has initialized its queryDisplay
+-        rootspan = tracer.spanBuilder(queryID)
+-                .setStartTimestamp(lQuery.getBeginTime(), TimeUnit.MILLISECONDS).startSpan();
+-        Set<String> completedTasks = new HashSet<>();
+-        Context parentContext = Context.current().with(rootspan);
+-
+-        Span initSpan = tracer.spanBuilder(queryID).setParent(parentContext)
+-                .setStartTimestamp(lQuery.getBeginTime(), TimeUnit.MILLISECONDS).startSpan()
+-                .setAttribute("QueryId", queryID)
+-                .setAttribute("QueryString", lQuery.getQueryDisplay().getQueryString())
+-                .setAttribute("UserName", lQuery.getUserName())
+-                .setAttribute("ExecutionEngine", lQuery.getExecutionEngine());
+-        if (lQuery.getQueryDisplay().getErrorMessage() != null) {
+-          initSpan.setAttribute("ErrorMessage", lQuery.getQueryDisplay().getErrorMessage());
+-        }
+-        initSpan.end(lQuery.getBeginTime(), TimeUnit.MILLISECONDS);
+-
+-        for (QueryDisplay.TaskDisplay task : lQuery.getQueryDisplay().getTaskDisplays()) {
+-          if (task.getReturnValue() != null && task.getEndTime() != null) {
+-            completedTasks.add(task.getTaskId());
+-            parentContext = Context.current().with(rootspan);
+-            tracer.spanBuilder(queryID + " - " + task.getTaskId())
+-                    .setParent(parentContext).setAllAttributes(addTaskAttributes(task))
+-                    .setStartTimestamp(task.getBeginTime(), TimeUnit.MILLISECONDS).startSpan()
+-                    .end(task.getEndTime(), TimeUnit.MILLISECONDS);
+-          }
+-        }
+-        
+-        queryIdToSpanMap.put(queryID, rootspan);
+-        queryIdToTasksMap.put(queryID, completedTasks);
+-      }
+-    }
+-
+-    Set<String> historicalQueryIDs = new HashSet<>();
+-    for (QueryInfo hQuery : historicalQueries) {
+-      if (hQuery.getEndTime() != null) {
+-        String hQueryId = hQuery.getQueryDisplay().getQueryId();
+-        historicalQueryIDs.add(hQueryId);
+-        Span rootspan = queryIdToSpanMap.remove(hQueryId);
+-        Set<String> completedTasks = queryIdToTasksMap.remove(hQueryId);
+-
+-        //For queries that were live till last loop but have ended before start of this loop
+-        if (rootspan != null) {
+-          for (QueryDisplay.TaskDisplay task : hQuery.getQueryDisplay().getTaskDisplays()) {
+-            if (!completedTasks.contains(task.getTaskId())) {
+-              Context parentContext = Context.current().with(rootspan);
+-              tracer.spanBuilder(hQueryId + " - " + task.getTaskId())
+-                      .setParent(parentContext).setAllAttributes(addTaskAttributes(task))
+-                      .setStartTimestamp(task.getBeginTime(), TimeUnit.MILLISECONDS).startSpan()
+-                      .end(task.getEndTime(), TimeUnit.MILLISECONDS);
+-            }
+-          }
+-  
+-          //Update the rootSpan name & attributes before ending it
+-          rootspan.updateName(hQueryId + " - completed").setAllAttributes(addQueryAttributes(hQuery))
+-                  .end(hQuery.getEndTime(), TimeUnit.MILLISECONDS);
+-          historicalQueryId.add(hQueryId);
+-        }
+-
+-        //For queries that already ended either before OTEL service started or in between OTEL loops
+-        if (historicalQueryId.add(hQueryId)) {
+-          rootspan = tracer.spanBuilder(hQueryId + " - completed")
+-                  .setStartTimestamp(hQuery.getBeginTime(), TimeUnit.MILLISECONDS).startSpan();
+-          Context parentContext = Context.current().with(rootspan);
+-          
+-          Span initSpan = tracer.spanBuilder(hQueryId).setParent(parentContext)
+-                  .setStartTimestamp(hQuery.getBeginTime(), TimeUnit.MILLISECONDS).startSpan()
+-                  .setAttribute("QueryId", hQueryId)
+-                  .setAttribute("QueryString", hQuery.getQueryDisplay().getQueryString())
+-                  .setAttribute("UserName", hQuery.getUserName())
+-                  .setAttribute("ExecutionEngine", hQuery.getExecutionEngine());
+-          if (hQuery.getQueryDisplay().getErrorMessage() != null) {
+-            initSpan.setAttribute("ErrorMessage", hQuery.getQueryDisplay().getErrorMessage());
+-          }
+-          initSpan.end(hQuery.getBeginTime(), TimeUnit.MILLISECONDS);
+-
+-          for (QueryDisplay.TaskDisplay task : hQuery.getQueryDisplay().getTaskDisplays()) {
+-            parentContext = Context.current().with(rootspan);
+-            tracer.spanBuilder(hQueryId + " - " + task.getTaskId())
+-                    .setParent(parentContext).setAllAttributes(addTaskAttributes(task))
+-                    .setStartTimestamp(task.getBeginTime(), TimeUnit.MILLISECONDS).startSpan()
+-                    .end(task.getEndTime(), TimeUnit.MILLISECONDS);
+-          }
+-
+-          rootspan.setAllAttributes(addQueryAttributes(hQuery)).end(hQuery.getEndTime(), TimeUnit.MILLISECONDS);
+-        }
+-      }
+-    }
+-    
+-    historicalQueryId.retainAll(historicalQueryIDs);
+-  }
+-
+-  private AttributesMap addQueryAttributes(QueryInfo query){
+-    AttributesMap attributes = AttributesMap.create(Long.MAX_VALUE, Integer.MAX_VALUE);
+-    attributes.put(AttributeKey.stringKey("QueryId"), query.getQueryDisplay().getQueryId());
+-    attributes.put(AttributeKey.longKey("QueryStartTime"), query.getQueryDisplay().getQueryStartTime());
+-    attributes.put(AttributeKey.longKey("EndTime"), query.getEndTime());
+-    attributes.put(AttributeKey.stringKey("OperationId"), query.getOperationId());
+-    attributes.put(AttributeKey.stringKey("OperationLogLocation"), query.getOperationLogLocation());
+-    attributes.put(AttributeKey.stringKey("ErrorMessage"), query.getQueryDisplay().getErrorMessage());
+-    attributes.put(AttributeKey.stringKey("ExplainPlan"), query.getQueryDisplay().getExplainPlan());
+-    attributes.put(AttributeKey.stringKey("FullLogLocation"), query.getQueryDisplay().getFullLogLocation());
+-    attributes.put(AttributeKey.stringKey("Running"), String.valueOf(query.isRunning()));
+-    attributes.put(AttributeKey.longKey("Runtime"), query.getRuntime());
+-    attributes.put(AttributeKey.stringKey("UserName"), query.getUserName());
+-    attributes.put(AttributeKey.stringKey("State"), query.getState());
+-    attributes.put(AttributeKey.stringKey("SessionId"), query.getSessionId());
+-    return attributes;
+-  }
+-
+-  private AttributesMap addTaskAttributes(QueryDisplay.TaskDisplay taskDisplay) {
+-    AttributesMap attributes = AttributesMap.create(Long.MAX_VALUE, Integer.MAX_VALUE);
+-    attributes.put(AttributeKey.stringKey("TaskId"), taskDisplay.getTaskId());
+-    attributes.put(AttributeKey.stringKey("Name"), taskDisplay.getName());
+-    if(taskDisplay.getTaskType() != null){
+-      attributes.put(AttributeKey.stringKey("TaskType"), taskDisplay.getTaskType().toString());
+-    }
+-    attributes.put(AttributeKey.stringKey("Status"), taskDisplay.getStatus());
+-    attributes.put(AttributeKey.stringKey("StatusMessage"), taskDisplay.getStatusMessage());
+-    attributes.put(AttributeKey.stringKey("ExternalHandle"), taskDisplay.getExternalHandle());
+-    attributes.put(AttributeKey.stringKey("ErrorMsg"), taskDisplay.getErrorMsg());
+-    if(taskDisplay.getReturnValue() != null ){
+-      attributes.put(AttributeKey.longKey("ReturnValue"), taskDisplay.getReturnValue().longValue());
+-    }
+-    attributes.put(AttributeKey.longKey("BeginTime"), taskDisplay.getBeginTime());
+-    attributes.put(AttributeKey.longKey("ElapsedTime"), taskDisplay.getElapsedTime());
+-    attributes.put(AttributeKey.longKey("EndTime"), taskDisplay.getEndTime());
+-    return attributes;
+-  }
+-}

@@ -1,0 +1,166 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/ql/src/java/org/apache/hadoop/hive/ql/exec/DataSketchesFunctions.java b/ql/src/java/org/apache/hadoop/hive/ql/exec/DataSketchesFunctions.java
+--- a/ql/src/java/org/apache/hadoop/hive/ql/exec/DataSketchesFunctions.java
++++ b/ql/src/java/org/apache/hadoop/hive/ql/exec/DataSketchesFunctions.java
+@@ -88,13 +88,6 @@ public final class DataSketchesFunctions implements HiveUDFPlugin {
+   private DataSketchesFunctions() {
+     this.sketchClasses = new HashMap<>();
+     this.descriptors = new ArrayList<>();
+-    registerHll();
+-    registerCpc();
+-    registerKll();
+-    registerTheta();
+-    registerTuple();
+-    registerQuantiles();
+-    registerFrequencies();
+ 
+     buildCalciteFns();
+     buildDescritors();
+@@ -300,144 +293,5 @@ public final class DataSketchesFunctions implements HiveUDFPlugin {
+     }
+   }
+ 
+-  private void registerHll() {
+-    SketchDescriptor sd = new SketchDescriptor("hll");
+-    sd.register(DATA_TO_SKETCH, org.apache.datasketches.hive.hll.DataToSketchUDAF.class);
+-    sd.register(SKETCH_TO_ESTIMATE_WITH_ERROR_BOUNDS,
+-        org.apache.datasketches.hive.hll.SketchToEstimateAndErrorBoundsUDF.class);
+-    sd.register(SKETCH_TO_ESTIMATE, org.apache.datasketches.hive.hll.SketchToEstimateUDF.class);
+-    sd.register(SKETCH_TO_STRING, org.apache.datasketches.hive.hll.SketchToStringUDF.class);
+-    sd.register(UNION_SKETCH1, org.apache.datasketches.hive.hll.UnionSketchUDF.class);
+-    sd.register(UNION_SKETCH, org.apache.datasketches.hive.hll.UnionSketchUDAF.class);
+-    sketchClasses.put("hll", sd);
+-  }
+-
+-  private void registerCpc() {
+-    SketchDescriptor sd = new SketchDescriptor("cpc");
+-    sd.register(DATA_TO_SKETCH, org.apache.datasketches.hive.cpc.DataToSketchUDAF.class);
+-    // FIXME: normalize GetEstimateAndErrorBoundsUDF vs SketchToEstimateAndErrorBoundsUDF
+-    sd.register(SKETCH_TO_ESTIMATE_WITH_ERROR_BOUNDS,
+-        org.apache.datasketches.hive.cpc.GetEstimateAndErrorBoundsUDF.class);
+-    // FIXME: normalize GetEstimateUDF vs SketchToEstimateUDF
+-    sd.register(SKETCH_TO_ESTIMATE, org.apache.datasketches.hive.cpc.GetEstimateUDF.class);
+-    sd.register(SKETCH_TO_STRING, org.apache.datasketches.hive.cpc.SketchToStringUDF.class);
+-    sd.register(UNION_SKETCH1, org.apache.datasketches.hive.cpc.UnionSketchUDF.class);
+-    sd.register(UNION_SKETCH, org.apache.datasketches.hive.cpc.UnionSketchUDAF.class);
+-    sketchClasses.put("cpc", sd);
+-  }
+-
+-  private void registerKll() {
+-    SketchDescriptor sd = new SketchDescriptor("kll");
+-    sd.register(DATA_TO_SKETCH, org.apache.datasketches.hive.kll.DataToSketchUDAF.class);
+-    sd.register(SKETCH_TO_STRING, org.apache.datasketches.hive.kll.SketchToStringUDF.class);
+-    //    registerUDF(org.apache.datasketches.hive.kll.UnionSketchUDF.class, p , UNION_SKETCH);
+-    sd.register(UNION_SKETCH, org.apache.datasketches.hive.kll.UnionSketchUDAF.class);
+-
+-    sd.register(GET_N, org.apache.datasketches.hive.kll.GetNUDF.class);
+-    sd.register(GET_CDF, org.apache.datasketches.hive.kll.GetCdfUDF.class);
+-    sd.register(GET_PMF, org.apache.datasketches.hive.kll.GetPmfUDF.class);
+-    sd.register(GET_QUANTILES, org.apache.datasketches.hive.kll.GetQuantilesUDF.class);
+-    sd.register(GET_QUANTILE, org.apache.datasketches.hive.kll.GetQuantileUDF.class);
+-    sd.register(GET_RANK, org.apache.datasketches.hive.kll.GetRankUDF.class);
+-    sketchClasses.put("kll", sd);
+-  }
+-
+-  private void registerTheta() {
+-    SketchDescriptor sd = new SketchDescriptor("theta");
+-    sd.register(DATA_TO_SKETCH, org.apache.datasketches.hive.theta.DataToSketchUDAF.class);
+-    // FIXME: missing?
+-    //registerUDF(org.apache.datasketches.hive.theta.SketchToStringUDF.class, p + SKETCH_TO_STRING);
+-    sd.register(UNION_SKETCH1, org.apache.datasketches.hive.theta.UnionSketchUDF.class);
+-    sd.register(UNION_SKETCH, org.apache.datasketches.hive.theta.UnionSketchUDAF.class);
+-    sd.register(INTERSECT_SKETCH1, org.apache.datasketches.hive.theta.IntersectSketchUDF.class);
+-    sd.register(INTERSECT_SKETCH, org.apache.datasketches.hive.theta.IntersectSketchUDAF.class);
+-    sd.register(SKETCH_TO_ESTIMATE, org.apache.datasketches.hive.theta.EstimateSketchUDF.class);
+-    sd.register(EXCLUDE_SKETCH, org.apache.datasketches.hive.theta.ExcludeSketchUDF.class);
+-    sketchClasses.put("theta", sd);
+-
+-  }
+-
+-  private void registerTuple() {
+-    registerTupleArrayOfDoubles();
+-    registerTupleDoubleSummary();
+-  }
+-
+-  private void registerTupleArrayOfDoubles() {
+-    SketchDescriptor sd = new SketchDescriptor("tuple_arrayofdouble");
+-    sd.register(DATA_TO_SKETCH, org.apache.datasketches.hive.tuple.DataToArrayOfDoublesSketchUDAF.class);
+-    // FIXME: missing?
+-    //registerUDF(org.apache.datasketches.hive.theta.SketchToStringUDF.class, p , SKETCH_TO_STRING);
+-    sd.register(UNION_SKETCH, org.apache.datasketches.hive.tuple.UnionArrayOfDoublesSketchUDAF.class);
+-    sd.register(T_TEST, org.apache.datasketches.hive.tuple.ArrayOfDoublesSketchesTTestUDF.class);
+-    sd.register(SKETCH_TO_ESTIMATE, org.apache.datasketches.hive.tuple.ArrayOfDoublesSketchToEstimatesUDF.class);
+-    sd.register(SKETCH_TO_ESTIMATE_WITH_ERROR_BOUNDS,
+-        org.apache.datasketches.hive.tuple.ArrayOfDoublesSketchToEstimateAndErrorBoundsUDF.class);
+-    sd.register(SKETCH_TO_MEANS, org.apache.datasketches.hive.tuple.ArrayOfDoublesSketchToMeansUDF.class);
+-    sd.register(SKETCH_TO_NUMBER_OF_RETAINED_ENTRIES,
+-        org.apache.datasketches.hive.tuple.ArrayOfDoublesSketchToNumberOfRetainedEntriesUDF.class);
+-    sd.register(SKETCH_TO_QUANTILES_SKETCH,
+-        org.apache.datasketches.hive.tuple.ArrayOfDoublesSketchToQuantilesSketchUDF.class);
+-    sd.register(SKETCH_TO_VALUES, org.apache.datasketches.hive.tuple.ArrayOfDoublesSketchToValuesUDTF.class);
+-    sd.register(SKETCH_TO_VARIANCES, org.apache.datasketches.hive.tuple.ArrayOfDoublesSketchToVariancesUDF.class);
+-    sketchClasses.put("tuple_arrayofdouble", sd);
+-  }
+-
+-  private void registerTupleDoubleSummary() {
+-    SketchDescriptor sd = new SketchDescriptor("tuple_doublesummary");
+-    sd.register(DATA_TO_SKETCH, org.apache.datasketches.hive.tuple.DataToDoubleSummarySketchUDAF.class);
+-    //registerUDF(org.apache.datasketches.hive.theta.SketchToStringUDF.class, p + SKETCH_TO_STRING);
+-    sd.register(UNION_SKETCH, org.apache.datasketches.hive.tuple.UnionDoubleSummarySketchUDAF.class);
+-    sd.register(SKETCH_TO_ESTIMATE, org.apache.datasketches.hive.tuple.DoubleSummarySketchToEstimatesUDF.class);
+-    sd.register(SKETCH_TO_PERCENTILE, org.apache.datasketches.hive.tuple.DoubleSummarySketchToPercentileUDF.class);
+-    sketchClasses.put("tuple_doublesummary", sd);
+-  }
+-
+-  private void registerQuantiles() {
+-    registerQuantilesString();
+-    registerQuantilesDoubles();
+-  }
+-
+-  private void registerFrequencies() {
+-    SketchDescriptor sd = new SketchDescriptor("freq");
+-
+-    sd.register(DATA_TO_SKETCH, org.apache.datasketches.hive.frequencies.DataToStringsSketchUDAF.class);
+-    // FIXME: missing?
+-    //registerUDF(org.apache.datasketches.hive.frequencies.DoublesSketchToStringUDF.class, p + SKETCH_TO_STRING);
+-    //registerUDF(org.apache.datasketches.hive.quantiles.UnionItemsSketchUDAF.class, p + UNION_SKETCH);
+-    sd.register(UNION_SKETCH, org.apache.datasketches.hive.frequencies.UnionStringsSketchUDAF.class);
+-    sd.register(GET_FREQUENT_ITEMS,
+-        org.apache.datasketches.hive.frequencies.GetFrequentItemsFromStringsSketchUDTF.class);
+-    sketchClasses.put("freq", sd);
+-  }
+-
+-  private void registerQuantilesString() {
+-    SketchDescriptor sd = new SketchDescriptor("quantile_strings");
+-    sd.register(DATA_TO_SKETCH, org.apache.datasketches.hive.quantiles.DataToStringsSketchUDAF.class);
+-    sd.register(SKETCH_TO_STRING, org.apache.datasketches.hive.quantiles.StringsSketchToStringUDF.class);
+-    //registerUDF(org.apache.datasketches.hive.quantiles.UnionItemsSketchUDAF.class, p , UNION_SKETCH);
+-    sd.register(UNION_SKETCH, org.apache.datasketches.hive.quantiles.UnionStringsSketchUDAF.class);
+-    sd.register(GET_N, org.apache.datasketches.hive.quantiles.GetNFromStringsSketchUDF.class);
+-    sd.register(GET_K, org.apache.datasketches.hive.quantiles.GetKFromStringsSketchUDF.class);
+-    sd.register(GET_CDF, org.apache.datasketches.hive.quantiles.GetCdfFromStringsSketchUDF.class);
+-    sd.register(GET_PMF, org.apache.datasketches.hive.quantiles.GetPmfFromStringsSketchUDF.class);
+-    sd.register(GET_QUANTILE, org.apache.datasketches.hive.quantiles.GetQuantileFromStringsSketchUDF.class);
+-    sd.register(GET_QUANTILES, org.apache.datasketches.hive.quantiles.GetQuantilesFromStringsSketchUDF.class);
+-    sketchClasses.put("quantile_strings", sd);
+-  }
+-
+-  private void registerQuantilesDoubles() {
+-    SketchDescriptor sd = new SketchDescriptor("quantile_doubles");
+-    sd.register(DATA_TO_SKETCH, org.apache.datasketches.hive.quantiles.DataToDoublesSketchUDAF.class);
+-    sd.register(SKETCH_TO_STRING, org.apache.datasketches.hive.quantiles.DoublesSketchToStringUDF.class);
+-    //registerUDF(org.apache.datasketches.hive.quantiles.UnionItemsSketchUDAF.class, p , UNION_SKETCH);
+-    sd.register(UNION_SKETCH, org.apache.datasketches.hive.quantiles.UnionDoublesSketchUDAF.class);
+-    sd.register(GET_N, org.apache.datasketches.hive.quantiles.GetNFromDoublesSketchUDF.class);
+-    sd.register(GET_K, org.apache.datasketches.hive.quantiles.GetKFromDoublesSketchUDF.class);
+-    sd.register(GET_CDF, org.apache.datasketches.hive.quantiles.GetCdfFromDoublesSketchUDF.class);
+-    sd.register(GET_PMF, org.apache.datasketches.hive.quantiles.GetPmfFromDoublesSketchUDF.class);
+-    sd.register(GET_QUANTILE, org.apache.datasketches.hive.quantiles.GetQuantileFromDoublesSketchUDF.class);
+-    sd.register(GET_QUANTILES, org.apache.datasketches.hive.quantiles.GetQuantilesFromDoublesSketchUDF.class);
+-    sketchClasses.put("quantile_doubles", sd);
+-  }
+ 
+ }
