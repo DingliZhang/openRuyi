@@ -43,6 +43,10 @@ BuildRequires:  mvn(org.apache.thrift:libfb303)
 BuildRequires:  mvn(org.apache.derby:derby)
 BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
 BuildRequires:  mvn(org.antlr:ST4)
+BuildRequires:  mvn(org.apache.commons:commons-jexl3)
+BuildRequires:  mvn(com.github.joshelser:dropwizard-metrics-hadoop-metrics2-reporter)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-json)
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -132,7 +136,7 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep com.zaxxer:HikariCP standalone-metastore/metastore-common/pom.xml
 %pom_remove_dep javolution:javolution standalone-metastore/metastore-common/pom.xml
 rm -f standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/grpc/GrpcHiveMetastoreGrpc.java
-sed -i 's|<dropwizard.version>3.1.0</dropwizard.version>|<dropwizard.version>4.2.37</dropwizard.version>|' pom.xml
+find . -name pom.xml -not -path '*/target/*' -exec sed -i 's|<dropwizard.version>3.1.0</dropwizard.version>|<dropwizard.version>4.2.37</dropwizard.version>|' {} +
 rm -f service/src/java/org/apache/hive/http/LlapServlet.java
 python3 - <<'PYHIVELDAPENCODE'
 from pathlib import Path
