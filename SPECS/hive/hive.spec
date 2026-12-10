@@ -39,6 +39,8 @@ BuildRequires:  mvn(org.apache.curator:curator-framework)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
 BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
 BuildRequires:  mvn(org.apache.orc:orc-core)
+BuildRequires:  mvn(org.apache.thrift:libfb303)
+BuildRequires:  mvn(org.apache.derby:derby)
 BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
 BuildRequires:  mvn(org.antlr:ST4)
 
@@ -122,7 +124,68 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_disable_module metastore-rest-catalog standalone-metastore
 %pom_disable_module metastore-tools standalone-metastore
 %pom_remove_dep org.apache.hive:hive-llap-server service/pom.xml
+%pom_remove_dep org.springframework.ldap:spring-ldap-core service/pom.xml
+%pom_remove_dep org.springframework.ldap:spring-ldap-core standalone-metastore/metastore-common/pom.xml
 rm -f service/src/java/org/apache/hive/http/LlapServlet.java
+python3 - <<'PYHIVELDAPENCODE'
+from pathlib import Path
+
+method = '''
+  /**
+   * Encodes a value for use inside an LDAP search filter, as specified by
+   * RFC 4515. This replaces the single Spring LDAP helper used by Hive.
+   */
+  public static String filterEncode(String value) {
+    if (value == null) {
+      return null;
+    }
+    String slash = new String(new char[] {92});
+    StringBuilder result = new StringBuilder(value.length());
+    for (int i = 0; i < value.length(); i++) {
+      char c = value.charAt(i);
+      switch (c) {
+        case 92:
+          result.append(slash).append("5c");
+          break;
+        case '(':
+          result.append(slash).append("28");
+          break;
+        case ')':
+          result.append(slash).append("29");
+          break;
+        case '*':
+          result.append(slash).append("2a");
+          break;
+        case 0:
+          result.append(slash).append("00");
+          break;
+        default:
+          result.append(c);
+      }
+    }
+    return result.toString();
+  }
+
+'''
+for name in [
+    'standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/ldap',
+    'service/src/java/org/apache/hive/service/auth/ldap']:
+    utils = Path(name) / 'LdapUtils.java'
+    s = utils.read_text()
+    if 'filterEncode(String value)' not in s:
+        marker = '  public static String extractBaseDn(String dn) {'
+        if marker not in s:
+            raise SystemExit('LdapUtils insertion point missing in ' + str(utils))
+        s = s.replace(marker, method + chr(10) + marker, 1)
+        utils.write_text(s)
+    search = Path(name) / 'LdapSearch.java'
+    s = search.read_text()
+    s = s.replace('import org.springframework.ldap.support.LdapEncoder;\n', '')
+    s = s.replace('LdapEncoder.filterEncode(userDn)', 'LdapUtils.filterEncode(userDn)')
+    if 'springframework' in s or 'LdapEncoder' in s:
+        raise SystemExit('Spring LDAP reference remains in ' + str(search))
+    search.write_text(s)
+PYHIVELDAPENCODE
 python3 - <<'PYHIVELLAPSERVER'
 p = 'service/src/java/org/apache/hive/service/server/HiveServer2.java'
 s = open(p).read()
