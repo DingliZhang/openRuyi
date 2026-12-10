@@ -42,7 +42,7 @@ Kotlin reflection, Groovy, reactive, JCA, AOP, JNDI, embedded database, and
 XML namespace integrations.
 
 %prep
-%autosetup -c -T
+%autosetup -c -T -N
 for spec in 'spring-core %{SOURCE0}' 'spring-beans %{SOURCE1}' 'spring-tx %{SOURCE2}' 'spring-jdbc %{SOURCE3}'; do
     set -- $spec
     install -d "$1"
