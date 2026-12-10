@@ -23,7 +23,7 @@ BuildRequires:  mvn(com.google.errorprone:error_prone_annotations) = 2.36.0
 %description
 Google Tink cryptographic primitives. This is a deliberately reduced source
 build containing the pure-Java subtle AEAD, streaming AEAD, HKDF, randomness,
-and X25519 classes needed by Apache Spark network encryption. It does not
+X25519, Ed25519, and XChaCha20-Poly1305 classes needed by Apache Spark network encryption and Nimbus JOSE. It does not
 contain Tink's protobuf keyset serialization or the full key management API.
 %prep
 %autosetup -c -T
@@ -42,6 +42,9 @@ com/google/crypto/tink/subtle/Hex.java
 com/google/crypto/tink/subtle/Hkdf.java
 com/google/crypto/tink/subtle/Random.java
 com/google/crypto/tink/subtle/X25519.java
+com/google/crypto/tink/subtle/Ed25519Sign.java
+com/google/crypto/tink/subtle/Ed25519Verify.java
+com/google/crypto/tink/subtle/XChaCha20Poly1305.java
 TINK_SOURCES
 %build
 errorprone=$(xmvn-resolve com.google.errorprone:error_prone_annotations:2.36.0)
@@ -56,6 +59,8 @@ jar --create --file target/tink.jar -C target/classes .
 jar tf target/tink.jar | grep -Fx 'com/google/crypto/tink/subtle/AesGcmJce.class'
 jar tf target/tink.jar | grep -Fx 'com/google/crypto/tink/subtle/AesGcmHkdfStreaming.class'
 jar tf target/tink.jar | grep -Fx 'com/google/crypto/tink/subtle/X25519.class'
+jar tf target/tink.jar | grep -Fx 'com/google/crypto/tink/subtle/Ed25519Sign.class'
+jar tf target/tink.jar | grep -Fx 'com/google/crypto/tink/subtle/XChaCha20Poly1305.class'
 %files -f .mfiles
 %license LICENSE
 %changelog
