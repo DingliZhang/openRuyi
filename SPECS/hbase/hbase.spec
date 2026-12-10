@@ -21,6 +21,11 @@ BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf34-compiler
 BuildRequires:  protobuf2-compiler
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-api) = 2.24.3
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-core) = 2.24.3
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl) = 2.24.3
+BuildRequires:  mvn(org.slf4j:jul-to-slf4j) = 2.0.17
+BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer) = 1.5.3
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin) = 0.6.1
 BuildRequires:  mvn(org.apache:apache:pom:23)
@@ -103,6 +108,19 @@ s = s.replace(
     '<protocExecutable>/usr/libexec/protobuf2/protoc</protocExecutable>')
 open(p, 'w').write(s)
 PYHBASEPROTOC2
+python3 - <<'PYHBASELOGGING'
+import pathlib
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    s2 = s.replace('log4j-slf4j-impl', 'log4j-slf4j2-impl')
+    if s2 != s:
+        path.write_text(s2)
+p = 'pom.xml'
+s = open(p).read()
+s = s.replace('<log4j2.version>2.25.4</log4j2.version>', '<log4j2.version>2.24.3</log4j2.version>')
+s = s.replace('<slf4j.version>1.7.33</slf4j.version>', '<slf4j.version>2.0.17</slf4j.version>')
+open(p, 'w').write(s)
+PYHBASELOGGING
 
 %build
 export JAVA_HOME=%{java_home}
