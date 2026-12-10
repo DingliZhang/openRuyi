@@ -100,11 +100,8 @@ open(p, 'w').write(s)
 # omit the native/JNA-dependent probe.
 p = 'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/MetricUtils.java'
 s = open(p).read()
-s = s.replace('import static org.apache.flink.runtime.metrics.util.SystemResourcesMetricsInitializer.instantiateSystemMetrics;
-', '')
-s = s.replace('        systemResourceProbeInterval.ifPresent(
-                interval -> instantiateSystemMetrics(processMetricGroup, interval));
-', '')
+s = s.replace('import static org.apache.flink.runtime.metrics.util.SystemResourcesMetricsInitializer.instantiateSystemMetrics;\n', '')
+s = s.replace('        systemResourceProbeInterval.ifPresent(\n                interval -> instantiateSystemMetrics(processMetricGroup, interval));\n', '')
 open(p, 'w').write(s)
 for path in (
     'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesCounter.java',
@@ -119,10 +116,8 @@ for path in (
 # fail explicitly if selected; uncompressed state snapshots remain available.
 p = 'flink-runtime/src/main/java/org/apache/flink/runtime/state/SnappyStreamCompressionDecorator.java'
 s = open(p).read()
-s = s.replace('import org.xerial.snappy.SnappyFramedInputStream;
-', '')
-s = s.replace('import org.xerial.snappy.SnappyFramedOutputStream;
-', '')
+s = s.replace('import org.xerial.snappy.SnappyFramedInputStream;\n', '')
+s = s.replace('import org.xerial.snappy.SnappyFramedOutputStream;\n', '')
 s = s.replace('return new SnappyFramedOutputStream(stream, COMPRESSION_BLOCK_SIZE, MIN_COMPRESSION_RATIO);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
 s = s.replace('return new SnappyFramedInputStream(stream, false);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
 open(p, 'w').write(s)
