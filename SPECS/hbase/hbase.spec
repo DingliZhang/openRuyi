@@ -74,6 +74,9 @@ on the Hadoop Distributed File System.
 
 %prep
 %autosetup -n hbase-%{version}
+mkdir -p hbase-assembly/target/maven-shared-archive-resources/META-INF
+cp LICENSE hbase-assembly/target/maven-shared-archive-resources/META-INF/LICENSE
+cp NOTICE hbase-assembly/target/maven-shared-archive-resources/META-INF/NOTICE
 %pom_remove_plugin org.apache.maven.plugins:maven-dependency-plugin hbase-server/pom.xml
 python3 - <<'PYHBASEAGRONA'
 p = 'hbase-server/pom.xml'
