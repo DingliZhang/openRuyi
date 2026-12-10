@@ -22,8 +22,6 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
-BuildRequires:  mvn(org.apache.hbase:hbase-client)
-BuildRequires:  mvn(org.apache.iceberg:iceberg-api)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
@@ -41,6 +39,30 @@ It includes the metastore, HiveServer2, and the Beeline command line client.
 
 %prep
 %autosetup -n apache-hive-%{version}-src
+%pom_disable_module accumulo-handler
+%pom_disable_module contrib
+%pom_disable_module druid-handler
+%pom_disable_module hbase-handler
+%pom_disable_module jdbc-handler
+%pom_disable_module hcatalog
+%pom_disable_module streaming
+%pom_disable_module llap-ext-client
+%pom_disable_module llap-server
+%pom_disable_module kudu-handler
+%pom_disable_module testutils
+%pom_disable_module kafka-handler
+%pom_disable_module iceberg
+%pom_remove_dep org.apache.hive:hive-llap-server service/pom.xml
+rm -f service/src/java/org/apache/hive/http/LlapServlet.java
+python3 - <<'PYHIVELLAPSERVER'
+p = 'service/src/java/org/apache/hive/service/server/HiveServer2.java'
+s = open(p).read()
+s = s.replace('import org.apache.hive.http.LlapServlet;\n', '')
+s = s.replace('          builder.addServlet("llap", LlapServlet.class);\n', '')
+if 'LlapServlet' in s:
+    raise SystemExit('LlapServlet references remain')
+open(p, 'w').write(s)
+PYHIVELLAPSERVER
 
 %build
 export JAVA_HOME=%{java_home}
