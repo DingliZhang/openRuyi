@@ -14,10 +14,8 @@ License:        Apache-2.0
 URL:            https://github.com/findbugsproject/findbugs
 #!RemoteAsset:  sha256:1c9e85e272d0708c6a591dc74828c71603053b48cc75ae83cce56912a2aa063b
 Source0:        %{maven_central_mirror}/com/google/code/findbugs/jsr305/%{version}/jsr305-%{version}-sources.jar
-#!RemoteAsset:  sha256:19889dbdf1b254b2601a5ee645b8147a974644882297684c798afe5d63d78dfe
-Source1:        %{maven_central_mirror}/com/google/code/findbugs/jsr305/%{version}/jsr305-%{version}.pom
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
-Source2:        https://www.apache.org/licenses/LICENSE-2.0.txt
+Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
 BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
@@ -31,14 +29,17 @@ big-data source trees.
 %prep
 %autosetup -c -T
 unzip -q %{SOURCE0}
-cp -p %{SOURCE2} LICENSE-2.0.txt
+cp -p %{SOURCE1} LICENSE-2.0.txt
 
 %build
 install -d target/classes
 find javax -type f -name '*.java' -print | LC_ALL=C sort > target/sources
 javac --release 8 -encoding UTF-8 -d target/classes @target/sources
 jar --create --file target/jsr305.jar -C target/classes .
-%mvn_artifact %{SOURCE1} target/jsr305.jar
+cat > jsr305.pom <<'POM'
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.google.code.findbugs</groupId><artifactId>jsr305</artifactId><version>%{version}</version><packaging>jar</packaging></project>
+POM
+%mvn_artifact jsr305.pom target/jsr305.jar
 
 %install
 %mvn_install
