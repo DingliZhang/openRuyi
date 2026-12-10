@@ -305,6 +305,9 @@ find service-rpc/src/gen/thrift/gen-javabean -name '*.java' -exec sed -i '/^@jav
 %patch -P 2024 -p1
 rm -f service/src/java/org/apache/hive/http/LlapServlet.java
 %patch -P 2025 -p1
+# patch removes the empty parent directory after deleting the PAM security
+# classes; the original source transformation left that empty directory in place.
+install -d common/src/java/org/apache/hive/http/security
 %patch -P 2026 -p1
 %patch -P 2027 -p1
 %patch -P 2028 -p1
