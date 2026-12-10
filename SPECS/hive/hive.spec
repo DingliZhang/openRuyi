@@ -1417,6 +1417,15 @@ s=''.join(out)
 assert 'hive-hcatalog-core' not in s
 assert 'hive-contrib</include>' not in s
 p.write_text(s)
+# The RPM consumes the main bin assembly. The separate Beeline-only tarball is
+# not needed and its strict filter still references optional transitive jars.
+p = Path('packaging/pom.xml')
+s = p.read_text()
+start = s.index('              <execution>\n                <id>assemble-beeline</id>')
+end = s.index('              </execution>', start) + len('              </execution>')
+s = s[:start] + s[end:]
+assert 'assemble-beeline' not in s
+p.write_text(s)
 print('assembly-trimmed')
 PYHIVEASSEMBLYTRIM
 
