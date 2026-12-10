@@ -49,6 +49,7 @@ plugins = [
     'maven-enforcer-plugin',
     'maven-javadoc-plugin',
     'maven-source-plugin',
+    'cyclonedx-maven-plugin',
 ]
 for path in pathlib.Path('.').rglob('pom.xml'):
     if 'target' in path.parts:
