@@ -43,6 +43,8 @@ BuildRequires:  mvn(org.apache.thrift:libfb303)
 BuildRequires:  mvn(org.apache.derby:derby)
 BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
 BuildRequires:  mvn(org.antlr:ST4)
+BuildRequires:  mvn(org.antlr:antlr)
+BuildRequires:  mvn(org.antlr:antlr-runtime)
 BuildRequires:  mvn(org.apache.commons:commons-jexl3)
 BuildRequires:  mvn(com.github.joshelser:dropwizard-metrics-hadoop-metrics2-reporter)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
@@ -92,6 +94,7 @@ plugins = [
     'cyclonedx-maven-plugin',
     'maven-antrun-plugin',
     'protoc-jar-maven-plugin',
+    'antlr3-maven-plugin',
 ]
 for path in pathlib.Path('.').rglob('pom.xml'):
     if 'target' in path.parts:
@@ -122,6 +125,14 @@ install -d standalone-metastore/metastore-common/target/generated-sources
     --java_out=standalone-metastore/metastore-common/target/generated-sources \
     standalone-metastore/metastore-common/src/main/protobuf/org/apache/hadoop/hive/metastore/*.proto
 %{_libexecdir}/protobuf25/protoc -Illap-common/src/protobuf --java_out=llap-common/src/gen/protobuf llap-common/src/protobuf/*.proto
+install -d parser/target/generated-sources/java
+antlr_cp="$(xmvn-resolve org.antlr:antlr):$(xmvn-resolve org.antlr:antlr-runtime):$(xmvn-resolve org.antlr:ST4)"
+java -cp "$antlr_cp" org.antlr.Tool -fo parser/target/generated-sources/java \
+    parser/src/java/org/apache/hadoop/hive/ql/parse/HiveLexer.g \
+    parser/src/java/org/apache/hadoop/hive/ql/parse/HiveLexerStandard.g \
+    parser/src/java/org/apache/hadoop/hive/ql/parse/HiveParser.g \
+    parser/src/java/org/apache/hadoop/hive/ql/parse/HintParser.g
+test -f parser/target/generated-sources/java/HiveParser.java
 python3 - <<'PYHIVEPROTOCSRC'
 p = 'llap-common/pom.xml'
 s = open(p).read()
