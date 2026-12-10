@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Subject: [PATCH] Use the json-smart parser available in openRuyi
+
+Upstream: https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/src/11.28/
+Forwarded: not-needed
+
+json-smart 2.4.10 already enforces a hard-coded maximum nesting depth of
+400, but does not expose the later LIMIT_JSON_DEPTH mode constant.
+---
+--- a/com/nimbusds/oauth2/sdk/util/JSONUtils.java
++++ b/com/nimbusds/oauth2/sdk/util/JSONUtils.java
+@@ -49,8 +49,7 @@
+ 		try {
+ 			return new JSONParser(
+ 				JSONParser.USE_HI_PRECISION_FLOAT |
+-				JSONParser.ACCEPT_TAILLING_SPACE |
+-				JSONParser.LIMIT_JSON_DEPTH
++				JSONParser.ACCEPT_TAILLING_SPACE
+ 			).parse(s);
+ 		} catch (net.minidev.json.parser.ParseException e) {
+ 			throw new ParseException("Invalid JSON", e);
+@@ -81,8 +80,7 @@
+ 		try {
+ 			return new JSONParser(
+ 				JSONParser.USE_HI_PRECISION_FLOAT |
+-				JSONParser.ACCEPT_TAILLING_SPACE |
+-				JSONParser.LIMIT_JSON_DEPTH
++				JSONParser.ACCEPT_TAILLING_SPACE
+ 			).parse(s, new JsonReader().DEFAULT_ORDERED);
+ 
+ 		} catch (net.minidev.json.parser.ParseException e) {
