@@ -56,7 +56,7 @@ BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin) = 3.0.0
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
-BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.4
+BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.5
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api) = 2.3.3
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 2.1.6
 BuildRequires:  mvn(javax.servlet:javax.servlet-api) = 4.0.1
@@ -121,7 +121,7 @@ s = s.replace('<wx.rs.api.version>2.1.1</wx.rs.api.version>', '<wx.rs.api.versio
 s = s.replace('<jaxb-api.version>2.3.1</jaxb-api.version>', '<jaxb-api.version>2.3.3</jaxb-api.version>')
 s = s.replace('<groupId>javax.ws.rs</groupId>\n        <artifactId>javax.ws.rs-api</artifactId>', '<groupId>jakarta.ws.rs</groupId>\n        <artifactId>jakarta.ws.rs-api</artifactId>')
 s = s.replace('<groupId>javax.xml.bind</groupId>\n        <artifactId>jaxb-api</artifactId>', '<groupId>jakarta.xml.bind</groupId>\n        <artifactId>jakarta.xml.bind-api</artifactId>')
-s = s.replace('<groupId>javax.annotation</groupId>\n        <artifactId>javax.annotation-api</artifactId>\n        <version>1.2</version>', '<groupId>jakarta.annotation</groupId>\n        <artifactId>jakarta.annotation-api</artifactId>\n        <version>1.3.4</version>')
+s = s.replace('<groupId>javax.annotation</groupId>\n        <artifactId>javax.annotation-api</artifactId>\n        <version>1.2</version>', '<groupId>jakarta.annotation</groupId>\n        <artifactId>jakarta.annotation-api</artifactId>\n        <version>1.3.5</version>')
 p.write_text(s)
 for path in pathlib.Path('.').rglob('pom.xml'):
     s = path.read_text()
