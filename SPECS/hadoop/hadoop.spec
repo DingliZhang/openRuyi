@@ -114,7 +114,16 @@ resource manager, and the MapReduce processing framework. It includes command
 line clients and the native compression and filesystem libraries.
 
 %prep
-%autosetup -n hadoop-%{version}-src -p1
+%autosetup -n hadoop-%{version}-src
+python3 - <<'PYHADOOPREPRODUCIBLE'
+p = 'hadoop-maven-plugins/src/main/java/org/apache/hadoop/maven/plugin/versioninfo/VersionInfoMojo.java'
+s = open(p).read()
+old = 'return dateFormat.format(new Date());'
+new = 'return dateFormat.format(new Date(0L));'
+if old not in s:
+    raise SystemExit('VersionInfoMojo timestamp expression not found')
+open(p, 'w').write(s.replace(old, new, 1))
+PYHADOOPREPRODUCIBLE -p1
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_disable_module hadoop-minicluster
 %pom_disable_module hadoop-client-modules
