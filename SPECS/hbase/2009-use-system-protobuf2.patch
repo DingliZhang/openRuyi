@@ -1,0 +1,16 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -1765,7 +1765,7 @@
+           <artifactId>protobuf-maven-plugin</artifactId>
+           <version>${protobuf.plugin.version}</version>
+           <configuration>
+-            <protocArtifact>${external.protobuf.groupid}:protoc:${external.protoc.version}:exe:${os.detected.classifier}</protocArtifact>
++            <protocExecutable>/usr/libexec/protobuf2/protoc</protocExecutable>
+             <protoSourceRoot>${basedir}/src/main/protobuf/</protoSourceRoot>
+             <clearOutputDirectory>false</clearOutputDirectory>
+             <checkStaleness>true</checkStaleness>

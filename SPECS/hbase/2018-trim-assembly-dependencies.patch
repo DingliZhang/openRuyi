@@ -1,0 +1,107 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-assembly/pom.xml b/hbase-assembly/pom.xml
+--- a/hbase-assembly/pom.xml
++++ b/hbase-assembly/pom.xml
+@@ -35,33 +35,13 @@
+   </properties>
+   <dependencies>
+     <!-- client artifacts for downstream use -->
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-shaded-client</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-shaded-client-byo-hadoop</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-shaded-mapreduce</artifactId>
+-    </dependency>
+     <!-- Intra-project dependencies -->
+     <!-- Hamcrest is required by hbase-it (via junit), but as long as we're grabbing the hbase-it test-jar,
+          maven dependency resolution won't pick it up for us. -->
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-openssl</artifactId>
+-    </dependency>
+     <dependency>
+       <groupId>org.apache.hbase</groupId>
+       <artifactId>hbase-server</artifactId>
+     </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-mapreduce</artifactId>
+-    </dependency>
+     <!-- To dump tools in hbase-procedure into cached_classpath.txt. -->
+     <dependency>
+       <groupId>org.apache.hbase</groupId>
+@@ -81,22 +61,6 @@
+       <groupId>org.apache.hbase</groupId>
+       <artifactId>${compat.module}</artifactId>
+     </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-thrift</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-rest</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-external-blockcache</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-testing-util</artifactId>
+-    </dependency>
+     <dependency>
+       <groupId>org.apache.hbase</groupId>
+       <artifactId>hbase-metrics-api</artifactId>
+@@ -138,42 +102,6 @@
+       <groupId>org.apache.hbase</groupId>
+       <artifactId>hbase-zookeeper</artifactId>
+     </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-hbtop</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-compression-aircompressor</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-compression-brotli</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-compression-lz4</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-compression-snappy</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-compression-zstd</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-backup</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>jline</groupId>
+-      <artifactId>jline</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>com.sun.xml.ws</groupId>
+-      <artifactId>jaxws-rt</artifactId>
+-    </dependency>
+     <!--
+       Include the log framework here.
+       For other sub modules, we only declare slf4j-api as a compile dependency,

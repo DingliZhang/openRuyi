@@ -1,0 +1,388 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-asyncfs/pom.xml b/hbase-asyncfs/pom.xml
+--- a/hbase-asyncfs/pom.xml
++++ b/hbase-asyncfs/pom.xml
+@@ -63,8 +63,8 @@
+       <artifactId>slf4j-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-backup/pom.xml b/hbase-backup/pom.xml
+--- a/hbase-backup/pom.xml
++++ b/hbase-backup/pom.xml
+@@ -113,8 +113,8 @@
+     </dependency>
+     <!-- General dependencies -->
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.commons</groupId>
+diff --git a/hbase-client/pom.xml b/hbase-client/pom.xml
+--- a/hbase-client/pom.xml
++++ b/hbase-client/pom.xml
+@@ -84,8 +84,8 @@
+     </dependency>
+     <!-- General dependencies -->
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-common/pom.xml b/hbase-common/pom.xml
+--- a/hbase-common/pom.xml
++++ b/hbase-common/pom.xml
+@@ -130,8 +130,8 @@
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-compression/hbase-compression-aircompressor/pom.xml b/hbase-compression/hbase-compression-aircompressor/pom.xml
+--- a/hbase-compression/hbase-compression-aircompressor/pom.xml
++++ b/hbase-compression/hbase-compression-aircompressor/pom.xml
+@@ -79,8 +79,8 @@
+       <artifactId>slf4j-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-compression/hbase-compression-brotli/pom.xml b/hbase-compression/hbase-compression-brotli/pom.xml
+--- a/hbase-compression/hbase-compression-brotli/pom.xml
++++ b/hbase-compression/hbase-compression-brotli/pom.xml
+@@ -63,8 +63,8 @@
+       <artifactId>slf4j-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-compression/hbase-compression-lz4/pom.xml b/hbase-compression/hbase-compression-lz4/pom.xml
+--- a/hbase-compression/hbase-compression-lz4/pom.xml
++++ b/hbase-compression/hbase-compression-lz4/pom.xml
+@@ -79,8 +79,8 @@
+       <artifactId>slf4j-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-compression/hbase-compression-snappy/pom.xml b/hbase-compression/hbase-compression-snappy/pom.xml
+--- a/hbase-compression/hbase-compression-snappy/pom.xml
++++ b/hbase-compression/hbase-compression-snappy/pom.xml
+@@ -79,8 +79,8 @@
+       <artifactId>slf4j-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-compression/hbase-compression-zstd/pom.xml b/hbase-compression/hbase-compression-zstd/pom.xml
+--- a/hbase-compression/hbase-compression-zstd/pom.xml
++++ b/hbase-compression/hbase-compression-zstd/pom.xml
+@@ -79,8 +79,8 @@
+       <artifactId>slf4j-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-endpoint/pom.xml b/hbase-endpoint/pom.xml
+--- a/hbase-endpoint/pom.xml
++++ b/hbase-endpoint/pom.xml
+@@ -116,8 +116,8 @@
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+     </dependency>
+     <dependency>
+       <groupId>org.bouncycastle</groupId>
+diff --git a/hbase-examples/pom.xml b/hbase-examples/pom.xml
+--- a/hbase-examples/pom.xml
++++ b/hbase-examples/pom.xml
+@@ -129,8 +129,8 @@
+       <artifactId>curator-recipes</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-hbtop/pom.xml b/hbase-hbtop/pom.xml
+--- a/hbase-hbtop/pom.xml
++++ b/hbase-hbtop/pom.xml
+@@ -39,8 +39,8 @@
+       <artifactId>commons-lang3</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-http/pom.xml b/hbase-http/pom.xml
+--- a/hbase-http/pom.xml
++++ b/hbase-http/pom.xml
+@@ -94,8 +94,8 @@
+       <artifactId>javax.servlet-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-mapreduce/pom.xml b/hbase-mapreduce/pom.xml
+--- a/hbase-mapreduce/pom.xml
++++ b/hbase-mapreduce/pom.xml
+@@ -178,8 +178,8 @@
+     </dependency>
+     <!-- General dependencies -->
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-metrics/pom.xml b/hbase-metrics/pom.xml
+--- a/hbase-metrics/pom.xml
++++ b/hbase-metrics/pom.xml
+@@ -77,8 +77,8 @@
+       <artifactId>metrics-core</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-procedure/pom.xml b/hbase-procedure/pom.xml
+--- a/hbase-procedure/pom.xml
++++ b/hbase-procedure/pom.xml
+@@ -71,8 +71,8 @@
+       <artifactId>slf4j-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-protocol/pom.xml b/hbase-protocol/pom.xml
+--- a/hbase-protocol/pom.xml
++++ b/hbase-protocol/pom.xml
+@@ -43,8 +43,8 @@
+       <artifactId>slf4j-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-rest/pom.xml b/hbase-rest/pom.xml
+--- a/hbase-rest/pom.xml
++++ b/hbase-rest/pom.xml
+@@ -225,8 +225,8 @@
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-rsgroup/pom.xml b/hbase-rsgroup/pom.xml
+--- a/hbase-rsgroup/pom.xml
++++ b/hbase-rsgroup/pom.xml
+@@ -100,8 +100,8 @@
+     </dependency>
+     <!-- General dependencies -->
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-server/pom.xml b/hbase-server/pom.xml
+--- a/hbase-server/pom.xml
++++ b/hbase-server/pom.xml
+@@ -186,8 +186,8 @@
+     </dependency>
+     <!-- General dependencies -->
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-shaded/hbase-shaded-check-invariants/pom.xml b/hbase-shaded/hbase-shaded-check-invariants/pom.xml
+--- a/hbase-shaded/hbase-shaded-check-invariants/pom.xml
++++ b/hbase-shaded/hbase-shaded-check-invariants/pom.xml
+@@ -48,8 +48,8 @@
+     </dependency>
+     <!-- parent pom defines these for children. :( :( :( -->
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>provided</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-shaded/hbase-shaded-with-hadoop-check-invariants/pom.xml b/hbase-shaded/hbase-shaded-with-hadoop-check-invariants/pom.xml
+--- a/hbase-shaded/hbase-shaded-with-hadoop-check-invariants/pom.xml
++++ b/hbase-shaded/hbase-shaded-with-hadoop-check-invariants/pom.xml
+@@ -38,8 +38,8 @@
+     </dependency>
+     <!-- parent pom defines these for children. :( :( :( -->
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>provided</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-testing-util/pom.xml b/hbase-testing-util/pom.xml
+--- a/hbase-testing-util/pom.xml
++++ b/hbase-testing-util/pom.xml
+@@ -154,8 +154,8 @@
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-thrift/pom.xml b/hbase-thrift/pom.xml
+--- a/hbase-thrift/pom.xml
++++ b/hbase-thrift/pom.xml
+@@ -123,8 +123,8 @@
+       <artifactId>javax.servlet-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/hbase-zookeeper/pom.xml b/hbase-zookeeper/pom.xml
+--- a/hbase-zookeeper/pom.xml
++++ b/hbase-zookeeper/pom.xml
+@@ -86,8 +86,8 @@
+     </dependency>
+     <!-- General dependencies -->
+     <dependency>
+-      <groupId>com.github.stephenc.findbugs</groupId>
+-      <artifactId>findbugs-annotations</artifactId>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
+       <scope>compile</scope>
+       <optional>true</optional>
+     </dependency>
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -573,8 +573,8 @@
+       When building with jdk11, we will use 0.14.1, please see the build-with-jdk11 profile.
+     -->
+     <javadoc.audience-annotations.version>0.13.0</javadoc.audience-annotations.version>
+-    <avro.version>1.11.5</avro.version>
+-    <caffeine.version>2.8.1</caffeine.version>
++    <avro.version>1.11.4</avro.version>
++    <caffeine.version>3.3.1</caffeine.version>
+     <commons-codec.version>1.15</commons-codec.version>
+     <commons-io.version>2.18.0</commons-io.version>
+     <commons-lang3.version>3.18.0</commons-lang3.version>
+@@ -656,7 +656,7 @@
+     <maven.project.info.report.version>3.9.0</maven.project.info.report.version>
+     <maven-owasp-plugin.version>12.1.0</maven-owasp-plugin.version>
+     <os.maven.version>1.7.1</os.maven.version>
+-    <findbugs-annotations.version>1.3.9-1</findbugs-annotations.version>
++    <findbugs-annotations.version>4.9.3</findbugs-annotations.version>
+     <jcip-annotations.version>1.0-1</jcip-annotations.version>
+     <spotbugs.version>4.7.3</spotbugs.version>
+     <spotbugs.maven.version>4.7.2.1</spotbugs.maven.version>
+@@ -1145,8 +1145,8 @@
+       </dependency>
+       <!-- General dependencies -->
+       <dependency>
+-        <groupId>com.github.stephenc.findbugs</groupId>
+-        <artifactId>findbugs-annotations</artifactId>
++        <groupId>com.github.spotbugs</groupId>
++        <artifactId>spotbugs-annotations</artifactId>
+         <version>${findbugs-annotations.version}</version>
+       </dependency>
+       <dependency>

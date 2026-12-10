@@ -1,0 +1,487 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-archetypes/hbase-client-project/pom.xml b/hbase-archetypes/hbase-client-project/pom.xml
+--- a/hbase-archetypes/hbase-client-project/pom.xml
++++ b/hbase-archetypes/hbase-client-project/pom.xml
+@@ -72,7 +72,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>runtime</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-archetypes/hbase-shaded-client-project/pom.xml b/hbase-archetypes/hbase-shaded-client-project/pom.xml
+--- a/hbase-archetypes/hbase-shaded-client-project/pom.xml
++++ b/hbase-archetypes/hbase-shaded-client-project/pom.xml
+@@ -78,7 +78,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>runtime</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-assembly/pom.xml b/hbase-assembly/pom.xml
+--- a/hbase-assembly/pom.xml
++++ b/hbase-assembly/pom.xml
+@@ -213,7 +213,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+     </dependency>
+     <!-- Include OpenTelemetry agent -->
+     <dependency>
+diff --git a/hbase-asyncfs/pom.xml b/hbase-asyncfs/pom.xml
+--- a/hbase-asyncfs/pom.xml
++++ b/hbase-asyncfs/pom.xml
+@@ -131,7 +131,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-backup/pom.xml b/hbase-backup/pom.xml
+--- a/hbase-backup/pom.xml
++++ b/hbase-backup/pom.xml
+@@ -154,7 +154,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-client/pom.xml b/hbase-client/pom.xml
+--- a/hbase-client/pom.xml
++++ b/hbase-client/pom.xml
+@@ -171,7 +171,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-common/pom.xml b/hbase-common/pom.xml
+--- a/hbase-common/pom.xml
++++ b/hbase-common/pom.xml
+@@ -177,7 +177,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-compression/hbase-compression-aircompressor/pom.xml b/hbase-compression/hbase-compression-aircompressor/pom.xml
+--- a/hbase-compression/hbase-compression-aircompressor/pom.xml
++++ b/hbase-compression/hbase-compression-aircompressor/pom.xml
+@@ -112,7 +112,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-compression/hbase-compression-brotli/pom.xml b/hbase-compression/hbase-compression-brotli/pom.xml
+--- a/hbase-compression/hbase-compression-brotli/pom.xml
++++ b/hbase-compression/hbase-compression-brotli/pom.xml
+@@ -97,7 +97,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-compression/hbase-compression-lz4/pom.xml b/hbase-compression/hbase-compression-lz4/pom.xml
+--- a/hbase-compression/hbase-compression-lz4/pom.xml
++++ b/hbase-compression/hbase-compression-lz4/pom.xml
+@@ -112,7 +112,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-compression/hbase-compression-snappy/pom.xml b/hbase-compression/hbase-compression-snappy/pom.xml
+--- a/hbase-compression/hbase-compression-snappy/pom.xml
++++ b/hbase-compression/hbase-compression-snappy/pom.xml
+@@ -108,7 +108,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-compression/hbase-compression-zstd/pom.xml b/hbase-compression/hbase-compression-zstd/pom.xml
+--- a/hbase-compression/hbase-compression-zstd/pom.xml
++++ b/hbase-compression/hbase-compression-zstd/pom.xml
+@@ -112,7 +112,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-endpoint/pom.xml b/hbase-endpoint/pom.xml
+--- a/hbase-endpoint/pom.xml
++++ b/hbase-endpoint/pom.xml
+@@ -205,7 +205,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-examples/pom.xml b/hbase-examples/pom.xml
+--- a/hbase-examples/pom.xml
++++ b/hbase-examples/pom.xml
+@@ -191,7 +191,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-external-blockcache/pom.xml b/hbase-external-blockcache/pom.xml
+--- a/hbase-external-blockcache/pom.xml
++++ b/hbase-external-blockcache/pom.xml
+@@ -70,7 +70,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-hadoop-compat/pom.xml b/hbase-hadoop-compat/pom.xml
+--- a/hbase-hadoop-compat/pom.xml
++++ b/hbase-hadoop-compat/pom.xml
+@@ -101,7 +101,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-hadoop2-compat/pom.xml b/hbase-hadoop2-compat/pom.xml
+--- a/hbase-hadoop2-compat/pom.xml
++++ b/hbase-hadoop2-compat/pom.xml
+@@ -120,7 +120,7 @@ limitations under the License.
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-hbtop/pom.xml b/hbase-hbtop/pom.xml
+--- a/hbase-hbtop/pom.xml
++++ b/hbase-hbtop/pom.xml
+@@ -107,7 +107,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+   </dependencies>
+diff --git a/hbase-http/pom.xml b/hbase-http/pom.xml
+--- a/hbase-http/pom.xml
++++ b/hbase-http/pom.xml
+@@ -167,7 +167,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-it/pom.xml b/hbase-it/pom.xml
+--- a/hbase-it/pom.xml
++++ b/hbase-it/pom.xml
+@@ -172,7 +172,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-logging/pom.xml b/hbase-logging/pom.xml
+--- a/hbase-logging/pom.xml
++++ b/hbase-logging/pom.xml
+@@ -64,7 +64,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-mapreduce/pom.xml b/hbase-mapreduce/pom.xml
+--- a/hbase-mapreduce/pom.xml
++++ b/hbase-mapreduce/pom.xml
+@@ -247,7 +247,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-metrics-api/pom.xml b/hbase-metrics-api/pom.xml
+--- a/hbase-metrics-api/pom.xml
++++ b/hbase-metrics-api/pom.xml
+@@ -110,7 +110,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+   </dependencies>
+diff --git a/hbase-metrics/pom.xml b/hbase-metrics/pom.xml
+--- a/hbase-metrics/pom.xml
++++ b/hbase-metrics/pom.xml
+@@ -124,7 +124,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+   </dependencies>
+diff --git a/hbase-procedure/pom.xml b/hbase-procedure/pom.xml
+--- a/hbase-procedure/pom.xml
++++ b/hbase-procedure/pom.xml
+@@ -122,7 +122,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+   </dependencies>
+diff --git a/hbase-replication/pom.xml b/hbase-replication/pom.xml
+--- a/hbase-replication/pom.xml
++++ b/hbase-replication/pom.xml
+@@ -146,7 +146,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+   </dependencies>
+diff --git a/hbase-rest/pom.xml b/hbase-rest/pom.xml
+--- a/hbase-rest/pom.xml
++++ b/hbase-rest/pom.xml
+@@ -258,7 +258,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-rsgroup/pom.xml b/hbase-rsgroup/pom.xml
+--- a/hbase-rsgroup/pom.xml
++++ b/hbase-rsgroup/pom.xml
+@@ -152,7 +152,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-server/pom.xml b/hbase-server/pom.xml
+--- a/hbase-server/pom.xml
++++ b/hbase-server/pom.xml
+@@ -340,7 +340,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-shaded/hbase-shaded-check-invariants/pom.xml b/hbase-shaded/hbase-shaded-check-invariants/pom.xml
+--- a/hbase-shaded/hbase-shaded-check-invariants/pom.xml
++++ b/hbase-shaded/hbase-shaded-check-invariants/pom.xml
+@@ -64,7 +64,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>provided</scope>
+     </dependency>
+     <!-- Test dependencies -->
+diff --git a/hbase-shaded/hbase-shaded-testing-util-tester/pom.xml b/hbase-shaded/hbase-shaded-testing-util-tester/pom.xml
+--- a/hbase-shaded/hbase-shaded-testing-util-tester/pom.xml
++++ b/hbase-shaded/hbase-shaded-testing-util-tester/pom.xml
+@@ -76,7 +76,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-shaded/hbase-shaded-with-hadoop-check-invariants/pom.xml b/hbase-shaded/hbase-shaded-with-hadoop-check-invariants/pom.xml
+--- a/hbase-shaded/hbase-shaded-with-hadoop-check-invariants/pom.xml
++++ b/hbase-shaded/hbase-shaded-with-hadoop-check-invariants/pom.xml
+@@ -54,7 +54,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>provided</scope>
+     </dependency>
+     <!-- Test dependencies -->
+diff --git a/hbase-shaded/pom.xml b/hbase-shaded/pom.xml
+--- a/hbase-shaded/pom.xml
++++ b/hbase-shaded/pom.xml
+@@ -66,7 +66,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <optional>true</optional>
+     </dependency>
+   </dependencies>
+diff --git a/hbase-shell/pom.xml b/hbase-shell/pom.xml
+--- a/hbase-shell/pom.xml
++++ b/hbase-shell/pom.xml
+@@ -116,7 +116,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-testing-util/pom.xml b/hbase-testing-util/pom.xml
+--- a/hbase-testing-util/pom.xml
++++ b/hbase-testing-util/pom.xml
+@@ -180,7 +180,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-thrift/pom.xml b/hbase-thrift/pom.xml
+--- a/hbase-thrift/pom.xml
++++ b/hbase-thrift/pom.xml
+@@ -155,7 +155,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+diff --git a/hbase-zookeeper/pom.xml b/hbase-zookeeper/pom.xml
+--- a/hbase-zookeeper/pom.xml
++++ b/hbase-zookeeper/pom.xml
+@@ -155,7 +155,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+-      <artifactId>log4j-slf4j-impl</artifactId>
++      <artifactId>log4j-slf4j2-impl</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <!-- ZooKeeperServer needs the below dependencies, thus MiniZooKeeperCluster also needs them -->
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -600,7 +600,7 @@
+     <opentelemetry.version>1.49.0</opentelemetry.version>
+     <opentelemetry-semconv.version>1.29.0-alpha</opentelemetry-semconv.version>
+     <opentelemetry-javaagent.version>2.30.0</opentelemetry-javaagent.version>
+-    <log4j2.version>2.25.4</log4j2.version>
++    <log4j2.version>2.24.3</log4j2.version>
+     <mockito.version>4.11.0</mockito.version>
+     <byte-buddy.version>1.15.11</byte-buddy.version>
+     <!--Internally we use a different version of protobuf. See hbase-protocol-shaded-->
+@@ -621,7 +621,7 @@
+     <thrift.version>0.23.0</thrift.version>
+     <zookeeper.version>3.8.6</zookeeper.version>
+     <jline.version>2.11</jline.version>
+-    <slf4j.version>1.7.33</slf4j.version>
++    <slf4j.version>2.0.17</slf4j.version>
+     <clover.version>4.0.3</clover.version>
+     <jettison.version>1.5.4</jettison.version>
+     <!--Make sure these joni/jcodings are compatible with the versions used by jruby-->
+@@ -1156,7 +1156,7 @@
+       </dependency>
+       <!--
+         Logging dependencies. In general, we use slf4j as the log facade in HBase, so all sub
+-        modules should depend on slf4j-api at compile scope, and then depend on log4j-slf4j-impl
++        modules should depend on slf4j-api at compile scope, and then depend on log4j-slf4j2-impl
+         and log4j2 at test scope(and in hbase-assembly when shipping the binary) to redirect the
+         log message to log4j. Do not introduce logging dependencies other than slf4j-api at compile
+         scope as it will mess up the logging framework for downstream users.
+@@ -1197,7 +1197,7 @@
+       </dependency>
+       <dependency>
+         <groupId>org.apache.logging.log4j</groupId>
+-        <artifactId>log4j-slf4j-impl</artifactId>
++        <artifactId>log4j-slf4j2-impl</artifactId>
+         <version>${log4j2.version}</version>
+       </dependency>
+       <dependency>

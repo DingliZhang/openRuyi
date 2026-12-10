@@ -1,0 +1,70 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -1371,13 +1371,6 @@
+           </exclusion>
+         </exclusions>
+       </dependency>
+-      <dependency>
+-        <groupId>org.junit</groupId>
+-        <artifactId>junit-bom</artifactId>
+-        <version>${junit.jupiter.version}</version>
+-        <type>pom</type>
+-        <scope>import</scope>
+-      </dependency>
+       <dependency>
+         <groupId>org.awaitility</groupId>
+         <artifactId>awaitility</artifactId>
+@@ -1399,20 +1392,6 @@
+         <artifactId>byte-buddy-agent</artifactId>
+         <version>${byte-buddy.version}</version>
+       </dependency>
+-      <dependency>
+-        <groupId>org.mockito</groupId>
+-        <artifactId>mockito-bom</artifactId>
+-        <version>${mockito.version}</version>
+-        <type>pom</type>
+-        <scope>import</scope>
+-      </dependency>
+-      <dependency>
+-        <groupId>io.opentelemetry</groupId>
+-        <artifactId>opentelemetry-bom</artifactId>
+-        <version>${opentelemetry.version}</version>
+-        <type>pom</type>
+-        <scope>import</scope>
+-      </dependency>
+       <dependency>
+         <groupId>io.opentelemetry.semconv</groupId>
+         <artifactId>opentelemetry-semconv</artifactId>
+@@ -1609,13 +1588,6 @@
+           </exclusion>
+         </exclusions>
+       </dependency>
+-      <dependency>
+-        <groupId>io.netty</groupId>
+-        <artifactId>netty-bom</artifactId>
+-        <version>${netty4.version}</version>
+-        <type>pom</type>
+-        <scope>import</scope>
+-      </dependency>
+       <dependency>
+         <groupId>com.fasterxml.jackson</groupId>
+         <artifactId>jackson-bom</artifactId>
+@@ -1930,13 +1902,6 @@
+         </executions>
+       </plugin>
+       </plugins>
+-    <extensions>
+-      <extension>
+-        <groupId>kr.motd.maven</groupId>
+-        <artifactId>os-maven-plugin</artifactId>
+-        <version>${os.maven.version}</version>
+-      </extension>
+-    </extensions>
+   </build>
+   <!-- See https://jira.codehaus.org/browse/MSITE-443 why the settings need to be here and not in pluginManagement. -->
+   <reporting>

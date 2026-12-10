@@ -1,0 +1,31 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-client/pom.xml b/hbase-client/pom.xml
+--- a/hbase-client/pom.xml
++++ b/hbase-client/pom.xml
+@@ -179,6 +179,11 @@
+       <groupId>io.dropwizard.metrics</groupId>
+       <artifactId>metrics-core</artifactId>
+     </dependency>
++    <dependency>
++      <groupId>io.dropwizard.metrics</groupId>
++      <artifactId>metrics-jmx</artifactId>
++      <version>4.2.37</version>
++    </dependency>
+     <dependency>
+       <groupId>org.junit.jupiter</groupId>
+       <artifactId>junit-jupiter-api</artifactId>
+diff --git a/hbase-client/src/main/java/org/apache/hadoop/hbase/client/MetricsConnection.java b/hbase-client/src/main/java/org/apache/hadoop/hbase/client/MetricsConnection.java
+--- a/hbase-client/src/main/java/org/apache/hadoop/hbase/client/MetricsConnection.java
++++ b/hbase-client/src/main/java/org/apache/hadoop/hbase/client/MetricsConnection.java
+@@ -22,7 +22,7 @@ import static org.apache.hadoop.hbase.util.ConcurrentMapUtils.computeIfAbsent;
+ 
+ import com.codahale.metrics.Counter;
+ import com.codahale.metrics.Histogram;
+-import com.codahale.metrics.JmxReporter;
++import com.codahale.metrics.jmx.JmxReporter;
+ import com.codahale.metrics.MetricRegistry;
+ import com.codahale.metrics.RatioGauge;
+ import com.codahale.metrics.Timer;

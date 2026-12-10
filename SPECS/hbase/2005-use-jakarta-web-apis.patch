@@ -1,0 +1,686 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-archetypes/hbase-shaded-client-project/pom.xml b/hbase-archetypes/hbase-shaded-client-project/pom.xml
+--- a/hbase-archetypes/hbase-shaded-client-project/pom.xml
++++ b/hbase-archetypes/hbase-shaded-client-project/pom.xml
+@@ -43,11 +43,11 @@
+       <scope>test</scope>
+       <exclusions>
+         <exclusion>
+-          <groupId>javax.xml.bind</groupId>
+-          <artifactId>jaxb-api</artifactId>
++          <groupId>jakarta.xml.bind</groupId>
++          <artifactId>jakarta.xml.bind-api</artifactId>
+         </exclusion>
+         <exclusion>
+-          <groupId>javax.ws.rs</groupId>
++          <groupId>jakarta.ws.rs</groupId>
+           <artifactId>jsr311-api</artifactId>
+         </exclusion>
+       </exclusions>
+diff --git a/hbase-backup/pom.xml b/hbase-backup/pom.xml
+--- a/hbase-backup/pom.xml
++++ b/hbase-backup/pom.xml
+@@ -44,8 +44,8 @@
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+-      <groupId>javax.ws.rs</groupId>
+-      <artifactId>javax.ws.rs-api</artifactId>
++      <groupId>jakarta.ws.rs</groupId>
++      <artifactId>jakarta.ws.rs-api</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+@@ -57,11 +57,11 @@
+       <artifactId>hbase-server</artifactId>
+       <exclusions>
+         <exclusion>
+-          <groupId>javax.xml.bind</groupId>
+-          <artifactId>jaxb-api</artifactId>
++          <groupId>jakarta.xml.bind</groupId>
++          <artifactId>jakarta.xml.bind-api</artifactId>
+         </exclusion>
+         <exclusion>
+-          <groupId>javax.ws.rs</groupId>
++          <groupId>jakarta.ws.rs</groupId>
+           <artifactId>jsr311-api</artifactId>
+         </exclusion>
+       </exclusions>
+@@ -100,8 +100,8 @@
+           <artifactId>guava</artifactId>
+         </exclusion>
+         <exclusion>
+-          <groupId>javax.xml.bind</groupId>
+-          <artifactId>jaxb-api</artifactId>
++          <groupId>jakarta.xml.bind</groupId>
++          <artifactId>jakarta.xml.bind-api</artifactId>
+         </exclusion>
+       </exclusions>
+     </dependency>
+diff --git a/hbase-client/pom.xml b/hbase-client/pom.xml
+--- a/hbase-client/pom.xml
++++ b/hbase-client/pom.xml
+@@ -382,11 +382,11 @@
+               <artifactId>jasper-runtime</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/hbase-endpoint/pom.xml b/hbase-endpoint/pom.xml
+--- a/hbase-endpoint/pom.xml
++++ b/hbase-endpoint/pom.xml
+@@ -372,10 +372,10 @@
+             </exclusion>
+             <exclusion>
+               <groupId>javax.xml.bind.</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/hbase-examples/pom.xml b/hbase-examples/pom.xml
+--- a/hbase-examples/pom.xml
++++ b/hbase-examples/pom.xml
+@@ -322,10 +322,10 @@
+           <exclusions>
+             <exclusion>
+               <groupId>javax.xml.bind.</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/hbase-http/pom.xml b/hbase-http/pom.xml
+--- a/hbase-http/pom.xml
++++ b/hbase-http/pom.xml
+@@ -229,8 +229,8 @@
+       </activation>
+       <dependencies>
+         <dependency>
+-          <groupId>javax.xml.bind</groupId>
+-          <artifactId>jaxb-api</artifactId>
++          <groupId>jakarta.xml.bind</groupId>
++          <artifactId>jakarta.xml.bind-api</artifactId>
+         </dependency>
+       </dependencies>
+     </profile>
+@@ -403,11 +403,11 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/hbase-it/pom.xml b/hbase-it/pom.xml
+--- a/hbase-it/pom.xml
++++ b/hbase-it/pom.xml
+@@ -49,8 +49,8 @@
+          Interfaces of what is in this dependency
+          which does version 2.-->
+     <dependency>
+-      <groupId>javax.ws.rs</groupId>
+-      <artifactId>javax.ws.rs-api</artifactId>
++      <groupId>jakarta.ws.rs</groupId>
++      <artifactId>jakarta.ws.rs-api</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <!-- Intra-project dependencies -->
+@@ -459,11 +459,11 @@
+           <artifactId>hadoop-minicluster</artifactId>
+           <exclusions>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/hbase-mapreduce/pom.xml b/hbase-mapreduce/pom.xml
+--- a/hbase-mapreduce/pom.xml
++++ b/hbase-mapreduce/pom.xml
+@@ -344,8 +344,8 @@
+           <scope>test</scope>
+         </dependency>
+         <dependency>
+-          <groupId>javax.ws.rs</groupId>
+-          <artifactId>javax.ws.rs-api</artifactId>
++          <groupId>jakarta.ws.rs</groupId>
++          <artifactId>jakarta.ws.rs-api</artifactId>
+           <scope>test</scope>
+         </dependency>
+         <dependency>
+diff --git a/hbase-rest/pom.xml b/hbase-rest/pom.xml
+--- a/hbase-rest/pom.xml
++++ b/hbase-rest/pom.xml
+@@ -149,8 +149,8 @@
+       <artifactId>slf4j-api</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>javax.xml.bind</groupId>
+-      <artifactId>jaxb-api</artifactId>
++      <groupId>jakarta.xml.bind</groupId>
++      <artifactId>jakarta.xml.bind-api</artifactId>
+     </dependency>
+     <dependency>
+       <groupId>javax.servlet</groupId>
+@@ -515,7 +515,7 @@
+             <artifactId>hadoop-yarn-server-timelineservice</artifactId>
+             <exclusions>
+               <exclusion>
+-                <groupId>javax.ws.rs</groupId>
++                <groupId>jakarta.ws.rs</groupId>
+                 <artifactId>jsr311-api</artifactId>
+               </exclusion>
+             </exclusions>
+diff --git a/hbase-rsgroup/pom.xml b/hbase-rsgroup/pom.xml
+--- a/hbase-rsgroup/pom.xml
++++ b/hbase-rsgroup/pom.xml
+@@ -52,11 +52,11 @@
+       <artifactId>hbase-server</artifactId>
+       <exclusions>
+         <exclusion>
+-          <groupId>javax.xml.bind</groupId>
+-          <artifactId>jaxb-api</artifactId>
++          <groupId>jakarta.xml.bind</groupId>
++          <artifactId>jakarta.xml.bind-api</artifactId>
+         </exclusion>
+         <exclusion>
+-          <groupId>javax.ws.rs</groupId>
++          <groupId>jakarta.ws.rs</groupId>
+           <artifactId>jsr311-api</artifactId>
+         </exclusion>
+       </exclusions>
+@@ -93,8 +93,8 @@
+           <artifactId>guava</artifactId>
+         </exclusion>
+         <exclusion>
+-          <groupId>javax.xml.bind</groupId>
+-          <artifactId>jaxb-api</artifactId>
++          <groupId>jakarta.xml.bind</groupId>
++          <artifactId>jakarta.xml.bind-api</artifactId>
+         </exclusion>
+       </exclusions>
+     </dependency>
+diff --git a/hbase-server/pom.xml b/hbase-server/pom.xml
+--- a/hbase-server/pom.xml
++++ b/hbase-server/pom.xml
+@@ -684,12 +684,12 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
++              <groupId>jakarta.xml.bind</groupId>
+               <artifactId>java-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+           </exclusions>
+         </dependency>
+@@ -806,11 +806,11 @@
+           <artifactId>hadoop-mapreduce-client-core</artifactId>
+           <exclusions>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+@@ -837,11 +837,11 @@
+           <scope>test</scope>
+           <exclusions>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/hbase-shaded/hbase-shaded-mapreduce/pom.xml b/hbase-shaded/hbase-shaded-mapreduce/pom.xml
+--- a/hbase-shaded/hbase-shaded-mapreduce/pom.xml
++++ b/hbase-shaded/hbase-shaded-mapreduce/pom.xml
+@@ -39,17 +39,17 @@
+       <exclusions>
+         <!-- Jaxb-api is a part of Java SE now -->
+         <exclusion>
+-          <groupId>javax.xml.bind</groupId>
+-          <artifactId>jaxb-api</artifactId>
++          <groupId>jakarta.xml.bind</groupId>
++          <artifactId>jakarta.xml.bind-api</artifactId>
+         </exclusion>
+         <exclusion>
+-          <groupId>javax.ws.rs</groupId>
++          <groupId>jakarta.ws.rs</groupId>
+           <artifactId>jsr311-api</artifactId>
+         </exclusion>
+         <!-- Jersey not used by our MR support -->
+         <exclusion>
+-          <groupId>javax.ws.rs</groupId>
+-          <artifactId>javax.ws.rs-api</artifactId>
++          <groupId>jakarta.ws.rs</groupId>
++          <artifactId>jakarta.ws.rs-api</artifactId>
+         </exclusion>
+         <exclusion>
+           <groupId>com.sun.jersey</groupId>
+@@ -343,11 +343,11 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/hbase-shaded/hbase-shaded-testing-util/pom.xml b/hbase-shaded/hbase-shaded-testing-util/pom.xml
+--- a/hbase-shaded/hbase-shaded-testing-util/pom.xml
++++ b/hbase-shaded/hbase-shaded-testing-util/pom.xml
+@@ -45,8 +45,8 @@
+       <scope>compile</scope>
+       <exclusions>
+         <exclusion>
+-          <groupId>javax.xml.bind</groupId>
+-          <artifactId>jaxb-api</artifactId>
++          <groupId>jakarta.xml.bind</groupId>
++          <artifactId>jakarta.xml.bind-api</artifactId>
+         </exclusion>
+       </exclusions>
+     </dependency>
+@@ -80,8 +80,8 @@
+       <scope>compile</scope>
+       <exclusions>
+         <exclusion>
+-          <groupId>javax.xml.bind</groupId>
+-          <artifactId>jaxb-api</artifactId>
++          <groupId>jakarta.xml.bind</groupId>
++          <artifactId>jakarta.xml.bind-api</artifactId>
+         </exclusion>
+       </exclusions>
+     </dependency>
+diff --git a/hbase-shell/pom.xml b/hbase-shell/pom.xml
+--- a/hbase-shell/pom.xml
++++ b/hbase-shell/pom.xml
+@@ -259,11 +259,11 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+@@ -278,10 +278,10 @@
+             </exclusion>
+             <exclusion>
+               <groupId>javax.xml.bind.</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+@@ -298,10 +298,10 @@
+             </exclusion>
+             <exclusion>
+               <groupId>javax.xml.bind.</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+@@ -386,7 +386,7 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/hbase-testing-util/pom.xml b/hbase-testing-util/pom.xml
+--- a/hbase-testing-util/pom.xml
++++ b/hbase-testing-util/pom.xml
+@@ -212,8 +212,8 @@
+           <scope>compile</scope>
+           <exclusions>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+           </exclusions>
+         </dependency>
+@@ -232,8 +232,8 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+           </exclusions>
+         </dependency>
+@@ -247,8 +247,8 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+           </exclusions>
+         </dependency>
+@@ -319,11 +319,11 @@
+           <artifactId>hadoop-common</artifactId>
+           <exclusions>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+@@ -338,7 +338,7 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/hbase-thrift/pom.xml b/hbase-thrift/pom.xml
+--- a/hbase-thrift/pom.xml
++++ b/hbase-thrift/pom.xml
+@@ -421,8 +421,8 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+           </exclusions>
+         </dependency>
+@@ -435,8 +435,8 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+           </exclusions>
+         </dependency>
+@@ -470,8 +470,8 @@
+               <artifactId>zookeeper</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+           </exclusions>
+         </dependency>
+@@ -527,11 +527,11 @@
+               <artifactId>guava</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.xml.bind</groupId>
+-              <artifactId>jaxb-api</artifactId>
++              <groupId>jakarta.xml.bind</groupId>
++              <artifactId>jakarta.xml.bind-api</artifactId>
+             </exclusion>
+             <exclusion>
+-              <groupId>javax.ws.rs</groupId>
++              <groupId>jakarta.ws.rs</groupId>
+               <artifactId>jsr311-api</artifactId>
+             </exclusion>
+           </exclusions>
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -589,9 +589,9 @@
+       version of jackson-jaxrs-json-provider shipped in hbase-thirdparty.
+     -->
+     <jackson.version>2.21.1</jackson.version>
+-    <jaxb-api.version>2.3.1</jaxb-api.version>
+-    <servlet.api.version>3.1.0</servlet.api.version>
+-    <wx.rs.api.version>2.1.1</wx.rs.api.version>
++    <jaxb-api.version>2.3.3</jaxb-api.version>
++    <servlet.api.version>4.0.1</servlet.api.version>
++    <wx.rs.api.version>2.1.6</wx.rs.api.version>
+     <tomcat.jasper.version>9.0.110</tomcat.jasper.version>
+     <jruby.version>9.3.15.0</jruby.version>
+     <junit.jupiter.version>5.13.4</junit.jupiter.version>
+@@ -1315,8 +1315,8 @@
+         <version>${servlet.api.version}</version>
+       </dependency>
+       <dependency>
+-        <groupId>javax.ws.rs</groupId>
+-        <artifactId>javax.ws.rs-api</artifactId>
++        <groupId>jakarta.ws.rs</groupId>
++        <artifactId>jakarta.ws.rs-api</artifactId>
+         <version>${wx.rs.api.version}</version>
+       </dependency>
+       <dependency>
+@@ -1325,9 +1325,9 @@
+         <version>1.2.0</version>
+       </dependency>
+       <dependency>
+-        <groupId>javax.annotation</groupId>
+-        <artifactId>javax.annotation-api</artifactId>
+-        <version>1.2</version>
++        <groupId>jakarta.annotation</groupId>
++        <artifactId>jakarta.annotation-api</artifactId>
++        <version>1.3.5</version>
+       </dependency>
+       <dependency>
+         <groupId>com.google.protobuf</groupId>
+@@ -1361,8 +1361,8 @@
+         <version>2.3.1</version>
+       </dependency>
+       <dependency>
+-        <groupId>javax.xml.bind</groupId>
+-        <artifactId>jaxb-api</artifactId>
++        <groupId>jakarta.xml.bind</groupId>
++        <artifactId>jakarta.xml.bind-api</artifactId>
+         <version>${jaxb-api.version}</version>
+         <exclusions>
+           <exclusion>
+@@ -2313,11 +2313,11 @@
+                 <artifactId>jackson-core-asl</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.xml.bind</groupId>
+-                <artifactId>jaxb-api</artifactId>
++                <groupId>jakarta.xml.bind</groupId>
++                <artifactId>jakarta.xml.bind-api</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.ws.rs</groupId>
++                <groupId>jakarta.ws.rs</groupId>
+                 <artifactId>jsr311-api</artifactId>
+               </exclusion>
+               <exclusion>
+@@ -2418,11 +2418,11 @@
+                 <artifactId>jackson-xc</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.xml.bind</groupId>
+-                <artifactId>jaxb-api</artifactId>
++                <groupId>jakarta.xml.bind</groupId>
++                <artifactId>jakarta.xml.bind-api</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.ws.rs</groupId>
++                <groupId>jakarta.ws.rs</groupId>
+                 <artifactId>jsr311-api</artifactId>
+               </exclusion>
+               <exclusion>
+@@ -2705,11 +2705,11 @@
+                 <artifactId>jackson-xc</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.xml.bind</groupId>
+-                <artifactId>jaxb-api</artifactId>
++                <groupId>jakarta.xml.bind</groupId>
++                <artifactId>jakarta.xml.bind-api</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.ws.rs</groupId>
++                <groupId>jakarta.ws.rs</groupId>
+                 <artifactId>jsr311-api</artifactId>
+               </exclusion>
+               <exclusion>
+@@ -2950,11 +2950,11 @@
+                 <artifactId>jersey-core</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.xml.bind</groupId>
+-                <artifactId>jaxb-api</artifactId>
++                <groupId>jakarta.xml.bind</groupId>
++                <artifactId>jakarta.xml.bind-api</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.ws.rs</groupId>
++                <groupId>jakarta.ws.rs</groupId>
+                 <artifactId>jsr311-api</artifactId>
+               </exclusion>
+               <exclusion>
+@@ -3005,11 +3005,11 @@
+                 <artifactId>jackson-core-asl</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.xml.bind</groupId>
+-                <artifactId>jaxb-api</artifactId>
++                <groupId>jakarta.xml.bind</groupId>
++                <artifactId>jakarta.xml.bind-api</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.ws.rs</groupId>
++                <groupId>jakarta.ws.rs</groupId>
+                 <artifactId>jsr311-api</artifactId>
+               </exclusion>
+               <exclusion>
+@@ -3074,11 +3074,11 @@
+                 <artifactId>*</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.xml.bind</groupId>
+-                <artifactId>jaxb-api</artifactId>
++                <groupId>jakarta.xml.bind</groupId>
++                <artifactId>jakarta.xml.bind-api</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.ws.rs</groupId>
++                <groupId>jakarta.ws.rs</groupId>
+                 <artifactId>jsr311-api</artifactId>
+               </exclusion>
+               <exclusion>
+@@ -3373,11 +3373,11 @@
+                 <artifactId>jackson-xc</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.xml.bind</groupId>
+-                <artifactId>jaxb-api</artifactId>
++                <groupId>jakarta.xml.bind</groupId>
++                <artifactId>jakarta.xml.bind-api</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.ws.rs</groupId>
++                <groupId>jakarta.ws.rs</groupId>
+                 <artifactId>jsr311-api</artifactId>
+               </exclusion>
+               <exclusion>
+@@ -3417,11 +3417,11 @@
+                 <artifactId>jsp-api</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.xml.bind</groupId>
+-                <artifactId>jaxb-api</artifactId>
++                <groupId>jakarta.xml.bind</groupId>
++                <artifactId>jakarta.xml.bind-api</artifactId>
+               </exclusion>
+               <exclusion>
+-                <groupId>javax.ws.rs</groupId>
++                <groupId>jakarta.ws.rs</groupId>
+                 <artifactId>jsr311-api</artifactId>
+               </exclusion>
+               <exclusion>

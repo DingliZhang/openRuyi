@@ -1,0 +1,18 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-common/pom.xml b/hbase-common/pom.xml
+--- a/hbase-common/pom.xml
++++ b/hbase-common/pom.xml
+@@ -96,6 +96,10 @@
+       <groupId>com.google.protobuf</groupId>
+       <artifactId>protobuf-java</artifactId>
+     </dependency>
++    <dependency>
++      <groupId>org.apache.zookeeper</groupId>
++      <artifactId>zookeeper</artifactId>
++    </dependency>
+     <!-- tracing Dependencies -->
+     <dependency>
+       <groupId>io.opentelemetry</groupId>

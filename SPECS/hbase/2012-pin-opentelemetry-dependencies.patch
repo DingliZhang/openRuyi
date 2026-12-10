@@ -1,0 +1,113 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-assembly/pom.xml b/hbase-assembly/pom.xml
+--- a/hbase-assembly/pom.xml
++++ b/hbase-assembly/pom.xml
+@@ -216,10 +216,6 @@
+       <artifactId>log4j-slf4j2-impl</artifactId>
+     </dependency>
+     <!-- Include OpenTelemetry agent -->
+-    <dependency>
+-      <groupId>io.opentelemetry.javaagent</groupId>
+-      <artifactId>opentelemetry-javaagent</artifactId>
+-    </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+       <artifactId>log4j-1.2-api</artifactId>
+diff --git a/hbase-client/pom.xml b/hbase-client/pom.xml
+--- a/hbase-client/pom.xml
++++ b/hbase-client/pom.xml
+@@ -130,6 +130,7 @@
+     <dependency>
+       <groupId>io.opentelemetry</groupId>
+       <artifactId>opentelemetry-api</artifactId>
++      <version>1.29.0</version>
+     </dependency>
+     <dependency>
+       <groupId>org.jruby.jcodings</groupId>
+diff --git a/hbase-common/pom.xml b/hbase-common/pom.xml
+--- a/hbase-common/pom.xml
++++ b/hbase-common/pom.xml
+@@ -100,10 +100,12 @@
+     <dependency>
+       <groupId>io.opentelemetry</groupId>
+       <artifactId>opentelemetry-api</artifactId>
++      <version>1.29.0</version>
+     </dependency>
+     <dependency>
+       <groupId>io.opentelemetry.semconv</groupId>
+       <artifactId>opentelemetry-semconv</artifactId>
++      <version>1.29.0-alpha</version>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.commons</groupId>
+diff --git a/hbase-it/pom.xml b/hbase-it/pom.xml
+--- a/hbase-it/pom.xml
++++ b/hbase-it/pom.xml
+@@ -149,6 +149,7 @@
+     <dependency>
+       <groupId>io.opentelemetry</groupId>
+       <artifactId>opentelemetry-api</artifactId>
++      <version>1.29.0</version>
+     </dependency>
+     <dependency>
+       <groupId>org.slf4j</groupId>
+diff --git a/hbase-mapreduce/pom.xml b/hbase-mapreduce/pom.xml
+--- a/hbase-mapreduce/pom.xml
++++ b/hbase-mapreduce/pom.xml
+@@ -120,6 +120,7 @@
+     <dependency>
+       <groupId>io.opentelemetry</groupId>
+       <artifactId>opentelemetry-api</artifactId>
++      <version>1.29.0</version>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.hbase</groupId>
+diff --git a/hbase-server/pom.xml b/hbase-server/pom.xml
+--- a/hbase-server/pom.xml
++++ b/hbase-server/pom.xml
+@@ -242,6 +242,7 @@
+     <dependency>
+       <groupId>io.opentelemetry</groupId>
+       <artifactId>opentelemetry-api</artifactId>
++      <version>1.29.0</version>
+     </dependency>
+     <dependency>
+       <groupId>com.lmax</groupId>
+diff --git a/hbase-zookeeper/pom.xml b/hbase-zookeeper/pom.xml
+--- a/hbase-zookeeper/pom.xml
++++ b/hbase-zookeeper/pom.xml
+@@ -106,6 +106,7 @@
+     <dependency>
+       <groupId>io.opentelemetry</groupId>
+       <artifactId>opentelemetry-api</artifactId>
++      <version>1.29.0</version>
+     </dependency>
+     <!-- Test dependencies -->
+     <dependency>
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -597,7 +597,7 @@
+     <junit.jupiter.version>5.13.4</junit.jupiter.version>
+     <awaitility.version>4.3.0</awaitility.version>
+     <hamcrest.version>3.0</hamcrest.version>
+-    <opentelemetry.version>1.49.0</opentelemetry.version>
++    <opentelemetry.version>1.29.0</opentelemetry.version>
+     <opentelemetry-semconv.version>1.29.0-alpha</opentelemetry-semconv.version>
+     <opentelemetry-javaagent.version>2.30.0</opentelemetry-javaagent.version>
+     <log4j2.version>2.24.3</log4j2.version>
+@@ -1397,11 +1397,6 @@
+         <artifactId>opentelemetry-semconv</artifactId>
+         <version>${opentelemetry-semconv.version}</version>
+       </dependency>
+-      <dependency>
+-        <groupId>io.opentelemetry.javaagent</groupId>
+-        <artifactId>opentelemetry-javaagent</artifactId>
+-        <version>${opentelemetry-javaagent.version}</version>
+-      </dependency>
+       <dependency>
+         <groupId>com.lmax</groupId>
+         <artifactId>disruptor</artifactId>

@@ -1,0 +1,16 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-protocol-shaded/pom.xml b/hbase-protocol-shaded/pom.xml
+--- a/hbase-protocol-shaded/pom.xml
++++ b/hbase-protocol-shaded/pom.xml
+@@ -68,7 +68,7 @@
+             </goals>
+             <phase>generate-sources</phase>
+             <configuration>
+-              <protocArtifact>com.google.protobuf:protoc:${internal.protobuf.version}:exe:${os.detected.classifier}</protocArtifact>
++              <protocExecutable>/usr/libexec/protobuf34/protoc</protocExecutable>
+               <checkStaleness>true</checkStaleness>
+             </configuration>
+           </execution>

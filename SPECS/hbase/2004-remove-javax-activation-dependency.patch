@@ -1,0 +1,23 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-hadoop2-compat/pom.xml b/hbase-hadoop2-compat/pom.xml
+--- a/hbase-hadoop2-compat/pom.xml
++++ b/hbase-hadoop2-compat/pom.xml
+@@ -86,15 +86,6 @@ limitations under the License.
+       <type>test-jar</type>
+       <scope>test</scope>
+     </dependency>
+-    <dependency>
+-      <!--
+-        a missing transitive dependency on JDK9+ (obsoleted by Hadoop-3.3.0+, HADOOP-15775)
+-      -->
+-      <groupId>javax.activation</groupId>
+-      <artifactId>javax.activation-api</artifactId>
+-      <version>${javax.activation.version}</version>
+-      <scope>runtime</scope>
+-    </dependency>
+     <dependency>
+       <groupId>org.apache.commons</groupId>
+       <artifactId>commons-lang3</artifactId>

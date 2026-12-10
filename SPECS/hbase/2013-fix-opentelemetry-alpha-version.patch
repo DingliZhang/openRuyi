@@ -1,0 +1,28 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-common/pom.xml b/hbase-common/pom.xml
+--- a/hbase-common/pom.xml
++++ b/hbase-common/pom.xml
+@@ -105,7 +105,7 @@
+     <dependency>
+       <groupId>io.opentelemetry.semconv</groupId>
+       <artifactId>opentelemetry-semconv</artifactId>
+-      <version>1.29.0-alpha</version>
++      <version>1.29.0.alpha</version>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.commons</groupId>
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -598,7 +598,7 @@
+     <awaitility.version>4.3.0</awaitility.version>
+     <hamcrest.version>3.0</hamcrest.version>
+     <opentelemetry.version>1.29.0</opentelemetry.version>
+-    <opentelemetry-semconv.version>1.29.0-alpha</opentelemetry-semconv.version>
++    <opentelemetry-semconv.version>1.29.0.alpha</opentelemetry-semconv.version>
+     <opentelemetry-javaagent.version>2.30.0</opentelemetry-javaagent.version>
+     <log4j2.version>2.24.3</log4j2.version>
+     <mockito.version>4.11.0</mockito.version>

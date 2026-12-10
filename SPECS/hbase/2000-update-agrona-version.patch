@@ -1,0 +1,16 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hbase-server/pom.xml b/hbase-server/pom.xml
+--- a/hbase-server/pom.xml
++++ b/hbase-server/pom.xml
+@@ -235,7 +235,7 @@
+     <dependency>
+       <groupId>org.agrona</groupId>
+       <artifactId>agrona</artifactId>
+-      <version>1.12.0</version>
++      <version>1.22.0</version>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.commons</groupId>
