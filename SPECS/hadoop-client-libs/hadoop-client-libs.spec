@@ -75,6 +75,15 @@ backed YARN Timeline Service.
 
 %prep
 %autosetup -n hadoop-%{version}-src
+python3 - <<'PYHADOOPREPRODUCIBLE'
+p = 'hadoop-maven-plugins/src/main/java/org/apache/hadoop/maven/plugin/versioninfo/VersionInfoMojo.java'
+s = open(p).read()
+old = 'return dateFormat.format(new Date());'
+new = 'return dateFormat.format(new Date(0L));'
+if old not in s:
+    raise SystemExit('VersionInfoMojo timestamp expression not found')
+open(p, 'w').write(s.replace(old, new, 1))
+PYHADOOPREPRODUCIBLE
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_remove_plugin -r :maven-site-plugin
 %pom_remove_plugin -r :maven-source-plugin
