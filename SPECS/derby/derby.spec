@@ -115,7 +115,7 @@ POM
 %mvn_install
 
 %check
-jar tf target/derby.jar | grep -Fx 'org/apache/derby/jdbc/EmbeddedDriver.class'
+jar tf target/derby.jar | grep -Fx 'org/apache/derby/iapi/jdbc/AutoloadedDriver.class'
 jar tf target/derby.jar | grep -Eq '^org/apache/derby/loc/m[0-9]+_en\.properties$'
 cat > target/Smoke.java <<'EOFJAVA'
 import java.sql.*;
