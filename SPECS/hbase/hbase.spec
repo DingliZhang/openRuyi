@@ -90,6 +90,8 @@ on the Hadoop Distributed File System.
 %pom_remove_plugin -r net.revelc.code:warbucks-maven-plugin
 %pom_remove_plugin -r org.apache.maven.plugins:maven-remote-resources-plugin
 %pom_remove_plugin org.codehaus.mojo:exec-maven-plugin hbase-thrift/pom.xml
+%pom_remove_dep org.apache.tomcat:tomcat-jasper hbase-server/pom.xml
+%pom_remove_dep javax.servlet.jsp:javax.servlet.jsp-api hbase-server/pom.xml
 python3 - <<'PYHBASEREMOTE'
 p = 'pom.xml'
 s = open(p).read()
@@ -106,6 +108,12 @@ grep -q '<build.year>' pom.xml || sed -i 's|</properties>|    <build.year>2026</
 %pom_remove_dep org.apache.hbase:hbase-shell hbase-assembly/pom.xml
 %pom_remove_dep -r javax.activation:javax.activation-api
 %pom_remove_dep -r org.xerial.snappy:snappy-java
+python3 - <<'PYHBASEJSP'
+p = 'hbase-server/pom.xml'
+lines = open(p).readlines()
+lines = [line for line in lines if '<taskdef classname="org.apache.jasper.JspC"' not in line and '<jspcompiler ' not in line]
+open(p, 'w').writelines(lines)
+PYHBASEJSP
 python3 - <<'PYHBASEACTIVATION'
 import re
 p = 'hbase-hadoop2-compat/pom.xml'
