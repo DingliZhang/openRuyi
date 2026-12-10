@@ -108,9 +108,9 @@ PYHBASEACTIVATION
 python3 - <<'PYHBASEERRORPRONE'
 p = 'pom.xml'
 s = open(p).read()
-dep = '      <dependency>\n        <groupId>com.google.errorprone</groupId>\n        <artifactId>error_prone_annotations</artifactId>\n        <version>2.48.0</version>\n      </dependency>\n'
+dep = '      <dependency>\n        <groupId>com.google.errorprone</groupId>\n        <artifactId>error_prone_annotations</artifactId>\n        <version>2.36.0</version>\n      </dependency>\n'
 if 'error_prone_annotations' not in s:
-    s = s.replace('  <dependencies>\n', '  <dependencies>\n' + dep, 1)
+    s = s.replace('  </dependencyManagement>\n', '  </dependencyManagement>\n  <dependencies>\n' + dep + '  </dependencies>\n', 1)
 open(p, 'w').write(s)
 PYHBASEERRORPRONE
 python3 - <<'PYHBASEMODEL'
