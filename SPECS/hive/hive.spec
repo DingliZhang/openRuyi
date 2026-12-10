@@ -156,7 +156,7 @@ java -cp "$antlr4_cp" org.antlr.v4.Tool -visitor \
     -package org.apache.hadoop.hive.metastore.parser \
     -o standalone-metastore/metastore-server/build/generated-sources \
     standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/parser/PartitionFilter.g4
-test -f standalone-metastore/metastore-server/build/generated-sources/PartitionFilterParser.java
+find standalone-metastore/metastore-server/build/generated-sources -name PartitionFilterParser.java | grep -q .
 python3 - <<'PYHIVEPROTOCSRC'
 p = 'llap-common/pom.xml'
 s = open(p).read()
