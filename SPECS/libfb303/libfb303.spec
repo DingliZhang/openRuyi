@@ -24,7 +24,6 @@ BuildRequires:  maven-local
 BuildRequires:  thrift
 BuildRequires:  mvn(org.apache.thrift:libthrift)
 BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
-BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 
 %description
 Java service definitions generated from the Apache Thrift fb303 interface.
@@ -39,10 +38,11 @@ cp -p %{SOURCE2} LICENSE.txt
 %build
 thrift -gen java fb303.thrift
 cp -p FacebookBase.java gen-java/
+sed -i '/^@javax.annotation.Generated/d' gen-java/com/facebook/fb303/*.java
 install -d target/classes
 find gen-java -name '*.java' | LC_ALL=C sort > target/sources
 javac --release 11 -encoding UTF-8 \
-    -cp %{_datadir}/java/libthrift.jar:%{_datadir}/java/slf4j-api.jar:%{_datadir}/java/javax.annotation-api.jar \
+    -cp %{_datadir}/java/libthrift/libthrift.jar:%{_datadir}/java/slf4j2/slf4j-api.jar \
     -d target/classes @target/sources
 jar --create --file target/libfb303.jar -C target/classes .
 cat > libfb303.pom <<'POM'
