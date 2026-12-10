@@ -44,6 +44,13 @@ jackson_databind=$(xmvn-resolve com.fasterxml.jackson.core:jackson-databind:2.21
 jackson_core=$(xmvn-resolve com.fasterxml.jackson.core:jackson-core:2.21.2)
 jackson_annotations=$(xmvn-resolve com.fasterxml.jackson.core:jackson-annotations:2.21)
 compile_one(){ module=$1;shift;install -d "target/$module-classes";find "$module-src" -type f -name '*.java'|LC_ALL=C sort > "target/$module-sources";javac --release 11 -encoding UTF-8 -cp "$*" -d "target/$module-classes" @"target/$module-sources";if test -d "$module-src/META-INF/services";then cp -a "$module-src/META-INF" "target/$module-classes/";fi;jar --create --file "target/jjwt-$module.jar" -C "target/$module-classes" .;}
+python3 - <<'PYJJWTJACKSON21'
+p = 'jackson-src/io/jsonwebtoken/jackson/io/JacksonDeserializer.java'
+s = open(p).read()
+s = s.replace('import com.fasterxml.jackson.databind.DeserializationContext;', 'import com.fasterxml.jackson.databind.DeserializationContext;\nimport com.fasterxml.jackson.databind.JavaType;')
+s = s.replace('super(null, null);', 'super((JavaType) null, (JavaType) null);')
+open(p, 'w').write(s)
+PYJJWTJACKSON21
 compile_one api
 compile_one impl target/jjwt-api.jar
 compile_one jackson target/jjwt-api.jar:$jackson_databind:$jackson_core:$jackson_annotations
