@@ -181,6 +181,15 @@ for path in pathlib.Path('.').rglob('pom.xml'):
     path.write_text(s)
 PYHBASEOTELFIX
 
+python3 - <<'PYHBASEZKDEP'
+p = 'hbase-common/pom.xml'
+s = open(p).read()
+if '<artifactId>zookeeper</artifactId>' not in s:
+    needle = '    <!-- tracing Dependencies -->\n'
+    dep = '    <dependency>\n      <groupId>org.apache.zookeeper</groupId>\n      <artifactId>zookeeper</artifactId>\n    </dependency>\n'
+    s = s.replace(needle, dep + needle, 1)
+open(p, 'w').write(s)
+PYHBASEZKDEP
 python3 - <<'PYHBASETESTDEPS'
 import pathlib
 import re
