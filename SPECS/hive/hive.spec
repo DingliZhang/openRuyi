@@ -118,6 +118,7 @@ plugins = [
     'protoc-jar-maven-plugin',
     'antlr3-maven-plugin',
     'antlr4-maven-plugin',
+    'jamon-maven-plugin',
 ]
 for path in pathlib.Path('.').rglob('pom.xml'):
     if 'target' in path.parts:
@@ -130,6 +131,42 @@ for path in pathlib.Path('.').rglob('pom.xml'):
     if s != original:
         path.write_text(s)
 PYHIVEQUALITY
+python3 - <<'PYHIVEANTRUN'
+p = 'pom.xml'
+s = open(p).read()
+old = '''          <artifactId>maven-antrun-plugin</artifactId>
+          <dependencies>
+            <dependency>
+              <groupId>ant-contrib</groupId>
+              <artifactId>ant-contrib</artifactId>
+              <version>${ant.contrib.version}</version>
+              <exclusions>
+                <exclusion>
+                  <groupId>ant</groupId>
+                  <artifactId>ant</artifactId>
+                </exclusion>
+              </exclusions>
+            </dependency>
+          </dependencies>
+'''
+new = '''          <artifactId>maven-antrun-plugin</artifactId>
+          <version>3.1.0</version>
+'''
+assert old in s
+s = s.replace(old, new, 1)
+open(p, 'w').write(s)
+p = 'service/pom.xml'
+s = open(p).read()
+for line in [
+    '                <taskdef classname="org.apache.jasper.JspC" name="jspcompiler" classpathref="maven.compile.classpath"/>\n',
+    '                <jspcompiler uriroot="${src.webapps}/hiveserver2" outputdir="${generated.sources}/java" package="org.apache.hive.generated.hiveserver2" webxml="${build.webapps}/hiveserver2/WEB-INF/web.xml"/>\n',
+    '                <source>${project.build.directory}/generated-jamon</source>\n',
+]:
+    assert line in s, line
+    s = s.replace(line, '')
+open(p, 'w').write(s)
+print('antrun-web-template-trim-ok')
+PYHIVEANTRUN
 python3 - <<'PYHIVEREMOTE'
 p = 'pom.xml'
 s = open(p).read()
@@ -628,6 +665,17 @@ assert old in s
 s = s.replace(old, '', 1)
 assert 'HiveSaml2Client' not in s and 'org.apache.jasper' not in s
 p.write_text(s)
+p = Path('service/src/java/org/apache/hive/service/server/HiveServer2.java')
+s = p.read_text()
+for line in [
+    'import org.apache.hive.service.servlet.QueryProfileServlet;\n',
+    '          webServer.addServlet("query_page", "/query_page.html", QueryProfileServlet.class);\n',
+]:
+    assert line in s, line
+    s = s.replace(line, '')
+p.write_text(s)
+Path('service/src/java/org/apache/hive/service/servlet/QueryProfileServlet.java').unlink()
+shutil.rmtree('service/src/jamon')
 shutil.rmtree('service/src/java/org/apache/hive/service/auth/saml')
 print('saml-and-jsp-trimmed')
 PYHIVESAMLTRIM
