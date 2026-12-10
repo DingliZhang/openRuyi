@@ -31,7 +31,7 @@ use the javax.servlet and Apache HttpClient 4 surface required by HBase and
 Hive. The HBase upstream compatibility patches are applied to the current
 Thrift sources.
 %prep
-%autosetup -c -T
+%autosetup -c -T -N
 unzip -q %{SOURCE0}
 cp -p %{SOURCE1} LICENSE
 install -d src/main/java
