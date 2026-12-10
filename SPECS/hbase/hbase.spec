@@ -32,7 +32,12 @@ BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
+BuildRequires:  mvn(org.apache.commons:commons-crypto) = 1.1.0
+BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations) = 4.9.3
+BuildRequires:  mvn(org.apache.avro:avro) = 1.11.4
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-unsafe)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-protobuf)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin) = 3.1.0
@@ -121,6 +126,20 @@ s = s.replace('<log4j2.version>2.25.4</log4j2.version>', '<log4j2.version>2.24.3
 s = s.replace('<slf4j.version>1.7.33</slf4j.version>', '<slf4j.version>2.0.17</slf4j.version>')
 open(p, 'w').write(s)
 PYHBASELOGGING
+python3 - <<'PYHBASESMALLLIBS'
+import pathlib
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    s2 = s.replace('<artifactId>findbugs-annotations</artifactId>', '<artifactId>spotbugs-annotations</artifactId>')
+    s2 = s2.replace('<groupId>com.github.stephenc.findbugs</groupId>', '<groupId>com.github.spotbugs</groupId>')
+    if s2 != s:
+        path.write_text(s2)
+p = 'pom.xml'
+s = open(p).read()
+s = s.replace('<avro.version>1.11.5</avro.version>', '<avro.version>1.11.4</avro.version>')
+s = s.replace('<findbugs-annotations.version>1.3.9-1</findbugs-annotations.version>', '<findbugs-annotations.version>4.9.3</findbugs-annotations.version>')
+open(p, 'w').write(s)
+PYHBASESMALLLIBS
 
 %build
 export JAVA_HOME=%{java_home}
