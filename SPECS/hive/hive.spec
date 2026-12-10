@@ -50,6 +50,13 @@ BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-json)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api) = 2.24.3
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl) = 2.24.3
+BuildRequires:  mvn(org.jline:jline)
+BuildRequires:  mvn(joda-time:joda-time)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-rewrite) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 9.4.58.v20250814
+BuildRequires:  mvn(org.eclipse.jetty:jetty-webapp) = 9.4.58.v20250814
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -157,6 +164,7 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 find . -name pom.xml -not -path '*/target/*' -exec sed -i 's|<artifactId>log4j-slf4j-impl</artifactId>|<artifactId>log4j-slf4j2-impl</artifactId>|g' {} +
 rm -f standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/grpc/GrpcHiveMetastoreGrpc.java
 find . -name pom.xml -not -path '*/target/*' -exec sed -i 's|<dropwizard.version>3.1.0</dropwizard.version>|<dropwizard.version>4.2.37</dropwizard.version>|' {} +
+find . -name pom.xml -not -path '*/target/*' -exec sed -i -e 's|<jline.version>3.25.0</jline.version>|<jline.version>3.29.0</jline.version>|' -e 's|<jetty.version>9.4.57.v20241219</jetty.version>|<jetty.version>9.4.58.v20250814</jetty.version>|' {} +
 find . -name pom.xml -not -path '*/target/*' -exec sed -i -e 's|<artifactId>parquet-hadoop-bundle</artifactId>|<artifactId>parquet-hadoop</artifactId>|g' -e 's|org.apache.parquet:parquet-hadoop-bundle|org.apache.parquet:parquet-hadoop|g' {} +
 python3 - <<'PYHIVETHRIFTGEN'
 import pathlib, re
