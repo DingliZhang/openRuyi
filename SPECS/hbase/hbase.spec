@@ -52,6 +52,7 @@ BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(com.github.stephenc.jcip:jcip-annotations)
 BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.jruby.joni:joni)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin) = 3.0.0
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 
