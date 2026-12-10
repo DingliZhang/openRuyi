@@ -22,7 +22,7 @@ BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = 2.14.3
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = 2.21.2
 %description
 Java JSON Web Token API, implementation, and Jackson serializer used by
 Apache Spark authentication filters.
@@ -35,14 +35,14 @@ make_pom(){ cat > "jjwt-$1.pom" <<POM
 POM
 }
 api='<dependency><groupId>io.jsonwebtoken</groupId><artifactId>jjwt-api</artifactId><version>%{version}</version></dependency>'
-jackson='<dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.14.3</version></dependency>'
+jackson='<dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.21.2</version></dependency>'
 make_pom api ''
 make_pom impl "$api"
 make_pom jackson "$api$jackson"
 %build
-jackson_databind=$(xmvn-resolve com.fasterxml.jackson.core:jackson-databind:2.14.3)
-jackson_core=$(xmvn-resolve com.fasterxml.jackson.core:jackson-core:2.14.3)
-jackson_annotations=$(xmvn-resolve com.fasterxml.jackson.core:jackson-annotations:2.14.3)
+jackson_databind=$(xmvn-resolve com.fasterxml.jackson.core:jackson-databind:2.21.2)
+jackson_core=$(xmvn-resolve com.fasterxml.jackson.core:jackson-core:2.21.2)
+jackson_annotations=$(xmvn-resolve com.fasterxml.jackson.core:jackson-annotations:2.21)
 compile_one(){ module=$1;shift;install -d "target/$module-classes";find "$module-src" -type f -name '*.java'|LC_ALL=C sort > "target/$module-sources";javac --release 11 -encoding UTF-8 -cp "$*" -d "target/$module-classes" @"target/$module-sources";if test -d "$module-src/META-INF/services";then cp -a "$module-src/META-INF" "target/$module-classes/";fi;jar --create --file "target/jjwt-$module.jar" -C "target/$module-classes" .;}
 compile_one api
 compile_one impl target/jjwt-api.jar

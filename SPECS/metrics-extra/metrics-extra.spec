@@ -26,7 +26,7 @@ BuildRequires:  maven-local
 BuildRequires:  unzip
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core) = %{version}
 BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = 2.14.3
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = 2.21.2
 %description
 Dropwizard Metrics JVM, JSON, Graphite, and JMX integration modules. The
 RabbitMQ Graphite sender is omitted to avoid the RabbitMQ client dependency.
@@ -42,7 +42,7 @@ POM
 }
 core='<dependency><groupId>io.dropwizard.metrics</groupId><artifactId>metrics-core</artifactId><version>%{version}</version></dependency>'
 slf='<dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId><version>2.0.17</version></dependency>'
-jackson='<dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.14.3</version></dependency>'
+jackson='<dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.21.2</version></dependency>'
 make_pom jvm "$core$slf"
 make_pom json "$core$jackson"
 make_pom graphite "$core$slf"
@@ -50,9 +50,9 @@ make_pom jmx "$core$slf"
 %build
 core=$(xmvn-resolve io.dropwizard.metrics:metrics-core:%{version})
 slf4j=$(xmvn-resolve org.slf4j:slf4j-api:2.0.17)
-jackson_databind=$(xmvn-resolve com.fasterxml.jackson.core:jackson-databind:2.14.3)
-jackson_core=$(xmvn-resolve com.fasterxml.jackson.core:jackson-core:2.14.3)
-jackson_annotations=$(xmvn-resolve com.fasterxml.jackson.core:jackson-annotations:2.14.3)
+jackson_databind=$(xmvn-resolve com.fasterxml.jackson.core:jackson-databind:2.21.2)
+jackson_core=$(xmvn-resolve com.fasterxml.jackson.core:jackson-core:2.21.2)
+jackson_annotations=$(xmvn-resolve com.fasterxml.jackson.core:jackson-annotations:2.21)
 compile_one(){ module=$1;shift;install -d "target/$module-classes";find "$module-src" -name '*.java'|LC_ALL=C sort > "target/$module-sources";javac --release 8 -encoding UTF-8 -cp "$*" -d "target/$module-classes" @"target/$module-sources";jar --create --file "target/metrics-$module.jar" -C "target/$module-classes" .;}
 compile_one jvm "$core:$slf4j"
 compile_one json "$core:$jackson_databind:$jackson_core:$jackson_annotations"
