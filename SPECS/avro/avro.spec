@@ -33,9 +33,7 @@ BuildRequires:  mvn(org.tukaani:xz)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 9.4.58.v20250814
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 9.4.58.v20250814
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 9.4.58.v20250814
+BuildRequires:  jetty9
 
 %description
 Apache Avro is a data serialization system. This package builds the core Java
