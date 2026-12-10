@@ -77,7 +77,11 @@ compile_tree() {
     shift 3
     install -d "target/$artifact-classes"
     find "$@" -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > "target/$artifact-sources"
-    javac --release 11 -encoding UTF-8 ${cp:+-cp "$cp"} -d "target/$artifact-classes" @"target/$artifact-sources"
+    if [ -n "$cp" ]; then
+        javac --release 11 -encoding UTF-8 -cp "$cp" -d "target/$artifact-classes" @"target/$artifact-sources"
+    else
+        javac --release 11 -encoding UTF-8 -d "target/$artifact-classes" @"target/$artifact-sources"
+    fi
     jar --create --file "target/$artifact.jar" -C "target/$artifact-classes" .
 }
 compile_tree aop aopalliance-repackaged '' aop
