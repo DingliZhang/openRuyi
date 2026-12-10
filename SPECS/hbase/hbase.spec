@@ -99,10 +99,10 @@ s = s.replace(old, new, 1)
 start = s.find('  private static class ByteBuffByteInput extends ByteInput {')
 if start < 0:
     raise SystemExit('ByteInput class not found')
-end = s.find('\n}\n', start)
-if end < 0:
+inner_end = s.find('\n  }\n', start)
+if inner_end < 0:
     raise SystemExit('ByteInput class end not found')
-s = s[:start] + s[end + 4:]
+s = s[:start] + s[inner_end + len('\n  }\n'):]
 open(p, 'w').write(s)
 
 p = 'hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/FSHLog.java'
@@ -117,7 +117,8 @@ p = 'hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AsyncFS
 s = open(p).read()
 s = s.replace('.isPublished(', '.isAvailable(')
 open(p, 'w').write(s)
-PYHBASED4PROTOBUF%pom_disable_module hbase-shell
+PYHBASED4PROTOBUF
+%pom_disable_module hbase-shell
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
 %pom_remove_plugin -r com.github.spotbugs:spotbugs-maven-plugin
 %pom_remove_plugin -r org.apache.rat:apache-rat-plugin
