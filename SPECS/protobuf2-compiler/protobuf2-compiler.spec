@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+%global protoc_dir %{_libdir}/protobuf2
+
+Name:           protobuf2-compiler
+Version:        2.5.0
+Release:        %autorelease
+Summary:        Protocol Buffers 2 compiler for version-matched code generation
+License:        BSD-3-Clause
+URL:            https://protobuf.dev/
+VCS:            git:https://github.com/protocolbuffers/protobuf.git
+#!RemoteAsset:  sha256:c55aa3dc538e6fd5eaf732f4eb6b98bdcb7cedb5b91d3b5bdcf29c98c293f58e
+Source0:        https://github.com/protocolbuffers/protobuf/releases/download/v%{version}/protobuf-%{version}.tar.gz
+
+BuildRequires:  gcc-c++
+BuildRequires:  pkgconfig(zlib)
+
+%description
+The Protocol Buffers 2 compiler generates sources for applications that retain
+compatibility with the corresponding legacy Java runtime, such as Apache HBase.
+It uses a versioned installation path.
+
+%prep
+%autosetup -n protobuf-%{version}
+
+%build
+%configure --disable-shared --enable-static --prefix=%{protoc_dir}
+%make_build
+
+%install
+install -Dpm0755 src/protoc %{buildroot}%{protoc_dir}/bin/protoc
+install -d %{buildroot}%{_libexecdir}/protobuf2
+ln -rs %{buildroot}%{protoc_dir}/bin/protoc %{buildroot}%{_libexecdir}/protobuf2/protoc
+
+# Install only the standard schema files needed as compiler inputs. The
+# compiler links Protobuf statically, so no C++ development files are required.
+find src/google/protobuf -type f -name '*.proto' -printf '%%P\n' | while IFS= read -r schema; do
+    install -Dpm0644 "src/google/protobuf/${schema}" \
+        "%{buildroot}%{protoc_dir}/include/google/protobuf/${schema}"
+done
+find %{buildroot}%{protoc_dir}/include -type f -name '*.proto' -printf '%%p\n' | \
+    LC_ALL=C sort | sed 's|^%{buildroot}||' > schemas.files
+
+%check
+test "$(%{buildroot}%{_libexecdir}/protobuf2/protoc --version)" = "libprotoc %{version}"
+ldd %{buildroot}%{protoc_dir}/bin/protoc > protoc-dependencies.txt
+! grep -E 'libprotobuf.*\.so|not found' protoc-dependencies.txt
+%{buildroot}%{protoc_dir}/bin/protoc \
+    -I %{buildroot}%{protoc_dir}/include \
+    --descriptor_set_out=empty.desc google/protobuf/empty.proto
+test -s empty.desc
+
+%files -f schemas.files
+%doc CHANGES.txt README.txt
+%license COPYING.txt
+%dir %{protoc_dir}
+%{protoc_dir}/bin/
+%{_libexecdir}/protobuf2/
+%dir %{protoc_dir}/include
+%dir %{protoc_dir}/include/google
+%dir %{protoc_dir}/include/google/protobuf
+
+%changelog
+%autochangelog
