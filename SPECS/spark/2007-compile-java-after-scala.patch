@@ -1,0 +1,26 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -2478,6 +2478,18 @@
+           <groupId>org.apache.maven.plugins</groupId>
+           <artifactId>maven-compiler-plugin</artifactId>
+           <version>3.14.1</version>
++          <executions>
++            <execution>
++              <id>java-compile-after-scala</id>
++              <phase>process-classes</phase>
++              <goals>
++                <goal>compile</goal>
++              </goals>
++              <configuration>
++                <skipMain>false</skipMain>
++              </configuration>
++            </execution>
++          </executions>
+           <configuration>
+             <skipMain>true</skipMain> <!-- skip compile -->
+             <skip>true</skip> <!-- skip testCompile -->

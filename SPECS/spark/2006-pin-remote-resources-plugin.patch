@@ -1,0 +1,15 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -91,6 +91,7 @@
+   </modules>
+ 
+   <properties>
++    <version.maven-remote-resources-plugin>3.1.0</version.maven-remote-resources-plugin>
+     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+     <java.version>17</java.version>

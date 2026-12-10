@@ -1,0 +1,76 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/core/src/main/scala/org/apache/spark/io/CompressionCodec.scala b/core/src/main/scala/org/apache/spark/io/CompressionCodec.scala
+--- a/core/src/main/scala/org/apache/spark/io/CompressionCodec.scala
++++ b/core/src/main/scala/org/apache/spark/io/CompressionCodec.scala
+@@ -25,7 +25,6 @@ import com.ning.compress.lzf.{LZFInputStream, LZFOutputStream}
+ import com.ning.compress.lzf.parallel.PLZFOutputStream
+ import net.jpountz.lz4.{LZ4BlockInputStream, LZ4BlockOutputStream, LZ4Factory}
+ import net.jpountz.xxhash.XXHashFactory
+-import org.xerial.snappy.{Snappy, SnappyInputStream, SnappyOutputStream}
+ 
+ import org.apache.spark.{SparkConf, SparkIllegalArgumentException}
+ import org.apache.spark.annotation.DeveloperApi
+@@ -60,8 +59,8 @@ trait CompressionCodec {
+ private[spark] object CompressionCodec {
+ 
+   private[spark] def supportsConcatenationOfSerializedStreams(codec: CompressionCodec): Boolean = {
+-    (codec.isInstanceOf[SnappyCompressionCodec] || codec.isInstanceOf[LZFCompressionCodec]
+-      || codec.isInstanceOf[LZ4CompressionCodec] || codec.isInstanceOf[ZStdCompressionCodec])
++    (codec.isInstanceOf[LZFCompressionCodec] || codec.isInstanceOf[LZ4CompressionCodec]
++      || codec.isInstanceOf[ZStdCompressionCodec])
+   }
+ 
+   val LZ4 = "lz4"
+@@ -72,7 +71,6 @@ private[spark] object CompressionCodec {
+   private[spark] val shortCompressionCodecNames = Map(
+     LZ4 -> classOf[LZ4CompressionCodec].getName,
+     LZF -> classOf[LZFCompressionCodec].getName,
+-    SNAPPY -> classOf[SnappyCompressionCodec].getName,
+     ZSTD -> classOf[ZStdCompressionCodec].getName)
+ 
+   def getCodecName(conf: SparkConf): String = {
+@@ -113,7 +111,7 @@ private[spark] object CompressionCodec {
+     }
+   }
+ 
+-  val FALLBACK_COMPRESSION_CODEC = SNAPPY
++  val FALLBACK_COMPRESSION_CODEC = LZ4
+   val ALL_COMPRESSION_CODECS = shortCompressionCodecNames.values.toSeq
+ }
+ 
+@@ -186,32 +184,6 @@ class LZFCompressionCodec(conf: SparkConf) extends CompressionCodec {
+ }
+ 
+ 
+-/**
+- * :: DeveloperApi ::
+- * Snappy implementation of [[org.apache.spark.io.CompressionCodec]].
+- * Block size can be configured by `spark.io.compression.snappy.blockSize`.
+- *
+- * @note The wire protocol for this codec is not guaranteed to be compatible across versions
+- * of Spark. This is intended for use as an internal compression utility within a single Spark
+- * application.
+- */
+-@DeveloperApi
+-class SnappyCompressionCodec(conf: SparkConf) extends CompressionCodec {
+-
+-  try {
+-    Snappy.getNativeLibraryVersion
+-  } catch {
+-    case e: Error => throw new IllegalArgumentException(e)
+-  }
+-  private[this] val blockSize = conf.get(IO_COMPRESSION_SNAPPY_BLOCKSIZE).toInt
+-
+-  override def compressedOutputStream(s: OutputStream): OutputStream = {
+-    new SnappyOutputStream(s, blockSize)
+-  }
+-
+-  override def compressedInputStream(s: InputStream): InputStream = new SnappyInputStream(s)
+-}
+-
+ /**
+  * :: DeveloperApi ::
+  * ZStandard implementation of [[org.apache.spark.io.CompressionCodec]]. For more

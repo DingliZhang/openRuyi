@@ -16,6 +16,19 @@ URL:            https://spark.apache.org/
 VCS:            git:https://github.com/apache/spark.git
 #!RemoteAsset:  sha256:54092b3bb507c2bb1ceec1032bec775d7f6abe024249a6227a7f8366bac46aab
 Source0:        https://archive.apache.org/dist/spark/spark-%{version}/spark-%{version}.tgz
+Patch2000:      2000-remove-scopt-example-dependency.patch
+Patch2001:      2001-reduce-spark-reactor-and-yarn-integration-part1.patch
+Patch2002:      2002-reduce-spark-reactor-and-yarn-integration-part2.patch
+Patch2003:      2003-reduce-spark-reactor-and-yarn-integration-part3.patch
+Patch2004:      2004-reduce-spark-reactor-and-yarn-integration-part4.patch
+Patch2005:      2005-remove-scalafmt-plugin.patch
+Patch2006:      2006-pin-remote-resources-plugin.patch
+Patch2007:      2007-compile-java-after-scala.patch
+Patch2008:      2008-omit-snappy-compression.patch
+Patch2009:      2009-declare-jaxrs-api.patch
+Patch2010:      2010-omit-zookeeper-recovery.patch
+Patch2011:      2011-use-system-protobuf-and-dependency-versions.patch
+Patch2012:      2012-pin-jetty11-dependencies.patch
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
@@ -98,7 +111,7 @@ SparkPi example, and YARN integration. SQL, streaming, MLlib, GraphX, and
 Spark Connect are not part of this reduced build.
 
 %prep
-%autosetup -n spark-%{version}
+%autosetup -n spark-%{version} -N
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_remove_dep -r org.spark-project.spark:unused
 %pom_remove_plugin -r :maven-enforcer-plugin
@@ -126,195 +139,24 @@ Spark Connect are not part of this reduced build.
 %pom_disable_module graphx
 %pom_disable_module mllib
 %pom_disable_module mllib-local
-python3 - <<'PYEOF'
-import re
-p = 'examples/pom.xml'
-s = open(p).read()
-s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>com\.github\.scopt</groupId>\s*<artifactId>scopt_\$\{scala\.binary\.version\}</artifactId>.*?</dependency>', '\n', s)
-open(p, 'w').write(s)
-PYEOF
+%patch -P 2000 -p1
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='exec-maven-plugin']" assembly/pom.xml
-python3 - <<'PYEOF'
-import os
-import re
-import shutil
-# The Breeze/Netlib closure is outside this bootstrap.  Keep GraphX and MLlib
-# out of the reduced reactor and remove references to those reactor artifacts.
-for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
-    s = open(path).read()
-    s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.spark</groupId>\s*<artifactId>spark-(?:mllib|mllib-local|graphx)_\$\{scala\.binary\.version\}</artifactId>.*?</dependency>', '\n', s)
-    if s2 != s:
-        open(path, 'w').write(s2)
-# The reduced Hadoop client does not expose the optional RM proxy helper.
-p = 'resource-managers/yarn/src/main/scala/org/apache/spark/deploy/yarn/YarnRMClient.scala'
-s = open(p).read()
-s = s.replace('val proxies = WebAppUtils.getProxyHostsAndPortsForAmFilter(conf)',
-              'val proxies = java.util.Collections.emptyList[String]()')
-open(p, 'w').write(s)
+%patch -P 2001 -p1
+%patch -P 2002 -p1
+%patch -P 2003 -p1
+%patch -P 2004 -p1
 
-# The reduced Hadoop webapp library does not provide the Hamlet HTML classes
-# used by this copied YARN proxy helper.  Emit the small redirect and error
-# pages directly instead.
-p = 'resource-managers/yarn/src/main/java/org/apache/spark/deploy/yarn/ProxyUtils.java'
-open(p, 'w').write(r"""
-package org.apache.spark.deploy.yarn;
-
-import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.io.PrintWriter;
-
-import org.apache.spark.internal.SparkLogger;
-import org.apache.spark.internal.SparkLoggerFactory;
-
-public class ProxyUtils {
-  private static final SparkLogger LOG = SparkLoggerFactory.getLogger(ProxyUtils.class);
-  public static final String E_HTTP_HTTPS_ONLY =
-      "This filter only works for HTTP/HTTPS";
-  public static final String LOCATION = "Location";
-
-  public static void sendRedirect(HttpServletRequest request,
-      HttpServletResponse response,
-      String target)
-      throws IOException {
-    LOG.debug("Redirecting {} {} to {}",
-          request.getMethod(),
-          request.getRequestURI(),
-          target);
-    String location = response.encodeRedirectURL(target);
-    response.setStatus(HttpServletResponse.SC_FOUND);
-    response.setHeader(LOCATION, location);
-    response.setContentType("text/html");
-    PrintWriter writer = response.getWriter();
-    writer.write("<html><head><title>Moved</title></head><body>");
-    writer.write("<h1>Moved</h1><div>Content has moved <a href=\"" + location + "\">here</a></div>");
-    writer.write("</body></html>");
-    writer.close();
-  }
-
-  public static void notFound(HttpServletResponse resp, String message)
-      throws IOException {
-    resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-    resp.setContentType("text/html");
-    PrintWriter writer = resp.getWriter();
-    writer.write("<html><body><h1>" + message + "</h1></body></html>");
-    writer.close();
-  }
-
-  public static void rejectNonHttpRequests(ServletRequest req) throws
-      ServletException {
-    if (!(req instanceof HttpServletRequest)) {
-      throw new ServletException(E_HTTP_HTTPS_ONLY);
-    }
-  }
-}
-""")
-
-# The YARN module still declares Jetty helper artifacts with a SYSTEM version.
-for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
-    s = open(path).read()
-    s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.eclipse\.jetty</groupId>\s*<artifactId>jetty-(?:plus|servlets)</artifactId>.*?</dependency>', '\n', s)
-    if s2 != s:
-        open(path, 'w').write(s2)
-# Keep only the SparkPi examples required by the package smoke test.  This
-# avoids the SQL, streaming, Kafka, MLlib, and GraphX example dependency closure.
-keep = {'SparkPi.scala', 'JavaSparkPi.java'}
-for root in ['examples/src/main/java', 'examples/src/main/scala']:
-    if not os.path.isdir(root):
-        continue
-    for dirpath, dirnames, filenames in os.walk(root, topdown=False):
-        for filename in filenames:
-            if filename not in keep:
-                os.unlink(os.path.join(dirpath, filename))
-        if not os.listdir(dirpath):
-            os.rmdir(dirpath)
-
-# SQL is outside this bootstrap reactor, so use the core-only Pi examples.
-p = 'examples/src/main/scala/org/apache/spark/examples/SparkPi.scala'
-s = open(p).read()
-s = s.replace('import org.apache.spark.sql.SparkSession', 'import org.apache.spark.{SparkConf, SparkContext}')
-s = s.replace('    val spark = SparkSession\n      .builder()\n      .appName("Spark Pi")\n      .getOrCreate()\n', '    val spark = new SparkContext(new SparkConf().setAppName("Spark Pi"))\n')
-s = s.replace('spark.sparkContext.parallelize', 'spark.parallelize')
-open(p, 'w').write(s)
-p = 'examples/src/main/java/org/apache/spark/examples/JavaSparkPi.java'
-s = open(p).read()
-s = s.replace('import org.apache.spark.sql.SparkSession;', 'import org.apache.spark.SparkConf;')
-s = s.replace('    SparkSession spark = SparkSession\n      .builder()\n      .appName("JavaSparkPi")\n      .getOrCreate();\n\n    JavaSparkContext jsc = new JavaSparkContext(spark.sparkContext());\n', '    JavaSparkContext jsc = new JavaSparkContext(\n        new SparkConf().setAppName("JavaSparkPi"));\n')
-s = s.replace('    spark.stop();', '    jsc.stop();')
-open(p, 'w').write(s)
-
-# Reduce the reactor to the modules needed by core Spark, SparkPi, the launcher,
-# assembly, and YARN.  SQL/Arrow, streaming, connect, Kafka, Avro, protobuf,
-# and REPL support are outside this bootstrap package.
-root_pom = 'pom.xml'
-text = open(root_pom).read()
-for module in [
-    'tools', 'streaming', 'sql/api', 'sql/catalyst', 'sql/core', 'sql/hive',
-    'sql/pipelines', 'sql/connect/server', 'sql/connect/common',
-    'sql/connect/client/jdbc', 'sql/connect/client/jvm', 'repl',
-    'connector/kafka-0-10-token-provider', 'connector/kafka-0-10',
-    'connector/kafka-0-10-assembly', 'connector/kafka-0-10-sql',
-    'connector/avro', 'connector/protobuf', 'sql/hive-thriftserver',
-]:
-    text = re.sub(r'\s*<module>' + re.escape(module) + r'</module>', '', text)
-open(root_pom, 'w').write(text)
-
-artifact_pattern = re.compile(
-    r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.spark</groupId>\s*'
-    r'<artifactId>spark-(?:streaming|sql|hive|repl|connect|avro|protobuf|sql-kafka-0-10|streaming-kafka-0-10)[^<]*</artifactId>.*?</dependency>')
-for path in [p for p in __import__('glob').glob('**/pom.xml', recursive=True)]:
-    text = open(path).read()
-    updated = artifact_pattern.sub('\n', text)
-    if updated != text:
-        open(path, 'w').write(updated)
-PYEOF
-
-python3 - <<'PYEOF'
-import re
-p = 'pom.xml'
-s = open(p).read()
-s = re.sub(r'(?ms)^\s*<plugin>\s*<groupId>org\.antipathy</groupId>\s*<artifactId>mvn-scalafmt_.*?</plugin>\s*', '', s)
-open(p, 'w').write(s)
-PYEOF
+%patch -P 2005 -p1
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 sed -i \
     -e 's|<artifactId>maven-bundle-plugin</artifactId>|<artifactId>maven-bundle-plugin</artifactId>|' \
     pom.xml
-python3 - <<'PYEOF'
-p = 'pom.xml'
-s = open(p).read()
-s = s.replace('<properties>', '<properties>\n    <version.maven-remote-resources-plugin>3.1.0</version.maven-remote-resources-plugin>', 1)
-open(p, 'w').write(s)
-PYEOF
+%patch -P 2006 -p1
 
 # The zinc-free Scala compiler analyses but does not emit bytecode for Java
 # sources. Run javac once after Scala compilation so mixed Java/Scala modules
 # still contain their Java classes.
-python3 - <<'PYEOF'
-import re
-p = 'pom.xml'
-s = open(p).read()
-pattern = re.compile(r'(<plugin>\s*<groupId>org\.apache\.maven\.plugins</groupId>\s*<artifactId>maven-compiler-plugin</artifactId>\s*<version>[^<]+</version>)(\s*<configuration>)', re.S)
-execution = """
-          <executions>
-            <execution>
-              <id>java-compile-after-scala</id>
-              <phase>process-classes</phase>
-              <goals>
-                <goal>compile</goal>
-              </goals>
-              <configuration>
-                <skipMain>false</skipMain>
-              </configuration>
-            </execution>
-          </executions>"""
-s, count = pattern.subn(lambda match: match.group(1) + execution + match.group(2), s, count=1)
-if count != 1:
-    raise SystemExit('maven-compiler-plugin insertion point not found')
-open(p, 'w').write(s)
-PYEOF
+%patch -P 2007 -p1
 rm -f .mvn/extensions.xml
 
 # Generate the SQL parser with the source-built ANTLR tool.  The upstream
@@ -339,155 +181,13 @@ java -cp "$antlr_cp" org.antlr.v4.Tool \
     -visitor -package org.apache.spark.sql.catalyst.parser \
     -lib "$antlr_token_dir" -o "$antlr_out" "$antlr_src/SqlBaseParser.g4"
 find "$antlr_out" -type f -name '*.java' -exec cp -p '{}' "$antlr_java/" ';'
-python3 - <<'PYEOF'
-# Snappy compression is omitted because the upstream snappy-java source archive
-# depends on a missing native-source submodule. LZ4 remains the fallback codec.
-p = 'core/src/main/scala/org/apache/spark/io/CompressionCodec.scala'
-s = open(p).read()
-s = s.replace('import org.xerial.snappy.{Snappy, SnappyInputStream, SnappyOutputStream}\n', '')
-s = s.replace('(codec.isInstanceOf[SnappyCompressionCodec] || codec.isInstanceOf[LZFCompressionCodec]\n      || codec.isInstanceOf[LZ4CompressionCodec] || codec.isInstanceOf[ZStdCompressionCodec])',
-              '(codec.isInstanceOf[LZFCompressionCodec] || codec.isInstanceOf[LZ4CompressionCodec]\n      || codec.isInstanceOf[ZStdCompressionCodec])')
-s = s.replace('    SNAPPY -> classOf[SnappyCompressionCodec].getName,\n', '')
-s = s.replace('val FALLBACK_COMPRESSION_CODEC = SNAPPY', 'val FALLBACK_COMPRESSION_CODEC = LZ4')
-start = s.index('/**\n * :: DeveloperApi ::\n * Snappy implementation')
-end = s.index('/**\n * :: DeveloperApi ::\n * ZStandard implementation')
-s = s[:start] + s[end:]
-open(p, 'w').write(s)
-PYEOF
-python3 - <<'PYEOF'
-# Make the JAX-RS API explicit. The reduced offline Maven metadata does not
-# always propagate transitive dependencies onto the Scala compiler classpath.
-p = 'core/pom.xml'
-s = open(p).read()
-needle = '''    <dependency>
-      <groupId>org.glassfish.jersey.core</groupId>
-      <artifactId>jersey-common</artifactId>
-    </dependency>
-'''
-replacement = '''    <dependency>
-      <groupId>jakarta.ws.rs</groupId>
-      <artifactId>jakarta.ws.rs-api</artifactId>
-      <version>3.0.0</version>
-    </dependency>
-''' + needle
-if 'jakarta.ws.rs-api' not in s:
-    s = s.replace(needle, replacement)
-open(p, 'w').write(s)
-PYEOF
-python3 - <<'PYEOF'
-for p in [
-    'core/src/main/scala/org/apache/spark/deploy/SparkCuratorUtil.scala',
-    'core/src/main/scala/org/apache/spark/deploy/master/ZooKeeperLeaderElectionAgent.scala',
-    'core/src/main/scala/org/apache/spark/deploy/master/ZooKeeperPersistenceEngine.scala',
-    'core/src/main/scala/org/apache/spark/deploy/FaultToleranceTest.scala',
-]:
-    import os
-    if os.path.exists(p):
-        os.unlink(p)
-
-p = 'core/src/main/scala/org/apache/spark/deploy/master/RecoveryModeFactory.scala'
-s = open(p).read()
-s = s.replace('new ZooKeeperPersistenceEngine(conf, serializer)',
-    'throw new UnsupportedOperationException("ZooKeeper recovery is not available in this build")')
-s = s.replace('new ZooKeeperLeaderElectionAgent(master, conf)',
-    'throw new UnsupportedOperationException("ZooKeeper recovery is not available in this build")')
-open(p, 'w').write(s)
-PYEOF
-python3 - <<'PYEOF'
-import re
-p = 'pom.xml'
-s = open(p).read()
-s = s.replace('<protobuf.version>4.33.0</protobuf.version>', '<protobuf.version>3.25.5</protobuf.version>')
-s = s.replace('<lz4.version>1.8.0</lz4.version>', '<lz4.version>1.10.4</lz4.version>')
-s = s.replace('<scala-xml.version>2.4.0</scala-xml.version>', '<scala-xml.version>2.5.0</scala-xml.version>')
-s = s.replace('<avro.version>1.12.1</avro.version>', '<avro.version>1.11.4</avro.version>')
-open(p, 'w').write(s)
-
-p = 'core/pom.xml'
-s = open(p).read()
-plugin = '''<plugin>
-            <groupId>org.xolstice.maven.plugins</groupId>
-            <artifactId>protobuf-maven-plugin</artifactId>
-            <version>0.6.1</version>
-            <configuration>
-              <protocExecutable>%{_libexecdir}/protobuf25/protoc</protocExecutable>
-            </configuration>
-            <executions>
-              <execution>
-                <phase>generate-sources</phase>
-                <goals>
-                  <goal>compile</goal>
-                </goals>
-              </execution>
-            </executions>
-          </plugin>'''
-pattern = re.compile(r'(?ms)^\s*<plugin>\s*<groupId>com\.github\.os72</groupId>\s*<artifactId>protoc-jar-maven-plugin</artifactId>.*?</plugin>')
-s, count = pattern.subn('', s)
-if count < 1:
-    raise SystemExit('protoc-jar-maven-plugin block not found')
-open(p, 'w').write(s)
-PYEOF
+%patch -P 2008 -p1
+%patch -P 2009 -p1
+%patch -P 2010 -p1
+%patch -P 2011 -p1
 %{_libexecdir}/protobuf25/protoc -Icore/src/main/protobuf --java_out=core/src/main/java core/src/main/protobuf/org/apache/spark/status/protobuf/store_types.proto
 
-python3 - <<'PYSPARKJETTYVERSION'
-# Pin module-level Jetty dependencies explicitly. Both Jetty 9 (required by
-# Hadoop daemons) and Jetty 11 (required by Spark) exist in the offline
-# repository, so versionless inherited resolution can select the wrong one.
-import pathlib, re
-for path in pathlib.Path('.').rglob('pom.xml'):
-    s = path.read_text()
-    def pin(match):
-        body = match.group(0)
-        if '<version>' in body or '<exclusions>' in body and '</dependency>' not in body:
-            return body
-        return body.replace('</artifactId>', '</artifactId>\n      <version>11.0.26</version>', 1)
-    s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.eclipse\.jetty</groupId>\s*<artifactId>jetty-[^<]+</artifactId>.*?</dependency>', pin, s)
-    if s2 != s:
-        path.write_text(s2)
-
-# Hadoop's shaded client metadata still exposes a partial Jetty 9 transitive
-# closure in this repository. Spark must use one consistent Jetty 11 stack, so
-# exclude all Jetty artifacts coming through hadoop-client-api/runtime.
-jetty_exclusion = '        <exclusion>\n          <groupId>org.eclipse.jetty</groupId>\n          <artifactId>*</artifactId>\n        </exclusion>\n'
-excluded = 0
-for path in pathlib.Path('.').rglob('pom.xml'):
-    s = path.read_text()
-    changed = False
-    def add_jetty_exclusion(match):
-        global excluded, changed
-        body = match.group(0)
-        if 'org.eclipse.jetty' in body:
-            return body
-        changed = True
-        excluded += 1
-        if '<exclusions>' in body:
-            return body.replace('</exclusions>', jetty_exclusion + '      </exclusions>', 1)
-        nl = chr(10)
-        return body.replace('</dependency>', '    <exclusions>' + nl + jetty_exclusion + '    </exclusions>' + nl + '  </dependency>', 1)
-    s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.hadoop</groupId>\s*<artifactId>hadoop-client-(?:api|runtime)</artifactId>.*?</dependency>', add_jetty_exclusion, s)
-    if changed:
-        path.write_text(s2)
-if excluded < 2:
-    raise SystemExit('hadoop client jetty exclusions not inserted')
-
-# Jetty's own POMs have transitive dependencies on modules that upstream Spark
-# does not manage directly. Pin those modules explicitly as Jetty 11 so XMvn
-# cannot mediate part of the stack to Jetty 9.
-root = pathlib.Path('pom.xml')
-s = root.read_text()
-missing = [a for a in ('jetty-io', 'jetty-alpn-client', 'jetty-jmx', 'jetty-util-ajax') if '<artifactId>' + a + '</artifactId>' not in s]
-if missing:
-    entries = ''.join('      <dependency><groupId>org.eclipse.jetty</groupId><artifactId>' + a + '</artifactId><version>${jetty.version}</version></dependency>\n' for a in missing)
-    m = re.search(r'(?s)<dependencyManagement>.*?\n(\s*)</dependencies>\s*</dependencyManagement>', s)
-    if not m:
-        raise SystemExit('dependencyManagement dependencies end not found')
-    needle = m.group(1) + '</dependencies>'
-    pos = s.find(needle, m.start())
-    if pos < 0:
-        raise SystemExit('dependencyManagement insertion point not found')
-    s = s[:pos] + entries + s[pos:]
-    root.write_text(s)
-PYSPARKJETTYVERSION
+%patch -P 2012 -p1
 
 %build
 export JAVA_HOME=%{java_home}

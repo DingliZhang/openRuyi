@@ -1,0 +1,19 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/core/pom.xml b/core/pom.xml
+--- a/core/pom.xml
++++ b/core/pom.xml
+@@ -235,6 +235,11 @@
+       <groupId>org.glassfish.jersey.core</groupId>
+       <artifactId>jersey-client</artifactId>
+     </dependency>
++    <dependency>
++      <groupId>jakarta.ws.rs</groupId>
++      <artifactId>jakarta.ws.rs-api</artifactId>
++      <version>3.0.0</version>
++    </dependency>
+     <dependency>
+       <groupId>org.glassfish.jersey.core</groupId>
+       <artifactId>jersey-common</artifactId>

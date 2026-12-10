@@ -1,0 +1,458 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/assembly/pom.xml b/assembly/pom.xml
+--- a/assembly/pom.xml
++++ b/assembly/pom.xml
+@@ -231,6 +231,7 @@
+         <dependency>
+           <groupId>org.eclipse.jetty</groupId>
+           <artifactId>jetty-util</artifactId>
++      <version>11.0.26</version>
+           <scope>${hadoop.deps.scope}</scope>
+         </dependency>
+       </dependencies>
+diff --git a/common/network-yarn/pom.xml b/common/network-yarn/pom.xml
+--- a/common/network-yarn/pom.xml
++++ b/common/network-yarn/pom.xml
+@@ -64,12 +64,24 @@
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-api</artifactId>
+       <version>${hadoop.version}</version>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-runtime</artifactId>
+       <version>${hadoop.version}</version>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>com.google.guava</groupId>
+       <artifactId>guava</artifactId>
+diff --git a/connector/kafka-0-10-assembly/pom.xml b/connector/kafka-0-10-assembly/pom.xml
+--- a/connector/kafka-0-10-assembly/pom.xml
++++ b/connector/kafka-0-10-assembly/pom.xml
+@@ -63,13 +63,25 @@
+       <artifactId>hadoop-client-api</artifactId>
+       <version>${hadoop.version}</version>
+       <scope>provided</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-runtime</artifactId>
+       <version>${hadoop.version}</version>
+       <scope>provided</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.logging.log4j</groupId>
+       <artifactId>log4j-api</artifactId>
+diff --git a/connector/kafka-0-10-token-provider/pom.xml b/connector/kafka-0-10-token-provider/pom.xml
+--- a/connector/kafka-0-10-token-provider/pom.xml
++++ b/connector/kafka-0-10-token-provider/pom.xml
+@@ -78,7 +78,13 @@
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-runtime</artifactId>
+       <scope>${hadoop.deps.scope}</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.spark</groupId>
+       <artifactId>spark-tags_${scala.binary.version}</artifactId>
+diff --git a/connector/kinesis-asl-assembly/pom.xml b/connector/kinesis-asl-assembly/pom.xml
+--- a/connector/kinesis-asl-assembly/pom.xml
++++ b/connector/kinesis-asl-assembly/pom.xml
+@@ -85,13 +85,25 @@
+       <artifactId>hadoop-client-api</artifactId>
+       <version>${hadoop.version}</version>
+       <scope>provided</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-runtime</artifactId>
+       <version>${hadoop.version}</version>
+       <scope>provided</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.avro</groupId>
+       <artifactId>avro-mapred</artifactId>
+diff --git a/core/pom.xml b/core/pom.xml
+--- a/core/pom.xml
++++ b/core/pom.xml
+@@ -70,12 +70,24 @@
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-api</artifactId>
+       <version>${hadoop.version}</version>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-runtime</artifactId>
+       <version>${hadoop.version}</version>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.spark</groupId>
+       <artifactId>spark-launcher_${scala.binary.version}</artifactId>
+@@ -126,36 +138,43 @@
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-security</artifactId>
++      <version>11.0.26</version>
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-util</artifactId>
++      <version>11.0.26</version>
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-server</artifactId>
++      <version>11.0.26</version>
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-http</artifactId>
++      <version>11.0.26</version>
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-servlet</artifactId>
++      <version>11.0.26</version>
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-proxy</artifactId>
++      <version>11.0.26</version>
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-client</artifactId>
++      <version>11.0.26</version>
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+diff --git a/hadoop-cloud/pom.xml b/hadoop-cloud/pom.xml
+--- a/hadoop-cloud/pom.xml
++++ b/hadoop-cloud/pom.xml
+@@ -55,12 +55,24 @@
+       <artifactId>hadoop-client-api</artifactId>
+       <version>${hadoop.version}</version>
+       <scope>provided</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-runtime</artifactId>
+       <version>${hadoop.version}</version>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <!--
+       the AWS module pulls in jackson; its transitive dependencies can create
+       intra-jackson-module version problems.
+@@ -202,6 +214,7 @@
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-util</artifactId>
++      <version>11.0.26</version>
+       <scope>${hadoop.deps.scope}</scope>
+     </dependency>
+     <dependency>
+diff --git a/launcher/pom.xml b/launcher/pom.xml
+--- a/launcher/pom.xml
++++ b/launcher/pom.xml
+@@ -105,13 +105,25 @@
+       <artifactId>hadoop-client-api</artifactId>
+       <version>${hadoop.version}</version>
+       <scope>test</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-runtime</artifactId>
+       <version>${hadoop.version}</version>
+       <scope>test</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+   </dependencies>
+ 
+   <build>
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -1294,7 +1294,13 @@
+         <artifactId>hadoop-client-api</artifactId>
+         <version>${hadoop.version}</version>
+         <scope>${hadoop.deps.scope}</scope>
+-      </dependency>
++          <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+       <dependency>
+         <groupId>org.apache.hadoop</groupId>
+         <artifactId>hadoop-client-runtime</artifactId>
+@@ -1305,7 +1311,11 @@
+             <groupId>commons-logging</groupId>
+             <artifactId>commons-logging</artifactId>
+           </exclusion>
+-        </exclusions>
++                <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++      </exclusions>
+       </dependency>
+       <dependency>
+         <groupId>org.apache.hadoop</groupId>
+@@ -2378,6 +2388,10 @@
+         <artifactId>javax.servlet-api</artifactId>
+         <version>${javaxservlet.version}</version>
+       </dependency>
++      <dependency><groupId>org.eclipse.jetty</groupId><artifactId>jetty-io</artifactId><version>${jetty.version}</version></dependency>
++      <dependency><groupId>org.eclipse.jetty</groupId><artifactId>jetty-alpn-client</artifactId><version>${jetty.version}</version></dependency>
++      <dependency><groupId>org.eclipse.jetty</groupId><artifactId>jetty-jmx</artifactId><version>${jetty.version}</version></dependency>
++      <dependency><groupId>org.eclipse.jetty</groupId><artifactId>jetty-util-ajax</artifactId><version>${jetty.version}</version></dependency>
+     </dependencies>
+   </dependencyManagement>
+ 
+diff --git a/repl/pom.xml b/repl/pom.xml
+--- a/repl/pom.xml
++++ b/repl/pom.xml
+@@ -105,14 +105,17 @@
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-server</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-util</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-http</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <!-- End of shaded deps. -->
+ 
+diff --git a/resource-managers/yarn/pom.xml b/resource-managers/yarn/pom.xml
+--- a/resource-managers/yarn/pom.xml
++++ b/resource-managers/yarn/pom.xml
+@@ -68,13 +68,25 @@
+       <artifactId>hadoop-client-api</artifactId>
+       <version>${hadoop.version}</version>
+       <scope>${hadoop.deps.scope}</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-runtime</artifactId>
+       <version>${hadoop.version}</version>
+       <scope>${hadoop.deps.scope}</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-minicluster</artifactId>
+@@ -106,19 +118,23 @@
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-server</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+ 
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-util</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-http</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-servlet</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+ 
+     <!-- End of shaded deps. -->
+diff --git a/sql/core/pom.xml b/sql/core/pom.xml
+--- a/sql/core/pom.xml
++++ b/sql/core/pom.xml
+@@ -146,6 +146,7 @@
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-servlet</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <dependency>
+       <groupId>com.fasterxml.jackson.core</groupId>
+diff --git a/sql/hive-thriftserver/pom.xml b/sql/hive-thriftserver/pom.xml
+--- a/sql/hive-thriftserver/pom.xml
++++ b/sql/hive-thriftserver/pom.xml
+@@ -78,11 +78,13 @@
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-server</artifactId>
++      <version>11.0.26</version>
+       <scope>provided</scope>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-servlet</artifactId>
++      <version>11.0.26</version>
+       <scope>provided</scope>
+     </dependency>
+     <dependency>
+diff --git a/sql/hive/pom.xml b/sql/hive/pom.xml
+--- a/sql/hive/pom.xml
++++ b/sql/hive/pom.xml
+@@ -159,7 +159,13 @@
+       <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-client-runtime</artifactId>
+       <scope>${hadoop.deps.scope}</scope>
+-    </dependency>
++        <exclusions>
++        <exclusion>
++          <groupId>org.eclipse.jetty</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++    </exclusions>
++  </dependency>
+     <dependency>
+       <groupId>org.apache.thrift</groupId>
+       <artifactId>libthrift</artifactId>
+diff --git a/streaming/pom.xml b/streaming/pom.xml
+--- a/streaming/pom.xml
++++ b/streaming/pom.xml
+@@ -72,18 +72,22 @@
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-server</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-util</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-http</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <dependency>
+       <groupId>org.eclipse.jetty</groupId>
+       <artifactId>jetty-servlet</artifactId>
++      <version>11.0.26</version>
+     </dependency>
+     <!-- End of shaded deps. -->
+ 

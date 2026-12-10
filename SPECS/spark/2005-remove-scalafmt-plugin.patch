@@ -1,0 +1,36 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -2821,27 +2821,7 @@
+           </execution>
+         </executions>
+       </plugin>
+-      <plugin>
+-        <groupId>org.antipathy</groupId>
+-        <artifactId>mvn-scalafmt_${scala.binary.version}</artifactId>
+-        <version>1.1.1713302731.c3d0074</version>
+-        <configuration>
+-          <validateOnly>${scalafmt.validateOnly}</validateOnly> <!-- (Optional) skip formatting -->
+-          <skipSources>${scalafmt.skip}</skipSources>
+-          <skipTestSources>${scalafmt.skip}</skipTestSources>
+-          <configLocation>dev/.scalafmt.conf</configLocation> <!-- (Optional) config location -->
+-          <onlyChangedFiles>${scalafmt.changedOnly}</onlyChangedFiles>
+-        </configuration>
+-        <executions>
+-          <execution>
+-            <phase>validate</phase>
+-            <goals>
+-              <goal>format</goal>
+-            </goals>
+-          </execution>
+-        </executions>
+-      </plugin>
+-      <!--
++<!--
+         Couple of dependencies are coming in bundle format (bundle is just a normal jar which
+         contains OSGi metadata in the manifest). If one don't use OSGi, then a bundle will work as
+         any other jar. Since maven doesn't have native bundle support it needs an external plugin
