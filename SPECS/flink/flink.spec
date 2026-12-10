@@ -80,7 +80,7 @@ p = 'pom.xml'
 s = open(p).read()
 s = re.sub(r'(<artifactId>maven-remote-resources-plugin</artifactId>\s*<version>)3\.2\.0(</version>)', r'\g<1>3.1.0\g<2>', s)
 s = re.sub(r'(<artifactId>commons-text</artifactId>\s*<version>)1\.10\.0(</version>)', r'\g<1>1.14.0\g<2>', s)
-s = re.sub(r'commons\.io\.version>[^<]+<', 'commons.io.version>2.20.0<', s)
+s = re.sub(r'<commons\.io\.version>[^<]+<', '<commons.io.version>2.20.0<', s)
 s = re.sub(r'(<artifactId>commons-compress</artifactId>\s*<version>)1\.26\.0(</version>)', r'\g<1>1.28.0\g<2>', s)
 open(p, 'w').write(s)
 PYEOF
