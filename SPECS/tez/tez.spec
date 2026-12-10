@@ -18,8 +18,8 @@ BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf25-compiler
-BuildRequires:  mvn(com.google.protobuf:protobuf-java) = 3.25.5
-BuildRequires:  mvn(com.google.guava:guava) = 33.4.8-jre
+BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
+BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305) = 3.0.2
 BuildRequires:  mvn(org.roaringbitmap:RoaringBitmap) = 1.3.0
 BuildRequires:  mvn(io.netty:netty-all) = 4.2.7.Final
