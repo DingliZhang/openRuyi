@@ -115,7 +115,6 @@ plugins = [
     'maven-javadoc-plugin',
     'maven-source-plugin',
     'cyclonedx-maven-plugin',
-    'maven-antrun-plugin',
     'protoc-jar-maven-plugin',
     'antlr3-maven-plugin',
     'antlr4-maven-plugin',
@@ -149,6 +148,8 @@ install -d standalone-metastore/metastore-common/target/generated-sources
     --java_out=standalone-metastore/metastore-common/target/generated-sources \
     standalone-metastore/metastore-common/src/main/protobuf/org/apache/hadoop/hive/metastore/*.proto
 %{_libexecdir}/protobuf25/protoc -Illap-common/src/protobuf --java_out=llap-common/src/gen/protobuf llap-common/src/protobuf/*.proto
+install -d ql/target/generated-sources/java
+%{_libexecdir}/protobuf25/protoc -Iql/src/protobuf/java --java_out=ql/target/generated-sources/java ql/src/protobuf/java/*.proto
 python3 - <<'PYHIVEANTLR4VER'
 from pathlib import Path
 p = Path('standalone-metastore/pom.xml')
