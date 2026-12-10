@@ -55,7 +55,7 @@ BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(commons-lang:commons-lang)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.ow2.asm:asm)
+BuildRequires:  objectweb-asm
 
 %description
 Small Java libraries needed to compile Apache Calcite core. They are
