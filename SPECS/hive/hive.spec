@@ -166,6 +166,56 @@ p = Path('shims/0.23/src/main/java/org/apache/hadoop/hive/shims/Hadoop23Shims.ja
 s = p.read_text()
 s = s.replace('import org.apache.hadoop.hdfs.MiniDFSCluster;\n', '')
 s = s.replace('import org.apache.hadoop.hdfs.MiniDFSNNTopology;\n', '')
+s = s.replace('import org.apache.hadoop.mapred.MiniMRCluster;\n', '')
+s = s.replace('import org.apache.tez.test.MiniTezCluster;\n', '')
+# MiniMR and mini-Tez are test-cluster integrations. Keep local Tez mode,
+# but make distributed test-cluster factories explicitly unsupported.
+mr_start = s.index('  /**\n   * Returns a shim to wrap MiniMrCluster')
+mr_end = s.index('  @Override\n  public HadoopShims.MiniMrShim getLocalMiniTezCluster', mr_start)
+mr_replacement = """  @Override
+  public MiniMrShim getMiniMrCluster(Configuration conf, int numberOfTaskTrackers,
+                                     String nameNode, int numDir) throws IOException {
+    throw new UnsupportedOperationException(\"MiniMR is not supported in this build\");
+  }
+
+  public static class MiniMrShim implements HadoopShims.MiniMrShim {
+    public MiniMrShim() {
+    }
+
+    public MiniMrShim(Configuration conf, int numberOfTaskTrackers,
+                      String nameNode, int numDir) throws IOException {
+      throw new UnsupportedOperationException(\"MiniMR is not supported in this build\");
+    }
+
+    @Override
+    public int getJobTrackerPort() throws UnsupportedOperationException {
+      throw new UnsupportedOperationException(\"No JobTracker is available in this build\");
+    }
+
+    @Override
+    public void shutdown() throws IOException {
+    }
+
+    @Override
+    public void setupConfiguration(Configuration conf) {
+    }
+  }
+
+"""
+s = s[:mr_start] + mr_replacement + s[mr_end:]
+tez_start = s.index('  /**\n   * Returns a shim to wrap MiniMrTez')
+tez_end = s.index('  private void configureImpersonation(Configuration conf)', tez_start)
+tez_replacement = """  @Override
+  public MiniMrShim getMiniTezCluster(Configuration conf, int numberOfTaskTrackers,
+      String nameNode, boolean usingLlap) throws IOException {
+    throw new UnsupportedOperationException(\"MiniTez is not supported in this build\");
+  }
+
+"""
+s = s[:tez_start] + tez_replacement + s[tez_end:]
+import re
+assert not re.search(r'\bMiniMRCluster\b', s)
+assert not re.search(r'\bMiniTezCluster\b', s)
 start = s.index('  @Override\n  public HadoopShims.MiniDFSShim getMiniDfs(Configuration conf,')
 end = s.index('  private volatile HCatHadoopShims hcatShimInstance;', start)
 replacement = """  @Override
