@@ -84,7 +84,40 @@ if old not in s:
     raise SystemExit('agrona version not found')
 open(p, 'w').write(s.replace(old, new, 1))
 PYHBASEAGRONA
-%pom_disable_module hbase-shell
+python3 - <<'PYHBASED4PROTOBUF'
+# Adapt HBase to Disruptor 4 and protobuf 4 while preserving behavior. The
+# direct-buffer RPC path now copies once instead of using the removed protobuf
+# ByteInput internal API; the array-backed fast path is unchanged.
+p = 'hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/ServerRpcConnection.java'
+s = open(p).read()
+s = s.replace('import org.apache.hbase.thirdparty.com.google.protobuf.ByteInput;\n', '')
+old = 'cis = UnsafeByteOperations.unsafeWrap(new ByteBuffByteInput(buf, buf.limit()), 0, buf.limit())\n        .newCodedInput();'
+new = 'byte[] bytes = new byte[buf.limit()];\n      buf.get(0, bytes, 0, bytes.length);\n      cis = UnsafeByteOperations.unsafeWrap(bytes, 0, bytes.length).newCodedInput();'
+if old not in s:
+    raise SystemExit('ByteInput call site not found')
+s = s.replace(old, new, 1)
+start = s.find('  private static class ByteBuffByteInput extends ByteInput {')
+if start < 0:
+    raise SystemExit('ByteInput class not found')
+end = s.find('\n}\n', start)
+if end < 0:
+    raise SystemExit('ByteInput class end not found')
+s = s[:start] + s[end + 4:]
+open(p, 'w').write(s)
+
+p = 'hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/FSHLog.java'
+s = open(p).read()
+s = s.replace('import com.lmax.disruptor.LifecycleAware;\n', '')
+s = s.replace('implements EventHandler<RingBufferTruck>, LifecycleAware', 'implements EventHandler<RingBufferTruck>')
+if 'LifecycleAware' in s:
+    raise SystemExit('LifecycleAware references remain')
+open(p, 'w').write(s)
+
+p = 'hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AsyncFSWAL.java'
+s = open(p).read()
+s = s.replace('.isPublished(', '.isAvailable(')
+open(p, 'w').write(s)
+PYHBASED4PROTOBUF%pom_disable_module hbase-shell
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
 %pom_remove_plugin -r com.github.spotbugs:spotbugs-maven-plugin
 %pom_remove_plugin -r org.apache.rat:apache-rat-plugin
