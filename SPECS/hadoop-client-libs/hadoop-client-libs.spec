@@ -669,6 +669,25 @@ export HADOOP_PROTOC_PATH=%{_libexecdir}/protobuf25/protoc
 %install
 %mvn_install
 
+# The shaded client jars are the runtime interface of this bootstrap package.
+# The reactor also builds their unshaded implementation modules; those are
+# supplied by the full Hadoop package and must not be placed on the client
+# wildcard classpath.
+python3 - <<'PYCLIENTMODULEJARS'
+import pathlib, re
+root = pathlib.Path('%{buildroot}%{_javadir}/hadoop-client-libs')
+keep = {'hadoop-client.jar', 'hadoop-client-api.jar', 'hadoop-client-runtime.jar'}
+removed = set()
+for jar in root.glob('*.jar'):
+    if jar.name not in keep:
+        jar.unlink()
+        removed.add(jar.name)
+files = pathlib.Path('.mfiles')
+lines = files.read_text().splitlines(True)
+lines = [line for line in lines if not any('/' + name in line for name in removed)]
+files.write_text(''.join(lines))
+PYCLIENTMODULEJARS
+
 %check
 client_api=hadoop-client-modules/hadoop-client-api/target/hadoop-client-api-%{version}.jar
 client_runtime=hadoop-client-modules/hadoop-client-runtime/target/hadoop-client-runtime-%{version}.jar
