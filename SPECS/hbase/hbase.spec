@@ -44,6 +44,7 @@ on the Hadoop Distributed File System.
 %prep
 %autosetup -n hbase-%{version}
 %pom_disable_module hbase-shell
+%pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
 %pom_remove_dep org.apache.hbase:hbase-shell hbase-assembly/pom.xml
 python3 - <<'PYHBASEMODEL'
 import re
