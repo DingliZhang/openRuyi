@@ -90,6 +90,7 @@ sed -i -e 's|<maven.antrun.version>1.8</maven.antrun.version>|<maven.antrun.vers
     -e 's|<license.bundles.dependencies>true</license.bundles.dependencies>|\0\n    <build.year>2026</build.year>|' pom.xml
 grep -q '<build.year>' pom.xml || sed -i 's|</properties>|    <build.year>2026</build.year>\n  </properties>|' pom.xml
 %pom_remove_dep org.apache.hbase:hbase-shell hbase-assembly/pom.xml
+%pom_remove_dep -r javax.activation:javax.activation-api
 python3 - <<'PYHBASEMODEL'
 import re
 p = 'pom.xml'
