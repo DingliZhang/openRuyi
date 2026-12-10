@@ -86,6 +86,10 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 11.0.26
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 11.0.26
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 11.0.26
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-io) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-alpn-client) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx) = 11.0.26
+BuildRequires:  mvn(javax.servlet:javax.servlet-api) = 4.0.1
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 3.0.0
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common) = 3.0.18
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client) = 3.0.18
@@ -123,7 +127,6 @@ Spark Connect are not part of this reduced build.
 %pom_remove_dep -r com.google.protobuf:protobuf-java-util
 %pom_change_dep -r org.lz4:lz4-java at.yawk.lz4:lz4-java
 %pom_remove_dep -r org.apache.avro:avro-mapred
-%pom_remove_dep -r javax.servlet:javax.servlet-api
 %pom_remove_dep -r org.eclipse.jetty:jetty-plus
 %pom_remove_dep -r org.eclipse.jetty:jetty-servlets
 %pom_remove_dep -r org.apache.curator:curator-recipes
@@ -451,6 +454,49 @@ for path in pathlib.Path('.').rglob('pom.xml'):
     s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.eclipse\.jetty</groupId>\s*<artifactId>jetty-[^<]+</artifactId>.*?</dependency>', pin, s)
     if s2 != s:
         path.write_text(s2)
+
+# Hadoop's shaded client metadata still exposes a partial Jetty 9 transitive
+# closure in this repository. Spark must use one consistent Jetty 11 stack, so
+# exclude all Jetty artifacts coming through hadoop-client-api/runtime.
+jetty_exclusion = '        <exclusion>\n          <groupId>org.eclipse.jetty</groupId>\n          <artifactId>*</artifactId>\n        </exclusion>\n'
+excluded = 0
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    changed = False
+    def add_jetty_exclusion(match):
+        global excluded, changed
+        body = match.group(0)
+        if 'org.eclipse.jetty' in body:
+            return body
+        changed = True
+        excluded += 1
+        if '<exclusions>' in body:
+            return body.replace('</exclusions>', jetty_exclusion + '      </exclusions>', 1)
+        nl = chr(10)
+        return body.replace('</dependency>', '    <exclusions>' + nl + jetty_exclusion + '    </exclusions>' + nl + '  </dependency>', 1)
+    s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.hadoop</groupId>\s*<artifactId>hadoop-client-(?:api|runtime)</artifactId>.*?</dependency>', add_jetty_exclusion, s)
+    if changed:
+        path.write_text(s2)
+if excluded < 2:
+    raise SystemExit('hadoop client jetty exclusions not inserted')
+
+# Jetty's own POMs have transitive dependencies on modules that upstream Spark
+# does not manage directly. Pin those modules explicitly as Jetty 11 so XMvn
+# cannot mediate part of the stack to Jetty 9.
+root = pathlib.Path('pom.xml')
+s = root.read_text()
+missing = [a for a in ('jetty-io', 'jetty-alpn-client', 'jetty-jmx', 'jetty-util-ajax') if '<artifactId>' + a + '</artifactId>' not in s]
+if missing:
+    entries = ''.join('      <dependency><groupId>org.eclipse.jetty</groupId><artifactId>' + a + '</artifactId><version>${jetty.version}</version></dependency>\n' for a in missing)
+    m = re.search(r'(?s)<dependencyManagement>.*?\n(\s*)</dependencies>\s*</dependencyManagement>', s)
+    if not m:
+        raise SystemExit('dependencyManagement dependencies end not found')
+    needle = m.group(1) + '</dependencies>'
+    pos = s.find(needle, m.start())
+    if pos < 0:
+        raise SystemExit('dependencyManagement insertion point not found')
+    s = s[:pos] + entries + s[pos:]
+    root.write_text(s)
 PYSPARKJETTYVERSION
 
 %build
