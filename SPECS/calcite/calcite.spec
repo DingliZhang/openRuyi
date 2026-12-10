@@ -133,7 +133,6 @@ support_cp=$(resolve_cp \
     org.apiguardian:apiguardian-api \
     org.checkerframework:checker-qual \
     com.google.guava:guava)
-javac --release 11 -encoding UTF-8 -cp "$support_cp" -d target/linq-classes < /dev/null 2>/dev/null || true
 find linq -type f -name '*.java' ! -name module-info.java | LC_ALL=C sort > target/linq-sources
 javac --release 11 -encoding UTF-8 -cp "$support_cp" -d target/linq-classes @target/linq-sources
 cp -p linq/META-INF/LICENSE linq/META-INF/NOTICE target/linq-classes/ 2>/dev/null || true
@@ -184,7 +183,7 @@ jar --create --file target/calcite-core.jar -C target/core-classes .
 %check
 jar tf target/calcite-linq4j.jar | grep -Fx 'org/apache/calcite/linq4j/Enumerable.class'
 jar tf target/calcite-core.jar | grep -Fx 'org/apache/calcite/sql/parser/impl/SqlParserImpl.class'
-jar tf target/calcite-core.jar | grep -Fx 'org/apache/calcite/config/ImmutableCalciteConnectionConfig.class'
+jar tf target/calcite-core.jar | grep -Fx 'org/apache/calcite/adapter/enumerable/ImmutableEnumerableCalcRule.class'
 jar tf target/calcite-core.jar | grep -Fx 'org/apache/calcite/runtime/JsonFunctions.class'
 if jar tf target/calcite-core.jar | grep -q 'ProfilerImpl'; then exit 1; fi
 
