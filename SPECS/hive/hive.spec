@@ -149,7 +149,7 @@ for path in pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/g
     s = path.read_text()
     def fix(match):
         return ('extends org.apache.thrift.ProcessFunction<I, '
-                + match.group(3) + ', ' + match.group(1) + '>' + chr(10)
+                + match.group(3) + ', ' + match.group(1) + '> {' + chr(10)
                 + match.group(2) + 'public ' + match.group(3) + ' getResult(')
     updated = pattern.sub(fix, s)
     if updated != s:
