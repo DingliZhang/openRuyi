@@ -119,6 +119,19 @@ line clients and the native compression and filesystem libraries.
 %pom_disable_module hadoop-minicluster
 %pom_disable_module hadoop-client-modules
 %pom_remove_dep org.apache.hadoop:hadoop-hdfs-native-client hadoop-dist/pom.xml
+python3 - <<'PYHADOOPDISTLAYOUT'
+p = 'dev-support/bin/dist-layout-stitching'
+s = open(p).read()
+for line in [
+    'run cp -pr "${ROOT}/hadoop-hdfs-project/hadoop-hdfs-httpfs/target/hadoop-hdfs-httpfs-${VERSION}"/* .\n',
+    'run cp -pr "${ROOT}/hadoop-common-project/hadoop-kms/target/hadoop-kms-${VERSION}"/* .\n',
+    'run cp -p "${ROOT}/hadoop-client-modules/hadoop-client-api/target/hadoop-client-api-${VERSION}.jar" share/hadoop/client/\n',
+    'run cp -p "${ROOT}/hadoop-client-modules/hadoop-client-runtime/target/hadoop-client-runtime-${VERSION}.jar" share/hadoop/client/\n',
+    'run cp -p "${ROOT}/hadoop-client-modules/hadoop-client-minicluster/target/hadoop-client-minicluster-${VERSION}.jar" share/hadoop/client/\n',
+]:
+    s = s.replace(line, '')
+open(p, 'w').write(s)
+PYHADOOPDISTLAYOUT
 %pom_disable_module hadoop-dynamometer hadoop-tools
 %pom_disable_module hadoop-archive-logs hadoop-tools
 %pom_disable_module hadoop-resourceestimator hadoop-tools
