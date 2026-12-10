@@ -23,7 +23,7 @@ BuildRequires:  unzip
 
 %description
 Apache Commons Lang 2 provides legacy utility classes used by older Apache
-Hadoop ecosystem components.
+Hadoop ecosystem components. The legacy org.apache.commons.lang.enum package is omitted because its keyword-named package cannot be compiled by modern javac; current consumers use the remaining Commons Lang API.
 
 %prep
 %autosetup -c -T
@@ -31,8 +31,8 @@ unzip -q %{SOURCE0}
 
 %build
 install -d target/classes
-find org -type f -name '*.java' -print | LC_ALL=C sort > target/sources
-javac --release 8 -encoding UTF-8 -d target/classes @target/sources
+find org -type f -name '*.java' ! -path 'org/apache/commons/lang/enum/*' -print | LC_ALL=C sort > target/sources
+javac --release 8 -encoding ISO-8859-1 -d target/classes @target/sources
 cp -p META-INF/LICENSE.txt META-INF/NOTICE.txt target/classes/
 jar --create --file target/commons-lang.jar -C target/classes .
 cat > commons-lang.pom <<'POM'
