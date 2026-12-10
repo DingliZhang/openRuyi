@@ -162,6 +162,7 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep javolution:javolution common/pom.xml
 %pom_remove_dep javolution:javolution ql/pom.xml
 %pom_remove_dep javolution:javolution standalone-metastore/metastore-server/pom.xml
+%pom_remove_dep javolution:javolution metastore/pom.xml
 %pom_remove_dep com.carrotsearch:hppc serde/pom.xml
 %pom_remove_dep com.google.flatbuffers:flatbuffers-java serde/pom.xml
 %pom_remove_dep org.apache.parquet:parquet-hadoop-bundle serde/pom.xml
@@ -191,7 +192,7 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
     -e 's|<kryo.version>5\.5\.0</kryo.version>|<kryo.version>5.6.2</kryo.version>|' {} +
 # Javolution is only used for FastBitSet in grouping-set handling. The JDK
 # BitSet API is source-compatible for the methods used here.
-find ql/src/java -name '*.java' -exec sed -i \
+find ql/src/java standalone-metastore/metastore-server/src/main/java -name '*.java' -exec sed -i \
     -e 's|import javolution\.util\.FastBitSet;|import java.util.BitSet;|g' \
     -e 's|\bFastBitSet\b|BitSet|g' {} +
 python3 - <<'PYHIVETHRIFTGEN'
