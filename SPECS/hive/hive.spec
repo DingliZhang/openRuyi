@@ -169,7 +169,7 @@ def fix_sync(match):
             'public ' + result_struct + ' getResult(')
 
 async_pattern = re.compile(
-    r'public static class (\w+)<I extends AsyncIface> extends org\.apache\.thrift\.AsyncProcessFunction<I, (\w+_args), ([\w.]+)> \{\n'
+    r'public static class (\w+)<I extends AsyncIface> extends org\.apache\.thrift\.AsyncProcessFunction<I, (\w+_args), (.+?)> \{\n'
     r'(.*?)public void start\(', re.S)
 def fix_async(match):
     cls = match.group(1)
