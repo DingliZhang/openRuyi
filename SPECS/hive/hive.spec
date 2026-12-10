@@ -36,6 +36,7 @@ BuildRequires:  mvn(org.apache.tez:tez-runtime-library)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
 BuildRequires:  mvn(org.checkerframework:checker-qual)
 BuildRequires:  mvn(net.sf.supercsv:super-csv)
+BuildRequires:  mvn(com.github.edwgiz:maven-shade-plugin.log4j2-cachefile-transformer)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache.curator:curator-client)
 BuildRequires:  mvn(org.apache.curator:curator-framework)
@@ -261,6 +262,24 @@ PYHIVEPROTOCSRC
 %pom_disable_module testutils
 %pom_disable_module kafka-handler
 %pom_disable_module iceberg
+%pom_remove_dep org.apache.hive:hive-testutils packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-contrib packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-hbase-handler packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-druid-handler packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-iceberg-handler packaging/pom.xml
+%pom_remove_dep org.apache.hive:kafka-handler packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-jdbc-handler packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-accumulo-handler packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-llap-ext-client packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-llap-server packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-streaming packaging/pom.xml
+%pom_remove_dep org.apache.hive.hcatalog:hive-hcatalog-core packaging/pom.xml
+%pom_remove_dep org.apache.hive.hcatalog:hive-hcatalog-pig-adapter packaging/pom.xml
+%pom_remove_dep org.apache.hive.hcatalog:hive-hcatalog-server-extensions packaging/pom.xml
+%pom_remove_dep org.apache.hive.hcatalog:hive-webhcat packaging/pom.xml
+%pom_remove_dep org.apache.hive.hcatalog:hive-webhcat-java-client packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-standalone-metastore-rest-catalog packaging/pom.xml
+%pom_remove_dep org.apache.hive:hive-kudu-handler packaging/pom.xml
 sed -i 's|<avro.version>1.12.0</avro.version>|<avro.version>1.11.4</avro.version>|' pom.xml
 sed -i 's|<curator.version>5.7.1</curator.version>|<curator.version>5.4.0</curator.version>|' pom.xml
 sed -i 's|<jjwt.version>0.10.5</jjwt.version>|<jjwt.version>0.12.6</jjwt.version>|' pom.xml
