@@ -117,6 +117,7 @@ line clients and the native compression and filesystem libraries.
 %autosetup -n hadoop-%{version}-src -p1
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_disable_module hadoop-minicluster
+%pom_disable_module hadoop-dynamometer hadoop-tools
 %pom_disable_module hadoop-yarn-applications-distributedshell hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-services hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-applications-catalog hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
