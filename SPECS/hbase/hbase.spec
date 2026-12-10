@@ -53,6 +53,7 @@ BuildRequires:  mvn(com.github.stephenc.jcip:jcip-annotations)
 BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.jruby.joni:joni)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
+BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin) = 3.0.0
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 
@@ -104,6 +105,14 @@ s = re.sub(r'(?ms)^\s*<dependency>\s*<!--(?:(?!</dependency>).)*?<artifactId>jav
 s = re.sub(r'(?ms)^\s*<dependency>\s*<groupId>javax\.activation</groupId>\s*<artifactId>javax\.activation-api</artifactId>.*?^\s*</dependency>\n', '', s)
 open(p, 'w').write(s)
 PYHBASEACTIVATION
+python3 - <<'PYHBASEERRORPRONE'
+p = 'pom.xml'
+s = open(p).read()
+dep = '      <dependency>\n        <groupId>com.google.errorprone</groupId>\n        <artifactId>error_prone_annotations</artifactId>\n        <version>2.48.0</version>\n      </dependency>\n'
+if 'error_prone_annotations' not in s:
+    s = s.replace('  <dependencies>\n', '  <dependencies>\n' + dep, 1)
+open(p, 'w').write(s)
+PYHBASEERRORPRONE
 python3 - <<'PYHBASEMODEL'
 import re
 p = 'pom.xml'
