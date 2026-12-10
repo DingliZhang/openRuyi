@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global __requires_exclude ^mvn\\(org\\.eclipse\\.jetty:jetty-.*\\)$
+
 Name:           avro
 Version:        1.11.4
 Release:        %autorelease
@@ -34,7 +36,7 @@ BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
 BuildRequires:  jetty9
-Requires:        jetty9
+Requires:       jetty9
 
 %description
 Apache Avro is a data serialization system. This package builds the core Java
