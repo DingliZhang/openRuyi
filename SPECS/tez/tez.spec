@@ -17,6 +17,7 @@ BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  protobuf25-compiler
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
@@ -64,6 +65,25 @@ must therefore come from the same package build.
 %pom_remove_plugin -r :buildnumber-maven-plugin
 %pom_remove_plugin -r :build-helper-maven-plugin
 %pom_remove_plugin -r :protoc-jar-maven-plugin
+python3 - <<'PYTEZREMOTE'
+p = 'pom.xml'
+s = open(p).read()
+plugin = '
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-remote-resources-plugin</artifactId>
+          <version>3.1.0</version>
+          <configuration>
+            <skip>true</skip>
+          </configuration>
+        </plugin>'
+marker = s.find('<build>')
+plugins = s.find('<plugins>', marker)
+if plugins < 0:
+    raise SystemExit('root plugins element not found')
+s = s[:plugins + len('<plugins>')] + plugin + s[plugins + len('<plugins>'):]
+open(p, 'w').write(s)
+PYTEZREMOTE
 
 # Align versions with artifacts built in this repository.
 python3 - <<'PY'
