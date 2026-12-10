@@ -225,6 +225,10 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep com.mysql:mysql-connector-j standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep org.mariadb.jdbc:mariadb-java-client standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep org.postgresql:postgresql standalone-metastore/metastore-server/pom.xml
+%pom_remove_dep commons-configuration:commons-configuration ql/pom.xml
+%pom_remove_dep org.immutables:value-annotations ql/pom.xml
+%pom_remove_dep stax:stax-api ql/pom.xml
+%pom_remove_dep org.apache.ivy:ivy ql/pom.xml
 %pom_remove_dep org.pac4j:pac4j-core standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep org.codehaus.groovy:groovy-all ql/pom.xml
 %pom_remove_dep com.amazonaws.secretsmanager:aws-secretsmanager-caching-java ql/pom.xml
@@ -358,6 +362,13 @@ assert 'new AtlasLoadWork' not in s
 rl.write_text(s)
 print('atlas-replication-trimmed')
 PYHIVEATLAS
+python3 - <<'PYHIVEATLASIMPL'
+from pathlib import Path
+import shutil
+p = Path('ql/src/java/org/apache/hadoop/hive/ql/exec/repl/atlas')
+assert p.is_dir()
+shutil.rmtree(p)
+PYHIVEATLASIMPL
 python3 - <<'PYHIVEHEAVYTRIM'
 from pathlib import Path
 
