@@ -1,0 +1,27 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; protobuf 2.x is end-of-life and does not support riscv64
+# SPDX-License-Identifier: BSD-3-Clause
+
+--- a/src/google/protobuf/stubs/platform_macros.h
++++ b/src/google/protobuf/stubs/platform_macros.h
+@@ -52,6 +52,9 @@
+ #elif defined(__MIPSEL__)
+ #define GOOGLE_PROTOBUF_ARCH_MIPS 1
+ #define GOOGLE_PROTOBUF_ARCH_32_BIT 1
++#elif defined(__riscv) && (__riscv_xlen == 64)
++#define GOOGLE_PROTOBUF_ARCH_RISCV64 1
++#define GOOGLE_PROTOBUF_ARCH_64_BIT 1
+ #elif defined(__pnacl__)
+ #define GOOGLE_PROTOBUF_ARCH_32_BIT 1
+ #elif defined(__ppc__)
+--- a/src/google/protobuf/stubs/atomicops.h
++++ b/src/google/protobuf/stubs/atomicops.h
+@@ -180,6 +180,8 @@
+ #include <google/protobuf/stubs/atomicops_internals_arm_gcc.h>
+ #elif defined(GOOGLE_PROTOBUF_ARCH_ARM_QNX)
+ #include <google/protobuf/stubs/atomicops_internals_arm_qnx.h>
++#elif defined(GOOGLE_PROTOBUF_ARCH_RISCV64)
++#include <google/protobuf/stubs/atomicops_internals_pnacl.h>
+ #elif defined(GOOGLE_PROTOBUF_ARCH_MIPS)
+ #include <google/protobuf/stubs/atomicops_internals_mips_gcc.h>
+ #elif defined(__pnacl__)

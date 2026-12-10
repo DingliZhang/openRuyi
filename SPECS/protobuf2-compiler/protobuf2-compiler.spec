@@ -15,6 +15,7 @@ URL:            https://protobuf.dev/
 VCS:            git:https://github.com/protocolbuffers/protobuf.git
 #!RemoteAsset:  sha256:c55aa3dc538e6fd5eaf732f4eb6b98bdcb7cedb5b91d3b5bdcf29c98c293f58e
 Source0:        https://github.com/protocolbuffers/protobuf/releases/download/v%{version}/protobuf-%{version}.tar.gz
+Patch0:         protobuf2-riscv64.patch
 
 BuildRequires:  config
 BuildRequires:  gcc-c++
@@ -31,8 +32,6 @@ cp -p %{_bindir}/config.guess .
 cp -p %{_bindir}/config.sub .
 cp -p %{_bindir}/config.guess gtest/build-aux/config.guess
 cp -p %{_bindir}/config.sub gtest/build-aux/config.sub
-sed -i "s|^#elif defined(__pnacl__)$|#elif defined(__riscv) \&\& (__riscv_xlen == 64)\\n#define GOOGLE_PROTOBUF_ARCH_RISCV64 1\\n#define GOOGLE_PROTOBUF_ARCH_64_BIT 1\\n#elif defined(__pnacl__)|" src/google/protobuf/stubs/platform_macros.h
-sed -i "s|^#elif defined(GOOGLE_PROTOBUF_ARCH_MIPS)$|#elif defined(GOOGLE_PROTOBUF_ARCH_RISCV64)\\n#include <google/protobuf/stubs/atomicops_internals_pnacl.h>\\n#elif defined(GOOGLE_PROTOBUF_ARCH_MIPS)|" src/google/protobuf/stubs/atomicops.h
 
 %build
 %configure --disable-shared --enable-static --prefix=%{protoc_dir}
