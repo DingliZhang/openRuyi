@@ -186,6 +186,10 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep javolution:javolution ql/pom.xml
 %pom_remove_dep javolution:javolution standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep javolution:javolution metastore/pom.xml
+%pom_remove_dep org.codehaus.groovy:groovy-all ql/pom.xml
+%pom_remove_dep com.amazonaws.secretsmanager:aws-secretsmanager-caching-java ql/pom.xml
+%pom_remove_dep org.graalvm.js:js ql/pom.xml
+%pom_remove_dep org.graalvm.js:js-scriptengine ql/pom.xml
 %pom_remove_dep com.carrotsearch:hppc serde/pom.xml
 %pom_remove_dep com.google.flatbuffers:flatbuffers-java serde/pom.xml
 %pom_remove_dep org.apache.parquet:parquet-hadoop-bundle serde/pom.xml
