@@ -61,7 +61,6 @@ BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.5
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api) = 2.3.3
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 2.1.6
 BuildRequires:  mvn(javax.servlet:javax.servlet-api) = 4.0.1
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-thrift)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jersey)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jetty)
 
