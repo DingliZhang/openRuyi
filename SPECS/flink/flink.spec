@@ -102,7 +102,6 @@ sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</a
 %pom_remove_dep com.github.oshi:oshi-core flink-runtime/pom.xml
 %pom_remove_dep org.xerial.snappy:snappy-java flink-runtime/pom.xml
 %pom_remove_dep tools.profiler:async-profiler flink-runtime/pom.xml
-%pom_remove_dep org.apache.flink:flink-fs-hadoop-shaded flink-dist/pom.xml
 %pom_remove_dep org.apache.flink:flink-gs-fs-hadoop flink-dist/pom.xml
 %pom_remove_dep org.apache.flink:flink-oss-fs-hadoop flink-dist/pom.xml
 %pom_remove_dep org.apache.flink:flink-s3-fs-native flink-dist/pom.xml
