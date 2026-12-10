@@ -51,6 +51,9 @@ BuildRequires:  mvn(io.dropwizard.metrics:metrics-json)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api) = 2.24.3
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl) = 2.24.3
 BuildRequires:  mvn(com.tdunning:json)
+BuildRequires:  mvn(com.opencsv:opencsv)
+BuildRequires:  mvn(com.esri.geometry:esri-geometry-api)
+BuildRequires:  mvn(org.apache.parquet:parquet-hadoop)
 BuildRequires:  mvn(org.jline:jline)
 BuildRequires:  mvn(joda-time:joda-time)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 9.4.58.v20250814
@@ -152,6 +155,9 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep com.zaxxer:HikariCP standalone-metastore/metastore-common/pom.xml
 %pom_remove_dep javolution:javolution standalone-metastore/metastore-common/pom.xml
 %pom_remove_dep javolution:javolution common/pom.xml
+%pom_remove_dep com.carrotsearch:hppc serde/pom.xml
+%pom_remove_dep com.google.flatbuffers:flatbuffers-java serde/pom.xml
+%pom_remove_dep org.apache.parquet:parquet-hadoop serde/pom.xml
 %pom_remove_dep net.sf.jpam:jpam common/pom.xml
 %pom_remove_dep net.sf.jpam:jpam service/pom.xml
 %pom_remove_dep org.apache.logging.log4j:log4j-web common/pom.xml
