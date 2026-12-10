@@ -1409,7 +1409,9 @@ while i < len(lines):
         j=i+1
         while j < len(lines) and '</dependencySet>' not in lines[j]: j+=1
         block=''.join(lines[i:j+1])
-        if 'hive-contrib' not in block and 'org.apache.hive.hcatalog' not in block: out.extend(lines[i:j+1])
+        remove = ('<include>org.apache.hive:hive-contrib' in block
+                  or '<include>org.apache.hive.hcatalog:' in block)
+        if not remove: out.extend(lines[i:j+1])
         i=j+1
     else:
         out.append(lines[i]);i+=1
