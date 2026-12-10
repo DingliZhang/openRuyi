@@ -5,12 +5,11 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global hadoop_home   %{_libexecdir}/hadoop
-%global __requires_exclude ^libjvm\.so.*
 %global java_home     %{_libdir}/jvm/java-25-openjdk
 %global protobuf_home %{_libdir}/protobuf25
 
 %global __provides_exclude_from ^%{hadoop_home}/lib/native/
-%global __requires_exclude ^lib(hadoop|hdfs|hdfspp|nativetask)\\.so.*$
+%global __requires_exclude ^lib(jvm|hadoop|hdfs|hdfspp|nativetask)\\.so.*$
 
 Name:           hadoop
 Version:        3.5.0
