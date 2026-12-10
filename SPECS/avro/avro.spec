@@ -65,6 +65,7 @@ for prop in velocity.version=2.4.1 commons-text.version=1.14.0 commons-compress.
 done
 %pom_remove_plugin org.apache.rat:apache-rat-plugin || true
 %pom_remove_plugin org.apache.maven.plugins:maven-enforcer-plugin || true
+%pom_remove_plugin org.apache.maven.plugins:maven-enforcer-plugin lang/java/mapred || true
 %pom_remove_plugin org.apache.maven.plugins:maven-gpg-plugin || true
 %pom_remove_plugin org.apache.maven.plugins:maven-checkstyle-plugin lang/java || true
 %pom_remove_plugin com.diffplug.spotless:spotless-maven-plugin lang/java || true
