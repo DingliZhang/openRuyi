@@ -121,6 +121,8 @@ line clients and the native compression and filesystem libraries.
 %pom_disable_module hadoop-yarn-services hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-applications-catalog hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-applications-mawo hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
+%pom_remove_dep org.hsqldb:hsqldb hadoop-mapreduce-project/hadoop-mapreduce-examples/pom.xml
+rm -f hadoop-mapreduce-project/hadoop-mapreduce-examples/src/main/java/org/apache/hadoop/examples/DBCountPageView.java
 python3 - <<'PYHADOOPYARNAGG'
 import re
 p = 'hadoop-yarn-project/pom.xml'
