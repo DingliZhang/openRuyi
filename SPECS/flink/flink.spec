@@ -50,6 +50,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin) = 3.1.0
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl)
+BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
 BuildRequires:  mvn(org.scala-lang:scala-compiler:2.12.21)
@@ -346,6 +347,8 @@ PYFLINKJAVA25
 
 distribution=flink-dist/target/flink-%{version}-bin/flink-%{version}
 install -d %{buildroot}%{flink_home} %{buildroot}%{_sysconfdir}/flink %{buildroot}%{_bindir}
+cp "$(xmvn-resolve org.slf4j:slf4j-api:2.0.17)" "$distribution/lib/slf4j-api-2.0.17.jar"
+cp "$(xmvn-resolve org.apache.logging.log4j:log4j-slf4j2-impl:2.24.3)" "$distribution/lib/log4j-slf4j2-impl-2.24.3.jar"
 cp -a "$distribution/bin" "$distribution/lib" "$distribution/opt" "$distribution/plugins" %{buildroot}%{flink_home}/
 cp -a "$distribution/conf/." %{buildroot}%{_sysconfdir}/flink/
 ln -rs %{buildroot}%{_sysconfdir}/flink %{buildroot}%{flink_home}/conf
@@ -372,7 +375,9 @@ if ! java -cp "$dist/bin/bash-java-utils.jar:$distjar" org.apache.flink.runtime.
     exit 1
 fi
 cat bash-java-utils.txt
-if ! bash -x "$dist/bin/flink" --version > flink-version.txt 2>&1; then
+cp "$(xmvn-resolve org.slf4j:slf4j-api:2.0.17)" "$dist/lib/slf4j-api-2.0.17.jar"
+cp "$(xmvn-resolve org.apache.logging.log4j:log4j-slf4j2-impl:2.24.3)" "$dist/lib/log4j-slf4j2-impl-2.24.3.jar"
+if ! "$dist/bin/flink" --version > flink-version.txt 2>&1; then
     cat flink-version.txt
     exit 1
 fi
