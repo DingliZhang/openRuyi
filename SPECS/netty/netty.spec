@@ -85,6 +85,7 @@ cp -p %{SOURCE13} LICENSE
 # compression backends outside this bootstrap.  Keep the core HTTP codec.
 rm -rf modules/netty-codec-http/io/netty/handler/codec/http/websocketx
 rm -f modules/netty-codec-protobuf/io/netty/handler/codec/protobuf/*Nano.java
+sed -i '/com.google.protobuf.nano/d' modules/netty-codec-protobuf/io/netty/handler/codec/protobuf/ProtobufVarint32*.java # PROTOBUFNANOIMPORTS
 for file in \
     modules/netty-codec-http/io/netty/handler/codec/spdy/SpdyHeaderBlockJZlibEncoder.java \
     modules/netty-codec-http/io/netty/handler/codec/http/HttpContentDecompressor.java \
