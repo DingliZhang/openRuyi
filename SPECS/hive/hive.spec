@@ -72,6 +72,14 @@ BuildRequires:  mvn(io.jsonwebtoken:jjwt-impl)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson)
 BuildRequires:  mvn(org.apache.datasketches:datasketches-java)
 BuildRequires:  mvn(org.apache.datasketches:datasketches-memory)
+BuildRequires:  mvn(org.datanucleus:datanucleus-maven-plugin)
+BuildRequires:  mvn(com.zaxxer:HikariCP)
+BuildRequires:  mvn(com.cronutils:cron-utils)
+BuildRequires:  mvn(sqlline:sqlline)
+BuildRequires:  mvn(org.springframework:spring-core)
+BuildRequires:  mvn(org.springframework:spring-beans)
+BuildRequires:  mvn(org.springframework:spring-tx)
+BuildRequires:  mvn(org.springframework:spring-jdbc)
 BuildRequires:  mvn(org.jline:jline)
 BuildRequires:  mvn(joda-time:joda-time)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 9.4.58.v20250814
@@ -205,6 +213,11 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep javolution:javolution ql/pom.xml
 %pom_remove_dep javolution:javolution standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep javolution:javolution metastore/pom.xml
+%pom_remove_dep com.microsoft.sqlserver:mssql-jdbc standalone-metastore/metastore-server/pom.xml
+%pom_remove_dep com.oracle.database.jdbc:ojdbc8 standalone-metastore/metastore-server/pom.xml
+%pom_remove_dep com.mysql:mysql-connector-j standalone-metastore/metastore-server/pom.xml
+%pom_remove_dep org.mariadb.jdbc:mariadb-java-client standalone-metastore/metastore-server/pom.xml
+%pom_remove_dep org.postgresql:postgresql standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep org.codehaus.groovy:groovy-all ql/pom.xml
 %pom_remove_dep com.amazonaws.secretsmanager:aws-secretsmanager-caching-java ql/pom.xml
 %pom_remove_dep org.graalvm.js:js ql/pom.xml
