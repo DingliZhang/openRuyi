@@ -48,6 +48,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin) = 3.1.0
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
@@ -98,6 +99,19 @@ if '<artifactId>commons-io</artifactId>' not in s:
     s = s.replace('\n\t\t<!-- Table ecosystem and filesystem connector -->', dep + '\n\t\t<!-- Table ecosystem and filesystem connector -->')
 open(p, 'w').write(s)
 PYFLINKCSV
+python3 - <<'PYFLINKANTRUN'
+import pathlib
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    s2 = s.replace('<artifactId>maven-antrun-plugin</artifactId>
+					<version>1.7</version>', '<artifactId>maven-antrun-plugin</artifactId>
+					<version>3.1.0</version>')
+    s2 = s2.replace('<artifactId>maven-antrun-plugin</artifactId>
+			<version>1.7</version>', '<artifactId>maven-antrun-plugin</artifactId>
+			<version>3.1.0</version>')
+    if s2 != s:
+        path.write_text(s2)
+PYFLINKANTRUN
 python3 - <<'PYFLINKLOG4J'
 import pathlib
 for path in pathlib.Path('.').rglob('pom.xml'):
