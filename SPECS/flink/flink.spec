@@ -116,6 +116,24 @@ for path in pathlib.Path('.').rglob('pom.xml'):
     if s2 != s:
         path.write_text(s2)
 PYFLINKLOG4J
+python3 - <<'PYFLINKEXAMPLES'
+import pathlib
+import re
+p = pathlib.Path('flink-examples/flink-examples-streaming/pom.xml')
+s = p.read_text()
+def drop_dependency(match):
+    return '' if match.group(1) in {'flink-connector-kafka', 'jcuda', 'jcublas'} else match.group(0)
+s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>[^<]+</groupId>\s*<artifactId>([^<]+)</artifactId>.*?</dependency>', drop_dependency, s)
+s = re.sub(r'(?ms)\s*<execution>\s*<id>MatrixVectorMul</id>.*?</execution>', '', s)
+p.write_text(s)
+for rel in (
+    'flink-examples/flink-examples-streaming/src/main/java/org/apache/flink/streaming/examples/statemachine/StateMachineExample.java',
+    'flink-examples/flink-examples-streaming/src/main/java/org/apache/flink/streaming/examples/gpu/MatrixVectorMul.java',
+):
+    path = pathlib.Path(rel)
+    if path.exists():
+        path.unlink()
+PYFLINKEXAMPLES
 %pom_disable_module flink-quickstart
 %pom_disable_module flink-python
 %pom_disable_module flink-walkthroughs
