@@ -762,7 +762,20 @@ for child in saml_dir.iterdir():
         child.unlink()
 print('saml-and-jsp-trimmed')
 PYHIVESAMLTRIM
+python3 - <<'PYHIVEBEELINETERM'
+from pathlib import Path
+p = Path('beeline/src/java/org/apache/hive/beeline/BeeLine.java')
+s = p.read_text()
+old = '      terminal = TerminalBuilder.builder().system(true).dumb(false).streams(System.in, System.err).build();'
+nl = chr(10)
+new = '      try {' + nl + '        terminal = TerminalBuilder.builder().system(true).dumb(false).streams(System.in, System.err).build();' + nl + '      } catch (IllegalStateException e) {' + nl + '        terminal = TerminalBuilder.builder().system(true).dumb(true).streams(System.in, System.err).build();' + nl + '      }'
+assert old in s
+s = s.replace(old, new, 1)
+p.write_text(s)
+print('beeline-terminal-fallback-added')
+PYHIVEBEELINETERM
 python3 - <<'PYHIVEQLTRIM'
+
 from pathlib import Path
 # Remove optional Ranger replication tasks whose REST/model implementation was trimmed.
 for name in ['RangerDenyTask.java', 'RangerDumpTask.java', 'RangerLoadTask.java']:
@@ -1471,7 +1484,6 @@ done
 %check
 export JAVA_HOME=%{java_home}
 export HADOOP_HOME=%{_libexecdir}/hadoop
-export JAVA_TOOL_OPTIONS="-Dorg.jline.terminal.dumb=true"
 "$PWD/packaging/target/apache-hive-%{version}-bin/apache-hive-%{version}-bin/bin/beeline" --help > beeline-help.txt 2>&1 || true
 if ! grep -F -- "-u <database url>" beeline-help.txt; then
     cat beeline-help.txt
