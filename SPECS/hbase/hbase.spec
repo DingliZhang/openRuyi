@@ -88,6 +88,7 @@ on the Hadoop Distributed File System.
 %pom_remove_plugin -r org.apache.maven.plugins:maven-enforcer-plugin
 %pom_remove_plugin -r net.revelc.code:warbucks-maven-plugin
 %pom_remove_plugin -r org.apache.maven.plugins:maven-remote-resources-plugin
+%pom_remove_plugin org.codehaus.mojo:exec-maven-plugin hbase-thrift/pom.xml
 python3 - <<'PYHBASEREMOTE'
 p = 'pom.xml'
 s = open(p).read()
