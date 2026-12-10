@@ -236,7 +236,7 @@ java -cp "$antlr4_cp" org.antlr.v4.Tool -visitor \
     -package org.apache.hive.hplsql \
     -o hplsql/target/generated-sources/antlr4 \
     hplsql/src/main/antlr4/org/apache/hive/hplsql/Hplsql.g4
-test -f hplsql/target/generated-sources/antlr4/HplsqlParser.java
+find hplsql/target/generated-sources/antlr4 -name HplsqlParser.java | grep -q .
 python3 - <<'PYHIVEPROTOCSRC'
 p = 'llap-common/pom.xml'
 s = open(p).read()
@@ -668,6 +668,23 @@ s = s.replace(old, new, 1)
 assert 'org.pac4j' not in s and 'HiveSaml' not in s and 'TokenCredentials' not in s
 p.write_text(s)
 
+p = Path('service/src/java/org/apache/hive/service/cli/thrift/ThriftHttpCLIService.java')
+s = p.read_text()
+for line in [
+    'import org.apache.hive.service.auth.saml.HiveSamlHttpServlet;\n',
+    'import org.apache.hive.service.auth.saml.HiveSamlUtils;\n',
+]:
+    assert line in s, line
+    s = s.replace(line, '')
+old = '''      if (AuthType.isSamlAuthMode(hiveConf)) {
+        String ssoPath = HiveSamlUtils.getCallBackPath(hiveConf);
+        context.addServlet(new ServletHolder(new HiveSamlHttpServlet(hiveConf)), ssoPath);
+      }
+'''
+assert old in s
+s = s.replace(old, '', 1)
+assert 'HiveSaml' not in s
+p.write_text(s)
 p = Path('service/src/java/org/apache/hive/service/server/HiveServer2.java')
 s = p.read_text()
 s = s.replace('import org.apache.hive.service.auth.saml.HiveSaml2Client;\n', '')
