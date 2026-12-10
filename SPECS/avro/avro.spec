@@ -30,6 +30,11 @@ BuildRequires:  mvn(org.apache.maven.shared:file-management)
 BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.tukaani:xz)
+BuildRequires:  mvn(javax.servlet:javax.servlet-api)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-client)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
 
 %description
 Apache Avro is a data serialization system. This package builds the core Java
@@ -42,7 +47,7 @@ available in openRuyi.
 rm -f .mvn/extensions.xml
 rm lang/java/avro/src/main/java/org/apache/avro/file/{SnappyCodec,ZstandardCodec,ZstandardLoader}.java
 rm lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java
-for module in android ipc ipc-jetty ipc-netty trevni tools mapred protobuf thrift archetypes grpc integration-test perf; do
+for module in android ipc-netty trevni tools protobuf thrift archetypes grpc integration-test perf; do
     %pom_disable_module "$module" lang/java
 done
 %pom_remove_dep com.fasterxml.jackson:jackson-bom lang/java || true
@@ -50,7 +55,7 @@ done
 %pom_change_dep :jackson-databind com.fasterxml.jackson.core:jackson-databind:2.14.3 lang/java/avro
 %pom_change_dep :jackson-databind com.fasterxml.jackson.core:jackson-databind:2.14.3 lang/java/compiler
 sed -i 's|<packaging>bundle</packaging>|<packaging>jar</packaging>|' \
-    lang/java/avro/pom.xml lang/java/compiler/pom.xml
+    lang/java/avro/pom.xml lang/java/compiler/pom.xml lang/java/ipc/pom.xml lang/java/ipc-jetty/pom.xml lang/java/mapred/pom.xml
 %pom_xpath_set pom:properties/pom:maven-plugin-plugin.version 3.9.0
 %pom_xpath_set pom:properties/pom:maven-surefire-plugin.version 3.2.2
 for prop in velocity.version=2.4.1 commons-text.version=1.14.0 commons-compress.version=1.28.0 tukaani.version=1.12 maven-core.version=3.9.11 ant.version=1.10.15 javacc-plugin.version=3.0.1; do
@@ -81,6 +86,9 @@ done
 %mvn_compat_version org.apache.avro:avro %{version}
 %mvn_compat_version org.apache.avro:avro-compiler %{version}
 %mvn_compat_version org.apache.avro:avro-maven-plugin %{version}
+%mvn_compat_version org.apache.avro:avro-ipc %{version}
+%mvn_compat_version org.apache.avro:avro-ipc-jetty %{version}
+%mvn_compat_version org.apache.avro:avro-mapred %{version}
 javacc_jar=$(xmvn-resolve net.java.dev.javacc:javacc)
 install -d target/javacc
 java -cp "$javacc_jar" javacc \
@@ -88,7 +96,7 @@ java -cp "$javacc_jar" javacc \
     lang/java/compiler/src/main/javacc/org/apache/avro/compiler/idl/idl.jj
 install -pm 0644 target/javacc/*.java \
     lang/java/compiler/src/main/java/org/apache/avro/compiler/idl/
-%mvn_build -j -f -- -pl :avro,:avro-compiler,:avro-maven-plugin -am \
+%mvn_build -j -f -- -pl :avro,:avro-compiler,:avro-maven-plugin,:avro-ipc,:avro-ipc-jetty,:avro-mapred -am \
     -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
 
 %install
@@ -106,6 +114,7 @@ PYEOF
 jar tf lang/java/avro/target/avro-%{version}.jar | grep -Fx 'org/apache/avro/Schema.class'
 jar tf lang/java/compiler/target/avro-compiler-%{version}.jar | grep -Fx 'org/apache/avro/compiler/specific/SpecificCompiler.class'
 jar tf lang/java/maven-plugin/target/avro-maven-plugin-%{version}.jar | grep -Fx 'org/apache/avro/mojo/SchemaMojo.class'
+jar tf lang/java/mapred/target/avro-mapred-%{version}.jar | grep -Fx 'org/apache/avro/mapred/AvroJob.class'
 
 %files -f .mfiles
 %doc README.md
