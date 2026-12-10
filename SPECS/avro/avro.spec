@@ -31,7 +31,8 @@ BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.tukaani:xz)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-client)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 9.4.58.v20250814
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 9.4.58.v20250814
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 9.4.58.v20250814
@@ -79,6 +80,9 @@ done
 %pom_remove_dep com.github.luben:zstd-jni lang/java/avro || true
 %pom_remove_dep org.xerial.snappy:snappy-java lang/java/ipc || true
 %pom_remove_dep com.github.luben:zstd-jni lang/java/ipc || true
+%pom_remove_dep org.apache.hadoop:hadoop-client lang/java/mapred || true
+%pom_add_dep org.apache.hadoop:hadoop-common:3.5.0:provided lang/java/mapred
+%pom_add_dep org.apache.hadoop:hadoop-mapreduce-client-core:3.5.0:provided lang/java/mapred
 %pom_remove_dep org.hamcrest:hamcrest-library lang/java/avro || true
 %pom_remove_dep org.mockito:mockito-core lang/java/avro || true
 %pom_remove_dep org.apache.maven:maven-compat lang/java/maven-plugin || true
