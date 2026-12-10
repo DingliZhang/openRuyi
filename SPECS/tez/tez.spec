@@ -17,6 +17,7 @@ BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  protobuf25-compiler
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
