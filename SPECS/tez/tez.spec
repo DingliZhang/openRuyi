@@ -68,15 +68,7 @@ must therefore come from the same package build.
 python3 - <<'PYTEZREMOTE'
 p = 'pom.xml'
 s = open(p).read()
-plugin = '
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-remote-resources-plugin</artifactId>
-          <version>3.1.0</version>
-          <configuration>
-            <skip>true</skip>
-          </configuration>
-        </plugin>'
+plugin = '\n        <plugin>\n          <groupId>org.apache.maven.plugins</groupId>\n          <artifactId>maven-remote-resources-plugin</artifactId>\n          <version>3.1.0</version>\n          <configuration>\n            <skip>true</skip>\n          </configuration>\n        </plugin>'
 marker = s.find('<build>')
 plugins = s.find('<plugins>', marker)
 if plugins < 0:
