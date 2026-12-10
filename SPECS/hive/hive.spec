@@ -40,14 +40,27 @@ It includes the metastore, HiveServer2, and the Beeline command line client.
 
 %prep
 %autosetup -n apache-hive-%{version}-src
-%pom_remove_plugin -r :apache-rat-plugin
-%pom_remove_plugin -r :maven-checkstyle-plugin
-%pom_remove_plugin -r :spotbugs-maven-plugin
-%pom_remove_plugin -r :maven-enforcer-plugin
-%pom_remove_plugin -r :maven-javadoc-plugin
-%pom_remove_plugin -r :maven-source-plugin
-%pom_remove_plugin -r :jacoco-maven-plugin
-%pom_remove_plugin -r :modernizer-maven-plugin
+python3 - <<'PYHIVEQUALITY'
+import pathlib, re
+plugins = [
+    'apache-rat-plugin',
+    'maven-checkstyle-plugin',
+    'spotbugs-maven-plugin',
+    'maven-enforcer-plugin',
+    'maven-javadoc-plugin',
+    'maven-source-plugin',
+]
+for path in pathlib.Path('.').rglob('pom.xml'):
+    if 'target' in path.parts:
+        continue
+    s = path.read_text()
+    original = s
+    for artifact in plugins:
+        pattern = r'(?ms)^\s*<plugin>\s*(?:(?!</plugin>).)*?<artifactId>' + re.escape(artifact) + r'</artifactId>(?:(?!</plugin>).)*?</plugin>\s*'
+        s = re.sub(pattern, '', s)
+    if s != original:
+        path.write_text(s)
+PYHIVEQUALITY
 python3 - <<'PYHIVEREMOTE'
 p = 'pom.xml'
 s = open(p).read()
