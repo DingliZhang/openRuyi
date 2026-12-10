@@ -267,6 +267,13 @@ s = re.sub(
 )
 open(p, 'w').write(s)
 PYFLINKRUNTIME
+python3 - <<'PYFLINKDISTEXEC'
+import re
+p = 'flink-dist/pom.xml'
+s = open(p).read()
+s = re.sub(r'(?ms)^\s*<plugin>\s*<groupId>org\.codehaus\.mojo</groupId>\s*<artifactId>exec-maven-plugin</artifactId>.*?</plugin>\s*', '', s)
+open(p, 'w').write(s)
+PYFLINKDISTEXEC
 python3 - <<'PYFLINKCLI'
 p = 'flink-yarn/src/main/java/org/apache/flink/yarn/cli/AbstractYarnCli.java'
 s = open(p).read()
