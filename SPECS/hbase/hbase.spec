@@ -203,6 +203,18 @@ if '<artifactId>zookeeper</artifactId>' not in s:
     s = s.replace(needle, dep + needle, 1)
 open(p, 'w').write(s)
 PYHBASEZKDEP
+python3 - <<'PYHBASEMETRICSJMX'
+p = 'hbase-client/pom.xml'
+s = open(p).read()
+needle = '    <dependency>\n      <groupId>io.dropwizard.metrics</groupId>\n      <artifactId>metrics-core</artifactId>\n    </dependency>\n'
+if 'metrics-jmx' not in s:
+    extra = '    <dependency>\n      <groupId>io.dropwizard.metrics</groupId>\n      <artifactId>metrics-jmx</artifactId>\n      <version>4.2.37</version>\n    </dependency>\n'
+    s = s.replace(needle, needle + extra, 1)
+open(p, 'w').write(s)
+p = 'hbase-client/src/main/java/org/apache/hadoop/hbase/client/MetricsConnection.java'
+s = open(p).read().replace('import com.codahale.metrics.JmxReporter;', 'import com.codahale.metrics.jmx.JmxReporter;')
+open(p, 'w').write(s)
+PYHBASEMETRICSJMX
 python3 - <<'PYHBASETESTDEPS'
 import pathlib
 import re
