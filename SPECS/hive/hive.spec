@@ -212,17 +212,18 @@ def fix_async(match):
             args + ', ' + callback_result + ', ' + result_struct + '> {\n' +
             middle + 'public void start(')
 
-for path in pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/gen-javabean').rglob('*.java'):
+for path in (p for root in [pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/gen-javabean'), pathlib.Path('service-rpc/src/gen/thrift/gen-javabean')] for p in root.rglob('*.java')):
     s = path.read_text()
     s, sync_count = sync_pattern.subn(fix_sync, s)
     s, async_count = async_pattern.subn(fix_async, s)
     if sync_count or async_count:
         path.write_text(s)
 PYHIVETHRIFTGEN
-find standalone-metastore/metastore-common/src/gen/thrift/gen-javabean -name '*.java' -exec sed -i 's/protected boolean isOneway()/public boolean isOneway()/g' {} +
+find standalone-metastore/metastore-common/src/gen/thrift/gen-javabean service-rpc/src/gen/thrift/gen-javabean -name '*.java' -exec sed -i 's/protected boolean isOneway()/public boolean isOneway()/g' {} +
+find service-rpc/src/gen/thrift/gen-javabean -name '*.java' -exec sed -i '/^@javax.annotation.Generated(/d' {} +
 python3 - <<'PYHIVETHRIFTMAPS'
 import pathlib, re
-for path in pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/gen-javabean').rglob('*.java'):
+for path in (p for root in [pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/gen-javabean'), pathlib.Path('service-rpc/src/gen/thrift/gen-javabean')] for p in root.rglob('*.java')):
     s = path.read_text()
     s = re.sub(
         r'ProcessFunction<I, \? extends\s+org\.apache\.thrift\.TBase>',
