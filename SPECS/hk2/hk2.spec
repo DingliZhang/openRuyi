@@ -67,6 +67,7 @@ for artifact, xml in poms.items():
     open(artifact + '.pom', 'w').write(xml)
 PYEOF
 %build
+export PYTHONHASHSEED=0
 inject=$(xmvn-resolve org.glassfish.hk2.external:jakarta.inject:2.6.1)
 ann=$(xmvn-resolve jakarta.annotation:jakarta.annotation-api:1.3.5)
 jassist=$(xmvn-resolve org.javassist:javassist:3.30.2-GA)
@@ -105,6 +106,7 @@ jar --update --file target/hk2-locator.jar -C target/hk2-locator-services META-I
 %mvn_artifact hk2-utils.pom target/hk2-utils.jar
 %mvn_artifact hk2-locator.pom target/hk2-locator.jar
 %install
+export PYTHONHASHSEED=0
 %mvn_install
 %check
 jar tf target/hk2-api.jar | grep -Fx 'org/glassfish/hk2/api/Factory.class'
