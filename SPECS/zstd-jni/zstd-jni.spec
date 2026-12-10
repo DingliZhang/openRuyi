@@ -4,6 +4,11 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 %global upstream_version 1.5.7-6
+%ifarch x86_64
+%global zstd_java_arch amd64
+%else
+%global zstd_java_arch %{_target_cpu}
+%endif
 Name:           zstd-jni
 Version:        1.5.7.6
 Release:        %autorelease
@@ -19,7 +24,7 @@ BuildRequires:  cmake
 BuildRequires:  gcc
 BuildRequires:  make
 %description
-Java bindings and native Linux x86_64 library for Zstandard compression.
+Java bindings and native Linux library for Zstandard compression.
 %prep
 %autosetup -n zstd-jni-%{upstream_version}
 cat > src/main/java/com/github/luben/zstd/util/ZstdVersion.java <<'JAVA'
@@ -40,15 +45,36 @@ export JAVA_HOME=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")
 (cd target/native-build && cmake ../../ && make %{?_smp_mflags})
 find src/main/java -type f -name '*.java' ! -name module-info.java -print | LC_ALL=C sort > target/java-sources
 javac --release 11 -encoding UTF-8 -d target/classes @target/java-sources
-install -d target/classes/linux/amd64
-cp -p target/native-build/libzstd-jni-%{upstream_version}.so target/classes/linux/amd64/
+install -d target/classes/linux/%{zstd_java_arch}
+cp -p target/native-build/libzstd-jni-%{upstream_version}.so target/classes/linux/%{zstd_java_arch}/
 jar --create --file target/zstd-jni.jar -C target/classes .
 %mvn_artifact zstd-jni.pom target/zstd-jni.jar
 %install
 %mvn_install
 %check
-jar tf target/zstd-jni.jar | grep -Fx 'linux/amd64/libzstd-jni-1.5.7-6.so'
+jar tf target/zstd-jni.jar | grep -Fx 'linux/%{zstd_java_arch}/libzstd-jni-1.5.7-6.so'
 jar tf target/zstd-jni.jar | grep -Fx 'com/github/luben/zstd/Zstd.class'
+cat > TestZstd.java <<'JAVA'
+import com.github.luben.zstd.Zstd;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+public class TestZstd {
+    public static void main(String[] args) throws Exception {
+        byte[] input = "openruyi-zstd-jni-check".getBytes(StandardCharsets.UTF_8);
+        byte[] compressedBuffer = new byte[input.length + 512];
+        long compressedSize = Zstd.compress(compressedBuffer, input, 3);
+        byte[] compressed = Arrays.copyOf(compressedBuffer, (int) compressedSize);
+        byte[] output = new byte[input.length];
+        long outputSize = Zstd.decompress(output, compressed);
+        if (outputSize != input.length || !Arrays.equals(input, output)) {
+            throw new IllegalStateException("zstd round trip failed");
+        }
+    }
+}
+JAVA
+javac -cp target/zstd-jni.jar TestZstd.java
+java -cp target/zstd-jni.jar:. TestZstd
 %files -f .mfiles
 %license LICENSE
 %changelog
