@@ -27,7 +27,7 @@ BuildRequires:  maven-local
 BuildRequires:  unzip
 BuildRequires:  mvn(org.glassfish.hk2.external:jakarta.inject) = 2.6.1
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.5
-BuildRequires:  mvn(org.javassist:javassist) = 3.30.2-GA
+BuildRequires:  mvn(org.javassist:javassist) = 3.30.2.GA
 %description
 HK2 dependency injection framework used by Jersey 2. Optional validation and
 OSGi discovery support are omitted; the non-OSGi ServiceLoader API is retained.

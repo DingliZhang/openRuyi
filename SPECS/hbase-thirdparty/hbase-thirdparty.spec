@@ -44,7 +44,7 @@ BuildRequires:  mvn(org.glassfish.hk2.external:jakarta.inject) = 2.6.1
 BuildRequires:  mvn(org.glassfish.hk2:hk2-api) = 2.6.1
 BuildRequires:  mvn(org.glassfish.hk2:hk2-utils) = 2.6.1
 BuildRequires:  mvn(org.glassfish.hk2:hk2-locator) = 2.6.1
-BuildRequires:  mvn(org.javassist:javassist) = 3.30.2-GA
+BuildRequires:  mvn(org.javassist:javassist) = 3.30.2.GA
 BuildRequires:  mvn(com.google.code.gson:gson) = 2.9.0
 BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java) = 4.34.0

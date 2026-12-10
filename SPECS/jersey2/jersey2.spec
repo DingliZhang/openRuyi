@@ -44,7 +44,7 @@ BuildRequires:  mvn(org.codehaus.jettison:jettison) = 1.5.4
 BuildRequires:  mvn(org.glassfish.hk2:hk2-api) = 2.6.1
 BuildRequires:  mvn(org.glassfish.hk2:hk2-utils) = 2.6.1
 BuildRequires:  mvn(org.glassfish.hk2:hk2-locator) = 2.6.1
-BuildRequires:  mvn(org.javassist:javassist) = 3.30.2-GA
+BuildRequires:  mvn(org.javassist:javassist) = 3.30.2.GA
 %description
 Jersey 2 common, client, server, and servlet container modules built from
 upstream sources. JPA persistence-unit injection is omitted; the remaining
