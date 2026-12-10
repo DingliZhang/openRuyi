@@ -171,6 +171,7 @@ omitted = (
     'flink-table-api-java-uber',
     'flink-table-runtime',
     'flink-table-planner-loader',
+    'flink-table-planner_',
     'flink-sql-client',
     'flink-examples-table_',
     'flink-external-resource-gpu',
