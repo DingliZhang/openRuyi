@@ -175,7 +175,22 @@ for spec in javax.jdo:jdo datanucleus-core:core datanucleus-api-jdo:api datanucl
     src=${spec%%:*}
     dst=${spec##*:}
     (cd "$src" && find . -type f ! -name '*.java' -print0 | tar --null -cf - -T -) | (cd "target/$dst-classes" && tar -xf -)
-    jar --create --file "target/$dst.jar" -C "target/$dst-classes" .
+    # DataNucleus only accepts plugin.xml from bundles whose symbolic name
+    # starts with org.datanucleus when user bundles are disallowed.
+    symbolic=$dst
+    case $dst in
+        core) symbolic='org.datanucleus' ;;
+        api) symbolic='org.datanucleus.api.jdo' ;;
+        rdbms) symbolic='org.datanucleus.store.rdbms' ;;
+        jdo) symbolic='javax.jdo' ;;
+    esac
+    cat > "target/$dst.MANIFEST.MF" <<EOF_MANIFEST
+Manifest-Version: 1.0
+Bundle-SymbolicName: $symbolic;singleton:=true
+Bundle-Version: 6.0
+
+EOF_MANIFEST
+    jar --create --file "target/$dst.jar" --manifest "target/$dst.MANIFEST.MF" -C "target/$dst-classes" .
 done
 cat > javax.transaction.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>javax.transaction</groupId><artifactId>javax.transaction-api</artifactId><version>1.3</version><packaging>jar</packaging></project>
