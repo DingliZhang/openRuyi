@@ -55,7 +55,7 @@ BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
-BuildRequires:  mvn(org.apache.commons:commons-lang)
+BuildRequires:  mvn(commons-lang:commons-lang)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
@@ -143,7 +143,7 @@ compile asm ''
 compile accessors 'target/asm.jar'
 compile jsonsmart 'target/asm.jar:target/accessors.jar'
 compile jsonpath "target/jsonsmart.jar:target/accessors.jar:target/asm.jar:$jackson_cp:$slf4j"
-compile agg "$(xmvn-resolve org.apache.commons:commons-lang):$(xmvn-resolve commons-logging:commons-logging)"
+compile agg "$(xmvn-resolve commons-lang:commons-lang):$(xmvn-resolve commons-logging:commons-logging)"
 compile uzay "$(xmvn-resolve com.google.guava:guava):$(xmvn-resolve org.apache.commons:commons-lang3)"
 compile commonscompiler ''
 compile janino 'target/commonscompiler.jar'
