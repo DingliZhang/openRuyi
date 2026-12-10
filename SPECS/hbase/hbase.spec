@@ -26,6 +26,7 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-protobuf)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin) = 3.1.0
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
@@ -53,6 +54,11 @@ on the Hadoop Distributed File System.
 %pom_remove_plugin -r org.apache.maven.plugins:maven-source-plugin
 %pom_remove_plugin -r org.apache.maven.plugins:maven-site-plugin
 %pom_remove_plugin -r org.jacoco:jacoco-maven-plugin
+%pom_remove_plugin -r org.codehaus.mojo:buildnumber-maven-plugin
+%pom_remove_plugin -r com.diffplug.spotless:spotless-maven-plugin
+sed -i -e 's|<maven.antrun.version>1.8</maven.antrun.version>|<maven.antrun.version>3.1.0</maven.antrun.version>|' \
+    -e 's|<license.bundles.dependencies>true</license.bundles.dependencies>|\0\n    <build.year>2026</build.year>|' pom.xml
+grep -q '<build.year>' pom.xml || sed -i 's|</properties>|    <build.year>2026</build.year>\n  </properties>|' pom.xml
 %pom_remove_dep org.apache.hbase:hbase-shell hbase-assembly/pom.xml
 python3 - <<'PYHBASEMODEL'
 import re
