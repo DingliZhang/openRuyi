@@ -19,7 +19,6 @@ BuildArch:      noarch
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.luben:zstd-jni)
-BuildRequires:  mvn(org.apache.thrift:libthrift) = 0.23.0
 BuildRequires:  mvn(javax.servlet:javax.servlet-api) = 4.0.1
 BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 9.4.58.v20250814
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 9.4.58.v20250814
@@ -78,7 +77,6 @@ cat > pom.xml <<'POMROOT'
     <module>hbase-shaded-netty</module>
     <module>hbase-shaded-miscellaneous</module>
     <module>hbase-shaded-gson</module>
-    <module>hbase-shaded-thrift</module>
     <module>hbase-shaded-jetty</module>
     <module>hbase-shaded-jersey</module>
     <module>hbase-unsafe</module>
@@ -90,7 +88,7 @@ cat > pom.xml <<'POMROOT'
 </project>
 POMROOT
 
-mkdir -p hbase-shaded-protobuf hbase-shaded-netty hbase-shaded-miscellaneous hbase-shaded-thrift hbase-shaded-jetty hbase-shaded-jersey
+mkdir -p hbase-shaded-protobuf hbase-shaded-netty hbase-shaded-miscellaneous hbase-shaded-jetty hbase-shaded-jersey
 
 cat > hbase-shaded-protobuf/pom.xml <<'POMPB'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
@@ -340,25 +338,6 @@ cat > hbase-unsafe/pom.xml <<'POMUNSAFE'
 POMUNSAFE
 
 
-cat > hbase-shaded-thrift/pom.xml <<'POMTHRIFT'
-<project xmlns="http://maven.apache.org/POM/4.0.0">
-  <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>org.apache.hbase.thirdparty</groupId><artifactId>hbase-thirdparty</artifactId><version>4.1.14</version></parent>
-  <artifactId>hbase-shaded-thrift</artifactId>
-  <dependencies>
-    <dependency><groupId>org.apache.thrift</groupId><artifactId>libthrift</artifactId><version>0.23.0</version></dependency>
-  </dependencies>
-  <build><plugins><plugin>
-    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-shade-plugin</artifactId><version>3.6.2</version>
-    <executions><execution><phase>package</phase><goals><goal>shade</goal></goals><configuration>
-      <artifactSet><includes><include>org.apache.thrift:libthrift</include></includes></artifactSet>
-      <relocations><relocation><pattern>org.apache.thrift</pattern><shadedPattern>org.apache.hbase.thirdparty.org.apache.thrift</shadedPattern></relocation></relocations>
-      <transformers><transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/></transformers>
-    </configuration></execution></executions>
-  </plugin></plugins></build>
-</project>
-POMTHRIFT
-
 cat > hbase-shaded-jetty/pom.xml <<'POMJETTY'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
@@ -448,8 +427,6 @@ jar tf hbase-shaded-netty/target/hbase-shaded-netty-%{version}.jar | grep -F 'or
 jar tf hbase-shaded-miscellaneous/target/hbase-shaded-miscellaneous-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/com/google/common/collect/ImmutableList.class'
 jar tf hbase-shaded-miscellaneous/target/hbase-shaded-miscellaneous-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/org/apache/commons/collections4/IterableUtils.class'
 jar tf hbase-shaded-gson/target/hbase-shaded-gson-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/com/google/gson/Gson.class'
-jar tf hbase-shaded-thrift/target/hbase-shaded-thrift-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/org/apache/thrift/TBase.class'
-jar tf hbase-shaded-thrift/target/hbase-shaded-thrift-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/org/apache/thrift/transport/THttpClient.class'
 jar tf hbase-shaded-jetty/target/hbase-shaded-jetty-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/org/eclipse/jetty/server/Server.class'
 jar tf hbase-shaded-jersey/target/hbase-shaded-jersey-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/org/glassfish/jersey/server/ResourceConfig.class'
 jar tf hbase-shaded-jersey/target/hbase-shaded-jersey-%{version}.jar | grep -F 'org/apache/hbase/thirdparty/org/glassfish/hk2/api/Factory.class'
