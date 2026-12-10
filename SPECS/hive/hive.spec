@@ -85,6 +85,7 @@ BuildRequires:  mvn(org.springframework:spring-core)
 BuildRequires:  mvn(org.springframework:spring-beans)
 BuildRequires:  mvn(org.springframework:spring-tx)
 BuildRequires:  mvn(org.springframework:spring-jdbc)
+BuildRequires:  mvn(com.nimbusds:oauth2-oidc-sdk)
 BuildRequires:  mvn(org.jline:jline)
 BuildRequires:  mvn(joda-time:joda-time)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 9.4.58.v20250814
@@ -223,6 +224,7 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep com.mysql:mysql-connector-j standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep org.mariadb.jdbc:mariadb-java-client standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep org.postgresql:postgresql standalone-metastore/metastore-server/pom.xml
+%pom_remove_dep org.pac4j:pac4j-core standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep org.codehaus.groovy:groovy-all ql/pom.xml
 %pom_remove_dep com.amazonaws.secretsmanager:aws-secretsmanager-caching-java ql/pom.xml
 %pom_remove_dep org.graalvm.js:js ql/pom.xml
@@ -385,6 +387,44 @@ assert 'groovy.' not in s
 p.write_text(s)
 print('heavy-optional-trimmed')
 PYHIVEHEAVYTRIM
+python3 - <<'PYHIVEPAC4J'
+from pathlib import Path
+p = Path('standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/ServletSecurity.java')
+s = p.read_text()
+for line in [
+    'import org.pac4j.core.context.JEEContext;\n',
+    'import org.pac4j.core.credentials.TokenCredentials;\n',
+    'import org.pac4j.core.credentials.extractor.BearerAuthExtractor;\n',
+    'import java.util.Optional;\n',
+]:
+    s = s.replace(line, '')
+old = '''  private String extractBearerToken(HttpServletRequest request,
+                                    HttpServletResponse response) {
+    BearerAuthExtractor extractor = new BearerAuthExtractor();
+    Optional<TokenCredentials> tokenCredentials = extractor.extract(new JEEContext(
+        request, response));
+    return tokenCredentials.map(TokenCredentials::getToken).orElse(null);
+  }
+'''
+new = '''  private String extractBearerToken(HttpServletRequest request,
+                                    HttpServletResponse response) {
+    String authorization = request.getHeader("Authorization");
+    if (authorization == null) {
+      return null;
+    }
+    String prefix = "Bearer ";
+    if (!authorization.regionMatches(true, 0, prefix, 0, prefix.length())) {
+      return null;
+    }
+    String token = authorization.substring(prefix.length()).trim();
+    return token.isEmpty() ? null : token;
+  }
+'''
+assert old in s, 'Bearer extraction anchor not found'
+s = s.replace(old, new, 1)
+assert 'org.pac4j' not in s and 'TokenCredentials' not in s
+p.write_text(s)
+PYHIVEPAC4J
 python3 - <<'PYHIVELLAPZKTRIM'
 from pathlib import Path
 # The reduced Hadoop client artifact intentionally does not carry Hadoop's
