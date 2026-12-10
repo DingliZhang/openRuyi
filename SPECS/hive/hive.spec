@@ -229,6 +229,7 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep org.immutables:value-annotations ql/pom.xml
 %pom_remove_dep stax:stax-api ql/pom.xml
 %pom_remove_dep org.apache.ivy:ivy ql/pom.xml
+%pom_remove_dep com.sun.jersey.contribs:jersey-multipart ql/pom.xml
 %pom_remove_dep org.pac4j:pac4j-core standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep org.codehaus.groovy:groovy-all ql/pom.xml
 %pom_remove_dep com.amazonaws.secretsmanager:aws-secretsmanager-caching-java ql/pom.xml
@@ -369,6 +370,13 @@ p = Path('ql/src/java/org/apache/hadoop/hive/ql/exec/repl/atlas')
 if p.exists():
     shutil.rmtree(p)
 PYHIVEATLASIMPL
+python3 - <<'PYHIVERANGERTRIM'
+from pathlib import Path
+import shutil
+p = Path('ql/src/java/org/apache/hadoop/hive/ql/exec/repl/ranger')
+if p.exists():
+    shutil.rmtree(p)
+PYHIVERANGERTRIM
 python3 - <<'PYHIVEHEAVYTRIM'
 from pathlib import Path
 
