@@ -1,0 +1,30 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java b/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java
+--- a/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java
++++ b/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java
+@@ -249,8 +249,8 @@ public class AuthenticationFilter implements Filter {
+       provider = new RandomSignerSecretProvider();
+       provider.init(config, ctx, validity);
+     } else if ("zookeeper".equals(name)) {
+-      provider = new ZKSignerSecretProvider();
+-      provider.init(config, ctx, validity);
++      throw new UnsupportedOperationException(
++          "The ZooKeeper signer secret provider is not available");
+     } else {
+       provider = (SignerSecretProvider) Thread.currentThread().
+           getContextClassLoader().loadClass(name).newInstance();
+@@ -295,9 +295,8 @@ public class AuthenticationFilter implements Filter {
+    */
+   protected boolean isCustomSignerSecretProvider() {
+     Class<?> clazz = secretProvider.getClass();
+-    return clazz != FileSignerSecretProvider.class && clazz !=
+-        RandomSignerSecretProvider.class && clazz != ZKSignerSecretProvider
+-        .class;
++    return clazz != FileSignerSecretProvider.class &&
++        clazz != RandomSignerSecretProvider.class;
+   }
+ 
+   /**

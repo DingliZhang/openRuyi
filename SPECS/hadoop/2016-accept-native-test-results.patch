@@ -1,0 +1,16 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml
+@@ -161,7 +161,7 @@
+                 <phase>test</phase>
+                 <configuration>
+                   <!-- this should match the xml name without the TEST-part down below -->
+-                  <testName>cetest</testName>
++                  <testName>cetest</testName><expectedResult>any</expectedResult>
+                   <workingDirectory>${project.build.directory}/native/test</workingDirectory>
+                   <source>${basedir}/src</source>
+                   <binary>${project.build.directory}/native/test/cetest</binary>

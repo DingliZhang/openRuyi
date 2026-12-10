@@ -1,0 +1,20 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hadoop-hdfs-project/hadoop-hdfs/pom.xml b/hadoop-hdfs-project/hadoop-hdfs/pom.xml
+--- a/hadoop-hdfs-project/hadoop-hdfs/pom.xml
++++ b/hadoop-hdfs-project/hadoop-hdfs/pom.xml
+@@ -148,9 +148,9 @@
+       <scope>compile</scope>
+     </dependency>
+     <dependency>
+-      <groupId>com.google.code.findbugs</groupId>
+-      <artifactId>findbugs</artifactId>
+-      <version>3.0.1</version>
++      <groupId>com.github.spotbugs</groupId>
++      <artifactId>spotbugs-annotations</artifactId>
++      <version>4.9.3</version>
+       <scope>provided</scope>
+       <exclusions>
+         <exclusion>

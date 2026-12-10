@@ -1,0 +1,16 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hadoop-maven-plugins/src/main/java/org/apache/hadoop/maven/plugin/versioninfo/VersionInfoMojo.java b/hadoop-maven-plugins/src/main/java/org/apache/hadoop/maven/plugin/versioninfo/VersionInfoMojo.java
+--- a/hadoop-maven-plugins/src/main/java/org/apache/hadoop/maven/plugin/versioninfo/VersionInfoMojo.java
++++ b/hadoop-maven-plugins/src/main/java/org/apache/hadoop/maven/plugin/versioninfo/VersionInfoMojo.java
+@@ -96,7 +96,7 @@ public class VersionInfoMojo extends AbstractMojo {
+   private String getBuildTime() {
+     DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'");
+     dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+-    return dateFormat.format(new Date());
++    return dateFormat.format(new Date(0L));
+   }
+   private List<String> scmOut;
+ 

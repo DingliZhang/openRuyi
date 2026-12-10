@@ -1,0 +1,113 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hadoop-common-project/pom.xml b/hadoop-common-project/pom.xml
+--- a/hadoop-common-project/pom.xml
++++ b/hadoop-common-project/pom.xml
+@@ -29,9 +29,6 @@
+     <module>hadoop-auth</module>
+     <module>hadoop-common</module>
+     <module>hadoop-annotations</module>
+-    <module>hadoop-nfs</module>
+-    <module>hadoop-minikdc</module>
+-    <module>hadoop-kms</module>
+     <module>hadoop-registry</module>
+   </modules>
+ 
+diff --git a/hadoop-hdfs-project/pom.xml b/hadoop-hdfs-project/pom.xml
+--- a/hadoop-hdfs-project/pom.xml
++++ b/hadoop-hdfs-project/pom.xml
+@@ -28,9 +28,6 @@
+   <modules>
+     <module>hadoop-hdfs</module>
+     <module>hadoop-hdfs-client</module>
+-    <module>hadoop-hdfs-native-client</module>
+-    <module>hadoop-hdfs-httpfs</module>
+-    <module>hadoop-hdfs-nfs</module>
+     </modules>
+ 
+   <build>
+diff --git a/hadoop-project/pom.xml b/hadoop-project/pom.xml
+--- a/hadoop-project/pom.xml
++++ b/hadoop-project/pom.xml
+@@ -1405,27 +1405,7 @@
+           </exclusion>
+         </exclusions>
+       </dependency>
+-      <dependency>
+-        <groupId>org.apache.hbase</groupId>
+-        <artifactId>hbase-client</artifactId>
+-        <version>${hbase.version}</version>
+-        <exclusions>
+-          <!-- exclude jdk.tools (1.7) as we're not managing it -->
+-          <exclusion>
+-            <groupId>jdk.tools</groupId>
+-            <artifactId>jdk.tools</artifactId>
+-          </exclusion>
+-          <exclusion>
+-            <groupId>org.apache.yetus</groupId>
+-            <artifactId>audience-annotations</artifactId>
+-          </exclusion>
+-          <exclusion>
+-            <groupId>com.google.protobuf</groupId>
+-            <artifactId>protobuf-java</artifactId>
+-          </exclusion>
+-        </exclusions>
+-      </dependency>
+-      <dependency>
++<dependency>
+         <groupId>org.apache.hbase</groupId>
+         <artifactId>hbase-server</artifactId>
+         <version>${hbase.version}</version>
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/pom.xml b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/pom.xml
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/pom.xml
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/pom.xml
+@@ -108,24 +108,7 @@
+             </exclusion>
+           </exclusions>
+         </dependency>
+-
+-        <dependency>
+-          <groupId>org.apache.hbase</groupId>
+-          <artifactId>hbase-client</artifactId>
+-          <scope>provided</scope>
+-          <exclusions>
+-            <exclusion>
+-              <groupId>org.apache.hadoop</groupId>
+-              <artifactId>hadoop-mapreduce-client-core</artifactId>
+-            </exclusion>
+-            <exclusion>
+-              <groupId>com.google.guava</groupId>
+-              <artifactId>guava</artifactId>
+-            </exclusion>
+-          </exclusions>
+-        </dependency>
+-
+-        <!-- This is to work around the version divergence of
++<!-- This is to work around the version divergence of
+             org.jruby.jcodings:jcodings pulled in by hbase-client -->
+         <dependency>
+           <groupId>org.jruby.jcodings</groupId>
+diff --git a/hadoop-yarn-project/hadoop-yarn/pom.xml b/hadoop-yarn-project/hadoop-yarn/pom.xml
+--- a/hadoop-yarn-project/hadoop-yarn/pom.xml
++++ b/hadoop-yarn-project/hadoop-yarn/pom.xml
+@@ -211,7 +211,6 @@
+     <module>hadoop-yarn-registry</module>
+     <module>hadoop-yarn-ui</module>
+     <module>hadoop-yarn-capacity-scheduler-ui</module>
+-    <module>hadoop-yarn-csi</module>
+   </modules>
+   <!--  -->
+ </project>
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -158,7 +158,6 @@
+     <module>hadoop-mapreduce-project</module>
+     <module>hadoop-tools</module>
+     <module>hadoop-build-tools</module>
+-    <module>hadoop-cloud-storage-project</module>
+     <module>hadoop-dist</module>
+   </modules>
+ 

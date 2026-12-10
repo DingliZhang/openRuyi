@@ -25,6 +25,21 @@ Source0:        https://downloads.apache.org/hadoop/common/hadoop-%{version}/had
 Patch2000:      2000-use-system-googletest.patch
 # Downstream: exclude test fixtures from the distribution assemblies.
 Patch2001:      2001-skip-test-fixtures-in-assemblies.patch
+Patch2002:      2002-make-version-info-reproducible.patch
+Patch2003:      2003-trim-dist-layout.patch
+Patch2004:      2004-trim-yarn-aggregate-dependencies.patch
+Patch2005:      2005-use-spotbugs-annotations-in-hdfs.patch
+Patch2006:      2006-remove-moxy-mapreduce-integration.patch
+Patch2007:      2007-remove-test-dependencies-and-client-checks.patch
+Patch2008:      2008-adapt-security-optional-backends.patch
+Patch2009:      2009-trim-client-server-optional-integrations.patch
+Patch2010:      2010-disable-zookeeper-signer-provider.patch
+Patch2011:      2011-build-native-client-library-only.patch
+Patch2012:      2012-omit-cloud-native-and-hbase-modules.patch
+Patch2013:      2013-trim-federation-registry-and-nodemanager-integrations-part1.patch
+Patch2014:      2014-trim-federation-registry-and-nodemanager-integrations-part2.patch
+Patch2015:      2015-remove-native-test-executions.patch
+Patch2016:      2016-accept-native-test-results.patch
 
 BuildRequires:  boost-devel
 BuildRequires:  cmake
@@ -114,34 +129,16 @@ resource manager, and the MapReduce processing framework. It includes command
 line clients and the native compression and filesystem libraries.
 
 %prep
-%autosetup -n hadoop-%{version}-src -p1
-python3 - <<'PYHADOOPREPRODUCIBLE'
-p = 'hadoop-maven-plugins/src/main/java/org/apache/hadoop/maven/plugin/versioninfo/VersionInfoMojo.java'
-s = open(p).read()
-old = 'return dateFormat.format(new Date());'
-new = 'return dateFormat.format(new Date(0L));'
-if old not in s:
-    raise SystemExit('VersionInfoMojo timestamp expression not found')
-open(p, 'w').write(s.replace(old, new, 1))
-PYHADOOPREPRODUCIBLE
+%autosetup -n hadoop-%{version}-src -p1 -N
+%patch -P 2000 -p1
+%patch -P 2001 -p1
+%patch -P 2002 -p1
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_disable_module hadoop-minicluster
 %pom_disable_module hadoop-client-modules
 %pom_disable_module hadoop-auth-examples hadoop-common-project
 %pom_remove_dep org.apache.hadoop:hadoop-hdfs-native-client hadoop-dist/pom.xml
-python3 - <<'PYHADOOPDISTLAYOUT'
-p = 'dev-support/bin/dist-layout-stitching'
-s = open(p).read()
-for line in [
-    'run cp -pr "${ROOT}/hadoop-hdfs-project/hadoop-hdfs-httpfs/target/hadoop-hdfs-httpfs-${VERSION}"/* .\n',
-    'run cp -pr "${ROOT}/hadoop-common-project/hadoop-kms/target/hadoop-kms-${VERSION}"/* .\n',
-    'run cp -p "${ROOT}/hadoop-client-modules/hadoop-client-api/target/hadoop-client-api-${VERSION}.jar" share/hadoop/client/\n',
-    'run cp -p "${ROOT}/hadoop-client-modules/hadoop-client-runtime/target/hadoop-client-runtime-${VERSION}.jar" share/hadoop/client/\n',
-    'run cp -p "${ROOT}/hadoop-client-modules/hadoop-client-minicluster/target/hadoop-client-minicluster-${VERSION}.jar" share/hadoop/client/\n',
-]:
-    s = s.replace(line, '')
-open(p, 'w').write(s)
-PYHADOOPDISTLAYOUT
+%patch -P 2003 -p1
 %pom_disable_module hadoop-dynamometer hadoop-tools
 %pom_disable_module hadoop-archive-logs hadoop-tools
 %pom_disable_module hadoop-resourceestimator hadoop-tools
@@ -163,29 +160,7 @@ PYHADOOPDISTLAYOUT
 %pom_remove_dep org.hsqldb:hsqldb hadoop-mapreduce-project/hadoop-mapreduce-examples/pom.xml
 rm -f hadoop-mapreduce-project/hadoop-mapreduce-examples/src/main/java/org/apache/hadoop/examples/DBCountPageView.java
 sed -i '/pgd.addClass("dbcount", DBCountPageView.class/d' hadoop-mapreduce-project/hadoop-mapreduce-examples/src/main/java/org/apache/hadoop/examples/ExampleDriver.java
-python3 - <<'PYHADOOPYARNAGG'
-import re
-p = 'hadoop-yarn-project/pom.xml'
-s = open(p).read()
-omitted = {
-    'hadoop-yarn-server-resourcemanager',
-    'hadoop-yarn-server-router',
-    'hadoop-yarn-server-globalpolicygenerator',
-    'hadoop-yarn-services-core',
-    'hadoop-yarn-applications-catalog-webapp',
-    'hadoop-yarn-applications-distributedshell',
-    'hadoop-yarn-server-tests',
-    'hadoop-yarn-server-timelineservice-hbase-client',
-    'hadoop-yarn-csi',
-    'hadoop-yarn-server-timelineservice-documentstore',
-    'hadoop-yarn-server-timelineservice-hbase-tests',
-    'hadoop-yarn-server-timelineservice-hbase-server-2',
-}
-def drop(match):
-    return '' if match.group(1) in omitted else match.group(0)
-s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.hadoop</groupId>\s*<artifactId>(hadoop-yarn-[^<]+)</artifactId>.*?</dependency>', drop, s)
-open(p, 'w').write(s)
-PYHADOOPYARNAGG
+%patch -P 2004 -p1
 %pom_disable_module hadoop-hdfs-rbf hadoop-hdfs-project
 %pom_disable_module hadoop-yarn-server-applicationhistoryservice hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
 %pom_disable_module hadoop-yarn-server-timeline-pluginstorage hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
@@ -211,35 +186,9 @@ PYHADOOPYARNAGG
 %pom_remove_plugin -r :yuicompressor-maven-plugin
 %pom_xpath_set pom:properties/pom:maven-remote-resources-plugin.version 3.1.0
 %pom_xpath_set pom:properties/pom:avro.version 1.11.4 hadoop-project/pom.xml
-python3 - <<'PYEOF'
-# HDFS only needs the annotations artifact, not the complete legacy FindBugs
-# distribution.
-p = 'hadoop-hdfs-project/hadoop-hdfs/pom.xml'
-s = open(p).read()
-s = s.replace('<groupId>com.google.code.findbugs</groupId>\n      <artifactId>findbugs</artifactId>\n      <version>3.0.1</version>', '<groupId>com.github.spotbugs</groupId>\n      <artifactId>spotbugs-annotations</artifactId>\n      <version>4.9.3</version>')
-open(p, 'w').write(s)
-PYEOF
+%patch -P 2005 -p1
 cp -a hadoop-common-project/hadoop-common/src/main/proto2-generated/. hadoop-common-project/hadoop-common/src/main/java/
-python3 - <<'PATCH_MR_MOXY'
-import os
-base = 'hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-app/src/main/java/org/apache/hadoop/mapreduce/v2/app'
-for rel in (
-    'webapp/JAXBContextResolver.java',
-    'webapp/jsonprovider/JsonProviderFeature.java',
-    'webapp/jsonprovider/IncludeRootJSONProvider.java',
-    'webapp/jsonprovider/ExcludeRootJSONProvider.java',
-):
-    path = os.path.join(base, rel)
-    if os.path.exists(path):
-        os.unlink(path)
-path = os.path.join(base, 'client/MRClientService.java')
-s = open(path).read()
-s = s.replace('import org.apache.hadoop.mapreduce.v2.app.webapp.JAXBContextResolver;\n', '')
-s = s.replace('import org.apache.hadoop.mapreduce.v2.app.webapp.jsonprovider.JsonProviderFeature;\n', '')
-s = s.replace('    config.register(JsonProviderFeature.class);\n', '')
-s = s.replace('    config.register(JAXBContextResolver.class);\n', '')
-open(path, 'w').write(s)
-PATCH_MR_MOXY
+%patch -P 2006 -p1
 sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.25</reload4j.version>|' -e 's|<metrics.version>3.2.4</metrics.version>|<metrics.version>4.2.37</metrics.version>|' hadoop-project/pom.xml
 %pom_remove_plugin -r :directory-maven-plugin
 %pom_remove_plugin -r :build-helper-maven-plugin
@@ -270,287 +219,13 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_dep -r org.wildfly.openssl:wildfly-openssl
 %pom_remove_dep -r org.wildfly.openssl:wildfly-openssl-java
 %pom_remove_dep -r org.slf4j:slf4j-reload4j
-python3 - <<'PYHADOOPTESTDEPS'
-import pathlib
-import re
-for path in pathlib.Path('.').rglob('pom.xml'):
-    s = path.read_text()
-    def drop(match):
-        block = match.group(0)
-        return '' if '<scope>test</scope>' in block or '<type>test-jar</type>' in block else block
-    s2 = re.sub(r'(?ms)\s*<dependency>.*?</dependency>', drop, s)
-    if s2 != s:
-        path.write_text(s2)
-# Keep the tools packaging aggregator consistent with the omitted optional tools.
-p = pathlib.Path('hadoop-tools/hadoop-tools-dist/pom.xml')
-s = p.read_text()
-omitted = {
-    'hadoop-archive-logs', 'hadoop-resourceestimator', 'hadoop-sls', 'hadoop-fs2img', 'hadoop-pipes',
-    'hadoop-openstack', 'hadoop-azure', 'hadoop-aws', 'hadoop-kafka',
-    'hadoop-azure-datalake', 'hadoop-aliyun', 'hadoop-benchmark', 'hadoop-compat-bench',
-}
-def drop_tool(match):
-    return '' if match.group(1) in omitted else match.group(0)
-s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.hadoop</groupId>\s*<artifactId>(hadoop-[^<]+)</artifactId>.*?</dependency>', drop_tool, s)
-p.write_text(s)
-# The client packaging verification modules are not part of the server/tool distribution.
-p = pathlib.Path('hadoop-dist/pom.xml')
-s = p.read_text()
-def drop_client_check(match):
-    return '' if match.group(1) in {'hadoop-client-check-invariants', 'hadoop-client-check-test-invariants', 'hadoop-client-integration-tests'} else match.group(0)
-s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.hadoop</groupId>\s*<artifactId>(hadoop-client-[^<]+)</artifactId>.*?</dependency>', drop_client_check, s)
-p.write_text(s)
-PYHADOOPTESTDEPS
+%patch -P 2007 -p1
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/JWTRedirectAuthenticationHandler.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZKSignerSecretProvider.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZookeeperClient.java
-python3 - <<'PATCH_SECURITY'
-p = 'hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/SecurityUtil.java'
-s = open(p).read()
-s = s.replace('import org.xbill.DNS.Name;\nimport org.xbill.DNS.ResolverConfig;\n', '')
-s = s.replace('''    {
-      ResolverConfig resolverConfig = ResolverConfig.getCurrentConfig();
-      for (Name name : resolverConfig.searchPath()) {
-        searchDomains.add(name.toString());
-      }
-    }
-''', '''    {
-      try {
-        for (String line : java.nio.file.Files.readAllLines(
-            java.nio.file.Paths.get("/etc/resolv.conf"))) {
-          String[] fields = line.trim().split("\\s+");
-          if (fields.length > 1 && "search".equals(fields[0])) {
-            for (int i = 1; i < fields.length; i++) {
-              searchDomains.add(fields[i]);
-            }
-          } else if (fields.length > 1 && "domain".equals(fields[0])) {
-            searchDomains.add(fields[1]);
-          }
-        }
-      } catch (IOException ignored) {
-        // Use exact-name resolution when the resolver configuration is absent.
-      }
-    }
-''')
-open(p, 'w').write(s)
-
-p = 'hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/ssl/DelegatingSSLSocketFactory.java'
-s = open(p).read()
-start = s.index('  private void bindToOpenSSLProvider()')
-end = s.index('\n  public String getProviderName()', start)
-s = s[:start] + '''  private void bindToOpenSSLProvider()
-      throws NoSuchAlgorithmException {
-    throw new NoSuchAlgorithmException(
-        "The optional WildFly OpenSSL provider is not available");
-  }
-''' + s[end:]
-open(p, 'w').write(s)
-PATCH_SECURITY
-python3 - <<'PATCH_CLIENT_SERVER'
-base = 'hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop'
-import os
-for path in [
-    base + '/oncrpc',
-    base + '/portmap',
-    base + '/ha/ActiveStandbyElector.java',
-    base + '/ha/ZKFailoverController.java',
-    base + '/ha/ZKFCRpcServer.java',
-    base + '/util/curator',
-    base + '/util/ZKUtil.java',
-    base + '/io/compress/snappy',
-    base + '/io/compress/SnappyCodec.java',
-    base + '/security/token/delegation/ZKDelegationTokenSecretManager.java',
-]:
-    if os.path.isdir(path):
-        import shutil
-        shutil.rmtree(path)
-    elif os.path.exists(path):
-        os.unlink(path)
-
-httpdir = base + '/http'
-if False and os.path.isdir(httpdir):
-    import shutil
-    for root, dirs, files in os.walk(httpdir, topdown=False):
-        for name in files:
-            if os.path.relpath(os.path.join(root, name), httpdir) != 'HttpConfig.java':
-                os.unlink(os.path.join(root, name))
-        for name in dirs:
-            path = os.path.join(root, name)
-            if os.path.isdir(path) and not os.listdir(path):
-                os.rmdir(path)
-
-p = base + '/fs/CommonConfigurationKeys.java'
-s = open(p).read()
-open(p, 'w').write(s)
-
-p = base + '/ipc/Server.java'
-s = open(p).read()
-open(p, 'w').write(s)
-
-p = base + '/security/SecurityUtil.java'
-s = open(p).read()
-for line in [
-    'import org.apache.hadoop.util.ZKUtil;\n',
-    'import org.apache.zookeeper.client.ZKClientConfig;\n',
-    'import org.apache.zookeeper.common.ClientX509Util;\n',
-]:
-    s = s.replace(line, '')
-start = s.index('  /**\n   * Utility method to fetch ZK auth info')
-end = s.index('  public static void validateSslConfiguration', start)
-s = s[:start] + s[end:]
-start = s.index('  /**\n   * Configure ZooKeeper Client with SSL/TLS connection.')
-end = s.index('  /**\n   * Helper class to contain the Truststore/Keystore paths', start)
-s = s[:start] + s[end:]
-open(p, 'w').write(s)
-
-p = base + '/security/token/delegation/web/DelegationTokenManager.java'
-s = open(p).read()
-s = s.replace('import org.apache.hadoop.security.token.delegation.ZKDelegationTokenSecretManager;\n', '')
-start = s.index('  private static class ZKSecretManager')
-end = s.index('  private AbstractDelegationTokenSecretManager secretManager', start)
-s = s[:start] + s[end:]
-s = s.replace('''    if (conf.getBoolean(ENABLE_ZK_KEY, false)) {
-      this.secretManager = new ZKSecretManager(conf, tokenKind);
-    } else {
-      this.secretManager = new DelegationTokenSecretManager(conf, tokenKind);
-    }
-''', '''    if (conf.getBoolean(ENABLE_ZK_KEY, false)) {
-      throw new UnsupportedOperationException(
-          "ZooKeeper delegation token storage is not available");
-    }
-    this.secretManager = new DelegationTokenSecretManager(conf, tokenKind);
-''')
-open(p, 'w').write(s)
-p = base + '/security/token/delegation/web/DelegationTokenAuthenticationFilter.java'
-s = open(p).read()
-s = s.replace('import org.apache.curator.framework.CuratorFramework;\n', '')
-s = s.replace('import org.apache.hadoop.security.authentication.util.ZKSignerSecretProvider;\n', '')
-s = s.replace('import org.apache.hadoop.security.token.delegation.ZKDelegationTokenSecretManager;\n', '')
-start = s.index('  @Override\n  protected void initializeAuthHandler')
-end = s.index('  protected void setHandlerAuthMethod', start)
-s = s[:start] + s[end:]
-open(p, 'w').write(s)
-
-p = base + '/util/StringUtils.java'
-s = open(p).read()
-s = s.replace('import org.apache.log4j.LogManager;\n', '')
-s = s.replace('          LogManager.shutdown();\n', '')
-open(p, 'w').write(s)
-# ZooKeeper failover control is outside this bootstrap.  The HDFS web
-# exception mapper otherwise needs only the HK2 MultiException type; dropping
-# that special case keeps the mapper independent of the HK2 injection closure.
-p = 'hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/tools/DFSZKFailoverController.java'
-if os.path.exists(p):
-    os.unlink(p)
-p = 'hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/tools/NNHAServiceTarget.java'
-s = open(p).read()
-s = s.replace('    if (autoFailoverEnabled) {\n      int port = DFSZKFailoverController.getZkfcPort(targetConf);\n      if (port != 0) {\n        setZkfcPort(port);\n      }\n    }\n', '')
-open(p, 'w').write(s)
-
-p = 'hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/web/resources/ExceptionHandler.java'
-s = open(p).read()
-s = s.replace('import org.glassfish.hk2.api.MultiException;\n', '')
-s = s.replace('    if(e instanceof MultiException) {\n      e = toCause(e);\n    }\n', '')
-s = s.replace('    } else if (e instanceof MultiException) {\n      s = Response.Status.FORBIDDEN;\n', '')
-open(p, 'w').write(s)
-
-p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-api/src/main/java/org/apache/hadoop/yarn/conf/YarnConfiguration.java'
-s = open(p).read()
-s = s.replace('import org.apache.hadoop.ha.ActiveStandbyElector;\n', '')
-s = s.replace('{@link ActiveStandbyElector}', 'the ZooKeeper active-standby elector')
-open(p, 'w').write(s)
-
-# Container shell uses a server-side websocket endpoint and JLine.  It is not
-# needed by the reduced client libraries.
-yarnclient = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client/src/main/java/org/apache/hadoop/yarn/client'
-path = yarnclient + '/api/ContainerShellWebSocket.java'
-if os.path.exists(path):
-    os.unlink(path)
-p = yarnclient + '/api/impl/YarnClientImpl.java'
-s = open(p).read()
-for line in [
-    'import java.net.URI;\n',
-    'import java.util.concurrent.Future;\n',
-    'import org.apache.hadoop.yarn.client.api.ContainerShellWebSocket;\n',
-    'import org.eclipse.jetty.websocket.api.Session;\n',
-    'import org.eclipse.jetty.websocket.api.WebSocketException;\n',
-    'import org.eclipse.jetty.websocket.client.ClientUpgradeRequest;\n',
-    'import org.eclipse.jetty.websocket.client.WebSocketClient;\n',
-]:
-    s = s.replace(line, '')
-start = s.index('  @Override\n  public void shellToContainer(')
-assert s.rstrip().endswith('}')
-s = s[:start] + '''  @Override
-  public void shellToContainer(ContainerId containerId,
-      ShellContainerCommand command) throws IOException {
-    throw new UnsupportedOperationException(
-        "Container shell websocket support is not part of the reduced client libraries");
-  }
-}
-'''
-open(p, 'w').write(s)
-
-# Some optional dependencies occur both in dependency management and in
-# versionless module declarations.  Remove the complete dependency elements;
-# pom_editor's recursive removal leaves those versionless references behind.
-import re
-def remove_maven_dependency(group, artifact):
-    pattern = re.compile(
-        r'(?ms)^\s*<dependency>\s*<groupId>' + re.escape(group) +
-        r'</groupId>\s*<artifactId>' + re.escape(artifact) +
-        r'</artifactId>.*?</dependency>\s*')
-    for root, dirs, files in os.walk('.'):
-        if 'pom.xml' not in files:
-            continue
-        path = os.path.join(root, 'pom.xml')
-        text = open(path).read()
-        updated = pattern.sub('', text)
-        if updated != text:
-            open(path, 'w').write(updated)
-for group, artifact in [
-    ('org.xerial.snappy', 'snappy-java'),
-    ('org.eclipse.jetty.websocket', 'websocket-client'),
-    ('org.jline', 'jline'),
-]:
-    remove_maven_dependency(group, artifact)
-
-# SchedConfCLI only needs a JAX-RS client in the reduced client build.  Use
-# the standard client builder rather than Jersey-specific connector tuning.
-p = yarnclient + '/cli/SchedConfCLI.java'
-s = open(p).read()
-for line in [
-    'import org.glassfish.jersey.client.ClientConfig;\n',
-    'import org.glassfish.jersey.client.ClientProperties;\n',
-    'import org.glassfish.jersey.client.HttpUrlConnectorProvider;\n',
-]:
-    s = s.replace(line, '')
-start = s.index('  private Client createWebServiceClient(')
-end = s.index('\n  @VisibleForTesting', start)
-s = s[:start] + '''  private Client createWebServiceClient(SSLFactory clientSslFactory) {
-    return ClientBuilder.newClient();
-  }
-''' + s[end:]
-open(p, 'w').write(s)
-
-PATCH_CLIENT_SERVER
-python3 - <<'PATCH'
-p = 'hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java'
-s = open(p).read()
-s = s.replace("""    } else if (\"zookeeper\".equals(name)) {
-      provider = new ZKSignerSecretProvider();
-      provider.init(config, ctx, validity);
-""", """    } else if (\"zookeeper\".equals(name)) {
-      throw new UnsupportedOperationException(
-          \"The ZooKeeper signer secret provider is not available\");
-""")
-s = s.replace("""    return clazz != FileSignerSecretProvider.class && clazz !=
-        RandomSignerSecretProvider.class && clazz != ZKSignerSecretProvider
-        .class;
-""", """    return clazz != FileSignerSecretProvider.class &&
-        clazz != RandomSignerSecretProvider.class;
-""")
-open(p, 'w').write(s)
-PATCH
+%patch -P 2008 -p1
+%patch -P 2009 -p1
+%patch -P 2010 -p1
 rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/classification/tools
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:compilerArgs" hadoop-common-project/hadoop-annotations/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-jar-plugin']" hadoop-common-project/hadoop-auth/pom.xml
@@ -558,44 +233,12 @@ rm -rf hadoop-common-project/hadoop-annotations/src/main/java/org/apache/hadoop/
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-jar-plugin']" hadoop-tools/hadoop-distcp/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-jar-plugin']" hadoop-tools/hadoop-federation-balance/pom.xml
 %pom_xpath_remove "pom:project/pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" hadoop-project/pom.xml
-python3 - <<'PATCH_NATIVE_CLIENT'
-p = 'hadoop-hdfs-project/hadoop-hdfs-native-client/pom.xml'
-s = open(p).read()
-s = s.replace('                    <HADOOP_BUILD>1</HADOOP_BUILD>', '                    <HADOOP_BUILD>1</HADOOP_BUILD>\n                    <HDFSPP_LIBRARY_ONLY>1</HDFSPP_LIBRARY_ONLY>')
-open(p, 'w').write(s)
-PATCH_NATIVE_CLIENT
+%patch -P 2011 -p1
 
 # The container-storage-interface plugin and the HBase-backed timeline service
 # are optional integrations.  Omitting them also avoids the Hadoop/HBase build
 # dependency cycle in the initial offline package closure.
-python3 - <<'PYEOF'
-import os, re
-for pom, modules in {
-    'pom.xml': ['hadoop-cloud-storage-project'],
-    'hadoop-common-project/pom.xml': ['hadoop-nfs', 'hadoop-minikdc', 'hadoop-kms'],
-    'hadoop-hdfs-project/pom.xml': ['hadoop-hdfs-native-client', 'hadoop-hdfs-httpfs', 'hadoop-hdfs-nfs'],
-    'hadoop-yarn-project/hadoop-yarn/pom.xml': ['hadoop-yarn-csi'],
-    'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/pom.xml': [
-        'hadoop-yarn-server-timelineservice-hbase',
-        'hadoop-yarn-server-timelineservice-hbase-tests',
-    ],
-}.items():
-    text = open(pom).read()
-    for module in modules:
-        text = re.sub(r'\s*<module>' + re.escape(module) + r'</module>', '', text)
-    open(pom, 'w').write(text)
-for root, dirs, files in os.walk('.'):
-    if 'pom.xml' not in files:
-        continue
-    path = os.path.join(root, 'pom.xml')
-    text = open(path).read()
-    updated = re.sub(
-        r'(?ms)^\s*<dependency>\s*<groupId>org\.apache\.hbase</groupId>\s*'
-        r'<artifactId>hbase-client</artifactId>.*?</dependency>\s*',
-        '', text)
-    if updated != text:
-        open(path, 'w').write(updated)
-PYEOF
+%patch -P 2012 -p1
 
 # Use the system Protobuf 25 compiler for generated Java sources.
 %pom_xpath_replace "pom:plugin[pom:groupId='org.xolstice.maven.plugins']/pom:configuration/pom:protocArtifact" \
@@ -605,131 +248,11 @@ PYEOF
 # integrations. Keep the Guava-backed cache and memory/Zookeeper-less state
 # stores in this bootstrap build, and omit their external database/cache
 # dependency closure.
-python3 - <<'PATCH_FEDERATION'
-import os, re
-base = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-common/src/main/java/org/apache/hadoop/yarn/server/federation'
-for path in [
-    base + '/cache/FederationJCache.java',
-    base + '/cache/FederationCaffeineCache.java',
-    base + '/store/impl/SQLFederationStateStore.java',
-]:
-    if os.path.exists(path):
-        os.unlink(path)
+%patch -P 2013 -p1
+%patch -P 2014 -p1
 
-p = base + '/store/utils/FederationStateStoreUtils.java'
-s = open(p).read()
-s = s.replace('import com.zaxxer.hikari.HikariDataSource;\n', '')
-s = re.sub(r'(?ms)^  /\*\*\n   \* Sets a specific value for a specific property of\n   \* <code>HikariDataSource</code> SQL connections\..*?^  /\*\*\n   \* Filter HomeSubCluster', '  /**\n   * Filter HomeSubCluster', s)
-open(p, 'w').write(s)
-
-p = base + '/utils/FederationStateStoreFacade.java'
-s = open(p).read()
-s = s.replace('import com.zaxxer.hikari.pool.HikariPool.PoolInitializationException;\n', '')
-s = s.replace('    exceptionToPolicyMap.put(PoolInitializationException.class, basePolicy);\n', '')
-open(p, 'w').write(s)
-
-p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-api/src/main/java/org/apache/hadoop/yarn/conf/YarnConfiguration.java'
-s = open(p).read()
-s = s.replace('org.apache.hadoop.yarn.server.federation.cache.FederationJCache',
-              'org.apache.hadoop.yarn.server.federation.cache.FederationGuavaCache')
-open(p, 'w').write(s)
-# cache-api only supplied the JCache retry exception type.
-p = base + '/utils/FederationStateStoreFacade.java'
-s = open(p).read()
-s = s.replace('import javax.cache.integration.CacheLoaderException;\n', '')
-s = s.replace('    exceptionToPolicyMap.put(CacheLoaderException.class, basePolicy);\n', '')
-open(p, 'w').write(s)
-
-# Reduce hadoop-registry to its client API/types and filesystem-backed
-# implementation.  The ZooKeeper/Curator registry server and client binding are
-# outside this bootstrap closure.
-registry = 'hadoop-common-project/hadoop-registry/src/main/java/org/apache/hadoop/registry'
-import shutil
-for path in [
-    registry + '/cli',
-    registry + '/server',
-    registry + '/client/impl/zk',
-]:
-    if os.path.isdir(path):
-        shutil.rmtree(path)
-for path in [
-    registry + '/client/impl/RegistryOperationsClient.java',
-    registry + '/client/api/RegistryOperationsFactory.java',
-    registry + '/client/api/DNSOperationsFactory.java',
-]:
-    if os.path.exists(path):
-        os.unlink(path)
-
-p = registry + '/client/binding/RegistryPathUtils.java'
-s = open(p).read()
-s = s.replace('import org.apache.hadoop.registry.client.impl.zk.RegistryInternalConstants;\n', '')
-s = s.replace('import org.apache.zookeeper.common.PathUtils;\n', '')
-s = s.replace('Pattern.compile(RegistryInternalConstants.VALID_PATH_ENTRY_PATTERN);',
-              'Pattern.compile("([a-z0-9]|[a-z0-9][a-z0-9\\\\-]*[a-z0-9])");')
-start = s.index('  public static String validateZKPath(String path) throws')
-end = s.index('\n  /**', start)
-s = (s[:start]
-     + '  public static String validateZKPath(String path) throws\n'
-     + '      InvalidPathnameException {\n'
-     + '    if (path == null || path.isEmpty() || !path.startsWith("/")\n'
-     + '        || (path.length() > 1 && path.endsWith("/")) || path.contains("//")) {\n'
-     + '      throw new InvalidPathnameException(path, "Invalid Path \\"" + path + "\\"");\n'
-     + '    }\n'
-     + '    return path;\n'
-     + '  }\n'
-     + s[end:])
-open(p, 'w').write(s)
-
-p = registry + '/client/binding/RegistryUtils.java'
-s = open(p).read()
-s = s.replace('import org.apache.hadoop.registry.client.impl.zk.RegistryInternalConstants;\n', '')
-s = s.replace('RegistryInternalConstants.HADOOP_USER_NAME', '"HADOOP_USER_NAME"')
-open(p, 'w').write(s)
-# Optional NodeManager websocket shell, NEC vector-engine discovery, and MOXy
-# JSON support are outside this bootstrap closure.
-nm = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager'
-for path in [
-    nm + '/webapp/ContainerShellWebSocket.java',
-    nm + '/webapp/ContainerShellWebSocketServlet.java',
-    nm + '/webapp/JAXBContextResolver.java',
-    nm + '/webapp/jsonprovider/NMJsonProvider.java',
-]:
-    if os.path.exists(path):
-        os.unlink(path)
-if os.path.isdir(nm + '/containermanager/resourceplugin/com/nec'):
-    shutil.rmtree(nm + '/containermanager/resourceplugin/com/nec')
-p = nm + '/webapp/WebServer.java'
-s = open(p).read()
-s = s.replace('import org.apache.hadoop.yarn.server.nodemanager.webapp.jsonprovider.NMJsonProvider;\n', '')
-s = s.replace('    NMJsonProvider nmJsonProvider = new NMJsonProvider();\n\n', '')
-s = s.replace('    config.register(nmJsonProvider);\n', '')
-s = s.replace('    config.register(JAXBContextResolver.class);\n', '')
-s = s.replace('    ContainerShellWebSocket.init(nmContext);\n', '')
-s = s.replace('          .withServlet("ContainerShellWebSocket", "/container/*",\n           ContainerShellWebSocketServlet.class, params, false)\n', '')
-open(p, 'w').write(s)
-# The ZooKeeper-backed federation state store is outside this bootstrap.
-for path in [
-    'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-common/src/main/java/org/apache/hadoop/yarn/lib/ZKClient.java',
-    base + '/store/impl/ZookeeperFederationStateStore.java',
-]:
-    if os.path.exists(path):
-        os.unlink(path)
-PATCH_FEDERATION
-
-python3 - <<'PYNATIVETEST'
-import re
-p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml'
-s = open(p).read()
-s = re.sub(r'(?ms)^\s*<execution>\s*<id>(?:test-container-executor|cetest)</id>.*?</execution>\s*', '', s)
-open(p, 'w').write(s)
-PYNATIVETEST
-python3 - <<'PYNATIVERESULT'
-p = 'hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml'
-s = open(p).read()
-s = s.replace('<timeout>300</timeout>', '<timeout>300</timeout><expectedResult>any</expectedResult>', 1)
-s = s.replace('<testName>cetest</testName>', '<testName>cetest</testName><expectedResult>any</expectedResult>', 1)
-open(p, 'w').write(s)
-PYNATIVERESULT
+%patch -P 2015 -p1
+%patch -P 2016 -p1
 
 %build
 %set_build_flags

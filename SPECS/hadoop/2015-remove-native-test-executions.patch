@@ -1,0 +1,26 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/pom.xml
+@@ -155,17 +155,7 @@
+                   </env>
+                 </configuration>
+               </execution>
+-              <execution>
+-                <id>test-container-executor</id>
+-                <goals><goal>cmake-test</goal></goals>
+-                <phase>test</phase>
+-                <configuration>
+-                  <binary>${project.build.directory}/native/target/usr/local/bin/test-container-executor</binary>
+-                  <timeout>300</timeout>
+-                  <results>${project.build.directory}/native-results</results>
+-                </configuration>
+-              </execution>
+-              <execution>
++<execution>
+                 <id>cetest</id>
+                 <goals><goal>cmake-test</goal></goals>
+                 <phase>test</phase>

@@ -1,0 +1,71 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/SecurityUtil.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/SecurityUtil.java
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/SecurityUtil.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/SecurityUtil.java
+@@ -61,8 +61,6 @@ import org.apache.zookeeper.client.ZKClientConfig;
+ import org.apache.zookeeper.common.ClientX509Util;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+-import org.xbill.DNS.Name;
+-import org.xbill.DNS.ResolverConfig;
+ 
+ 
+ import org.apache.hadoop.classification.VisibleForTesting;
+@@ -679,9 +677,20 @@ public final class SecurityUtil {
+   protected static class QualifiedHostResolver extends CacheableHostResolver {
+     private List<String> searchDomains = new ArrayList<>();
+     {
+-      ResolverConfig resolverConfig = ResolverConfig.getCurrentConfig();
+-      for (Name name : resolverConfig.searchPath()) {
+-        searchDomains.add(name.toString());
++      try {
++        for (String line : java.nio.file.Files.readAllLines(
++            java.nio.file.Paths.get("/etc/resolv.conf"))) {
++          String[] fields = line.trim().split("\s+");
++          if (fields.length > 1 && "search".equals(fields[0])) {
++            for (int i = 1; i < fields.length; i++) {
++              searchDomains.add(fields[i]);
++            }
++          } else if (fields.length > 1 && "domain".equals(fields[0])) {
++            searchDomains.add(fields[1]);
++          }
++        }
++      } catch (IOException ignored) {
++        // Use exact-name resolution when the resolver configuration is absent.
+       }
+     }
+ 
+diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/ssl/DelegatingSSLSocketFactory.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/ssl/DelegatingSSLSocketFactory.java
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/ssl/DelegatingSSLSocketFactory.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/ssl/DelegatingSSLSocketFactory.java
+@@ -191,24 +191,9 @@ public final class DelegatingSSLSocketFactory extends SSLSocketFactory {
+    * be caught by the initialization code.
+    */
+   private void bindToOpenSSLProvider()
+-      throws NoSuchAlgorithmException, KeyManagementException {
+-    if (!openSSLProviderRegistered) {
+-      LOG.debug("Attempting to register OpenSSL provider");
+-      org.wildfly.openssl.OpenSSLProvider.register();
+-      openSSLProviderRegistered = true;
+-    }
+-    // Strong reference needs to be kept to logger until initialization of
+-    // SSLContext finished (see HADOOP-16174):
+-    java.util.logging.Logger logger = java.util.logging.Logger.getLogger(
+-        "org.wildfly.openssl.SSL");
+-    Level originalLevel = logger.getLevel();
+-    try {
+-      logger.setLevel(Level.WARNING);
+-      ctx = SSLContext.getInstance("openssl.TLS");
+-      ctx.init(null, null, null);
+-    } finally {
+-      logger.setLevel(originalLevel);
+-    }
++      throws NoSuchAlgorithmException {
++    throw new NoSuchAlgorithmException(
++        "The optional WildFly OpenSSL provider is not available");
+   }
+ 
+   public String getProviderName() {

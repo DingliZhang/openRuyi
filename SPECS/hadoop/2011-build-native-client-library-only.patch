@@ -1,0 +1,23 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/hadoop-hdfs-project/hadoop-hdfs-native-client/pom.xml b/hadoop-hdfs-project/hadoop-hdfs-native-client/pom.xml
+--- a/hadoop-hdfs-project/hadoop-hdfs-native-client/pom.xml
++++ b/hadoop-hdfs-project/hadoop-hdfs-native-client/pom.xml
+@@ -173,6 +173,7 @@
+                     <REQUIRE_FUSE>${require.fuse}</REQUIRE_FUSE>
+                     <REQUIRE_VALGRIND>${require.valgrind}</REQUIRE_VALGRIND>
+                     <HADOOP_BUILD>1</HADOOP_BUILD>
++                    <HDFSPP_LIBRARY_ONLY>1</HDFSPP_LIBRARY_ONLY>
+                     <REQUIRE_LIBWEBHDFS>${require.libwebhdfs}</REQUIRE_LIBWEBHDFS>
+                     <REQUIRE_OPENSSL>${require.openssl}</REQUIRE_OPENSSL>
+                     <CUSTOM_OPENSSL_PREFIX>${openssl.prefix}</CUSTOM_OPENSSL_PREFIX>
+@@ -242,6 +243,7 @@
+                     <REQUIRE_FUSE>${require.fuse}</REQUIRE_FUSE>
+                     <REQUIRE_VALGRIND>${require.valgrind}</REQUIRE_VALGRIND>
+                     <HADOOP_BUILD>1</HADOOP_BUILD>
++                    <HDFSPP_LIBRARY_ONLY>1</HDFSPP_LIBRARY_ONLY>
+                     <REQUIRE_LIBWEBHDFS>${require.libwebhdfs}</REQUIRE_LIBWEBHDFS>
+                     <REQUIRE_OPENSSL>${require.openssl}</REQUIRE_OPENSSL>
+                     <CUSTOM_OPENSSL_PREFIX>${openssl.prefix}</CUSTOM_OPENSSL_PREFIX>
