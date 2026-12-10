@@ -107,18 +107,6 @@ for path in pathlib.Path('.').rglob('pom.xml'):
     s2 = re.sub(r'(<artifactId>maven-antrun-plugin</artifactId>\s*<version>)1\.7(</version>)', r'\g<1>3.1.0\g<2>', s)
     if s2 != s:
         path.write_text(s2)
-'
-import pathlib
-for path in pathlib.Path('.').rglob('pom.xml'):
-    s = path.read_text()
-    s2 = s.replace('<artifactId>maven-antrun-plugin</artifactId>
-					<version>1.7</version>', '<artifactId>maven-antrun-plugin</artifactId>
-					<version>3.1.0</version>')
-    s2 = s2.replace('<artifactId>maven-antrun-plugin</artifactId>
-			<version>1.7</version>', '<artifactId>maven-antrun-plugin</artifactId>
-			<version>3.1.0</version>')
-    if s2 != s:
-        path.write_text(s2)
 PYFLINKANTRUN
 python3 - <<'PYFLINKLOG4J'
 import pathlib
