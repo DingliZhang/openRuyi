@@ -36,8 +36,8 @@ unzip -q %{SOURCE0}
 cp -p %{SOURCE1} LICENSE
 install -d src/main/java
 mv org src/main/java/
-%patch 0 -p1
-%patch 1 -p1
+patch -p1 < %{PATCH0}
+patch -p1 < %{PATCH1}
 cat > libthrift.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.apache.thrift</groupId><artifactId>libthrift</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId><version>2.0.17</version></dependency><dependency><groupId>org.apache.commons</groupId><artifactId>commons-lang3</artifactId><version>3.17.0</version></dependency><dependency><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId><version>4.0.1</version></dependency><dependency><groupId>org.apache.httpcomponents</groupId><artifactId>httpclient</artifactId><version>4.5.14</version></dependency><dependency><groupId>org.apache.httpcomponents</groupId><artifactId>httpcore</artifactId><version>4.4.16</version></dependency></dependencies></project>
 POM
