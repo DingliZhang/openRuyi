@@ -372,7 +372,7 @@ if ! java -cp "$dist/bin/bash-java-utils.jar:$distjar" org.apache.flink.runtime.
     exit 1
 fi
 cat bash-java-utils.txt
-if ! "$dist/bin/flink" --version > flink-version.txt 2>&1; then
+if ! bash -x "$dist/bin/flink" --version > flink-version.txt 2>&1; then
     cat flink-version.txt
     exit 1
 fi
