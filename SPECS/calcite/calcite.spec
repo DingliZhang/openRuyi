@@ -30,6 +30,7 @@ BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
+BuildRequires:  mvn(com.google.uzaygezen:uzaygezen-core)
 BuildRequires:  mvn(com.jayway.jsonpath:json-path)
 BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-io:commons-io)
@@ -146,6 +147,7 @@ for coordinate in \
     com.google.code.findbugs:jsr305 \
     com.google.errorprone:error_prone_annotations \
     com.google.protobuf:protobuf-java \
+    com.google.uzaygezen:uzaygezen-core \
     com.jayway.jsonpath:json-path \
     commons-codec:commons-codec \
     commons-io:commons-io \
