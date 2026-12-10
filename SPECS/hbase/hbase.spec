@@ -181,6 +181,19 @@ for path in pathlib.Path('.').rglob('pom.xml'):
     path.write_text(s)
 PYHBASEOTELFIX
 
+python3 - <<'PYHBASETESTDEPS'
+import pathlib
+import re
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    def drop(match):
+        block = match.group(0)
+        return '' if '<scope>test</scope>' in block or '<type>test-jar</type>' in block else block
+    s2 = re.sub(r'(?ms)\s*<dependency>.*?</dependency>', drop, s)
+    if s2 != s:
+        path.write_text(s2)
+PYHBASETESTDEPS
+
 %build
 export JAVA_HOME=%{java_home}
 %mvn_build -j -f -G assembly:single -- -Dhadoop.profile=3.0 -pl hbase-assembly -am
