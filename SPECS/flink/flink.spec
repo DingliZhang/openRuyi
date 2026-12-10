@@ -34,6 +34,11 @@ BuildRequires:  mvn(org.apache.flink:flink-shaded-jackson)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-netty)
 BuildRequires:  mvn(org.apache.pekko:pekko-slf4j_2.12) = 1.4.0
 BuildRequires:  mvn(org.apache.pekko:pekko-remote_2.12) = 1.4.0
+BuildRequires:  mvn(org.apache.flink:flink-shaded-zookeeper-3)
+BuildRequires:  mvn(io.swagger.core.v3:swagger-annotations) = 2.2.41
+BuildRequires:  mvn(org.apache.hadoop:hadoop-common) = 3.5.0
+BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client) = 3.5.0
+BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core) = 3.5.0
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
@@ -54,7 +59,6 @@ a distributed runtime.
 
 # FLINK-40459 enables Maven 3.9 upstream. Keep the Java and dependency checks.
 %pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
-%pom_disable_module flink-hadoop-fs flink-filesystems
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
 %pom_remove_plugin -r :git-commit-id-plugin
 %pom_remove_plugin -r org.apache.rat:apache-rat-plugin
@@ -78,6 +82,51 @@ PYEOF
 %pom_disable_module flink-walkthroughs
 %pom_disable_module flink-docs
 %pom_disable_module flink-gs-fs-hadoop flink-filesystems
+sed -i 's|<flink.hadoop.version>2.10.2</flink.hadoop.version>|<flink.hadoop.version>3.5.0</flink.hadoop.version>|' pom.xml
+sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</artifactId>|g' pom.xml flink-filesystems/flink-hadoop-fs/pom.xml
+%pom_remove_dep org.codehaus.jackson:jackson-mapper-asl flink-filesystems/flink-hadoop-fs/pom.xml
+%pom_remove_dep org.javassist:javassist flink-runtime/pom.xml
+%pom_remove_dep com.github.oshi:oshi-core flink-runtime/pom.xml
+%pom_remove_dep org.xerial.snappy:snappy-java flink-runtime/pom.xml
+python3 - <<'PYFLINKRUNTIME'
+import re
+# The runtime only uses three Swagger annotations. Depend on the small
+# annotation artifact directly instead of the full shaded Swagger runtime.
+p = 'flink-runtime/pom.xml'
+s = open(p).read()
+s = re.sub(r'(?ms)(<dependency>\s*<groupId>)org\.apache\.flink(</groupId>\s*<artifactId>)flink-shaded-swagger(</artifactId>\s*<version>)\$\{flink\.shaded\.version\}(</version>)', r'\g<1>io.swagger.core.v3\g<2>swagger-annotations\g<3>2.2.41\g<4>', s, count=1)
+open(p, 'w').write(s)
+# OSHI-backed system metrics are optional. Keep the standard JVM metrics and
+# omit the native/JNA-dependent probe.
+p = 'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/MetricUtils.java'
+s = open(p).read()
+s = s.replace('import static org.apache.flink.runtime.metrics.util.SystemResourcesMetricsInitializer.instantiateSystemMetrics;
+', '')
+s = s.replace('        systemResourceProbeInterval.ifPresent(
+                interval -> instantiateSystemMetrics(processMetricGroup, interval));
+', '')
+open(p, 'w').write(s)
+for path in (
+    'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesCounter.java',
+    'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesMetricsInitializer.java',
+):
+    try:
+        import os
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+# Preserve the compression decorator API but make the optional Snappy backend
+# fail explicitly if selected; uncompressed state snapshots remain available.
+p = 'flink-runtime/src/main/java/org/apache/flink/runtime/state/SnappyStreamCompressionDecorator.java'
+s = open(p).read()
+s = s.replace('import org.xerial.snappy.SnappyFramedInputStream;
+', '')
+s = s.replace('import org.xerial.snappy.SnappyFramedOutputStream;
+', '')
+s = s.replace('return new SnappyFramedOutputStream(stream, COMPRESSION_BLOCK_SIZE, MIN_COMPRESSION_RATIO);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
+s = s.replace('return new SnappyFramedInputStream(stream, false);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
+open(p, 'w').write(s)
+PYFLINKRUNTIME
 %pom_disable_module flink-parquet flink-formats
 
 # The package build skips Maven tests, so the reactor does not produce test JARs.
