@@ -347,6 +347,7 @@ PYFLINKJAVA25
 
 distribution=flink-dist/target/flink-%{version}-bin/flink-%{version}
 install -d %{buildroot}%{flink_home} %{buildroot}%{_sysconfdir}/flink %{buildroot}%{_bindir}
+mkdir -p "$distribution/log"
 cp "$(xmvn-resolve org.slf4j:slf4j-api:2.0.17)" "$distribution/lib/slf4j-api-2.0.17.jar"
 cp "$(xmvn-resolve org.apache.logging.log4j:log4j-slf4j2-impl:2.24.3)" "$distribution/lib/log4j-slf4j2-impl-2.24.3.jar"
 cp -a "$distribution/bin" "$distribution/lib" "$distribution/opt" "$distribution/plugins" %{buildroot}%{flink_home}/
@@ -368,6 +369,7 @@ done
 %check
 export JAVA_HOME=%{java_home}
 dist="$PWD/flink-dist/target/flink-%{version}-bin/flink-%{version}"
+mkdir -p "$dist/log"
 distjar=$(echo "$dist"/lib/flink-dist*.jar)
 echo "diagnostic-distjar=$distjar"
 if ! java -cp "$dist/bin/bash-java-utils.jar:$distjar" org.apache.flink.runtime.util.bash.BashJavaUtils UPDATE_AND_GET_FLINK_CONFIGURATION --configDir "$dist/conf" -flatten > bash-java-utils.txt 2>&1; then
@@ -377,7 +379,10 @@ fi
 cat bash-java-utils.txt
 cp "$(xmvn-resolve org.slf4j:slf4j-api:2.0.17)" "$dist/lib/slf4j-api-2.0.17.jar"
 cp "$(xmvn-resolve org.apache.logging.log4j:log4j-slf4j2-impl:2.24.3)" "$dist/lib/log4j-slf4j2-impl-2.24.3.jar"
-if ! "$dist/bin/flink" --version > flink-version.txt 2>&1; then
+"$dist/bin/flink" --version > flink-version.txt 2>&1
+rc=$?
+echo flink-version-rc=$rc
+if [ "$rc" -ne 0 ]; then
     cat flink-version.txt
     for log in "$dist"/log/flink-*-client-*.log; do [ -f "$log" ] && { echo "=== $log"; cat "$log"; }; done
     exit 1
