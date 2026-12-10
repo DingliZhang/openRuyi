@@ -36,6 +36,7 @@ standard Protocol Buffers schema files and uses a versioned installation path.
 
 %prep
 %autosetup -n protobuf-%{version} -p1
+mkdir -p third_party/abseil-cpp
 tar -xf %{SOURCE1} --strip-components=1 -C third_party/abseil-cpp
 cp -p third_party/abseil-cpp/LICENSE LICENSE-abseil
 cp -p third_party/utf8_range/LICENSE LICENSE-utf8_range
