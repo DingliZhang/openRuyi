@@ -121,6 +121,29 @@ line clients and the native compression and filesystem libraries.
 %pom_disable_module hadoop-yarn-services hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-applications-catalog hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-applications-mawo hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
+python3 - <<'PYHADOOPYARNAGG'
+import re
+p = 'hadoop-yarn-project/pom.xml'
+s = open(p).read()
+omitted = {
+    'hadoop-yarn-server-resourcemanager',
+    'hadoop-yarn-server-router',
+    'hadoop-yarn-server-globalpolicygenerator',
+    'hadoop-yarn-services-core',
+    'hadoop-yarn-applications-catalog-webapp',
+    'hadoop-yarn-applications-distributedshell',
+    'hadoop-yarn-server-tests',
+    'hadoop-yarn-server-timelineservice-hbase-client',
+    'hadoop-yarn-csi',
+    'hadoop-yarn-server-timelineservice-documentstore',
+    'hadoop-yarn-server-timelineservice-hbase-tests',
+    'hadoop-yarn-server-timelineservice-hbase-server-2',
+}
+def drop(match):
+    return '' if match.group(1) in omitted else match.group(0)
+s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.hadoop</groupId>\s*<artifactId>(hadoop-yarn-[^<]+)</artifactId>.*?</dependency>', drop, s)
+open(p, 'w').write(s)
+PYHADOOPYARNAGG
 %pom_disable_module hadoop-hdfs-rbf hadoop-hdfs-project
 %pom_disable_module hadoop-yarn-server-applicationhistoryservice hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
 %pom_disable_module hadoop-yarn-server-timeline-pluginstorage hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server
