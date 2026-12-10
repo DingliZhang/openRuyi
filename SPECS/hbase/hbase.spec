@@ -275,6 +275,20 @@ for path in pathlib.Path('.').rglob('pom.xml'):
         path.write_text(s2)
 PYHBASETESTDEPS
 
+python3 - <<'PYHBASEASSEMBLYFILESETS'
+import re
+for p in ('hbase-assembly/src/main/assembly/components.xml', 'hbase-assembly/src/main/assembly/hadoop-two-compat.xml'):
+    s = open(p).read()
+    def drop(match):
+        block = match.group(0)
+        if re.search(r'\$\{[^}]*\.test\.jar\}', block):
+            return ''
+        if re.search(r'\.\./hbase-(it|rest|thrift|mapreduce)/', block):
+            return ''
+        return block
+    s = re.sub(r'(?ms)^\s*<fileSet>.*?^\s*</fileSet>\n?', drop, s)
+    open(p, 'w').write(s)
+PYHBASEASSEMBLYFILESETS
 python3 - <<'PYHBASEASSEMBLYTRIM'
 import re
 p = 'hbase-assembly/pom.xml'
