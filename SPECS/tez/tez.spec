@@ -99,6 +99,25 @@ for old, new in repl.items():
 root.write_text(s)
 PY
 
+# Remove the optional async HTTP SSL configuration path. The bootstrap build
+# uses synchronous JDK HTTP connections only.
+python3 - <<'PYTEZSSLASYNC'
+import re
+p = 'tez-runtime-library/src/main/java/org/apache/tez/http/SSLFactory.java'
+s = open(p).read()
+for line in [
+    'import org.asynchttpclient.DefaultAsyncHttpClientConfig;\n',
+    'import io.netty.handler.ssl.ClientAuth;\n',
+    'import io.netty.handler.ssl.JdkSslContext;\n',
+    'import io.netty.handler.ssl.SupportedCipherSuiteFilter;\n',
+]:
+    s = s.replace(line, '')
+s2 = re.sub(r'(?ms)\n  /\*\*\n   \* Set ssl context for.*?\n  \}\n\}', '\n}', s)
+if s2 == s or 'DefaultAsyncHttpClientConfig' in s2:
+    raise SystemExit('async SSL configure method not removed')
+open(p, 'w').write(s2)
+PYTEZSSLASYNC
+
 # Remove optional legacy timeline REST support. It depends on Jersey 1.x and is
 # not needed by the Hive compile-time/runtime bootstrap path.
 rm -f tez-api/src/main/java/org/apache/tez/dag/api/client/DAGClientTimelineImpl.java \
