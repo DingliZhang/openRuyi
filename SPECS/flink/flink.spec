@@ -309,9 +309,25 @@ python3 - <<'PYFLINKDISTASSEMBLY'
 import re
 p = 'flink-dist/src/main/assemblies/bin.xml'
 s = open(p).read()
+def drop_file(source, artifact):
+    return re.sub(r'(?ms)^\s*<file>\s*<source>[^<]*' + artifact + r'[^<]*</source>.*?^\s*</file>\n', '', source)
+
 for artifact in ('flink-table-api-java-uber', 'flink-table-runtime', 'flink-table-planner-loader', 'flink-cep'):
-    s = re.sub(r'(?ms)^\s*<file>\s*<source>[^<]*' + artifact + r'[^<]*</source>.*?^\s*</file>\n', '', s)
+    s = drop_file(s, artifact)
 open(p, 'w').write(s)
+
+for p in ('flink-dist/src/main/assemblies/opt.xml', 'flink-dist/src/main/assemblies/plugins.xml'):
+    s = open(p).read()
+    for artifact in (
+        'flink-table-planner_', 'flink-sql-client', 'flink-sql-gateway',
+        'flink-state-processor-api', 'flink-s3-fs-', 'flink-oss-fs-hadoop',
+        'flink-azure-fs-hadoop', 'flink-gs-fs-hadoop', 'flink-python',
+        'flink-metrics-dropwizard', 'flink-metrics-graphite',
+        'flink-metrics-influxdb', 'flink-metrics-prometheus', 'flink-metrics-jmx',
+        'flink-metrics-statsd', 'flink-metrics-datadog', 'flink-metrics-slf4j',
+        'flink-metrics-otel', 'flink-external-resource-gpu'):
+        s = drop_file(s, artifact)
+    open(p, 'w').write(s)
 PYFLINKDISTASSEMBLY
 
 %build
