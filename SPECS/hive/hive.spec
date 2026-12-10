@@ -210,9 +210,7 @@ plugin = '''      <plugin>
         </executions>
       </plugin>
 '''
-marker = '  <build>
-    <plugins>
-'
+marker = '  <build>' + chr(10) + '    <plugins>' + chr(10)'
 assert marker in s
 s = s.replace(marker, marker + plugin, 1)
 open(p, 'w').write(s)
