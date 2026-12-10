@@ -55,6 +55,7 @@ BuildRequires:  mvn(com.opencsv:opencsv)
 BuildRequires:  mvn(com.esri.geometry:esri-geometry-api)
 BuildRequires:  mvn(org.apache.parquet:parquet-hadoop)
 BuildRequires:  mvn(com.esotericsoftware:kryo)
+BuildRequires:  mvn(org.jetbrains:annotations)
 BuildRequires:  mvn(org.jline:jline)
 BuildRequires:  mvn(joda-time:joda-time)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 9.4.58.v20250814
@@ -355,6 +356,21 @@ if 'public UUID readUuid()' not in s:
 p.write_text(s)
 print('uuid-protocol-patch-ok')
 PYHIVETHRIFTUUID
+python3 - <<'PYHIVEJETBRAINS'
+from pathlib import Path
+p = Path('standalone-metastore/metastore-client/pom.xml')
+s = p.read_text()
+if '<artifactId>annotations</artifactId>' not in s:
+    dep = ('    <dependency>\n'
+           '      <groupId>org.jetbrains</groupId>\n'
+           '      <artifactId>annotations</artifactId>\n'
+           '      <version>26.0.2</version>\n'
+           '    </dependency>\n')
+    marker = '    <!-- test scope dependencies -->\n'
+    assert marker in s, 'metastore-client dependency insertion point not found'
+    p.write_text(s.replace(marker, dep + marker, 1))
+print('jetbrains-annotations-patch-ok')
+PYHIVEJETBRAINS
 python3 - <<'PYHIVEMETRICSJMXDEP'
 from pathlib import Path
 p = Path('standalone-metastore/metastore-common/pom.xml')
