@@ -26,12 +26,13 @@ BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.beanshell:bsh)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 
 %description
 The Build Helper Maven plugin adds source and resource roots and evaluates
 small BeanShell property scripts during a Maven build. This reduced offline
 package provides the add-source, add-test-source, add-resource,
-add-test-resource, and bsh-property goals used by HBase.
+add-test-resource, regex property, and bsh-property goals used by HBase.
 
 %prep
 %autosetup -c -T
@@ -50,13 +51,16 @@ find src/main/java/org/codehaus/mojo/buildhelper -type f -name '*.java' \
     ! -name 'AddTestResourceMojo.java' \
     ! -name 'AddTestSourceMojo.java' \
     ! -name 'BeanshellPropertyMojo.java' \
+    ! -name 'AbstractRegexPropertyMojo.java' \
+    ! -name 'RegexPropertiesMojo.java' \
+    ! -name 'RegexPropertyMojo.java' \
+    ! -name 'RegexPropertySetting.java' \
     -delete
 
 %pom_remove_parent
 %pom_remove_plugin org.apache.maven.plugins:maven-invoker-plugin
 sed -i '0,/  <artifactId>build-helper-maven-plugin<\/artifactId>/s//  <groupId>org.codehaus.mojo<\/groupId>\n  <artifactId>build-helper-maven-plugin<\/artifactId>/' pom.xml
 %pom_xpath_set pom:properties/pom:mavenVersion 3.9.11
-%pom_remove_dep org.codehaus.plexus:plexus-utils
 %pom_remove_dep org.testng:testng
 %pom_remove_dep org.apache.maven.shared:file-management
 %pom_remove_dep org.assertj:assertj-core
@@ -74,7 +78,7 @@ sed -i \
 %check
 jar tf target/build-helper-maven-plugin-%{version}.jar > plugin-contents
 grep -Fx 'META-INF/maven/plugin.xml' plugin-contents
-for goal in add-source add-test-source add-resource add-test-resource bsh-property; do
+for goal in add-source add-test-source add-resource add-test-resource bsh-property regex-property regex-properties; do
     unzip -p target/build-helper-maven-plugin-%{version}.jar META-INF/maven/plugin.xml | grep -F "<goal>$goal</goal>"
 done
 
