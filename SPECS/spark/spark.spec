@@ -21,8 +21,8 @@ BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache:apache:pom:34)
 BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-client-runtime)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-client)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
@@ -437,29 +437,6 @@ open(p, 'w').write(s)
 PYEOF
 %{_libexecdir}/protobuf25/protoc -Icore/src/main/protobuf --java_out=core/src/main/java core/src/main/protobuf/org/apache/spark/status/protobuf/store_types.proto
 
-python3 - <<'PYSPARKHADOOPCLIENT'
-# Use the unshaded Hadoop module artifacts supplied by the full Hadoop
-# package instead of the upstream shaded client aggregator artifacts.
-import pathlib
-for path in pathlib.Path('.').rglob('pom.xml'):
-    s = path.read_text()
-    s2 = s.replace('<artifactId>hadoop-client-api</artifactId>', '<artifactId>hadoop-common</artifactId>')
-    s2 = s2.replace('<artifactId>hadoop-client-runtime</artifactId>', '<artifactId>hadoop-mapreduce-client-core</artifactId>')
-    if '<artifactId>hadoop-common</artifactId>' in s2 or '<artifactId>hadoop-mapreduce-client-core</artifactId>' in s2:
-        import re
-        exclusion = "      <exclusions>\n        <exclusion><groupId>org.eclipse.jetty</groupId><artifactId>*</artifactId></exclusion>\n        <exclusion><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId></exclusion>\n      </exclusions>\n"
-        def add_exclusions(match):
-            body = match.group(0)
-            if '<artifactId>hadoop-common</artifactId>' not in body and '<artifactId>hadoop-mapreduce-client-core</artifactId>' not in body:
-                return body
-            if '<exclusions>' in body:
-                return body.replace('</exclusions>', '  <exclusion><groupId>org.eclipse.jetty</groupId><artifactId>*</artifactId></exclusion>\n        <exclusion><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId></exclusion>\n      </exclusions>', 1)
-            return body.replace('</dependency>', exclusion + '    </dependency>', 1)
-        s2 = re.sub(r'(?ms)\s*<dependency>.*?</dependency>', add_exclusions, s2)
-    if s2 != s:
-        path.write_text(s2)
-PYSPARKHADOOPCLIENT
-
 %build
 export JAVA_HOME=%{java_home}
 %mvn_build -j -f -- -Dscala.version=2.13.18 -Pyarn,hadoop-provided -Dremoteresources.skip=true
@@ -484,7 +461,7 @@ export JAVA_HOME=\${JAVA_HOME:-%{java_home}}
 if command -v hadoop >/dev/null 2>&1; then
     export SPARK_DIST_CLASSPATH="\${SPARK_DIST_CLASSPATH:-\$(hadoop classpath)}"
 else
-    export SPARK_DIST_CLASSPATH="\${SPARK_DIST_CLASSPATH:-/usr/share/java/hadoop/common/*:/usr/share/java/hadoop/hdfs/*:/usr/share/java/hadoop/mapreduce/*:/usr/share/java/hadoop/yarn/*}"
+    export SPARK_DIST_CLASSPATH="\${SPARK_DIST_CLASSPATH:-/usr/share/java/hadoop-client-libs/*:/usr/share/java/slf4j2/*}"
 fi
 exec %{spark_home}/bin/$command "\$@"
 SCRIPT
@@ -493,7 +470,7 @@ done
 
 %check
 export JAVA_HOME=%{java_home}
-hadoop_cp=$(hadoop classpath 2>/dev/null || true)
+hadoop_cp="/usr/share/java/hadoop-client-libs/*:/usr/share/java/slf4j2/*"
 if ! SPARK_DIST_CLASSPATH="$hadoop_cp" SPARK_JARS_DIR="$PWD/assembly/target/scala-2.13/jars" bin/spark-submit --version > spark-version.txt 2>&1; then
     cat spark-version.txt
     exit 1
