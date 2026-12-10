@@ -36,7 +36,7 @@ BuildRequires:  mvn(org.apache.commons:commons-crypto) = 1.1.0
 BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations) = 4.9.3
 BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api) = 1.29.0
-BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv) = 1.29.0-alpha
+BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-unsafe)
@@ -160,6 +160,26 @@ p = pathlib.Path('pom.xml')
 s = p.read_text().replace('<opentelemetry.version>1.49.0</opentelemetry.version>', '<opentelemetry.version>1.29.0</opentelemetry.version>')
 p.write_text(s)
 PYHBASEOTEL
+python3 - <<'PYHBASEOTELFIX'
+import pathlib
+for path in pathlib.Path('.').rglob('pom.xml'):
+    lines = path.read_text().splitlines()
+    out = []
+    for i, line in enumerate(lines):
+        out.append(line)
+        if '<artifactId>opentelemetry-api</artifactId>' in line:
+            following = '\n'.join(lines[i + 1:i + 4])
+            if '<version>' not in following:
+                out.append('      <version>1.29.0</version>')
+        if '<artifactId>opentelemetry-semconv</artifactId>' in line:
+            following = '\n'.join(lines[i + 1:i + 4])
+            if '<version>' not in following:
+                out.append('      <version>1.29.0.alpha</version>')
+    path.write_text('\n'.join(out) + '\n')
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text().replace('1.29.0-alpha', '1.29.0.alpha')
+    path.write_text(s)
+PYHBASEOTELFIX
 
 %build
 export JAVA_HOME=%{java_home}
