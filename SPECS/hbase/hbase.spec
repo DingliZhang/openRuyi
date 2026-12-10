@@ -205,7 +205,7 @@ PYHBASETESTDEPS
 
 %build
 export JAVA_HOME=%{java_home}
-%mvn_build -j -f -G assembly:single -- -Dhadoop.profile=3.0 -pl hbase-assembly -am
+%mvn_build -j -f -G assembly:single -- -Dhadoop.profile=3.0 -DskipTests -Dmaven.test.skip=true -pl hbase-assembly -am
 
 %install
 %mvn_install
