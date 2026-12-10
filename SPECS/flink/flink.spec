@@ -167,6 +167,7 @@ sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</a
 %pom_xpath_remove "//pom:execution[pom:id='copy-javax-jars']" flink-dist/pom.xml
 %pom_xpath_remove "//pom:execution[pom:id='bundle-java11-exclusive-dependencies']" flink-dist/pom.xml
 %pom_remove_plugin org.apache.maven.plugins:maven-jar-plugin flink-dist/pom.xml
+%pom_xpath_remove "//pom:execution[pom:id='plugins']" flink-dist/pom.xml
 python3 - <<'PYFLINKDIST'
 import re
 p = 'flink-dist/pom.xml'
