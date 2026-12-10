@@ -19,6 +19,7 @@ Source0:        https://downloads.apache.org/hbase/%{version}/hbase-%{version}-s
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
+BuildRequires:  protobuf34-compiler
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer) = 1.5.3
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin) = 0.6.1
 BuildRequires:  mvn(org.apache:apache:pom:23)
@@ -85,6 +86,14 @@ for artifact in ('junit-bom', 'mockito-bom', 'opentelemetry-bom', 'netty-bom'):
     s = re.sub(r'(?ms)^\s*<dependency>\s*<groupId>[^<]+</groupId>\s*<artifactId>' + artifact + r'</artifactId>.*?^\s*</dependency>\n', '', s)
 open(p, 'w').write(s)
 PYHBASEMODEL
+python3 - <<'PYHBASEPROTOC'
+p = 'hbase-protocol-shaded/pom.xml'
+s = open(p).read()
+s = s.replace(
+    '<protocArtifact>com.google.protobuf:protoc:${internal.protobuf.version}:exe:${os.detected.classifier}</protocArtifact>',
+    '<protocExecutable>/usr/libexec/protobuf34/protoc</protocExecutable>')
+open(p, 'w').write(s)
+PYHBASEPROTOC
 
 %build
 export JAVA_HOME=%{java_home}
