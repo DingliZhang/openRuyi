@@ -5,12 +5,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           re2j
-Version:        1.1
+Version:        1.2
 Release:        %autorelease
 Summary:        Google RE2/J regular expression library
 License:        BSD-3-Clause
 URL:            https://github.com/google/re2j
-#!RemoteAsset:  sha256:d99fc61a6b553db3e19078735ba8b6493f63c1566695a1eb9a45747127eb4d0e
+#!RemoteAsset:  sha256:43a81e5a7bf2b3119b592910098cca0835f012d2805bcfdade44cdc8f2bdfb48
 Source0:        https://maven.aliyun.com/repository/central/com/google/re2j/re2j/%{version}/re2j-%{version}-sources.jar
 #!RemoteAsset:  sha256:26a6133577cc8e48d7c002ac4d4a554786e7c0e1732e10f2db205e5e494c411b
 Source1:        https://raw.githubusercontent.com/google/re2j/main/LICENSE
