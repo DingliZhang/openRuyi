@@ -1,0 +1,19 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/flink-formats/flink-csv/pom.xml b/flink-formats/flink-csv/pom.xml
+--- a/flink-formats/flink-csv/pom.xml
++++ b/flink-formats/flink-csv/pom.xml
+@@ -64,6 +64,11 @@ under the License.
+ 			<scope>provided</scope>
+ 		</dependency>
+ 
++		<dependency>
++			<groupId>commons-io</groupId>
++			<artifactId>commons-io</artifactId>
++		</dependency>
++
+ 		<!-- Table ecosystem and filesystem connector -->
+ 
+ 		<dependency>

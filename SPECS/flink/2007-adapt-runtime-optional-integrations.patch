@@ -1,0 +1,607 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/flink-runtime/pom.xml b/flink-runtime/pom.xml
+--- a/flink-runtime/pom.xml
++++ b/flink-runtime/pom.xml
+@@ -113,9 +113,9 @@ under the License.
+ 		</dependency>
+ 
+ 		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-shaded-swagger</artifactId>
+-			<version>${flink.shaded.version}</version>
++			<groupId>io.swagger.core.v3</groupId>
++			<artifactId>swagger-annotations</artifactId>
++			<version>2.2.41</version>
+ 			<!-- Only required at compile-time; only flink-docs needs it at runtime -->
+ 			<optional>true</optional>
+ 		</dependency>
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/checkpoint/filemerging/FileMergingMetricGroup.java b/flink-runtime/src/main/java/org/apache/flink/runtime/checkpoint/filemerging/FileMergingMetricGroup.java
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/checkpoint/filemerging/FileMergingMetricGroup.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/checkpoint/filemerging/FileMergingMetricGroup.java
+@@ -21,13 +21,11 @@ import org.apache.flink.annotation.VisibleForTesting;
+ import org.apache.flink.metrics.MetricGroup;
+ import org.apache.flink.runtime.metrics.groups.ProxyMetricGroup;
+ 
+-import net.jcip.annotations.ThreadSafe;
+ 
+ /**
+  * Metrics related to the file merging snapshot manager. Thread-safety is required because it is
+  * used by multiple task threads.
+  */
+-@ThreadSafe
+ public class FileMergingMetricGroup extends ProxyMetricGroup<MetricGroup> {
+ 
+     private static final String PREFIX = "fileMerging";
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/disk/SubpartitionDiskCacheManager.java b/flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/disk/SubpartitionDiskCacheManager.java
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/disk/SubpartitionDiskCacheManager.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/disk/SubpartitionDiskCacheManager.java
+@@ -26,7 +26,6 @@ import org.apache.flink.runtime.io.network.buffer.Buffer.DataType;
+ import org.apache.flink.runtime.io.network.buffer.FreeingBufferRecycler;
+ import org.apache.flink.runtime.io.network.buffer.NetworkBuffer;
+ 
+-import net.jcip.annotations.GuardedBy;
+ 
+ import java.nio.ByteBuffer;
+ import java.util.ArrayList;
+@@ -58,7 +57,6 @@ class SubpartitionDiskCacheManager {
+      * <p>Note that when flushing buffers, this can be touched by task thread or the flushing
+      * thread, so the thread safety should be ensured.
+      */
+-    @GuardedBy("allBuffers")
+     private int segmentId;
+ 
+     /**
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/remote/SubpartitionRemoteCacheManager.java b/flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/remote/SubpartitionRemoteCacheManager.java
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/remote/SubpartitionRemoteCacheManager.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/remote/SubpartitionRemoteCacheManager.java
+@@ -26,7 +26,6 @@ import org.apache.flink.runtime.io.network.partition.hybrid.tiered.storage.Tiere
+ import org.apache.flink.util.ExceptionUtils;
+ import org.apache.flink.util.concurrent.FutureUtils;
+ 
+-import net.jcip.annotations.GuardedBy;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -67,7 +66,6 @@ class SubpartitionRemoteCacheManager {
+      * <p>Note that this field can be accessed by the task thread or the flushing thread, so the
+      * thread safety should be ensured.
+      */
+-    @GuardedBy("allBuffers")
+     private final Deque<Tuple2<Buffer, Integer>> allBuffers = new LinkedList<>();
+ 
+     private CompletableFuture<Void> flushCompletableFuture = FutureUtils.completedVoidFuture();
+@@ -78,7 +76,6 @@ class SubpartitionRemoteCacheManager {
+      * <p>Note that when flushing buffers, this can be touched by task thread or the flushing
+      * thread, so the thread safety should be ensured.
+      */
+-    @GuardedBy("allBuffers")
+     private int segmentId = EMPTY_SEGMENT_ID;
+ 
+     /**
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/MetricUtils.java b/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/MetricUtils.java
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/MetricUtils.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/MetricUtils.java
+@@ -68,7 +68,6 @@ import java.util.function.Supplier;
+ import java.util.stream.Collectors;
+ 
+ import static org.apache.flink.configuration.ConfigConstants.METRICS_OPERATOR_NAME_MAX_LENGTH;
+-import static org.apache.flink.runtime.metrics.util.SystemResourcesMetricsInitializer.instantiateSystemMetrics;
+ import static org.apache.flink.util.Preconditions.checkNotNull;
+ 
+ /** Utility class to register pre-defined metric sets. */
+@@ -102,8 +101,6 @@ public class MetricUtils {
+ 
+         createAndInitializeStatusMetricGroup(processMetricGroup);
+ 
+-        systemResourceProbeInterval.ifPresent(
+-                interval -> instantiateSystemMetrics(processMetricGroup, interval));
+ 
+         return processMetricGroup;
+     }
+@@ -119,9 +116,6 @@ public class MetricUtils {
+ 
+         MetricGroup statusGroup = createAndInitializeStatusMetricGroup(taskManagerMetricGroup);
+ 
+-        if (systemResourceProbeInterval.isPresent()) {
+-            instantiateSystemMetrics(taskManagerMetricGroup, systemResourceProbeInterval.get());
+-        }
+         return Tuple2.of(taskManagerMetricGroup, statusGroup);
+     }
+ 
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesCounter.java b/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesCounter.java
+deleted file mode 100644
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesCounter.java
++++ /dev/null
+@@ -1,283 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to You under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- *    http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-package org.apache.flink.runtime.metrics.util;
+-
+-import org.slf4j.Logger;
+-import org.slf4j.LoggerFactory;
+-import oshi.SystemInfo;
+-import oshi.hardware.CentralProcessor;
+-import oshi.hardware.CentralProcessor.TickType;
+-import oshi.hardware.HardwareAbstractionLayer;
+-import oshi.hardware.NetworkIF;
+-
+-import javax.annotation.concurrent.ThreadSafe;
+-
+-import java.time.Duration;
+-import java.util.List;
+-import java.util.concurrent.atomic.AtomicLongArray;
+-import java.util.concurrent.atomic.AtomicReferenceArray;
+-
+-import static org.apache.flink.util.Preconditions.checkState;
+-
+-/**
+- * Daemon thread probing system resources.
+- *
+- * <p>To accurately and consistently report CPU and network usage we have to periodically probe CPU
+- * ticks and network sent/received bytes and then convert those values to CPU usage and send/receive
+- * byte rates.
+- */
+-@ThreadSafe
+-public class SystemResourcesCounter extends Thread {
+-
+-    private static final Logger LOG = LoggerFactory.getLogger(SystemResourcesCounter.class);
+-
+-    private final long probeIntervalMs;
+-    private final SystemInfo systemInfo = new SystemInfo();
+-    private final HardwareAbstractionLayer hardwareAbstractionLayer = systemInfo.getHardware();
+-
+-    private volatile boolean running = true;
+-
+-    private long[] previousCpuTicks;
+-    private long[][] previousProcCpuTicks;
+-    private long[] bytesReceivedPerInterface;
+-    private long[] bytesSentPerInterface;
+-
+-    private volatile double cpuUser;
+-    private volatile double cpuNice;
+-    private volatile double cpuSys;
+-    private volatile double cpuIdle;
+-    private volatile double cpuIOWait;
+-    private volatile double cpuIrq;
+-    private volatile double cpuSoftIrq;
+-    private volatile double cpuSteal;
+-    private volatile double cpuUsage;
+-
+-    private volatile double cpuLoad1;
+-    private volatile double cpuLoad5;
+-    private volatile double cpuLoad15;
+-
+-    private AtomicReferenceArray<Double> cpuUsagePerProcessor;
+-
+-    private final String[] networkInterfaceNames;
+-
+-    private AtomicLongArray receiveRatePerInterface;
+-    private AtomicLongArray sendRatePerInterface;
+-
+-    public SystemResourcesCounter(Duration probeInterval) {
+-        probeIntervalMs = probeInterval.toMillis();
+-        checkState(this.probeIntervalMs > 0);
+-
+-        setName(SystemResourcesCounter.class.getSimpleName() + " probing thread");
+-
+-        cpuUsagePerProcessor =
+-                new AtomicReferenceArray<>(
+-                        hardwareAbstractionLayer.getProcessor().getLogicalProcessorCount());
+-
+-        List<NetworkIF> networkIFs = hardwareAbstractionLayer.getNetworkIFs();
+-        bytesReceivedPerInterface = new long[networkIFs.size()];
+-        bytesSentPerInterface = new long[networkIFs.size()];
+-        receiveRatePerInterface = new AtomicLongArray(networkIFs.size());
+-        sendRatePerInterface = new AtomicLongArray(networkIFs.size());
+-        networkInterfaceNames = new String[networkIFs.size()];
+-
+-        for (int i = 0; i < networkIFs.size(); i++) {
+-            networkInterfaceNames[i] = networkIFs.get(i).getName();
+-        }
+-    }
+-
+-    @Override
+-    public void run() {
+-        try {
+-            while (running) {
+-                calculateCPUUsage(hardwareAbstractionLayer.getProcessor());
+-                calculateNetworkUsage(hardwareAbstractionLayer.getNetworkIFs());
+-                Thread.sleep(probeIntervalMs);
+-            }
+-        } catch (InterruptedException e) {
+-            if (running) {
+-                LOG.warn("{} has failed", SystemResourcesCounter.class.getSimpleName(), e);
+-            }
+-        }
+-    }
+-
+-    public void shutdown() throws InterruptedException {
+-        running = false;
+-        interrupt();
+-        join();
+-    }
+-
+-    public double getCpuUser() {
+-        return cpuUser;
+-    }
+-
+-    public double getCpuNice() {
+-        return cpuNice;
+-    }
+-
+-    public double getCpuSys() {
+-        return cpuSys;
+-    }
+-
+-    public double getCpuIdle() {
+-        return cpuIdle;
+-    }
+-
+-    public double getIOWait() {
+-        return cpuIOWait;
+-    }
+-
+-    public double getCpuIrq() {
+-        return cpuIrq;
+-    }
+-
+-    public double getCpuSoftIrq() {
+-        return cpuSoftIrq;
+-    }
+-
+-    public double getCpuSteal() {
+-        return cpuSteal;
+-    }
+-
+-    public double getCpuUsage() {
+-        return cpuUsage;
+-    }
+-
+-    public double getCpuLoad1() {
+-        return cpuLoad1;
+-    }
+-
+-    public double getCpuLoad5() {
+-        return cpuLoad5;
+-    }
+-
+-    public double getCpuLoad15() {
+-        return cpuLoad15;
+-    }
+-
+-    public int getProcessorsCount() {
+-        return cpuUsagePerProcessor.length();
+-    }
+-
+-    public double getCpuUsagePerProcessor(int processor) {
+-        return cpuUsagePerProcessor.get(processor);
+-    }
+-
+-    public String[] getNetworkInterfaceNames() {
+-        return networkInterfaceNames;
+-    }
+-
+-    public long getReceiveRatePerInterface(int interfaceNo) {
+-        return receiveRatePerInterface.get(interfaceNo);
+-    }
+-
+-    public long getSendRatePerInterface(int interfaceNo) {
+-        return sendRatePerInterface.get(interfaceNo);
+-    }
+-
+-    private long[] getSystemCpuLoadTicksDiff(CentralProcessor processor) {
+-        long[] cpuTicks = processor.getSystemCpuLoadTicks();
+-        if (previousCpuTicks == null) {
+-            previousCpuTicks = cpuTicks;
+-        }
+-        long[] diffTicks = new long[cpuTicks.length];
+-        for (int i = 0; i < cpuTicks.length; ++i) {
+-            diffTicks[i] = cpuTicks[i] - previousCpuTicks[i];
+-        }
+-        return diffTicks;
+-    }
+-
+-    private double[] getProcessorCpuLoadTicksDiff(CentralProcessor processor) {
+-        long[][] procCpuTicks = processor.getProcessorCpuLoadTicks();
+-        if (previousProcCpuTicks == null) {
+-            previousProcCpuTicks = procCpuTicks;
+-        }
+-        double[] procCpuLoad = processor.getProcessorCpuLoadBetweenTicks(previousProcCpuTicks);
+-        previousProcCpuTicks = procCpuTicks;
+-        return procCpuLoad;
+-    }
+-
+-    private void calculateCPUUsage(CentralProcessor processor) {
+-        long[] ticksDiff = getSystemCpuLoadTicksDiff(processor);
+-
+-        long userTicks = ticksDiff[TickType.USER.getIndex()];
+-        long niceTicks = ticksDiff[TickType.NICE.getIndex()];
+-        long sysTicks = ticksDiff[TickType.SYSTEM.getIndex()];
+-        long idleTicks = ticksDiff[TickType.IDLE.getIndex()];
+-        long iowaitTicks = ticksDiff[TickType.IOWAIT.getIndex()];
+-        long irqTicks = ticksDiff[TickType.IRQ.getIndex()];
+-        long softIrqTicks = ticksDiff[TickType.SOFTIRQ.getIndex()];
+-        long stealTicks = ticksDiff[TickType.STEAL.getIndex()];
+-
+-        long totalCpuTicks =
+-                userTicks
+-                        + niceTicks
+-                        + sysTicks
+-                        + idleTicks
+-                        + iowaitTicks
+-                        + irqTicks
+-                        + softIrqTicks
+-                        + stealTicks;
+-
+-        cpuUser = 100d * userTicks / totalCpuTicks;
+-        cpuNice = 100d * niceTicks / totalCpuTicks;
+-        cpuSys = 100d * sysTicks / totalCpuTicks;
+-        cpuIdle = 100d * idleTicks / totalCpuTicks;
+-        cpuIOWait = 100d * iowaitTicks / totalCpuTicks;
+-        cpuIrq = 100d * irqTicks / totalCpuTicks;
+-        cpuSoftIrq = 100d * softIrqTicks / totalCpuTicks;
+-        cpuSteal = 100d * stealTicks / totalCpuTicks;
+-
+-        // Note: The docs of OSHI state: "To calculate overall Idle time using this method, include
+-        // both Idle and IOWait ticks." (See here:
+-        // https://oshi.github.io/oshi/oshi-core/apidocs/oshi/hardware/CentralProcessor.html )
+-        // Therefore, we calculate CPU usage as the difference of total CPU time and Idle time.
+-        cpuUsage = 100d * (totalCpuTicks - (idleTicks + iowaitTicks)) / totalCpuTicks;
+-
+-        double[] loadAverage = processor.getSystemLoadAverage(3);
+-        cpuLoad1 = (loadAverage[0] < 0 ? Double.NaN : loadAverage[0]);
+-        cpuLoad5 = (loadAverage[1] < 0 ? Double.NaN : loadAverage[1]);
+-        cpuLoad15 = (loadAverage[2] < 0 ? Double.NaN : loadAverage[2]);
+-
+-        double[] load = getProcessorCpuLoadTicksDiff(processor);
+-        checkState(load.length == cpuUsagePerProcessor.length());
+-        for (int i = 0; i < load.length; i++) {
+-            cpuUsagePerProcessor.set(i, load[i] * 100);
+-        }
+-    }
+-
+-    private void calculateNetworkUsage(List<NetworkIF> networkIFs) {
+-        checkState(networkIFs.size() == receiveRatePerInterface.length());
+-
+-        for (int i = 0; i < networkIFs.size(); i++) {
+-            NetworkIF networkIF = networkIFs.get(i);
+-            networkIF.updateAttributes();
+-
+-            receiveRatePerInterface.set(
+-                    i,
+-                    (networkIF.getBytesRecv() - bytesReceivedPerInterface[i])
+-                            * 1000
+-                            / probeIntervalMs);
+-            sendRatePerInterface.set(
+-                    i,
+-                    (networkIF.getBytesSent() - bytesSentPerInterface[i]) * 1000 / probeIntervalMs);
+-
+-            bytesReceivedPerInterface[i] = networkIF.getBytesRecv();
+-            bytesSentPerInterface[i] = networkIF.getBytesSent();
+-        }
+-    }
+-}
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesMetricsInitializer.java b/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesMetricsInitializer.java
+deleted file mode 100644
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesMetricsInitializer.java
++++ /dev/null
+@@ -1,108 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one
+- * or more contributor license agreements.  See the NOTICE file
+- * distributed with this work for additional information
+- * regarding copyright ownership.  The ASF licenses this file
+- * to you under the Apache License, Version 2.0 (the
+- * "License"); you may not use this file except in compliance
+- * with the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-package org.apache.flink.runtime.metrics.util;
+-
+-import org.apache.flink.metrics.Gauge;
+-import org.apache.flink.metrics.MetricGroup;
+-
+-import org.slf4j.Logger;
+-import org.slf4j.LoggerFactory;
+-import oshi.SystemInfo;
+-import oshi.hardware.GlobalMemory;
+-import oshi.hardware.HardwareAbstractionLayer;
+-
+-import java.time.Duration;
+-
+-/** Utility class to initialize system resource metrics. */
+-public class SystemResourcesMetricsInitializer {
+-    private static final Logger LOG =
+-            LoggerFactory.getLogger(SystemResourcesMetricsInitializer.class);
+-
+-    public static void instantiateSystemMetrics(MetricGroup metricGroup, Duration probeInterval) {
+-        try {
+-            MetricGroup system = metricGroup.addGroup("System");
+-
+-            SystemResourcesCounter systemResourcesCounter =
+-                    new SystemResourcesCounter(probeInterval);
+-            systemResourcesCounter.start();
+-
+-            SystemInfo systemInfo = new SystemInfo();
+-            HardwareAbstractionLayer hardwareAbstractionLayer = systemInfo.getHardware();
+-
+-            instantiateMemoryMetrics(
+-                    system.addGroup("Memory"), hardwareAbstractionLayer.getMemory());
+-            instantiateSwapMetrics(system.addGroup("Swap"), hardwareAbstractionLayer.getMemory());
+-            instantiateCPUMetrics(system.addGroup("CPU"), systemResourcesCounter);
+-            instantiateNetworkMetrics(system.addGroup("Network"), systemResourcesCounter);
+-        } catch (NoClassDefFoundError ex) {
+-            LOG.warn(
+-                    "Failed to initialize system resource metrics because of missing class definitions."
+-                            + " Did you forget to explicitly add the oshi-core optional dependency?",
+-                    ex);
+-        }
+-    }
+-
+-    private static void instantiateMemoryMetrics(MetricGroup metrics, GlobalMemory memory) {
+-        metrics.<Long, Gauge<Long>>gauge("Available", memory::getAvailable);
+-        metrics.<Long, Gauge<Long>>gauge("Total", memory::getTotal);
+-    }
+-
+-    private static void instantiateSwapMetrics(MetricGroup metrics, GlobalMemory memory) {
+-        metrics.<Long, Gauge<Long>>gauge("Used", memory.getVirtualMemory()::getSwapUsed);
+-        metrics.<Long, Gauge<Long>>gauge("Total", memory.getVirtualMemory()::getSwapTotal);
+-    }
+-
+-    private static void instantiateCPUMetrics(
+-            MetricGroup metrics, SystemResourcesCounter usageCounter) {
+-        metrics.<Double, Gauge<Double>>gauge("Usage", usageCounter::getCpuUsage);
+-        metrics.<Double, Gauge<Double>>gauge("Idle", usageCounter::getCpuIdle);
+-        metrics.<Double, Gauge<Double>>gauge("Sys", usageCounter::getCpuSys);
+-        metrics.<Double, Gauge<Double>>gauge("User", usageCounter::getCpuUser);
+-        metrics.<Double, Gauge<Double>>gauge("IOWait", usageCounter::getIOWait);
+-        metrics.<Double, Gauge<Double>>gauge("Nice", usageCounter::getCpuNice);
+-        metrics.<Double, Gauge<Double>>gauge("Irq", usageCounter::getCpuIrq);
+-        metrics.<Double, Gauge<Double>>gauge("SoftIrq", usageCounter::getCpuSoftIrq);
+-        metrics.<Double, Gauge<Double>>gauge("Steal", usageCounter::getCpuSteal);
+-
+-        metrics.<Double, Gauge<Double>>gauge("Load1min", usageCounter::getCpuLoad1);
+-        metrics.<Double, Gauge<Double>>gauge("Load5min", usageCounter::getCpuLoad5);
+-        metrics.<Double, Gauge<Double>>gauge("Load15min", usageCounter::getCpuLoad15);
+-
+-        for (int i = 0; i < usageCounter.getProcessorsCount(); i++) {
+-            final int processor = i;
+-            metrics.<Double, Gauge<Double>>gauge(
+-                    String.format("UsageCPU%d", processor),
+-                    () -> usageCounter.getCpuUsagePerProcessor(processor));
+-        }
+-    }
+-
+-    private static void instantiateNetworkMetrics(
+-            MetricGroup metrics, SystemResourcesCounter usageCounter) {
+-        for (int i = 0; i < usageCounter.getNetworkInterfaceNames().length; i++) {
+-            MetricGroup interfaceGroup =
+-                    metrics.addGroup(usageCounter.getNetworkInterfaceNames()[i]);
+-
+-            final int interfaceNo = i;
+-            interfaceGroup.<Long, Gauge<Long>>gauge(
+-                    "ReceiveRate", () -> usageCounter.getReceiveRatePerInterface(interfaceNo));
+-            interfaceGroup.<Long, Gauge<Long>>gauge(
+-                    "SendRate", () -> usageCounter.getSendRatePerInterface(interfaceNo));
+-        }
+-    }
+-}
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/state/SnappyStreamCompressionDecorator.java b/flink-runtime/src/main/java/org/apache/flink/runtime/state/SnappyStreamCompressionDecorator.java
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/state/SnappyStreamCompressionDecorator.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/state/SnappyStreamCompressionDecorator.java
+@@ -22,8 +22,6 @@ import org.apache.flink.annotation.Internal;
+ import org.apache.flink.runtime.util.NonClosingInputStreamDecorator;
+ import org.apache.flink.runtime.util.NonClosingOutputStreamDecorator;
+ 
+-import org.xerial.snappy.SnappyFramedInputStream;
+-import org.xerial.snappy.SnappyFramedOutputStream;
+ 
+ import java.io.IOException;
+ import java.io.InputStream;
+@@ -44,12 +42,12 @@ public class SnappyStreamCompressionDecorator extends StreamCompressionDecorator
+     @Override
+     protected OutputStream decorateWithCompression(NonClosingOutputStreamDecorator stream)
+             throws IOException {
+-        return new SnappyFramedOutputStream(stream, COMPRESSION_BLOCK_SIZE, MIN_COMPRESSION_RATIO);
++        throw new UnsupportedOperationException("Snappy state compression is not included in this build");
+     }
+ 
+     @Override
+     protected InputStream decorateWithCompression(NonClosingInputStreamDecorator stream)
+             throws IOException {
+-        return new SnappyFramedInputStream(stream, false);
++        throw new UnsupportedOperationException("Snappy state compression is not included in this build");
+     }
+ }
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/util/profiler/ProfilingService.java b/flink-runtime/src/main/java/org/apache/flink/runtime/util/profiler/ProfilingService.java
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/util/profiler/ProfilingService.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/util/profiler/ProfilingService.java
+@@ -29,7 +29,6 @@ import org.apache.flink.util.StringUtils;
+ import org.apache.flink.util.concurrent.ExecutorThreadFactory;
+ import org.apache.flink.util.concurrent.FutureUtils;
+ 
+-import one.profiler.AsyncProfiler;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -91,52 +90,11 @@ public class ProfilingService implements Closeable {
+ 
+     public CompletableFuture<ProfilingInfo> requestProfiling(
+             String resourceID, long duration, ProfilingInfo.ProfilingMode mode) {
+-        if (profilingFuture != null && !profilingFuture.isDone()) {
+-            return FutureUtils.completedExceptionally(
+-                    new IllegalStateException(resourceID + " is still under profiling."));
+-        }
+         ProfilingInfo profilingInfo = ProfilingInfo.create(duration, mode);
+         profilingMap.putIfAbsent(resourceID, new ArrayDeque<>());
+         profilingMap.get(resourceID).addFirst(profilingInfo);
+-        AsyncProfiler profiler = AsyncProfiler.getInstance();
+-        try {
+-            String response =
+-                    profiler.execute(
+-                            ProfilerConstants.COMMAND_START.msg
+-                                    + profilingInfo.getProfilingMode().getCode());
+-            if (StringUtils.isNullOrWhitespaceOnly(response)
+-                    || !response.startsWith(ProfilerConstants.PROFILER_STARTED_SUCCESS.msg)) {
+-                return CompletableFuture.completedFuture(
+-                        profilingInfo.fail("Start profiler failed. " + response));
+-            }
+-        } catch (Exception e) {
+-            return CompletableFuture.completedFuture(
+-                    profilingInfo.fail("Start profiler failed. " + e));
+-        }
+-
+-        this.profilingFuture = new ProfilingFuture(duration, () -> stopProfiling(resourceID));
+-        return CompletableFuture.completedFuture(profilingInfo);
+-    }
+-
+-    private void stopProfiling(String resourceID) {
+-        AsyncProfiler profiler = AsyncProfiler.getInstance();
+-        ArrayDeque<ProfilingInfo> profilingList = profilingMap.get(resourceID);
+-        Preconditions.checkState(!CollectionUtil.isNullOrEmpty(profilingList));
+-        ProfilingInfo info = profilingList.getFirst();
+-        try {
+-            String fileName = formatOutputFileName(resourceID, info);
+-            String outputPath = new File(profilingResultDir, fileName).getPath();
+-            String response = profiler.execute(ProfilerConstants.COMMAND_STOP.msg + outputPath);
+-            if (!StringUtils.isNullOrWhitespaceOnly(response)
+-                    && response.startsWith(ProfilerConstants.PROFILER_STOPPED_SUCCESS.msg)) {
+-                info.success(fileName);
+-            } else {
+-                info.fail("Stop profiler failed. " + response);
+-            }
+-            rollingClearing(profilingList);
+-        } catch (Throwable e) {
+-            info.fail("Stop profiler failed. " + e);
+-        }
++        return CompletableFuture.completedFuture(
++                profilingInfo.fail("Async-profiler is not included in this build"));
+     }
+ 
+     private void rollingClearing(ArrayDeque<ProfilingInfo> profilingList) {

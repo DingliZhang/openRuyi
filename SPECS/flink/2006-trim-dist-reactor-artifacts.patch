@@ -1,0 +1,195 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/flink-dist/pom.xml b/flink-dist/pom.xml
+--- a/flink-dist/pom.xml
++++ b/flink-dist/pom.xml
+@@ -122,13 +122,6 @@ under the License.
+ 			<optional>${flink.markBundledAsOptional}</optional>
+         </dependency>
+ 
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-kubernetes</artifactId>
+-			<version>${project.version}</version>
+-			<optional>${flink.markBundledAsOptional}</optional>
+-		</dependency>
+-
+ 		<dependency>
+ 			<groupId>org.apache.flink</groupId>
+ 			<artifactId>flink-yarn</artifactId>
+@@ -196,43 +189,8 @@ under the License.
+ 
+ 		<!-- Table dependencies -->
+ 
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-table-api-java-uber</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-table-runtime</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-table-planner-loader</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+ 		<!-- SQL Client and planner with scala version goes in the /opt folder -->
+ 
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-table-planner_${scala.binary.version}</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-sql-client</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+ 		<!--
+ 			The following dependencies are packaged in 'examples/'
+ 			The scope of these dependencies needs to be 'provided' so that
+@@ -253,13 +211,6 @@ under the License.
+ 			<scope>provided</scope>
+ 		</dependency>
+ 
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-examples-table_${scala.binary.version}</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+ 		<!--
+ 			The following dependencies are packaged in 'opt/' 
+ 			The scope of these dependencies needs to be 'provided' so that
+@@ -267,95 +218,13 @@ under the License.
+ 		-->
+ 
+ 		<!-- start optional Flink external resource drivers -->
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-external-resource-gpu</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+ 
+ 		<!-- start optional Flink metrics reporters -->
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-metrics-dropwizard</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-metrics-graphite</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-metrics-influxdb</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-metrics-prometheus</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-metrics-jmx</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-metrics-statsd</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-metrics-datadog</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-metrics-slf4j</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-metrics-otel</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+ 
+ 		<!-- end optional Flink metrics reporters -->
+ 
+ 		<!-- start optional Flink libraries -->
+ 
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-cep</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-state-processor-api</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+ 		<dependency>
+ 			<groupId>org.apache.flink</groupId>
+ 			<artifactId>flink-connector-files</artifactId>
+@@ -383,19 +252,6 @@ under the License.
+ 			<version>${project.version}</version>
+ 			<scope>provided</scope>
+ 		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-python</artifactId>
+-			<version>${project.version}</version>
+-			<scope>provided</scope>
+-		</dependency>
+-
+-		<dependency>
+-			<groupId>org.apache.flink</groupId>
+-			<artifactId>flink-shaded-netty-tcnative-dynamic</artifactId>
+-			<scope>provided</scope>
+-		</dependency>
+ 		<!-- end optional Flink libraries -->
+ 
+ 		<dependency>

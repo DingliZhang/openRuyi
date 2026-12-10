@@ -1,0 +1,16 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/flink-yarn/src/main/java/org/apache/flink/yarn/cli/AbstractYarnCli.java b/flink-yarn/src/main/java/org/apache/flink/yarn/cli/AbstractYarnCli.java
+--- a/flink-yarn/src/main/java/org/apache/flink/yarn/cli/AbstractYarnCli.java
++++ b/flink-yarn/src/main/java/org/apache/flink/yarn/cli/AbstractYarnCli.java
+@@ -51,7 +51,7 @@ abstract class AbstractYarnCli extends AbstractCustomCommandLine {
+ 
+     @Override
+     public boolean isActive(CommandLine commandLine) {
+-        final String jobManagerOption = commandLine.getOptionValue(addressOption.getOpt(), null);
++        final String jobManagerOption = commandLine.getOptionValue(addressOption.getOpt(), (String) null);
+         final boolean yarnJobManager = ID.equals(jobManagerOption);
+         final boolean hasYarnAppId =
+                 commandLine.hasOption(applicationId.getOpt())

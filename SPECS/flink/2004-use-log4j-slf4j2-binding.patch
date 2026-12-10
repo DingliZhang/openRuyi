@@ -1,0 +1,112 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/flink-dist/pom.xml b/flink-dist/pom.xml
+--- a/flink-dist/pom.xml
++++ b/flink-dist/pom.xml
+@@ -167,7 +167,7 @@ under the License.
+ 
+ 		<dependency>
+ 			<groupId>org.apache.logging.log4j</groupId>
+-			<artifactId>log4j-slf4j-impl</artifactId>
++			<artifactId>log4j-slf4j2-impl</artifactId>
+ 			<scope>compile</scope>
+ 		</dependency>
+ 
+diff --git a/flink-docs/pom.xml b/flink-docs/pom.xml
+--- a/flink-docs/pom.xml
++++ b/flink-docs/pom.xml
+@@ -153,7 +153,7 @@ under the License.
+ 
+ 		<dependency>
+ 			<groupId>org.apache.logging.log4j</groupId>
+-			<artifactId>log4j-slf4j-impl</artifactId>
++			<artifactId>log4j-slf4j2-impl</artifactId>
+ 			<scope>compile</scope>
+ 		</dependency>
+ 
+diff --git a/flink-end-to-end-tests/flink-end-to-end-tests-table-api/pom.xml b/flink-end-to-end-tests/flink-end-to-end-tests-table-api/pom.xml
+--- a/flink-end-to-end-tests/flink-end-to-end-tests-table-api/pom.xml
++++ b/flink-end-to-end-tests/flink-end-to-end-tests-table-api/pom.xml
+@@ -79,7 +79,7 @@ under the License.
+ 		</dependency>
+ 		<dependency>
+ 			<groupId>org.apache.logging.log4j</groupId>
+-			<artifactId>log4j-slf4j-impl</artifactId>
++			<artifactId>log4j-slf4j2-impl</artifactId>
+ 			<version>${log4j.version}</version>
+ 		</dependency>
+ 		<dependency>
+diff --git a/flink-examples/pom.xml b/flink-examples/pom.xml
+--- a/flink-examples/pom.xml
++++ b/flink-examples/pom.xml
+@@ -56,7 +56,7 @@ under the License.
+ 
+ 		<dependency>
+ 			<groupId>org.apache.logging.log4j</groupId>
+-			<artifactId>log4j-slf4j-impl</artifactId>
++			<artifactId>log4j-slf4j2-impl</artifactId>
+ 			<scope>compile</scope>
+ 		</dependency>
+ 
+diff --git a/flink-quickstart/flink-quickstart-java/src/main/resources/archetype-resources/pom.xml b/flink-quickstart/flink-quickstart-java/src/main/resources/archetype-resources/pom.xml
+--- a/flink-quickstart/flink-quickstart-java/src/main/resources/archetype-resources/pom.xml
++++ b/flink-quickstart/flink-quickstart-java/src/main/resources/archetype-resources/pom.xml
+@@ -82,7 +82,7 @@ under the License.
+ 		<!-- These dependencies are excluded from the application JAR by default. -->
+ 		<dependency>
+ 			<groupId>org.apache.logging.log4j</groupId>
+-			<artifactId>log4j-slf4j-impl</artifactId>
++			<artifactId>log4j-slf4j2-impl</artifactId>
+ 			<version>${log4j.version}</version>
+ 			<scope>runtime</scope>
+ 		</dependency>
+diff --git a/flink-test-utils-parent/flink-test-utils-junit/pom.xml b/flink-test-utils-parent/flink-test-utils-junit/pom.xml
+--- a/flink-test-utils-parent/flink-test-utils-junit/pom.xml
++++ b/flink-test-utils-parent/flink-test-utils-junit/pom.xml
+@@ -54,7 +54,7 @@ under the License.
+ 
+ 		<dependency>
+ 			<groupId>org.apache.logging.log4j</groupId>
+-			<artifactId>log4j-slf4j-impl</artifactId>
++			<artifactId>log4j-slf4j2-impl</artifactId>
+ 			<scope>compile</scope>
+ 		</dependency>
+ 
+diff --git a/flink-walkthroughs/flink-walkthrough-datastream-java/src/main/resources/archetype-resources/pom.xml b/flink-walkthroughs/flink-walkthrough-datastream-java/src/main/resources/archetype-resources/pom.xml
+--- a/flink-walkthroughs/flink-walkthrough-datastream-java/src/main/resources/archetype-resources/pom.xml
++++ b/flink-walkthroughs/flink-walkthrough-datastream-java/src/main/resources/archetype-resources/pom.xml
+@@ -93,7 +93,7 @@ under the License.
+ 		<!-- These dependencies are excluded from the application JAR by default. -->
+ 		<dependency>
+ 			<groupId>org.apache.logging.log4j</groupId>
+-			<artifactId>log4j-slf4j-impl</artifactId>
++			<artifactId>log4j-slf4j2-impl</artifactId>
+ 			<version>${log4j.version}</version>
+ 			<scope>runtime</scope>
+ 		</dependency>
+diff --git a/flink-walkthroughs/flink-walkthrough-table-java/src/main/resources/archetype-resources/pom.xml b/flink-walkthroughs/flink-walkthrough-table-java/src/main/resources/archetype-resources/pom.xml
+--- a/flink-walkthroughs/flink-walkthrough-table-java/src/main/resources/archetype-resources/pom.xml
++++ b/flink-walkthroughs/flink-walkthrough-table-java/src/main/resources/archetype-resources/pom.xml
+@@ -82,7 +82,7 @@ under the License.
+ 		<!-- Add logging framework for console output when running in the IDE. -->
+ 		<dependency>
+ 			<groupId>org.apache.logging.log4j</groupId>
+-			<artifactId>log4j-slf4j-impl</artifactId>
++			<artifactId>log4j-slf4j2-impl</artifactId>
+ 			<version>${log4j.version}</version>
+ 			<scope>runtime</scope>
+ 		</dependency>
+diff --git a/tools/ci/flink-ci-tools/pom.xml b/tools/ci/flink-ci-tools/pom.xml
+--- a/tools/ci/flink-ci-tools/pom.xml
++++ b/tools/ci/flink-ci-tools/pom.xml
+@@ -55,7 +55,7 @@ under the License.
+ 		</dependency>
+ 		<dependency>
+ 			<groupId>org.apache.logging.log4j</groupId>
+-			<artifactId>log4j-slf4j-impl</artifactId>
++			<artifactId>log4j-slf4j2-impl</artifactId>
+ 			<scope>compile</scope>
+ 		</dependency>
+ 		<dependency>

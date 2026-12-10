@@ -16,6 +16,19 @@ URL:            https://flink.apache.org/
 VCS:            git:https://github.com/apache/flink.git
 #!RemoteAsset:  sha256:1b0218f25ac8b0c5789cd6955140e5557201980899f977ba14b695e27edba214
 Source0:        https://downloads.apache.org/flink/flink-%{version}/flink-%{version}-src.tgz
+Patch2000:      2000-print-cli-startup-errors.patch
+Patch2001:      2001-align-build-dependency-versions.patch
+Patch2002:      2002-add-csv-commons-io-dependency.patch
+Patch2003:      2003-use-current-antrun-plugin.patch
+Patch2004:      2004-use-log4j-slf4j2-binding.patch
+Patch2005:      2005-trim-unavailable-examples.patch
+Patch2006:      2006-trim-dist-reactor-artifacts.patch
+Patch2007:      2007-adapt-runtime-optional-integrations.patch
+Patch2008:      2008-remove-dist-exec-plugin.patch
+Patch2009:      2009-fix-yarn-cli-null-cast.patch
+Patch2010:      2010-remove-test-boms.patch
+Patch2011:      2011-trim-dist-assemblies.patch
+Patch2012:      2012-support-java-25-configuration.patch
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
@@ -65,7 +78,7 @@ streams. It provides APIs for streaming applications and SQL as well as
 a distributed runtime.
 
 %prep
-%autosetup -n flink-%{version}
+%autosetup -n flink-%{version} -N
 
 # FLINK-40459 enables Maven 3.9 upstream. Keep the Java and dependency checks.
 %pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
@@ -80,81 +93,12 @@ a distributed runtime.
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :maven-remote-resources-plugin
 %pom_remove_plugin org.apache.maven.plugins:maven-compiler-plugin flink-core || true
-python3 - <<'PYFLINKSTARTUP'
-p = 'flink-clients/src/main/java/org/apache/flink/client/cli/CliFrontend.java'
-s = open(p).read()
-old = '''        try {
-            retCode = mainInternal(args);
-        } finally {
-            System.exit(retCode);
-        }'''
-new = '''        try {
-            retCode = mainInternal(args);
-        } catch (Throwable t) {
-            t.printStackTrace();
-        } finally {
-            System.exit(retCode);
-        }'''
-if old in s and 'catch (Throwable t) {\n            t.printStackTrace();' not in s:
-    s = s.replace(old, new, 1)
-open(p, 'w').write(s)
-PYFLINKSTARTUP
-python3 - <<'PYEOF'
-import re
-p = 'pom.xml'
-s = open(p).read()
-s = re.sub(r'(<artifactId>maven-remote-resources-plugin</artifactId>\s*<version>)3\.2\.0(</version>)', r'\g<1>3.1.0\g<2>', s)
-s = re.sub(r'(<artifactId>commons-text</artifactId>\s*<version>)1\.10\.0(</version>)', r'\g<1>1.14.0\g<2>', s)
-s = re.sub(r'<commons\.io\.version>[^<]+<', '<commons.io.version>2.20.0<', s)
-s = re.sub(r'(<artifactId>commons-compress</artifactId>\s*<version>)1\.26\.0(</version>)', r'\g<1>1.28.0\g<2>', s)
-s = re.sub(r'<log4j\.version>[^<]+<', '<log4j.version>2.24.3<', s)
-s = re.sub(r'<slf4j\.version>[^<]+<', '<slf4j.version>2.0.17<', s)
-s = s.replace('log4j-slf4j-impl', 'log4j-slf4j2-impl')
-open(p, 'w').write(s)
-PYEOF
-python3 - <<'PYFLINKCSV'
-p = 'flink-formats/flink-csv/pom.xml'
-s = open(p).read()
-dep = '\n\t\t<dependency>\n\t\t\t<groupId>commons-io</groupId>\n\t\t\t<artifactId>commons-io</artifactId>\n\t\t</dependency>\n'
-if '<artifactId>commons-io</artifactId>' not in s:
-    s = s.replace('\n\t\t<!-- Table ecosystem and filesystem connector -->', dep + '\n\t\t<!-- Table ecosystem and filesystem connector -->')
-open(p, 'w').write(s)
-PYFLINKCSV
-python3 - <<'PYFLINKANTRUN'
-import pathlib
-import re
-for path in pathlib.Path('.').rglob('pom.xml'):
-    s = path.read_text()
-    s2 = re.sub(r'(<artifactId>maven-antrun-plugin</artifactId>\s*<version>)1\.7(</version>)', r'\g<1>3.1.0\g<2>', s)
-    if s2 != s:
-        path.write_text(s2)
-PYFLINKANTRUN
-python3 - <<'PYFLINKLOG4J'
-import pathlib
-for path in pathlib.Path('.').rglob('pom.xml'):
-    s = path.read_text()
-    s2 = s.replace('log4j-slf4j-impl', 'log4j-slf4j2-impl')
-    if s2 != s:
-        path.write_text(s2)
-PYFLINKLOG4J
-python3 - <<'PYFLINKEXAMPLES'
-import pathlib
-import re
-import shutil
-p = pathlib.Path('flink-examples/flink-examples-streaming/pom.xml')
-s = p.read_text()
-def drop_dependency(match):
-    return '' if match.group(1) in {'flink-connector-kafka', 'jcuda', 'jcublas'} else match.group(0)
-s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>[^<]+</groupId>\s*<artifactId>([^<]+)</artifactId>.*?</dependency>', drop_dependency, s)
-s = re.sub(r'(?ms)\s*<execution>\s*<id>MatrixVectorMul</id>.*?</execution>', '', s)
-p.write_text(s)
-statemachine = pathlib.Path('flink-examples/flink-examples-streaming/src/main/java/org/apache/flink/streaming/examples/statemachine')
-if statemachine.exists():
-    shutil.rmtree(statemachine)
-gpu = pathlib.Path('flink-examples/flink-examples-streaming/src/main/java/org/apache/flink/streaming/examples/gpu/MatrixVectorMul.java')
-if gpu.exists():
-    gpu.unlink()
-PYFLINKEXAMPLES
+%patch -P 2000 -p1
+%patch -P 2001 -p1
+%patch -P 2002 -p1
+%patch -P 2003 -p1
+%patch -P 2004 -p1
+%patch -P 2005 -p1
 %pom_disable_module flink-quickstart
 %pom_disable_module flink-python
 %pom_disable_module flink-walkthroughs
@@ -189,136 +133,14 @@ sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</a
 %pom_xpath_remove "//pom:execution[pom:id='bundle-java11-exclusive-dependencies']" flink-dist/pom.xml
 %pom_remove_plugin org.apache.maven.plugins:maven-jar-plugin flink-dist/pom.xml
 %pom_xpath_remove "//pom:execution[pom:id='plugins']" flink-dist/pom.xml
-python3 - <<'PYFLINKDIST'
-import re
-p = 'flink-dist/pom.xml'
-s = open(p).read()
-omitted = (
-    'flink-kubernetes',
-    'flink-table-api-java-uber',
-    'flink-table-runtime',
-    'flink-table-planner-loader',
-    'flink-table-planner_',
-    'flink-sql-client',
-    'flink-examples-table_',
-    'flink-external-resource-gpu',
-    'flink-metrics-dropwizard',
-    'flink-metrics-graphite',
-    'flink-metrics-influxdb',
-    'flink-metrics-prometheus',
-    'flink-metrics-jmx',
-    'flink-metrics-statsd',
-    'flink-metrics-datadog',
-    'flink-metrics-slf4j',
-    'flink-metrics-otel',
-    'flink-cep',
-    'flink-state-processor-api',
-    'flink-python',
-    'flink-shaded-netty-tcnative-dynamic',
-)
-def drop(match):
-    artifact = match.group(1)
-    return '' if any(artifact == item or artifact.startswith(item) for item in omitted) else match.group(0)
-s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.flink</groupId>\s*<artifactId>([^<]+)</artifactId>.*?</dependency>', drop, s)
-open(p, 'w').write(s)
-PYFLINKDIST
-python3 - <<'PYFLINKRUNTIME'
-import re
-# The runtime only uses three Swagger annotations. Depend on the small
-# annotation artifact directly instead of the full shaded Swagger runtime.
-p = 'flink-runtime/pom.xml'
-s = open(p).read()
-s = re.sub(r'(?ms)(<dependency>\s*<groupId>)org\.apache\.flink(</groupId>\s*<artifactId>)flink-shaded-swagger(</artifactId>\s*<version>)\$\{flink\.shaded\.version\}(</version>)', r'\g<1>io.swagger.core.v3\g<2>swagger-annotations\g<3>2.2.41\g<4>', s, count=1)
-open(p, 'w').write(s)
-# OSHI-backed system metrics are optional. Keep the standard JVM metrics and
-# omit the native/JNA-dependent probe.
-p = 'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/MetricUtils.java'
-s = open(p).read()
-s = s.replace('import static org.apache.flink.runtime.metrics.util.SystemResourcesMetricsInitializer.instantiateSystemMetrics;\n', '')
-s = s.replace('        systemResourceProbeInterval.ifPresent(\n                interval -> instantiateSystemMetrics(processMetricGroup, interval));\n', '')
-open(p, 'w').write(s)
-for path in (
-    'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesCounter.java',
-    'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/SystemResourcesMetricsInitializer.java',
-):
-    try:
-        import os
-        os.unlink(path)
-    except FileNotFoundError:
-        pass
-# Preserve the compression decorator API but make the optional Snappy backend
-# fail explicitly if selected; uncompressed state snapshots remain available.
-p = 'flink-runtime/src/main/java/org/apache/flink/runtime/state/SnappyStreamCompressionDecorator.java'
-s = open(p).read()
-s = s.replace('import org.xerial.snappy.SnappyFramedInputStream;\n', '')
-s = s.replace('import org.xerial.snappy.SnappyFramedOutputStream;\n', '')
-s = s.replace('return new SnappyFramedOutputStream(stream, COMPRESSION_BLOCK_SIZE, MIN_COMPRESSION_RATIO);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
-s = s.replace('return new SnappyFramedInputStream(stream, false);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
-open(p, 'w').write(s)
-# JCIP annotations are documentation-only in this build.
-for path in (
-    'flink-runtime/src/main/java/org/apache/flink/runtime/checkpoint/filemerging/FileMergingMetricGroup.java',
-    'flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/disk/SubpartitionDiskCacheManager.java',
-    'flink-runtime/src/main/java/org/apache/flink/runtime/io/network/partition/hybrid/tiered/tier/remote/SubpartitionRemoteCacheManager.java',
-):
-    s = open(path).read()
-    s = re.sub(r'import net\.jcip\.annotations\.[A-Za-z]+;\n', '', s)
-    s = re.sub(r'@ThreadSafe\n', '', s)
-    s = re.sub(r'\s*@GuardedBy\("[^"]+"\)\n', '\n', s)
-    open(path, 'w').write(s)
-# Remove both Optional<Duration> entry points into the omitted OSHI probe.
-p = 'flink-runtime/src/main/java/org/apache/flink/runtime/metrics/util/MetricUtils.java'
-s = open(p).read()
-s = s.replace('        systemResourceProbeInterval.ifPresent(\n                interval -> instantiateSystemMetrics(processMetricGroup, interval));\n', '')
-s = s.replace('        if (systemResourceProbeInterval.isPresent()) {\n            instantiateSystemMetrics(taskManagerMetricGroup, systemResourceProbeInterval.get());\n        }\n', '')
-open(p, 'w').write(s)
-# The async-profiler integration is optional REST/TaskManager tooling. Keep the
-# API endpoint alive but report profiling as unavailable in this offline build.
-p = 'flink-runtime/src/main/java/org/apache/flink/runtime/util/profiler/ProfilingService.java'
-s = open(p).read()
-s = s.replace('import one.profiler.AsyncProfiler;\n', '')
-s = re.sub(
-    r'(?ms)    public CompletableFuture<ProfilingInfo> requestProfiling\(.*?\n    private void stopProfiling.*?\n    private void rollingClearing',
-    '''    public CompletableFuture<ProfilingInfo> requestProfiling(
-            String resourceID, long duration, ProfilingInfo.ProfilingMode mode) {
-        ProfilingInfo profilingInfo = ProfilingInfo.create(duration, mode);
-        profilingMap.putIfAbsent(resourceID, new ArrayDeque<>());
-        profilingMap.get(resourceID).addFirst(profilingInfo);
-        return CompletableFuture.completedFuture(
-                profilingInfo.fail("Async-profiler is not included in this build"));
-    }
-
-    private void rollingClearing''',
-    s,
-    count=1,
-)
-open(p, 'w').write(s)
-PYFLINKRUNTIME
-python3 - <<'PYFLINKDISTEXEC'
-import re
-p = 'flink-dist/pom.xml'
-s = open(p).read()
-s = re.sub(r'(?ms)^\s*<plugin>\s*<groupId>org\.codehaus\.mojo</groupId>\s*<artifactId>exec-maven-plugin</artifactId>.*?</plugin>\s*', '', s)
-open(p, 'w').write(s)
-PYFLINKDISTEXEC
-python3 - <<'PYFLINKCLI'
-p = 'flink-yarn/src/main/java/org/apache/flink/yarn/cli/AbstractYarnCli.java'
-s = open(p).read()
-s = s.replace('commandLine.getOptionValue(addressOption.getOpt(), null)',
-              'commandLine.getOptionValue(addressOption.getOpt(), (String) null)')
-open(p, 'w').write(s)
-PYFLINKCLI
+%patch -P 2006 -p1
+%patch -P 2007 -p1
+%patch -P 2008 -p1
+%patch -P 2009 -p1
 %pom_disable_module flink-parquet flink-formats
 
 # The package build skips Maven tests, so the reactor does not produce test JARs.
-python3 - <<'PYEOF'
-import re
-p = 'pom.xml'
-s = open(p).read()
-for artifact in ['junit-bom', 'netty-bom', 'testcontainers-bom']:
-    s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>[^<]+</groupId>\s*<artifactId>' + artifact + r'</artifactId>.*?</dependency>', '\n', s)
-open(p, 'w').write(s)
-PYEOF
+%patch -P 2010 -p1
 
 %pom_xpath_remove -r "//pom:dependency[
     pom:groupId='org.apache.flink' and pom:scope='test' and
@@ -327,39 +149,11 @@ PYEOF
 %pom_xpath_remove '//pom:plugin[pom:artifactId="maven-dependency-plugin"]/pom:executions/pom:execution[
     pom:configuration/pom:outputDirectory[normalize-space()="${project.build.directory}/test-dependencies"]]' flink-python
 
-python3 - <<'PYFLINKDISTASSEMBLY'
-import re
-p = 'flink-dist/src/main/assemblies/bin.xml'
-s = open(p).read()
-def drop_file(source, artifact):
-    return re.sub(r'(?ms)^\s*<file>\s*<source>[^<]*' + artifact + r'[^<]*</source>.*?^\s*</file>\n', '', source)
-
-for artifact in ('flink-table-api-java-uber', 'flink-table-runtime', 'flink-table-planner-loader', 'flink-cep'):
-    s = drop_file(s, artifact)
-open(p, 'w').write(s)
-
-for p in ('flink-dist/src/main/assemblies/opt.xml', 'flink-dist/src/main/assemblies/plugins.xml'):
-    s = open(p).read()
-    for artifact in (
-        'flink-table-planner_', 'flink-sql-client', 'flink-sql-gateway',
-        'flink-state-processor-api', 'flink-s3-fs-', 'flink-oss-fs-hadoop',
-        'flink-azure-fs-hadoop', 'flink-gs-fs-hadoop', 'flink-python',
-        'flink-metrics-dropwizard', 'flink-metrics-graphite',
-        'flink-metrics-influxdb', 'flink-metrics-prometheus', 'flink-metrics-jmx',
-        'flink-metrics-statsd', 'flink-metrics-datadog', 'flink-metrics-slf4j',
-        'flink-metrics-otel', 'flink-external-resource-gpu'):
-        s = drop_file(s, artifact)
-    open(p, 'w').write(s)
-PYFLINKDISTASSEMBLY
+%patch -P 2011 -p1
 
 %build
 export JAVA_HOME=%{java_home}
-python3 - <<'PYFLINKJAVA25'
-p = 'flink-dist/src/main/flink-bin/bin/config.sh'
-s = open(p).read()
-s = s.replace('if [[ $(( $JAVA_SPEC_VERSION > 17 )) == 1 ]]; then', 'if [[ $(( $JAVA_SPEC_VERSION > 17 && $JAVA_SPEC_VERSION < 25 )) == 1 ]]; then')
-open(p, 'w').write(s)
-PYFLINKJAVA25
+%patch -P 2012 -p1
 %mvn_build -j -f -- -Dscala.version=2.12.21 -Dremoteresources.skip=true -pl flink-dist -am
 
 %install

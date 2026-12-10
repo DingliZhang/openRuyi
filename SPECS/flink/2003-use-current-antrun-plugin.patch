@@ -1,0 +1,28 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/flink-docs/pom.xml b/flink-docs/pom.xml
+--- a/flink-docs/pom.xml
++++ b/flink-docs/pom.xml
+@@ -258,7 +258,7 @@ under the License.
+ 			<plugins>
+ 				<plugin>
+ 					<artifactId>maven-antrun-plugin</artifactId>
+-					<version>1.7</version>
++					<version>3.1.0</version>
+ 				</plugin>
+ 			</plugins>
+ 		</pluginManagement>
+diff --git a/flink-examples/pom.xml b/flink-examples/pom.xml
+--- a/flink-examples/pom.xml
++++ b/flink-examples/pom.xml
+@@ -85,7 +85,7 @@ under the License.
+ 				<plugin>
+ 					<groupId>org.apache.maven.plugins</groupId>
+ 					<artifactId>maven-antrun-plugin</artifactId>
+-					<version>1.7</version>
++					<version>3.1.0</version>
+ 					<executions>
+ 						<execution>
+ 							<id>rename</id>

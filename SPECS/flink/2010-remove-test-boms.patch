@@ -1,0 +1,44 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -672,13 +672,7 @@ under the License.
+ 			</dependency>
+ 
+ 			<!-- For dependency convergence -->
+-			<dependency>
+-				<groupId>org.junit</groupId>
+-				<artifactId>junit-bom</artifactId>
+-				<version>${junit5.version}</version>
+-				<type>pom</type>
+-				<scope>import</scope>
+-			</dependency>
++
+ 
+ 			<dependency>
+ 				<groupId>junit</groupId>
+@@ -905,20 +899,7 @@ under the License.
+ 				<artifactId>snakeyaml</artifactId>
+ 				<version>2.3</version>
+ 			</dependency>
+-			<dependency>
+-				<groupId>io.netty</groupId>
+-				<artifactId>netty-bom</artifactId>
+-				<version>4.2.6.Final</version>
+-				<type>pom</type>
+-				<scope>import</scope>
+-			</dependency>
+-			<dependency>
+-				<groupId>org.testcontainers</groupId>
+-				<artifactId>testcontainers-bom</artifactId>
+-				<version>${testcontainers.version}</version>
+-				<type>pom</type>
+-				<scope>import</scope>
+-			</dependency>
++
+ 
+ 			<dependency>
+ 				<groupId>com.tngtech.archunit</groupId>

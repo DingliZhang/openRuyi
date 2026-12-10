@@ -1,0 +1,16 @@
+# upstream-commit: downstream-only
+# upstream-status: Downstream-only; adapt upstream sources to the reduced openRuyi offline build
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/flink-clients/src/main/java/org/apache/flink/client/cli/CliFrontend.java b/flink-clients/src/main/java/org/apache/flink/client/cli/CliFrontend.java
+--- a/flink-clients/src/main/java/org/apache/flink/client/cli/CliFrontend.java
++++ b/flink-clients/src/main/java/org/apache/flink/client/cli/CliFrontend.java
+@@ -1321,6 +1321,8 @@ public class CliFrontend {
+         int retCode = INITIAL_RET_CODE;
+         try {
+             retCode = mainInternal(args);
++        } catch (Throwable t) {
++            t.printStackTrace();
+         } finally {
+             System.exit(retCode);
+         }
