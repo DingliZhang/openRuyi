@@ -20,6 +20,7 @@ Source0:        https://downloads.apache.org/hbase/%{version}/hbase-%{version}-s
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf34-compiler
+BuildRequires:  protobuf2-compiler
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer) = 1.5.3
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin) = 0.6.1
 BuildRequires:  mvn(org.apache:apache:pom:23)
@@ -94,6 +95,14 @@ s = s.replace(
     '<protocExecutable>/usr/libexec/protobuf34/protoc</protocExecutable>')
 open(p, 'w').write(s)
 PYHBASEPROTOC
+python3 - <<'PYHBASEPROTOC2'
+p = 'pom.xml'
+s = open(p).read()
+s = s.replace(
+    '<protocArtifact>${external.protobuf.groupid}:protoc:${external.protoc.version}:exe:${os.detected.classifier}</protocArtifact>',
+    '<protocExecutable>/usr/libexec/protobuf2/protoc</protocExecutable>')
+open(p, 'w').write(s)
+PYHBASEPROTOC2
 
 %build
 export JAVA_HOME=%{java_home}
