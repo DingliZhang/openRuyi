@@ -99,6 +99,9 @@ a distributed runtime.
 %patch -P 2003 -p1
 %patch -P 2004 -p1
 %patch -P 2005 -p1
+# patch removes the empty parent directory after deleting the only GPU example;
+# the original source transformation left that empty directory in place.
+install -d flink-examples/flink-examples-streaming/src/main/java/org/apache/flink/streaming/examples/gpu
 %pom_disable_module flink-quickstart
 %pom_disable_module flink-python
 %pom_disable_module flink-walkthroughs
