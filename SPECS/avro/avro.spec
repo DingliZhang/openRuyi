@@ -83,6 +83,39 @@ done
 %pom_remove_dep org.apache.hadoop:hadoop-client lang/java/mapred || true
 %pom_add_dep org.apache.hadoop:hadoop-common:3.5.0:provided lang/java/mapred
 %pom_add_dep org.apache.hadoop:hadoop-mapreduce-client-core:3.5.0:provided lang/java/mapred
+python3 - <<'PYAVROMAPRED'
+from pathlib import Path
+p = Path('lang/java/mapred/src/main/java/org/apache/avro/mapred/AvroOutputFormat.java')
+s = p.read_text()
+for line in [
+    'import static org.apache.avro.file.DataFileConstants.ZSTANDARD_CODEC;\n',
+    'import static org.apache.avro.file.CodecFactory.DEFAULT_ZSTANDARD_LEVEL;\n',
+    'import static org.apache.avro.file.CodecFactory.DEFAULT_ZSTANDARD_BUFFERPOOL;\n',
+    '      int zstdLevel = job.getInt(ZSTD_LEVEL_KEY, DEFAULT_ZSTANDARD_LEVEL);\n',
+    '      boolean zstdBufferPool = job.getBoolean(ZSTD_BUFFERPOOL_KEY, DEFAULT_ZSTANDARD_BUFFERPOOL);\n',
+]:
+    assert line in s, line
+    s = s.replace(line, '')
+old = '        } else if (codecName.equals(ZSTANDARD_CODEC)) {\n          factory = CodecFactory.zstandardCodec(zstdLevel, false, zstdBufferPool);\n'
+assert old in s
+s = s.replace(old, '', 1)
+p.write_text(s)
+p = Path('lang/java/mapred/src/main/java/org/apache/avro/mapreduce/AvroOutputFormatBase.java')
+s = p.read_text()
+for line in [
+    'import static org.apache.avro.file.CodecFactory.DEFAULT_ZSTANDARD_BUFFERPOOL;\n',
+    'import static org.apache.avro.file.CodecFactory.DEFAULT_ZSTANDARD_LEVEL;\n',
+]:
+    assert line in s, line
+    s = s.replace(line, '')
+old = '      int zstdLevel = context.getConfiguration().getInt(org.apache.avro.mapred.AvroOutputFormat.ZSTD_LEVEL_KEY,\n          DEFAULT_ZSTANDARD_LEVEL);\n      boolean zstdBufferPool = context.getConfiguration()\n          .getBoolean(org.apache.avro.mapred.AvroOutputFormat.ZSTD_BUFFERPOOL_KEY, DEFAULT_ZSTANDARD_BUFFERPOOL);\n'
+assert old in s
+s = s.replace(old, '', 1)
+old = '      } else if (DataFileConstants.ZSTANDARD_CODEC.equals(outputCodec)) {\n        return CodecFactory.zstandardCodec(zstdLevel, false, zstdBufferPool);\n'
+assert old in s
+s = s.replace(old, '', 1)
+p.write_text(s)
+PYAVROMAPRED
 %pom_remove_dep org.hamcrest:hamcrest-library lang/java/avro || true
 %pom_remove_dep org.mockito:mockito-core lang/java/avro || true
 %pom_remove_dep org.apache.maven:maven-compat lang/java/maven-plugin || true
