@@ -158,6 +158,7 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep javolution:javolution standalone-metastore/metastore-common/pom.xml
 %pom_remove_dep javolution:javolution common/pom.xml
 %pom_remove_dep javolution:javolution ql/pom.xml
+%pom_remove_dep javolution:javolution standalone-metastore/metastore-server/pom.xml
 %pom_remove_dep com.carrotsearch:hppc serde/pom.xml
 %pom_remove_dep com.google.flatbuffers:flatbuffers-java serde/pom.xml
 %pom_remove_dep org.apache.parquet:parquet-hadoop-bundle serde/pom.xml
@@ -177,7 +178,7 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i -e 's|<jline.version>3
 find . -name pom.xml -not -path '*/target/*' -exec sed -i -e 's|<artifactId>parquet-hadoop-bundle</artifactId>|<artifactId>parquet-hadoop</artifactId>|g' -e 's|org.apache.parquet:parquet-hadoop-bundle|org.apache.parquet:parquet-hadoop|g' {} +
 # Use the system unshaded Kryo artifact. Hive upstream imports the shaded
 # kryo5 package, while openRuyi builds Kryo once as com.esotericsoftware:kryo.
-find ql/src/java -name '*.java' -exec sed -i \
+find ql/src/java standalone-metastore/metastore-server/src/main/java -name '*.java' -exec sed -i \
     -e 's|com\.esotericsoftware\.kryo\.kryo5\.objenesis|org.objenesis|g' \
     -e 's|com\.esotericsoftware\.kryo\.kryo5|com.esotericsoftware.kryo|g' {} +
 find . -name pom.xml -not -path '*/target/*' -exec sed -i \
