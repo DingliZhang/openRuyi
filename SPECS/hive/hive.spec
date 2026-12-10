@@ -19,6 +19,8 @@ Source0:        https://archive.apache.org/dist/hive/hive-%{version}/apache-hive
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
+BuildRequires:  protobuf25-compiler
+BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
@@ -57,6 +59,7 @@ plugins = [
     'maven-source-plugin',
     'cyclonedx-maven-plugin',
     'maven-antrun-plugin',
+    'protoc-jar-maven-plugin',
 ]
 for path in pathlib.Path('.').rglob('pom.xml'):
     if 'target' in path.parts:
@@ -64,7 +67,7 @@ for path in pathlib.Path('.').rglob('pom.xml'):
     s = path.read_text()
     original = s
     for artifact in plugins:
-        pattern = r'(?ms)^\s*<plugin>\s*(?:(?!</plugin>).)*?<artifactId>' + re.escape(artifact) + r'</artifactId>(?:(?!</plugin>).)*?</plugin>\s*'
+        pattern = r'(?ms)^\s*<plugin>\s*(?:(?!</plugin>).)*?<artifactId>' + re.escape(artifact) + r'</artifactId>(?:(?!</plugin>).)*?</plugin>\n?'
         s = re.sub(pattern, '', s)
     if s != original:
         path.write_text(s)
@@ -80,6 +83,18 @@ if plugins < 0:
 s = s[:plugins + len('<plugins>')] + plugin + s[plugins + len('<plugins>'):]
 open(p, 'w').write(s)
 PYHIVEREMOTE
+install -d llap-common/src/gen/protobuf
+%{_libexecdir}/protobuf25/protoc -Illap-common/src/protobuf --java_out=llap-common/src/gen/protobuf llap-common/src/protobuf/*.proto
+python3 - <<'PYHIVEPROTOCSRC'
+p = 'llap-common/pom.xml'
+s = open(p).read()
+old = '<source>src/gen/thrift/gen-javabean</source>'
+new = '<source>src/gen/thrift/gen-javabean</source><source>src/gen/protobuf</source>'
+if old not in s:
+    raise SystemExit('llap build-helper source not found')
+s = s.replace(old, new, 1)
+open(p, 'w').write(s)
+PYHIVEPROTOCSRC
 %pom_disable_module accumulo-handler
 %pom_disable_module contrib
 %pom_disable_module druid-handler
