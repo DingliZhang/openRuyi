@@ -48,6 +48,8 @@ BuildRequires:  mvn(com.github.joshelser:dropwizard-metrics-hadoop-metrics2-repo
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-json)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api) = 2.24.3
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl) = 2.24.3
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -141,6 +143,18 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep io.grpc:grpc-stub standalone-metastore/metastore-common/pom.xml
 %pom_remove_dep com.zaxxer:HikariCP standalone-metastore/metastore-common/pom.xml
 %pom_remove_dep javolution:javolution standalone-metastore/metastore-common/pom.xml
+%pom_remove_dep javolution:javolution common/pom.xml
+%pom_remove_dep com.tdunning:json common/pom.xml
+%pom_remove_dep net.sf.jpam:jpam common/pom.xml
+%pom_remove_dep net.sf.jpam:jpam service/pom.xml
+%pom_remove_dep org.apache.logging.log4j:log4j-web common/pom.xml
+%pom_remove_dep io.opentelemetry:opentelemetry-api common/pom.xml
+%pom_remove_dep io.opentelemetry:opentelemetry-exporter-otlp common/pom.xml
+%pom_remove_dep io.opentelemetry:opentelemetry-sdk common/pom.xml
+%pom_remove_dep io.opentelemetry:opentelemetry-api service/pom.xml
+%pom_remove_dep io.opentelemetry:opentelemetry-exporter-logging service/pom.xml
+%pom_remove_dep io.opentelemetry:opentelemetry-exporter-otlp service/pom.xml
+find . -name pom.xml -not -path '*/target/*' -exec sed -i 's|<artifactId>log4j-slf4j-impl</artifactId>|<artifactId>log4j-slf4j2-impl</artifactId>|g' {} +
 rm -f standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/grpc/GrpcHiveMetastoreGrpc.java
 find . -name pom.xml -not -path '*/target/*' -exec sed -i 's|<dropwizard.version>3.1.0</dropwizard.version>|<dropwizard.version>4.2.37</dropwizard.version>|' {} +
 find . -name pom.xml -not -path '*/target/*' -exec sed -i -e 's|<artifactId>parquet-hadoop-bundle</artifactId>|<artifactId>parquet-hadoop</artifactId>|g' -e 's|org.apache.parquet:parquet-hadoop-bundle|org.apache.parquet:parquet-hadoop|g' {} +
@@ -229,6 +243,79 @@ s = p.read_text().replace('import com.codahale.metrics.JmxReporter;', 'import co
 p.write_text(s)
 PYHIVEMETRICS4
 rm -f service/src/java/org/apache/hive/http/LlapServlet.java
+python3 - <<'PYHIVEOPTIONALTRIM'
+from pathlib import Path
+import re
+root=Path('.')
+# Remove optional OpenTelemetry exporter path.
+for rel in [
+ 'common/src/java/org/apache/hadoop/hive/common/OTELJavaMetrics.java',
+ 'common/src/java/org/apache/hadoop/hive/common/OTELUtils.java',
+ 'service/src/java/org/apache/hive/service/servlet/OTELExporter.java',
+ 'common/src/java/org/apache/hive/http/security/PamAuthenticator.java',
+ 'common/src/java/org/apache/hive/http/security/PamConstraint.java',
+ 'common/src/java/org/apache/hive/http/security/PamConstraintMapping.java',
+ 'common/src/java/org/apache/hive/http/security/PamLoginService.java',
+ 'common/src/java/org/apache/hive/http/security/PamUserIdentity.java',
+]:
+ p=root/rel
+ assert p.exists(),rel
+ p.unlink()
+
+p=root/'service/src/java/org/apache/hive/service/server/HiveServer2.java'
+s=p.read_text()
+for line in ['import org.apache.hadoop.hive.common.OTELUtils;\n','import org.apache.hive.http.security.PamAuthenticator;\n','import org.apache.hive.service.servlet.OTELExporter;\n','  private PamAuthenticator pamAuthenticator;\n','  private OTELExporter otelExporter;\n']:
+ assert line in s,line
+ s=s.replace(line,'')
+s, n = re.subn(r'  @VisibleForTesting\n  public HiveServer2\(PamAuthenticator pamAuthenticator\) \{.*?\n  \}\n\n', '', s, count=1, flags=re.S)
+assert n==1,'pam constructor'
+s, n = re.subn(r'  @VisibleForTesting\n  public void setPamAuthenticator\(PamAuthenticator pamAuthenticator\) \{.*?\n  \}\n\n', '', s, count=1, flags=re.S)
+assert n==1,'pam setter'
+s=s.replace('hiveConf, cliService, pamAuthenticator);','hiveConf, cliService);')
+s=s.replace('HiveConf hiveConf, CLIService cliService, PamAuthenticator pamAuthenticator) throws IOException','HiveConf hiveConf, CLIService cliService) throws IOException')
+start=s.index('    if (hiveConf.getBoolVar(ConfVars.HIVE_SERVER2_WEBUI_USE_PAM)) {')
+end=s.index('    return builder;',start)
+s=s[:start]+'    if (hiveConf.getBoolVar(ConfVars.HIVE_SERVER2_WEBUI_USE_PAM)) {\n      throw new IllegalArgumentException("PAM WebUI authentication is not supported in this build");\n    }\n    \n'+s[end:]
+start=s.index('    long otelExporterFrequency =')
+end=s.index('    // Add a shutdown hook',start)
+s=s[:start]+s[end:]
+s, n = re.subn(r'\n    if \(otelExporter != null\) \{\n      otelExporter\.interrupt\(\);\n    \}\n', '\n', s, count=1)
+assert n==1,'otel shutdown'
+for line in s.splitlines():
+    if 'OTEL' in line or 'PamAuthenticator' in line: print('leftover',line)
+assert 'OTELUtils' not in s and 'OTELExporter' not in s and 'PamAuthenticator' not in s
+p.write_text(s)
+
+p=root/'common/src/java/org/apache/hive/http/HttpServer.java'
+s=p.read_text()
+for line in [
+ 'import org.apache.hive.http.security.PamAuthenticator;\n',
+ 'import org.apache.hive.http.security.PamConstraint;\n',
+ 'import org.apache.hive.http.security.PamConstraintMapping;\n',
+ 'import org.apache.hive.http.security.PamLoginService;\n',
+ 'import org.eclipse.jetty.security.ConstraintMapping;\n',
+ 'import org.eclipse.jetty.security.ConstraintSecurityHandler;\n',
+ 'import org.eclipse.jetty.security.LoginService;\n',
+]:
+ assert line in s,line
+ s=s.replace(line,'')
+# Collections is only used by the removed PAM constraint mapping.
+s=s.replace('import java.util.Collections;\n','')
+for line in ['    private boolean usePAM;\n','    private PamAuthenticator pamAuthenticator;\n']:
+ assert line in s,line
+ s=s.replace(line,'')
+s, n = re.subn(r'    public Builder setUsePAM\(boolean usePAM\) \{.*?\n    \}\n\n', '', s, count=1, flags=re.S)
+assert n==1,'setUsePAM'
+s, n = re.subn(r'    public Builder setPAMAuthenticator\(PamAuthenticator pamAuthenticator\)\{.*?\n    \}\n\n', '', s, count=1, flags=re.S)
+assert n==1,'setPAMAuthenticator'
+s, n = re.subn(r'  /\*\*\n   \* Secure the web server with PAM\.\n   \*/\n  void setupPam\(Builder b, Handler handler\) \{.*?\n  \}\n\n', '', s, count=1, flags=re.S)
+assert n==1,'setupPam'
+s, n = re.subn(r'    if \(b\.usePAM\) \{\n      setupPam\(b, portHandlerWrapper\);\n    \}\n\n', '', s, count=1)
+assert n==1,'usePAM block'
+assert 'Pam' not in s and 'usePAM' not in s
+p.write_text(s)
+print('optional-patch-ok')
+PYHIVEOPTIONALTRIM
 python3 - <<'PYHIVELDAPENCODE'
 from pathlib import Path
 
