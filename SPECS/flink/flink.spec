@@ -39,6 +39,8 @@ BuildRequires:  mvn(io.swagger.core.v3:swagger-annotations) = 2.2.41
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common) = 3.5.0
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client) = 3.5.0
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core) = 3.5.0
+BuildRequires:  mvn(at.yawk.lz4:lz4-java) = 1.10.4
+BuildRequires:  mvn(io.airlift:aircompressor) = 0.27
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
@@ -83,11 +85,14 @@ PYEOF
 %pom_disable_module flink-docs
 %pom_disable_module flink-gs-fs-hadoop flink-filesystems
 sed -i 's|<flink.hadoop.version>2.10.2</flink.hadoop.version>|<flink.hadoop.version>3.5.0</flink.hadoop.version>|' pom.xml
-sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</artifactId>|g' pom.xml flink-filesystems/flink-hadoop-fs/pom.xml
+sed -i 's|<zookeeper.version>3.7.2</zookeeper.version>|<zookeeper.version>3.8.6</zookeeper.version>|' pom.xml
+sed -i 's|<lz4.version>1.10.3</lz4.version>|<lz4.version>1.10.4</lz4.version>|' pom.xml
+sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</artifactId>|g' pom.xml flink-filesystems/flink-hadoop-fs/pom.xml flink-runtime/pom.xml
 %pom_remove_dep org.codehaus.jackson:jackson-mapper-asl flink-filesystems/flink-hadoop-fs/pom.xml
 %pom_remove_dep org.javassist:javassist flink-runtime/pom.xml
 %pom_remove_dep com.github.oshi:oshi-core flink-runtime/pom.xml
 %pom_remove_dep org.xerial.snappy:snappy-java flink-runtime/pom.xml
+%pom_remove_dep tools.profiler:async-profiler flink-runtime/pom.xml
 python3 - <<'PYFLINKRUNTIME'
 import re
 # The runtime only uses three Swagger annotations. Depend on the small
@@ -120,6 +125,27 @@ s = s.replace('import org.xerial.snappy.SnappyFramedInputStream;\n', '')
 s = s.replace('import org.xerial.snappy.SnappyFramedOutputStream;\n', '')
 s = s.replace('return new SnappyFramedOutputStream(stream, COMPRESSION_BLOCK_SIZE, MIN_COMPRESSION_RATIO);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
 s = s.replace('return new SnappyFramedInputStream(stream, false);', 'throw new UnsupportedOperationException("Snappy state compression is not included in this build");')
+open(p, 'w').write(s)
+# The async-profiler integration is optional REST/TaskManager tooling. Keep the
+# API endpoint alive but report profiling as unavailable in this offline build.
+p = 'flink-runtime/src/main/java/org/apache/flink/runtime/util/profiler/ProfilingService.java'
+s = open(p).read()
+s = s.replace('import one.profiler.AsyncProfiler;\n', '')
+s = re.sub(
+    r'(?ms)    public CompletableFuture<ProfilingInfo> requestProfiling\(.*?\n    private void stopProfiling.*?\n    private void rollingClearing',
+    '''    public CompletableFuture<ProfilingInfo> requestProfiling(
+            String resourceID, long duration, ProfilingInfo.ProfilingMode mode) {
+        ProfilingInfo profilingInfo = ProfilingInfo.create(duration, mode);
+        profilingMap.putIfAbsent(resourceID, new ArrayDeque<>());
+        profilingMap.get(resourceID).addFirst(profilingInfo);
+        return CompletableFuture.completedFuture(
+                profilingInfo.fail("Async-profiler is not included in this build"));
+    }
+
+    private void rollingClearing''',
+    s,
+    count=1,
+)
 open(p, 'w').write(s)
 PYFLINKRUNTIME
 %pom_disable_module flink-parquet flink-formats
