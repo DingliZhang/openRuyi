@@ -63,6 +63,7 @@ a distributed runtime.
 # FLINK-40459 enables Maven 3.9 upstream. Keep the Java and dependency checks.
 %pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
+%pom_remove_plugin -r com.github.eirslett:frontend-maven-plugin
 %pom_remove_plugin -r :git-commit-id-plugin
 %pom_remove_plugin -r org.apache.rat:apache-rat-plugin
 %pom_remove_plugin -r :maven-checkstyle-plugin
@@ -108,6 +109,38 @@ sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</a
 %pom_remove_dep org.apache.flink:flink-s3-fs-presto flink-dist/pom.xml
 %pom_remove_dep org.apache.flink:flink-s3-fs-hadoop flink-dist/pom.xml
 %pom_remove_dep org.apache.flink:flink-azure-fs-hadoop flink-dist/pom.xml
+python3 - <<'PYFLINKDIST'
+import re
+p = 'flink-dist/pom.xml'
+s = open(p).read()
+omitted = (
+    'flink-kubernetes',
+    'flink-table-api-java-uber',
+    'flink-table-runtime',
+    'flink-table-planner-loader',
+    'flink-sql-client',
+    'flink-examples-table_',
+    'flink-external-resource-gpu',
+    'flink-metrics-dropwizard',
+    'flink-metrics-graphite',
+    'flink-metrics-influxdb',
+    'flink-metrics-prometheus',
+    'flink-metrics-jmx',
+    'flink-metrics-statsd',
+    'flink-metrics-datadog',
+    'flink-metrics-slf4j',
+    'flink-metrics-otel',
+    'flink-cep',
+    'flink-state-processor-api',
+    'flink-python',
+    'flink-shaded-netty-tcnative-dynamic',
+)
+def drop(match):
+    artifact = match.group(1)
+    return '' if any(artifact == item or artifact.startswith(item) for item in omitted) else match.group(0)
+s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.flink</groupId>\s*<artifactId>([^<]+)</artifactId>.*?</dependency>', drop, s)
+open(p, 'w').write(s)
+PYFLINKDIST
 python3 - <<'PYFLINKRUNTIME'
 import re
 # The runtime only uses three Swagger annotations. Depend on the small
