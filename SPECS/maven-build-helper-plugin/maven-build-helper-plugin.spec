@@ -53,6 +53,7 @@ find src/main/java/org/codehaus/mojo/buildhelper -type f -name '*.java' \
     -delete
 
 %pom_remove_parent
+%pom_remove_plugin org.apache.maven.plugins:maven-invoker-plugin
 sed -i '0,/  <artifactId>build-helper-maven-plugin<\/artifactId>/s//  <groupId>org.codehaus.mojo<\/groupId>\n  <artifactId>build-helper-maven-plugin<\/artifactId>/' pom.xml
 %pom_xpath_set pom:properties/pom:mavenVersion 3.9.11
 %pom_remove_dep org.codehaus.plexus:plexus-utils
