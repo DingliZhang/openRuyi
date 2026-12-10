@@ -276,6 +276,26 @@ for path in pathlib.Path('.').rglob('pom.xml'):
         path.write_text(s2)
 PYHBASETESTDEPS
 
+python3 - <<'PYHBASEASSEMBLYTRIM'
+import re
+p = 'hbase-assembly/pom.xml'
+s = open(p).read()
+optional = {
+    'hbase-shaded-client', 'hbase-shaded-client-byo-hadoop', 'hbase-shaded-mapreduce',
+    'hbase-it', 'hbase-openssl', 'hbase-mapreduce', 'hbase-thrift', 'hbase-rest',
+    'hbase-external-blockcache', 'hbase-testing-util', 'hbase-hbtop',
+    'hbase-compression-aircompressor', 'hbase-compression-brotli', 'hbase-compression-lz4',
+    'hbase-compression-snappy', 'hbase-compression-zstd', 'hbase-backup', 'hbase-shell',
+    'jline', 'jaxws-rt', 'opentelemetry-javaagent',
+}
+def drop(match):
+    block = match.group(0)
+    artifact = re.search(r'<artifactId>([^<]+)</artifactId>', block)
+    return '' if artifact and artifact.group(1) in optional else block
+s = re.sub(r'(?ms)^\s*<dependency>.*?^\s*</dependency>\n', drop, s)
+open(p, 'w').write(s)
+PYHBASEASSEMBLYTRIM
+
 %build
 export JAVA_HOME=%{java_home}
 %mvn_build -j -f -G assembly:single -- -Dhadoop.profile=3.0 -DskipTests -Dmaven.test.skip=true -pl hbase-assembly -am
