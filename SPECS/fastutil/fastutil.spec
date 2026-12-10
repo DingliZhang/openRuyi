@@ -38,6 +38,16 @@ javac --release 8 -encoding UTF-8 -d target/fastutil-classes @target/fastutil-so
 jar --create --file target/fastutil.jar -C target/fastutil-classes .
 
 %install
+cat > fastutil.pom <<'EOF_POM'
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>it.unimi.dsi</groupId>
+  <artifactId>fastutil</artifactId>
+  <version>8.5.13</version>
+  <packaging>jar</packaging>
+</project>
+EOF_POM
+%mvn_artifact fastutil.pom target/fastutil.jar
 %mvn_install
 
 %check
