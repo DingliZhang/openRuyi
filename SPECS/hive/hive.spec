@@ -45,6 +45,7 @@ BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
 BuildRequires:  mvn(org.antlr:ST4)
 BuildRequires:  mvn(org.apache.commons:commons-jexl3)
 BuildRequires:  mvn(com.github.joshelser:dropwizard-metrics-hadoop-metrics2-reporter)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-json)
 
@@ -210,6 +211,16 @@ for path in pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/g
         s)
     path.write_text(s)
 PYHIVETHRIFTMAPS
+python3 - <<'PYHIVEMETRICSJMXDEP'
+from pathlib import Path
+p = Path('standalone-metastore/metastore-common/pom.xml')
+s = p.read_text()
+if '<artifactId>metrics-jmx</artifactId>' not in s:
+    dep = '    <dependency>\n      <groupId>io.dropwizard.metrics</groupId>\n      <artifactId>metrics-jmx</artifactId>\n    </dependency>\n'
+    old = '    <dependency>\n      <groupId>io.dropwizard.metrics</groupId>\n      <artifactId>metrics-jvm</artifactId>'
+    s = s.replace(old, dep + old, 1)
+    p.write_text(s)
+PYHIVEMETRICSJMXDEP
 python3 - <<'PYHIVEMETRICS4'
 from pathlib import Path
 p = Path('standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/common/metrics/metrics2/JmxMetricsReporter.java')
