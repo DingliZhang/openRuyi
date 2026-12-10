@@ -267,6 +267,13 @@ s = re.sub(
 )
 open(p, 'w').write(s)
 PYFLINKRUNTIME
+python3 - <<'PYFLINKCLI'
+p = 'flink-yarn/src/main/java/org/apache/flink/yarn/cli/AbstractYarnCli.java'
+s = open(p).read()
+s = s.replace('commandLine.getOptionValue(addressOption.getOpt(), null)',
+              'commandLine.getOptionValue(addressOption.getOpt(), (String) null)')
+open(p, 'w').write(s)
+PYFLINKCLI
 %pom_disable_module flink-parquet flink-formats
 
 # The package build skips Maven tests, so the reactor does not produce test JARs.
