@@ -118,6 +118,18 @@ line clients and the native compression and filesystem libraries.
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_disable_module hadoop-minicluster
 %pom_disable_module hadoop-dynamometer hadoop-tools
+%pom_disable_module hadoop-archive-logs hadoop-tools
+%pom_disable_module hadoop-resourceestimator hadoop-tools
+%pom_disable_module hadoop-sls hadoop-tools
+%pom_disable_module hadoop-fs2img hadoop-tools
+%pom_disable_module hadoop-openstack hadoop-tools
+%pom_disable_module hadoop-azure hadoop-tools
+%pom_disable_module hadoop-aws hadoop-tools
+%pom_disable_module hadoop-kafka hadoop-tools
+%pom_disable_module hadoop-azure-datalake hadoop-tools
+%pom_disable_module hadoop-aliyun hadoop-tools
+%pom_disable_module hadoop-benchmark hadoop-tools
+%pom_disable_module hadoop-compat-bench hadoop-tools
 %pom_disable_module hadoop-yarn-applications-distributedshell hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-services hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-applications-catalog hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
@@ -232,6 +244,30 @@ sed -i -e 's|<reload4j.version>1.2.22</reload4j.version>|<reload4j.version>1.2.2
 %pom_remove_dep -r org.wildfly.openssl:wildfly-openssl
 %pom_remove_dep -r org.wildfly.openssl:wildfly-openssl-java
 %pom_remove_dep -r org.slf4j:slf4j-reload4j
+python3 - <<'PYHADOOPTESTDEPS'
+import pathlib
+import re
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    def drop(match):
+        block = match.group(0)
+        return '' if '<scope>test</scope>' in block or '<type>test-jar</type>' in block else block
+    s2 = re.sub(r'(?ms)\s*<dependency>.*?</dependency>', drop, s)
+    if s2 != s:
+        path.write_text(s2)
+# Keep the tools packaging aggregator consistent with the omitted optional tools.
+p = pathlib.Path('hadoop-tools/hadoop-tools-dist/pom.xml')
+s = p.read_text()
+omitted = {
+    'hadoop-archive-logs', 'hadoop-resourceestimator', 'hadoop-sls', 'hadoop-fs2img',
+    'hadoop-openstack', 'hadoop-azure', 'hadoop-aws', 'hadoop-kafka',
+    'hadoop-azure-datalake', 'hadoop-aliyun', 'hadoop-benchmark', 'hadoop-compat-bench',
+}
+def drop_tool(match):
+    return '' if match.group(1) in omitted else match.group(0)
+s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.hadoop</groupId>\s*<artifactId>(hadoop-[^<]+)</artifactId>.*?</dependency>', drop_tool, s)
+p.write_text(s)
+PYHADOOPTESTDEPS
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/JWTRedirectAuthenticationHandler.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZKSignerSecretProvider.java
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/ZookeeperClient.java
