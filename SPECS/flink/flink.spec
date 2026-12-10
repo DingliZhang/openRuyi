@@ -379,6 +379,7 @@ cp "$(xmvn-resolve org.slf4j:slf4j-api:2.0.17)" "$dist/lib/slf4j-api-2.0.17.jar"
 cp "$(xmvn-resolve org.apache.logging.log4j:log4j-slf4j2-impl:2.24.3)" "$dist/lib/log4j-slf4j2-impl-2.24.3.jar"
 if ! "$dist/bin/flink" --version > flink-version.txt 2>&1; then
     cat flink-version.txt
+    for log in "$dist"/log/flink-*-client-*.log; do [ -f "$log" ] && { echo "=== $log"; cat "$log"; }; done
     exit 1
 fi
 cat flink-version.txt
