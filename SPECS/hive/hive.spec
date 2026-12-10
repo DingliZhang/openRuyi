@@ -749,6 +749,25 @@ old = '      return c.getIfPresent(k);\n'
 assert old in s
 s = s.replace(old, '      return c.getIfPresent((CacheKey) k);\n', 1)
 p.write_text(s)
+# Remove remaining references to trimmed Atlas/LLAP optional integrations.
+p = Path('ql/src/java/org/apache/hadoop/hive/ql/exec/TaskFactory.java')
+s = p.read_text()
+for line in [
+    'import org.apache.hadoop.hive.ql.exec.repl.AtlasDumpTask;\n',
+    'import org.apache.hadoop.hive.ql.exec.repl.AtlasDumpWork;\n',
+    'import org.apache.hadoop.hive.ql.exec.repl.AtlasLoadTask;\n',
+    'import org.apache.hadoop.hive.ql.exec.repl.AtlasLoadWork;\n',
+    '    taskvec.add(new TaskTuple<AtlasDumpWork>(AtlasDumpWork.class, AtlasDumpTask.class));\n',
+    '    taskvec.add(new TaskTuple<AtlasLoadWork>(AtlasLoadWork.class, AtlasLoadTask.class));\n',
+]:
+    assert line in s, line
+    s = s.replace(line, '')
+p.write_text(s)
+p = Path('ql/src/java/org/apache/hadoop/hive/ql/plan/ReplTxnWork.java')
+s = p.read_text().replace('import com.google.inject.internal.cglib.core.$MethodInfoTransformer;\n', '')
+p.write_text(s)
+for f in ['ql/src/java/org/apache/hadoop/hive/llap/LlapOutputFormat.java', 'ql/src/java/org/apache/hadoop/hive/llap/LlapOutputFormatService.java']:
+    Path(f).unlink()
 print('ql-replication-groovy-cache-patch-ok')
 PYHIVEQLTRIM
 python3 - <<'PYHIVETHRIFTGEN'
