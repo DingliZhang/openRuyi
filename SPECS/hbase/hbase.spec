@@ -56,6 +56,7 @@ on the Hadoop Distributed File System.
 %pom_remove_plugin -r org.jacoco:jacoco-maven-plugin
 %pom_remove_plugin -r org.codehaus.mojo:buildnumber-maven-plugin
 %pom_remove_plugin -r com.diffplug.spotless:spotless-maven-plugin
+%pom_remove_plugin -r org.codehaus.mojo:flatten-maven-plugin
 sed -i -e 's|<maven.antrun.version>1.8</maven.antrun.version>|<maven.antrun.version>3.1.0</maven.antrun.version>|' \
     -e 's|<license.bundles.dependencies>true</license.bundles.dependencies>|\0\n    <build.year>2026</build.year>|' pom.xml
 grep -q '<build.year>' pom.xml || sed -i 's|</properties>|    <build.year>2026</build.year>\n  </properties>|' pom.xml
