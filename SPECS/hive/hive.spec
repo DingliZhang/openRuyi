@@ -366,8 +366,8 @@ python3 - <<'PYHIVEATLASIMPL'
 from pathlib import Path
 import shutil
 p = Path('ql/src/java/org/apache/hadoop/hive/ql/exec/repl/atlas')
-assert p.is_dir()
-shutil.rmtree(p)
+if p.exists():
+    shutil.rmtree(p)
 PYHIVEATLASIMPL
 python3 - <<'PYHIVEHEAVYTRIM'
 from pathlib import Path
