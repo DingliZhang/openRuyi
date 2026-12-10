@@ -49,6 +49,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
+BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine) = 3.3.1
 BuildRequires:  mvn(com.github.stephenc.jcip:jcip-annotations)
 BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.jruby.joni:joni)
@@ -190,6 +191,7 @@ for path in pathlib.Path('.').rglob('pom.xml'):
 p = 'pom.xml'
 s = open(p).read()
 s = s.replace('<avro.version>1.11.5</avro.version>', '<avro.version>1.11.4</avro.version>')
+s = s.replace('<caffeine.version>2.8.1</caffeine.version>', '<caffeine.version>3.3.1</caffeine.version>')
 s = s.replace('<findbugs-annotations.version>1.3.9-1</findbugs-annotations.version>', '<findbugs-annotations.version>4.9.3</findbugs-annotations.version>')
 open(p, 'w').write(s)
 PYHBASESMALLLIBS
