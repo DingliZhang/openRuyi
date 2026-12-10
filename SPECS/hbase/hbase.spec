@@ -59,6 +59,16 @@ on the Hadoop Distributed File System.
 %pom_remove_plugin -r org.codehaus.mojo:flatten-maven-plugin
 %pom_remove_plugin -r org.apache.maven.plugins:maven-enforcer-plugin
 %pom_remove_plugin -r org.apache.maven.plugins:maven-remote-resources-plugin
+python3 - <<'PYHBASEREMOTE'
+p = 'pom.xml'
+s = open(p).read()
+plugin = '\n        <plugin>\n          <groupId>org.apache.maven.plugins</groupId>\n          <artifactId>maven-remote-resources-plugin</artifactId>\n          <configuration>\n            <skip>true</skip>\n          </configuration>\n        </plugin>'
+if '<artifactId>maven-remote-resources-plugin</artifactId>\n          <configuration>\n            <skip>true</skip>' not in s:
+    marker = s.find('<build>')
+    plugins = s.find('<plugins>', marker)
+    s = s[:plugins + len('<plugins>')] + plugin + s[plugins + len('<plugins>'):]
+open(p, 'w').write(s)
+PYHBASEREMOTE
 sed -i -e 's|<maven.antrun.version>1.8</maven.antrun.version>|<maven.antrun.version>3.1.0</maven.antrun.version>|' \
     -e 's|<license.bundles.dependencies>true</license.bundles.dependencies>|\0\n    <build.year>2026</build.year>|' pom.xml
 grep -q '<build.year>' pom.xml || sed -i 's|</properties>|    <build.year>2026</build.year>\n  </properties>|' pom.xml
