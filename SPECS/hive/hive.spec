@@ -1399,6 +1399,26 @@ printf '%s
 ' '<licenses/>' > packaging/target/generated-resources/licenses.xml
 printf '%s
 ' 'License texts for bundled dependencies are provided by their RPM packages.' > packaging/target/generated-resources/licenses/README
+python3 - <<'PYHIVEASSEMBLYTRIM'
+from pathlib import Path
+p = Path('packaging/src/main/assembly/bin.xml')
+lines = p.read_text().splitlines(keepends=True)
+out=[];i=0
+while i < len(lines):
+    if '<dependencySet>' in lines[i]:
+        j=i+1
+        while j < len(lines) and '</dependencySet>' not in lines[j]: j+=1
+        block=''.join(lines[i:j+1])
+        if 'hive-contrib' not in block and 'org.apache.hive.hcatalog' not in block: out.extend(lines[i:j+1])
+        i=j+1
+    else:
+        out.append(lines[i]);i+=1
+s=''.join(out)
+assert 'hive-hcatalog-core' not in s
+assert 'hive-contrib</include>' not in s
+p.write_text(s)
+print('assembly-trimmed')
+PYHIVEASSEMBLYTRIM
 
 %build
 export JAVA_HOME=%{java_home}
