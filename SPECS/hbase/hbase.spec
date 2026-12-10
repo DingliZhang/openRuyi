@@ -35,6 +35,8 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
 BuildRequires:  mvn(org.apache.commons:commons-crypto) = 1.1.0
 BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations) = 4.9.3
 BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-api) = 1.29.0
+BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv) = 1.29.0-alpha
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-unsafe)
@@ -140,6 +142,24 @@ s = s.replace('<avro.version>1.11.5</avro.version>', '<avro.version>1.11.4</avro
 s = s.replace('<findbugs-annotations.version>1.3.9-1</findbugs-annotations.version>', '<findbugs-annotations.version>4.9.3</findbugs-annotations.version>')
 open(p, 'w').write(s)
 PYHBASESMALLLIBS
+python3 - <<'PYHBASEOTEL'
+import pathlib, re
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>io\.opentelemetry\.javaagent</groupId>\s*<artifactId>opentelemetry-javaagent</artifactId>.*?</dependency>', '', s)
+    def versioned(match):
+        body = match.group(0)
+        artifact = match.group(1)
+        if '<version>' in body:
+            return body
+        version = '1.29.0-alpha' if artifact == 'opentelemetry-semconv' else '1.29.0'
+        return body.replace('</artifactId>', '</artifactId>' + chr(10) + '      <version>' + version + '</version>', 1)
+    s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>io\.opentelemetry(?:\.semconv)?</groupId>\s*<artifactId>(opentelemetry-(?:api|semconv))</artifactId>.*?</dependency>', versioned, s)
+    path.write_text(s)
+p = pathlib.Path('pom.xml')
+s = p.read_text().replace('<opentelemetry.version>1.49.0</opentelemetry.version>', '<opentelemetry.version>1.29.0</opentelemetry.version>')
+p.write_text(s)
+PYHBASEOTEL
 
 %build
 export JAVA_HOME=%{java_home}
