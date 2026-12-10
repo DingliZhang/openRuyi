@@ -190,6 +190,7 @@ for path in pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/g
     if sync_count or async_count:
         path.write_text(s)
 PYHIVETHRIFTGEN
+find standalone-metastore/metastore-common/src/gen/thrift/gen-javabean -name '*.java' -exec sed -i 's/protected boolean isOneway()/public boolean isOneway()/g' {} +
 rm -f service/src/java/org/apache/hive/http/LlapServlet.java
 python3 - <<'PYHIVELDAPENCODE'
 from pathlib import Path
