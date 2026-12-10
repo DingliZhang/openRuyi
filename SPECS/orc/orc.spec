@@ -21,6 +21,8 @@ Source2:        %{maven_central_mirror}/org/apache/orc/orc-core/%{version}/orc-c
 #!RemoteAsset:  sha256:80819299e92e81af6e1ec652e83e921ef466dac2f5f368efd71ff1967e0190b0
 Source3:        %{maven_central_mirror}/org/apache/hive/hive-storage-api/2.8.1/hive-storage-api-2.8.1-sources.jar
 Source4:        LICENSE
+#!RemoteAsset:  sha256:3145161b5c416647fcb18c3e6639fd2a2887c4f8b133a6a2885f06190337e8ef
+Source5:        %{maven_central_mirror}/org/apache/orc/orc-tools/%{version}/orc-tools-%{version}-sources.jar
 BuildArch:      noarch
 
 BuildRequires:  java-25-openjdk-devel
@@ -35,6 +37,9 @@ BuildRequires:  orc-java-deps
 BuildRequires:  commons-lang
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(com.google.code.gson:gson)
+BuildRequires:  mvn(com.opencsv:opencsv)
+BuildRequires:  mvn(commons-cli:commons-cli)
 
 %description
 Apache ORC Java libraries built from source. This bootstrap build omits the
@@ -43,10 +48,11 @@ Ordinary Snappy, zlib, LZ4, and Zstandard codecs remain available.
 
 %prep
 %autosetup -c -T
-install -d orc-format orc-shims orc-core hive-storage-api
+install -d orc-format orc-shims orc-core orc-tools hive-storage-api
 (cd orc-format && unzip -q %{SOURCE0})
 (cd orc-shims && unzip -q %{SOURCE1})
 (cd orc-core && unzip -q %{SOURCE2})
+(cd orc-tools && unzip -q %{SOURCE5})
 (cd hive-storage-api && unzip -q %{SOURCE3})
 cp -p %{SOURCE4} LICENSE.txt
 # hive-storage-api 2.8.1 is used only as a compile-time source dependency.
@@ -114,11 +120,32 @@ javac --release 17 -encoding UTF-8 \
 jar --create --file target/orc-format.jar -C target/format-classes .
 jar --create --file target/orc-shims.jar -C target/shim-classes .
 jar --create --file target/orc-core.jar -C target/core-classes .
+install -d target/tools-classes
+tools_cp="target/orc-core.jar:target/orc-shims.jar:target/orc-format.jar:target/storage-classes:$HADOOP:$SLF4J:$LANG3:$LANG2:$PROTOBUF:$AIRCOMPRESSOR:$ZSTD:$ANNOTATIONS:$THREETEN:$JODA"
+for coordinate in \
+    com.google.code.gson:gson \
+    com.opencsv:opencsv \
+    commons-cli:commons-cli \
+    org.apache.commons:commons-lang3 \
+    org.apache.commons:commons-text \
+    commons-beanutils:commons-beanutils \
+    org.apache.commons:commons-collections4 \
+    commons-logging:commons-logging \
+    commons-collections:commons-collections; do
+    tools_cp="$tools_cp:$(xmvn-resolve "$coordinate")"
+done
+find orc-tools -name '*.java' ! -name module-info.java | LC_ALL=C sort > target/tools-sources
+javac --release 17 -encoding UTF-8 -cp "$tools_cp" -d target/tools-classes @target/tools-sources
+cp -p orc-tools/META-INF/LICENSE orc-tools/META-INF/NOTICE target/tools-classes/ 2>/dev/null || true
+jar --create --file target/orc-tools.jar -C target/tools-classes .
 cat > orc-format.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.apache.orc</groupId><artifactId>orc-format</artifactId><version>1.1.0</version><packaging>jar</packaging><dependencies><dependency><groupId>com.google.protobuf</groupId><artifactId>protobuf-java</artifactId><version>3.25.5</version></dependency></dependencies></project>
 POM
 cat > orc-shims.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.apache.orc</groupId><artifactId>orc-shims</artifactId><version>2.1.2</version><packaging>jar</packaging><dependencies><dependency><groupId>org.apache.hadoop</groupId><artifactId>hadoop-client-api</artifactId><version>3.5.0</version></dependency><dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId><version>2.0.17</version></dependency></dependencies></project>
+POM
+cat > orc-tools.pom <<'POM'
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.apache.orc</groupId><artifactId>orc-tools</artifactId><version>2.1.2</version><packaging>jar</packaging><dependencies><dependency><groupId>org.apache.orc</groupId><artifactId>orc-core</artifactId><version>2.1.2</version></dependency><dependency><groupId>org.apache.orc</groupId><artifactId>orc-shims</artifactId><version>2.1.2</version></dependency><dependency><groupId>org.apache.orc</groupId><artifactId>orc-format</artifactId><version>1.1.0</version></dependency><dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.9.0</version></dependency><dependency><groupId>com.opencsv</groupId><artifactId>opencsv</artifactId><version>5.9</version></dependency><dependency><groupId>commons-cli</groupId><artifactId>commons-cli</artifactId><version>1.10.0</version></dependency><dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId><version>2.0.17</version></dependency></dependencies></project>
 POM
 cat > orc-core.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.apache.orc</groupId><artifactId>orc-core</artifactId><version>2.1.2</version><packaging>jar</packaging><dependencies><dependency><groupId>org.apache.orc</groupId><artifactId>orc-format</artifactId><version>1.1.0</version></dependency><dependency><groupId>org.apache.orc</groupId><artifactId>orc-shims</artifactId><version>2.1.2</version></dependency><dependency><groupId>org.threeten</groupId><artifactId>threeten-extra</artifactId><version>1.8.0</version></dependency><dependency><groupId>io.airlift</groupId><artifactId>aircompressor</artifactId><version>0.27</version></dependency><dependency><groupId>com.github.luben</groupId><artifactId>zstd-jni</artifactId><version>1.5.7-6</version></dependency></dependencies></project>
@@ -126,6 +153,7 @@ POM
 %mvn_artifact orc-format.pom target/orc-format.jar
 %mvn_artifact orc-shims.pom target/orc-shims.jar
 %mvn_artifact orc-core.pom target/orc-core.jar
+%mvn_artifact orc-tools.pom target/orc-tools.jar
 
 %install
 %mvn_install
@@ -134,6 +162,7 @@ POM
 jar tf target/orc-format.jar | grep -Fx 'org/apache/orc/OrcProto.class'
 jar tf target/orc-shims.jar | grep -Fx 'org/apache/orc/impl/HadoopShimsCurrent.class'
 jar tf target/orc-core.jar | grep -Fx 'org/apache/orc/Reader.class'
+jar tf target/orc-tools.jar | grep -Fx 'org/apache/orc/tools/FileDump.class'
 ! jar tf target/orc-core.jar | grep -q 'BrotliCodec'
 
 %files -f .mfiles
