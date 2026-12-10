@@ -134,6 +134,7 @@ PYHBASED4PROTOBUF
 %pom_remove_plugin -r net.revelc.code:warbucks-maven-plugin
 %pom_remove_plugin -r org.apache.maven.plugins:maven-remote-resources-plugin
 %pom_remove_plugin org.codehaus.mojo:exec-maven-plugin hbase-thrift/pom.xml
+%pom_remove_plugin org.codehaus.mojo:exec-maven-plugin hbase-assembly/pom.xml
 %pom_remove_dep org.apache.tomcat:tomcat-jasper hbase-server/pom.xml
 %pom_remove_dep javax.servlet.jsp:javax.servlet.jsp-api hbase-server/pom.xml
 python3 - <<'PYHBASEREMOTE'
