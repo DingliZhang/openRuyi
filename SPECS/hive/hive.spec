@@ -185,12 +185,13 @@ install -d ql/target/generated-sources/java
 %{_libexecdir}/protobuf25/protoc -Iql/src/protobuf/java --java_out=ql/target/generated-sources/java ql/src/protobuf/java/*.proto
 python3 - <<'PYHIVEANTLR4VER'
 from pathlib import Path
-p = Path('standalone-metastore/pom.xml')
-s = p.read_text()
-old = '<antlr.version>4.9.3</antlr.version>'
-assert old in s
-p.write_text(s.replace(old, '<antlr.version>4.13.1</antlr.version>', 1))
-print('standalone-antlr4-version-ok')
+for filename, key in [('pom.xml', 'antlr4.version'), ('standalone-metastore/pom.xml', 'antlr.version')]:
+    p = Path(filename)
+    s = p.read_text()
+    old = f'<{key}>4.9.3</{key}>'
+    assert old in s
+    p.write_text(s.replace(old, f'<{key}>4.13.1</{key}>', 1))
+print('antlr4-version-ok')
 PYHIVEANTLR4VER
 python3 - <<'PYHIVEHPLSQLSRC'
 p = 'hplsql/pom.xml'
