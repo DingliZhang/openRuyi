@@ -206,7 +206,7 @@ for path in pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/g
         'ProcessFunction<I, ? extends org.apache.thrift.TBase, ? extends org.apache.thrift.TBase>',
         s)
     s = re.sub(
-        r'AsyncProcessFunction<I, \? extends\s+org\.apache\.thrift\.TBase, \?>',
+        r'AsyncProcessFunction<I, \? extends\s+org\.apache\.thrift\.TBase\s*,\s*\?>',
         'AsyncProcessFunction<I, ? extends org.apache.thrift.TBase, ?, ? extends org.apache.thrift.TBase>',
         s)
     path.write_text(s)
