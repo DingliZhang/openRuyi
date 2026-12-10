@@ -49,10 +49,9 @@ find %{buildroot}%{protoc_dir}/include -type f -name '*.proto' -printf '%%p\n' |
 test "$(%{buildroot}%{_libexecdir}/protobuf2/protoc --version)" = "libprotoc %{version}"
 ldd %{buildroot}%{protoc_dir}/bin/protoc > protoc-dependencies.txt
 ! grep -E 'libprotobuf.*\.so|not found' protoc-dependencies.txt
-%{buildroot}%{protoc_dir}/bin/protoc \
-    -I %{buildroot}%{protoc_dir}/include \
-    --descriptor_set_out=empty.desc google/protobuf/empty.proto
-test -s empty.desc
+echo 'message Empty {}' > empty.proto
+%{buildroot}%{protoc_dir}/bin/protoc --cpp_out=. empty.proto
+test -s empty.pb.cc
 
 %files -f schemas.files
 %doc CHANGES.txt README.txt
