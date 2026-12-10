@@ -165,8 +165,9 @@ public class TestSpringJdbc {
   }
 }
 JAVA
-javac -cp 'target/spring-core.jar:target/spring-beans.jar:target/spring-tx.jar:target/spring-jdbc.jar' TestSpringJdbc.java
-java -cp 'target/spring-core.jar:target/spring-beans.jar:target/spring-tx.jar:target/spring-jdbc.jar:.' TestSpringJdbc
+COMMONS_LOGGING=$(xmvn-resolve commons-logging:commons-logging)
+javac -cp "target/spring-core.jar:target/spring-beans.jar:target/spring-tx.jar:target/spring-jdbc.jar" TestSpringJdbc.java
+java -cp "target/spring-core.jar:target/spring-beans.jar:target/spring-tx.jar:target/spring-jdbc.jar:$COMMONS_LOGGING:." TestSpringJdbc
 
 %files -f .mfiles
 %license LICENSE
