@@ -1445,7 +1445,7 @@ p.write_text(s)
 print('assembly-trimmed')
 PYHIVEASSEMBLYTRIM
 
-%mvn_package org.apache.hive:hive-jdbc::standalone
+%mvn_package org.apache.hive:hive-jdbc::standalone default
 
 %build
 export JAVA_HOME=%{java_home}
