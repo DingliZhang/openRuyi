@@ -66,6 +66,7 @@ must therefore come from the same package build.
 %pom_remove_plugin -r :build-helper-maven-plugin
 %pom_remove_plugin -r :protoc-jar-maven-plugin
 %pom_remove_plugin com.github.os72:protoc-jar-maven-plugin tez-plugins/tez-protobuf-history-plugin/pom.xml
+%pom_remove_dep junit:junit hadoop-shim-impls/hadoop-shim-2.8/pom.xml
 %pom_remove_plugin -r :maven-antrun-plugin
 python3 - <<'PYTEZREMOTE'
 p = 'pom.xml'
