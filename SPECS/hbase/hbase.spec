@@ -49,6 +49,9 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
+BuildRequires:  mvn(com.github.stephenc.jcip:jcip-annotations)
+BuildRequires:  mvn(org.jruby.jcodings:jcodings)
+BuildRequires:  mvn(org.jruby.joni:joni)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin) = 3.0.0
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 
