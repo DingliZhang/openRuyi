@@ -78,6 +78,9 @@ done
 %pom_remove_dep com.github.luben:zstd-jni lang/java/avro || true
 %pom_remove_dep org.xerial.snappy:snappy-java lang/java/ipc || true
 %pom_remove_dep com.github.luben:zstd-jni lang/java/ipc || true
+%pom_change_dep org.eclipse.jetty:jetty-server org.eclipse.jetty:jetty-server:9.4.58.v20250814 lang/java/ipc-jetty
+%pom_change_dep org.eclipse.jetty:jetty-servlet org.eclipse.jetty:jetty-servlet:9.4.58.v20250814 lang/java/ipc-jetty
+%pom_change_dep org.eclipse.jetty:jetty-util org.eclipse.jetty:jetty-util:9.4.58.v20250814 lang/java/ipc-jetty
 %pom_remove_dep org.apache.hadoop:hadoop-client lang/java/mapred || true
 %pom_add_dep org.apache.hadoop:hadoop-common:3.5.0:provided lang/java/mapred
 %pom_add_dep org.apache.hadoop:hadoop-mapreduce-client-core:3.5.0:provided lang/java/mapred
