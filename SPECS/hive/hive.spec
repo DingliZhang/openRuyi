@@ -192,6 +192,32 @@ assert old in s
 p.write_text(s.replace(old, '<antlr.version>4.13.1</antlr.version>', 1))
 print('standalone-antlr4-version-ok')
 PYHIVEANTLR4VER
+python3 - <<'PYHIVEHPLSQLSRC'
+p = 'hplsql/pom.xml'
+s = open(p).read()
+plugin = '''      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>add-source</id>
+            <phase>generate-sources</phase>
+            <goals><goal>add-source</goal></goals>
+            <configuration>
+              <sources><source>${project.build.directory}/generated-sources/antlr4</source></sources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+'''
+marker = '  <build>
+    <plugins>
+'
+assert marker in s
+s = s.replace(marker, marker + plugin, 1)
+open(p, 'w').write(s)
+print('hplsql-source-root-ok')
+PYHIVEHPLSQLSRC
 install -d parser/target/generated-sources/java
 antlr_cp="$(xmvn-resolve org.antlr:antlr):$(xmvn-resolve org.antlr:antlr-runtime):$(xmvn-resolve org.antlr:ST4)"
 java -cp "$antlr_cp" org.antlr.Tool -fo parser/target/generated-sources/java \
@@ -207,6 +233,12 @@ java -cp "$antlr4_cp" org.antlr.v4.Tool -visitor \
     -o standalone-metastore/metastore-server/build/generated-sources \
     standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/parser/PartitionFilter.g4
 find standalone-metastore/metastore-server/build/generated-sources -name PartitionFilterParser.java | grep -q .
+install -d hplsql/target/generated-sources/antlr4
+java -cp "$antlr4_cp" org.antlr.v4.Tool -visitor \
+    -package org.apache.hive.hplsql \
+    -o hplsql/target/generated-sources/antlr4 \
+    hplsql/src/main/antlr4/org/apache/hive/hplsql/Hplsql.g4
+test -f hplsql/target/generated-sources/antlr4/HplsqlParser.java
 python3 - <<'PYHIVEPROTOCSRC'
 p = 'llap-common/pom.xml'
 s = open(p).read()
