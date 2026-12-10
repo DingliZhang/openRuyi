@@ -132,29 +132,25 @@ for path in pathlib.Path('.').rglob('pom.xml'):
         path.write_text(s)
 PYHIVEQUALITY
 python3 - <<'PYHIVEANTRUN'
-p = 'pom.xml'
-s = open(p).read()
-old = '''          <artifactId>maven-antrun-plugin</artifactId>
-          <dependencies>
-            <dependency>
-              <groupId>ant-contrib</groupId>
-              <artifactId>ant-contrib</artifactId>
-              <version>${ant.contrib.version}</version>
-              <exclusions>
-                <exclusion>
-                  <groupId>ant</groupId>
-                  <artifactId>ant</artifactId>
-                </exclusion>
-              </exclusions>
-            </dependency>
-          </dependencies>
-'''
-new = '''          <artifactId>maven-antrun-plugin</artifactId>
-          <version>3.1.0</version>
-'''
-assert old in s
-s = s.replace(old, new, 1)
-open(p, 'w').write(s)
+import pathlib, re
+plugin_re = re.compile(r'(?ms)(<plugin>\s*<groupId>org\.apache\.maven\.plugins</groupId>\s*<artifactId>maven-antrun-plugin</artifactId>)(.*?)(</plugin>)')
+dep_re = re.compile(r'(?ms)\s*<dependencies>\s*<dependency>\s*<groupId>ant-contrib</groupId>.*?</dependencies>')
+changed = 0
+for path in pathlib.Path('.').rglob('pom.xml'):
+    if 'target' in path.parts:
+        continue
+    text = path.read_text()
+    def fix(match):
+        head, body, tail = match.groups()
+        body = dep_re.sub('', body)
+        if '<version>' not in body[:220]:
+            head += '\n          <version>3.1.0</version>'
+        return head + body + tail
+    updated = plugin_re.sub(fix, text)
+    if updated != text:
+        path.write_text(updated)
+        changed += 1
+assert changed
 p = 'service/pom.xml'
 s = open(p).read()
 for line in [
