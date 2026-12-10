@@ -19,6 +19,7 @@ Source0:        https://archive.apache.org/dist/hive/hive-%{version}/apache-hive
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
@@ -39,6 +40,17 @@ It includes the metastore, HiveServer2, and the Beeline command line client.
 
 %prep
 %autosetup -n apache-hive-%{version}-src
+python3 - <<'PYHIVEREMOTE'
+p = 'pom.xml'
+s = open(p).read()
+plugin = '\n        <plugin>\n          <groupId>org.apache.maven.plugins</groupId>\n          <artifactId>maven-remote-resources-plugin</artifactId>\n          <version>3.1.0</version>\n          <configuration>\n            <skip>true</skip>\n          </configuration>\n        </plugin>'
+marker = s.find('<build>')
+plugins = s.find('<plugins>', marker)
+if plugins < 0:
+    raise SystemExit('root plugins element not found')
+s = s[:plugins + len('<plugins>')] + plugin + s[plugins + len('<plugins>'):]
+open(p, 'w').write(s)
+PYHIVEREMOTE
 %pom_disable_module accumulo-handler
 %pom_disable_module contrib
 %pom_disable_module druid-handler
