@@ -19,6 +19,7 @@ Source0:        https://downloads.apache.org/hbase/%{version}/hbase-%{version}-s
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer) = 1.5.3
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin) = 0.6.1
 BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
