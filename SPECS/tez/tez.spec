@@ -65,6 +65,7 @@ must therefore come from the same package build.
 %pom_remove_plugin -r :buildnumber-maven-plugin
 %pom_remove_plugin -r :build-helper-maven-plugin
 %pom_remove_plugin -r :protoc-jar-maven-plugin
+%pom_remove_plugin -r :maven-antrun-plugin
 python3 - <<'PYTEZREMOTE'
 p = 'pom.xml'
 s = open(p).read()
