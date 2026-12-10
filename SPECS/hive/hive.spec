@@ -735,7 +735,10 @@ assert old in s
 s = s.replace(old, new, 1)
 assert 'PamAuthenticationProviderImpl' not in s
 p.write_text(s)
-shutil.rmtree('service/src/java/org/apache/hive/service/auth/saml')
+saml_dir = Path('service/src/java/org/apache/hive/service/auth/saml')
+for child in saml_dir.iterdir():
+    if child.name not in {'HiveSamlUtils.java', 'HttpSamlAuthenticationException.java'}:
+        child.unlink()
 print('saml-and-jsp-trimmed')
 PYHIVESAMLTRIM
 python3 - <<'PYHIVEQLTRIM'
