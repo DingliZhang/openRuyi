@@ -19,6 +19,7 @@ Source0:        https://downloads.apache.org/flink/flink-%{version}/flink-%{vers
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
+BuildRequires:  hadoop
 BuildRequires:  mvn(com.esotericsoftware:kryo) = 5.6.2
 BuildRequires:  mvn(commons-collections:commons-collections) = 3.2.2
 BuildRequires:  mvn(org.apache.commons:commons-compress)
