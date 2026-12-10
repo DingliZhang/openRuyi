@@ -93,6 +93,11 @@ s = s[:plugins + len('<plugins>')] + plugin + s[plugins + len('<plugins>'):]
 open(p, 'w').write(s)
 PYHIVEREMOTE
 install -d llap-common/src/gen/protobuf
+install -d standalone-metastore/metastore-common/target/generated-sources
+%{_libexecdir}/protobuf25/protoc \
+    -Istandalone-metastore/metastore-common/src/main/protobuf/org/apache/hadoop/hive/metastore \
+    --java_out=standalone-metastore/metastore-common/target/generated-sources \
+    standalone-metastore/metastore-common/src/main/protobuf/org/apache/hadoop/hive/metastore/*.proto
 %{_libexecdir}/protobuf25/protoc -Illap-common/src/protobuf --java_out=llap-common/src/gen/protobuf llap-common/src/protobuf/*.proto
 python3 - <<'PYHIVEPROTOCSRC'
 p = 'llap-common/pom.xml'
@@ -191,6 +196,26 @@ for path in pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/g
         path.write_text(s)
 PYHIVETHRIFTGEN
 find standalone-metastore/metastore-common/src/gen/thrift/gen-javabean -name '*.java' -exec sed -i 's/protected boolean isOneway()/public boolean isOneway()/g' {} +
+python3 - <<'PYHIVETHRIFTMAPS'
+import pathlib, re
+for path in pathlib.Path('standalone-metastore/metastore-common/src/gen/thrift/gen-javabean').rglob('*.java'):
+    s = path.read_text()
+    s = re.sub(
+        r'ProcessFunction<I, \? extends\s+org\.apache\.thrift\.TBase>',
+        'ProcessFunction<I, ? extends org.apache.thrift.TBase, ? extends org.apache.thrift.TBase>',
+        s)
+    s = re.sub(
+        r'AsyncProcessFunction<I, \? extends\s+org\.apache\.thrift\.TBase, \?>',
+        'AsyncProcessFunction<I, ? extends org.apache.thrift.TBase, ?, ? extends org.apache.thrift.TBase>',
+        s)
+    path.write_text(s)
+PYHIVETHRIFTMAPS
+python3 - <<'PYHIVEMETRICS4'
+from pathlib import Path
+p = Path('standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/common/metrics/metrics2/JmxMetricsReporter.java')
+s = p.read_text().replace('import com.codahale.metrics.JmxReporter;', 'import com.codahale.metrics.jmx.JmxReporter;')
+p.write_text(s)
+PYHIVEMETRICS4
 rm -f service/src/java/org/apache/hive/http/LlapServlet.java
 python3 - <<'PYHIVELDAPENCODE'
 from pathlib import Path
