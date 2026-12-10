@@ -45,6 +45,8 @@ BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
 BuildRequires:  mvn(org.antlr:ST4)
 BuildRequires:  mvn(org.antlr:antlr)
 BuildRequires:  mvn(org.antlr:antlr-runtime)
+BuildRequires:  mvn(org.antlr:antlr4)
+BuildRequires:  mvn(org.antlr:antlr4-runtime)
 BuildRequires:  mvn(org.apache.commons:commons-jexl3)
 BuildRequires:  mvn(com.github.joshelser:dropwizard-metrics-hadoop-metrics2-reporter)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
@@ -100,6 +102,7 @@ plugins = [
     'maven-antrun-plugin',
     'protoc-jar-maven-plugin',
     'antlr3-maven-plugin',
+    'antlr4-maven-plugin',
 ]
 for path in pathlib.Path('.').rglob('pom.xml'):
     if 'target' in path.parts:
@@ -130,6 +133,15 @@ install -d standalone-metastore/metastore-common/target/generated-sources
     --java_out=standalone-metastore/metastore-common/target/generated-sources \
     standalone-metastore/metastore-common/src/main/protobuf/org/apache/hadoop/hive/metastore/*.proto
 %{_libexecdir}/protobuf25/protoc -Illap-common/src/protobuf --java_out=llap-common/src/gen/protobuf llap-common/src/protobuf/*.proto
+python3 - <<'PYHIVEANTLR4VER'
+from pathlib import Path
+p = Path('standalone-metastore/pom.xml')
+s = p.read_text()
+old = '<antlr.version>4.9.3</antlr.version>'
+assert old in s
+p.write_text(s.replace(old, '<antlr.version>4.13.1</antlr.version>', 1))
+print('standalone-antlr4-version-ok')
+PYHIVEANTLR4VER
 install -d parser/target/generated-sources/java
 antlr_cp="$(xmvn-resolve org.antlr:antlr):$(xmvn-resolve org.antlr:antlr-runtime):$(xmvn-resolve org.antlr:ST4)"
 java -cp "$antlr_cp" org.antlr.Tool -fo parser/target/generated-sources/java \
@@ -138,6 +150,13 @@ java -cp "$antlr_cp" org.antlr.Tool -fo parser/target/generated-sources/java \
     parser/src/java/org/apache/hadoop/hive/ql/parse/HiveParser.g \
     parser/src/java/org/apache/hadoop/hive/ql/parse/HintParser.g
 test -f parser/target/generated-sources/java/HiveParser.java
+install -d standalone-metastore/metastore-server/build/generated-sources
+antlr4_cp="$(xmvn-resolve org.antlr:antlr4):$(xmvn-resolve org.antlr:antlr4-runtime):$(xmvn-resolve org.antlr:antlr-runtime):$(xmvn-resolve org.antlr:ST4):$(xmvn-resolve org.abego.treelayout:org.abego.treelayout.core):$(xmvn-resolve com.ibm.icu:icu4j)"
+java -cp "$antlr4_cp" org.antlr.v4.Tool -visitor \
+    -package org.apache.hadoop.hive.metastore.parser \
+    -o standalone-metastore/metastore-server/build/generated-sources \
+    standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/parser/PartitionFilter.g4
+test -f standalone-metastore/metastore-server/build/generated-sources/PartitionFilterParser.java
 python3 - <<'PYHIVEPROTOCSRC'
 p = 'llap-common/pom.xml'
 s = open(p).read()
