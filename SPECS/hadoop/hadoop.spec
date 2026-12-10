@@ -117,6 +117,7 @@ line clients and the native compression and filesystem libraries.
 %autosetup -n hadoop-%{version}-src -p1
 %pom_remove_plugin -r :maven-bundle-plugin
 %pom_disable_module hadoop-minicluster
+%pom_disable_module hadoop-client-modules
 %pom_disable_module hadoop-dynamometer hadoop-tools
 %pom_disable_module hadoop-archive-logs hadoop-tools
 %pom_disable_module hadoop-resourceestimator hadoop-tools
@@ -130,6 +131,7 @@ line clients and the native compression and filesystem libraries.
 %pom_disable_module hadoop-aliyun hadoop-tools
 %pom_disable_module hadoop-benchmark hadoop-tools
 %pom_disable_module hadoop-compat-bench hadoop-tools
+%pom_disable_module hadoop-pipes hadoop-tools
 %pom_disable_module hadoop-yarn-applications-distributedshell hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-services hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
 %pom_disable_module hadoop-yarn-applications-catalog hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications
@@ -259,13 +261,20 @@ for path in pathlib.Path('.').rglob('pom.xml'):
 p = pathlib.Path('hadoop-tools/hadoop-tools-dist/pom.xml')
 s = p.read_text()
 omitted = {
-    'hadoop-archive-logs', 'hadoop-resourceestimator', 'hadoop-sls', 'hadoop-fs2img',
+    'hadoop-archive-logs', 'hadoop-resourceestimator', 'hadoop-sls', 'hadoop-fs2img', 'hadoop-pipes',
     'hadoop-openstack', 'hadoop-azure', 'hadoop-aws', 'hadoop-kafka',
     'hadoop-azure-datalake', 'hadoop-aliyun', 'hadoop-benchmark', 'hadoop-compat-bench',
 }
 def drop_tool(match):
     return '' if match.group(1) in omitted else match.group(0)
 s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.hadoop</groupId>\s*<artifactId>(hadoop-[^<]+)</artifactId>.*?</dependency>', drop_tool, s)
+p.write_text(s)
+# The client packaging verification modules are not part of the server/tool distribution.
+p = pathlib.Path('hadoop-dist/pom.xml')
+s = p.read_text()
+def drop_client_check(match):
+    return '' if match.group(1) in {'hadoop-client-check-invariants', 'hadoop-client-check-test-invariants', 'hadoop-client-integration-tests'} else match.group(0)
+s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.apache\.hadoop</groupId>\s*<artifactId>(hadoop-client-[^<]+)</artifactId>.*?</dependency>', drop_client_check, s)
 p.write_text(s)
 PYHADOOPTESTDEPS
 rm -f hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/JWTRedirectAuthenticationHandler.java
