@@ -364,7 +364,15 @@ done
 
 %check
 export JAVA_HOME=%{java_home}
-if ! "$PWD/flink-dist/target/flink-%{version}-bin/flink-%{version}/bin/flink" --version > flink-version.txt 2>&1; then
+dist="$PWD/flink-dist/target/flink-%{version}-bin/flink-%{version}"
+distjar=$(echo "$dist"/lib/flink-dist*.jar)
+echo "diagnostic-distjar=$distjar"
+if ! java -cp "$dist/bin/bash-java-utils.jar:$distjar" org.apache.flink.runtime.util.bash.BashJavaUtils UPDATE_AND_GET_FLINK_CONFIGURATION --configDir "$dist/conf" -flatten > bash-java-utils.txt 2>&1; then
+    cat bash-java-utils.txt
+    exit 1
+fi
+cat bash-java-utils.txt
+if ! "$dist/bin/flink" --version > flink-version.txt 2>&1; then
     cat flink-version.txt
     exit 1
 fi
