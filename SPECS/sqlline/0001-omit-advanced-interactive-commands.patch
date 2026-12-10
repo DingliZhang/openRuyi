@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Subject: [PATCH] Omit advanced interactive commands in the bootstrap build
+
+Upstream: https://github.com/julianhyde/sqlline/tree/sqlline-1.9.0
+Forwarded: not-needed
+
+The metastore schema tool uses SqlLine only for non-interactive script
+execution. Avoid the optional org.jline.builtins.Commands dependency, which
+pulls in editor, pager, tmux, and charset-detection integrations.
+---
+--- a/sqlline/Commands.java
++++ b/sqlline/Commands.java
+@@ -253,13 +253,8 @@
+   public void history(String line, DispatchCallback callback) {
+     try {
+       String argsLine = line.substring("history".length());
+-      org.jline.builtins.Commands.history(
+-          sqlLine.getLineReader(),
+-          sqlLine.getOutputStream(),
+-          sqlLine.getErrorStream(),
+-          argsLine.isEmpty()
+-              ? new String[]{sqlLine.getOpts().getHistoryFlags()}
+-              : sqlLine.split(argsLine, " "));
++      throw new UnsupportedOperationException(
++          "The interactive history command is not available in this build");
+     } catch (Exception e) {
+       callback.setToFailure();
+     }
+@@ -1807,15 +1802,7 @@
+         .toLowerCase(Locale.ROOT).contains("windows")) {
+       sillyLess(in);
+     } else {
+-      try {
+-        org.jline.builtins.Commands.less(sqlLine.getLineReader().getTerminal(),
+-            in, sqlLine.getOutputStream(), sqlLine.getErrorStream(),
+-            null, new String[]{});
+-      } catch (Exception e) {
+-        callback.setToFailure();
+-        sqlLine.error(e);
+-        return;
+-      }
++      sillyLess(in);
+     }
+ 
+     callback.setToSuccess();
