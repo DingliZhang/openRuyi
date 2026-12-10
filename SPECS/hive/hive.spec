@@ -40,6 +40,14 @@ It includes the metastore, HiveServer2, and the Beeline command line client.
 
 %prep
 %autosetup -n apache-hive-%{version}-src
+%pom_remove_plugin -r :apache-rat-plugin
+%pom_remove_plugin -r :maven-checkstyle-plugin
+%pom_remove_plugin -r :spotbugs-maven-plugin
+%pom_remove_plugin -r :maven-enforcer-plugin
+%pom_remove_plugin -r :maven-javadoc-plugin
+%pom_remove_plugin -r :maven-source-plugin
+%pom_remove_plugin -r :jacoco-maven-plugin
+%pom_remove_plugin -r :modernizer-maven-plugin
 python3 - <<'PYHIVEREMOTE'
 p = 'pom.xml'
 s = open(p).read()
