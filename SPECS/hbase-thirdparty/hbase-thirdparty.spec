@@ -19,7 +19,7 @@ BuildArch:      noarch
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.luben:zstd-jni)
-BuildRequires:  mvn(org.apache.thrift:libthrift) = 0.22.0
+BuildRequires:  mvn(org.apache.thrift:libthrift) = 0.23.0
 BuildRequires:  mvn(javax.servlet:javax.servlet-api) = 4.0.1
 BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 9.4.58.v20250814
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 9.4.58.v20250814
@@ -346,7 +346,7 @@ cat > hbase-shaded-thrift/pom.xml <<'POMTHRIFT'
   <parent><groupId>org.apache.hbase.thirdparty</groupId><artifactId>hbase-thirdparty</artifactId><version>4.1.14</version></parent>
   <artifactId>hbase-shaded-thrift</artifactId>
   <dependencies>
-    <dependency><groupId>org.apache.thrift</groupId><artifactId>libthrift</artifactId><version>0.22.0</version></dependency>
+    <dependency><groupId>org.apache.thrift</groupId><artifactId>libthrift</artifactId><version>0.23.0</version></dependency>
   </dependencies>
   <build><plugins><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-shade-plugin</artifactId><version>3.6.2</version>

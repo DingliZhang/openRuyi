@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 %global maven_central_mirror https://maven.aliyun.com/repository/central
 Name:           libthrift
-Version:        0.22.0
+Version:        0.23.0
 Release:        %autorelease
 Summary:        Apache Thrift Java runtime
 License:        Apache-2.0
 URL:            https://thrift.apache.org/
 VCS:            git:https://github.com/apache/thrift.git
-#!RemoteAsset:  sha256:8496afccf06b06b57c3809983675e7aacf089b908eba1bcec52af65efd073478
+#!RemoteAsset:  sha256:10e8ccd8273313b8d212d272274529ad5196d19568a08d21dc16f8159294a49d
 Source0:        %{maven_central_mirror}/org/apache/thrift/libthrift/%{version}/libthrift-%{version}-sources.jar
 Source1:        LICENSE
 Patch0:         HBASE-30194-01-servlet-javax.patch
