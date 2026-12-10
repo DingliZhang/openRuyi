@@ -54,21 +54,21 @@ cp -p third_party/utf8_range/LICENSE LICENSE-utf8_range
     -Dprotobuf_BUILD_TESTS=OFF \
     -Dprotobuf_BUILD_SHARED_LIBS=OFF \
     -Dprotobuf_LOCAL_DEPENDENCIES_ONLY=ON \
-    -Dprotobuf_INSTALL=ON \
+    -Dprotobuf_INSTALL=OFF \
     -DABSL_PROPAGATE_CXX_STD=ON
 %cmake_build
 
 %install
-%cmake_install
+install -Dpm0755 %{__cmake_builddir}/protoc %{buildroot}%{protoc_dir}/bin/protoc
 install -d %{buildroot}%{_libexecdir}/protobuf34
 ln -rs %{buildroot}%{protoc_dir}/bin/protoc %{buildroot}%{_libexecdir}/protobuf34/protoc
 
-# This is a compiler-only package. Protobuf and abseil are statically linked
-# into protoc, while the schema files are required as compiler inputs.
-rm -rf %{buildroot}%{protoc_dir}/lib
-find %{buildroot}%{protoc_dir}/include -type f ! -name '*.proto' -delete
-find %{buildroot}%{protoc_dir}/include -depth -type d -empty -delete
-install -d %{buildroot}%{protoc_dir}/include/google/protobuf
+# Install only the standard schema files needed as compiler inputs. The
+# compiler links Protobuf and abseil statically, so no C++ development files
+# are required in this package.
+find src/google/protobuf -type f -name '*.proto' -printf '%P\n' | while IFS= read -r schema; do
+    install -Dpm0644 "src/google/protobuf/${schema}"         "%{buildroot}%{protoc_dir}/include/google/protobuf/${schema}"
+done
 find %{buildroot}%{protoc_dir}/include -type f -name '*.proto' -printf '%p\n' | \
     LC_ALL=C sort | sed 's|^%{buildroot}||' > schemas.files
 
