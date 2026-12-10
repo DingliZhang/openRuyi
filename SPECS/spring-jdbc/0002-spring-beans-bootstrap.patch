@@ -1,0 +1,177 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Subject: [PATCH] Adapt Spring for the Hive JDBC bootstrap
+
+Upstream: https://github.com/spring-projects/spring-framework/tree/v5.3.39
+Forwarded: not-needed
+
+Disable optional bytecode enhancement, Kotlin reflection, Groovy,
+reactive, and AOP integrations outside the synchronous JDBC/transaction
+API used by Hive. Java reflection behavior is retained as the fallback.
+---
+--- a/org/springframework/beans/BeanUtils.java
++++ b/org/springframework/beans/BeanUtils.java
+@@ -37,12 +37,6 @@
+ import java.util.Map;
+ import java.util.Set;
+ 
+-import kotlin.jvm.JvmClassMappingKt;
+-import kotlin.reflect.KFunction;
+-import kotlin.reflect.KParameter;
+-import kotlin.reflect.full.KClasses;
+-import kotlin.reflect.jvm.KCallablesJvm;
+-import kotlin.reflect.jvm.ReflectJvmMapping;
+ 
+ import org.springframework.core.DefaultParameterNameDiscoverer;
+ import org.springframework.core.KotlinDetector;
+@@ -195,7 +189,7 @@
+ 		try {
+ 			ReflectionUtils.makeAccessible(ctor);
+ 			if (KotlinDetector.isKotlinReflectPresent() && KotlinDetector.isKotlinType(ctor.getDeclaringClass())) {
+-				return KotlinDelegate.instantiateClass(ctor, args);
++				return ctor.newInstance(args);
+ 			}
+ 			else {
+ 				Class<?>[] parameterTypes = ctor.getParameterTypes();
+@@ -283,7 +277,7 @@
+ 	public static <T> Constructor<T> findPrimaryConstructor(Class<T> clazz) {
+ 		Assert.notNull(clazz, "Class must not be null");
+ 		if (KotlinDetector.isKotlinReflectPresent() && KotlinDetector.isKotlinType(clazz)) {
+-			return KotlinDelegate.findPrimaryConstructor(clazz);
++			return null;
+ 		}
+ 		return null;
+ 	}
+@@ -843,65 +837,5 @@
+ 	}
+ 
+ 
+-	/**
+-	 * Inner class to avoid a hard dependency on Kotlin at runtime.
+-	 */
+-	private static class KotlinDelegate {
+-
+-		/**
+-		 * Retrieve the Java constructor corresponding to the Kotlin primary constructor, if any.
+-		 * @param clazz the {@link Class} of the Kotlin class
+-		 * @see <a href="https://kotlinlang.org/docs/reference/classes.html#constructors">
+-		 * https://kotlinlang.org/docs/reference/classes.html#constructors</a>
+-		 */
+-		@Nullable
+-		public static <T> Constructor<T> findPrimaryConstructor(Class<T> clazz) {
+-			try {
+-				KFunction<T> primaryCtor = KClasses.getPrimaryConstructor(JvmClassMappingKt.getKotlinClass(clazz));
+-				if (primaryCtor == null) {
+-					return null;
+-				}
+-				Constructor<T> constructor = ReflectJvmMapping.getJavaConstructor(primaryCtor);
+-				if (constructor == null) {
+-					throw new IllegalStateException(
+-							"Failed to find Java constructor for Kotlin primary constructor: " + clazz.getName());
+-				}
+-				return constructor;
+-			}
+-			catch (UnsupportedOperationException ex) {
+-				return null;
+-			}
+-		}
+-
+-		/**
+-		 * Instantiate a Kotlin class using the provided constructor.
+-		 * @param ctor the constructor of the Kotlin class to instantiate
+-		 * @param args the constructor arguments to apply
+-		 * (use {@code null} for unspecified parameter if needed)
+-		 */
+-		public static <T> T instantiateClass(Constructor<T> ctor, Object... args)
+-				throws IllegalAccessException, InvocationTargetException, InstantiationException {
+-
+-			KFunction<T> kotlinConstructor = ReflectJvmMapping.getKotlinFunction(ctor);
+-			if (kotlinConstructor == null) {
+-				return ctor.newInstance(args);
+-			}
+-
+-			if ((!Modifier.isPublic(ctor.getModifiers()) || !Modifier.isPublic(ctor.getDeclaringClass().getModifiers()))) {
+-				KCallablesJvm.setAccessible(kotlinConstructor, true);
+-			}
+-
+-			List<KParameter> parameters = kotlinConstructor.getParameters();
+-			Map<KParameter, Object> argParameters = CollectionUtils.newHashMap(parameters.size());
+-			Assert.isTrue(args.length <= parameters.size(),
+-					"Number of provided arguments should be less of equals than number of constructor parameters");
+-			for (int i = 0 ; i < args.length ; i++) {
+-				if (!(parameters.get(i).isOptional() && args[i] == null)) {
+-					argParameters.put(parameters.get(i), args[i]);
+-				}
+-			}
+-			return kotlinConstructor.callBy(argParameters);
+-		}
+-	}
+ 
+ }
+--- a/org/springframework/beans/factory/config/DependencyDescriptor.java
++++ b/org/springframework/beans/factory/config/DependencyDescriptor.java
+@@ -26,8 +26,6 @@
+ import java.util.Map;
+ import java.util.Optional;
+ 
+-import kotlin.reflect.KProperty;
+-import kotlin.reflect.jvm.ReflectJvmMapping;
+ 
+ import org.springframework.beans.BeansException;
+ import org.springframework.beans.factory.BeanFactory;
+@@ -173,7 +171,7 @@
+ 			return !(this.field.getType() == Optional.class || hasNullableAnnotation() ||
+ 					(KotlinDetector.isKotlinReflectPresent() &&
+ 							KotlinDetector.isKotlinType(this.field.getDeclaringClass()) &&
+-							KotlinDelegate.isNullable(this.field)));
++							false));
+ 		}
+ 		else {
+ 			return !obtainMethodParameter().isOptional();
+@@ -465,18 +463,5 @@
+ 	}
+ 
+ 
+-	/**
+-	 * Inner class to avoid a hard dependency on Kotlin at runtime.
+-	 */
+-	private static class KotlinDelegate {
+-
+-		/**
+-		 * Check whether the specified {@link Field} represents a nullable Kotlin type or not.
+-		 */
+-		public static boolean isNullable(Field field) {
+-			KProperty<?> property = ReflectJvmMapping.getKotlinProperty(field);
+-			return (property != null && property.getReturnType().isMarkedNullable());
+-		}
+-	}
+ 
+ }
+--- a/org/springframework/beans/factory/support/AbstractAutowireCapableBeanFactory.java
++++ b/org/springframework/beans/factory/support/AbstractAutowireCapableBeanFactory.java
+@@ -177,12 +177,7 @@
+ 		ignoreDependencyInterface(BeanNameAware.class);
+ 		ignoreDependencyInterface(BeanFactoryAware.class);
+ 		ignoreDependencyInterface(BeanClassLoaderAware.class);
+-		if (NativeDetector.inNativeImage()) {
+-			this.instantiationStrategy = new SimpleInstantiationStrategy();
+-		}
+-		else {
+-			this.instantiationStrategy = new CglibSubclassingInstantiationStrategy();
+-		}
++		this.instantiationStrategy = new SimpleInstantiationStrategy();
+ 	}
+ 
+ 	/**
+@@ -197,9 +192,8 @@
+ 
+ 	/**
+ 	 * Set the instantiation strategy to use for creating bean instances.
+-	 * Default is CglibSubclassingInstantiationStrategy.
+-	 * @see CglibSubclassingInstantiationStrategy
+-	 */
++	 * Default is SimpleInstantiationStrategy in this build.
++		 */
+ 	public void setInstantiationStrategy(InstantiationStrategy instantiationStrategy) {
+ 		this.instantiationStrategy = instantiationStrategy;
+ 	}

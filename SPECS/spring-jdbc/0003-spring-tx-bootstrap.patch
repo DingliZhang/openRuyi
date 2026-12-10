@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Subject: [PATCH] Adapt Spring for the Hive JDBC bootstrap
+
+Upstream: https://github.com/spring-projects/spring-framework/tree/v5.3.39
+Forwarded: not-needed
+
+Disable optional bytecode enhancement, Kotlin reflection, Groovy,
+reactive, and AOP integrations outside the synchronous JDBC/transaction
+API used by Hive. Java reflection behavior is retained as the fallback.
+---
+--- a/org/springframework/transaction/support/TransactionSynchronizationUtils.java
++++ b/org/springframework/transaction/support/TransactionSynchronizationUtils.java
+@@ -21,7 +21,6 @@
+ import org.apache.commons.logging.Log;
+ import org.apache.commons.logging.LogFactory;
+ 
+-import org.springframework.aop.scope.ScopedObject;
+ import org.springframework.core.InfrastructureProxy;
+ import org.springframework.lang.Nullable;
+ import org.springframework.util.Assert;
+@@ -69,7 +68,7 @@
+ 		}
+ 		if (aopAvailable) {
+ 			// now unwrap scoped proxy
+-			resourceRef = ScopedProxyUnwrapper.unwrapIfNecessary(resourceRef);
++			resourceRef = resourceRef;
+ 		}
+ 		return resourceRef;
+ 	}
+@@ -178,20 +177,4 @@
+ 		}
+ 	}
+ 
+-
+-	/**
+-	 * Inner class to avoid hard-coded dependency on AOP module.
+-	 */
+-	private static class ScopedProxyUnwrapper {
+-
+-		public static Object unwrapIfNecessary(Object resource) {
+-			if (resource instanceof ScopedObject) {
+-				return ((ScopedObject) resource).getTargetObject();
+-			}
+-			else {
+-				return resource;
+-			}
+-		}
+-	}
+-
+ }
