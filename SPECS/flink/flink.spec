@@ -48,6 +48,9 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
 BuildRequires:  mvn(org.scala-lang:scala-compiler:2.12.21)
 BuildRequires:  mvn(org.scala-lang:scala-library:2.12.21)
 
@@ -82,6 +85,9 @@ s = re.sub(r'(<artifactId>maven-remote-resources-plugin</artifactId>\s*<version>
 s = re.sub(r'(<artifactId>commons-text</artifactId>\s*<version>)1\.10\.0(</version>)', r'\g<1>1.14.0\g<2>', s)
 s = re.sub(r'<commons\.io\.version>[^<]+<', '<commons.io.version>2.20.0<', s)
 s = re.sub(r'(<artifactId>commons-compress</artifactId>\s*<version>)1\.26\.0(</version>)', r'\g<1>1.28.0\g<2>', s)
+s = re.sub(r'<log4j\.version>[^<]+<', '<log4j.version>2.24.3<', s)
+s = re.sub(r'<slf4j\.version>[^<]+<', '<slf4j.version>2.0.17<', s)
+s = s.replace('log4j-slf4j-impl', 'log4j-slf4j2-impl')
 open(p, 'w').write(s)
 PYEOF
 python3 - <<'PYFLINKCSV'
