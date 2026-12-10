@@ -437,6 +437,23 @@ open(p, 'w').write(s)
 PYEOF
 %{_libexecdir}/protobuf25/protoc -Icore/src/main/protobuf --java_out=core/src/main/java core/src/main/protobuf/org/apache/spark/status/protobuf/store_types.proto
 
+python3 - <<'PYSPARKJETTYVERSION'
+# Pin module-level Jetty dependencies explicitly. Both Jetty 9 (required by
+# Hadoop daemons) and Jetty 11 (required by Spark) exist in the offline
+# repository, so versionless inherited resolution can select the wrong one.
+import pathlib, re
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    def pin(match):
+        body = match.group(0)
+        if '<version>' in body or '<exclusions>' in body and '</dependency>' not in body:
+            return body
+        return body.replace('</artifactId>', '</artifactId>\n      <version>11.0.26</version>', 1)
+    s2 = re.sub(r'(?ms)\s*<dependency>\s*<groupId>org\.eclipse\.jetty</groupId>\s*<artifactId>jetty-[^<]+</artifactId>.*?</dependency>', pin, s)
+    if s2 != s:
+        path.write_text(s2)
+PYSPARKJETTYVERSION
+
 %build
 export JAVA_HOME=%{java_home}
 %mvn_build -j -f -- -Dscala.version=2.13.18 -Pyarn,hadoop-provided -Dremoteresources.skip=true
