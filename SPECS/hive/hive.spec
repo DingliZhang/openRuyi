@@ -126,6 +126,13 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep org.apache.hive:hive-llap-server service/pom.xml
 %pom_remove_dep org.springframework.ldap:spring-ldap-core service/pom.xml
 %pom_remove_dep org.springframework.ldap:spring-ldap-core standalone-metastore/metastore-common/pom.xml
+%pom_remove_dep io.grpc:grpc-netty-shaded standalone-metastore/metastore-common/pom.xml
+%pom_remove_dep io.grpc:grpc-protobuf standalone-metastore/metastore-common/pom.xml
+%pom_remove_dep io.grpc:grpc-stub standalone-metastore/metastore-common/pom.xml
+%pom_remove_dep com.zaxxer:HikariCP standalone-metastore/metastore-common/pom.xml
+%pom_remove_dep javolution:javolution standalone-metastore/metastore-common/pom.xml
+rm -f standalone-metastore/metastore-common/src/main/java/org/apache/hadoop/hive/metastore/grpc/GrpcHiveMetastoreGrpc.java
+sed -i 's|<dropwizard.version>3.1.0</dropwizard.version>|<dropwizard.version>4.2.37</dropwizard.version>|' pom.xml
 rm -f service/src/java/org/apache/hive/http/LlapServlet.java
 python3 - <<'PYHIVELDAPENCODE'
 from pathlib import Path
