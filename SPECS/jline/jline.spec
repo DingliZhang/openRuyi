@@ -34,7 +34,9 @@ install -d target/classes
 {
     find terminal/src/main/java reader/src/main/java style/src/main/java native/src/main/java \
         -type f -name '*.java' ! -name module-info.java
-    echo builtins/src/main/java/org/jline/builtins/InputRC.java
+    for f in InputRC.java Completers.java Styles.java NfaMatcher.java SyntaxHighlighter.java ConsoleOptionGetter.java Source.java; do
+        echo "builtins/src/main/java/org/jline/builtins/$f"
+    done
 } | LC_ALL=C sort > target/sources
 javac --release 8 -encoding UTF-8 \
     -cp "$(xmvn-resolve com.google.code.findbugs:jsr305)" \
@@ -58,6 +60,7 @@ jar tf target/jline.jar > target/contents
 grep -Fx 'org/jline/reader/LineReader.class' target/contents
 grep -Fx 'org/jline/terminal/Terminal.class' target/contents
 grep -Fx 'org/jline/builtins/InputRC.class' target/contents
+grep -Fx 'org/jline/builtins/Completers.class' target/contents
 grep -Fx 'META-INF/services/org/jline/terminal/provider/exec' target/contents
 ! jar tf target/jline.jar | grep -E 'org/jline/nativ/.+\.(so|dll|jnilib)$'
 
