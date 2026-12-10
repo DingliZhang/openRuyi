@@ -44,6 +44,7 @@ insert = '''
   public static Token newToken(int ofKind, String image)
   {
     Token t = newToken(ofKind);
+    t.kind = ofKind;
     t.image = image;
     return t;
   }
@@ -58,15 +59,43 @@ PYDERBY
     find target/extra target/generated -name '*.java'
 } | LC_ALL=C sort > target/sources
 javac -encoding UTF-8 -d target/classes @target/sources
-javac -encoding UTF-8 -cp target/classes -d target/build-classes java/build/org/apache/derbyBuild/splitmessages.java
-# Split the engine message catalog in the same way as the upstream Ant build.
+javac -encoding UTF-8 -cp target/classes -d target/build-classes \
+    java/build/org/apache/derbyBuild/splitmessages.java \
+    java/build/org/apache/derbyBuild/ClassSizeCrawler.java
+# Generate the cache size catalog required when the engine boots.
+install -d target/generated-catalog
+java -cp target/build-classes:target/classes \
+    -DWS="$PWD" \
+    -DclassDir="$PWD/target/classes" \
+    -Dout="$PWD/target/generated-catalog/ClassSizeCatalogImpl.java" \
+    -Dprefix.1=org.apache.derby.iapi.types \
+    -Dprefix.2=org.apache.derby.impl \
+    org.apache.derbyBuild.ClassSizeCrawler \
+    org.apache.derby.iapi.types.DataValueDescriptor \
+    org.apache.derby.impl.store.raw.data.RecordId \
+    org.apache.derby.iapi.store.raw.ContainerKey \
+    org.apache.derby.iapi.services.cache.SizedCacheable \
+    java.lang.ref.WeakReference java.math.BigDecimal java.util.ArrayList \
+    java.util.GregorianCalendar java.util.Vector
+javac -encoding UTF-8 -cp target/classes -d target/classes target/generated-catalog/ClassSizeCatalogImpl.java
+# Generate English messages from the XML descriptor, then split them into the
+# per-hash resource bundles used by Derby's message service.
+python3 - <<'PYDERBYMESSAGES'
+import xml.etree.ElementTree as ET
+root = ET.parse('java/org.apache.derby.engine/org/apache/derby/loc/messages.xml').getroot()
+with open('target/messages_en.properties', 'w', encoding='utf-8') as out:
+    for msg in root.findall('.//msg'):
+        name = (msg.findtext('name') or '').strip()
+        text = (msg.findtext('text') or '').replace('\n', '\\n').replace("'", "''")
+        out.write(name + '=' + text + '\n')
+PYDERBYMESSAGES
 mkdir -p target/classes/org/apache/derby/loc target/locales/org/apache/derby/loc
 java -cp target/classes:target/build-classes org.apache.derbyBuild.splitmessages \
     target/classes/org/apache/derby/loc target/clientloc target/locales/org/apache/derby/loc \
-    java/org.apache.derby.engine/org/apache/derby/loc/messages_en.properties 2>/dev/null || \
-java -cp target/classes:target/build-classes org.apache.derbyBuild.splitmessages \
-    target/classes/org/apache/derby/loc target/clientloc target/locales/org/apache/derby/loc \
-    java/org.apache.derby.engine/org/apache/derby/loc/messages.properties
+    target/messages_en.properties
+# Register the embedded JDBC driver for Java's service loader.
+install -d target/classes/META-INF/services
+echo org.apache.derby.iapi.jdbc.AutoloadedDriver > target/classes/META-INF/services/java.sql.Driver
 # Copy engine resources needed by the embedded database.
 cp -p java/org.apache.derby.engine/org/apache/derby/modules.properties target/classes/org/apache/derby/modules.properties
 cp -p java/org.apache.derby.engine/org/apache/derby/impl/jdbc/metadata.properties target/classes/org/apache/derby/impl/jdbc/metadata.properties
