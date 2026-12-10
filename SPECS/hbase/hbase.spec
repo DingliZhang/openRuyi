@@ -34,7 +34,7 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
 BuildRequires:  mvn(org.apache.commons:commons-crypto) = 1.1.0
 BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations) = 4.9.3
-BuildRequires:  mvn(org.apache.avro:avro) = 1.11.4
+BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-unsafe)
