@@ -157,7 +157,7 @@ find . -name pom.xml -not -path '*/target/*' -exec sed -i \
 %pom_remove_dep javolution:javolution common/pom.xml
 %pom_remove_dep com.carrotsearch:hppc serde/pom.xml
 %pom_remove_dep com.google.flatbuffers:flatbuffers-java serde/pom.xml
-%pom_remove_dep org.apache.parquet:parquet-hadoop serde/pom.xml
+%pom_remove_dep org.apache.parquet:parquet-hadoop-bundle serde/pom.xml
 %pom_remove_dep net.sf.jpam:jpam common/pom.xml
 %pom_remove_dep net.sf.jpam:jpam service/pom.xml
 %pom_remove_dep org.apache.logging.log4j:log4j-web common/pom.xml
