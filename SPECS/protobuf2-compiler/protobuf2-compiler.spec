@@ -27,7 +27,7 @@ compatibility with the corresponding legacy Java runtime, such as Apache HBase.
 It uses a versioned installation path.
 
 %prep
-%autosetup -n protobuf-%{version}
+%autosetup -n protobuf-%{version} -p1
 cp -p %{_bindir}/config.guess .
 cp -p %{_bindir}/config.sub .
 cp -p %{_bindir}/config.guess gtest/build-aux/config.guess
