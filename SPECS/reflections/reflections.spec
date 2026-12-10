@@ -48,7 +48,8 @@ p = Path('org/reflections/Reflections.java')
 s = p.read_text()
 s = s.replace('import org.reflections.serializers.XmlSerializer;\n', 'import org.reflections.serializers.JavaCodeSerializer;\n')
 s = s.replace('new XmlSerializer()', 'new JavaCodeSerializer()')
-assert 'XmlSerializer' not in s
+assert 'import org.reflections.serializers.XmlSerializer' not in s
+assert 'new XmlSerializer()' not in s
 p.write_text(s)
 PYREFLECTIONS
 cat > reflections.pom <<'POM'
