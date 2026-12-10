@@ -98,23 +98,26 @@ s = s.replace(old, '')
 open(p, 'w').write(s)
 
 version = '2.46'
-def dep(group, artifact, depver=None):
-    return (group, artifact, depver or version)
+def dep(group, artifact, depver=None, scope=None):
+    return (group, artifact, depver or version, scope)
 deps = {
-'jersey-common': [dep('jakarta.ws.rs','jakarta.ws.rs-api','2.1.6'),dep('jakarta.annotation','jakarta.annotation-api','1.3.5'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1'),dep('com.sun.activation','jakarta.activation','1.2.2'),dep('org.osgi','org.osgi.core','6.0.0'),dep('org.glassfish.hk2','osgi-resource-locator','1.0.3')],
+'jersey-common': [dep('jakarta.ws.rs','jakarta.ws.rs-api','2.1.6'),dep('jakarta.annotation','jakarta.annotation-api','1.3.5'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1'),dep('com.sun.activation','jakarta.activation','1.2.2','provided'),dep('org.osgi','org.osgi.core','6.0.0','provided'),dep('org.glassfish.hk2','osgi-resource-locator','1.0.3')],
 'jersey-client': [dep('org.glassfish.jersey.core','jersey-common'),dep('jakarta.ws.rs','jakarta.ws.rs-api','2.1.6'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1')],
-'jersey-server': [dep('org.glassfish.jersey.core','jersey-common'),dep('org.glassfish.jersey.core','jersey-client'),dep('jakarta.ws.rs','jakarta.ws.rs-api','2.1.6'),dep('jakarta.xml.bind','jakarta.xml.bind-api','2.3.3'),dep('jakarta.validation','jakarta.validation-api','2.0.2'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1')],
-'jersey-container-servlet-core': [dep('org.glassfish.jersey.core','jersey-server'),dep('jakarta.servlet','jakarta.servlet-api','4.0.4'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1')],
-'jersey-container-servlet': [dep('org.glassfish.jersey.containers','jersey-container-servlet-core'),dep('jakarta.servlet','jakarta.servlet-api','4.0.4')],
-'jersey-media-jaxb': [dep('org.glassfish.jersey.core','jersey-common'),dep('jakarta.ws.rs','jakarta.ws.rs-api','2.1.6'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1'),dep('jakarta.xml.bind','jakarta.xml.bind-api','2.3.3')],
-'jersey-media-json-jettison': [dep('org.glassfish.jersey.core','jersey-common'),dep('org.glassfish.jersey.media','jersey-media-jaxb'),dep('org.codehaus.jettison','jettison','1.5.4'),dep('jakarta.xml.bind','jakarta.xml.bind-api','2.3.3')],
+'jersey-server': [dep('org.glassfish.jersey.core','jersey-common'),dep('org.glassfish.jersey.core','jersey-client'),dep('jakarta.ws.rs','jakarta.ws.rs-api','2.1.6'),dep('jakarta.xml.bind','jakarta.xml.bind-api','2.3.3','provided'),dep('jakarta.validation','jakarta.validation-api','2.0.2'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1')],
+'jersey-container-servlet-core': [dep('org.glassfish.jersey.core','jersey-server'),dep('jakarta.servlet','jakarta.servlet-api','4.0.4','provided'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1')],
+'jersey-container-servlet': [dep('org.glassfish.jersey.containers','jersey-container-servlet-core'),dep('jakarta.servlet','jakarta.servlet-api','4.0.4','provided')],
+'jersey-media-jaxb': [dep('org.glassfish.jersey.core','jersey-common'),dep('jakarta.ws.rs','jakarta.ws.rs-api','2.1.6'),dep('org.glassfish.hk2.external','jakarta.inject','2.6.1'),dep('jakarta.xml.bind','jakarta.xml.bind-api','2.3.3','provided')],
+'jersey-media-json-jettison': [dep('org.glassfish.jersey.core','jersey-common'),dep('org.glassfish.jersey.media','jersey-media-jaxb'),dep('org.codehaus.jettison','jettison','1.5.4'),dep('jakarta.xml.bind','jakarta.xml.bind-api','2.3.3','provided')],
 'jersey-hk2': [dep('org.glassfish.jersey.core','jersey-common'),dep('org.glassfish.hk2','hk2-locator','2.6.1'),dep('org.javassist','javassist','3.30.2-GA')],
 }
 groups = {'jersey-common':'org.glassfish.jersey.core','jersey-client':'org.glassfish.jersey.core','jersey-server':'org.glassfish.jersey.core','jersey-container-servlet-core':'org.glassfish.jersey.containers','jersey-container-servlet':'org.glassfish.jersey.containers','jersey-media-jaxb':'org.glassfish.jersey.media','jersey-media-json-jettison':'org.glassfish.jersey.media','jersey-hk2':'org.glassfish.jersey.inject'}
 for artifact, dependencies in deps.items():
     lines = ['<project xmlns="http://maven.apache.org/POM/4.0.0">','  <modelVersion>4.0.0</modelVersion>','  <groupId>'+groups[artifact]+'</groupId>','  <artifactId>'+artifact+'</artifactId>','  <version>'+version+'</version>','  <packaging>jar</packaging>','  <dependencies>']
-    for group, departifact, depver in dependencies:
-        lines += ['    <dependency>','      <groupId>'+group+'</groupId>','      <artifactId>'+departifact+'</artifactId>','      <version>'+depver+'</version>','    </dependency>']
+    for group, departifact, depver, scope in dependencies:
+        lines += ['    <dependency>','      <groupId>'+group+'</groupId>','      <artifactId>'+departifact+'</artifactId>','      <version>'+depver+'</version>']
+        if scope:
+            lines.append('      <scope>'+scope+'</scope>')
+        lines.append('    </dependency>')
     lines += ['  </dependencies>','</project>']
     open(artifact + '.pom', 'w').write('\n'.join(lines) + '\n')
 PYEOF
