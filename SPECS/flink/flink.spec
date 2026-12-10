@@ -162,6 +162,8 @@ sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</a
 %pom_remove_dep org.apache.flink:flink-s3-fs-presto flink-dist/pom.xml
 %pom_remove_dep org.apache.flink:flink-s3-fs-hadoop flink-dist/pom.xml
 %pom_remove_dep org.apache.flink:flink-azure-fs-hadoop flink-dist/pom.xml
+%pom_remove_dep javax.activation:javax.activation-api flink-dist/pom.xml
+%pom_remove_dep javax.xml.bind:jaxb-api flink-dist/pom.xml
 python3 - <<'PYFLINKDIST'
 import re
 p = 'flink-dist/pom.xml'
