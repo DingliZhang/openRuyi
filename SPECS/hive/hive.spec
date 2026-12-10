@@ -1471,7 +1471,7 @@ done
 %check
 export JAVA_HOME=%{java_home}
 export HADOOP_HOME=%{_libexecdir}/hadoop
-export JAVA_TOOL_OPTIONS="-Dorg.jline.terminal.dumb=true $JAVA_TOOL_OPTIONS"
+export JAVA_TOOL_OPTIONS="-Dorg.jline.terminal.dumb=true"
 "$PWD/packaging/target/apache-hive-%{version}-bin/apache-hive-%{version}-bin/bin/beeline" --help > beeline-help.txt 2>&1 || true
 if ! grep -F -- "-u <database url>" beeline-help.txt; then
     cat beeline-help.txt
