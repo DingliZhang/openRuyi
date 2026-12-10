@@ -22,6 +22,7 @@ BuildRequires:  mvn(com.github.luben:zstd-jni)
 BuildRequires:  mvn(com.google.code.gson:gson) = 2.9.0
 BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java) = 4.34.0
+BuildRequires:  mvn(com.google.protobuf:protobuf-java-util) = 4.34.0
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(io.netty:netty-all) = 4.2.7.Final
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
@@ -180,6 +181,11 @@ cat > hbase-shaded-miscellaneous/pom.xml <<'POMMISC'
       <version>2.9.0</version>
     </dependency>
     <dependency>
+      <groupId>com.google.protobuf</groupId>
+      <artifactId>protobuf-java-util</artifactId>
+      <version>4.34.0</version>
+    </dependency>
+    <dependency>
       <groupId>commons-cli</groupId>
       <artifactId>commons-cli</artifactId>
       <version>1.10.0</version>
@@ -205,6 +211,7 @@ cat > hbase-shaded-miscellaneous/pom.xml <<'POMMISC'
                 <includes>
                   <include>com.google.guava:guava</include>
                   <include>com.google.code.gson:gson</include>
+                  <include>com.google.protobuf:protobuf-java-util</include>
                   <include>commons-cli:commons-cli</include>
                   <include>org.apache.commons:commons-collections4</include>
                 </includes>
@@ -217,6 +224,10 @@ cat > hbase-shaded-miscellaneous/pom.xml <<'POMMISC'
                 <relocation>
                   <pattern>com.google.gson</pattern>
                   <shadedPattern>org.apache.hbase.thirdparty.com.google.gson</shadedPattern>
+                </relocation>
+                <relocation>
+                  <pattern>com.google.protobuf</pattern>
+                  <shadedPattern>org.apache.hbase.thirdparty.com.google.protobuf</shadedPattern>
                 </relocation>
                 <relocation>
                   <pattern>org.apache.commons</pattern>
