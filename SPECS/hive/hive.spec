@@ -34,7 +34,7 @@ BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache.curator:curator-client)
 BuildRequires:  mvn(org.apache.curator:curator-framework)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
-BuildRequires:  mvn(org.apache.avro:avro)
+BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
 BuildRequires:  mvn(org.apache.orc:orc-core)
 
 Requires:       hadoop
