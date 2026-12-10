@@ -106,6 +106,7 @@ compile jetty-alpn-client target/jetty-io.jar:target/jetty-util.jar:"$slf4j"
 compile jetty-client "$servlet:$slf4j":target/jetty-util.jar:target/jetty-http.jar:target/jetty-io.jar:target/jetty-jmx.jar:target/jetty-alpn-client.jar
 compile jetty-proxy "$servlet:$slf4j":target/jetty-util.jar:target/jetty-http.jar:target/jetty-io.jar:target/jetty-client.jar:target/jetty-server.jar:target/jetty-security.jar:target/jetty-servlet.jar
 for module in jetty-util jetty-jmx jetty-io jetty-http jetty-server jetty-security jetty-util-ajax jetty-servlet jetty-alpn-client jetty-client jetty-proxy; do
+    %mvn_compat_version "org.eclipse.jetty:$module" %{version}
     %mvn_artifact "$module.pom" "target/$module.jar"
 done
 %install
