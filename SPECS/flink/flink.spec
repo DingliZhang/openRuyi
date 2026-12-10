@@ -85,6 +85,13 @@ PYEOF
 %pom_disable_module flink-walkthroughs
 %pom_disable_module flink-docs
 %pom_disable_module flink-gs-fs-hadoop flink-filesystems
+%pom_disable_module flink-fs-hadoop-shaded flink-filesystems
+%pom_disable_module flink-s3-fs-base flink-filesystems
+%pom_disable_module flink-s3-fs-hadoop flink-filesystems
+%pom_disable_module flink-s3-fs-presto flink-filesystems
+%pom_disable_module flink-s3-fs-native flink-filesystems
+%pom_disable_module flink-oss-fs-hadoop flink-filesystems
+%pom_disable_module flink-azure-fs-hadoop flink-filesystems
 sed -i 's|<flink.hadoop.version>2.10.2</flink.hadoop.version>|<flink.hadoop.version>3.5.0</flink.hadoop.version>|' pom.xml
 sed -i 's|<zookeeper.version>3.7.2</zookeeper.version>|<zookeeper.version>3.8.6</zookeeper.version>|' pom.xml
 sed -i 's|<lz4.version>1.10.3</lz4.version>|<lz4.version>1.10.4</lz4.version>|' pom.xml
@@ -95,6 +102,13 @@ sed -i 's|<artifactId>hadoop-hdfs</artifactId>|<artifactId>hadoop-hdfs-client</a
 %pom_remove_dep com.github.oshi:oshi-core flink-runtime/pom.xml
 %pom_remove_dep org.xerial.snappy:snappy-java flink-runtime/pom.xml
 %pom_remove_dep tools.profiler:async-profiler flink-runtime/pom.xml
+%pom_remove_dep org.apache.flink:flink-fs-hadoop-shaded flink-dist/pom.xml
+%pom_remove_dep org.apache.flink:flink-gs-fs-hadoop flink-dist/pom.xml
+%pom_remove_dep org.apache.flink:flink-oss-fs-hadoop flink-dist/pom.xml
+%pom_remove_dep org.apache.flink:flink-s3-fs-native flink-dist/pom.xml
+%pom_remove_dep org.apache.flink:flink-s3-fs-presto flink-dist/pom.xml
+%pom_remove_dep org.apache.flink:flink-s3-fs-hadoop flink-dist/pom.xml
+%pom_remove_dep org.apache.flink:flink-azure-fs-hadoop flink-dist/pom.xml
 python3 - <<'PYFLINKRUNTIME'
 import re
 # The runtime only uses three Swagger annotations. Depend on the small
