@@ -35,6 +35,7 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
 BuildRequires:  mvn(org.apache.commons:commons-crypto) = 1.1.0
 BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations) = 4.9.3
 BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
+BuildRequires:  mvn(org.agrona:agrona) = 1.22.0
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api) = 1.29.0
 BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
@@ -73,6 +74,15 @@ on the Hadoop Distributed File System.
 
 %prep
 %autosetup -n hbase-%{version}
+python3 - <<'PYHBASEAGRONA'
+p = 'hbase-server/pom.xml'
+s = open(p).read()
+old = '<artifactId>agrona</artifactId>\n      <version>1.12.0</version>'
+new = '<artifactId>agrona</artifactId>\n      <version>1.22.0</version>'
+if old not in s:
+    raise SystemExit('agrona version not found')
+open(p, 'w').write(s.replace(old, new, 1))
+PYHBASEAGRONA
 %pom_disable_module hbase-shell
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
 %pom_remove_plugin -r com.github.spotbugs:spotbugs-maven-plugin
