@@ -775,7 +775,7 @@ old = '''    try {
     }
 '''
 assert old in s
-s = s.replace(old, '    throw new IOException("LLAP output streaming is not available in this build");\\n', 1)
+s = s.replace(old, '    throw new IOException("LLAP output streaming is not available in this build");\n', 1)
 p.write_text(s)
 print('ql-replication-groovy-cache-patch-ok')
 PYHIVEQLTRIM
