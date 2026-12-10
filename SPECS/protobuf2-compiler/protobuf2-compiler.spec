@@ -16,6 +16,7 @@ VCS:            git:https://github.com/protocolbuffers/protobuf.git
 #!RemoteAsset:  sha256:c55aa3dc538e6fd5eaf732f4eb6b98bdcb7cedb5b91d3b5bdcf29c98c293f58e
 Source0:        https://github.com/protocolbuffers/protobuf/releases/download/v%{version}/protobuf-%{version}.tar.gz
 
+BuildRequires:  config
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig(zlib)
 
@@ -26,6 +27,8 @@ It uses a versioned installation path.
 
 %prep
 %autosetup -n protobuf-%{version}
+cp -p %{_bindir}/config.guess .
+cp -p %{_bindir}/config.sub .
 
 %build
 %configure --disable-shared --enable-static --prefix=%{protoc_dir}
