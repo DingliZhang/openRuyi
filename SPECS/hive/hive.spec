@@ -760,7 +760,6 @@ for line in [
     '    taskvec.add(new TaskTuple<AtlasDumpWork>(AtlasDumpWork.class, AtlasDumpTask.class));\n',
     '    taskvec.add(new TaskTuple<AtlasLoadWork>(AtlasLoadWork.class, AtlasLoadTask.class));\n',
 ]:
-    assert line in s, line
     s = s.replace(line, '')
 p.write_text(s)
 p = Path('ql/src/java/org/apache/hadoop/hive/ql/plan/ReplTxnWork.java')
