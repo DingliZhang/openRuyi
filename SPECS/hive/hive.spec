@@ -87,6 +87,9 @@ PYHIVEREMOTE
 %pom_disable_module testutils
 %pom_disable_module kafka-handler
 %pom_disable_module iceberg
+sed -i 's|<avro.version>1.12.0</avro.version>|<avro.version>1.11.4</avro.version>|' pom.xml
+sed -i 's|<curator.version>5.7.1</curator.version>|<curator.version>5.4.0</curator.version>|' pom.xml
+sed -i 's|<zookeeper.version>3.8.4</zookeeper.version>|<zookeeper.version>3.8.6</zookeeper.version>|' pom.xml
 %pom_disable_module packaging standalone-metastore
 %pom_disable_module metastore-rest-catalog standalone-metastore
 %pom_disable_module metastore-tools standalone-metastore
