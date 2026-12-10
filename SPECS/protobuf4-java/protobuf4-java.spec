@@ -20,7 +20,7 @@ Source2:        %{maven_central_mirror}/com/google/protobuf/protobuf-java-util/%
 BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.code.gson:gson) = 2.9.0
+BuildRequires:  mvn(com.google.code.gson:gson) = 2.13.2
 BuildRequires:  unzip
 %description
 Protocol Buffers Java runtime. This package builds the protobuf-java 4.x
@@ -37,7 +37,7 @@ cat > protobuf-java.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.google.protobuf</groupId><artifactId>protobuf-java</artifactId><version>%{version}</version><packaging>jar</packaging></project>
 POM
 cat > protobuf-java-util.pom <<'POM'
-<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.google.protobuf</groupId><artifactId>protobuf-java-util</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>com.google.protobuf</groupId><artifactId>protobuf-java</artifactId><version>%{version}</version></dependency><dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.9.0</version></dependency></dependencies></project>
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.google.protobuf</groupId><artifactId>protobuf-java-util</artifactId><version>%{version}</version><packaging>jar</packaging><dependencies><dependency><groupId>com.google.protobuf</groupId><artifactId>protobuf-java</artifactId><version>%{version}</version></dependency><dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.13.2</version></dependency></dependencies></project>
 POM
 python3 - <<'PYPROTOBUFUTILANNOTATIONS'
 import pathlib, re
