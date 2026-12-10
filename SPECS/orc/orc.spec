@@ -88,7 +88,7 @@ rules = {
 }
 found = {}
 for key, pattern in rules.items():
-    matches = sorted(Path('/usr/share/java').rglob(pattern))
+    matches = sorted(p for root in ('/usr/share/java', '/usr/lib/java') for p in Path(root).rglob(pattern))
     if key == 'PROTOBUF':
         matches = [p for p in matches if 'protobuf25' in str(p) or '-3.25.' in p.name]
     if key == 'LANG2':
