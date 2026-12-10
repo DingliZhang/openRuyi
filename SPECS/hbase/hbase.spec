@@ -77,6 +77,7 @@ on the Hadoop Distributed File System.
 mkdir -p hbase-assembly/target/maven-shared-archive-resources/META-INF
 cp LICENSE.txt hbase-assembly/target/maven-shared-archive-resources/META-INF/LICENSE
 cp NOTICE.txt hbase-assembly/target/maven-shared-archive-resources/META-INF/NOTICE
+cp NOTICE.txt hbase-assembly/target/NOTICE.aggregate
 %pom_remove_plugin org.apache.maven.plugins:maven-dependency-plugin hbase-server/pom.xml
 python3 - <<'PYHBASEAGRONA'
 p = 'hbase-server/pom.xml'
