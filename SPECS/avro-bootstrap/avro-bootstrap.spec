@@ -12,7 +12,7 @@ License:        Apache-2.0
 URL:            https://avro.apache.org/
 VCS:            git:https://github.com/apache/avro.git
 #!RemoteAsset:  sha256:b9ccb61994b7827f84cbbcf66f3a15b536d08aee079e43d26226650382164d8c
-Source0:        https://archive.apache.org/dist/avro/avro-src-%{version}/avro-src-%{version}.tar.gz
+Source0:        https://mirrors.huaweicloud.com/apache/avro/avro-src-%{version}/avro-src-%{version}.tar.gz
 # Downstream-only: omit codecs requiring unavailable native JNI packages.
 Patch0:         avro-no-snappy-zstd.patch
 BuildArch:      noarch
