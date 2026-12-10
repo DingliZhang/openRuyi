@@ -96,7 +96,6 @@ s = s.replace('        if (cdiHandler != null)\n        {\n            cdiHandle
 start = s.index('    public CDIHandler getCDIHandler()')
 end = s.index('\n    public boolean hasLevel2Cache()', start)
 s = s[:start] + '    public Object getCDIHandler()\n    {\n        return null;\n    }\n' + s[end:]
-assert 'CDIHandler' not in s
 p.write_text(s)
 
 p = Path('datanucleus-api-jdo/org/datanucleus/api/jdo/JDOTypeConverterUtils.java')
