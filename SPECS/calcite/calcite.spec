@@ -157,6 +157,7 @@ for coordinate in \
     org.apache.commons:commons-pool2 \
     org.codehaus.janino:commons-compiler \
     org.codehaus.janino:janino \
+    org.immutables:value \
     org.locationtech.jts:jts-core \
     org.locationtech.jts.io:jts-io-common \
     org.locationtech.proj4j:proj4j \

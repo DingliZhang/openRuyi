@@ -24,8 +24,6 @@ Source3:        %{maven_central_mirror}/org/locationtech/jts/io/jts-io-common/1.
 Source4:        %{maven_central_mirror}/org/locationtech/proj4j/proj4j/1.2.2/proj4j-1.2.2-sources.jar
 #!RemoteAsset:  sha256:26960e02aeb64dc06ada259495ad2a553dd53ded9aaf6a84c3f5974a56ce24d6
 Source5:        %{maven_central_mirror}/com/googlecode/json-simple/json-simple/1.1.1/json-simple-1.1.1-sources.jar
-#!RemoteAsset:  sha256:5ceb3d0b41a8eb8b416f28778b27c0e290143b6dc29d887b1cf40e2c0727f096
-Source6:        %{maven_central_mirror}/org/ow2/asm/asm/9.3/asm-9.3-sources.jar
 #!RemoteAsset:  sha256:4b6022d773826980f124e7a2aed243cea6541238bc1bed785e2ce86076567f50
 Source7:        %{maven_central_mirror}/net/minidev/accessors-smart/2.4.9/accessors-smart-2.4.9-sources.jar
 #!RemoteAsset:  sha256:e2ece85df4e5489cf5644fd826d2875527a405233b02496b7520d871755f395d
@@ -69,8 +67,7 @@ omitted; Jackson and json-smart JSON-path providers are retained.
 for spec in \
     'apiguardian %{SOURCE0}' 'checker %{SOURCE1}' 'jts %{SOURCE2}' \
     'jtsio %{SOURCE3}' 'proj4j %{SOURCE4}' 'jsonsimple %{SOURCE5}' \
-    'asm %{SOURCE6}' 'accessors %{SOURCE7}' 'jsonsmart %{SOURCE8}' \
-    'jsonpath %{SOURCE9}' 'agg %{SOURCE10}' 'uzay %{SOURCE11}' \
+    'accessors %{SOURCE7}' 'jsonsmart %{SOURCE8}' 'jsonpath %{SOURCE9}' 'agg %{SOURCE10}' 'uzay %{SOURCE11}' \
     'janino %{SOURCE12}' 'commonscompiler %{SOURCE13}'; do
     set -- $spec
     install -d "$1"
@@ -103,7 +100,6 @@ artifacts = {
  'jtsio': ('org.locationtech.jts.io','jts-io-common','1.19.0'),
  'proj4j': ('org.locationtech.proj4j','proj4j','1.2.2'),
  'jsonsimple': ('com.googlecode.json-simple','json-simple','1.1.1'),
- 'asm': ('org.ow2.asm','asm','9.3'),
  'accessors': ('net.minidev','accessors-smart','2.4.9'),
  'jsonsmart': ('net.minidev','json-smart','2.4.10'),
  'jsonpath': ('com.jayway.jsonpath','json-path','2.7.0'),
@@ -118,7 +114,7 @@ for name, (group, artifact, version) in artifacts.items():
         + '<groupId>' + group + '</groupId><artifactId>' + artifact + '</artifactId>'
         + '<version>' + version + '</version><packaging>jar</packaging></project>\n')
 PYCALCITEDEPSPOMS
-for a in apiguardian checker jts jtsio proj4j jsonsimple asm accessors jsonsmart jsonpath agg uzay janino commonscompiler;do
+for a in apiguardian checker jts jtsio proj4j jsonsimple accessors jsonsmart jsonpath agg uzay janino commonscompiler;do
     %mvn_artifact "$a.pom" "target/$a.jar"
 done
 
@@ -139,10 +135,9 @@ compile jts ''
 compile jsonsimple ''
 compile jtsio 'target/jts.jar:target/jsonsimple.jar'
 compile proj4j ''
-compile asm ''
-compile accessors 'target/asm.jar'
-compile jsonsmart 'target/asm.jar:target/accessors.jar'
-compile jsonpath "target/jsonsmart.jar:target/accessors.jar:target/asm.jar:$jackson_cp:$slf4j"
+compile accessors "$(xmvn-resolve org.ow2.asm:asm)"
+compile jsonsmart "target/accessors.jar:$(xmvn-resolve org.ow2.asm:asm)"
+compile jsonpath "target/jsonsmart.jar:target/accessors.jar:$(xmvn-resolve org.ow2.asm:asm):$jackson_cp:$slf4j"
 compile agg "$(xmvn-resolve commons-lang:commons-lang):$(xmvn-resolve commons-logging:commons-logging)"
 compile uzay "$(xmvn-resolve com.google.guava:guava):$(xmvn-resolve org.apache.commons:commons-lang3)"
 compile commonscompiler ''
@@ -157,7 +152,6 @@ jar tf target/checker.jar | grep -Fx 'org/checkerframework/checker/nullness/qual
 jar tf target/jts.jar | grep -Fx 'org/locationtech/jts/geom/Geometry.class'
 jar tf target/jtsio.jar | grep -Fx 'org/locationtech/jts/io/geojson/GeoJsonReader.class'
 jar tf target/proj4j.jar | grep -Fx 'org/locationtech/proj4j/CoordinateReferenceSystem.class'
-jar tf target/asm.jar | grep -Fx 'org/objectweb/asm/ClassWriter.class'
 jar tf target/jsonsmart.jar | grep -Fx 'net/minidev/json/JSONObject.class'
 jar tf target/jsonpath.jar | grep -Fx 'com/jayway/jsonpath/JsonPath.class'
 jar tf target/jsonpath.jar | grep -Fx 'com/jayway/jsonpath/spi/json/JacksonJsonProvider.class'
