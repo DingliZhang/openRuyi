@@ -100,7 +100,7 @@ PYHIVELLAPSERVER
 
 %build
 export JAVA_HOME=%{java_home}
-%mvn_build -j -f -- -Pdist
+%mvn_build -j -f -- -Pdist -Dremoteresources.skip=true
 
 %install
 %mvn_install
