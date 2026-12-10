@@ -11,8 +11,8 @@ Summary:        Bootstrap subset of Apache Avro Java artifacts
 License:        Apache-2.0
 URL:            https://avro.apache.org/
 VCS:            git:https://github.com/apache/avro.git
-#!RemoteAsset:  sha256:b9ccb61994b7827f84cbbcf66f3a15b536d08aee079e43d26226650382164d8c
-Source0:        https://mirrors.huaweicloud.com/apache/avro/avro-src-%{version}/avro-src-%{version}.tar.gz
+#!RemoteAsset:  sha256:740116a9bb87a60489629b647553169fc39fb268b7a38bda77d7fd50c627ef25
+Source0:        https://github.com/apache/avro/archive/refs/tags/release-%{version}.tar.gz
 # Downstream-only: omit codecs requiring unavailable native JNI packages.
 Patch0:         avro-no-snappy-zstd.patch
 BuildArch:      noarch
@@ -38,7 +38,7 @@ package itself requires Hadoop for its mapred module.  This package exists to
 break that bootstrap cycle; it does not replace the complete avro package.
 
 %prep
-%autosetup -n avro-src-%{version} -p1
+%autosetup -n avro-release-%{version} -p1
 rm -f .mvn/extensions.xml
 rm lang/java/avro/src/main/java/org/apache/avro/file/{SnappyCodec,ZstandardCodec,ZstandardLoader}.java
 rm lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java
