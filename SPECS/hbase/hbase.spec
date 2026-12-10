@@ -91,6 +91,14 @@ sed -i -e 's|<maven.antrun.version>1.8</maven.antrun.version>|<maven.antrun.vers
 grep -q '<build.year>' pom.xml || sed -i 's|</properties>|    <build.year>2026</build.year>\n  </properties>|' pom.xml
 %pom_remove_dep org.apache.hbase:hbase-shell hbase-assembly/pom.xml
 %pom_remove_dep -r javax.activation:javax.activation-api
+python3 - <<'PYHBASEACTIVATION'
+import re
+p = 'hbase-hadoop2-compat/pom.xml'
+s = open(p).read()
+s = re.sub(r'(?ms)^\s*<dependency>\s*<!--(?:(?!</dependency>).)*?<artifactId>javax\.activation-api</artifactId>.*?^\s*</dependency>\n', '', s)
+s = re.sub(r'(?ms)^\s*<dependency>\s*<groupId>javax\.activation</groupId>\s*<artifactId>javax\.activation-api</artifactId>.*?^\s*</dependency>\n', '', s)
+open(p, 'w').write(s)
+PYHBASEACTIVATION
 python3 - <<'PYHBASEMODEL'
 import re
 p = 'pom.xml'
