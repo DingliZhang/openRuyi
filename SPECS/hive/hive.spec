@@ -39,6 +39,8 @@ BuildRequires:  mvn(org.apache.curator:curator-framework)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
 BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
 BuildRequires:  mvn(org.apache.orc:orc-core)
+BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
+BuildRequires:  mvn(org.antlr:ST4)
 
 Requires:       hadoop
 Requires:       java-25-openjdk-headless
@@ -112,6 +114,10 @@ PYHIVEPROTOCSRC
 sed -i 's|<avro.version>1.12.0</avro.version>|<avro.version>1.11.4</avro.version>|' pom.xml
 sed -i 's|<curator.version>5.7.1</curator.version>|<curator.version>5.4.0</curator.version>|' pom.xml
 sed -i 's|<zookeeper.version>3.8.4</zookeeper.version>|<zookeeper.version>3.8.6</zookeeper.version>|' pom.xml
+find . -name pom.xml -not -path '*/target/*' -exec sed -i \
+    -e 's|<ST4.version>4.0.4</ST4.version>|<ST4.version>4.3.4</ST4.version>|' \
+    -e 's|<caffeine.version>2.8.4</caffeine.version>|<caffeine.version>3.3.1</caffeine.version>|' \
+    {} +
 %pom_disable_module packaging standalone-metastore
 %pom_disable_module metastore-rest-catalog standalone-metastore
 %pom_disable_module metastore-tools standalone-metastore
