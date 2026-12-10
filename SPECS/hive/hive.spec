@@ -20,6 +20,7 @@ Source0:        https://archive.apache.org/dist/hive/hive-%{version}/apache-hive
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf25-compiler
+BuildRequires:  hadoop
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache:apache:pom:23)
@@ -1440,9 +1441,19 @@ export JAVA_HOME=%{java_home}
 
 distribution=packaging/target/apache-hive-%{version}-bin/apache-hive-%{version}-bin
 install -d %{buildroot}%{hive_home} %{buildroot}%{_sysconfdir}/hive %{buildroot}%{_bindir}
-cp -a "$distribution/bin" "$distribution/lib" "$distribution/scripts" %{buildroot}%{hive_home}/
+cp -a "$distribution/bin" "$distribution/lib" "$distribution/scripts" "$distribution/jdbc" %{buildroot}%{hive_home}/
+rm -f %{buildroot}%{hive_home}/bin/ext/llap.sh \
+    %{buildroot}%{hive_home}/bin/ext/llapstatus.sh \
+    %{buildroot}%{hive_home}/bin/ext/llapdump.sh \
+    %{buildroot}%{hive_home}/bin/ext/hiveburninclient.sh
+rm -rf %{buildroot}%{hive_home}/scripts/llap
 cp -a "$distribution/conf/." %{buildroot}%{_sysconfdir}/hive/
 ln -rs %{buildroot}%{_sysconfdir}/hive %{buildroot}%{hive_home}/conf
+for properties in hive-log4j2.properties hive-exec-log4j2.properties beeline-log4j2.properties; do
+    cp -p "%{buildroot}%{_sysconfdir}/hive/$properties.template" \
+        "%{buildroot}%{_sysconfdir}/hive/$properties"
+done
+rm -f %{buildroot}%{_sysconfdir}/hive/llap-*.properties.template
 find %{buildroot}%{hive_home} %{buildroot}%{_sysconfdir}/hive \
     -type f -name '*.cmd' -delete
 %mvn_subst %{buildroot}%{hive_home}/lib
@@ -1459,8 +1470,9 @@ done
 
 %check
 export JAVA_HOME=%{java_home}
+export HADOOP_HOME=%{_libexecdir}/hadoop
 "$PWD/packaging/target/apache-hive-%{version}-bin/apache-hive-%{version}-bin/bin/beeline" --help > beeline-help.txt 2>&1 || true
-if ! grep -F "Usage: java org.apache.hive.cli.beeline.BeeLine" beeline-help.txt; then
+if ! grep -F -- "-u <database url>" beeline-help.txt; then
     cat beeline-help.txt
     exit 1
 fi
