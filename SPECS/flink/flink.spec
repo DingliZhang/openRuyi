@@ -98,6 +98,14 @@ if '<artifactId>commons-io</artifactId>' not in s:
     s = s.replace('\n\t\t<!-- Table ecosystem and filesystem connector -->', dep + '\n\t\t<!-- Table ecosystem and filesystem connector -->')
 open(p, 'w').write(s)
 PYFLINKCSV
+python3 - <<'PYFLINKLOG4J'
+import pathlib
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    s2 = s.replace('log4j-slf4j-impl', 'log4j-slf4j2-impl')
+    if s2 != s:
+        path.write_text(s2)
+PYFLINKLOG4J
 %pom_disable_module flink-quickstart
 %pom_disable_module flink-python
 %pom_disable_module flink-walkthroughs
