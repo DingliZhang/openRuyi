@@ -35,6 +35,7 @@ BuildRequires:  mvn(org.apache.tez:tez-api)
 BuildRequires:  mvn(org.apache.tez:tez-runtime-library)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
 BuildRequires:  mvn(org.checkerframework:checker-qual)
+BuildRequires:  mvn(net.sf.supercsv:super-csv)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache.curator:curator-client)
 BuildRequires:  mvn(org.apache.curator:curator-framework)
@@ -505,6 +506,130 @@ assert 'SecretManager' not in s
 p.write_text(s)
 print('llap-zk-secret-manager-trimmed')
 PYHIVELLAPZKTRIM
+python3 - <<'PYHIVESAMLTRIM'
+from pathlib import Path
+import shutil
+
+def remove_method(text, signature):
+    start = text.index(signature)
+    brace = text.index('{', start)
+    depth = 0
+    for i in range(brace, len(text)):
+        if text[i] == '{':
+            depth += 1
+        elif text[i] == '}':
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                while end < len(text) and text[end] in ' \t\r\n':
+                    end += 1
+                return text[:start] + text[end:]
+    raise AssertionError('unclosed method: ' + signature)
+
+p = Path('service/src/java/org/apache/hive/service/cli/thrift/ThriftHttpServlet.java')
+s = p.read_text()
+for line in [
+    'import org.apache.hive.service.auth.saml.HiveSaml2Client;\n',
+    'import org.apache.hive.service.auth.saml.HiveSamlRelayStateStore;\n',
+    'import org.apache.hive.service.auth.saml.HiveSamlUtils;\n',
+    'import org.apache.hive.service.auth.saml.HttpSamlAuthenticationException;\n',
+    'import org.apache.hive.service.auth.saml.HiveSamlAuthTokenGenerator;\n',
+    'import org.pac4j.core.context.JEEContext;\n',
+    'import org.pac4j.core.credentials.TokenCredentials;\n',
+    'import org.pac4j.core.credentials.extractor.BearerAuthExtractor;\n',
+    'import java.util.Optional;\n',
+]:
+    assert line in s, line
+    s = s.replace(line, '')
+old = '''          } else if (isAuthTypeEnabled(request, HiveAuthConstants.AuthTypes.SAML)) {
+            // check if this request needs a SAML redirect
+            String authHeader = request.getHeader(HttpAuthUtils.AUTHORIZATION);
+            if ((authHeader == null || authHeader.isEmpty()) && needsRedirect(request, response)) {
+              doSamlRedirect(request, response);
+              return;
+            } else if(authHeader.toLowerCase().startsWith(HttpAuthUtils.BASIC.toLowerCase())) {
+              // fall back to password based authentication if the header starts with Basic
+              clientUserName = doPasswdAuth(request, authType.getPasswordBasedAuthStr());
+            } else {
+              // redirect is not needed. Do SAML auth.
+              clientUserName = doSamlAuth(request, response);
+            }
+'''
+new = '''          } else if (isAuthTypeEnabled(request, HiveAuthConstants.AuthTypes.SAML)) {
+            throw new HttpAuthenticationException("SAML authentication is not available in this build");
+'''
+assert old in s
+s = s.replace(old, new, 1)
+for signature in [
+    '  private boolean needsRedirect(HttpServletRequest request,',
+    '  private void doSamlRedirect(HttpServletRequest request, HttpServletResponse response)',
+    '  private String doSamlAuth(HttpServletRequest request, HttpServletResponse response)',
+]:
+    s = remove_method(s, signature)
+old = '''    if (this.authType.isEnabled(HiveAuthConstants.AuthTypes.SAML) &&
+        authType == HiveAuthConstants.AuthTypes.SAML &&
+        (StringUtils.isNotEmpty(request.getHeader(HiveSamlUtils.SSO_TOKEN_RESPONSE_PORT)) ||
+        hasAuthScheme(request, HttpAuthUtils.BEARER) && !hasJWT(request))) {
+      // X-Hive-Token-Response-Port header or "Authorization: Bearer <SAML TOKEN>" scheme
+      // indicates SAML authentication.
+      return true;
+    }
+'''
+assert old in s
+s = s.replace(old, '', 1)
+old = '''  private String extractBearerToken(HttpServletRequest request,
+      HttpServletResponse response) {
+    BearerAuthExtractor extractor = new BearerAuthExtractor();
+    Optional<TokenCredentials> tokenCredentials = extractor.extract(new JEEContext(
+        request, response));
+    return tokenCredentials.map(TokenCredentials::getToken).orElse(null);
+  }
+'''
+new = '''  private String extractBearerToken(HttpServletRequest request,
+      HttpServletResponse response) {
+    String authorization = request.getHeader(HttpAuthUtils.AUTHORIZATION);
+    if (authorization == null) {
+      return null;
+    }
+    String prefix = HttpAuthUtils.BEARER + " ";
+    if (!authorization.regionMatches(true, 0, prefix, 0, prefix.length())) {
+      return null;
+    }
+    String token = authorization.substring(prefix.length()).trim();
+    return token.isEmpty() ? null : token;
+  }
+'''
+assert old in s
+s = s.replace(old, new, 1)
+assert 'org.pac4j' not in s and 'HiveSaml' not in s and 'TokenCredentials' not in s
+p.write_text(s)
+
+p = Path('service/src/java/org/apache/hive/service/server/HiveServer2.java')
+s = p.read_text()
+s = s.replace('import org.apache.hive.service.auth.saml.HiveSaml2Client;\n', '')
+old = '''    if (hiveConf != null && AuthType.isSamlAuthMode(hiveConf)) {
+      // this is mostly for testing purposes to make sure that SAML client is
+      // reinitialized after a HS2 is restarted.
+      HiveSaml2Client.shutdown();
+    }
+
+'''
+assert old in s
+s = s.replace(old, '', 1)
+# The Jetty JSP implementation is only needed for the optional web UI home page.
+s = s.replace('import javax.servlet.jsp.JspFactory;\n', '')
+old = '''          if (JspFactory.getDefaultFactory() == null) {
+            // Set the default JspFactory to avoid NPE while opening the home page
+            JspFactory.setDefaultFactory(new org.apache.jasper.runtime.JspFactoryImpl());
+          }
+'''
+assert old in s
+s = s.replace(old, '', 1)
+assert 'HiveSaml2Client' not in s and 'org.apache.jasper' not in s
+p.write_text(s)
+shutil.rmtree('service/src/java/org/apache/hive/service/auth/saml')
+print('saml-and-jsp-trimmed')
+PYHIVESAMLTRIM
 python3 - <<'PYHIVETHRIFTGEN'
 import pathlib, re
 # The checked-in metastore bindings were generated by an older Thrift
@@ -918,6 +1043,10 @@ targets = {
     ('org.openjdk.jmh', 'jmh-generator-annprocess'),
     ('org.apache.maven.plugins', 'maven-jxr-plugin'),
     ('org.apache.curator', 'apache-curator'),
+    ('org.apache.santuario', 'xmlsec'),
+    ('org.pac4j', 'pac4j-saml-opensamlv3'),
+    ('org.eclipse.jetty', 'apache-jsp'),
+    ('org.jamon', 'jamon-runtime'),
 }
 for path in pathlib.Path('.').rglob('pom.xml'):
     if 'target' in path.parts:
