@@ -119,6 +119,7 @@ PYFLINKLOG4J
 python3 - <<'PYFLINKEXAMPLES'
 import pathlib
 import re
+import shutil
 p = pathlib.Path('flink-examples/flink-examples-streaming/pom.xml')
 s = p.read_text()
 def drop_dependency(match):
@@ -126,13 +127,12 @@ def drop_dependency(match):
 s = re.sub(r'(?ms)\s*<dependency>\s*<groupId>[^<]+</groupId>\s*<artifactId>([^<]+)</artifactId>.*?</dependency>', drop_dependency, s)
 s = re.sub(r'(?ms)\s*<execution>\s*<id>MatrixVectorMul</id>.*?</execution>', '', s)
 p.write_text(s)
-for rel in (
-    'flink-examples/flink-examples-streaming/src/main/java/org/apache/flink/streaming/examples/statemachine/StateMachineExample.java',
-    'flink-examples/flink-examples-streaming/src/main/java/org/apache/flink/streaming/examples/gpu/MatrixVectorMul.java',
-):
-    path = pathlib.Path(rel)
-    if path.exists():
-        path.unlink()
+statemachine = pathlib.Path('flink-examples/flink-examples-streaming/src/main/java/org/apache/flink/streaming/examples/statemachine')
+if statemachine.exists():
+    shutil.rmtree(statemachine)
+gpu = pathlib.Path('flink-examples/flink-examples-streaming/src/main/java/org/apache/flink/streaming/examples/gpu/MatrixVectorMul.java')
+if gpu.exists():
+    gpu.unlink()
 PYFLINKEXAMPLES
 %pom_disable_module flink-quickstart
 %pom_disable_module flink-python
