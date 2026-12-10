@@ -445,6 +445,17 @@ for path in pathlib.Path('.').rglob('pom.xml'):
     s = path.read_text()
     s2 = s.replace('<artifactId>hadoop-client-api</artifactId>', '<artifactId>hadoop-common</artifactId>')
     s2 = s2.replace('<artifactId>hadoop-client-runtime</artifactId>', '<artifactId>hadoop-mapreduce-client-core</artifactId>')
+    if '<artifactId>hadoop-common</artifactId>' in s2 or '<artifactId>hadoop-mapreduce-client-core</artifactId>' in s2:
+        import re
+        exclusion = "      <exclusions>\n        <exclusion><groupId>org.eclipse.jetty</groupId><artifactId>*</artifactId></exclusion>\n        <exclusion><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId></exclusion>\n      </exclusions>\n"
+        def add_exclusions(match):
+            body = match.group(0)
+            if '<artifactId>hadoop-common</artifactId>' not in body and '<artifactId>hadoop-mapreduce-client-core</artifactId>' not in body:
+                return body
+            if '<exclusions>' in body:
+                return body.replace('</exclusions>', '  <exclusion><groupId>org.eclipse.jetty</groupId><artifactId>*</artifactId></exclusion>\n        <exclusion><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId></exclusion>\n      </exclusions>', 1)
+            return body.replace('</dependency>', exclusion + '    </dependency>', 1)
+        s2 = re.sub(r'(?ms)\s*<dependency>.*?</dependency>', add_exclusions, s2)
     if s2 != s:
         path.write_text(s2)
 PYSPARKHADOOPCLIENT
