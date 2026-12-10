@@ -333,6 +333,7 @@ PYFLINKDISTASSEMBLY
 
 %build
 export JAVA_HOME=%{java_home}
+sed -i 's/\$(( \$JAVA_SPEC_VERSION > 17 ))/\$(( \$JAVA_SPEC_VERSION > 17 \\&\\& \$JAVA_SPEC_VERSION < 25 ))/' flink-dist/src/main/flink-bin/bin/config.sh
 %mvn_build -j -f -- -Dscala.version=2.12.21 -Dremoteresources.skip=true -pl flink-dist -am
 
 %install
