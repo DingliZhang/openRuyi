@@ -16,7 +16,9 @@ Source0:        %{maven_central_mirror}/org/glassfish/hk2/external/jakarta.injec
 Source1:        %{maven_central_mirror}/com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2-sources.jar
 #!RemoteAsset:  sha256:19c594e00f04d7f3953a065d798d9ee5edf37d00e01e5894babd61bc7652fa5c
 Source2:        %{maven_central_mirror}/jakarta/validation/jakarta.validation-api/2.0.2/jakarta.validation-api-2.0.2-sources.jar
-Source3:        LICENSE-apache
+#!RemoteAsset:  sha256:1dcfe6fddc1ce8bcecc47a6a925f2c02a11370c1d777f912f50051d3e507a7bf
+Source3:        %{maven_central_mirror}/jakarta/annotation/jakarta.annotation-api/1.3.4/jakarta.annotation-api-1.3.4-sources.jar
+Source4:        LICENSE-apache
 BuildArch:      noarch
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
@@ -26,21 +28,27 @@ Small javax-namespace injection, activation, and validation APIs used by
 Jersey 2.
 %prep
 %autosetup -c -T
-install -d inject activation validation
+install -d inject activation validation annotation
 (cd inject && unzip -q %{SOURCE0})
 (cd activation && unzip -q %{SOURCE1})
 (cd validation && unzip -q %{SOURCE2})
+(cd annotation && unzip -q %{SOURCE3})
 cp -p inject/META-INF/LICENSE.md LICENSE-inject
 cp -p inject/META-INF/NOTICE.md NOTICE-inject
 cp -p activation/META-INF/LICENSE.md LICENSE-activation
 cp -p activation/META-INF/NOTICE.md NOTICE-activation
-cp -p %{SOURCE3} LICENSE-validation
+cp -p %{SOURCE4} LICENSE-validation
+cp -p annotation/META-INF/LICENSE.md LICENSE-annotation
+cp -p annotation/META-INF/NOTICE.md NOTICE-annotation
 cat > jakarta.inject.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>org.glassfish.hk2.external</groupId><artifactId>jakarta.inject</artifactId><version>2.6.1</version><packaging>jar</packaging></project>
 POM
 cat > jakarta.activation.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.sun.activation</groupId><artifactId>jakarta.activation</artifactId><version>1.2.2</version><packaging>jar</packaging></project>
 POM
+cat > jakarta.annotation-api.pom <<'POMANN'
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>jakarta.annotation</groupId><artifactId>jakarta.annotation-api</artifactId><version>1.3.4</version><packaging>jar</packaging></project>
+POMANN
 cat > jakarta.validation-api.pom <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>jakarta.validation</groupId><artifactId>jakarta.validation-api</artifactId><version>2.0.2</version><packaging>jar</packaging></project>
 POM
@@ -56,16 +64,19 @@ compile_one() {
 compile_one inject jakarta.inject
 compile_one activation jakarta.activation
 compile_one validation jakarta.validation-api
+compile_one annotation jakarta.annotation-api
 %mvn_artifact jakarta.inject.pom target/jakarta.inject.jar
 %mvn_artifact jakarta.activation.pom target/jakarta.activation.jar
 %mvn_artifact jakarta.validation-api.pom target/jakarta.validation-api.jar
+%mvn_artifact jakarta.annotation-api.pom target/jakarta.annotation-api.jar
 %install
 %mvn_install
 %check
 jar tf target/jakarta.inject.jar | grep -Fx 'javax/inject/Inject.class'
 jar tf target/jakarta.activation.jar | grep -Fx 'javax/activation/DataSource.class'
 jar tf target/jakarta.validation-api.jar | grep -Fx 'javax/validation/Validator.class'
+jar tf target/jakarta.annotation-api.jar | grep -Fx 'javax/annotation/PostConstruct.class'
 %files -f .mfiles
-%license LICENSE-inject LICENSE-activation LICENSE-validation
+%license LICENSE-inject LICENSE-activation LICENSE-validation LICENSE-annotation
 %changelog
 %autochangelog
