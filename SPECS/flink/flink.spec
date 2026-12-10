@@ -101,6 +101,14 @@ open(p, 'w').write(s)
 PYFLINKCSV
 python3 - <<'PYFLINKANTRUN'
 import pathlib
+import re
+for path in pathlib.Path('.').rglob('pom.xml'):
+    s = path.read_text()
+    s2 = re.sub(r'(<artifactId>maven-antrun-plugin</artifactId>\s*<version>)1\.7(</version>)', r'\g<1>3.1.0\g<2>', s)
+    if s2 != s:
+        path.write_text(s2)
+'
+import pathlib
 for path in pathlib.Path('.').rglob('pom.xml'):
     s = path.read_text()
     s2 = s.replace('<artifactId>maven-antrun-plugin</artifactId>
