@@ -4,8 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# Bootstrap the Plexus component metadata generator.
-%bcond bootstrap 1
 %global upstream_version 1.0-beta-10
 
 Name:           plexus-i18n
@@ -21,12 +19,10 @@ Source0:        https://github.com/codehaus-plexus/%{name}/archive/refs/tags/%{n
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
 BuildArch:      noarch
 
-%if %{with bootstrap}
-BuildRequires:  javapackages-bootstrap
-%else
+# Downstream: include the component declarations in the Maven resources.
+Patch2000:      2000-include-plexus-component-descriptor.patch
+
 BuildRequires:  maven-local
-BuildRequires:  mvn(org.codehaus.plexus:plexus-component-metadata)
-%endif
 BuildRequires:  mvn(org.codehaus.plexus:plexus-container-default)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 
@@ -35,7 +31,7 @@ Plexus I18N supplies locale selection, resource bundle lookup, and
 internationalized message formatting to Maven plugins.
 
 %prep
-%autosetup -n %{name}-%{name}-%{upstream_version}
+%autosetup -n %{name}-%{name}-%{upstream_version} -p1
 cp -p %{SOURCE1} LICENSE-2.0.txt
 
 %pom_remove_parent
@@ -43,8 +39,6 @@ cp -p %{SOURCE1} LICENSE-2.0.txt
 %pom_remove_plugin :plexus-maven-plugin
 %pom_remove_plugin :maven-compiler-plugin
 %pom_add_dep org.codehaus.plexus:plexus-container-default:2.1.0
-%pom_add_plugin org.codehaus.plexus:plexus-component-metadata:2.1.1 . \
-    '<executions><execution><goals><goal>generate-metadata</goal></goals></execution></executions>'
 
 %build
 %mvn_build -j -f -- -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
