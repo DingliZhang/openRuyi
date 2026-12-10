@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global __provides_exclude ^mvn\\(org\\.apache\\.hadoop:hadoop-(annotations|assemblies|auth|build-tools|common|hdfs-client|main|mapreduce-client|maven-plugins|project|yarn).*$
+
 Name:           hadoop-client-libs
 Version:        3.5.0
 Release:        %autorelease
