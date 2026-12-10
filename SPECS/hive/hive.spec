@@ -766,8 +766,19 @@ p.write_text(s)
 p = Path('ql/src/java/org/apache/hadoop/hive/ql/plan/ReplTxnWork.java')
 s = p.read_text().replace('import com.google.inject.internal.cglib.core.$MethodInfoTransformer;\n', '')
 p.write_text(s)
-for f in ['ql/src/java/org/apache/hadoop/hive/llap/LlapOutputFormat.java', 'ql/src/java/org/apache/hadoop/hive/llap/LlapOutputFormatService.java']:
-    Path(f).unlink()
+Path('ql/src/java/org/apache/hadoop/hive/llap/LlapOutputFormatService.java').unlink()
+p = Path('ql/src/java/org/apache/hadoop/hive/llap/LlapOutputFormat.java')
+s = p.read_text()
+old = '''    try {
+      return LlapOutputFormatService.get().<K,V>getWriter(job.get(LLAP_OF_ID_KEY));
+    } catch (InterruptedException e) {
+      throw new IOException(e);
+    }
+'''
+assert old in s
+s = s.replace(old, '    throw new IOException("LLAP output streaming is not available in this build");
+', 1)
+p.write_text(s)
 print('ql-replication-groovy-cache-patch-ok')
 PYHIVEQLTRIM
 python3 - <<'PYHIVETHRIFTGEN'
