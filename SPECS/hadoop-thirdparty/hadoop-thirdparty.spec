@@ -20,7 +20,7 @@ BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  mvn(org.apache:apache:pom:21)
 BuildRequires:  mvn(org.apache:apache-jar-resource-bundle)
-BuildRequires:  mvn(org.apache.avro:avro:1.11.4)
+BuildRequires:  avro-bootstrap
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 

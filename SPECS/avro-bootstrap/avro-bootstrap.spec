@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global __provides_exclude ^mvn\\(org\\.apache\\.avro:.*$
+
 Name:           avro-bootstrap
 Version:        1.11.4
 Release:        %autorelease
