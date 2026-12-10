@@ -32,6 +32,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin) = 3.0.0
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 
 Requires:       java-25-openjdk-headless
