@@ -74,6 +74,7 @@ on the Hadoop Distributed File System.
 
 %prep
 %autosetup -n hbase-%{version}
+%pom_remove_plugin org.apache.maven.plugins:maven-dependency-plugin hbase-server/pom.xml
 python3 - <<'PYHBASEAGRONA'
 p = 'hbase-server/pom.xml'
 s = open(p).read()
