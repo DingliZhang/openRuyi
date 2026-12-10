@@ -305,6 +305,15 @@ PYEOF
 %pom_xpath_remove '//pom:plugin[pom:artifactId="maven-dependency-plugin"]/pom:executions/pom:execution[
     pom:configuration/pom:outputDirectory[normalize-space()="${project.build.directory}/test-dependencies"]]' flink-python
 
+python3 - <<'PYFLINKDISTASSEMBLY'
+import re
+p = 'flink-dist/src/main/assemblies/bin.xml'
+s = open(p).read()
+for artifact in ('flink-table-api-java-uber', 'flink-table-runtime', 'flink-table-planner-loader', 'flink-cep'):
+    s = re.sub(r'(?ms)^\s*<file>\s*<source>[^<]*' + artifact + r'[^<]*</source>.*?^\s*</file>\n', '', s)
+open(p, 'w').write(s)
+PYFLINKDISTASSEMBLY
+
 %build
 export JAVA_HOME=%{java_home}
 %mvn_build -j -f -- -Dscala.version=2.12.21 -Dremoteresources.skip=true -pl flink-dist -am
