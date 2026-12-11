@@ -4,8 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# XMvn installs the Maven metadata and also uses this library.
-%bcond bootstrap 1
 # Upstream uses underscores in release tags.
 %global tagver 9_9_1
 
@@ -27,41 +25,54 @@ Source3:        https://maven.aliyun.com/repository/central/org/ow2/asm/asm-anal
 Source4:        https://maven.aliyun.com/repository/central/org/ow2/asm/asm-commons/%{version}/asm-commons-%{version}.pom
 #!RemoteAsset:  sha256:527969d08a4d75f9bdaf9cbf3837e98696a29890bc017d95fca6ff810f0d704c
 Source5:        https://maven.aliyun.com/repository/central/org/ow2/asm/asm-util/%{version}/asm-util-%{version}.pom
+Source6:        reactor-pom.xml
 BuildArch:      noarch
+BuildSystem:    maven
 
-BuildRequires:  java-devel
-BuildRequires:  javapackages-tools
-%if %{with bootstrap}
-BuildRequires:  javapackages-bootstrap
-%else
-BuildRequires:  xmvn
-%endif
+# Upstream tests use the asm-test fixtures and the Jupiter Platform provider.
+BuildOption(build):  -j -f
+BuildOption(build):  -- -Dmaven.compiler.release=11 -Dproject.build.sourceEncoding=UTF-8
+BuildRequires:  maven-local
 
 %description
 Java bytecode manipulation framework.
 
 %prep
 %autosetup -n asm-ASM_%{tagver}
+install -pm 0644 %{SOURCE6} pom.xml
+install -pm 0644 %{SOURCE1} asm/pom.xml
+install -pm 0644 %{SOURCE2} asm-tree/pom.xml
+install -pm 0644 %{SOURCE3} asm-analysis/pom.xml
+install -pm 0644 %{SOURCE4} asm-commons/pom.xml
+install -pm 0644 %{SOURCE5} asm-util/pom.xml
 
-%build
-modules=(asm asm-tree asm-analysis asm-commons asm-util)
-poms=(%{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5})
-classpath=.
-
-for index in "${!modules[@]}"; do
-    module="${modules[$index]}"
-    mkdir -p "$module/classes"
-    find "$module/src/main/java" -name '*.java' > "$module/sources"
-    javac --release 11 -cp "$classpath" -d "$module/classes" @"$module/sources"
-    jar --create --file "$module.jar" -C "$module/classes" .
-    cp "${poms[$index]}" "$module.pom"
-    %pom_remove_parent "$module.pom"
-    %{?jpb_env} %mvn_artifact "$module.pom" "$module.jar"
-    classpath="$classpath:$module.jar"
+for module in asm asm-tree asm-analysis asm-commons asm-util; do
+    # The OW2 parent only supplies the original publishing configuration.
+    %pom_remove_parent "$module"
+    install -Dpm 0644 LICENSE.txt "$module/src/main/resources/META-INF/LICENSE.txt"
 done
 
-%install
-%mvn_install
+%mvn_package :asm-reactor __noinstall
+
+%build -a
+# Restore the module descriptors and compatibility transformation that the
+# upstream Gradle build applies with its Retrofitter.
+retrofitter=tools/retrofitter/src/main
+asm_jar="asm/target/asm-%{version}.jar"
+javac --release 11 -cp "$asm_jar" -d retrofit-classes \
+    "$retrofitter/java/org/objectweb/asm/tools/Retrofitter.java"
+for module in asm asm-tree asm-analysis asm-commons asm-util; do
+    java -cp "$asm_jar:retrofit-classes:$retrofitter/resources" \
+        org.objectweb.asm.tools.Retrofitter "$module/target/classes" %{version}
+    jar --update --file "$module/target/$module-%{version}.jar" \
+        -C "$module/target/classes" .
+done
+
+%check
+jar --describe-module --file asm/target/asm-%{version}.jar \
+    | grep -F 'org.objectweb.asm@%{version}'
+jar --describe-module --file asm-util/target/asm-util-%{version}.jar \
+    | grep -F 'requires org.objectweb.asm'
 
 %files -f .mfiles
 %license LICENSE.txt

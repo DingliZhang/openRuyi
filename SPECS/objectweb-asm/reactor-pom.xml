@@ -1,0 +1,15 @@
+<!-- SPDX-License-Identifier: MulanPSL-2.0 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.openruyi.build</groupId>
+  <artifactId>asm-reactor</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>asm</module>
+    <module>asm-tree</module>
+    <module>asm-analysis</module>
+    <module>asm-commons</module>
+    <module>asm-util</module>
+  </modules>
+</project>
