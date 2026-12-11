@@ -99,6 +99,8 @@ jar tf java/util/target/protobuf-java-util-%{java_version}.jar | grep -Fx 'com/g
 %license LICENSE
 %else
 cp -p third_party/utf8_range/LICENSE LICENSE-utf8_range
+# Include the declaration used by the UTF-8 implementation with newer Abseil.
+sed -i '/^#include <cstdint>/a #include <cstring>' third_party/utf8_range/utf8_validity.cc
 
 %build
 %cmake -G Ninja \
