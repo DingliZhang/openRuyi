@@ -45,9 +45,16 @@ W3C DOM and the JDOM 2 adapter supplied by JDOM.
 # Distribution packages use the upstream release archive and Java tools.
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-assembly-plugin
+%pom_xpath_set "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:source" 8
+%pom_xpath_set "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:target" 8
+sed -i 's/ -XX:MaxPermSize=256m//' pom.xml
 
 %if %{with dom_only}
+# Maven loads every reactor model before applying -pl. The OSGi test
+# module requires the bundle lifecycle that the DOM stage cannot load.
+%pom_disable_module integration-tests
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
+%pom_remove_plugin -r :maven-javadoc-plugin
 %pom_xpath_set pom:project/pom:packaging jar core
 %pom_remove_dep dom4j:dom4j core
 %pom_remove_dep org.jdom:jdom-legacy core
