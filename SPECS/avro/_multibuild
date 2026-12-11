@@ -1,0 +1,5 @@
+<multibuild>
+  <flavor>ipc</flavor>
+  <flavor>bindings</flavor>
+  <flavor>mapred</flavor>
+</multibuild>
