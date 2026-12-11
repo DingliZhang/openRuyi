@@ -92,7 +92,7 @@ BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(commons-net:commons-net)
 BuildRequires:  mvn(dnsjava:dnsjava)
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core:3.2.4)
 BuildRequires:  mvn(io.netty:netty-all) = 4.1.130.Final
 BuildRequires:  mvn(io.netty:netty-handler) = 4.1.130.Final
 BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_arch}:)
