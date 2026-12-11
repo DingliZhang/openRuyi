@@ -36,7 +36,7 @@ cp -p %{SOURCE1} LICENSE
 
 %build
 # Install the upstream parent without running its distribution goals.
-%mvn_artifact pom.xml
+%mvn_artifact -Dtype=pom pom.xml
 %mvn_compat_version :mojo-parent %{version}
 
 %files -f .mfiles
