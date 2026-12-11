@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           apache-parent-14
+Version:        14
+Release:        %autorelease
+Summary:        Apache Software Foundation parent POM, version %{version}
+License:        Apache-2.0
+URL:            https://maven.apache.org/pom/asf/
+VCS:            git:https://github.com/apache/maven-apache-parent.git
+#!RemoteAsset:  sha256:3fc17396cbdb61dd048d9c012700dcbb2683fc57f8b580318fdb375140d3adcf
+Source0:        https://archive.apache.org/dist/maven/pom/apache-%{version}-source-release.zip
+BuildArch:      noarch
+BuildSystem:    maven
+
+BuildOption(build):  -j
+
+BuildRequires:  maven-local
+BuildRequires:  unzip
+Requires:       javapackages-filesystem
+
+%description
+The Apache Software Foundation project parent POM provides common Maven
+build settings. This version can be installed alongside other releases.
+
+%prep
+%autosetup -n apache-%{version}
+
+# Offline candidate builds use the license and notice shipped in each
+# source release until the remote resources plugin and bundles are built.
+%pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-remote-resources-plugin']"
+%pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-enforcer-plugin']"
+%pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-site-plugin']"
+%mvn_compat_version org.apache:apache %{version}
+
+%files -f .mfiles
+%license LICENSE NOTICE
+
+%changelog
+%autochangelog
