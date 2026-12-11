@@ -1,0 +1,43 @@
+Manifest-Version: 1.0
+Bundle-Description: Byte Buddy is a Java library for creating Java cla
+ sses at run time.        This artifact is a build of Byte Buddy with
+  all ASM dependencies repackaged into its own name space.
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-SymbolicName: net.bytebuddy.byte-buddy
+Bundle-ManifestVersion: 2
+Main-Class: net.bytebuddy.build.Plugin$Engine$Default
+Export-Package: net.bytebuddy;version="1.18.12",net.bytebuddy.agent.bu
+ ilder;version="1.18.12",net.bytebuddy.asm;version="1.18.12",net.byteb
+ uddy.build;version="1.18.12",net.bytebuddy.description;version="1.18.
+ 12",net.bytebuddy.description.annotation;version="1.18.12",net.bytebu
+ ddy.description.enumeration;version="1.18.12",net.bytebuddy.descripti
+ on.field;version="1.18.12",net.bytebuddy.description.method;version="
+ 1.18.12",net.bytebuddy.description.modifier;version="1.18.12",net.byt
+ ebuddy.description.module;version="1.18.12",net.bytebuddy.description
+ .type;version="1.18.12",net.bytebuddy.dynamic;version="1.18.12",net.b
+ ytebuddy.dynamic.loading;version="1.18.12",net.bytebuddy.dynamic.scaf
+ fold;version="1.18.12",net.bytebuddy.dynamic.scaffold.inline;version=
+ "1.18.12",net.bytebuddy.dynamic.scaffold.subclass;version="1.18.12",n
+ et.bytebuddy.implementation;version="1.18.12",net.bytebuddy.implement
+ ation.attribute;version="1.18.12",net.bytebuddy.implementation.auxili
+ ary;version="1.18.12",net.bytebuddy.implementation.bind;version="1.18
+ .12",net.bytebuddy.implementation.bind.annotation;version="1.18.12",n
+ et.bytebuddy.implementation.bytecode;version="1.18.12",net.bytebuddy.
+ implementation.bytecode.assign;version="1.18.12",net.bytebuddy.implem
+ entation.bytecode.assign.primitive;version="1.18.12",net.bytebuddy.im
+ plementation.bytecode.assign.reference;version="1.18.12",net.bytebudd
+ y.implementation.bytecode.collection;version="1.18.12",net.bytebuddy.
+ implementation.bytecode.constant;version="1.18.12",net.bytebuddy.impl
+ ementation.bytecode.member;version="1.18.12",net.bytebuddy.matcher;ve
+ rsion="1.18.12",net.bytebuddy.pool;version="1.18.12",net.bytebuddy.ut
+ ility;version="1.18.12",net.bytebuddy.utility.nullability;version="1.
+ 18.12",net.bytebuddy.utility.privilege;version="1.18.12",net.bytebudd
+ y.utility.visitor;version="1.18.12",net.bytebuddy.jar.asm;version="1.
+ 18.12",net.bytebuddy.jar.asm.signature;version="1.18.12",net.bytebudd
+ y.jar.asm.commons;version="1.18.12",net.bytebuddy.jar.asmjdkbridge;ve
+ rsion="1.18.12"
+Bundle-Name: Byte Buddy (without dependencies)
+Bundle-Version: 1.18.12
+Multi-Release: true
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: Rafael Winterhalter and contributors
