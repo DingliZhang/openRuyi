@@ -72,11 +72,11 @@ BuildRequires:  mvn(dev.ludovic.netlib:arpack)
 BuildRequires:  mvn(dev.ludovic.netlib:blas)
 BuildRequires:  mvn(dev.ludovic.netlib:lapack)
 BuildRequires:  mvn(eu.maveniverse.maven.nisse:extension:0.4.6)
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-graphite)
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-json)
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core) = 4.2.37
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-graphite) = 4.2.37
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx) = 4.2.37
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-json) = 4.2.37
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm) = 4.2.37
 BuildRequires:  mvn(io.grpc:grpc-inprocess)
 BuildRequires:  mvn(io.grpc:grpc-netty)
 BuildRequires:  mvn(io.grpc:grpc-protobuf)
