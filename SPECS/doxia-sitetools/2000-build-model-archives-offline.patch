@@ -1,0 +1,136 @@
+Subject: Build the site decoration and skin models offline
+
+Use the generated Java published with the release and build the existing
+Plexus component descriptors for the model inheritance implementation.
+Upstream: Downstream-only RPM build configuration.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -207,11 +207,4 @@
+         <!-- TODO need to upgrade to last version or Maven parent version -->
+         <plugin>
+-          <groupId>org.codehaus.mojo</groupId>
+-          <artifactId>clirr-maven-plugin</artifactId>
+-          <configuration>
+-            <comparisonVersion>1.9</comparisonVersion>
+-          </configuration>
+-        </plugin>
+-        <plugin>
+           <groupId>org.apache.maven.plugins</groupId>
+           <artifactId>maven-site-plugin</artifactId>
+@@ -262,20 +255,4 @@
+               <goal>generate-metadata</goal>
+             </goals>
+-          </execution>
+-        </executions>
+-      </plugin>
+-      <plugin>
+-        <groupId>org.codehaus.mojo</groupId>
+-        <artifactId>clirr-maven-plugin</artifactId>
+-        <executions>
+-          <execution>
+-            <phase>verify</phase>
+-            <goals>
+-              <goal>check</goal>
+-            </goals>
+-            <configuration>
+-              <excludes>
+-              </excludes>
+-            </configuration>
+           </execution>
+         </executions>
+--- a/doxia-decoration-model/pom.xml
++++ b/doxia-decoration-model/pom.xml
+@@ -53,45 +53,4 @@
+   <build>
+     <plugins>
+-      <plugin>
+-        <groupId>org.codehaus.modello</groupId>
+-        <artifactId>modello-maven-plugin</artifactId>
+-        <configuration>
+-          <models>
+-            <model>src/main/mdo/decoration.mdo</model>
+-          </models>
+-          <!-- TODO Do not forget to update the version in the decoration description. See DOXIASITETOOLS-98. -->
+-          <version>1.8.0</version>
+-          <firstVersion>1.0.0</firstVersion>
+-        </configuration>
+-        <executions>
+-          <execution>
+-            <id>descriptor</id>
+-            <phase>generate-sources</phase>
+-            <goals>
+-              <goal>xpp3-writer</goal>
+-              <goal>java</goal>
+-              <goal>xpp3-reader</goal>
+-              <goal>xsd</goal>
+-            </goals>
+-          </execution>
+-          <execution>
+-            <id>descriptor-xdoc</id>
+-            <phase>pre-site</phase>
+-            <goals>
+-              <goal>xdoc</goal>
+-            </goals>
+-          </execution>
+-          <execution>
+-            <id>descriptor-xsd</id>
+-            <phase>pre-site</phase>
+-            <goals>
+-              <goal>xsd</goal>
+-            </goals>
+-            <configuration>
+-              <outputDirectory>${project.build.directory}/generated-site/resources/xsd</outputDirectory>
+-            </configuration>
+-          </execution>
+-        </executions>
+-      </plugin>
+     </plugins>
+   </build>
+--- a/doxia-skin-model/pom.xml
++++ b/doxia-skin-model/pom.xml
+@@ -44,44 +44,4 @@
+   <build>
+     <plugins>
+-      <plugin>
+-        <groupId>org.codehaus.modello</groupId>
+-        <artifactId>modello-maven-plugin</artifactId>
+-        <configuration>
+-          <models>
+-            <model>src/main/mdo/skin.mdo</model>
+-          </models>
+-          <!-- TODO Do not forget to update the version in the decoration description. See DOXIASITETOOLS-98. -->
+-          <version>1.7.0</version>
+-          <firstVersion>1.7.0</firstVersion>
+-        </configuration>
+-        <executions>
+-          <execution>
+-            <id>descriptor</id>
+-            <phase>generate-sources</phase>
+-            <goals>
+-              <goal>java</goal>
+-              <goal>xpp3-reader</goal>
+-              <goal>xsd</goal>
+-            </goals>
+-          </execution>
+-          <execution>
+-            <id>descriptor-xdoc</id>
+-            <phase>pre-site</phase>
+-            <goals>
+-              <goal>xdoc</goal>
+-            </goals>
+-          </execution>
+-          <execution>
+-            <id>descriptor-xsd</id>
+-            <phase>pre-site</phase>
+-            <goals>
+-              <goal>xsd</goal>
+-            </goals>
+-            <configuration>
+-              <outputDirectory>${project.build.directory}/generated-site/resources/xsd</outputDirectory>
+-            </configuration>
+-          </execution>
+-        </executions>
+-      </plugin>
+     </plugins>
+   </build>
