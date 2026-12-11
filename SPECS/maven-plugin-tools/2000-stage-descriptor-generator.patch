@@ -1,4 +1,4 @@
-Use the bundled Jsoup dependency for HTML cleanup while seeding the descriptor goal.
+Use the distribution Jsoup dependency for HTML cleanup.
 
 --- a/maven-plugin-tools-generators/src/main/java/org/apache/maven/tools/plugin/generator/GeneratorUtils.java
 +++ b/maven-plugin-tools-generators/src/main/java/org/apache/maven/tools/plugin/generator/GeneratorUtils.java
@@ -68,15 +68,3 @@ Use the bundled Jsoup dependency for HTML cleanup while seeding the descriptor g
      }
 
      /**
---- a/maven-plugin-tools-generators/src/main/java/org/apache/maven/tools/plugin/generator/PluginDescriptorFilesGenerator.java
-+++ b/maven-plugin-tools-generators/src/main/java/org/apache/maven/tools/plugin/generator/PluginDescriptorFilesGenerator.java
-@@ -81,7 +81,8 @@
-
-             // write plugin-help.xml help-descriptor (containing only a limited set of attributes)
-             MavenProject mavenProject = request.getProject();
--            f = new File(destinationDirectory, PluginHelpGenerator.getPluginHelpPath(mavenProject));
-+            String helpPath = mavenProject.getGroupId() + "/" + mavenProject.getArtifactId() + "/plugin-help.xml";
-+            f = new File(destinationDirectory, helpPath);
-             writeDescriptor(f, request, DescriptorType.LIMITED_FOR_HELP_MOJO);
-
-             // write enhanced plugin-enhanced.xml descriptor (containing some XHTML values)
