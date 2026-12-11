@@ -1,0 +1,76 @@
+Subject: Build the Jackson release using the distribution Maven toolchain
+
+Use the RPM build for release metadata and the JDK for the existing JPMS descriptor.
+The upstream compiler, Bundle Plugin instructions and packaging are retained.
+
+Upstream: Downstream-only RPM build configuration.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -80,48 +80,5 @@
+         -->
+-      <plugin>
+-          <groupId>org.cyclonedx</groupId>
+-          <artifactId>cyclonedx-maven-plugin</artifactId>
+-          <configuration>
+-            <classifier>sbom-cyclonedx</classifier>
+-            <!-- 16-Nov-2025, tatu: Should not skip because new Deploy mechanism
+-                   `central-publishing-maven-plugin` NOT consider "deploy" apparently
+-              -->
+-            <skipNotDeployed>false</skipNotDeployed>
+-          </configuration>
+-          <executions>
+-            <execution>
+-              <phase>package</phase>
+-              <goals><goal>makeBom</goal></goals>
+-            </execution>
+-          </executions>
+-      </plugin>
+
+-      <plugin>
+-        <!-- 08-Mar-2019, tatu: Would get these settings from `jackson-bom` except we
+-              do not extend it (in 2.x) so...
+-          -->
+-        <groupId>org.moditect</groupId>
+-        <artifactId>moditect-maven-plugin</artifactId>
+-        <executions>
+-          <execution>
+-            <id>add-module-infos</id>
+-            <phase>package</phase>
+-            <goals>
+-              <goal>add-module-info</goal>
+-            </goals>
+-            <configuration>
+-              <overwriteExistingFiles>true</overwriteExistingFiles>
+-              <module>
+-                <moduleInfoFile>src/moditect/module-info.java</moduleInfoFile>
+-              </module>
+-            </configuration>
+-          </execution>
+-        </executions>
+-      </plugin>
+
+       <!-- 26-May-2025: Enable Sonatype Central Portal publishing -->
+-      <plugin>
+-        <groupId>org.sonatype.central</groupId>
+-        <artifactId>central-publishing-maven-plugin</artifactId>
+-      </plugin>
+
+@@ -182,17 +139,2 @@
+       <!-- 28-Feb-2025, jjohannes: Apply plugin last as it has to be the last of all 'package phase' plugins -->
+-      <plugin>
+-        <groupId>org.gradlex</groupId>
+-        <artifactId>gradle-module-metadata-maven-plugin</artifactId>
+-        <version>1.0</version>
+-        <executions>
+-          <execution>
+-            <goals>
+-              <goal>gmm</goal>
+-            </goals>
+-          </execution>
+-        </executions>
+-        <!-- 15-Jul-2025, tatu: With annotations 2.x used for both 2.x AND
+-               3.x should not try to force alignment
+-          -->
+-      </plugin>
+     </plugins>
