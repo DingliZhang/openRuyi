@@ -28,6 +28,7 @@ and fixed-width text formats.
 %pom_remove_plugin org.sonatype.plugins:nexus-staging-maven-plugin
 %pom_remove_plugin org.apache.felix:maven-bundle-plugin
 %pom_remove_plugin :maven-source-plugin
+%pom_remove_plugin :maven-javadoc-plugin
 %pom_xpath_remove 'pom:archive/pom:manifestFile'
 %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']"
 %pom_xpath_remove "pom:project/pom:dependencies/pom:dependency[pom:scope='test']"
