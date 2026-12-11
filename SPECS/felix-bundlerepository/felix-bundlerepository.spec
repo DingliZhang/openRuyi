@@ -48,7 +48,7 @@ BuildRequires:  unzip
 %if %{with tests}
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.easymock:easymock) = 5.7.0
+BuildRequires:  mvn(org.easymock:easymock)
 %endif
 
 %description
