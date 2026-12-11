@@ -1,0 +1,95 @@
+Subject: Use GCC atomic operations on riscv64
+Upstream-Status: Downstream (the 2.5 release predates the RISC-V port)
+
+--- a/src/google/protobuf/stubs/platform_macros.h
++++ b/src/google/protobuf/stubs/platform_macros.h
+@@ -54,6 +54,9 @@
+ #define GOOGLE_PROTOBUF_ARCH_32_BIT 1
+ #elif defined(__pnacl__)
+ #define GOOGLE_PROTOBUF_ARCH_32_BIT 1
++#elif defined(__riscv) && __riscv_xlen == 64
++#define GOOGLE_PROTOBUF_ARCH_RISCV64 1
++#define GOOGLE_PROTOBUF_ARCH_64_BIT 1
+ #elif defined(__ppc__)
+ #define GOOGLE_PROTOBUF_ARCH_PPC 1
+ #define GOOGLE_PROTOBUF_ARCH_32_BIT 1
+--- a/src/google/protobuf/stubs/atomicops.h
++++ b/src/google/protobuf/stubs/atomicops.h
+@@ -184,6 +184,8 @@
+ #include <google/protobuf/stubs/atomicops_internals_mips_gcc.h>
+ #elif defined(__pnacl__)
+ #include <google/protobuf/stubs/atomicops_internals_pnacl.h>
++#elif defined(GOOGLE_PROTOBUF_ARCH_RISCV64)
++#include <google/protobuf/stubs/atomicops_internals_riscv64_gcc.h>
+ #else
+ GOOGLE_PROTOBUF_ATOMICOPS_ERROR
+ #endif
+--- /dev/null
++++ b/src/google/protobuf/stubs/atomicops_internals_riscv64_gcc.h
+@@ -0,0 +1,66 @@
++// SPDX-License-Identifier: BSD-3-Clause
++#ifndef GOOGLE_PROTOBUF_ATOMICOPS_INTERNALS_RISCV64_GCC_H_
++#define GOOGLE_PROTOBUF_ATOMICOPS_INTERNALS_RISCV64_GCC_H_
++
++namespace google {
++namespace protobuf {
++namespace internal {
++
++inline void MemoryBarrier() {
++  __atomic_thread_fence(__ATOMIC_SEQ_CST);
++}
++
++#define GOOGLE_PROTOBUF_DEFINE_GCC_ATOMICS(T)                               \
++  inline T NoBarrier_CompareAndSwap(volatile T* ptr, T expected, T value) { \
++    __atomic_compare_exchange_n(ptr, &expected, value, false,              \
++                                __ATOMIC_RELAXED, __ATOMIC_RELAXED);       \
++    return expected;                                                       \
++  }                                                                        \
++  inline T Acquire_CompareAndSwap(volatile T* ptr, T expected, T value) {   \
++    __atomic_compare_exchange_n(ptr, &expected, value, false,              \
++                                __ATOMIC_ACQUIRE, __ATOMIC_ACQUIRE);       \
++    return expected;                                                       \
++  }                                                                        \
++  inline T Release_CompareAndSwap(volatile T* ptr, T expected, T value) {   \
++    __atomic_thread_fence(__ATOMIC_RELEASE);                               \
++    return NoBarrier_CompareAndSwap(ptr, expected, value);                  \
++  }                                                                        \
++  inline T NoBarrier_AtomicExchange(volatile T* ptr, T value) {             \
++    return __atomic_exchange_n(ptr, value, __ATOMIC_RELAXED);               \
++  }                                                                        \
++  inline T NoBarrier_AtomicIncrement(volatile T* ptr, T value) {            \
++    return __atomic_add_fetch(ptr, value, __ATOMIC_RELAXED);                 \
++  }                                                                        \
++  inline T Barrier_AtomicIncrement(volatile T* ptr, T value) {              \
++    return __atomic_add_fetch(ptr, value, __ATOMIC_SEQ_CST);                 \
++  }                                                                        \
++  inline void NoBarrier_Store(volatile T* ptr, T value) {                   \
++    __atomic_store_n(ptr, value, __ATOMIC_RELAXED);                          \
++  }                                                                        \
++  inline void Acquire_Store(volatile T* ptr, T value) {                     \
++    NoBarrier_Store(ptr, value);                                            \
++    MemoryBarrier();                                                       \
++  }                                                                        \
++  inline void Release_Store(volatile T* ptr, T value) {                     \
++    __atomic_store_n(ptr, value, __ATOMIC_RELEASE);                          \
++  }                                                                        \
++  inline T NoBarrier_Load(volatile const T* ptr) {                          \
++    return __atomic_load_n(ptr, __ATOMIC_RELAXED);                          \
++  }                                                                        \
++  inline T Acquire_Load(volatile const T* ptr) {                            \
++    return __atomic_load_n(ptr, __ATOMIC_ACQUIRE);                          \
++  }                                                                        \
++  inline T Release_Load(volatile const T* ptr) {                            \
++    MemoryBarrier();                                                       \
++    return NoBarrier_Load(ptr);                                            \
++  }
++
++GOOGLE_PROTOBUF_DEFINE_GCC_ATOMICS(Atomic32)
++GOOGLE_PROTOBUF_DEFINE_GCC_ATOMICS(Atomic64)
++#undef GOOGLE_PROTOBUF_DEFINE_GCC_ATOMICS
++
++}  // namespace internal
++}  // namespace protobuf
++}  // namespace google
++
++#endif  // GOOGLE_PROTOBUF_ATOMICOPS_INTERNALS_RISCV64_GCC_H_
