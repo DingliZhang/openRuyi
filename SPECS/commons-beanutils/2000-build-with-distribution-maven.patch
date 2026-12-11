@@ -1,0 +1,76 @@
+Subject: Build Commons BeanUtils with the distribution Maven toolchain
+Upstream: https://github.com/apache/commons-beanutils/tree/rel/commons-beanutils-1.11.0
+Status: Downstream packaging
+
+Use the installed Collections test JAR and JUnit platform. Preserve the
+bundle metadata produced by the Commons parent while avoiding a build cycle.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -17,9 +17,4 @@
+ -->
+ <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
+-  <parent>
+-    <groupId>org.apache.commons</groupId>
+-    <artifactId>commons-parent</artifactId>
+-    <version>84</version>
+-  </parent>
+   <modelVersion>4.0.0</modelVersion>
+   <groupId>commons-beanutils</groupId>
+@@ -33,4 +28,5 @@
+
+   <properties>
++      <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+       <maven.compiler.source>1.8</maven.compiler.source>
+       <maven.compiler.target>1.8</maven.compiler.target>
+@@ -91,6 +87,7 @@
+     <dependency>
+       <groupId>commons-collections</groupId>
+-      <artifactId>commons-collections-testframework</artifactId>
+-      <version>3.2.1</version>
++      <artifactId>commons-collections</artifactId>
++      <version>3.2.2</version>
++      <type>test-jar</type>
+       <scope>test</scope>
+     </dependency>
+@@ -98,4 +95,5 @@
+       <groupId>org.junit.vintage</groupId>
+       <artifactId>junit-vintage-engine</artifactId>
++      <version>5.9.3</version>
+       <scope>test</scope>
+     </dependency>
+@@ -103,4 +101,5 @@
+       <groupId>org.junit.jupiter</groupId>
+       <artifactId>junit-jupiter</artifactId>
++      <version>5.9.3</version>
+       <scope>test</scope>
+     </dependency>
+@@ -111,8 +110,27 @@
+       <plugins>
+         <plugin>
++          <artifactId>maven-jar-plugin</artifactId>
++          <configuration>
++            <archive>
++              <manifestEntries>
++                <Bundle-ManifestVersion>2</Bundle-ManifestVersion>
++                <Bundle-SymbolicName>org.apache.commons.commons-beanutils</Bundle-SymbolicName>
++                <Bundle-Name>Apache Commons BeanUtils</Bundle-Name>
++                <Bundle-Version>${project.version}</Bundle-Version>
++                <Bundle-Vendor>The Apache Software Foundation</Bundle-Vendor>
++                <Bundle-License>https://www.apache.org/licenses/LICENSE-2.0.txt</Bundle-License>
++                <Export-Package>org.apache.commons.beanutils;version="${project.version}";uses:="org.apache.commons.beanutils.expression,org.apache.commons.collections,org.apache.commons.collections.keyvalue",org.apache.commons.beanutils.converters;version="${project.version}";uses:="org.apache.commons.beanutils",org.apache.commons.beanutils.expression;version="${project.version}",org.apache.commons.beanutils.locale;version="${project.version}";uses:="org.apache.commons.beanutils,org.apache.commons.collections",org.apache.commons.beanutils.locale.converters;version="${project.version}";uses:="org.apache.commons.beanutils.locale"</Export-Package>
++                <Import-Package>java.beans,java.io,java.lang,java.lang.invoke,java.lang.ref,java.lang.reflect,java.math,java.net,java.sql,java.text,java.util,java.util.concurrent,java.util.function,org.apache.commons.collections,org.apache.commons.collections.comparators,org.apache.commons.collections.keyvalue,org.apache.commons.logging</Import-Package>
++                <Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version=1.8))"</Require-Capability>
++                <Multi-Release>true</Multi-Release>
++              </manifestEntries>
++            </archive>
++          </configuration>
++        </plugin>
++        <plugin>
+           <groupId>org.apache.maven.plugins</groupId>
+           <artifactId>maven-surefire-plugin</artifactId>
+             <configuration>
+-              <forkMode>pertest</forkMode>
++              <reuseForks>false</reuseForks>
+               <!-- limit memory size see BEANUTILS-291 -->
+               <argLine>${surefire.argLine}</argLine>
