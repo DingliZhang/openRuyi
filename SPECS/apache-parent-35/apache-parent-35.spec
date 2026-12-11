@@ -16,7 +16,8 @@ Source0:        https://archive.apache.org/dist/maven/pom/apache-%{version}-sour
 BuildArch:      noarch
 BuildSystem:    maven
 
-BuildOption(build):  -j
+# The docs subproject publishes the website. Package the parent POM.
+BuildOption(build):  -j -- -N
 
 BuildRequires:  maven-local
 BuildRequires:  unzip

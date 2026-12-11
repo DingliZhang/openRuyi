@@ -31,6 +31,8 @@ other releases of the same parent.
 %prep
 %autosetup -n oss-parents-oss-parent-%{version}
 install -pm 0644 %{SOURCE1} LICENSE
+# This execution rejects Maven 2.1.0 and 2.2.0 for release signing.
+%pom_remove_plugin :maven-enforcer-plugin
 %mvn_compat_version org.sonatype.oss:oss-parent %{version}
 
 %files -f .mfiles
