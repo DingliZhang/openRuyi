@@ -11,9 +11,9 @@ Summary:        Versioned Javax Servlet 3.1 API
 License:        CDDL-1.0 OR (GPL-2.0-only WITH Classpath-exception-2.0)
 URL:            https://github.com/javaee/servlet-spec
 #!RemoteAsset:  sha256:5c6d640f01e8e7ffdba21b2b75c0f64f0c30fd1fc3372123750c034cb363012a
-Source0:        https://repo.maven.apache.org/maven2/javax/servlet/javax.servlet-api/%{version}/javax.servlet-api-%{version}-sources.jar
+Source0:        https://maven.aliyun.com/repository/central/javax/servlet/javax.servlet-api/%{version}/javax.servlet-api-%{version}-sources.jar
 #!RemoteAsset:  sha256:b31109e22ea3f2df1ad7955432e718a35def50ae6c19698034afa8a0cf9e9069
-Source1:        https://repo.maven.apache.org/maven2/javax/servlet/javax.servlet-api/%{version}/javax.servlet-api-%{version}.pom
+Source1:        https://maven.aliyun.com/repository/central/javax/servlet/javax.servlet-api/%{version}/javax.servlet-api-%{version}.pom
 Source2:        javax.servlet-api.mf
 BuildArch:      noarch
 BuildSystem:    maven
