@@ -39,6 +39,9 @@ done
 # The resource bundle goal does not produce an artifact in this parent reactor.
 %pom_xpath_remove "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-remote-resources-plugin']" apache-resource-bundles
 
+# Maven's Mojo annotations are required to compile plugins that inherit the POM.
+%pom_change_dep :maven-plugin-annotations :::provided maven-plugins
+
 # The parent POM itself has no Mojo sources. Restore its configured plugin
 # for inheriting projects before installing the POM.
 cp -p maven-plugins/pom.xml maven-plugins/pom.xml.for-consumers
