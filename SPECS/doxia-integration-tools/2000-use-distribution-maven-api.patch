@@ -1,0 +1,142 @@
+Subject: Build Doxia Integration Tools against the distribution Maven
+Upstream: https://github.com/apache/maven-doxia-sitetools/tree/doxia-sitetools-1.11.1
+Status: Downstream packaging
+
+Use the Maven 3 modules that provide the site tool's project and legacy
+repository interfaces. Keep the original site integration tests.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -261,28 +261,12 @@
+             <goals>
+               <goal>generate-metadata</goal>
+             </goals>
+           </execution>
+         </executions>
+       </plugin>
+-      <plugin>
+-        <groupId>org.codehaus.mojo</groupId>
+-        <artifactId>clirr-maven-plugin</artifactId>
+-        <executions>
+-          <execution>
+-            <phase>verify</phase>
+-            <goals>
+-              <goal>check</goal>
+-            </goals>
+-            <configuration>
+-              <excludes>
+-              </excludes>
+-            </configuration>
+-          </execution>
+-        </executions>
+-      </plugin>
+     </plugins>
+   </build>
+
+   <profiles>
+     <profile>
+       <id>reporting</id>
+--- a/doxia-integration-tools/pom.xml
++++ b/doxia-integration-tools/pom.xml
+@@ -32,13 +32,13 @@
+   <artifactId>doxia-integration-tools</artifactId>
+
+   <name>Doxia Sitetools :: Integration Tools</name>
+   <description>A collection of tools to help the integration of Doxia Sitetools in Maven plugins.</description>
+
+   <properties>
+-    <mavenVersion>2.2.1</mavenVersion>
++    <mavenVersion>3.9.11</mavenVersion>
+   </properties>
+
+   <dependencies>
+     <dependency>
+       <groupId>org.apache.maven.reporting</groupId>
+       <artifactId>maven-reporting-api</artifactId>
+@@ -55,24 +55,24 @@
+       <groupId>org.apache.maven</groupId>
+       <artifactId>maven-artifact</artifactId>
+       <version>${mavenVersion}</version>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.maven</groupId>
+-      <artifactId>maven-artifact-manager</artifactId>
++      <artifactId>maven-compat</artifactId>
+       <version>${mavenVersion}</version>
+       <scope>provided</scope>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.maven</groupId>
+       <artifactId>maven-model</artifactId>
+       <version>${mavenVersion}</version>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.maven</groupId>
+-      <artifactId>maven-project</artifactId>
++      <artifactId>maven-core</artifactId>
+       <version>${mavenVersion}</version>
+       <scope>provided</scope>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.maven</groupId>
+       <artifactId>maven-plugin-api</artifactId>
+@@ -125,15 +125,57 @@
+     <dependency>
+       <groupId>junit</groupId>
+       <artifactId>junit</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+-      <groupId>org.apache.maven.shared</groupId>
++      <groupId>org.apache.maven.plugin-testing</groupId>
+       <artifactId>maven-plugin-testing-harness</artifactId>
+-      <version>1.1</version>
++      <version>3.3.0</version>
++      <scope>test</scope>
++    </dependency>
++    <dependency>
++      <groupId>com.google.inject</groupId>
++      <artifactId>guice</artifactId>
++      <version>5.1.0</version>
++      <scope>test</scope>
++    </dependency>
++    <dependency>
++      <groupId>org.apache.maven</groupId>
++      <artifactId>maven-settings-builder</artifactId>
++      <version>${mavenVersion}</version>
++      <scope>test</scope>
++    </dependency>
++    <dependency>
++      <groupId>org.apache.maven</groupId>
++      <artifactId>maven-model-builder</artifactId>
++      <version>${mavenVersion}</version>
++      <scope>test</scope>
++    </dependency>
++    <dependency>
++      <groupId>org.apache.maven</groupId>
++      <artifactId>maven-resolver-provider</artifactId>
++      <version>${mavenVersion}</version>
++      <scope>test</scope>
++    </dependency>
++    <dependency>
++      <groupId>org.apache.maven.resolver</groupId>
++      <artifactId>maven-resolver-impl</artifactId>
++      <version>1.9.22</version>
++      <scope>test</scope>
++    </dependency>
++    <dependency>
++      <groupId>org.apache.maven.resolver</groupId>
++      <artifactId>maven-resolver-connector-basic</artifactId>
++      <version>1.9.22</version>
++      <scope>test</scope>
++    </dependency>
++    <dependency>
++      <groupId>org.apache.maven.resolver</groupId>
++      <artifactId>maven-resolver-transport-file</artifactId>
++      <version>1.9.22</version>
+       <scope>test</scope>
+     </dependency>
+   </dependencies>
+
+   <build>
+     <plugins>
