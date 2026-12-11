@@ -8,6 +8,9 @@
 %global java_home %{_libdir}/jvm/java-25-openjdk
 %global hadoop_version 3.5.0
 %global scala_binary_version 2.13
+%global protobuf_version 33.0
+%global netty_version 4.2.7.Final
+%global netty_tcnative_version 2.0.74.Final
 
 Name:           spark
 Version:        4.1.4
@@ -24,11 +27,11 @@ BuildSystem:    maven
 # Keep the upstream modules and test JARs, including the Hive SQL and YARN
 # profiles. Run integration suites separately in the installed environment.
 BuildOption(build):  -j
-BuildOption(build):  -- -Phive,hive-thriftserver,yarn,hadoop-provided,user-defined-protoc -DskipDefaultProtoc=true -Dspark.protoc.executable.path=%{_bindir}/protoc -Dconnect.plugin.executable.path=%{_bindir}/protoc-gen-grpc-java -DskipITs=true
+BuildOption(build):  -- -Phive,hive-thriftserver,yarn,hadoop-provided,user-defined-protoc -DskipDefaultProtoc=true -Dspark.protoc.executable.path=%{_libexecdir}/protobuf33/protoc -Dconnect.plugin.executable.path=%{_bindir}/protoc-gen-grpc-java -DskipITs=true
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 # Spark Connect consumes these native tools directly.
-BuildRequires:  /usr/bin/protoc
+BuildRequires:  protobuf33-compiler = %{protobuf_version}
 BuildRequires:  /usr/bin/protoc-gen-grpc-java
 BuildRequires:  mvn(com.clearspring.analytics:stream)
 BuildRequires:  mvn(com.databricks:databricks-jdbc)
@@ -47,8 +50,8 @@ BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.crypto.tink:tink)
 BuildRequires:  mvn(com.google.guava:failureaccess)
 BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(com.google.protobuf:protobuf-java) = 4.33.0
-BuildRequires:  mvn(com.google.protobuf:protobuf-java-util) = 4.33.0
+BuildRequires:  mvn(com.google.protobuf:protobuf-java:4.%{protobuf_version})
+BuildRequires:  mvn(com.google.protobuf:protobuf-java-util:4.%{protobuf_version})
 BuildRequires:  mvn(com.h2database:h2)
 BuildRequires:  mvn(com.ibm.db2:jcc)
 BuildRequires:  mvn(com.ibm.icu:icu4j)
@@ -82,18 +85,12 @@ BuildRequires:  mvn(io.grpc:grpc-stub)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-api)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-impl)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson)
-BuildRequires:  mvn(io.netty:netty-all)
-BuildRequires:  mvn(io.netty:netty-codec-http2)
-BuildRequires:  mvn(io.netty:netty-handler-proxy)
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-aarch_64:)
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-x86_64:)
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::osx-aarch_64:)
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::osx-x86_64:)
-BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-aarch_64:)
-BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-x86_64:)
-BuildRequires:  mvn(io.netty:netty-transport-native-kqueue::osx-aarch_64:)
-BuildRequires:  mvn(io.netty:netty-transport-native-kqueue::osx-x86_64:)
-BuildRequires:  mvn(io.netty:netty-transport-native-unix-common)
+BuildRequires:  mvn(io.netty:netty-all:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-codec-http2:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-handler-proxy:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_arch}:%{netty_tcnative_version})
+BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_arch}:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-transport-native-unix-common:%{netty_version})
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
@@ -255,12 +252,22 @@ the example programs, and the Hive SQL and YARN integrations.
 %autosetup -n spark-%{version}
 %pom_xpath_set 'pom:properties/pom:scala.version' 2.13.18
 %pom_xpath_set 'pom:properties/pom:hadoop.version' %{hadoop_version}
+%pom_xpath_set 'pom:properties/pom:protobuf.version' 4.%{protobuf_version}
+%pom_xpath_set 'pom:properties/pom:netty.version' %{netty_version}
+%pom_xpath_set 'pom:properties/pom:netty-tcnative.version' %{netty_tcnative_version}
 
 # Maven can resolve the ordinary Hadoop client packages directly.
 %pom_remove_dep -r org.spark-project.spark:unused
 
+# Install the native transports and SSL library built for this Linux architecture.
+for pom in . common/network-common core; do
+    %pom_xpath_remove "//pom:dependency[pom:groupId='io.netty' and (pom:classifier='linux-aarch_64' or starts-with(pom:classifier, 'osx-'))]" "$pom"
+    %pom_xpath_set "//pom:dependency[pom:groupId='io.netty' and pom:classifier='linux-x86_64']/pom:classifier" "linux-%{_arch}" "$pom"
+done
+
 %build -p
 export JAVA_HOME=%{java_home}
+test "$(%{_libexecdir}/protobuf33/protoc --version)" = "libprotoc %{protobuf_version}"
 
 %install -a
 spark_root="%{buildroot}%{spark_home}"
