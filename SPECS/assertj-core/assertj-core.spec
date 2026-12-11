@@ -62,6 +62,10 @@ for module in assertj-core assertj-guava; do
     install -Dpm 0644 LICENSE.txt "$module/src/main/resources/META-INF/LICENSE.txt"
 done
 
+%build -a
+# The Java 9 descriptor is in the multi-release layer; the base classes use Java 8.
+sed -i 's#<requiresJava>9</requiresJava>#<requiresJava>8</requiresJava>#' .xmvn-reactor
+
 %check
 jar tf assertj-core/target/assertj-core-%{version}.jar > assertj-core/target/jar-contents
 grep -Fx org/assertj/core/api/Assertions.class assertj-core/target/jar-contents
