@@ -1,0 +1,6 @@
+Subject: Run nested Maven fixture builds offline
+
+--- /dev/null
++++ b/maven-plugin-testing-tools/src/test/resources/projects/basic/.mvn/maven.config
+@@ -0,0 +1 @@
++--offline
