@@ -12,7 +12,7 @@ License:        Apache-2.0
 URL:            https://maven.apache.org/pom/maven/
 VCS:            git:https://github.com/apache/maven-parent.git
 #!RemoteAsset:  sha256:d3b69635c8cf7a9a393e14115357ab57d0d9d75183b912e272b92681fdb8960c
-Source0:        https://repo.maven.apache.org/maven2/org/apache/maven/maven-parent/%{version}/maven-parent-%{version}-source-release.zip
+Source0:        https://archive.apache.org/dist/maven/pom/maven-parent-%{version}-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
 

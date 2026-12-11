@@ -12,7 +12,7 @@ License:        Apache-2.0
 URL:            https://maven.apache.org/shared/maven-dependency-tree/
 VCS:            git:https://github.com/apache/maven-dependency-tree.git
 #!RemoteAsset:  sha256:91adaf6bc2e04575288c35681cad3bc9766fa24f5194cc10990991bcd703b24b
-Source0:        https://repo.maven.apache.org/maven2/org/apache/maven/shared/%{name}/%{version}/%{name}-%{version}-source-release.zip
+Source0:        https://archive.apache.org/dist/maven/shared/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
 

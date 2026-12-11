@@ -12,7 +12,7 @@ License:        Apache-2.0
 URL:            https://maven.apache.org/pom/asf/
 VCS:            git:https://github.com/apache/maven-apache-parent.git
 #!RemoteAsset:  sha256:cc350f9cb665fd0c6e82296c5a624d9d21a418bedefc2a119ec94a477f6edbac
-Source0:        https://repo.maven.apache.org/maven2/org/apache/apache/%{version}/apache-%{version}-source-release.zip
+Source0:        https://archive.apache.org/dist/maven/pom/apache-%{version}-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
 
