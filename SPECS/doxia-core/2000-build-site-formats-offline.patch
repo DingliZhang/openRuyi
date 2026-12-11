@@ -1,0 +1,316 @@
+Subject: Build the Doxia engine and site formats offline
+
+Use the published generated Java for the document and FAQ models. Keep
+the descriptor generator and replace XMLUnit assertions with DOM equality.
+Upstream: Downstream-only RPM build configuration.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -221,4 +221,10 @@
+   <dependencies>
+     <dependency>
++      <groupId>com.google.inject</groupId>
++      <artifactId>guice</artifactId>
++      <version>5.1.0</version>
++      <scope>test</scope>
++    </dependency>
++    <dependency>
+       <groupId>junit</groupId>
+       <artifactId>junit</artifactId>
+@@ -242,8 +248,4 @@
+     <pluginManagement>
+       <plugins>
+-        <plugin>
+-          <groupId>org.codehaus.mojo</groupId>
+-          <artifactId>clirr-maven-plugin</artifactId>
+-        </plugin>
+         <plugin>
+           <groupId>org.apache.maven.plugins</groupId>
+@@ -280,4 +282,13 @@
+     <plugins>
+       <plugin>
++        <groupId>org.apache.maven.plugins</groupId>
++        <artifactId>maven-surefire-plugin</artifactId>
++        <configuration>
++          <systemPropertyVariables>
++            <java.io.tmpdir>${maven.multiModuleProjectDirectory}/target/xhtml-dtd</java.io.tmpdir>
++          </systemPropertyVariables>
++        </configuration>
++      </plugin>
++      <plugin>
+         <groupId>org.codehaus.plexus</groupId>
+         <artifactId>plexus-component-metadata</artifactId>
+@@ -287,40 +298,4 @@
+               <goal>generate-metadata</goal>
+             </goals>
+-          </execution>
+-        </executions>
+-      </plugin>
+-      <plugin>
+-        <groupId>org.codehaus.mojo</groupId>
+-        <artifactId>clirr-maven-plugin</artifactId>
+-        <executions>
+-          <execution>
+-            <phase>verify</phase>
+-            <goals>
+-              <goal>check</goal>
+-            </goals>
+-            <configuration>
+-              <comparisonVersion>1.9.1</comparisonVersion>
+-              <excludes>
+-                <!-- DOXIA-614 expected API changes to 1.9.1 -->
+-                <exclude>org/apache/maven/doxia/Doxia</exclude>
+-                <exclude>org/apache/maven/doxia/parser/AbstractParser</exclude>
+-                <exclude>org/apache/maven/doxia/parser/AbstractXmlParser</exclude>
+-                <exclude>org/apache/maven/doxia/parser/FmlParser</exclude>
+-                <exclude>org/apache/maven/doxia/parser/XhtmlBaseParser</exclude>
+-                <exclude>org/apache/maven/doxia/parser/Xhtml5BaseParser</exclude>
+-                <exclude>org/apache/maven/doxia/module/fml/FmlParser</exclude>
+-                <exclude>org/apache/maven/doxia/module/markdown/MarkdownParser</exclude>
+-                <exclude>org/apache/maven/doxia/module/xdoc/XdocParser</exclude>
+-                <exclude>org/apache/maven/doxia/module/xhtml/XhtmlParser</exclude>
+-                <exclude>org/apache/maven/doxia/module/xhtml5/Xhtml5Parser</exclude>
+-              </excludes>
+-              <ignored>
+-                <!-- DOXIA-616 -->
+-                <difference>
+-                  <differenceType>8001</differenceType>
+-                  <className>org/apache/maven/doxia/module/markdown/FlexmarkDoxiaNodeRenderer$Factory</className>
+-                </difference>
+-              </ignored>
+-            </configuration>
+           </execution>
+         </executions>
+--- a/doxia-core/pom.xml
++++ b/doxia-core/pom.xml
+@@ -77,14 +77,4 @@
+
+     <!-- test -->
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-core</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-matchers</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+
+   </dependencies>
+@@ -110,34 +100,4 @@
+         </executions>
+       </plugin>
+-      <plugin>
+-        <groupId>org.codehaus.modello</groupId>
+-        <artifactId>modello-maven-plugin</artifactId>
+-        <executions>
+-          <execution>
+-            <id>descriptor</id>
+-            <phase>generate-sources</phase>
+-            <goals>
+-              <goal>java</goal>
+-              <goal>xpp3-reader</goal>
+-              <goal>xpp3-writer</goal>
+-              <goal>xsd</goal>
+-            </goals>
+-          </execution>
+-          <execution>
+-            <id>docs</id>
+-            <phase>pre-site</phase>
+-            <goals>
+-              <goal>xdoc</goal>
+-              <goal>xsd</goal>
+-            </goals>
+-          </execution>
+-        </executions>
+-        <configuration>
+-          <version>1.0.1</version>
+-          <models>
+-            <model>src/main/mdo/document.mdo</model>
+-          </models>
+-        </configuration>
+-      </plugin>
+     </plugins>
+   </build>
+--- a/doxia-modules/doxia-module-apt/pom.xml
++++ b/doxia-modules/doxia-module-apt/pom.xml
+@@ -47,14 +47,4 @@
+       <artifactId>plexus-utils</artifactId>
+     </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-core</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-matchers</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+   </dependencies>
+ </project>
+--- a/doxia-modules/doxia-module-docbook-simple/pom.xml
++++ b/doxia-modules/doxia-module-docbook-simple/pom.xml
+@@ -43,14 +43,4 @@
+       <artifactId>plexus-utils</artifactId>
+     </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-core</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-matchers</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+   </dependencies>
+ </project>
+--- a/doxia-modules/doxia-module-fml/pom.xml
++++ b/doxia-modules/doxia-module-fml/pom.xml
+@@ -54,23 +54,4 @@
+   <build>
+     <plugins>
+-      <plugin>
+-        <groupId>org.codehaus.modello</groupId>
+-        <artifactId>modello-maven-plugin</artifactId>
+-        <executions>
+-          <execution>
+-            <id>descriptor</id>
+-            <phase>generate-sources</phase>
+-            <goals>
+-              <goal>java</goal>
+-            </goals>
+-            <configuration>
+-              <models>
+-                <model>src/main/mdo/fml.mdo</model>
+-              </models>
+-              <version>1.0.0</version>
+-            </configuration>
+-          </execution>
+-        </executions>
+-      </plugin>
+     </plugins>
+   </build>
+--- a/doxia-modules/doxia-module-xdoc/pom.xml
++++ b/doxia-modules/doxia-module-xdoc/pom.xml
+@@ -48,14 +48,4 @@
+       <groupId>org.apache.maven.doxia</groupId>
+       <artifactId>doxia-test-docs</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-core</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-matchers</artifactId>
+       <scope>test</scope>
+     </dependency>
+--- a/doxia-modules/doxia-module-xhtml/pom.xml
++++ b/doxia-modules/doxia-module-xhtml/pom.xml
+@@ -43,14 +43,4 @@
+       <artifactId>plexus-utils</artifactId>
+     </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-core</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-matchers</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+   </dependencies>
+ </project>
+--- a/doxia-modules/doxia-module-xhtml5/pom.xml
++++ b/doxia-modules/doxia-module-xhtml5/pom.xml
+@@ -43,14 +43,4 @@
+       <artifactId>plexus-utils</artifactId>
+     </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-core</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.xmlunit</groupId>
+-      <artifactId>xmlunit-matchers</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+   </dependencies>
+ </project>
+--- a/doxia-core/src/test/java/org/apache/maven/doxia/sink/impl/AbstractSinkTest.java
++++ b/doxia-core/src/test/java/org/apache/maven/doxia/sink/impl/AbstractSinkTest.java
+@@ -22,5 +22,9 @@
+ import java.io.CharArrayWriter;
+ import java.io.IOException;
++import java.io.StringReader;
+ import java.io.Writer;
++
++import javax.xml.parsers.DocumentBuilder;
++import javax.xml.parsers.DocumentBuilderFactory;
+
+ import org.apache.maven.doxia.AbstractModuleTest;
+@@ -31,6 +35,5 @@
+ import org.codehaus.plexus.util.IOUtil;
+
+-import static org.hamcrest.MatcherAssert.assertThat;
+-import static org.xmlunit.matchers.CompareMatcher.isIdenticalTo;
++import org.xml.sax.InputSource;
+
+ /**
+@@ -70,4 +73,21 @@
+     {
+         return xmlFragment;
++    }
++
++    private void assertXmlIdentical( String expected, String actual )
++    {
++        try
++        {
++            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
++            factory.setNamespaceAware( true );
++            DocumentBuilder builder = factory.newDocumentBuilder();
++            assertTrue( "Expected: " + expected + "\nActual: " + actual,
++                builder.parse( new InputSource( new StringReader( expected ) ) ).getDocumentElement().isEqualNode(
++                    builder.parse( new InputSource( new StringReader( actual ) ) ).getDocumentElement() ) );
++        }
++        catch ( Exception e )
++        {
++            throw new AssertionError( e );
++        }
+     }
+
+@@ -589,5 +609,5 @@
+         if ( isXmlSink() )
+         {
+-            assertThat ( wrapXml( actual ), isIdenticalTo( wrapXml( expected ) ));
++            assertXmlIdentical( wrapXml( expected ), wrapXml( actual ) );
+         }
+         else
+@@ -612,5 +632,5 @@
+         if ( isXmlSink() )
+         {
+-            assertThat ( wrapXml( actual ), isIdenticalTo( wrapXml( expected ) ));
++            assertXmlIdentical( wrapXml( expected ), wrapXml( actual ) );
+         }
+         else
+@@ -633,5 +653,5 @@
+         if ( isXmlSink() )
+         {
+-            assertThat ( wrapXml( actual ), isIdenticalTo( wrapXml( expected ) ));
++            assertXmlIdentical( wrapXml( expected ), wrapXml( actual ) );
+         }
+         else
+@@ -674,5 +694,5 @@
+         if ( isXmlSink() )
+         {
+-            assertThat ( wrapXml( actual ), isIdenticalTo( wrapXml( expected ) ));
++            assertXmlIdentical( wrapXml( expected ), wrapXml( actual ) );
+         }
+         else
