@@ -41,6 +41,7 @@ macros.buildsystem
 macros.buildsystem.waf
 macros.completions
 macros.ldconfig
+macros.maven
 macros.sbat
 macros.vendor
 macros.vpath

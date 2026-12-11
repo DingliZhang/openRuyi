@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# The Maven build environment is provided by BuildRequires: maven-local.
+%buildsystem_maven_conf() %{?1:%{error:BuildOption(conf) is unsupported for maven}}
+%buildsystem_maven_build() %mvn_build %*
+%buildsystem_maven_install() %mvn_install %*
