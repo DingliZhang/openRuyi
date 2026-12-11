@@ -39,6 +39,10 @@ Protocol Buffers schemas.
 # Use the installed JDK instead of a configured Maven toolchain.
 %pom_remove_plugin :maven-toolchains-plugin
 %pom_remove_plugin :maven-enforcer-plugin
+# These release checks look up newer artifacts in the remote repositories.
+%pom_remove_plugin org.codehaus.mojo:versions-maven-plugin
+# The verify-time tree execution prints dependencies for release diagnostics.
+%pom_remove_plugin :maven-dependency-plugin
 
 %check
 jar tf target/%{name}-%{version}.jar > plugin-contents
