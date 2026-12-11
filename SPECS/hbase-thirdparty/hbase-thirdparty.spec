@@ -14,10 +14,10 @@
 %global jersey_version   2.47
 
 %if "%{flavor}" == "jetty12"
-%global suffix -jetty12
+%global hbase_thirdparty_suffix -jetty12
 %endif
 
-Name:           hbase-thirdparty%{?suffix}
+Name:           hbase-thirdparty%{?hbase_thirdparty_suffix}
 Version:        4.1.14
 Release:        %autorelease
 Summary:        Relocated Java libraries for Apache HBase
@@ -65,7 +65,14 @@ BuildRequires:  mvn(com.google.protobuf:protobuf-java::sources:%{protobuf_versio
 BuildRequires:  mvn(com.google.protobuf:protobuf-java-util:%{protobuf_version})
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(io.netty:netty-all) = %{netty_version}
+# OBS resolves the classifier before RPM defines the target architecture macro.
+%ifarch riscv64
+BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-riscv64:) = %{tcnative_version}
+%elifarch x86_64
+BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-x86_64:) = %{tcnative_version}
+%else
 BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_arch}:) = %{tcnative_version}
+%endif
 BuildRequires:  mvn(io.netty:netty-tcnative-classes) = %{tcnative_version}
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.5
 BuildRequires:  mvn(jakarta.validation:jakarta.validation-api) = 2.0.2
