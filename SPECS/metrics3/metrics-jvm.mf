@@ -8,6 +8,6 @@ Bundle-SymbolicName: io.dropwizard.metrics.jvm
 Export-Package: com.codahale.metrics.jvm;uses:="org.slf4j,javax.management,
  com.codahale.metrics";version="3.2.6"
 Import-Package: com.codahale.metrics;version="[3.2,4)",javax.management,
- org.slf4j;version="[1.6.0,2.0.0)"
+ org.slf4j;version="[1.6.0,2.0.0)",com.sun.management;resolution:=optional
 Implementation-Title: JVM Integration for Metrics
 Implementation-Version: 3.2.6

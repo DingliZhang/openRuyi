@@ -12,6 +12,7 @@ import com.codahale.metrics.graphite.GraphiteRabbitMQ;
 import com.codahale.metrics.health.HealthCheck;
 import com.codahale.metrics.json.HealthCheckModule;
 import com.codahale.metrics.json.MetricsModule;
+import com.codahale.metrics.jvm.FileDescriptorRatioGauge;
 import com.codahale.metrics.jvm.MemoryUsageGaugeSet;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.lang.management.ManagementFactory;
@@ -31,6 +32,11 @@ public class Metrics3Smoke {
                 || !mapper.valueToTree(HealthCheck.Result.healthy()).path("healthy").asBoolean()
                 || !registry.getGauges().containsKey("heap.used")) {
             throw new AssertionError("Metrics 3 JVM gauges and JSON reporting");
+        }
+
+        double descriptorRatio = new FileDescriptorRatioGauge().getValue();
+        if (!(descriptorRatio >= 0.0 && descriptorRatio <= 1.0)) {
+            throw new AssertionError("Metrics 3 Unix file descriptor ratio");
         }
 
         try (JmxReporter reporter = JmxReporter.forRegistry(registry).inDomain("org.openruyi.metrics3").build()) {

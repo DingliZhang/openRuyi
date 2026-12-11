@@ -20,6 +20,9 @@ Source4:        metrics-json.mf
 Source5:        metrics-healthchecks.mf
 Source6:        metrics-graphite.mf
 Source7:        Metrics3Smoke.java
+# Use the exported Unix MXBean interface on modular JDKs while retaining custom beans.
+# Downstream adaptation of https://github.com/dropwizard/metrics/blob/v4.2.37/metrics-jvm/src/main/java/com/codahale/metrics/jvm/FileDescriptorRatioGauge.java
+Patch2000:      2000-read-file-descriptor-counts-via-exported-mxbean.patch
 
 BuildArch:      noarch
 BuildSystem:    maven
@@ -44,7 +47,7 @@ health checks and Graphite reporters. The core library includes the Metrics
 3 JMX reporter in the com.codahale.metrics package.
 
 %prep
-%autosetup -n metrics-%{version}
+%autosetup -n metrics-%{version} -p1
 install -pm 0644 %{SOURCE1} metrics-core/manifest.mf
 install -pm 0644 %{SOURCE2} metrics-annotation/manifest.mf
 install -pm 0644 %{SOURCE3} metrics-jvm/manifest.mf
