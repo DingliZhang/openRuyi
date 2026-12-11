@@ -15,7 +15,7 @@ VCS:            git:https://github.com/javacc/javacc.git
 Source0:        https://codeload.github.com/javacc/javacc/tar.gz/refs/tags/javacc-%{version}#/javacc-%{version}.tar.gz
 # Upstream release output provides the generated parser source files.
 #!RemoteAsset:  sha256:3c062dd69ea40a8d2c93e2a62f6f3647cd611914abbf51bf2e4865c8d51e5427
-Source1:        https://repo.maven.apache.org/maven2/net/java/dev/javacc/javacc/%{version}/javacc-%{version}-sources.jar
+Source1:        https://maven.aliyun.com/repository/central/net/java/dev/javacc/javacc/%{version}/javacc-%{version}-sources.jar
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8
