@@ -1,0 +1,23 @@
+Subject: Honor SOURCE_DATE_EPOCH in the Maven version information
+Upstream-Status: Downstream
+
+--- a/hadoop-maven-plugins/src/main/java/org/apache/hadoop/maven/plugin/versioninfo/VersionInfoMojo.java
++++ b/hadoop-maven-plugins/src/main/java/org/apache/hadoop/maven/plugin/versioninfo/VersionInfoMojo.java
+@@ -31,6 +31,7 @@
+ import java.security.NoSuchAlgorithmException;
+ import java.text.DateFormat;
+ import java.text.SimpleDateFormat;
++import java.time.Instant;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Collections;
+@@ -96,6 +97,8 @@
+   private String getBuildTime() {
+     DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'");
+     dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+-    return dateFormat.format(new Date());
++    String epoch = System.getenv("SOURCE_DATE_EPOCH");
++    Date buildTime = epoch == null ? new Date() : Date.from(Instant.ofEpochSecond(Long.parseLong(epoch)));
++    return dateFormat.format(buildTime);
+   }
+   private List<String> scmOut;
