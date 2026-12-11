@@ -1,0 +1,21 @@
+From b837bcf1c4dc025a0845a3b6cb9930b8181c1ba1 Mon Sep 17 00:00:00 2001
+From: Rafael Winterhalter <rafael.wth@gmail.com>
+Date: Mon, 19 Oct 2026 23:32:34 +0200
+Subject: [PATCH] Add explicit handling of JDK 25 handled custom attributes.
+
+---
+ .../main/java-24/codes/rafael/asmjdkbridge/JdkClassReader.java   | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/asm-jdk-bridge/src/main/java-24/codes/rafael/asmjdkbridge/JdkClassReader.java b/asm-jdk-bridge/src/main/java-24/codes/rafael/asmjdkbridge/JdkClassReader.java
+index b31d4eb..186be95 100644
+--- a/asm-jdk-bridge/src/main/java-24/codes/rafael/asmjdkbridge/JdkClassReader.java
++++ b/asm-jdk-bridge/src/main/java-24/codes/rafael/asmjdkbridge/JdkClassReader.java
+@@ -506,6 +506,7 @@ public class JdkClassReader {
+                             case DiscontinuedInstruction.RetInstruction value -> methodVisitor.visitVarInsn(
+                                 (value.opcode() == Opcode.RET_W ? Opcode.RET : value.opcode()).bytecode(),
+                                     value.slot());
++                            case java.lang.classfile.Attribute<?> _ -> { } // Already handled via explicit extraction.
+                             default -> throw new UnsupportedOperationException("Unknown value: " + element);
+                         }
+                         if (element instanceof Instruction) {
