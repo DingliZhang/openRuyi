@@ -20,6 +20,7 @@ Bundle-Version: 1.1.1.202007221806
 Export-Package: org.osgi.service.resolver;version="1.1.1";uses:="org.o
  sgi.resource"
 Import-Package: org.osgi.resource;version="[1.0,2)"
-Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE/compact1)(versi
+ on=1.8))"
 SPDX-License-Identifier: Apache-2.0
 SPDX-FileCopyrightText: OSGi Alliance

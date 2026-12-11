@@ -19,6 +19,8 @@ Source1:        https://maven.aliyun.com/repository/central/org/osgi/%{artifact}
 Source2:        %{name}.mf
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source3:        https://www.apache.org/licenses/LICENSE-2.0.txt
+#!RemoteAsset:  sha256:4cb1cd50f2b5f473218015dcbb0a7985c302d48ff57f149c584e3be27786d7af
+Source4:        https://raw.githubusercontent.com/osgi/osgi/ac877b9fdaa36e26adb939cf9dd425e77243f449/osgi.companion/legal/jar/about.html
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -40,6 +42,7 @@ install -d src/main/java src/main/resources/OSGI-OPT/src
 unzip -q %{SOURCE0} 'org/osgi/*' -d src/main/java
 cp -a src/main/java/org src/main/resources/OSGI-OPT/src/
 install -Dpm 0644 %{SOURCE3} src/main/resources/LICENSE
+sed "s/[$]{copyright[.]html}/Copyright \&copy; OSGi Alliance (2000, 2018). All Rights Reserved./" %{SOURCE4} > src/main/resources/about.html
 cp -p %{SOURCE1} pom.xml
 # Older release POMs omit the APIs used to compile their source files.
 %pom_add_dep org.osgi:osgi.annotation:8.1.0:provided
@@ -52,12 +55,14 @@ cp -p %{SOURCE2} bundle.mf
 
 %check
 jar tf target/%{artifact}-%{version}.jar > target/jar-contents
+grep -Fx about.html target/jar-contents
 grep -Fx org/osgi/service/metatype/annotations/ObjectClassDefinition.class target/jar-contents
 unzip -p target/%{artifact}-%{version}.jar META-INF/MANIFEST.MF | tr -d '\r' > target/bundle-manifest
 grep -Fx 'Bundle-SymbolicName: %{artifact}' target/bundle-manifest
 grep -F 'Export-Package: %{artifact};' target/bundle-manifest
 
 %files -f .mfiles
+%doc src/main/resources/about.html
 %license src/main/resources/LICENSE
 
 %changelog

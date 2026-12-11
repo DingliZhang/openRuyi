@@ -37,6 +37,7 @@ and dependency properties.
 %pom_change_dep :maven-plugin-testing-harness org.apache.maven.plugin-testing:maven-plugin-testing-harness:3.3.0:test
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
+install -Dpm 0644 DEPENDENCIES src/main/resources/META-INF/DEPENDENCIES
 
 %check
 jar tf target/%{name}-%{version}.jar > target/jar-contents
