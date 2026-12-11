@@ -7,7 +7,7 @@
 %global flavor @BUILD_FLAVOR@%{nil}
 %global hadoop_version 3.5.0
 %global jetty_version  9.4.58.v20250814
-%global netty_version 4.2.4.Final
+%global netty_version 4.2.7.Final
 %global protobuf_version 4.34.0
 
 %if "%{flavor}" == "ipc" || "%{flavor}" == "bindings" || "%{flavor}" == "mapred"

@@ -64,9 +64,9 @@ BuildRequires:  mvn(com.google.protobuf:protobuf-java:%{protobuf_version})
 BuildRequires:  mvn(com.google.protobuf:protobuf-java::sources:%{protobuf_version})
 BuildRequires:  mvn(com.google.protobuf:protobuf-java-util:%{protobuf_version})
 BuildRequires:  mvn(commons-cli:commons-cli)
-BuildRequires:  mvn(io.netty:netty-all) = %{netty_version}
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_arch}:) = %{tcnative_version}
-BuildRequires:  mvn(io.netty:netty-tcnative-classes) = %{tcnative_version}
+BuildRequires:  mvn(io.netty:netty-all:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_arch}:%{tcnative_version})
+BuildRequires:  mvn(io.netty:netty-tcnative-classes:%{tcnative_version})
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.5
 BuildRequires:  mvn(jakarta.validation:jakarta.validation-api) = 2.0.2
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 2.1.6

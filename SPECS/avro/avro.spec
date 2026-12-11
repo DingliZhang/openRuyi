@@ -7,6 +7,7 @@
 %global flavor @BUILD_FLAVOR@%{nil}
 %global hadoop_version 3.5.0
 %global jetty_version  9.4.58.v20250814
+%global netty_version 4.1.130.Final
 %global protobuf_version 3.25.5
 
 %if "%{flavor}" == "ipc" || "%{flavor}" == "bindings" || "%{flavor}" == "mapred"
@@ -42,8 +43,8 @@ BuildRequires:  mvn(org.tukaani:xz)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 
 %if "%{flavor}" == "ipc"
-BuildRequires:  mvn(io.netty:netty-buffer)
-BuildRequires:  mvn(io.netty:netty-handler)
+BuildRequires:  mvn(io.netty:netty-buffer:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-handler:%{netty_version})
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(org.apache.avro:avro:%{version})
@@ -134,6 +135,7 @@ for module in android avro compiler maven-plugin trevni tools mapred protobuf th
     %pom_disable_module "$module" lang/java
 done
 %pom_xpath_set pom:properties/pom:jetty.version %{jetty_version} lang/java
+%pom_xpath_set pom:properties/pom:netty.version %{netty_version} lang/java
 %elif "%{flavor}" == "bindings"
 for module in android avro compiler maven-plugin ipc ipc-jetty ipc-netty trevni tools mapred integration-test; do
     %pom_disable_module "$module" lang/java
