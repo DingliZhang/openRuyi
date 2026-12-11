@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Enable the tests that need Mockito and AssertJ once both are available.
+%bcond mocking_tests 0
+
 Name:           maven-surefire-provider-junit5
 Version:        3.2.2
 Release:        %autorelease
@@ -31,14 +34,16 @@ BuildRequires:  mvn(org.apache.maven.surefire:common-java5) = %{version}
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-api) = %{version}
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4) = %{version}
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:40)
-BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
 BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.9.3)
-BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  unzip
+%if %{with mocking_tests}
+BuildRequires:  mvn(org.assertj:assertj-core)
+BuildRequires:  mvn(org.mockito:mockito-core)
+%endif
 
 %description
 The Maven Surefire JUnit Platform provider discovers and runs JUnit 5
@@ -60,6 +65,14 @@ sed -i -e 's/org\.apache\.maven\.surefire\.shared\.utils/org.apache.maven.shared
 %pom_remove_plugin -r org.jacoco:jacoco-maven-plugin
 %pom_remove_dep org.powermock:powermock-reflect "$provider"
 %pom_change_dep org.hamcrest:hamcrest-library org.hamcrest:hamcrest:3.0:test
+
+%if %{without mocking_tests}
+%pom_remove_dep org.mockito:mockito-core "$provider"
+sed -i "s|<include>\*\*/JUnit47SuiteTest.java</include>|<include>**/TestPlanScannerFilterTest.java</include>|" "$provider/pom.xml"
+%pom_xpath_remove "pom:project/pom:dependencies/pom:dependency[pom:artifactId='assertj-core']"
+%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin "$provider" \
+    '<configuration><testExcludes><testExclude>**/TestMethodFilterTest.java</testExclude><testExclude>**/JUnitPlatformProviderTest.java</testExclude><testExclude>**/RunListenerAdapterTest.java</testExclude><testExclude>**/JUnit47SuiteTest.java</testExclude></testExcludes></configuration>'
+%endif
 
 # The provider's own test suite uses JUnit 4. Use the installed JUnit 4
 # runner so the tests can run before the new JUnit Platform runner is packaged.
