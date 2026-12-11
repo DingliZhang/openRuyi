@@ -1,0 +1,119 @@
+Subject: Build the Jackson release using the distribution Maven toolchain
+
+Use the RPM build for release metadata and the JDK for the existing JPMS descriptor.
+The upstream compiler, Bundle Plugin instructions and packaging are retained.
+Exclude tests that require external test libraries missing from the build root.
+Keep all production sources and runtime dependencies.
+
+Upstream: Downstream-only RPM build configuration.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -84,49 +84,4 @@
+       <!-- 26-Aug-2019, tatu: JaCoCo for code coverage -->
+-      <plugin>
+-	<groupId>org.jacoco</groupId>
+-	<artifactId>jacoco-maven-plugin</artifactId>
+-	<executions>
+-          <execution>
+-            <goals>
+-              <goal>prepare-agent</goal>
+-            </goals>
+-          </execution>
+-          <execution>
+-            <id>report</id>
+-            <phase>verify</phase>
+-            <goals>
+-              <goal>report</goal>
+-            </goals>
+-          </execution>
+-        </executions>
+-      </plugin>
+
+       <!-- Important: enable enforcer plug-in: -->
+-      <plugin>
+-        <artifactId>maven-enforcer-plugin</artifactId>
+-	<executions> <!-- or?  combine.children="merge"> -->
+-          <execution>
+-            <id>enforce-properties</id>
+-	        <phase>validate</phase>
+-            <goals><goal>enforce</goal></goals>
+-          </execution>
+-	  <execution>
+-            <id>enforce-jacoco-exec</id>
+-            <phase>verify</phase>
+-            <goals>
+-                <goal>enforce</goal>
+-            </goals>
+-            <configuration>
+-                <rules>
+-                    <requireFilesExist>
+-                        <files>
+-                            <file>${project.build.directory}/jacoco.exec</file>
+-                        </files>
+-                    </requireFilesExist>
+-                </rules>
+-                <fail>${jacocoStrict}</fail>
+-            </configuration>
+-          </execution>
+-        </executions>
+-      </plugin>
+
+@@ -150,11 +105,3 @@
+       <!-- settings are fine, but needed to trigger execution! -->
+-      <plugin>
+-        <groupId>com.google.code.maven-replacer-plugin</groupId>
+-        <artifactId>replacer</artifactId>
+-      </plugin>
+       <!-- 28-Apr-2025, tatu: SBOM generation [JSTEP-14] -->
+-      <plugin>
+-        <groupId>org.cyclonedx</groupId>
+-        <artifactId>cyclonedx-maven-plugin</artifactId>
+-      </plugin>
+
+@@ -163,6 +110,2 @@
+         -->
+-      <plugin>
+-        <groupId>org.moditect</groupId>
+-        <artifactId>moditect-maven-plugin</artifactId>
+-      </plugin>
+       <!-- 03-Nov-2020, tatu: Add LICENSE from main level -->
+@@ -258,15 +201,2 @@
+       <plugin>
+-        <groupId>org.gradlex</groupId>
+-        <artifactId>gradle-module-metadata-maven-plugin</artifactId>
+-        <!-- 27-Apr-2023, tatu: [core#999]: Need to exclude shaded FDP dependency from GMM -->
+-        <configuration>
+-          <removedDependencies>
+-            <dependency>
+-              <groupId>ch.randelshofer</groupId>
+-              <artifactId>fastdoubleparser</artifactId>
+-            </dependency>
+-          </removedDependencies>
+-        </configuration>
+-      </plugin>
+-      <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+@@ -299,2 +229,14 @@
+
++      <plugin>
++        <groupId>org.apache.maven.plugins</groupId>
++        <artifactId>maven-compiler-plugin</artifactId>
++        <configuration>
++          <testExcludes>
++            <testExclude>**/DefaultPrettyPrinterTest.java</testExclude>
++            <testExclude>**/ErrorReportConfigurationTest.java</testExclude>
++            <testExclude>**/JsonLocationTest.java</testExclude>
++            <testExclude>**/JsonPointer1328Test.java</testExclude>
++          </testExcludes>
++        </configuration>
++      </plugin>
+     </plugins>
+@@ -319,7 +261,2 @@
+     </dependency>
+-    <dependency>
+-      <groupId>org.assertj</groupId>
+-      <artifactId>assertj-core</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+   </dependencies>
