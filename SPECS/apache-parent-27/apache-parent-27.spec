@@ -4,9 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# Inheriting packages declare the Maven plugins used by their builds.
-%global __maven_requires %{nil}
-
 Name:           apache-parent-27
 Version:        27
 Release:        %autorelease
@@ -34,9 +31,9 @@ build settings. This version can be installed alongside other releases.
 
 # Offline candidate builds use the license and notice shipped in each
 # source release until the remote resources plugin and bundles are built.
-%pom_remove_plugin :maven-remote-resources-plugin
-%pom_remove_plugin :maven-enforcer-plugin
-%pom_remove_plugin :maven-site-plugin
+%pom_xpath_remove "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-remote-resources-plugin']"
+%pom_xpath_remove "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-enforcer-plugin']"
+%pom_xpath_remove "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-site-plugin']"
 %mvn_compat_version org.apache:apache %{version}
 
 %files -f .mfiles

@@ -4,9 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# Inheriting packages declare the Maven plugins used by their builds.
-%global __maven_requires %{nil}
-
 Name:           maven-parent-37
 Version:        37
 Release:        %autorelease
@@ -35,10 +32,12 @@ This version can be installed alongside other releases.
 %prep
 %autosetup -n maven-parent-%{version}
 
-# Site, formatting, and license-policy checks belong to the upstream release.
-%pom_remove_plugin :maven-checkstyle-plugin
-%pom_remove_plugin :maven-enforcer-plugin
-%pom_remove_plugin org.apache.rat:apache-rat-plugin
+# Keep plugin versions in pluginManagement for downstream Maven projects.
+for plugin in maven-checkstyle-plugin maven-enforcer-plugin apache-rat-plugin; do
+    %pom_xpath_remove -rf "pom:build/pom:plugins/pom:plugin[pom:artifactId='$plugin']"
+done
+# The resource bundle goal does not produce an artifact in this parent reactor.
+%pom_xpath_remove "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-remote-resources-plugin']" apache-resource-bundles
 
 %mvn_compat_version org.apache.maven:maven-parent %{version}
 %mvn_compat_version org.apache.maven.extensions:maven-extensions %{version}
