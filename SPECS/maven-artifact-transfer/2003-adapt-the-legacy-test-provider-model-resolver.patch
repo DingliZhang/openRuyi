@@ -1,0 +1,38 @@
+Subject: Adapt the Maven 3.0 test fixture to the current model interfaces
+Upstream: https://github.com/apache/maven/tree/maven-3.0/maven-aether-provider
+Status: Downstream test compatibility
+
+--- a/src/test/java/org/apache/maven/shared/transfer/test/sonatype/DefaultModelResolver.java
++++ b/src/test/java/org/apache/maven/shared/transfer/test/sonatype/DefaultModelResolver.java
+@@ -22,0 +23 @@
++import java.util.ArrayList;
+@@ -27,0 +29,2 @@
++import org.apache.maven.model.Dependency;
++import org.apache.maven.model.Parent;
+@@ -101,0 +105,26 @@
++    @Override
++    public ModelSource resolveModel( Parent parent ) throws UnresolvableModelException
++    {
++        return resolveModel( parent.getGroupId(), parent.getArtifactId(), parent.getVersion() );
++    }
++
++    @Override
++    public ModelSource resolveModel( Dependency dependency ) throws UnresolvableModelException
++    {
++        return resolveModel( dependency.getGroupId(), dependency.getArtifactId(), dependency.getVersion() );
++    }
++
++    @Override
++    public void addRepository( Repository repository, boolean replace ) throws InvalidRepositoryException
++    {
++        if ( replace )
++        {
++            String id = repository.getId();
++            List<RemoteRepository> oldRepositories = new ArrayList<>( repositories );
++            oldRepositories.removeIf( existing -> id.equals( existing.getId() ) );
++            repositories = oldRepositories;
++            repositoryIds.remove( id );
++        }
++        addRepository( repository );
++    }
++

@@ -1,0 +1,98 @@
+Subject: Test Sonatype operations with a real legacy repository session
+Upstream: https://github.com/apache/maven-artifact-transfer/tree/maven-artifact-transfer-0.13.1
+Status: Downstream compatibility
+
+Share the repository rebasing operation with the existing Sonatype tests.
+The Maven 3.0 API path still uses the original reflective request access.
+The tests can exercise real Sonatype sessions alongside the distribution
+Maven 3 API, whose requests accept Eclipse sessions.
+
+--- a/src/main/java/org/apache/maven/shared/transfer/repository/internal/Maven30RepositoryManager.java
++++ b/src/main/java/org/apache/maven/shared/transfer/repository/internal/Maven30RepositoryManager.java
+@@ -114,13 +114 @@
+-        // "clone" session and replace localRepository
+-        DefaultRepositorySystemSession newSession = new DefaultRepositorySystemSession( session );
+-
+-        // Clear cache, since we're using a new local repository
+-        newSession.setCache( new DefaultRepositoryCache() );
+-
+-        // keep same repositoryType
+-        String repositoryType = resolveRepositoryType( session.getLocalRepository() );
+-
+-        LocalRepositoryManager localRepositoryManager =
+-            repositorySystem.newLocalRepositoryManager( new LocalRepository( basedir, repositoryType ) );
+-
+-        newSession.setLocalRepositoryManager( localRepositoryManager );
++        RepositorySystemSession newSession = withLocalRepositoryBaseDir( session, basedir );
+@@ -137,0 +126,18 @@
++    }
++
++    RepositorySystemSession withLocalRepositoryBaseDir( RepositorySystemSession originalSession, File basedir )
++    {
++        // "clone" session and replace localRepository
++        DefaultRepositorySystemSession newSession = new DefaultRepositorySystemSession( originalSession );
++
++        // Clear cache, since we're using a new local repository
++        newSession.setCache( new DefaultRepositoryCache() );
++
++        // keep same repositoryType
++        String repositoryType = resolveRepositoryType( originalSession.getLocalRepository() );
++
++        LocalRepositoryManager localRepositoryManager =
++            repositorySystem.newLocalRepositoryManager( new LocalRepository( basedir, repositoryType ) );
++
++        newSession.setLocalRepositoryManager( localRepositoryManager );
++        return newSession;
+--- a/src/test/java/org/apache/maven/shared/transfer/artifact/install/internal/Maven30ArtifactInstallerTest.java
++++ b/src/test/java/org/apache/maven/shared/transfer/artifact/install/internal/Maven30ArtifactInstallerTest.java
+@@ -29,2 +28,0 @@
+-import org.apache.maven.project.DefaultProjectBuildingRequest;
+-import org.apache.maven.repository.internal.MavenRepositorySystemSession;
+@@ -34,0 +33 @@
++import org.sonatype.aether.util.DefaultRepositorySystemSession;
+@@ -51,2 +50 @@
+-        DefaultProjectBuildingRequest buildingRequest = new DefaultProjectBuildingRequest();
+-        MavenRepositorySystemSession repositorySession = new MavenRepositorySystemSession();
++        DefaultRepositorySystemSession repositorySession = new DefaultRepositorySystemSession();
+@@ -54 +51,0 @@
+-        buildingRequest.setRepositorySession( repositorySession );
+--- a/src/test/java/org/apache/maven/shared/transfer/repository/internal/Maven30RepositoryManagerTest.java
++++ b/src/test/java/org/apache/maven/shared/transfer/repository/internal/Maven30RepositoryManagerTest.java
+@@ -24,3 +23,0 @@
+-import org.apache.maven.project.DefaultProjectBuildingRequest;
+-import org.apache.maven.project.ProjectBuildingRequest;
+-import org.apache.maven.repository.internal.MavenRepositorySystemSession;
+@@ -29,0 +27 @@
++import org.sonatype.aether.RepositorySystemSession;
+@@ -31,0 +30 @@
++import org.sonatype.aether.util.DefaultRepositorySystemSession;
+@@ -49,2 +48 @@
+-        DefaultProjectBuildingRequest buildingRequest = new DefaultProjectBuildingRequest();
+-        MavenRepositorySystemSession repositorySession = new MavenRepositorySystemSession();
++        DefaultRepositorySystemSession repositorySession = new DefaultRepositorySystemSession();
+@@ -52 +49,0 @@
+-        buildingRequest.setRepositorySession( repositorySession );
+@@ -57 +54 @@
+-            new Maven30RepositoryManager( repositorySystem, buildingRequest.getRepositorySession() );
++            new Maven30RepositoryManager( repositorySystem, repositorySession );
+@@ -59 +56 @@
+-        ProjectBuildingRequest newBuildingRequest = repositoryManager.setLocalRepositoryBasedir( buildingRequest, basedir );
++        RepositorySystemSession updatedSession = repositoryManager.withLocalRepositoryBaseDir( repositorySession, basedir );
+@@ -61 +58 @@
+-        assertEquals( basedir.getAbsoluteFile(), newBuildingRequest.getRepositorySession().getLocalRepository().getBasedir() );
++        assertEquals( basedir.getAbsoluteFile(), updatedSession.getLocalRepository().getBasedir() );
+@@ -67,2 +64 @@
+-        DefaultProjectBuildingRequest buildingRequest = new DefaultProjectBuildingRequest();
+-        MavenRepositorySystemSession repositorySession = new MavenRepositorySystemSession();
++        DefaultRepositorySystemSession repositorySession = new DefaultRepositorySystemSession();
+@@ -70 +65,0 @@
+-        buildingRequest.setRepositorySession( repositorySession );
+@@ -75 +70 @@
+-            new Maven30RepositoryManager( repositorySystem, buildingRequest.getRepositorySession() );
++            new Maven30RepositoryManager( repositorySystem, repositorySession );
+@@ -77 +72 @@
+-        ProjectBuildingRequest newBuildingRequest = repositoryManager.setLocalRepositoryBasedir( buildingRequest, basedir );
++        RepositorySystemSession updatedSession = repositoryManager.withLocalRepositoryBaseDir( repositorySession, basedir );
+@@ -79 +74 @@
+-        assertEquals( basedir.getAbsoluteFile(), newBuildingRequest.getRepositorySession().getLocalRepository().getBasedir() );
++        assertEquals( basedir.getAbsoluteFile(), updatedSession.getLocalRepository().getBasedir() );

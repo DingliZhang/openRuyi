@@ -1,0 +1,147 @@
+Subject: Preserve transfer adapters with the Maven 3.9 repository interface
+Upstream: https://github.com/apache/maven-artifact-transfer/tree/maven-artifact-transfer-0.13.1
+Status: Downstream compatibility
+
+Expose the Resolver mirror information through the legacy artifact repository
+view and keep the Sonatype filter adapter alongside its consumer.
+
+--- a/src/main/java/org/apache/maven/shared/transfer/collection/internal/Maven30ArtifactRepositoryAdapter.java
++++ b/src/main/java/org/apache/maven/shared/transfer/collection/internal/Maven30ArtifactRepositoryAdapter.java
+@@ -21,0 +22 @@
++import java.util.ArrayList;
+@@ -167,0 +169,29 @@
++    public boolean isBlocked()
++    {
++        return false;
++    }
++
++    @Override
++    public void setBlocked( boolean blocked )
++    {
++        throw new UnsupportedOperationException();
++    }
++
++    @Override
++    public List<ArtifactRepository> getMirroredRepositories()
++    {
++        List<ArtifactRepository> repositories = new ArrayList<>();
++        for ( RemoteRepository repository : remoteRepository.getMirroredRepositories() )
++        {
++            repositories.add( new Maven30ArtifactRepositoryAdapter( repository ) );
++        }
++        return repositories;
++    }
++
++    @Override
++    public void setMirroredRepositories( List<ArtifactRepository> repositories )
++    {
++        throw new UnsupportedOperationException();
++    }
++
++    @Override
+--- a/src/main/java/org/apache/maven/shared/transfer/collection/internal/Maven31ArtifactRepositoryAdapter.java
++++ b/src/main/java/org/apache/maven/shared/transfer/collection/internal/Maven31ArtifactRepositoryAdapter.java
+@@ -21,0 +22 @@
++import java.util.ArrayList;
+@@ -167,0 +169,29 @@
++    public boolean isBlocked()
++    {
++        return remoteRepository.isBlocked();
++    }
++
++    @Override
++    public void setBlocked( boolean blocked )
++    {
++        throw new UnsupportedOperationException();
++    }
++
++    @Override
++    public List<ArtifactRepository> getMirroredRepositories()
++    {
++        List<ArtifactRepository> repositories = new ArrayList<>();
++        for ( RemoteRepository repository : remoteRepository.getMirroredRepositories() )
++        {
++            repositories.add( new Maven31ArtifactRepositoryAdapter( repository ) );
++        }
++        return repositories;
++    }
++
++    @Override
++    public void setMirroredRepositories( List<ArtifactRepository> repositories )
++    {
++        throw new UnsupportedOperationException();
++    }
++
++    @Override
+--- a/src/main/java/org/apache/maven/shared/transfer/dependencies/collect/internal/Maven30ArtifactRepositoryAdapter.java
++++ b/src/main/java/org/apache/maven/shared/transfer/dependencies/collect/internal/Maven30ArtifactRepositoryAdapter.java
+@@ -21,0 +22 @@
++import java.util.ArrayList;
+@@ -167,0 +169,29 @@
++    public boolean isBlocked()
++    {
++        return false;
++    }
++
++    @Override
++    public void setBlocked( boolean blocked )
++    {
++        throw new UnsupportedOperationException();
++    }
++
++    @Override
++    public List<ArtifactRepository> getMirroredRepositories()
++    {
++        List<ArtifactRepository> repositories = new ArrayList<>();
++        for ( RemoteRepository repository : remoteRepository.getMirroredRepositories() )
++        {
++            repositories.add( new Maven30ArtifactRepositoryAdapter( repository ) );
++        }
++        return repositories;
++    }
++
++    @Override
++    public void setMirroredRepositories( List<ArtifactRepository> repositories )
++    {
++        throw new UnsupportedOperationException();
++    }
++
++    @Override
+--- a/src/main/java/org/apache/maven/shared/transfer/dependencies/collect/internal/Maven31ArtifactRepositoryAdapter.java
++++ b/src/main/java/org/apache/maven/shared/transfer/dependencies/collect/internal/Maven31ArtifactRepositoryAdapter.java
+@@ -21,0 +22 @@
++import java.util.ArrayList;
+@@ -167,0 +169,29 @@
++    public boolean isBlocked()
++    {
++        return remoteRepository.isBlocked();
++    }
++
++    @Override
++    public void setBlocked( boolean blocked )
++    {
++        throw new UnsupportedOperationException();
++    }
++
++    @Override
++    public List<ArtifactRepository> getMirroredRepositories()
++    {
++        List<ArtifactRepository> repositories = new ArrayList<>();
++        for ( RemoteRepository repository : remoteRepository.getMirroredRepositories() )
++        {
++            repositories.add( new Maven31ArtifactRepositoryAdapter( repository ) );
++        }
++        return repositories;
++    }
++
++    @Override
++    public void setMirroredRepositories( List<ArtifactRepository> repositories )
++    {
++        throw new UnsupportedOperationException();
++    }
++
++    @Override
+--- a/src/main/java/org/apache/maven/shared/transfer/dependencies/resolve/internal/Maven30DependencyResolver.java
++++ b/src/main/java/org/apache/maven/shared/transfer/dependencies/resolve/internal/Maven30DependencyResolver.java
+@@ -34 +33,0 @@
+-import org.apache.maven.shared.artifact.filter.resolve.transform.SonatypeAetherFilterTransformer;
