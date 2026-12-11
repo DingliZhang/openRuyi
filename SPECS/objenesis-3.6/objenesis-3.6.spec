@@ -18,6 +18,10 @@ Source0:        https://github.com/easymock/objenesis/archive/refs/tags/%{versio
 Source1:        objenesis-main.mf
 Source2:        objenesis-exotic.mf
 Source3:        objenesis-test.mf
+Source4:        main.NOTICE
+Source5:        exotic.NOTICE
+Source6:        test.NOTICE
+Source7:        tck.NOTICE
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -57,7 +61,14 @@ cp -p %{SOURCE3} test/bundle.mf
 for module in main exotic test; do
     %pom_xpath_inject "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-jar-plugin']/pom:configuration/pom:archive" \
         '<manifestFile>bundle.mf</manifestFile>' "$module"
-    install -Dpm 0644 LICENSE.txt "$module/src/main/resources/META-INF/LICENSE.txt"
+done
+%pom_xpath_remove -r 'pom:archive/pom:index'
+install -Dpm 0644 %{SOURCE4} main/src/main/resources/META-INF/NOTICE
+install -Dpm 0644 %{SOURCE5} exotic/src/main/resources/META-INF/NOTICE
+install -Dpm 0644 %{SOURCE6} test/src/main/resources/META-INF/NOTICE
+install -Dpm 0644 %{SOURCE7} tck/src/main/resources/META-INF/NOTICE
+for module in main exotic test tck; do
+    install -Dpm 0644 LICENSE.txt "$module/src/main/resources/META-INF/LICENSE"
 done
 # Run the upstream JPMS application in check with the same VM arguments.
 %pom_remove_plugin org.codehaus.mojo:exec-maven-plugin module-test
