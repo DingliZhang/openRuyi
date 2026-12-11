@@ -1,0 +1,104 @@
+Subject: Build the release JAR and its module metadata with Maven
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>org.xerial.snappy</groupId>
+     <artifactId>snappy-java</artifactId>
+-    <packaging>bundle</packaging>
++    <packaging>jar</packaging>
+     <description>snappy-java: A fast compression/decompression library</description>
+     <url>https://github.com/xerial/snappy-java</url>
+     <version>1.1.10.12</version>
+@@ -31,6 +31,64 @@
+             <email>leo@xerial.org</email>
+         </developer>
+     </developers>
++    <properties>
++        <maven.compiler.release>8</maven.compiler.release>
++        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
++        <native.arch>@NATIVE_ARCH@</native.arch>
++        <native.processors>@NATIVE_PROCESSORS@</native.processors>
++    </properties>
++    <build>
++        <plugins>
++            <plugin>
++                <artifactId>maven-compiler-plugin</artifactId>
++                <version>3.12.1</version>
++                <configuration>
++                    <testExcludes>
++                        <!-- Upstream ignores the test on modern JDKs. It also
++                             requires prebuilt Hadoop native libraries. -->
++                        <testExclude>**/SnappyHadoopCompatibleOutputStreamTest.java</testExclude>
++                    </testExcludes>
++                </configuration>
++            </plugin>
++            <plugin>
++                <artifactId>maven-surefire-plugin</artifactId>
++                <version>3.2.2</version>
++                <configuration>
++                    <argLine>--enable-native-access=ALL-UNNAMED</argLine>
++                </configuration>
++            </plugin>
++            <plugin>
++                <artifactId>maven-jar-plugin</artifactId>
++                <version>3.3.0</version>
++                <configuration>
++                    <archive>
++                        <manifest>
++                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
++                            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
++                        </manifest>
++                        <manifestEntries>
++                            <Automatic-Module-Name>org.xerial.snappy</Automatic-Module-Name>
++                            <Bundle-ActivationPolicy>lazy</Bundle-ActivationPolicy>
++                            <Bundle-Activator>org.xerial.snappy.SnappyBundleActivator</Bundle-Activator>
++                            <Bundle-Description>${project.description}</Bundle-Description>
++                            <Bundle-DocURL>http://www.xerial.org/</Bundle-DocURL>
++                            <Bundle-License>http://www.apache.org/licenses/LICENSE-2.0.txt</Bundle-License>
++                            <Bundle-ManifestVersion>2</Bundle-ManifestVersion>
++                            <Bundle-Name>${project.description}</Bundle-Name>
++                            <Bundle-NativeCode>org/xerial/snappy/native/Linux/${native.arch}/libsnappyjava.so;osname=linux;processor=${native.processors}</Bundle-NativeCode>
++                            <Bundle-SymbolicName>org.xerial.snappy.snappy-java</Bundle-SymbolicName>
++                            <Bundle-Vendor>${project.organization.name}</Bundle-Vendor>
++                            <Bundle-Version>${project.version}</Bundle-Version>
++                            <Export-Package>org.xerial.snappy;uses:="org.osgi.framework,org.xerial.snappy.buffer,org.xerial.snappy.pool";version="1.1.10",org.xerial.snappy.buffer;version="1.1.10",org.xerial.snappy.pool;version="1.1.10"</Export-Package>
++                            <Import-Package>org.osgi.framework;version="[1.5,2)"</Import-Package>
++                            <Private-Package>org.xerial.snappy.native,org.xerial.snappy.native.Linux.${native.arch}</Private-Package>
++                            <Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version=1.7))"</Require-Capability>
++                        </manifestEntries>
++                    </archive>
++                </configuration>
++            </plugin>
++        </plugins>
++    </build>
+     <dependencies>
+         <dependency>
+             <groupId>junit</groupId>
+@@ -50,23 +108,5 @@
+             <version>6.0.0</version>
+             <scope>provided</scope>
+         </dependency>
+-        <dependency>
+-            <groupId>com.github.sbt</groupId>
+-            <artifactId>junit-interface</artifactId>
+-            <version>0.13.3</version>
+-            <scope>test</scope>
+-        </dependency>
+-        <dependency>
+-            <groupId>org.apache.hadoop</groupId>
+-            <artifactId>hadoop-common</artifactId>
+-            <version>3.4.3</version>
+-            <scope>test</scope>
+-            <exclusions>
+-                <exclusion>
+-                    <groupId>org.xerial.snappy</groupId>
+-                    <artifactId>snappy-java</artifactId>
+-                </exclusion>
+-            </exclusions>
+-        </dependency>
+     </dependencies>
+-</project>
+\ No newline at end of file
++</project>

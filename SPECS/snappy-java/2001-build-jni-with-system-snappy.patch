@@ -1,0 +1,58 @@
+Subject: Build the JNI library offline with system Snappy
+
+--- a/Makefile
++++ b/Makefile
+@@ -14,3 +14,2 @@
+ SNAPPY_SRC_DIR:=$(TARGET)/snappy-$(SNAPPY_VERSION)
+-SNAPPY_SRC:=$(addprefix $(SNAPPY_SRC_DIR)/,$(SNAPPY_CC))
+ SNAPPY_GIT_REPO_URL:=https://github.com/google/snappy
+@@ -33,2 +32,3 @@
+ $(BITSHUFFLE_UNPACKED): $(BITSHUFFLE_ARCHIVE)
++	@mkdir -p $(TARGET)
+-	$(TAR) xvfz $< -C $(TARGET)
++	$(TAR) xvfz $< -C $(TARGET)
+@@ -42,5 +42,14 @@
+
+-SNAPPY_OBJ:=$(addprefix $(SNAPPY_OUT)/,$(patsubst %.cc,%.o,$(SNAPPY_CC)) $(patsubst %.c,%.o,$(BITSHUFFLE_C)) SnappyNative.o BitShuffleNative.o)
+-
++ifeq ($(USE_SYSTEM_SNAPPY),1)
++SNAPPY_CC:=
++CXXFLAGS:=$(RPM_OPT_FLAGS) -I$(JAVA_HOME)/include -I$(JAVA_HOME)/include/linux -I$(BITSHUFFLE_SRC_DIR) -fPIC -fvisibility=hidden -std=c++17 -DNDEBUG
++LINKFLAGS:=$(RPM_LD_FLAGS) -shared -lsnappy
++else
++SNAPPY_JNI_PREP:=$(SNAPPY_GIT_UNPACKED)
++SNAPPY_NATIVE_PREP:=snappy-header
+ CXXFLAGS:=$(CXXFLAGS) -I$(SNAPPY_SRC_DIR) -I$(SNAPPY_OUT) -I$(BITSHUFFLE_SRC_DIR)
++endif
++
++SNAPPY_SRC:=$(addprefix $(SNAPPY_SRC_DIR)/,$(SNAPPY_CC))
++SNAPPY_OBJ:=$(addprefix $(SNAPPY_OUT)/,$(patsubst %.cc,%.o,$(SNAPPY_CC)) $(patsubst %.c,%.o,$(BITSHUFFLE_C)) SnappyNative.o BitShuffleNative.o)
+
+@@ -90,3 +99,3 @@
+
+-jni-header: $(SNAPPY_GIT_UNPACKED) $(BITSHUFFLE_UNPACKED) $(SRC)/org/xerial/snappy/SnappyNative.h $(SRC)/org/xerial/snappy/BitShuffleNative.h
++jni-header: $(SNAPPY_JNI_PREP) $(BITSHUFFLE_UNPACKED) $(SRC)/org/xerial/snappy/SnappyNative.h $(SRC)/org/xerial/snappy/BitShuffleNative.h
+
+@@ -123,3 +132,3 @@
+
+-$(SNAPPY_OUT)/BitShuffleNative.o: $(SRC)/org/xerial/snappy/BitShuffleNative.cpp $(SRC)/org/xerial/snappy/BitShuffleNative.h
++$(SNAPPY_OUT)/BitShuffleNative.o: $(SRC)/org/xerial/snappy/BitShuffleNative.cpp $(SRC)/org/xerial/snappy/BitShuffleNative.h | $(BITSHUFFLE_UNPACKED)
+-	@mkdir -p $(@D)
++	@mkdir -p $(@D)
+@@ -129,2 +138,5 @@
+-	$(CXX) $(CXXFLAGS) -o $@ $+ $(LINKFLAGS)
++	$(CXX) $(CXXFLAGS) -o $@ $+ $(LINKFLAGS)
++ifeq ($(USE_SYSTEM_SNAPPY),1)
++	$(STRIP) --strip-unneeded $@
++else
+     # Workaround for strip Protocol error when using VirtualBox on Mac
+@@ -133,2 +145,3 @@
+-	cp /tmp/$(@F) $@
++	cp /tmp/$(@F) $@
++endif
+
+@@ -149,3 +162,3 @@
+
+-native: jni-header snappy-header $(NATIVE_DLL)
++native: jni-header $(SNAPPY_NATIVE_PREP) $(NATIVE_DLL)
+ native-nocmake: jni-header $(NATIVE_DLL)

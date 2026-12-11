@@ -1,0 +1,23 @@
+Subject: Accept improved compression while testing the original batching guarantee
+
+--- a/src/test/java/org/xerial/snappy/SnappyOutputStreamTest.java
++++ b/src/test/java/org/xerial/snappy/SnappyOutputStreamTest.java
+@@ -174,13 +174,11 @@
+         byte[] orig = CalgaryTest.readFile("alice29.txt");
+         // Compress the data once so that we know the expected size:
+         byte[] expectedCompressedData = compressAsChunks(orig, Integer.MAX_VALUE);
+-        // Hardcoding an expected compressed size here will catch regressions that lower the
+-        // compression quality:
+-        if(OSInfo.getArchName() == "aarch64")
+-            // Arm has a better compression ratio
+-            assertEquals(91051, expectedCompressedData.length);
+-        else
+-            assertEquals(91080, expectedCompressedData.length);
++        // Allow system Snappy releases to improve compression while retaining
++        // the existing compression quality limit.
++        int maxCompressedSize = "aarch64".equals(OSInfo.getArchName()) ? 91051 : 91080;
++        assertTrue("compressed size: " + expectedCompressedData.length,
++                expectedCompressedData.length <= maxCompressedSize);
+         // The chunk size should not affect the size of the compressed output:
+         int[] chunkSizes = new int[] {1, 100, 1023, 1024, 10000};
+         for (int chunkSize : chunkSizes) {
