@@ -1,0 +1,28 @@
+Manifest-Version: 1.0
+Bundle-Description: A Java DSL for synchronizing asynchronous operatio
+ ns
+Bundle-License: http://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-SymbolicName: org.awaitility
+Archiver-Version: Plexus Archiver
+Built-By: johan
+Bnd-LastModified: 1723019348909
+Bundle-ManifestVersion: 2
+Import-Package: org.awaitility.classpath,org.awaitility.constraint,org
+ .awaitility.core,org.awaitility.pollinterval,org.awaitility.reflect,o
+ rg.awaitility.reflect.exception,org.awaitility.spi,org.hamcrest;versi
+ on="[2.1,3)",org.hamcrest.core;version="[2.1,3)"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+Tool: Bnd-6.3.1.202206071316
+Export-Package: org.awaitility;uses:="org.awaitility.core,org.awaitili
+ ty.pollinterval,org.hamcrest";version="4.2.2",org.awaitility.classpat
+ h;version="4.2.2",org.awaitility.constraint;version="4.2.2",org.await
+ ility.core;uses:="org.awaitility.constraint,org.awaitility.pollinterv
+ al,org.hamcrest";version="4.2.2",org.awaitility.pollinterval;version=
+ "4.2.2",org.awaitility.reflect;uses:="org.awaitility.reflect.exceptio
+ n";version="4.2.2",org.awaitility.reflect.exception;version="4.2.2",o
+ rg.awaitility.spi;version="4.2.2"
+Bundle-Name: Awaitility
+Bundle-Version: 4.2.2
+Build-Jdk-Spec: 1.8
+Created-By: Apache Maven Bundle Plugin 5.1.9
+Build-Jdk: 1.8.0_312
