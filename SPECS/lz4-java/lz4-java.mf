@@ -1,0 +1,16 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: org.lz4.java
+Bundle-Description: Java bindings and pure Java implementations of LZ4 a
+ nd XXHash
+Bundle-DocURL: https://github.com/yawkat/lz4-java
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0
+Bundle-ManifestVersion: 2
+Bundle-Name: LZ4 Java Compression
+Bundle-SymbolicName: lz4-java
+Bundle-Version: 1.14.1
+Export-Package: net.jpountz.lz4;version="1.14.1";uses:="net.jpountz.xxhash"
+ ,net.jpountz.util;version="1.14.1",net.jpountz.xxhash;version="1.14.1"
+Import-Package: java.io,java.lang,java.lang.reflect,java.nio,java.util,
+ java.util.concurrent.locks,java.util.zip,sun.misc
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: The lz4-java authors
