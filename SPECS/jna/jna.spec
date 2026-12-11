@@ -22,6 +22,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  pkgconfig(libffi)
+BuildRequires:  pkgconfig(x11)
 Requires:       libffi%{?_isa}
 
 %description
