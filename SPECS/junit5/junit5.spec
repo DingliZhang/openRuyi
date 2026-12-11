@@ -96,6 +96,13 @@ done < %{SOURCE16}
 %pom_change_dep org.opentest4j:opentest4j org.opentest4j:opentest4j:1.3.0 junit-jupiter-api
 %pom_change_dep org.opentest4j:opentest4j org.opentest4j:opentest4j:1.3.0 junit-platform-engine
 
+# Gradle's publication POMs mark implementation dependencies as runtime.
+# Maven needs these APIs on the compile classpath for the suite sources.
+%pom_change_dep org.junit.platform:junit-platform-engine org.junit.platform:junit-platform-engine:1.9.3:compile junit-platform-suite-commons
+%pom_change_dep org.junit.platform:junit-platform-suite-api org.junit.platform:junit-platform-suite-api:1.9.3:compile junit-platform-suite-commons
+%pom_change_dep org.junit.platform:junit-platform-suite-commons org.junit.platform:junit-platform-suite-commons:1.9.3:compile junit-platform-suite-engine
+%pom_change_dep org.junit.platform:junit-platform-suite-commons org.junit.platform:junit-platform-suite-commons:1.9.3:compile junit-platform-runner
+
 # Preserve the Java 9 module discovery implementation in the multi-release JAR.
 %pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin:any junit-platform-commons '
 <executions>
