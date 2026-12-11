@@ -1,0 +1,91 @@
+Subject: Build the release JAR and its module metadata with Maven
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -33,7 +33,64 @@
+     </developers>
+     <properties>
+         <info.versionScheme>pvp</info.versionScheme>
++        <maven.compiler.release>8</maven.compiler.release>
++        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+     </properties>
++    <build>
++        <plugins>
++            <plugin>
++                <artifactId>maven-compiler-plugin</artifactId>
++                <version>3.12.1</version>
++                <executions>
++                    <execution>
++                        <id>compile-module-info</id>
++                        <phase>compile</phase>
++                        <goals>
++                            <goal>compile</goal>
++                        </goals>
++                        <configuration>
++                            <compileSourceRoots>
++                                <compileSourceRoot>${project.basedir}/src/main/java9</compileSourceRoot>
++                            </compileSourceRoots>
++                            <release>9</release>
++                            <compilerArgs>
++                                <arg>--patch-module</arg>
++                                <arg>com.github.luben.zstd_jni=${project.build.outputDirectory}</arg>
++                                <arg>--module-version</arg>
++                                <arg>${project.version}</arg>
++                            </compilerArgs>
++                        </configuration>
++                    </execution>
++                </executions>
++            </plugin>
++            <plugin>
++                <artifactId>maven-jar-plugin</artifactId>
++                <version>3.3.0</version>
++                <configuration>
++                    <archive>
++                        <manifest>
++                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
++                            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
++                        </manifest>
++                        <manifestEntries>
++                            <Bundle-Name>${project.name}</Bundle-Name>
++                            <Bundle-SymbolicName>com.github.luben.zstd-jni</Bundle-SymbolicName>
++                            <Bundle-Description>${project.description}</Bundle-Description>
++                            <Bundle-Vendor>${project.groupId}</Bundle-Vendor>
++                            <Bundle-License>https://opensource.org/licenses/BSD-2-Clause;description=BSD 2-Clause License</Bundle-License>
++                            <Bundle-Version>${bundle.version}</Bundle-Version>
++                            <Bundle-ManifestVersion>2</Bundle-ManifestVersion>
++                            <Bundle-NativeCode>linux/${native.arch}/libzstd-jni-${project.version}.so;osname=Linux;processor=${native.arch}</Bundle-NativeCode>
++                            <Export-Package>com.github.luben.zstd;version="${bundle.version}",com.github.luben.zstd.util;version="${bundle.version}"</Export-Package>
++                            <Import-Package>org.osgi.framework;resolution:=optional</Import-Package>
++                            <Private-Package>linux.${native.arch}</Private-Package>
++                            <Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version&gt;=1.8))"</Require-Capability>
++                        </manifestEntries>
++                    </archive>
++                </configuration>
++            </plugin>
++        </plugins>
++    </build>
+     <dependencies>
+         <dependency>
+             <groupId>org.scalatest</groupId>
+@@ -48,4 +105,4 @@
+             <scope>test</scope>
+         </dependency>
+     </dependencies>
+-</project>
+\ No newline at end of file
++</project>
+--- /dev/null
++++ b/src/main/java9/module-info.java
+@@ -0,0 +1,4 @@
++module com.github.luben.zstd_jni {
++    exports com.github.luben.zstd;
++    exports com.github.luben.zstd.util;
++}
+--- /dev/null
++++ b/src/main/java/com/github/luben/zstd/util/ZstdVersion.java
+@@ -0,0 +1,5 @@
++package com.github.luben.zstd.util;
++
++public class ZstdVersion {
++    public static final String VERSION = "@ZSTD_JNI_VERSION@";
++}
