@@ -37,7 +37,6 @@ build settings. This version can be installed alongside other releases.
 %mvn_compat_version org.apache:apache %{version}
 
 %files -f .mfiles
-%doc README.md
 %license LICENSE NOTICE
 
 %changelog
