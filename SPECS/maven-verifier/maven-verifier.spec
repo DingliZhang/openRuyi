@@ -40,6 +40,16 @@ files, artifact paths, and exit status.
 %prep
 %autosetup -n %{name}-%{upstream_version}
 
+# The source-release ZIP has the test launchers without executable mode bits.
+chmod +x src/test/resources/maven-home/bin/mvn \
+    src/test/resources/wrapper-project/{mvnw,mvnwDebug}
+
+# Exercise both embedded launchers offline with a self-contained project.
+%pom_remove_parent src/test/resources/pom.xml
+%pom_xpath_inject pom:project '<groupId>org.apache.maven.shared</groupId>' src/test/resources/pom.xml
+sed -i 's/"clean"}/"--offline", "validate"}/' \
+    src/test/java/org/apache/maven/shared/verifier/Embedded3xLauncherTest.java
+
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
