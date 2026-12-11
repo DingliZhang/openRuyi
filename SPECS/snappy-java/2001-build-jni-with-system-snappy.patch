@@ -58,8 +58,30 @@ Subject: Build the JNI library offline with system Snappy
 +	cp /tmp/$(@F) $@
 +endif
 
-@@ -149,3 +162,3 @@
+@@ -144,8 +157,10 @@
+
++ifndef snappy-jar-version
+ snappy-jar-version:=snappy-java-$(shell ./script/dynver.sh | cut -d'=' -f2 | sed 's/[ \"]//g')
++endif
+
+ jar-version:
+-	echo $(snappy-jar-version)
++	echo $(snappy-jar-version)
 
 -native: jni-header snappy-header $(NATIVE_DLL)
 +native: jni-header $(SNAPPY_NATIVE_PREP) $(NATIVE_DLL)
  native-nocmake: jni-header $(NATIVE_DLL)
+--- a/Makefile.common
++++ b/Makefile.common
+@@ -20,9 +20,11 @@
+ #$(shell mkdir -p lib)
+ #$(shell $(JAVAC) src/main/java/org/xerial/snappy/OSInfo.java -d lib)
+
++ifneq ($(USE_SYSTEM_SNAPPY),1)
+ OS_NAME := $(shell $(JAVA) -cp lib $(OSINFO_CLASS) --os)
+ OS_ARCH := $(shell $(JAVA) -cp lib $(OSINFO_CLASS) --arch)
+ LIB_FOLDER := $(shell $(JAVA) -cp lib $(OSINFO_CLASS))
++endif
+ IBM_JDK_LIB := lib/inc_ibm
+
+ ifeq ($(OS_NAME),Mac)
