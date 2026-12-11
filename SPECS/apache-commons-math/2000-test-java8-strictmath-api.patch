@@ -1,0 +1,67 @@
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Subject: [PATCH] Check FastMath against the Java 8 StrictMath API
+
+FastMath 3.6.1 implements the StrictMath API available at its release.
+Use the complete Java 8 public static signature list for the comparison
+so running the suite on a newer JDK keeps that coverage.
+
+Forwarded: not-needed
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: The Apache Software Foundation
+
+diff --git a/src/test/java/org/apache/commons/math3/util/FastMathTest.java b/src/test/java/org/apache/commons/math3/util/FastMathTest.java
+--- a/src/test/java/org/apache/commons/math3/util/FastMathTest.java
++++ b/src/test/java/org/apache/commons/math3/util/FastMathTest.java
+@@ -16,12 +16,19 @@
+  */
+ package org.apache.commons.math3.util;
+
++import java.io.BufferedReader;
++import java.io.IOException;
++import java.io.InputStreamReader;
++import java.lang.invoke.MethodType;
+ import java.lang.reflect.Method;
+ import java.lang.reflect.Modifier;
+ import java.lang.reflect.Type;
+ import java.math.BigDecimal;
+ import java.math.BigInteger;
+ import java.math.RoundingMode;
++import java.nio.charset.StandardCharsets;
++import java.util.Set;
++import java.util.TreeSet;
+
+ import org.apache.commons.math3.TestUtils;
+ import org.apache.commons.math3.dfp.Dfp;
+@@ -1371,9 +1378,29 @@
+     }
+
+     @Test
+-    public void checkMissingFastMathClasses() {
+-        boolean ok = compareClassMethods(StrictMath.class, FastMath.class);
+-        Assert.assertTrue("FastMath should implement all StrictMath methods", ok);
++    public void checkMissingFastMathClasses() throws IOException {
++        final Set<String> signatures = new TreeSet<String>();
++        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
++                FastMathTest.class.getResourceAsStream("strictmath-java8.methods"),
++                StandardCharsets.US_ASCII))) {
++            String signature;
++            while ((signature = reader.readLine()) != null) {
++                if (!signature.isEmpty() && !signature.startsWith("#")) {
++                    signatures.add(signature);
++                }
++            }
++        }
++        Assert.assertTrue("Java 8 signature list should include sin(double)", signatures.contains("sin(D)D"));
++
++        for (Method method : FastMath.class.getDeclaredMethods()) {
++            final int modifiers = method.getModifiers();
++            if (Modifier.isPublic(modifiers) && Modifier.isStatic(modifiers)) {
++                final String descriptor = MethodType.methodType(
++                        method.getReturnType(), method.getParameterTypes()).toMethodDescriptorString();
++                signatures.remove(method.getName() + descriptor);
++            }
++        }
++        Assert.assertTrue("Missing Java 8 StrictMath methods: " + signatures, signatures.isEmpty());
+     }
+
+     @Ignore
