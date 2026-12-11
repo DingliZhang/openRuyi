@@ -17,22 +17,21 @@ Source0:        %{url}/archive/refs/tags/r%{version}.tar.gz#/%{name}-%{version}.
 BuildArch:      noarch
 BuildSystem:    maven
 
-%patchlist
 # Upstream compatibility with JDKs that disable the SecurityManager.
 # https://github.com/junit-team/junit4/commit/6ba9c4dc1e71e9ceb2e35991e8fc0e4aee69ad6e
-1000-Remove-SecurityManager-from-command-line-tests.patch
+Patch0:         1000-Remove-SecurityManager-from-command-line-tests.patch
 
 # Debian compatibility fix for Hamcrest.
 # https://sources.debian.org/patches/junit4/4.13.2-6/
-2000-hamcrest-compatibility.patch
+Patch1:         2000-hamcrest-compatibility.patch
 
 # Debian compatibility fix for the ThreadGroup API.
 # https://sources.debian.org/patches/junit4/4.13.2-6/
-2001-java21-compatibility.patch
+Patch2:         2001-java21-compatibility.patch
 
 # Hamcrest 2.1 removed its build-time Factory annotation.
 # https://github.com/hamcrest/JavaHamcrest/blob/v3.0/CHANGES.md
-2002-remove-obsolete-hamcrest-factory-annotations.patch
+Patch3:         2002-remove-obsolete-hamcrest-factory-annotations.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -- -DjdkVersion=1.8 -Dmaven.compiler.release=8
