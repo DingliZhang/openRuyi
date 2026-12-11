@@ -6,11 +6,15 @@ Subject: Build the JNI library offline with system Snappy
  SNAPPY_SRC_DIR:=$(TARGET)/snappy-$(SNAPPY_VERSION)
 -SNAPPY_SRC:=$(addprefix $(SNAPPY_SRC_DIR)/,$(SNAPPY_CC))
  SNAPPY_GIT_REPO_URL:=https://github.com/google/snappy
-@@ -33,2 +32,3 @@
+@@ -33,5 +32,6 @@
  $(BITSHUFFLE_UNPACKED): $(BITSHUFFLE_ARCHIVE)
-+	@mkdir -p $(TARGET)
 -	$(TAR) xvfz $< -C $(TARGET)
+-	touch $@
++	@mkdir -p $(TARGET)
 +	$(TAR) xvfz $< -C $(TARGET)
++	touch $@
+
+ $(BITSHUFFLE_SRC): $(BITSHUFFLE_UNPACKED)
 @@ -42,5 +42,14 @@
 
 -SNAPPY_OBJ:=$(addprefix $(SNAPPY_OUT)/,$(patsubst %.cc,%.o,$(SNAPPY_CC)) $(patsubst %.c,%.o,$(BITSHUFFLE_C)) SnappyNative.o BitShuffleNative.o)
@@ -33,12 +37,15 @@ Subject: Build the JNI library offline with system Snappy
 -jni-header: $(SNAPPY_GIT_UNPACKED) $(BITSHUFFLE_UNPACKED) $(SRC)/org/xerial/snappy/SnappyNative.h $(SRC)/org/xerial/snappy/BitShuffleNative.h
 +jni-header: $(SNAPPY_JNI_PREP) $(BITSHUFFLE_UNPACKED) $(SRC)/org/xerial/snappy/SnappyNative.h $(SRC)/org/xerial/snappy/BitShuffleNative.h
 
-@@ -123,3 +132,3 @@
+@@ -123,5 +132,5 @@
 
 -$(SNAPPY_OUT)/BitShuffleNative.o: $(SRC)/org/xerial/snappy/BitShuffleNative.cpp $(SRC)/org/xerial/snappy/BitShuffleNative.h
-+$(SNAPPY_OUT)/BitShuffleNative.o: $(SRC)/org/xerial/snappy/BitShuffleNative.cpp $(SRC)/org/xerial/snappy/BitShuffleNative.h | $(BITSHUFFLE_UNPACKED)
 -	@mkdir -p $(@D)
+-	$(CXX) $(CXXFLAGS) -c $< -o $@
++$(SNAPPY_OUT)/BitShuffleNative.o: $(SRC)/org/xerial/snappy/BitShuffleNative.cpp $(SRC)/org/xerial/snappy/BitShuffleNative.h | $(BITSHUFFLE_UNPACKED)
 +	@mkdir -p $(@D)
++	$(CXX) $(CXXFLAGS) -c $< -o $@
+
 @@ -129,2 +138,5 @@
 -	$(CXX) $(CXXFLAGS) -o $@ $+ $(LINKFLAGS)
 +	$(CXX) $(CXXFLAGS) -o $@ $+ $(LINKFLAGS)
