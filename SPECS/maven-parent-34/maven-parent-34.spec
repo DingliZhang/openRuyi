@@ -56,7 +56,6 @@ cp -p maven-plugins/pom.xml maven-plugins/pom.xml.for-consumers
 mv maven-plugins/pom.xml.for-consumers maven-plugins/pom.xml
 
 %files -f .mfiles
-%doc README.md
 %license LICENSE NOTICE
 
 %changelog
