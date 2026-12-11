@@ -24,7 +24,7 @@ VCS:            git:https://github.com/luben/zstd-jni.git
 #!RemoteAsset:  sha256:ff3a5989d1e0f0b51aa3087e276080be97679d0ace64c6f9c195116a5fcd6d28
 Source0:        https://codeload.github.com/luben/zstd-jni/tar.gz/refs/tags/v%{upstream_version}#/%{name}-%{upstream_version}.tar.gz
 #!RemoteAsset:  sha256:794d9b995ed59165c54243dcc73fe9483d7fe1af7fb80fcd89a5ae5b693f3eb7
-Source1:        https://repo.maven.apache.org/maven2/com/github/luben/zstd-jni/%{upstream_version}/zstd-jni-%{upstream_version}.pom
+Source1:        https://maven.aliyun.com/repository/central/com/github/luben/zstd-jni/%{upstream_version}/zstd-jni-%{upstream_version}.pom
 Source2:        ZstdSmoke.java
 
 BuildSystem:    maven
