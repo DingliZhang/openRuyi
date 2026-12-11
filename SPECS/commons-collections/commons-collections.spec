@@ -24,6 +24,7 @@ BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.commons:commons-parent:pom:39)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
+BuildRequires:  unzip
 
 %description
 Apache Commons Collections 3 extends the Java Collections Framework
@@ -79,7 +80,7 @@ Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.7))"
 MANIFEST
 
 %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin . \
-    '<executions><execution><id>test-classes</id><phase>package</phase><goals><goal>test-jar</goal></goals></execution></executions>'
+    '<executions><execution><id>test-classes</id><phase>package</phase><goals><goal>test-jar</goal></goals><configuration><archive combine.self="override"><manifest><addDefaultEntries>false</addDefaultEntries></manifest></archive></configuration></execution></executions>'
 
 %mvn_package :%{name}:jar:tests: tests
 
@@ -87,6 +88,8 @@ MANIFEST
 test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
 jar tf target/%{name}-%{version}-tests.jar > test-jar-contents
 grep -Fx org/apache/commons/collections/TestAllPackages.class test-jar-contents
+unzip -p target/%{name}-%{version}-tests.jar META-INF/MANIFEST.MF > tests-manifest
+test -z "$(sed -n '/^Bundle-SymbolicName:/p' tests-manifest)"
 test -s target/%{name}-testframework-%{version}.jar
 
 %files -f .mfiles
