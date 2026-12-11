@@ -1,0 +1,25 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: org.osgi.service.resolver
+Bundle-Copyright: Copyright (c) OSGi Alliance (2000, 2020). All Rights
+  Reserved.
+Bundle-Description: OSGi Companion Code for org.osgi.service.resolver
+  Version 1.1.1
+Bundle-Developers: osgi; email=info@osgi.org; name="OSGi Alliance"; or
+ ganization="OSGi Alliance"; organizationUrl=https://www.osgi.org/
+Bundle-DocURL: https://www.osgi.org/
+Bundle-License: Apache-2.0; link="https://www.apache.org/licenses/LICE
+ NSE-2.0"; description="Apache License, Version 2.0"
+Bundle-ManifestVersion: 2
+Bundle-Name: org.osgi:org.osgi.service.resolver
+Bundle-SCM: url=https://osgi.org/gitweb/build.git, connection=scm:git:
+ https://osgi.org/git/build.git, developerConnection=scm:git:https://o
+ sgi.org/git/build.git, tag=r8-core-final
+Bundle-SymbolicName: org.osgi.service.resolver
+Bundle-Vendor: OSGi Alliance https://www.osgi.org/
+Bundle-Version: 1.1.1.202007221806
+Export-Package: org.osgi.service.resolver;version="1.1.1";uses:="org.o
+ sgi.resource"
+Import-Package: org.osgi.resource;version="[1.0,2)"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: OSGi Alliance
