@@ -1,0 +1,70 @@
+Keep test-owned Mockito state and diagnostic locations independent of the runner
+
+Clear the intentionally incomplete stubbing after the expected failure is
+checked. Supply explicit test locations to the formatting fixture.
+
+--- a/src/test/java/org/mockito/internal/junit/JUnitRuleTest.java
++++ b/src/test/java/org/mockito/internal/junit/JUnitRuleTest.java
+@@ -4,9 +4,11 @@
+  */
+ package org.mockito.internal.junit;
+
++import static org.assertj.core.api.Assertions.assertThat;
+ import static org.junit.Assert.assertTrue;
+ import static org.mockito.Mockito.mockingDetails;
+ import static org.mockito.Mockito.when;
++import static org.mockito.internal.progress.ThreadSafeMockingProgress.mockingProgress;
+
+ import org.junit.Rule;
+ import org.junit.Test;
+@@ -46,7 +48,14 @@
+         // This intended behavior is questionable
+         // However, it was like that since the beginning of JUnit rule support
+         // Users never questioned this behavior. Hence, let's stick to it unless we have more data
+-        rule.expectFailure(RuntimeException.class, "foo");
++        rule.expectFailure(
++                failure -> {
++                    try {
++                        assertThat(failure).isExactlyInstanceOf(RuntimeException.class).hasMessage("foo");
++                    } finally {
++                        mockingProgress().reset();
++                    }
++                });
+
+         Mockito.when(mock.simpleMethod()); // <--- unfinished stubbing
+         throw new RuntimeException("foo"); // <--- some failure
+--- a/src/test/java/org/mockito/internal/junit/UnusedStubbingsTest.java
++++ b/src/test/java/org/mockito/internal/junit/UnusedStubbingsTest.java
+@@ -42,26 +42,21 @@
+                         Arrays.asList(
+                                 new StubbedInvocationMatcher(
+                                         doesNothing(),
+-                                        new InvocationBuilder().toInvocationMatcher(),
++                                        new InvocationBuilder().location("-> at User.first(User.java:1)").toInvocationMatcher(),
+                                         null),
+                                 new StubbedInvocationMatcher(
+                                         doesNothing(),
+-                                        new InvocationBuilder().toInvocationMatcher(),
++                                        new InvocationBuilder().location("-> at User.second(User.java:2)").toInvocationMatcher(),
+                                         null)));
+
+         // when
+         stubbings.format("MyTest.myTestMethod", logger);
+
+         // then
+-        assertThat(filterLineNo(logger.getLoggedInfo()))
+-                .isIn(
++        assertThat(logger.getLoggedInfo())
++                .isEqualTo(
+                         "[MockitoHint] MyTest.myTestMethod (see javadoc for MockitoHint):\n"
+-                                + // Java <9
+-                                "[MockitoHint] 1. Unused -> at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n"
+-                                + "[MockitoHint] 2. Unused -> at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n",
+-                        "[MockitoHint] MyTest.myTestMethod (see javadoc for MockitoHint):\n"
+-                                + // Java 9
+-                                "[MockitoHint] 1. Unused -> at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n"
+-                                + "[MockitoHint] 2. Unused -> at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n");
++                                + "[MockitoHint] 1. Unused -> at User.first(User.java:1)\n"
++                                + "[MockitoHint] 2. Unused -> at User.second(User.java:2)\n");
+     }
+ }

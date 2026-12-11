@@ -1,0 +1,19 @@
+Take the stubbing snapshot while holding the lock used by writers
+
+Match the upstream getStubbingsAscending() implementation. The 4.11.0
+concurrent deep-stub test can otherwise fail during LinkedList.toArray().
+
+--- a/src/main/java/org/mockito/internal/stubbing/InvocationContainerImpl.java
++++ b/src/main/java/org/mockito/internal/stubbing/InvocationContainerImpl.java
+@@ -154,7 +154,10 @@
+      * Stubbings in ascending order, most recent last
+      */
+     public Collection<Stubbing> getStubbingsAscending() {
+-        List<Stubbing> result = new LinkedList<>(stubbed);
++        List<Stubbing> result;
++        synchronized (stubbed) {
++            result = new LinkedList<>(stubbed);
++        }
+         Collections.reverse(result);
+         return result;
+     }

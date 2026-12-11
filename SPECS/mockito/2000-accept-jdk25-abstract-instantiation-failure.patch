@@ -1,0 +1,30 @@
+Test both JDK reflection representations of abstract-class instantiation failure
+
+OpenJDK 25 reports InstantiationException through the Objenesis reflection
+wrapper. Keep the check for the direct InstantiationError and still verify
+Mockito's stubbing state after the error.
+
+--- a/src/test/java/org/mockitousage/stubbing/StubbingWithBadThrowablesTest.java
++++ b/src/test/java/org/mockitousage/stubbing/StubbingWithBadThrowablesTest.java
+@@ -11,6 +11,7 @@
+ import org.assertj.core.api.Assertions;
+ import org.assertj.core.api.ThrowableAssert;
+ import org.junit.Test;
++import org.objenesis.ObjenesisException;
+ import org.mockito.Mock;
+ import org.mockito.Mockito;
+ import org.mockitoutil.TestBase;
+@@ -29,8 +30,11 @@
+                                 doThrow(UninstantiableException.class).when(mock).clear();
+                             }
+                         })
+-                .isInstanceOf(
+-                        InstantiationError.class); // because the exception cannot be instantiated
++                .satisfiesAnyOf(
++                        failure -> Assertions.assertThat(failure).isInstanceOf(InstantiationError.class),
++                        failure -> Assertions.assertThat(failure)
++                                .isInstanceOf(ObjenesisException.class)
++                                .hasRootCauseInstanceOf(InstantiationException.class));
+
+         // ensure that the state is cleaned
+         Mockito.validateMockitoUsage();
