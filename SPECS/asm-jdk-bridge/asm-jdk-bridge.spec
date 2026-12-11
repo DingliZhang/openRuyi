@@ -11,6 +11,9 @@ License:        Apache-2.0
 URL:            https://github.com/raphw/asm-jdk-bridge
 #!RemoteAsset:  sha256:1bc90509f89d74d80316cccdf0e7fcc870d2f3847e294945d2d9da7013630f32
 Source0:        %{url}/archive/refs/tags/asm-jdk-bridge-parent-%{version}.tar.gz#/%{name}-%{version}.tar.gz
+# Backport upstream handling of custom Code attributes on JDK 25.
+# https://github.com/raphw/asm-jdk-bridge/commit/b837bcf1c4dc025a0845a3b6cb9930b8181c1ba1
+Patch0:         2000-handle-jdk25-custom-code-attributes.patch
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -26,7 +29,7 @@ the OpenJDK class-file API. The JAR contains the Java 24 implementation
 and a module descriptor for Java 9 and later.
 
 %prep
-%autosetup -n asm-jdk-bridge-asm-jdk-bridge-parent-%{version}
+%autosetup -n asm-jdk-bridge-asm-jdk-bridge-parent-%{version} -p1
 # Remove the external publication parent and its release-only targets.
 %pom_remove_parent
 %pom_remove_plugin -r :maven-javadoc-plugin
