@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MulanPSL-2.0
+junit-platform-commons 1.9.3 org.junit.platform.commons
+junit-platform-engine 1.9.3 org.junit.platform.engine
+junit-platform-launcher 1.9.3 org.junit.platform.launcher
+junit-platform-suite-api 1.9.3 org.junit.platform.suite.api
+junit-platform-suite-commons 1.9.3 org.junit.platform.suite.commons
+junit-platform-suite-engine 1.9.3 org.junit.platform.suite.engine
+junit-platform-suite 1.9.3 org.junit.platform.suite
+junit-platform-runner 1.9.3 org.junit.platform.runner
+junit-jupiter-api 5.9.3 org.junit.jupiter.api
+junit-jupiter-engine 5.9.3 org.junit.jupiter.engine
+junit-jupiter-params 5.9.3 org.junit.jupiter.params
+junit-jupiter-migrationsupport 5.9.3 org.junit.jupiter.migrationsupport
+junit-vintage-engine 5.9.3 org.junit.vintage.engine
+junit-jupiter 5.9.3 org.junit.jupiter
