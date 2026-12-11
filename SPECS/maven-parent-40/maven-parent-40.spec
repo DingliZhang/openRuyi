@@ -37,12 +37,20 @@ for plugin in maven-checkstyle-plugin maven-enforcer-plugin apache-rat-plugin; d
     %pom_xpath_remove -rf "pom:build/pom:plugins/pom:plugin[pom:artifactId='$plugin']"
 done
 
+# The parent POM itself has no Mojo sources. Restore its configured plugin
+# for inheriting projects before installing the POM.
+cp -p maven-plugins/pom.xml maven-plugins/pom.xml.for-consumers
+%pom_xpath_remove "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-plugin-plugin']" maven-plugins
+
 %mvn_compat_version org.apache.maven:maven-parent %{version}
 %mvn_compat_version org.apache.maven.extensions:maven-extensions %{version}
 %mvn_compat_version org.apache.maven.plugins:maven-plugins %{version}
 %mvn_compat_version org.apache.maven.shared:maven-shared-components %{version}
 %mvn_compat_version org.apache.maven.skins:maven-skins %{version}
 %mvn_compat_version org.apache.maven.doxia:doxia-tools %{version}
+
+%build -a
+mv maven-plugins/pom.xml.for-consumers maven-plugins/pom.xml
 
 %files -f .mfiles
 %doc README.md
