@@ -96,7 +96,6 @@ BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.hamcrest:hamcrest-library)
-BuildRequires:  mvn(org.javacc.plugin:javacc-maven-plugin)
 BuildRequires:  mvn(org.mockito:mockito-core)
 %endif
 
@@ -156,6 +155,9 @@ for module in ipc ipc-jetty ipc-netty tools mapred protobuf thrift grpc; do
 done
 %pom_disable_module avro lang/java/trevni
 %pom_disable_module doc lang/java/trevni
+
+# Generate the same IDL parser with the JavaCC release installed by RPM.
+%pom_remove_plugin org.javacc.plugin:javacc-maven-plugin lang/java/compiler
 %endif
 
 %build -p
@@ -167,6 +169,10 @@ done
 %mvn_package :avro-integration-test __noinstall
 %mvn_package :avro-codegen-test __noinstall
 %mvn_package :avro-test-custom-conversions __noinstall
+javacc_dir=lang/java/compiler/target/generated-sources/javacc/org/apache/avro/compiler/idl
+install -d "$javacc_dir"
+java -cp "$(xmvn-resolve net.java.dev.javacc:javacc)" javacc -OUTPUT_DIRECTORY="$javacc_dir" \
+    lang/java/compiler/src/main/javacc/org/apache/avro/compiler/idl/idl.jj
 %endif
 %if "%{flavor}" == "mapred"
 %mvn_package :trevni-java __noinstall
