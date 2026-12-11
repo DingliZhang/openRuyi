@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+// SPDX-License-Identifier: MulanPSL-2.0
+
+syntax = "proto3";
+
+package openruyi.probe;
+
+option java_outer_classname = "WireProbe";
+
+message Record {
+  string name = 1;
+  int32 count = 2;
+}
