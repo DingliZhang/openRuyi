@@ -92,8 +92,9 @@ install -Dpm0644 src/google/protobuf/descriptor.proto %{buildroot}%{protoc_dir}/
 
 %check
 protoc=%{buildroot}%{_libexecdir}/protobuf2/protoc
+schemas=%{buildroot}%{protoc_dir}/include
 test "$("$protoc" --version)" = "libprotoc %{version}"
-"$protoc" -I %{buildroot}%{protoc_dir}/include --descriptor_set_out=descriptor.pb google/protobuf/descriptor.proto
+"$protoc" -I "$schemas" --descriptor_set_out=descriptor.pb "$schemas/google/protobuf/descriptor.proto"
 test -s descriptor.pb
 
 %files compiler
