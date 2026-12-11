@@ -37,6 +37,10 @@ Felix components and plugins.
 
 %pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-enforcer-plugin']" pom
 %pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']" pom
+# This package includes the upstream licensing files directly.
+%pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='ianal-maven-plugin']" pom
+# The SSH Wagon extension is used to publish releases.
+%pom_xpath_remove -f "pom:build/pom:extensions/pom:extension[pom:artifactId='wagon-ssh']" pom
 %mvn_compat_version org.apache.felix:felix-parent %{version}
 
 %files -f .mfiles

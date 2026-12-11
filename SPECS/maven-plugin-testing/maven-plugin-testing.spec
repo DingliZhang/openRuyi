@@ -15,6 +15,8 @@ URL:            https://maven.apache.org/plugin-testing/
 VCS:            git:https://github.com/apache/maven-plugin-testing.git
 #!RemoteAsset:  sha256:e59a7fc8179f0cd659875d94c396020a66f1c8c2b716c00ef9d39623b2926f97
 Source0:        https://archive.apache.org/dist/maven/plugin-testing/%{name}-%{version}-source-release.zip
+# Match the repository and collector interfaces in the packaged Maven 3.9.
+Patch0:         2000-adapt-harness-to-maven-3.9.patch
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -50,9 +52,11 @@ Apache Maven Plugin Testing provides a Maven project and plugin container
 for running unit tests on Maven Mojos.
 
 %prep
-%autosetup
+%autosetup -p1
 
 %pom_remove_plugin :maven-enforcer-plugin
+# Site publication is separate from building the test harness.
+%pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin :maven-source-plugin maven-plugin-testing-harness
 %pom_change_dep -r org.apache.maven:maven-aether-provider org.apache.maven:maven-resolver-provider:3.9.11:provided
 
