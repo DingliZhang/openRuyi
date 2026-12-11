@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Bundle-License: http://www.apache.org/licenses/LICENSE-2.0.html
+Bundle-ManifestVersion: 2
+Bundle-Version: 3.2.6
+Bundle-Description: JVM management and runtime gauges for Dropwizard Metrics
+Bundle-Name: JVM Integration for Metrics
+Bundle-SymbolicName: io.dropwizard.metrics.jvm
+Export-Package: com.codahale.metrics.jvm;uses:="org.slf4j,javax.management,
+ com.codahale.metrics";version="3.2.6"
+Import-Package: com.codahale.metrics;version="[3.2,4)",javax.management,
+ org.slf4j;version="[1.6.0,2.0.0)"
+Implementation-Title: JVM Integration for Metrics
+Implementation-Version: 3.2.6
