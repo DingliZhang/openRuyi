@@ -1,0 +1,37 @@
+Subject: Select Arabic-Indic numbers in parser tests
+
+Tests use Arabic-Indic digits, signs and separators. Request that numbering
+system explicitly because newer CLDR releases use Latin as the default for ar.
+Upstream: Downstream test adaptation.
+
+--- a/fastdoubleparser-dev/src/test/java/ch.randelshofer.fastdoubleparser/ch/randelshofer/fastdoubleparser/ConfigurableDoubleParserTest.java
++++ b/fastdoubleparser-dev/src/test/java/ch.randelshofer.fastdoubleparser/ch/randelshofer/fastdoubleparser/ConfigurableDoubleParserTest.java
+@@ -88,7 +88,7 @@
+     public List<DynamicNode> dynamicTests_parseDouble_Localized() {
+         List<DynamicNode> list = new ArrayList<>();
+         for (Locale locale : new Locale[]{
+-                new Locale("ar"),
++                Locale.forLanguageTag("ar-u-nu-arab"),
+                 new Locale("de,CH"),
+                 new Locale("fi"),
+                 new Locale("fr", "FR"),
+--- a/fastdoubleparser-dev/src/test/java/ch.randelshofer.fastdoubleparser/ch/randelshofer/fastdoubleparser/ConfigurableDoubleParserTestDataFactory.java
++++ b/fastdoubleparser-dev/src/test/java/ch.randelshofer.fastdoubleparser/ch/randelshofer/fastdoubleparser/ConfigurableDoubleParserTestDataFactory.java
+@@ -165,7 +165,7 @@
+
+     public static List<NumberTestData> createArabianNumberFormatSymbolsTestData() {
+         List<NumberTestData> list = new ArrayList<>();
+-        Locale locale = new Locale("ar");
++        Locale locale = Locale.forLanguageTag("ar-u-nu-arab");
+         DecimalFormatSymbols dfs = DecimalFormatSymbols.getInstance(
+                 locale
+         );
+@@ -182,7 +182,7 @@
+
+     public static List<NumberTestData> createCustomArabianNumberFormatSymbolsTestData() {
+         List<NumberTestData> list = new ArrayList<>();
+-        Locale locale = new Locale("ar");
++        Locale locale = Locale.forLanguageTag("ar-u-nu-arab");
+         DecimalFormatSymbols dfs = DecimalFormatSymbols.getInstance(
+                 locale
+         );
