@@ -17,7 +17,7 @@
 Name:           avro12%{?avro_flavor_suffix}
 Version:        1.12.1
 Release:        %autorelease
-Summary:        Apache Avro Java serialization system%{?suffix: (%{flavor})}
+Summary:        Apache Avro Java serialization system%{?avro_flavor_suffix: (%{flavor})}
 License:        Apache-2.0
 URL:            https://avro.apache.org/
 VCS:            git:https://github.com/apache/avro.git
