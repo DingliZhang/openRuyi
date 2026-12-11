@@ -20,7 +20,7 @@ Source3:        MetricsCoreSmoke.java
 BuildArch:      noarch
 BuildSystem:    maven
 # The upstream unit suite requires AssertJ and Mockito.
-BuildOption(build):  -fj -- -Dmaven.compiler.release=8
+BuildOption(build):  -fj -- -Dmaven.compiler.release=8 -Dmaven.compiler.parameters=true
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  javapackages-tools

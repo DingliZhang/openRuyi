@@ -7,6 +7,7 @@
  */
 
 import com.codahale.metrics.Counter;
+import com.codahale.metrics.DefaultSettableGauge;
 import com.codahale.metrics.Gauge;
 import com.codahale.metrics.Histogram;
 import com.codahale.metrics.Meter;
@@ -14,7 +15,11 @@ import com.codahale.metrics.MetricRegistry;
 import com.codahale.metrics.Timer;
 
 public class MetricsCoreSmoke {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws ReflectiveOperationException {
+        if (!DefaultSettableGauge.class.getConstructor(Object.class).getParameters()[0].isNamePresent()) {
+            throw new AssertionError("Metrics constructor parameter metadata is missing");
+        }
+
         MetricRegistry registry = new MetricRegistry();
         Counter counter = registry.counter("count");
         counter.inc(3);

@@ -24,6 +24,9 @@ import javax.management.ObjectName;
 
 public class MetricsReportersSmoke {
     public static void main(String[] args) throws Exception {
+        check(JmxReporter.class.getMethod("forRegistry", MetricRegistry.class).getParameters()[0].isNamePresent(),
+                "JMX reporter parameter metadata");
+
         MetricRegistry registry = new MetricRegistry();
         registry.counter("requests").inc(4);
         registry.registerAll(new JvmAttributeGaugeSet());
