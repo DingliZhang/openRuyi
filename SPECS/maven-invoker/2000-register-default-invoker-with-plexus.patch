@@ -1,0 +1,16 @@
+Subject: Preserve the release Plexus component registration
+
+--- /dev/null
++++ b/src/main/resources/META-INF/plexus/components.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<!-- Registration declared by the DefaultInvoker source. -->
++<component-set>
++  <components>
++    <component>
++      <role>org.apache.maven.shared.invoker.Invoker</role>
++      <role-hint>default</role-hint>
++      <implementation>org.apache.maven.shared.invoker.DefaultInvoker</implementation>
++    </component>
++  </components>
++</component-set>
