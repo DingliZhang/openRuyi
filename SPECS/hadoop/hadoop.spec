@@ -11,6 +11,8 @@
 %global jersey_version  2.46
 %global avro_version    1.11.5
 %global thirdparty_version 1.5.0
+%global hbase_version   2.6.7
+%global flavor          @BUILD_FLAVOR@%{nil}
 
 Name:           hadoop
 Version:        3.5.0
@@ -28,6 +30,21 @@ Patch0:         2000-use-system-googletest.patch
 Patch1:         2001-honor-source-date-epoch.patch
 
 BuildSystem:    maven
+%if "%{flavor}" == "timeline-hbase"
+BuildArch:      noarch
+BuildOption(build):  -j -- -DskipTests -pl :hadoop-yarn-server-timelineservice-hbase,:hadoop-yarn-server-timelineservice-hbase-common,:hadoop-yarn-server-timelineservice-hbase-client,:hadoop-yarn-server-timelineservice-hbase-server,:hadoop-yarn-server-timelineservice-hbase-server-2,:hadoop-yarn-server-timelineservice-hbase-tests
+
+BuildRequires:  hadoop = %{version}
+BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.hbase:hbase-client:%{hbase_version})
+BuildRequires:  mvn(org.apache.hbase:hbase-common:%{hbase_version})
+BuildRequires:  mvn(org.apache.hbase:hbase-server:%{hbase_version})
+BuildRequires:  mvn(org.apache.hbase:hbase-server::tests:%{hbase_version})
+BuildRequires:  mvn(org.apache.hbase:hbase-shaded-client-byo-hadoop:%{hbase_version})
+BuildRequires:  mvn(org.apache.hbase:hbase-testing-util:%{hbase_version})
+BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+%else
 # Compile and package the upstream test fixtures used by downstream projects.
 BuildOption(build):  -j -- -Pdist,native,non-x86_64,!x86_64 -Dtar -DskipTests -Dprotobuf.compiler.version=PATH -Drequire.openssl -Drequire.snappy -Drequire.zstd -Dos.detected.classifier=linux-%{_arch}
 
@@ -78,7 +95,7 @@ BuildRequires:  mvn(dnsjava:dnsjava)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(io.netty:netty-all) = 4.1.130.Final
 BuildRequires:  mvn(io.netty:netty-handler) = 4.1.130.Final
-BuildRequires:  mvn(io.netty:netty-transport-native-epoll:jar:linux-%{_arch}:)
+BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_arch}:)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api)
 BuildRequires:  mvn(jakarta.json:jakarta.json-api)
 BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
@@ -122,7 +139,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-war-plugin)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
-BuildRequires:  mvn(org.apache.zookeeper:zookeeper:jar:tests:)
+BuildRequires:  mvn(org.apache.zookeeper:zookeeper::tests:)
 BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
@@ -149,7 +166,7 @@ BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server) = %{jersey_version}
 BuildRequires:  mvn(org.glassfish.jersey.inject:jersey-hk2) = %{jersey_version}
 BuildRequires:  mvn(org.glassfish:javax.json)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
-BuildRequires:  mvn(org.hsqldb:hsqldb:jar:jdk8:)
+BuildRequires:  mvn(org.hsqldb:hsqldb::jdk8:)
 BuildRequires:  mvn(org.jsonschema2pojo:jsonschema2pojo-core)
 BuildRequires:  mvn(org.jsonschema2pojo:jsonschema2pojo-maven-plugin)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
@@ -164,11 +181,22 @@ BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 
 Requires:       java-25-openjdk-headless
+%endif
 
 %description
 Apache Hadoop provides the Hadoop Distributed File System, the YARN resource
 manager, and MapReduce. This package contains the services, command-line tools,
 and native libraries.
+
+%if "%{flavor}" == "timeline-hbase"
+%package        timeline-hbase
+Summary:        HBase storage for the YARN Timeline Service
+Requires:       %{name} = %{version}
+
+%description    timeline-hbase
+HBase client and server integrations and coprocessor artifacts for the YARN
+Timeline Service.
+%else
 
 %package        client-libs
 Summary:        Shaded Apache Hadoop Java client API and runtime
@@ -187,10 +215,15 @@ Requires:       %{name}-client-libs = %{version}-%{release}
 %description    client-minicluster
 The Apache Hadoop client MiniCluster for integration tests against the shaded
 client API and runtime.
+%endif
 
 %prep
 %autosetup -n hadoop-%{version}-src -p1
 
+%if "%{flavor}" == "timeline-hbase"
+# The HBase adapter builds against released Hadoop and HBase RPMs.
+%pom_xpath_set pom:properties/pom:hbase.version %{hbase_version} hadoop-project
+%else
 # Optional cloud connectors and the HBase timeline storage use their own
 # dependency sets. The main reactor keeps the HDFS and YARN servers and clients.
 %pom_disable_module hadoop-cloud-storage-project
@@ -211,6 +244,7 @@ done
 # The CSI module uses a separate gRPC code generator and native closure.
 %pom_disable_module hadoop-yarn-csi "$yarn_dir"
 %pom_remove_dep org.apache.hadoop:hadoop-yarn-csi hadoop-yarn-project
+%endif
 
 # POMs for the optional JavaScript UIs are retained. Their npm profiles are
 # inactive in the RPM build.
@@ -230,6 +264,19 @@ done
     '<protocExecutable>${protoc.path}</protocExecutable>' hadoop-project
 
 %build -p
+%mvn_compat_version 'org.apache.hadoop:*' %{version}
+%if "%{flavor}" == "timeline-hbase"
+%mvn_package ':hadoop-yarn-server-timelineservice-hbase*' timeline-hbase
+
+%check
+timeline=hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase
+test -s "$timeline/hadoop-yarn-server-timelineservice-hbase-client/target/hadoop-yarn-server-timelineservice-hbase-client-%{version}.jar"
+test -s "$timeline/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/target/hadoop-yarn-server-timelineservice-hbase-server-2-%{version}.jar"
+
+%files timeline-hbase -f .mfiles-timeline-hbase
+%doc README.txt
+%license LICENSE.txt NOTICE.txt LICENSE-binary NOTICE-binary licenses-binary/
+%else
 %set_build_flags
 export JAVA_HOME=%{java_home}
 export PROTOBUF_HOME=%{protobuf_home}
@@ -237,7 +284,6 @@ export HADOOP_PROTOC_PATH=%{_libexecdir}/protobuf25/protoc
 export PATH=%{protobuf_home}/bin:$PATH
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
-%mvn_compat_version 'org.apache.hadoop:*' %{version}
 %mvn_package :hadoop-client-api client-libs
 %mvn_package :hadoop-client-runtime client-libs
 %mvn_package :hadoop-client-minicluster client-minicluster
@@ -291,6 +337,7 @@ jar tf hadoop-client-modules/hadoop-client-api/target/hadoop-client-api-%{versio
 
 %files client-minicluster -f .mfiles-client-minicluster
 %license LICENSE-binary NOTICE-binary licenses-binary/
+%endif
 
 %changelog
 %autochangelog
