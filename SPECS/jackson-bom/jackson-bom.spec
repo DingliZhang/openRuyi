@@ -17,6 +17,8 @@ URL:            https://github.com/FasterXML/jackson-bom
 VCS:            git:https://github.com/FasterXML/jackson-bom.git
 #!RemoteAsset:  sha256:4458999c9dd9d8ed1bdfd041f91ee34aa7c707402c7aae5166e1b64f83a4cd44
 Source0:        https://codeload.github.com/FasterXML/jackson-bom/tar.gz/refs/tags/jackson-bom-%{version}#/jackson-bom-%{version}.tar.gz
+# Jackson Base inherits the RPM build environment for component builds.
+Patch2000:      2000-remove-central-publishing-from-base.patch
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -42,7 +44,7 @@ The Jackson base POM supplies common build and dependency configuration for
 Jackson components.
 
 %prep
-%autosetup -n jackson-bom-jackson-bom-%{version}
+%autosetup -n jackson-bom-jackson-bom-%{version} -p1
 
 %build
 %mvn_compat_version com.fasterxml.jackson:jackson-bom SYSTEM %{version}
