@@ -1,0 +1,33 @@
+Subject: Include the Plexus component descriptor as a resource
+
+Downstream RPM packaging patch. Include the component declarations from
+the upstream Javadoc in the resources so the standard Maven lifecycle
+packages the descriptor.
+
+https://github.com/codehaus-plexus/plexus-i18n/blob/plexus-i18n-1.0-beta-10/src/main/java/org/codehaus/plexus/i18n/DefaultI18N.java#L31-L35
+https://github.com/codehaus-plexus/plexus-i18n/blob/plexus-i18n-1.0-beta-10/src/main/java/org/codehaus/plexus/i18n/DefaultLanguage.java#L11-L16
+
+diff --git a/src/main/resources/META-INF/plexus/components.xml b/src/main/resources/META-INF/plexus/components.xml
+new file mode 100644
+--- /dev/null
++++ b/src/main/resources/META-INF/plexus/components.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<component-set>
++  <components>
++    <component>
++      <role>org.codehaus.plexus.i18n.I18N</role>
++      <role-hint>default</role-hint>
++      <implementation>org.codehaus.plexus.i18n.DefaultI18N</implementation>
++      <description />
++      <isolated-realm>false</isolated-realm>
++    </component>
++    <component>
++      <role>org.codehaus.plexus.i18n.Language</role>
++      <role-hint>default</role-hint>
++      <implementation>org.codehaus.plexus.i18n.DefaultLanguage</implementation>
++      <description />
++      <isolated-realm>false</isolated-realm>
++    </component>
++  </components>
++</component-set>
