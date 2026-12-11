@@ -66,7 +66,7 @@ sed -i '/^    <plugins>$/a      <plugin><artifactId>maven-plugin-plugin</artifac
 
 %pom_remove_plugin org.eclipse.sisu:sisu-maven-plugin
 %pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . \
-    '<configuration><annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors><annotationProcessorPaths><path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path><path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path></annotationProcessorPaths></configuration>'
+    '<configuration><proc>full</proc><annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors><annotationProcessorPaths><path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path><path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path></annotationProcessorPaths></configuration>'
 
 %if %{without extra_unit_tests}
 # These test classes use the Mockito, XMLUnit, or Plugin Testing APIs.
@@ -85,6 +85,8 @@ unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > target/plugin
 grep -F '<goal>shade</goal>' target/plugin.xml
 grep -F "<goal>help</goal>" target/plugin.xml
 unzip -t target/%{name}-%{version}.jar META-INF/maven/org.apache.maven.plugins/%{name}/plugin-help.xml
+unzip -p target/%{name}-%{version}.jar META-INF/sisu/javax.inject.Named > target/sisu-index
+grep -Fx org.apache.maven.plugins.shade.DefaultShader target/sisu-index
 test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
 
 %files -f .mfiles
