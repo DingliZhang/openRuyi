@@ -10,10 +10,10 @@
 %global protobuf_version 3.25.5
 
 %if "%{flavor}" == "ipc" || "%{flavor}" == "bindings" || "%{flavor}" == "mapred"
-%global suffix -%{flavor}
+%global avro_flavor_suffix -%{flavor}
 %endif
 
-Name:           avro%{?suffix}
+Name:           avro%{?avro_flavor_suffix}
 Version:        1.11.5
 Release:        %autorelease
 Summary:        Apache Avro Java serialization system%{?suffix: (%{flavor})}
