@@ -18,7 +18,7 @@ Source0:        https://codeload.github.com/jspecify/jspecify/tar.gz/refs/tags/v
 Source1:        https://maven.aliyun.com/repository/central/org/jspecify/jspecify/%{version}/jspecify-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -- -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
 
@@ -28,8 +28,9 @@ JSpecify provides annotations for describing the nullness of Java types.
 %prep
 %autosetup
 cp -p %{SOURCE1} pom.xml
+# NullMarked includes the Java 9 MODULE target in its Java 8 class file.
 %pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin:3.12.1 . '
-<configuration><release>8</release></configuration>
+<configuration><source>8</source><target>8</target></configuration>
 <executions>
   <execution>
     <id>compile-module-descriptor</id>
