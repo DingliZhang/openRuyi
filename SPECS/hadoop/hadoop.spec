@@ -93,9 +93,9 @@ BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(commons-net:commons-net)
 BuildRequires:  mvn(dnsjava:dnsjava)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
-BuildRequires:  mvn(io.netty:netty-all) = 4.1.130.Final
-BuildRequires:  mvn(io.netty:netty-handler) = 4.1.130.Final
-BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_arch}:)
+BuildRequires:  mvn(io.netty:netty-all:4.1.130.Final)
+BuildRequires:  mvn(io.netty:netty-handler:4.1.130.Final)
+BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_arch}:4.1.130.Final)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api)
 BuildRequires:  mvn(jakarta.json:jakarta.json-api)
 BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
