@@ -1,0 +1,19 @@
+Manifest-Version: 1.0
+Specification-Title: Objenesis Test
+Specification-Version: 3.6
+Specification-Vendor: Joe Walnes, Henri Tremblay, Leonardo Mesquita
+Implementation-Title: Objenesis Test
+Implementation-Version: 3.6
+Implementation-Vendor: Joe Walnes, Henri Tremblay, Leonardo Mesquita
+Automatic-Module-Name: org.objenesis.test
+Bundle-Description: A library for instantiating Java objects
+Bundle-License: http://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-ManifestVersion: 2
+Bundle-Name: Objenesis Test
+Bundle-SymbolicName: org.objenesis.test
+Bundle-Vendor: Joe Walnes, Henri Tremblay, Leonardo Mesquita
+Bundle-Version: 3.6.0
+Export-Package: org.objenesis.test;version="3.6.0"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: The original author or authors of Objenesis
