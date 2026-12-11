@@ -37,7 +37,7 @@ Java implementation of the AMQP 0-9-1 client API used by Dropwizard Metrics.
 # The published source archive includes the Java protocol classes generated at release.
 unzip -oq %{SOURCE1} com/rabbitmq/client/AMQP.java com/rabbitmq/client/impl/AMQImpl.java \
     -d src/main/java
-unzip -oq %{SOURCE1} version.properties -d src/main/resources
+sed -i 's/\${project\.version}/%{version}/' src/main/resources/version.properties
 install -pm 0644 %{SOURCE2} .
 
 %pom_xpath_set pom:project/pom:version %{version}
@@ -64,6 +64,8 @@ test_configuration='<configuration><testIncludes>
 
 %check
 jar tf target/amqp-client-%{version}.jar | grep -Fx 'com/rabbitmq/client/DefaultSocketConfigurator.class'
+unzip -p target/amqp-client-%{version}.jar version.properties | \
+    grep -Fx 'com.rabbitmq.client.version = %{version}'
 test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
 
 %files -f .mfiles
