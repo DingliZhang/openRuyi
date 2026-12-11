@@ -41,10 +41,6 @@ cp -p %{SOURCE1} pom.xml
       <compileSourceRoots>
         <compileSourceRoot>${project.basedir}/src/java9/java</compileSourceRoot>
       </compileSourceRoots>
-      <compilerArgs>
-        <arg>--patch-module</arg>
-        <arg>org.jspecify=${project.build.outputDirectory}</arg>
-      </compilerArgs>
       <multiReleaseOutput>true</multiReleaseOutput>
     </configuration>
   </execution>
