@@ -4,6 +4,11 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Consumers declare the plugins used by their Maven build. Keep the parent
+# and imported BOM as package dependencies.
+%global __maven_requires %{_bindir}/true
+%global __maven_requires_opts %{nil}
+
 Name:           commons-parent-65
 Version:        65
 Release:        %autorelease
@@ -15,11 +20,13 @@ VCS:            git:https://github.com/apache/commons-parent.git
 Source0:        https://codeload.github.com/apache/commons-parent/tar.gz/refs/tags/rel/commons-parent-%{version}#/commons-parent-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache:apache:pom:31)
-BuildRequires:  mvn(org.junit:junit-bom:pom:)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.10.1)
+Requires:       javapackages-filesystem
+Requires:       mvn(org.apache:apache:pom:31)
+Requires:       mvn(org.junit:junit-bom:pom:5.10.1)
 
 %description
 The Apache Commons Maven parent project provides common settings for
@@ -27,12 +34,10 @@ building and publishing Apache Commons components.
 
 %prep
 %autosetup -n commons-parent-rel-commons-parent-%{version}
-%pom_remove_plugin :apache-rat-plugin
-%pom_remove_plugin :maven-enforcer-plugin
-%pom_remove_plugin :maven-site-plugin
 
-%build -p
+%build
 %mvn_compat_version :commons-parent %{version}
+%mvn_artifact pom.xml
 
 %files -f .mfiles
 %license LICENSE.txt NOTICE.txt
