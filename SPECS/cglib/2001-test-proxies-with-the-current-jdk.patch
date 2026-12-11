@@ -1,0 +1,26 @@
+Subject: Exercise CGLIB reflection and proxies on current Java
+Upstream: https://github.com/cglib/cglib/tree/RELEASE_3_3_0
+Status: Downstream test compatibility
+
+--- a/cglib/src/test/java/net/sf/cglib/proxy/TestEnhancer.java
++++ b/cglib/src/test/java/net/sf/cglib/proxy/TestEnhancer.java
+@@ -819 +819,5 @@
+-         Enhancer.create(null, new Class[]{ java.sql.PreparedStatement.class }, TEST_INTERCEPTOR);
++         Enhancer enhancer = new Enhancer();
++         enhancer.setClassLoader(TestEnhancer.class.getClassLoader());
++         enhancer.setInterfaces(new Class[]{java.sql.PreparedStatement.class});
++         enhancer.setCallback(TEST_INTERCEPTOR);
++         assertTrue(enhancer.create() instanceof java.sql.PreparedStatement);
+--- a/cglib/src/test/java/net/sf/cglib/reflect/TestFastClass.java
++++ b/cglib/src/test/java/net/sf/cglib/reflect/TestFastClass.java
+@@ -659 +659 @@
+-        // String has a package private method getChars (used by AbstractStringBuilder), previous
++        // String has package-private helpers in the bootstrap loader. Previous
+@@ -663 +663,6 @@
+-        Method method = String.class.getDeclaredMethod("getChars", char[].class, int.class);
++        Method method;
++        try {
++            method = String.class.getDeclaredMethod("getChars", char[].class, int.class);
++        } catch (NoSuchMethodException oldStringImplementation) {
++            method = String.class.getDeclaredMethod("isLatin1");
++        }
