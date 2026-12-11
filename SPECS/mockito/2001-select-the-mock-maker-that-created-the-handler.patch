@@ -1,0 +1,67 @@
+From 82998ff78a14b2111e07ba24c5a7fa731a5f0a82 Mon Sep 17 00:00:00 2001
+From: Markus Gaisbauer <markus.gaisbauer@gmail.com>
+Date: Tue, 17 Mar 2026 20:58:46 +0100
+Subject: [PATCH] Fix non-deterministic AssertionError when using
+ MockMakers.SUBCLASS (#3406) (#3795)
+
+---
+ .../org/mockito/internal/util/MockUtil.java   |  6 ++++--
+ .../mockito/ProgrammaticMockMakerTest.java    | 21 +++++++++++++++++++
+ 2 files changed, 25 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/java/org/mockito/internal/util/MockUtil.java b/src/main/java/org/mockito/internal/util/MockUtil.java
+index 792fe40898..861fcb01d0 100644
+--- a/src/main/java/org/mockito/internal/util/MockUtil.java
++++ b/src/main/java/org/mockito/internal/util/MockUtil.java
+@@ -157,8 +157,10 @@ private static MockHandler<?> getMockHandlerOrNull(Object mock) {
+         for (MockMaker mockMaker : mockMakers.values()) {
+             MockHandler<?> handler = mockMaker.getHandler(mock);
+             if (handler != null) {
+-                assert getMockMaker(handler.getMockSettings().getMockMaker()) == mockMaker;
+-                return handler;
++                String mockMakerName = handler.getMockSettings().getMockMaker();
++                if (getMockMaker(mockMakerName) == mockMaker) {
++                    return handler;
++                }
+             }
+         }
+         return null;
+diff --git a/src/test/java/org/mockito/ProgrammaticMockMakerTest.java b/src/test/java/org/mockito/ProgrammaticMockMakerTest.java
+index f03555d0e5..8b016886ec 100644
+--- a/src/test/java/org/mockito/ProgrammaticMockMakerTest.java
++++ b/src/test/java/org/mockito/ProgrammaticMockMakerTest.java
+@@ -157,6 +157,17 @@ class InvalidMockMaker extends SubclassByteBuddyMockMaker {
+                 .hasMessageContaining(InvalidMockMaker.class.getName());
+     }
+
++    @Test
++    public void test_interface_after_subclass_mock_maker() {
++        NonFinalClass subClassMock = Mockito.mock(NonFinalClass.class, Mockito.withSettings().mockMaker(MockMakers.SUBCLASS));
++        Mockito.when(subClassMock.someMethod()).thenReturn("1");
++        assertEquals("1", subClassMock.someMethod());
++
++        SomeInterface interfaceMock = Mockito.mock(SomeInterface.class);
++        Mockito.when(interfaceMock.someMethod()).thenReturn("2");
++        assertEquals("2", interfaceMock.someMethod());
++    }
++
+     private static final class FinalClass {
+         String someMethod() {
+             return "ORIGINAL";
+@@ -192,6 +203,16 @@ Container subContainer() {
+         }
+     }
+
++    private static class NonFinalClass {
++        String someMethod() {
++            return "ORIGINAL";
++        }
++    }
++
++    private interface SomeInterface {
++        String someMethod();
++    }
++
+     public static class CustomMockMaker extends SubclassByteBuddyMockMaker {
+         @Override
+         public <T> T createMock(MockCreationSettings<T> settings, MockHandler handler) {
