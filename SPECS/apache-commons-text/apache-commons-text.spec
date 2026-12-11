@@ -83,7 +83,8 @@ mkdir -p jar-check
     grep -F 'Import-Package: org.apache.commons.lang3' META-INF/MANIFEST.MF
     grep -F 'Multi-Release: true' META-INF/MANIFEST.MF
 )
-java --module-path "$commons_text:$commons_lang" --add-modules org.apache.commons.text %{SOURCE1}
+install -Dpm 0644 %{SOURCE1} jar-check/probe/EscapeXml.java
+java --module-path "$commons_text:$commons_lang" --add-modules org.apache.commons.text jar-check/probe/EscapeXml.java
 
 %files -f .mfiles
 %doc RELEASE-NOTES.txt
