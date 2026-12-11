@@ -1,0 +1,52 @@
+Subject: Use loopback addresses in address serialization tests
+
+Keep the host name and address format cases independent of network access.
+Upstream: Downstream test adaptation.
+
+--- a/src/test/java/com/fasterxml/jackson/databind/ser/jdk/JDKTypeSerializationTest.java
++++ b/src/test/java/com/fasterxml/jackson/databind/ser/jdk/JDKTypeSerializationTest.java
+@@ -108,8 +108,8 @@
+     public void testInetAddress() throws IOException
+     {
+         assertEquals(q("127.0.0.1"), MAPPER.writeValueAsString(InetAddress.getByName("127.0.0.1")));
+-        InetAddress input = InetAddress.getByName("google.com");
+-        assertEquals(q("google.com"), MAPPER.writeValueAsString(input));
++        InetAddress input = InetAddress.getByAddress("localhost", new byte[] { 127, 0, 0, 1 });
++        assertEquals(q("localhost"), MAPPER.writeValueAsString(input));
+
+         ObjectMapper mapper = newJsonMapper();
+         mapper.configOverride(InetAddress.class)
+@@ -126,8 +126,8 @@
+     {
+         assertEquals(q("127.0.0.1:8080"),
+                 MAPPER.writeValueAsString(new InetSocketAddress("127.0.0.1", 8080)));
+-        assertEquals(q("google.com:6667"),
+-                MAPPER.writeValueAsString(new InetSocketAddress("google.com", 6667)));
++        assertEquals(q("localhost:6667"),
++                MAPPER.writeValueAsString(InetSocketAddress.createUnresolved("localhost", 6667)));
+         assertEquals(q("[2001:db8:85a3:8d3:1319:8a2e:370:7348]:443"),
+                 MAPPER.writeValueAsString(new InetSocketAddress("2001:db8:85a3:8d3:1319:8a2e:370:7348", 443)));
+     }
+--- a/src/test/java/com/fasterxml/jackson/databind/deser/jdk/JDKStringLikeTypeDeserTest.java
++++ b/src/test/java/com/fasterxml/jackson/databind/deser/jdk/JDKStringLikeTypeDeserTest.java
+@@ -173,8 +173,7 @@
+         InetAddress address = MAPPER.readValue(q("127.0.0.1"), InetAddress.class);
+         assertEquals("127.0.0.1", address.getHostAddress());
+
+-        // should we try resolving host names? That requires connectivity...
+-        final String HOST = "google.com";
++        final String HOST = "localhost";
+         address = MAPPER.readValue(q(HOST), InetAddress.class);
+         assertEquals(HOST, address.getHostName());
+     }
+@@ -194,9 +193,8 @@
+         assertEquals("2001:db8:85a3:8d3:1319:8a2e:370:7348", ip6port.getAddress().getHostAddress());
+         assertEquals(443, ip6port.getPort());
+
+-        // should we try resolving host names? That requires connectivity...
+-        final String HOST = "www.google.com";
++        final String HOST = "localhost";
+         address = MAPPER.readValue(q(HOST), InetSocketAddress.class);
+         assertEquals(HOST, address.getHostName());
+
+         final String HOST_AND_PORT = HOST+":80";
