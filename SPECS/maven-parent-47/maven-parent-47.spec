@@ -4,6 +4,11 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# These RPMs contain POMs only. Declare external parent POMs explicitly;
+# each inheriting project declares the Maven plugins used in its build.
+%global __maven_requires %{_bindir}/true
+%global __maven_requires_opts %{nil}
+
 Name:           maven-parent-47
 Version:        47
 Release:        %autorelease

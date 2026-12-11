@@ -4,6 +4,11 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# These RPMs contain POMs only. Declare external parent POMs explicitly;
+# each inheriting project declares the Maven plugins used in its build.
+%global __maven_requires %{_bindir}/true
+%global __maven_requires_opts %{nil}
+
 Name:           maven-parent-34
 Version:        34
 Release:        %autorelease
@@ -38,9 +43,6 @@ for plugin in maven-checkstyle-plugin maven-enforcer-plugin apache-rat-plugin pl
 done
 # The resource bundle goal does not produce an artifact in this parent reactor.
 %pom_xpath_remove "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-remote-resources-plugin']" apache-resource-bundles
-
-# Maven's Mojo annotations are required to compile plugins that inherit the POM.
-%pom_change_dep :maven-plugin-annotations :::provided maven-plugins
 
 # The parent POM itself has no Mojo sources. Restore its configured plugin
 # for inheriting projects before installing the POM.

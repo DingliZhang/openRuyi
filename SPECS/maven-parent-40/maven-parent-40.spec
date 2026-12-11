@@ -4,6 +4,11 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# These RPMs contain POMs only. Declare external parent POMs explicitly;
+# each inheriting project declares the Maven plugins used in its build.
+%global __maven_requires %{_bindir}/true
+%global __maven_requires_opts %{nil}
+
 Name:           maven-parent-40
 Version:        40
 Release:        %autorelease
@@ -37,9 +42,6 @@ for plugin in maven-checkstyle-plugin maven-enforcer-plugin apache-rat-plugin; d
     %pom_xpath_remove -rf "pom:build/pom:plugins/pom:plugin[pom:artifactId='$plugin']"
 done
 %pom_xpath_remove -rf "pom:profiles/pom:profile/pom:build/pom:plugins/pom:plugin[pom:artifactId='spotless-maven-plugin']"
-
-# Maven's Mojo annotations are required to compile plugins that inherit the POM.
-%pom_change_dep :maven-plugin-annotations :::provided maven-plugins
 
 # The parent POM itself has no Mojo sources. Restore its configured plugin
 # for inheriting projects before installing the POM.
