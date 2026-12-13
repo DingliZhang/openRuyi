@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           netty-jni-util
+Version:        0.0.10.Final
+Release:        %autorelease
+Summary:        JNI registration helpers for Netty native transports
+License:        Apache-2.0
+URL:            https://github.com/netty/netty-jni-util
+VCS:            git:https://github.com/netty/netty-jni-util.git
+#!RemoteAsset:  sha256:d82db18182ff94c6bce9d5d4b191d9468a11b5d668fd063fb6f4148965ff798e
+Source0:        https://codeload.github.com/netty/netty-jni-util/tar.gz/refs/tags/netty-jni-util-%{version}#/netty-jni-util-%{version}.tar.gz
+
+BuildRequires:  cmake
+BuildRequires:  gcc-c++
+BuildRequires:  java-devel
+BuildRequires:  ninja
+
+%description
+JNI registration and class lookup support for Netty native libraries.
+Consumers link the position-independent archive into their JNI libraries.
+
+%prep
+%autosetup -n netty-jni-util-netty-jni-util-%{version}
+# parsePackagePrefix uses dladdr on a private function to identify the
+# calling transport. The helper must be linked into that transport.
+sed -i 's/add_library(netty_jni_util SHARED/add_library(netty_jni_util STATIC/' CMakeLists.txt
+
+%build
+%cmake -G Ninja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+%cmake_build
+
+%install
+install -Dpm 0644 src/main/c/netty_jni_util.h %{buildroot}%{_includedir}/netty_jni_util.h
+install -Dpm 0644 %{_vpath_builddir}/out/libnetty_jni_util.a %{buildroot}%{_libdir}/libnetty_jni_util.a
+
+%files
+%doc README.md
+%license LICENSE.txt NOTICE.txt
+%{_includedir}/netty_jni_util.h
+%{_libdir}/libnetty_jni_util.a
+
+%changelog
+%autochangelog
