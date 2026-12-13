@@ -22,6 +22,7 @@ BuildOption(build):  -j -- -Pci -Dsurefire.rerunFailingTestsCount=0
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.openpojo:openpojo)
 # Jetty 9 implements Servlet 3.1. Servlet 4 adds abstract methods to ServletContext.
+BuildRequires:  mvn(com.sun.mail:javax.mail)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api:3.1.0)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
@@ -40,6 +41,14 @@ Jetty provides an embeddable HTTP server for Java applications. The
 libraries include HTTP parsing, network I/O, security, JMX management,
 continuations, JSON utilities and XML configuration.
 
+%package jndi
+Summary:        Jetty JNDI naming service
+Requires:       %{name} = %{version}-%{release}
+
+%description jndi
+Jetty naming contexts and JNDI support for Java components. The provider
+is packaged separately because it registers a default initial context.
+
 %package tests
 Summary:        Jetty HTTP and server test fixtures
 Requires:       %{name} = %{version}-%{release}
@@ -53,7 +62,7 @@ These fixtures are used by the test suites for other Jetty components.
 %autosetup -n jetty.project-jetty-%{version}
 # The Maven Dependency Plugin needs the server and security modules for
 # its tests. The Jetty client uses that plugin for its own test setup.
-%pom_xpath_remove 'pom:project/pom:modules/pom:module[not(.="jetty-util" or .="jetty-util-ajax" or .="jetty-io" or .="jetty-http" or .="jetty-xml" or .="jetty-jmx" or .="jetty-server" or .="jetty-security" or .="jetty-continuation")]'
+%pom_xpath_remove 'pom:project/pom:modules/pom:module[not(.="jetty-util" or .="jetty-util-ajax" or .="jetty-io" or .="jetty-http" or .="jetty-xml" or .="jetty-jmx" or .="jetty-server" or .="jetty-security" or .="jetty-continuation" or .="jetty-jndi")]'
 %pom_xpath_remove 'pom:profile[pom:id="ci"]/pom:modules'
 %pom_xpath_remove pom:build/pom:extensions
 
@@ -76,6 +85,12 @@ These fixtures are used by the test suites for other Jetty components.
 # Assembly packages the standalone distribution configuration ZIPs.
 # Keep resource filtering for the embedded libraries and their tests.
 %pom_remove_plugin :maven-assembly-plugin
+%pom_remove_plugin :maven-assembly-plugin jetty-jndi
+# The naming classes use ContextHandler from jetty-server and the servlet
+# API. No web application deployment classes are needed.
+%pom_change_dep :jetty-webapp org.eclipse.jetty:jetty-server jetty-jndi
+%pom_add_dep javax.servlet:javax.servlet-api:3.1.0:provided jetty-jndi
+%pom_change_dep :javax.mail.glassfish com.sun.mail:javax.mail jetty-jndi
 # The shaded HTTP artifact is a JMH benchmark runner.
 %pom_remove_plugin :maven-shade-plugin jetty-http
 %pom_xpath_set -- pom:argLine '-Dfile.encoding=UTF-8 -Duser.language=en -Duser.region=US -Xmx1536m -XX:ActiveProcessorCount=4'
@@ -101,7 +116,7 @@ sed -i 's|http://www.eclipse.org/jetty/configure_9_3.dtd|https://jetty.org/confi
 %pom_remove_plugin :maven-remote-resources-plugin
 resources=jetty-toolchain-jetty-artifact-remote-resources-1.2/jetty-artifact-remote-resources/src/main/resources
 tar -xf %{SOURCE1} "$resources"
-for module in util util-ajax io http xml jmx server security continuation; do
+for module in util util-ajax io http xml jmx server security continuation jndi; do
     dir="jetty-$module/src/main/resources"
     mkdir -p "$dir"
     cp -pr "$resources"/. "$dir/"
@@ -110,9 +125,13 @@ done
 %pom_xpath_inject 'pom:execution[pom:id="test-jar"]' '
   <configuration><archive combine.self="override"/></configuration>' jetty-http jetty-server
 %mvn_package ':jetty-*:jar:tests:' tests
+%mvn_package :jetty-jndi jndi
 
 %files -f .mfiles
 %doc README.md VERSION.txt
+%license LICENSE NOTICE.txt
+
+%files jndi -f .mfiles-jndi
 %license LICENSE NOTICE.txt
 
 %files tests -f .mfiles-tests
