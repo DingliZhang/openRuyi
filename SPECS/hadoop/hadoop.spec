@@ -7,10 +7,7 @@
 %global hadoop_home     %{_libexecdir}/hadoop
 %global java_home       %{_libdir}/jvm/java-25-openjdk
 %global protobuf_home   %{_libdir}/protobuf25
-%global jetty_version   9.4.58.v20250814
-%global jersey_version  2.46
 %global avro_version    1.11.5
-%global thirdparty_version 1.5.0
 %global hbase_version   2.6.7
 %global flavor          @BUILD_FLAVOR@%{nil}
 
@@ -36,12 +33,12 @@ BuildOption(build):  -j -- -DskipTests -pl :hadoop-yarn-server-timelineservice-h
 
 BuildRequires:  hadoop = %{version}
 BuildRequires:  maven-local
-BuildRequires:  mvn(org.apache.hbase:hbase-client:%{hbase_version})
-BuildRequires:  mvn(org.apache.hbase:hbase-common:%{hbase_version})
-BuildRequires:  mvn(org.apache.hbase:hbase-server:%{hbase_version})
-BuildRequires:  mvn(org.apache.hbase:hbase-server::tests:%{hbase_version})
-BuildRequires:  mvn(org.apache.hbase:hbase-shaded-client-byo-hadoop:%{hbase_version})
-BuildRequires:  mvn(org.apache.hbase:hbase-testing-util:%{hbase_version})
+BuildRequires:  mvn(org.apache.hbase:hbase-client)
+BuildRequires:  mvn(org.apache.hbase:hbase-common)
+BuildRequires:  mvn(org.apache.hbase:hbase-server)
+BuildRequires:  mvn(org.apache.hbase:hbase-server::tests:)
+BuildRequires:  mvn(org.apache.hbase:hbase-shaded-client-byo-hadoop)
+BuildRequires:  mvn(org.apache.hbase:hbase-testing-util)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 %else
@@ -93,15 +90,15 @@ BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(commons-net:commons-net)
 BuildRequires:  mvn(dnsjava:dnsjava)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core:3.2.4)
-BuildRequires:  mvn(io.netty:netty-all) = 4.1.130.Final
-BuildRequires:  mvn(io.netty:netty-handler) = 4.1.130.Final
+BuildRequires:  mvn(io.netty:netty-all)
+BuildRequires:  mvn(io.netty:netty-handler)
 BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_arch}:)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api)
 BuildRequires:  mvn(jakarta.json:jakarta.json-api)
 BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
-BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) = 4.0.4
-BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 2.1.6
-BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api) = 2.3.3
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
+BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
 BuildRequires:  mvn(javax.cache:cache-api)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(net.java.dev.jna:jna)
@@ -121,8 +118,8 @@ BuildRequires:  mvn(org.apache.curator:curator-framework)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
 BuildRequires:  mvn(org.apache.curator:curator-test)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-guava:%{thirdparty_version})
-BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25:%{thirdparty_version})
+BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-guava)
+BuildRequires:  mvn(org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
 BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
 BuildRequires:  mvn(org.apache.kerby:kerb-core)
@@ -147,23 +144,23 @@ BuildRequires:  mvn(org.codehaus.jettison:jettison)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
-BuildRequires:  mvn(org.eclipse.jetty.websocket:javax-websocket-server-impl) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty.websocket:websocket-client) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-webapp) = %{jetty_version}
+BuildRequires:  mvn(org.eclipse.jetty.websocket:javax-websocket-server-impl)
+BuildRequires:  mvn(org.eclipse.jetty.websocket:websocket-client)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-webapp)
 BuildRequires:  mvn(org.eclipse.persistence:org.eclipse.persistence.moxy)
 BuildRequires:  mvn(org.ehcache:ehcache)
 BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime)
-BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet) = %{jersey_version}
-BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core) = %{jersey_version}
-BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client) = %{jersey_version}
-BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common) = %{jersey_version}
-BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server) = %{jersey_version}
-BuildRequires:  mvn(org.glassfish.jersey.inject:jersey-hk2) = %{jersey_version}
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet)
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core)
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client)
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common)
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server)
+BuildRequires:  mvn(org.glassfish.jersey.inject:jersey-hk2)
 BuildRequires:  mvn(org.glassfish:javax.json)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.hsqldb:hsqldb::jdk8:)
@@ -229,9 +226,9 @@ client API and runtime.
 %pom_disable_module hadoop-cloud-storage-project
 for module in hadoop-aliyun hadoop-aws hadoop-azure hadoop-azure-datalake hadoop-kafka hadoop-openstack; do
     %pom_disable_module "$module" hadoop-tools
-    %pom_remove_dep org.apache.hadoop:"$module" hadoop-tools/hadoop-tools-dist
 done
 
+%pom_remove_dep org.apache.hadoop:hadoop-kafka hadoop-tools/hadoop-tools-dist
 yarn_dir=hadoop-yarn-project/hadoop-yarn
 server_dir="$yarn_dir/hadoop-yarn-server"
 for module in hadoop-yarn-server-timelineservice-hbase hadoop-yarn-server-timelineservice-hbase-tests hadoop-yarn-server-timelineservice-documentstore; do
@@ -264,7 +261,7 @@ done
     '<protocExecutable>${protoc.path}</protocExecutable>' hadoop-project
 
 %build -p
-%mvn_compat_version 'org.apache.hadoop:*' %{version}
+%mvn_package 'org.apache.hadoop:*:jar:tests:' __default
 %if "%{flavor}" == "timeline-hbase"
 %mvn_package ':hadoop-yarn-server-timelineservice-hbase*' timeline-hbase
 

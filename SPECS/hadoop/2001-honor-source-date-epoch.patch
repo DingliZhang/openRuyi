@@ -11,8 +11,7 @@ Upstream-Status: Downstream
  import java.util.ArrayList;
  import java.util.Arrays;
  import java.util.Collections;
-@@ -96,6 +97,8 @@
-   private String getBuildTime() {
+@@ -97,5 +98,7 @@
      DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'");
      dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
 -    return dateFormat.format(new Date());
