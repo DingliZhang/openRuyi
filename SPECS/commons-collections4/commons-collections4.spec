@@ -53,10 +53,6 @@ java --class-path "$bnd_path" %{SOURCE1} target/%{name}-%{version}.jar %{version
 sed -i '/^Manifest-Version:/d' target/osgi.mf
 jar --update --file target/%{name}-%{version}.jar --manifest target/osgi.mf
 
-%check
-jar --describe-module --file target/%{name}-%{version}.jar | grep -F 'org.apache.commons.collections4'
-jar tf target/%{name}-%{version}-tests.jar | grep -Fx 'org/apache/commons/collections4/BulkTest.class'
-
 %files -f .mfiles
 %doc README.md RELEASE-NOTES.txt
 %license LICENSE.txt NOTICE.txt

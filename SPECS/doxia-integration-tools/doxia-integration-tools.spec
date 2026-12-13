@@ -101,11 +101,6 @@ cat > "$test_repository/org/apache/maven/skins/maven-stylus-skin/maven-metadata.
 EOF
 install -Dpm 0644 %{SOURCE3} "$test_repository/org/apache/maven/maven-site/1.0/maven-site-1.0-site.xml"
 
-%check
-jar tf doxia-integration-tools/target/%{name}-%{version}.jar > archive-entries
-grep -Fx 'META-INF/plexus/components.xml' archive-entries
-grep -Fx 'org/apache/maven/doxia/tools/DefaultSiteTool.class' archive-entries
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

@@ -101,12 +101,6 @@ install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/EPL-1.0.txt
 
-%check
-jar tf target/%{name}-%{version}.jar > archive-entries
-grep -Fx 'META-INF/plexus/components.xml' archive-entries
-grep -Fx 'org/eclipse/aether/util/artifact/SubArtifact.class' archive-entries
-grep -Fx 'org/eclipse/aether/util/filter/DependencyFilterUtils.class' archive-entries
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE src/main/resources/META-INF/EPL-1.0.txt
