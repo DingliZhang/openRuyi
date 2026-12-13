@@ -4,35 +4,49 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# This library is required to bring up the regular Maven build environment.
-%bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
+%global jakarta_version 3.0.0
 
 Name:           jakarta-annotations
 Version:        1.3.5
 Release:        %autorelease
 Summary:        Common annotation APIs for Java
-License:        EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0
-URL:            https://jakarta.ee/specifications/annotations/1.3/
-# Use the same source archive and version as the bootstrap toolchain.
-#!RemoteAsset:  sha256:9aa3def9d3c7529e9601d7c2b93fe43f376a14419b60f99454ccaf0387f7a740
-Source0:        %{fedora_source}/common-annotations-api.tar.zst/sha512/3d97aa7f93515c6e741ebcddc746231990a1996af3ba8a0a88c07c1eb2fba43f3f8abf0c26d3bf79c8d355dcf08eff7ff3a99a5f1ee3cbe5b347f73cd77bf3fe/common-annotations-api.tar.zst
+License:        EPL-2.0 OR (GPL-2.0-only WITH Classpath-exception-2.0)
+URL:            https://jakarta.ee/specifications/annotations/
+VCS:            git:https://github.com/jakartaee/common-annotations-api.git
+#!RemoteAsset:  sha256:fbb00059662432e2af31e63abe02cb52be35dbca7befbe32626ae5cd58f289ff
+Source0:        https://codeload.github.com/jakartaee/common-annotations-api/tar.gz/refs/tags/%{version}#/common-annotations-api-%{version}.tar.gz
+#!RemoteAsset:  sha256:d076d0b1990fc63fc7ad09cdad7cde8cd0c3b0c217c029f322b9af7527c2e06b
+Source1:        https://codeload.github.com/jakartaee/common-annotations-api/tar.gz/refs/tags/%{jakarta_version}#/common-annotations-api-%{jakarta_version}.tar.gz
 BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j -- -DskipSBOM
 
-%if %{with bootstrap}
-BuildRequires:  javapackages-bootstrap
-%else
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-%endif
+BuildRequires:  mvn(org.eclipse.ee4j:project:pom:)
+BuildRequires:  mvn(org.glassfish.build:spec-version-maven-plugin)
+# Keep the automatic module capability of the toolchain jar.
+Provides:       jpms(java.annotation)
 
 %description
-Common annotation APIs for Java.
+Common annotations in the javax.annotation namespace used by the Maven
+toolchain and Java EE applications.
+
+%global javax_version %{version}
+%package -n jakarta-annotations-api
+Version:        %{jakarta_version}
+Summary:        Common annotations in the jakarta.annotation namespace
+
+%description -n jakarta-annotations-api
+Jakarta Annotations for applications and frameworks using Jakarta EE.
 
 %prep
-%autosetup -n downstream/common-annotations-api -p1
+%autosetup -n common-annotations-api-%{javax_version} -a 1
+mv common-annotations-api-%{jakarta_version} jakarta
 
+# Preserve the original location of the license files in the javax jar.
+%pom_xpath_remove "pom:resource/pom:targetPath[.='META-INF']" api
 %pom_remove_parent
 %pom_disable_module spec
 %pom_remove_plugin :maven-javadoc-plugin api
@@ -44,16 +58,24 @@ Common annotation APIs for Java.
 %pom_xpath_set pom:Extension-Name '${extension.name}' api
 %pom_xpath_set pom:Implementation-Version '${project.version}' api
 %pom_xpath_set pom:Specification-Version '${spec.version}' api
-%mvn_alias jakarta.annotation:jakarta.annotation-api javax.annotation:javax.annotation-api
+%pom_xpath_inject '/pom:project/pom:modules' '<module>jakarta/api</module>'
+%pom_remove_plugin :maven-enforcer-plugin jakarta/api
+%pom_remove_plugin :glassfish-copyright-maven-plugin jakarta/api
+%pom_remove_plugin :maven-source-plugin jakarta/api
+%pom_remove_plugin :maven-javadoc-plugin jakarta/api
+%pom_remove_plugin :spotbugs-maven-plugin jakarta/api
 
-%build
-%mvn_build -j
-
-%install
-%mvn_install
+# Keep the toolchain's javax API as the unversioned artifact. The same
+# Maven coordinate denotes a different Java module and package in 3.x.
+%mvn_alias jakarta.annotation:jakarta.annotation-api:*::%{javax_version} javax.annotation:javax.annotation-api
+%mvn_compat_version jakarta.annotation:jakarta.annotation-api:*::%{jakarta_version} 3 %{jakarta_version}
+%mvn_package jakarta.annotation:jakarta.annotation-api:*::%{jakarta_version} jakarta
 
 %files -f .mfiles
 %license LICENSE.md NOTICE.md
+
+%files -n jakarta-annotations-api -f .mfiles-jakarta
+%license jakarta/LICENSE.md jakarta/NOTICE.md
 
 %changelog
 %autochangelog
