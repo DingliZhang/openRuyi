@@ -43,7 +43,7 @@ BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-bom:pom:)
 BuildRequires:  mvn(org.postgresql:postgresql)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.slf4j:slf4j-nop)
+BuildRequires:  mvn(org.slf4j:slf4j-simple)
 
 %description
 H2 is a relational database engine with a JDBC API, embedded and server
@@ -56,8 +56,11 @@ mv h2/pom.xml h2/src .
 # These integrations are loaded on demand, as specified by the OSGi manifest.
 %pom_xpath_inject 'pom:project/pom:dependencies/pom:dependency[not(pom:scope)]' '<optional>true</optional>'
 
+# TestTraceSystem needs a silent logger. The SLF4J bindings build uses
+# reload4j, whose JDBC tests need H2.
+%pom_change_dep :slf4j-nop org.slf4j:slf4j-simple:any:test
 %pom_xpath_inject 'pom:plugin[pom:artifactId="maven-surefire-plugin"]/pom:configuration' '
-  <argLine>-Duser.timezone=UTC -Xmx1g -XX:ActiveProcessorCount=4</argLine>'
+  <argLine>-Dorg.slf4j.simpleLogger.defaultLogLevel=off -Duser.timezone=UTC -Xmx1g -XX:ActiveProcessorCount=4</argLine>'
 
 # The dynamic SQL function tests discover the upstream test processor by SPI.
 %pom_xpath_inject pom:testResource/pom:includes '<include>META-INF/services/javax.annotation.processing.Processor</include>'
