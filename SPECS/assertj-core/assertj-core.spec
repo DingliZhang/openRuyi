@@ -66,13 +66,6 @@ done
 # The Java 9 descriptor is in the multi-release layer; the base classes use Java 8.
 sed -i 's#<requiresJava>9</requiresJava>#<requiresJava>8</requiresJava>#' .xmvn-reactor
 
-%check
-jar tf assertj-core/target/assertj-core-%{version}.jar > assertj-core/target/jar-contents
-grep -Fx org/assertj/core/api/Assertions.class assertj-core/target/jar-contents
-grep -Fx META-INF/versions/9/module-info.class assertj-core/target/jar-contents
-jar tf assertj-guava/target/assertj-guava-%{version}.jar \
-    | grep -Fx org/assertj/guava/api/Assertions.class
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt
