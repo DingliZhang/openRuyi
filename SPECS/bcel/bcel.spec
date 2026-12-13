@@ -28,6 +28,8 @@ BuildSystem:    maven
 
 BuildOption(build):  -j -- -P!jacoco,!svn-buildnumber,!java-9-up -Dmaven.compiler.release=8
 
+# JdkGenericDumpTest enumerates modules and sample archives in the full JDK.
+BuildRequires:  java-openjdk
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(commons-lang:commons-lang)
