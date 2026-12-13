@@ -1,0 +1,31 @@
+Cascade domain removal before invalidating the containing schema
+
+Use DROP DOMAIN CASCADE to preserve inherited constraints and defaults
+on remaining columns and domains, including those exported by SCRIPT.
+
+--- a/h2/src/main/org/h2/command/ddl/DropSchema.java
++++ b/h2/src/main/org/h2/command/ddl/DropSchema.java
+@@ -12,6 +12,7 @@
+ import org.h2.engine.Database;
+ import org.h2.engine.SessionLocal;
+ import org.h2.message.DbException;
++import org.h2.schema.Domain;
+ import org.h2.schema.Schema;
+ import org.h2.schema.SchemaObject;
+
+@@ -62,6 +63,15 @@
+                     throw DbException.get(ErrorCode.CANNOT_DROP_2, schemaName, builder.toString());
+                 }
+             }
++            // Preserve defaults and constraints on dependent domains and columns
++            // in other schemas before invalidating this schema.
++            if (dropAction == ConstraintActionType.CASCADE && !schema.getAllDomains().isEmpty()) {
++                DropDomain drop = new DropDomain(session, schema);
++                drop.setDropAction(ConstraintActionType.CASCADE);
++                for (Domain domain : new ArrayList<>(schema.getAllDomains())) {
++                    drop.update(schema, domain);
++                }
++            }
+             db.removeDatabaseObject(session, schema);
+         }
+         return 0;

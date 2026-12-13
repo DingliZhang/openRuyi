@@ -1,0 +1,20 @@
+Lock tables before DROP ALL OBJECTS removes persistent maps
+
+Match DROP TABLE by taking exclusive locks before any tables are removed.
+Otherwise a concurrent session can leave an undo record for a missing map
+and prevent recovery after a checkpoint.
+
+--- a/h2/src/main/org/h2/command/ddl/DropDatabase.java
++++ b/h2/src/main/org/h2/command/ddl/DropDatabase.java
+@@ -85,6 +85,11 @@
+                     toRemove.add(t);
+                 }
+             }
++            // As in DROP TABLE, wait for uncommitted changes before removing
++            // any maps that may still be referenced by an undo log.
++            for (Table t : toRemove) {
++                t.lock(session, Table.EXCLUSIVE_LOCK);
++            }
+             runLoopAgain = false;
+             for (Table t : toRemove) {
+                 if (t.getName() == null) {

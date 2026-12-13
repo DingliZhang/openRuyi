@@ -17,6 +17,9 @@ VCS:            git:https://github.com/h2database/h2database.git
 #!RemoteAsset:  sha256:4cb7b40cf3d97ee568a094938d0d03aed8e2e2253e7bbee754e4d9f2732ee26b
 Source0:        https://codeload.github.com/h2database/h2database/tar.gz/refs/tags/version-%{version}#/h2database-version-%{version}.tar.gz
 Patch0:         postgresql-jdbc.patch
+Patch1:         mvstore-version-release.patch
+Patch2:         drop-schema-domains.patch
+Patch3:         lock-before-drop-all.patch
 BuildArch:      noarch
 BuildSystem:    maven
 # TestMemoryUnmapper starts a JVM with a SecurityManager.
