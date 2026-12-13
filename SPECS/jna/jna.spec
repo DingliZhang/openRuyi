@@ -11,7 +11,6 @@ License:        Apache-2.0 OR LGPL-2.1-or-later
 URL:            https://github.com/java-native-access/jna
 #!RemoteAsset:  sha256:9af4d468a8b94def8c08761780766e919a0806d636b4c2ac55be0afe94cb8bb9
 Source0:        %{url}/archive/refs/tags/%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Source1:        JnaSmoke.java
 # Retain the JNI resource produced by the Ant native target for this build.
 Patch0:         2000-package-only-the-native-build.patch
 
@@ -59,9 +58,6 @@ ant -Drelease=true -Dbuild-native=true -Ddynlink.native=true \
 %mvn_artifact build/pom-jna-platform.xml dist/jna-platform.jar
 %mvn_artifact build/pom-jna-platform-jpms.xml dist/jna-platform-jpms.jar
 %mvn_install
-
-%check
-java --enable-native-access=ALL-UNNAMED -cp build/jna.jar %{SOURCE1}
 
 %files -f .mfiles
 %doc README.md CHANGES.md

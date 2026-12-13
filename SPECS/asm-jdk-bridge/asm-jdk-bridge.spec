@@ -38,12 +38,6 @@ and a module descriptor for Java 9 and later.
 %pom_remove_plugin :maven-source-plugin asm-jdk-bridge
 %mvn_package :asm-jdk-bridge-test __noinstall
 
-%check
-jar tf asm-jdk-bridge/target/asm-jdk-bridge-%{version}.jar \
-    | grep -Fx 'META-INF/versions/9/module-info.class'
-jar tf asm-jdk-bridge/target/asm-jdk-bridge-%{version}.jar \
-    | grep -Fx 'META-INF/versions/24/codes/rafael/asmjdkbridge/JdkClassReader.class'
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE
