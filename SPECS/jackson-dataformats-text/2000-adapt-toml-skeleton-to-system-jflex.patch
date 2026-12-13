@@ -1,0 +1,26 @@
+Subject: Provide scanner state in the TOML skeleton for JFlex 1.7
+
+The distribution JFlex expects the skeleton to declare these fields
+and the local character map. Keep the long offset and Jackson's
+custom buffer management.
+
+--- a/toml/src/main/jflex/skeleton-toml
++++ b/toml/src/main/jflex/skeleton-toml
+@@ -53,4 +53,9 @@
+   /** Marks the last character in the buffer, that has been read from input. */
+   private int zzEndRead;
++
++  private int yyline;
++  private int yycolumn;
++  private long yychar;
++  private boolean zzAtBOL = true;
+
+   /**
+@@ -309,6 +314,7 @@
+     int zzEndReadL = zzEndRead;
+     char[] zzBufferL = zzBuffer;
+
++    char[] zzCMapL = ZZ_CMAP;
+ --- local declarations
+
+     while (true) {
