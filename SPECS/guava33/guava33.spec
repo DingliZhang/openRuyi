@@ -26,7 +26,7 @@ BuildRequires:  mvn(com.google.j2objc:j2objc-annotations)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.jspecify:jspecify)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:9)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
 Guava provides immutable collections, caching, concurrency utilities,

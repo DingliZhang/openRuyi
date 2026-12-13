@@ -52,7 +52,7 @@ BuildRequires:  mvn(org.codehaus.plexus:plexus-compiler-api)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.slf4j:slf4j-simple)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:9)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
 BuildRequires:  tar
 BuildRequires:  xorg-server-xvfb
@@ -98,7 +98,7 @@ mv stringtemplate4-ST4-%{st_version} ST4
 # Neither plugin has tests importing the Takari harness in this release.
 %pom_remove_dep :takari-plugin-testing antlr3-maven-plugin gunit-maven-plugin
 %pom_change_dep org.apache.maven.shared:maven-plugin-testing-harness \
-    org.apache.maven.plugin-testing:maven-plugin-testing-harness:3.3.0:test antlr3-maven-plugin gunit-maven-plugin
+    org.apache.maven.plugin-testing:maven-plugin-testing-harness:any:test antlr3-maven-plugin gunit-maven-plugin
 # The released archetype is a resource JAR including both descriptors.
 %pom_xpath_set pom:project/pom:packaging jar antlr3-maven-archetype
 %pom_xpath_remove pom:build/pom:extensions antlr3-maven-archetype
