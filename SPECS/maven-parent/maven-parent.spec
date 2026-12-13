@@ -27,6 +27,8 @@ Source39:       %{parent_url}/maven-parent-39-source-release.zip
 Source40:       %{parent_url}/maven-parent-40-source-release.zip
 #!RemoteAsset:  sha256:2614369bc2ea8ab0a17693be5d72c8bde0aaca82edcf295984b7d2075dd78992
 Source41:       %{parent_url}/maven-parent-41-source-release.zip
+#!RemoteAsset:  sha256:71839a357c1f972012821d9fc6590cc2b1caf44b3dcda99da1e042934633f7cf
+Source45:       %{parent_url}/maven-parent-45-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -43,7 +45,9 @@ BuildRequires:  mvn(org.apache:apache:pom:27)
 BuildRequires:  mvn(org.apache:apache:pom:29)
 BuildRequires:  mvn(org.apache:apache:pom:30)
 BuildRequires:  mvn(org.apache:apache:pom:31)
+BuildRequires:  mvn(org.apache:apache:pom:35)
 BuildRequires:  mvn(org.apache:apache:pom:37)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.1)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.2)
 BuildRequires:  unzip
 Requires:       javapackages-filesystem
@@ -53,7 +57,9 @@ Requires:       mvn(org.apache:apache:pom:27)
 Requires:       mvn(org.apache:apache:pom:29)
 Requires:       mvn(org.apache:apache:pom:30)
 Requires:       mvn(org.apache:apache:pom:31)
+Requires:       mvn(org.apache:apache:pom:35)
 Requires:       mvn(org.apache:apache:pom:37)
+Requires:       mvn(org.junit:junit-bom:pom:5.13.1)
 Requires:       mvn(org.junit:junit-bom:pom:5.14.2)
 
 Obsoletes:      maven-parent-24 < 25
@@ -69,16 +75,16 @@ Apache Maven parent POMs for plugins, shared components, extensions,
 skins, resource bundles, Doxia tools and documentation.
 
 %prep
-%setup -q -c -a 24 -a 34 -a 37 -a 39 -a 40 -a 41
+%setup -q -c -a 24 -a 34 -a 37 -a 39 -a 40 -a 41 -a 45
 %pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-enforcer-plugin']" maven-parent-24
-for v in 34 37 39 40 41 %{version}; do
+for v in 34 37 39 40 41 45 %{version}; do
     pushd "maven-parent-$v"
     # Keep pluginManagement and the descriptor goal for downstream projects.
     plugins='maven-checkstyle-plugin maven-enforcer-plugin apache-rat-plugin'
     case $v in
         34) plugins="$plugins plexus-component-metadata" ;;
         39) plugins="$plugins spotless-maven-plugin" ;;
-        47) plugins="$plugins maven-site-plugin maven-dependency-plugin" ;;
+        45|47) plugins="$plugins maven-site-plugin maven-dependency-plugin" ;;
     esac
     for plugin in $plugins; do
         %pom_xpath_remove -rf "pom:build/pom:plugins/pom:plugin[pom:artifactId='$plugin']"
@@ -97,7 +103,7 @@ done
 
 %build
 # The module list changes between releases. Register each POM at its own
-# version, including the separate documentation parents introduced in 47.
+# version, including the separate documentation parents introduced in 45.
 for dir in maven-parent-*; do
     v=${dir#maven-parent-}
     %mvn_compat_version "*:*:pom:$v" "$v"
@@ -110,7 +116,7 @@ done
 
 %check
 poms=%{buildroot}%{_mavenpomdir}/%{name}
-test "$(find "$poms" -name '*.pom' | wc -l)" = 44
+test "$(find "$poms" -name '*.pom' | wc -l)" = 56
 for dir in maven-parent-*; do
     cmp "$dir/pom.xml" "$poms/$dir.pom"
     if [ -d "$dir/maven-plugins" ]; then
