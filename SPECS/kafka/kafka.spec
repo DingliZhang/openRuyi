@@ -17,6 +17,7 @@ Source0:        https://codeload.github.com/apache/kafka/tar.gz/refs/tags/%{vers
 Source1:        https://maven.aliyun.com/repository/central/org/apache/kafka/kafka-clients/%{version}/kafka-clients-%{version}.pom
 Patch1000:      1000-use-sha256-for-test-certificates.patch
 Patch1001:      1001-stabilize-compressed-record-test-data.patch
+Patch1002:      1002-prepare-responses-before-consumer-starts.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -i -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8 -Djvm=%{_jvmdir}/java-21-openjdk/bin/java
