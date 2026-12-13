@@ -4,19 +4,10 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global flavor @BUILD_FLAVOR@%{nil}
-%global hadoop_version 3.5.0
-%global jetty_version  9.4.58.v20250814
-%global protobuf_version 3.25.5
-
-%if "%{flavor}" == "mapred"
-%global avro_flavor_suffix -%{flavor}
-%endif
-
-Name:           avro%{?avro_flavor_suffix}
+Name:           avro
 Version:        1.11.5
 Release:        %autorelease
-Summary:        Apache Avro Java serialization system%{?avro_flavor_suffix: (%{flavor})}
+Summary:        Apache Avro 1.11 compatibility libraries and code generator
 License:        Apache-2.0
 URL:            https://avro.apache.org/
 VCS:            git:https://github.com/apache/avro.git
@@ -29,95 +20,46 @@ BuildSystem:    maven
 BuildOption(build):  -j
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
-BuildRequires:  mvn(org.apache:apache:pom:29)
-BuildRequires:  mvn(org.apache.commons:commons-compress)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-BuildRequires:  mvn(org.junit.vintage:junit-vintage-engine)
-BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.slf4j:slf4j-simple)
-BuildRequires:  mvn(org.tukaani:xz)
-BuildRequires:  mvn(org.xerial.snappy:snappy-java)
-
-# Hadoop needs the Avro compiler before the MapReduce integrations can build.
-%if "%{flavor}" == "mapred"
-BuildRequires:  mvn(ch.qos.reload4j:reload4j)
-BuildRequires:  mvn(com.google.protobuf:protobuf-java:%{protobuf_version})
-BuildRequires:  mvn(commons-cli:commons-cli)
-BuildRequires:  mvn(io.grpc:grpc-core)
-BuildRequires:  mvn(io.grpc:grpc-netty)
-BuildRequires:  mvn(io.grpc:grpc-stub)
-BuildRequires:  mvn(io.netty:netty-buffer)
-BuildRequires:  mvn(io.netty:netty-handler)
-BuildRequires:  mvn(javax.annotation:javax.annotation-api)
-BuildRequires:  mvn(javax.servlet:javax.servlet-api)
-BuildRequires:  mvn(net.sf.jopt-simple:jopt-simple)
-BuildRequires:  mvn(org.apache.avro:avro-compiler:%{version})
-BuildRequires:  mvn(org.apache.avro:avro-maven-plugin:%{version})
-BuildRequires:  mvn(org.apache.avro:avro:%{version})
-BuildRequires:  mvn(org.apache.avro:avro::tests:%{version})
-BuildRequires:  mvn(org.apache.avro:trevni-core:%{version})
-BuildRequires:  mvn(org.apache.avro:trevni-core::tests:%{version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-client)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.apache.thrift:libthrift)
-BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
-BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
-BuildRequires:  mvn(org.slf4j:slf4j-reload4j)
-%else
 BuildRequires:  mvn(net.java.dev.javacc:javacc)
 BuildRequires:  mvn(org.apache.ant:ant)
+BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.commons:commons-text)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
 BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-tools)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.shared:file-management)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.apache.maven:maven-compat)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
+BuildRequires:  mvn(org.apache:apache:pom:29)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.hamcrest:hamcrest-library)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
+BuildRequires:  mvn(org.junit.vintage:junit-vintage-engine)
 BuildRequires:  mvn(org.mockito:mockito-core)
-%endif
+BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.slf4j:slf4j-simple)
+BuildRequires:  mvn(org.tukaani:xz)
+BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 
 %description
-Apache Avro is a data serialization system with a compact binary data format,
-schema-based code generation, and a remote procedure call protocol.
-%if "%{flavor}" == "mapred"
-This package provides Hadoop MapReduce and Trevni support and the Avro tools.
-
-%package -n avro-ipc
-Summary:        Apache Avro RPC libraries and transports
-
-%description -n avro-ipc
-Java RPC support for Avro with Jetty and Netty transports.
-
-%package -n avro-bindings
-Summary:        Apache Avro bindings for gRPC, Protobuf and Thrift
-
-%description -n avro-bindings
-Libraries to integrate Avro with gRPC, Protobuf and Thrift.
-%else
+Avro 1.11 libraries, compiler and Maven plugin for Hadoop and projects
+using its 1.11 serialization APIs.
 
 %package tests
 Summary:        Test fixtures for the Avro and Trevni integration modules
 Requires:       %{name} = %{version}-%{release}
 
 %description tests
-The Avro IPC, tools and MapReduce modules use these compiled test
-fixtures from the core Avro and Trevni builds.
-%endif
+Compiled test fixtures for applications using Avro and Trevni 1.11.
 
 %prep
 %autosetup -n avro-src-%{version} -p1
@@ -131,22 +73,10 @@ rm -f .mvn/extensions.xml
 %pom_remove_plugin :spotless-maven-plugin lang/java
 %pom_remove_plugin :cyclonedx-maven-plugin lang/java
 
-# Preserve OSGi bundle generation and test fixtures across the reactor builds.
+# Hadoop needs this compiler before it can provide hadoop-client.
+# Hive and Spark use the MapReduce, RPC and tools modules built by avro12.
 %pom_disable_module perf lang/java
 %pom_disable_module archetypes lang/java
-%if "%{flavor}" == "mapred"
-for module in android avro compiler maven-plugin integration-test; do
-    %pom_disable_module "$module" lang/java
-done
-%pom_disable_module core lang/java/trevni
-%pom_xpath_set pom:properties/pom:jetty.version %{jetty_version} lang/java
-%pom_remove_plugin :maven-enforcer-plugin lang/java/grpc
-%pom_xpath_set pom:properties/pom:protobuf.version %{protobuf_version} lang/java
-%pom_disable_module doc lang/java/trevni
-%pom_remove_plugin :maven-enforcer-plugin lang/java/mapred lang/java/tools
-%pom_xpath_set pom:properties/pom:hadoop.version %{hadoop_version} lang/java
-%pom_change_dep :slf4j-log4j12 org.slf4j:slf4j-reload4j:1.7.36 lang/java/tools
-%else
 for module in ipc ipc-jetty ipc-netty tools mapred protobuf thrift grpc; do
     %pom_disable_module "$module" lang/java
 done
@@ -155,18 +85,9 @@ done
 
 # Generate the same IDL parser with the JavaCC release installed by RPM.
 %pom_remove_plugin org.javacc.plugin:javacc-maven-plugin lang/java/compiler
-%endif
 
 %build -p
 %mvn_compat_version 'org.apache.avro:*' %{version}
-%if "%{flavor}" == "mapred"
-%mvn_package ':avro-ipc*' ipc
-%mvn_package :avro-grpc bindings
-%mvn_package :avro-protobuf bindings
-%mvn_package :avro-thrift bindings
-%mvn_package :avro-toplevel __noinstall
-%mvn_package :avro-parent __noinstall
-%else
 %mvn_package :avro:jar:tests: tests
 %mvn_package :trevni-core:jar:tests: tests
 %mvn_package :avro-integration-test __noinstall
@@ -176,25 +97,13 @@ javacc_dir=lang/java/compiler/target/generated-sources/javacc/org/apache/avro/co
 install -d "$javacc_dir"
 java -cp "$(xmvn-resolve net.java.dev.javacc:javacc)" javacc -OUTPUT_DIRECTORY="$javacc_dir" \
     lang/java/compiler/src/main/javacc/org/apache/avro/compiler/idl/idl.jj
-%endif
-%if "%{flavor}" == "mapred"
-%mvn_package :trevni-java __noinstall
-%endif
 
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt NOTICE.txt
 
-%if "%{flavor}" == "mapred"
-%files -n avro-ipc -f .mfiles-ipc
-%license LICENSE.txt NOTICE.txt
-
-%files -n avro-bindings -f .mfiles-bindings
-%license LICENSE.txt NOTICE.txt
-%else
 %files tests -f .mfiles-tests
 %license LICENSE.txt NOTICE.txt
-%endif
 
 %changelog
 %autochangelog
