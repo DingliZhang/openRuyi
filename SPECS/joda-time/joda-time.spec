@@ -31,6 +31,7 @@ and date and time formatting for Java applications.
 %autosetup
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :maven-javadoc-plugin
+%pom_xpath_remove "pom:profile[pom:id='attach-additional-javadoc']"
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin :clirr-maven-plugin
