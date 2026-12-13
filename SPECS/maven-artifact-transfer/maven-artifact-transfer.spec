@@ -53,9 +53,9 @@ BuildRequires:  mvn(org.codehaus.plexus:plexus-component-metadata)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.sonatype.aether:aether-api) = 1.7
-BuildRequires:  mvn(org.sonatype.aether:aether-impl) = 1.7
-BuildRequires:  mvn(org.sonatype.aether:aether-util) = 1.7
+BuildRequires:  mvn(org.sonatype.aether:aether-api)
+BuildRequires:  mvn(org.sonatype.aether:aether-impl)
+BuildRequires:  mvn(org.sonatype.aether:aether-util)
 BuildRequires:  unzip
 
 %description

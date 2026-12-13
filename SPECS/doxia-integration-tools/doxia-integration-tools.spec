@@ -40,9 +40,9 @@ BuildRequires:  mvn(org.apache.maven:maven-parent:pom:34)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.apache.maven:maven-resolver-provider)
 BuildRequires:  mvn(org.apache.maven:maven-settings-builder)
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-decoration-model) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-logging-api) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-sitetools:pom:) = %{version}
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-decoration-model)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-logging-api)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-sitetools:pom:)
 BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
 BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-api)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-connector-basic)
