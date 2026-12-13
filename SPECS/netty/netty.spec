@@ -7,7 +7,7 @@
 %global jni_util_version 0.0.10.Final
 %global java_home %{_libdir}/jvm/java-25-openjdk
 
-Name:           netty42
+Name:           netty
 Version:        4.2.7.Final
 Release:        %autorelease
 Summary:        Asynchronous network application framework
@@ -97,7 +97,7 @@ BuildRequires:  mvn(software.amazon.cryptools:AmazonCorrettoCryptoProvider::linu
 
 %description
 Netty provides asynchronous transports, buffers and protocol implementations
-for network applications. This versioned package includes the Linux epoll
+for network applications. This package includes the Linux epoll
 and io_uring classifiers for the host architecture alongside the Java modules.
 
 %prep
@@ -155,7 +155,6 @@ done
 
 %build -p
 export JAVA_HOME=%{java_home}
-%mvn_compat_version 'io.netty:*' %{version}
 
 %files -f .mfiles
 %doc README.md
