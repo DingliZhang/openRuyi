@@ -21,7 +21,7 @@ BuildOption(build):  -j
 
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
-BuildRequires:  maven-surefire-provider-junit5
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
