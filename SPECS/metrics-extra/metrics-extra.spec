@@ -29,17 +29,17 @@ BuildOption(build):  -fj -- -Dmaven.compiler.release=8 -Dmaven.compiler.paramete
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  javapackages-tools
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations) = 2.21
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core) = 2.21.2
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = 2.21.2
-BuildRequires:  mvn(com.rabbitmq:amqp-client) = %{rabbitmq_version}
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-bom:pom:) = %{version}
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-core) = %{version}
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.rabbitmq:amqp-client)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-bom:pom:)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
-Requires:       mvn(com.rabbitmq:amqp-client) = %{rabbitmq_version}
-Requires:       mvn(io.dropwizard.metrics:metrics-core) = %{version}
+Requires:       mvn(com.rabbitmq:amqp-client)
+Requires:       mvn(io.dropwizard.metrics:metrics-core)
 
 %description
 These Dropwizard Metrics modules provide JVM gauges, JSON serialization,

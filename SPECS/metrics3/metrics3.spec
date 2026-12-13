@@ -31,14 +31,14 @@ BuildOption(build):  -fj -- -Dmaven.compiler.release=8
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  javapackages-tools
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations) = 2.21
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core) = 2.21.2
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind) = 2.21.2
-BuildRequires:  mvn(com.rabbitmq:amqp-client) = 3.6.6
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.rabbitmq:amqp-client)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
-Requires:       mvn(com.rabbitmq:amqp-client) = 3.6.6
+Requires:       mvn(com.rabbitmq:amqp-client)
 
 %description
 The Metrics 3 API and its annotations, JVM gauges, JSON serialization,
