@@ -30,9 +30,9 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.maven.shared:maven-shared-utils)
-BuildRequires:  mvn(org.apache.maven.surefire:common-java5) = %{version}
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-api) = %{version}
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4) = %{version}
+BuildRequires:  mvn(org.apache.maven.surefire:common-java5)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-api)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:40)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
