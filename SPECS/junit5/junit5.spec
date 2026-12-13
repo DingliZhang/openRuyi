@@ -3,8 +3,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# JPB supplies just the AssertJ compiler input. Keep maven-local's build
-# macros and launcher for the JUnit reactor.
+# Keep maven-local's build macros and launcher for the JUnit reactor.
 %if %{defined buildsystem_maven_generate_buildrequires}
 %undefine buildsystem_maven_conf
 %undefine buildsystem_maven_generate_buildrequires
@@ -73,7 +72,6 @@ BuildRequires:  javapackages-bootstrap
 BuildRequires:  libxml2
 BuildRequires:  mvn(com.univocity:univocity-parsers)
 BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(net.bytebuddy:byte-buddy)
 BuildRequires:  mvn(org.apiguardian:apiguardian-api)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.2)
 BuildRequires:  mvn(org.opentest4j:opentest4j)
@@ -94,16 +92,19 @@ assert the sequence of events produced by a test engine.
 %autosetup -n junit-framework-r%{version}
 rm -f gradle/wrapper/gradle-wrapper.jar
 install -pm 0644 %{SOURCE15} pom.xml
-# AssertJ tests require Jupiter. Expose just AssertJ to XMvn while building
-# the Test Kit. Use the distribution metadata for all other dependencies.
-mkdir -p target/data/xmvn target/assertj
+# AssertJ tests require Jupiter. Byte Buddy builds with ModuleMaker and
+# Maven Plugin Tools, which also require Jupiter. Limit the bootstrap
+# metadata to this pair so the Test Kit still uses the normal Maven plugins.
+mkdir -p target/data/xmvn target/testkit-deps
 {
     echo '<metadata><artifacts>'
-    xmllint --xpath '/metadata/artifacts/artifact[groupId="org.assertj" and artifactId="assertj-core"]' \
+    xmllint --xpath '/metadata/artifacts/artifact[
+        (groupId="org.assertj" and artifactId="assertj-core") or
+        (groupId="net.bytebuddy" and artifactId="byte-buddy")]' \
         %{_datadir}/javapackages-bootstrap/maven-metadata/javapackages-bootstrap.xml
     echo '</artifacts></metadata>'
-} > target/assertj/assertj.xml
-sed "s@%{_datadir}/javapackages-bootstrap/maven-metadata@$PWD/target/assertj@" \
+} > target/testkit-deps/testkit.xml
+sed "s@%{_datadir}/javapackages-bootstrap/maven-metadata@$PWD/target/testkit-deps@" \
     %{_datadir}/xmvn/configuration.xml > target/data/xmvn/configuration.xml
 
 # Generate the public enum from the same template and YAML as Gradle.
