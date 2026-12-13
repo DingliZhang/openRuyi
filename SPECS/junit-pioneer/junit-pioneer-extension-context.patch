@@ -1,0 +1,39 @@
+Backport the ExtensionContext test double for JUnit 5.14.
+Use the public org.junit.jupiter.api.MediaType signature.
+https://github.com/junit-pioneer/junit-pioneer/commit/0f17b7167445ef1bafe4130b5e0aed8f29350a7d
+
+--- a/src/test/java/org/junitpioneer/internal/TestExtensionContext.java
++++ b/src/test/java/org/junitpioneer/internal/TestExtensionContext.java
+@@ -2 +2 @@
+- * Copyright 2016-2022 the original author or authors.
++ * Copyright 2016-2023 the original author or authors.
+@@ -14,0 +15,2 @@
++import java.nio.file.Path;
++import java.util.List;
+@@ -22,0 +25 @@
++import org.junit.jupiter.api.MediaType;
+@@ -23,0 +27 @@
++import org.junit.jupiter.api.function.ThrowingConsumer;
+@@ -58,0 +63,5 @@
++	}
++
++	@Override
++	public List<Class<?>> getEnclosingTestClasses() {
++		throw NOT_SUPPORTED_IN_TEST_CONTEXT;
+@@ -131,0 +141,10 @@
++	public void publishFile(String name, MediaType mediaType, ThrowingConsumer<Path> action) {
++		throw NOT_SUPPORTED_IN_TEST_CONTEXT;
++	}
++
++	@Override
++	public void publishDirectory(String name, ThrowingConsumer<Path> action) {
++		throw NOT_SUPPORTED_IN_TEST_CONTEXT;
++	}
++
++	@Override
+@@ -135,0 +155,5 @@
++	@Override
++	public Store getStore(StoreScope scope, Namespace namespace) {
++		throw NOT_SUPPORTED_IN_TEST_CONTEXT;
++	}
++

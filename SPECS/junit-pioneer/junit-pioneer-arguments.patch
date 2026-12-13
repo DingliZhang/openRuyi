@@ -1,0 +1,78 @@
+Use the current JUnit arguments API without losing the original exceptions.
+JUnit 5.14 wraps exceptions from the legacy default bridge and reports
+resource cleanup failures as causes of a JUnitException.
+
+--- a/src/main/java/org/junitpioneer/jupiter/CartesianValueArgumentsProvider.java
++++ b/src/main/java/org/junitpioneer/jupiter/CartesianValueArgumentsProvider.java
+@@ -21,0 +22 @@
++import org.junit.jupiter.params.support.ParameterDeclarations;
+@@ -69,0 +71,6 @@
++	public Stream<? extends Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context)
++			throws Exception {
++		return provideArguments(context);
++	}
++
++	@Override
+--- a/src/main/java/org/junitpioneer/jupiter/CartesianEnumArgumentsProvider.java
++++ b/src/main/java/org/junitpioneer/jupiter/CartesianEnumArgumentsProvider.java
+@@ -25,0 +26 @@
++import org.junit.jupiter.params.support.ParameterDeclarations;
+@@ -45,0 +47,6 @@
++	}
++
++	@Override
++	public Stream<? extends Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context)
++			throws Exception {
++		return provideArguments(context);
+--- a/src/main/java/org/junitpioneer/jupiter/json/AbstractJsonArgumentsProvider.java
++++ b/src/main/java/org/junitpioneer/jupiter/json/AbstractJsonArgumentsProvider.java
+@@ -20,0 +21 @@
++import org.junit.jupiter.params.support.ParameterDeclarations;
+@@ -29,0 +31,6 @@
++
++	@Override
++	public Stream<? extends Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context)
++			throws Exception {
++		return provideArguments(context);
++	}
+--- a/src/main/java/org/junitpioneer/jupiter/params/RangeSourceArgumentsProvider.java
++++ b/src/main/java/org/junitpioneer/jupiter/params/RangeSourceArgumentsProvider.java
+@@ -23,0 +24 @@
++import org.junit.jupiter.params.support.ParameterDeclarations;
+@@ -57,0 +59,6 @@
++	}
++
++	@Override
++	public Stream<? extends Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context)
++			throws Exception {
++		return provideArguments(context);
+--- a/src/test/java/org/junitpioneer/jupiter/resource/ResourcesTests.java
++++ b/src/test/java/org/junitpioneer/jupiter/resource/ResourcesTests.java
+@@ -94,2 +94,4 @@
+-									instanceOf(EXPECTED_THROW_ON_RF_CLOSE_EXCEPTION.getClass()), //
+-									message(EXPECTED_THROW_ON_RF_CLOSE_EXCEPTION.getMessage()))));
++									instanceOf(org.junit.platform.commons.JUnitException.class), //
++									cause( //
++										instanceOf(EXPECTED_THROW_ON_RF_CLOSE_EXCEPTION.getClass()), //
++										message(EXPECTED_THROW_ON_RF_CLOSE_EXCEPTION.getMessage())))));
+@@ -170,2 +172,4 @@
+-										instanceOf(EXPECTED_THROW_ON_R_CLOSE_EXCEPTION.getClass()), //
+-										message(EXPECTED_THROW_ON_R_CLOSE_EXCEPTION.getMessage()))));
++										instanceOf(org.junit.platform.commons.JUnitException.class), //
++										cause( //
++											instanceOf(EXPECTED_THROW_ON_R_CLOSE_EXCEPTION.getClass()), //
++											message(EXPECTED_THROW_ON_R_CLOSE_EXCEPTION.getMessage())))));
+@@ -686,2 +690,4 @@
+-									instanceOf(EXPECTED_THROW_ON_RF_CLOSE_EXCEPTION.getClass()), //
+-									message(EXPECTED_THROW_ON_RF_CLOSE_EXCEPTION.getMessage()))));
++									instanceOf(org.junit.platform.commons.JUnitException.class), //
++									cause( //
++										instanceOf(EXPECTED_THROW_ON_RF_CLOSE_EXCEPTION.getClass()), //
++										message(EXPECTED_THROW_ON_RF_CLOSE_EXCEPTION.getMessage())))));
+@@ -763,2 +769,4 @@
+-										instanceOf(EXPECTED_THROW_ON_R_CLOSE_EXCEPTION.getClass()), //
+-										message(EXPECTED_THROW_ON_R_CLOSE_EXCEPTION.getMessage()))));
++										instanceOf(org.junit.platform.commons.JUnitException.class), //
++										cause( //
++											instanceOf(EXPECTED_THROW_ON_R_CLOSE_EXCEPTION.getClass()), //
++											message(EXPECTED_THROW_ON_R_CLOSE_EXCEPTION.getMessage())))));
