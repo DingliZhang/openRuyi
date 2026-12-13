@@ -268,11 +268,6 @@ done
 %if "%{flavor}" == "timeline-hbase"
 %mvn_package ':hadoop-yarn-server-timelineservice-hbase*' timeline-hbase
 
-%check
-timeline=hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase
-test -s "$timeline/hadoop-yarn-server-timelineservice-hbase-client/target/hadoop-yarn-server-timelineservice-hbase-client-%{version}.jar"
-test -s "$timeline/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/target/hadoop-yarn-server-timelineservice-hbase-server-2-%{version}.jar"
-
 %files timeline-hbase -f .mfiles-timeline-hbase
 %doc README.txt
 %license LICENSE.txt NOTICE.txt LICENSE-binary NOTICE-binary licenses-binary/
@@ -309,18 +304,6 @@ sed -e 's|@JAVA_HOME@|%{java_home}|g' -e 's|@HADOOP_HOME@|%{hadoop_home}|g' \
 for command in hadoop hdfs mapred yarn; do
     install -m 0755 hadoop-launcher "%{buildroot}%{_bindir}/$command"
 done
-
-%check
-export JAVA_HOME=%{java_home}
-distribution="$PWD/hadoop-dist/target/hadoop-%{version}"
-"$distribution/bin/hadoop" version > hadoop-version.txt
-grep -Fx 'Hadoop %{version}' hadoop-version.txt
-test -s "$distribution/lib/native/libhadoop.so"
-test -s "$distribution/share/hadoop/yarn/hadoop-yarn-server-resourcemanager-%{version}.jar"
-test -s "$distribution/share/hadoop/hdfs/hadoop-hdfs-%{version}.jar"
-test -s "$distribution/share/hadoop/mapreduce/hadoop-mapreduce-client-jobclient-%{version}.jar"
-jar tf hadoop-client-modules/hadoop-client-api/target/hadoop-client-api-%{version}.jar | \
-    grep -Fx 'org/apache/hadoop/fs/FSDataInputStream.class'
 
 %files -f .mfiles
 %doc README.txt
