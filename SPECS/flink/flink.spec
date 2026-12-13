@@ -29,6 +29,7 @@ Patch1:         2001-use-user-state-for-logs.patch
 BuildOption(build):  -j
 BuildOption(build):  -- -Pskip-webui-build -DskipITs=true -Dscala.version=2.12.21
 BuildRequires:  java-25-openjdk-devel
+BuildRequires:  protobuf-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(at.yawk.lz4:lz4-java)
 BuildRequires:  mvn(com.alibaba:pemja)
@@ -108,7 +109,7 @@ BuildRequires:  mvn(org.antlr:antlr4-maven-plugin)
 BuildRequires:  mvn(org.antlr:antlr4-runtime)
 BuildRequires:  mvn(org.apache.arrow:arrow-memory-netty)
 BuildRequires:  mvn(org.apache.arrow:arrow-vector)
-BuildRequires:  mvn(org.apache.avro:avro) = 1.11.5
+BuildRequires:  mvn(org.apache.avro:avro:1.11.5)
 BuildRequires:  mvn(org.apache.beam:beam-runners-core-java)
 BuildRequires:  mvn(org.apache.beam:beam-runners-java-fn-execution)
 BuildRequires:  mvn(org.apache.calcite:calcite-core)
@@ -141,21 +142,21 @@ BuildRequires:  mvn(org.apache.flink:flink-sql-connector-rabbitmq)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-aliyun)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-aws)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-azure)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-common) = 3.5.0
-BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs) = 3.5.0
-BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client) = 3.5.0
-BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core) = 3.5.0
+BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-minicluster)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-minikdc)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-client)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-common)
 BuildRequires:  mvn(org.apache.kafka:kafka-clients)
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api) = 2.25.3
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-api) = 2.25.3
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-core) = 2.25.3
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-layout-template-json) = 2.25.3
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j-impl) = 2.25.3
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-layout-template-json)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j-impl)
 BuildRequires:  mvn(org.apache.maven.archetype:archetype-packaging)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-archetype-plugin)
@@ -195,8 +196,8 @@ BuildRequires:  mvn(org.jline:jline-terminal)
 BuildRequires:  mvn(org.joda:joda-convert)
 BuildRequires:  mvn(org.jsoup:jsoup)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api) = 5.11.4
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine) = 5.11.4
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 BuildRequires:  mvn(org.junit.vintage:junit-vintage-engine)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.11.4)
 BuildRequires:  mvn(org.mock-server:mockserver-netty-no-dependencies)
@@ -211,7 +212,7 @@ BuildRequires:  mvn(org.scala-lang:scala-compiler:2.12.21)
 BuildRequires:  mvn(org.scala-lang:scala-library:2.12.21)
 BuildRequires:  mvn(org.scala-lang:scala-reflect:2.12.21)
 BuildRequires:  mvn(org.scalatest:scalatest_2.12)
-BuildRequires:  mvn(org.slf4j:slf4j-api) = 1.7.36
+BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.snakeyaml:snakeyaml-engine)
 BuildRequires:  mvn(org.testcontainers:junit-jupiter)
 BuildRequires:  mvn(org.testcontainers:kafka)
@@ -240,6 +241,14 @@ the SQL client, and their runtime libraries.
 %pom_xpath_set 'pom:properties/pom:antlr4.version' 4.13.2 flink-table/flink-table-code-splitter
 %pom_xpath_set 'pom:properties/pom:flink.hadoop.version' 3.5.0
 %pom_xpath_set 'pom:properties/pom:avro.version' 1.11.5
+
+# Use the installed compiler for Java messages, including test fixtures.
+protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
+%pom_xpath_set pom:properties/pom:protoc.version "$protobuf_version"
+%pom_xpath_replace "pom:plugin[pom:artifactId='protoc-jar-maven-plugin']//pom:protocArtifact" \
+    '<protocCommand>%{_bindir}/protoc</protocCommand>' flink-python flink-formats/flink-protobuf
+%pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']//pom:protocArtifact" \
+    '<protocExecutable>%{_bindir}/protoc</protocExecutable>' flink-formats/flink-parquet
 
 # FLINK-40459 enables Maven 3.9 upstream. Keep the remaining checks.
 %pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
