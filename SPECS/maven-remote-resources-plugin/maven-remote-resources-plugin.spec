@@ -52,8 +52,8 @@ containing shared files such as Apache licenses and notices.
 %prep
 %autosetup
 
-%pom_change_dep org.eclipse.aether:aether-api org.apache.maven.resolver:maven-resolver-api:1.9.22:provided
-%pom_change_dep org.eclipse.aether:aether-util org.apache.maven.resolver:maven-resolver-util:1.9.22
+%pom_change_dep org.eclipse.aether:aether-api org.apache.maven.resolver:maven-resolver-api:any:provided
+%pom_change_dep org.eclipse.aether:aether-util org.apache.maven.resolver:maven-resolver-util:any
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
