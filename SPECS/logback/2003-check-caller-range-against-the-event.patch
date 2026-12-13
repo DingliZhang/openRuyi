@@ -1,0 +1,14 @@
+Check the entire caller line without assuming a fixed number of JDK reflection frames.
+
+--- a/logback-classic/src/test/java/ch/qos/logback/classic/pattern/ConverterTest.java
++++ b/logback-classic/src/test/java/ch/qos/logback/classic/pattern/ConverterTest.java
+@@ -315,7 +315,6 @@
+             assertTrue("buf is too short", buf.length() >= 10);
+
+-            String expected = "Caller+4\t at java.lang.reflect.Method.invoke(";
+-            String actual = buf.toString().substring(0, expected.length());
+-            assertThat(actual, is(expected));
++            String expected = "Caller+4\t at " + le.getCallerData()[4] + CoreConstants.LINE_SEPARATOR;
++            assertThat(buf.toString(), is(expected));
+         }
+     }

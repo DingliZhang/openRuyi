@@ -1,0 +1,180 @@
+Configure the Wiser authentication handler before the server starts and let the OS allocate a port.
+
+--- a/logback-classic/src/test/java/ch/qos/logback/classic/net/SMTPAppender_SubethaSMTPTest.java
++++ b/logback-classic/src/test/java/ch/qos/logback/classic/net/SMTPAppender_SubethaSMTPTest.java
+@@ -19,7 +19,6 @@
+
+ import java.io.ByteArrayOutputStream;
+ import java.util.List;
+-import java.util.Random;
+ import java.util.concurrent.ThreadPoolExecutor;
+ import java.util.concurrent.TimeUnit;
+
+@@ -29,14 +28,9 @@
+
+ import org.dom4j.io.SAXReader;
+ import org.junit.*;
+-import org.subethamail.smtp.AuthenticationHandler;
+-import org.subethamail.smtp.AuthenticationHandlerFactory;
+-import org.subethamail.smtp.auth.LoginAuthenticationHandler;
++import org.subethamail.smtp.auth.EasyAuthenticationHandlerFactory;
+ import org.subethamail.smtp.auth.LoginFailedException;
+-import org.subethamail.smtp.auth.PlainAuthenticationHandler;
+-import org.subethamail.smtp.auth.PluginAuthenticationHandler;
+-import org.subethamail.smtp.auth.UsernamePasswordValidator;
+-import org.subethamail.smtp.server.MessageListenerAdapter;
++import org.subethamail.smtp.server.SMTPServer;
+ import org.subethamail.wiser.Wiser;
+ import org.subethamail.wiser.WiserMessage;
+
+@@ -55,37 +49,33 @@
+     static final String HEADER = "HEADER\n";
+     static final String FOOTER = "FOOTER\n";
+
+-    static int DIFF = 1024 + new Random().nextInt(30000);
+-    static Wiser WISER;
++    Wiser WISER;
+
+     SMTPAppender smtpAppender;
+     LoggerContext loggerContext = new LoggerContext();
+
+     int numberOfOldMessages;
+
+-    @BeforeClass
+-    static public void beforeClass() {
+-        WISER = new Wiser();
+-        WISER.setPort(DIFF);
++    private void startServer(boolean authenticated) throws Exception {
++        SMTPServer.Builder builder = SMTPServer.port(0);
++        if (authenticated) {
++            builder.authenticationHandlerFactory(new EasyAuthenticationHandlerFactory((username, password, context) -> {
++                if (!username.equals(password)) {
++                    throw new LoginFailedException();
++                }
++            }));
++        }
++        WISER = Wiser.create(builder);
+         WISER.start();
+-    }
+-
+-    @AfterClass
+-    static public void afterClass() throws Exception {
+-        WISER.stop();
+-    }
+-
+-    @Before
+-    public void setUp() throws Exception {
+         numberOfOldMessages = WISER.getMessages().size();
+         buildSMTPAppender();
+     }
+
+     @After
+     public void tearDown() {
+-        // clear any authentication handler factory
+-        MessageListenerAdapter mla = (MessageListenerAdapter) WISER.getServer().getMessageHandlerFactory();
+-        mla.setAuthenticationHandlerFactory(null);
++        if (WISER != null) {
++            WISER.stop();
++        }
+     }
+
+     void buildSMTPAppender() throws Exception {
+@@ -94,7 +84,7 @@
+         smtpAppender.setName("smtp");
+         smtpAppender.setFrom("user@host.dom");
+         smtpAppender.setSMTPHost("localhost");
+-        smtpAppender.setSMTPPort(DIFF);
++        smtpAppender.setSMTPPort(WISER.getServer().getPortAllocated());
+         smtpAppender.setSubject(TEST_SUBJECT);
+         smtpAppender.addTo("noreply@qos.ch");
+     }
+@@ -143,6 +133,7 @@
+
+     @Test
+     public void smoke() throws Exception {
++        startServer(false);
+         smtpAppender.setLayout(buildPatternLayout(loggerContext));
+         smtpAppender.start();
+         Logger logger = loggerContext.getLogger("test");
+@@ -170,6 +161,7 @@
+
+     @Test
+     public void html() throws Exception {
++        startServer(false);
+
+         smtpAppender.setLayout(buildHTMLLayout(loggerContext));
+         smtpAppender.start();
+@@ -206,6 +198,7 @@
+      * the generated output will be rather short.
+      */
+     public void htmlLong() throws Exception {
++        startServer(false);
+         smtpAppender.setLayout(buildHTMLLayout(loggerContext));
+         smtpAppender.start();
+         Logger logger = loggerContext.getLogger("test");
+@@ -234,8 +227,7 @@
+
+     @Test
+     public void authenticated() throws Exception {
+-        MessageListenerAdapter mla = (MessageListenerAdapter) WISER.getServer().getMessageHandlerFactory();
+-        mla.setAuthenticationHandlerFactory(new TrivialAuthHandlerFactory());
++        startServer(true);
+
+         smtpAppender.setUsername("x");
+         smtpAppender.setPassword("x");
+@@ -267,8 +259,7 @@
+     // Unfortunately, there seems to be a problem with SubethaSMTP's implementation
+     // of startTLS. The same SMTPAppender code works fine when tested with gmail.
+     public void authenticatedSSL() throws Exception {
+-        MessageListenerAdapter mla = (MessageListenerAdapter) WISER.getServer().getMessageHandlerFactory();
+-        mla.setAuthenticationHandlerFactory(new TrivialAuthHandlerFactory());
++        startServer(true);
+
+         smtpAppender.setSTARTTLS(true);
+         smtpAppender.setUsername("xx");
+@@ -291,6 +282,7 @@
+     @Test
+     @Ignore
+     public void authenticatedGmailStartTLS() throws Exception {
++        startServer(false);
+         smtpAppender.setSMTPHost("smtp.gmail.com");
+         smtpAppender.setSMTPPort(587);
+
+@@ -312,6 +304,7 @@
+     @Test
+     @Ignore
+     public void authenticatedGmail_SSL() throws Exception {
++        startServer(false);
+         smtpAppender.setSMTPHost("smtp.gmail.com");
+         smtpAppender.setSMTPPort(465);
+
+@@ -332,6 +325,7 @@
+
+     @Test
+     public void testMultipleTo() throws Exception {
++        startServer(false);
+         smtpAppender.setLayout(buildPatternLayout(loggerContext));
+         smtpAppender.addTo("Test <test@example.com>, other-test@example.com");
+         smtpAppender.start();
+@@ -345,21 +339,4 @@
+         assertNotNull(wiserMsgList);
+         assertEquals(numberOfOldMessages + 3, wiserMsgList.size());
+     }
+-
+-    public class TrivialAuthHandlerFactory implements AuthenticationHandlerFactory {
+-        public AuthenticationHandler create() {
+-            PluginAuthenticationHandler ret = new PluginAuthenticationHandler();
+-            UsernamePasswordValidator validator = new UsernamePasswordValidator() {
+-                public void login(String username, String password) throws LoginFailedException {
+-                    if (!username.equals(password)) {
+-                        throw new LoginFailedException("username=" + username + ", password=" + password);
+-                    }
+-                }
+-            };
+-            ret.addPlugin(new PlainAuthenticationHandler(validator));
+-            ret.addPlugin(new LoginAuthenticationHandler(validator));
+-            return ret;
+-        }
+-    }
+-
+ }

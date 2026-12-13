@@ -1,0 +1,84 @@
+Use the same StackWalker snapshot for stack trace elements and declaring classes.
+
+--- a/logback-classic/src/main/java/ch/qos/logback/classic/spi/PackagingDataCalculator.java
++++ b/logback-classic/src/main/java/ch/qos/logback/classic/spi/PackagingDataCalculator.java
+@@ -16,8 +16,7 @@
+ import java.net.URL;
+ import java.security.CodeSource;
+ import java.util.HashMap;
+-
+-import sun.reflect.Reflection;
++import java.util.EnumSet;
+
+ // import java.security.AccessControlException; import java.security.AccessController;import java.security.PrivilegedAction;
+ /**
+@@ -32,26 +31,8 @@
+
+     HashMap<String, ClassPackagingData> cache = new HashMap<String, ClassPackagingData>();
+
+-    private static boolean GET_CALLER_CLASS_METHOD_AVAILABLE = false; // private static boolean
+-                                                                      // HAS_GET_CLASS_LOADER_PERMISSION = false;
+-
+-    static {
+-        // if either the Reflection class or the getCallerClass method
+-        // are unavailable, then we won't invoke Reflection.getCallerClass()
+-        // This approach ensures that this class will *run* on JDK's lacking
+-        // sun.reflect.Reflection class. However, this class will *not compile*
+-        // on JDKs lacking sun.reflect.Reflection.
+-        try {
+-            Reflection.getCallerClass(2);
+-            GET_CALLER_CLASS_METHOD_AVAILABLE = true;
+-        } catch (NoClassDefFoundError e) {
+-        } catch (NoSuchMethodError e) {
+-        } catch (UnsupportedOperationException e) {
+-        } catch (Throwable e) {
+-            System.err.println("Unexpected exception");
+-            e.printStackTrace();
+-        }
+-    }
++    private static final StackWalker WALKER = StackWalker.getInstance(
++            EnumSet.of(StackWalker.Option.RETAIN_CLASS_REFERENCE, StackWalker.Option.SHOW_REFLECT_FRAMES));
+
+     public void calculate(IThrowableProxy tp) {
+         while (tp != null) {
+@@ -69,8 +50,11 @@
+     void populateFrames(StackTraceElementProxy[] stepArray) {
+         // in the initial part of this method we populate package information for
+         // common stack frames
+-        final Throwable t = new Throwable("local stack reference");
+-        final StackTraceElement[] localteSTEArray = t.getStackTrace();
++        StackWalker.StackFrame[] frames = WALKER.walk(stream -> stream.toArray(StackWalker.StackFrame[]::new));
++        StackTraceElement[] localteSTEArray = new StackTraceElement[frames.length];
++        for (int i = 0; i < frames.length; i++) {
++            localteSTEArray[i] = frames[i].toStackTraceElement();
++        }
+         final int commonFrames = STEUtil.findNumberOfCommonFrames(localteSTEArray, stepArray);
+         final int localFirstCommon = localteSTEArray.length - commonFrames;
+         final int stepFirstCommon = stepArray.length - commonFrames;
+@@ -78,16 +62,12 @@
+         ClassLoader lastExactClassLoader = null;
+         ClassLoader firsExactClassLoader = null;
+
+-        int missfireCount = 0;
+         for (int i = 0; i < commonFrames; i++) {
+-            Class callerClass = null;
+-            if (GET_CALLER_CLASS_METHOD_AVAILABLE) {
+-                callerClass = Reflection.getCallerClass(localFirstCommon + i - missfireCount + 1);
+-            }
++            Class<?> callerClass = frames[localFirstCommon + i].getDeclaringClass();
+             StackTraceElementProxy step = stepArray[stepFirstCommon + i];
+             String stepClassname = step.ste.getClassName();
+
+-            if (callerClass != null && stepClassname.equals(callerClass.getName())) {
++            if (stepClassname.equals(callerClass.getName())) {
+                 // see also LBCLASSIC-263
+                 lastExactClassLoader = callerClass.getClassLoader();
+                 if (firsExactClassLoader == null) {
+@@ -96,7 +76,6 @@
+                 ClassPackagingData pi = calculateByExactType(callerClass);
+                 step.setClassPackagingData(pi);
+             } else {
+-                missfireCount++;
+                 ClassPackagingData pi = computeBySTEP(step, lastExactClassLoader);
+                 step.setClassPackagingData(pi);
+             }
