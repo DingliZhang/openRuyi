@@ -179,11 +179,17 @@ VERSION
 cp -p LICENSE NOTICE clients/src/main/resources/
 cp -p LICENSE NOTICE clients/src/test/resources/
 
+# DIGEST-MD5 uses the reverse name on the server and the connect name on
+# the client. Make the loopback address resolve to localhost on both ends.
+echo "127.0.0.1 localhost localhost.localdomain $(uname -n)" > clients/test.hosts
+echo "::1 localhost localhost6" >> clients/test.hosts
+
 # Follow the upstream test VM options for JDK 16 and later.
 %pom_add_plugin :maven-surefire-plugin clients '
   <configuration>
     <argLine>
       -Xmx2g -Xss4m -XX:ActiveProcessorCount=4 -XX:+UseParallelGC
+      -Djdk.net.hosts.file=${project.basedir}/test.hosts
       -javaagent:%{_javadir}/byte-buddy/byte-buddy-agent.jar
       --add-opens=java.base/java.io=ALL-UNNAMED
       --add-opens=java.base/java.lang=ALL-UNNAMED
