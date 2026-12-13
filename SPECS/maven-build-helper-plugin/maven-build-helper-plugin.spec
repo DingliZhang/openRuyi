@@ -13,9 +13,6 @@ URL:            https://www.mojohaus.org/build-helper-maven-plugin/
 VCS:            git:https://github.com/mojohaus/build-helper-maven-plugin.git
 #!RemoteAsset:  sha256:e2dc8a26861558ea1ad6c80d592e88b19caf5cdde8c234e121a45ed1e9d633a7
 Source0:        https://maven.aliyun.com/repository/central/org/codehaus/mojo/build-helper-maven-plugin/%{version}/build-helper-maven-plugin-%{version}-source-release.zip
-# Keep the generated help goal published with the release.
-#!RemoteAsset:  sha256:e181875467fcb0d712e6a3cbb624c1e813c091e370812b133a1a9274ad658e4c
-Source1:        https://maven.aliyun.com/repository/central/org/codehaus/mojo/build-helper-maven-plugin/%{version}/build-helper-maven-plugin-%{version}-sources.jar
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -43,9 +40,8 @@ artifacts, and computes properties used during the Maven build.
 %autosetup -n build-helper-maven-plugin-%{version}
 %pom_xpath_set pom:parent/pom:version 80
 
-unzip -q %{SOURCE1} "org/codehaus/mojo/build_helper_maven_plugin/HelpMojo.java" -d src/main/java
 # Override inherited build-only goals for the offline RPM build.
-sed -i '/^  <profiles>$/i  <build><plugins>\n    <plugin><artifactId>maven-plugin-plugin</artifactId><executions><execution><id>help-mojo</id><phase>none</phase></execution></executions></plugin>\n    <plugin><artifactId>maven-enforcer-plugin</artifactId><executions><execution><id>mojo-enforcer-rules</id><phase>none</phase></execution></executions></plugin>\n    <plugin><groupId>com.diffplug.spotless</groupId><artifactId>spotless-maven-plugin</artifactId><executions><execution><id>spotless-check</id><phase>none</phase></execution></executions></plugin>\n  </plugins></build>' pom.xml
+sed -i '/^  <profiles>$/i  <build><plugins>\n    <plugin><artifactId>maven-enforcer-plugin</artifactId><executions><execution><id>mojo-enforcer-rules</id><phase>none</phase></execution></executions></plugin>\n    <plugin><groupId>com.diffplug.spotless</groupId><artifactId>spotless-maven-plugin</artifactId><executions><execution><id>spotless-check</id><phase>none</phase></execution></executions></plugin>\n  </plugins></build>' pom.xml
 
 %files -f .mfiles
 %license LICENSE.txt

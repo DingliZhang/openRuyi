@@ -16,9 +16,6 @@ URL:            https://maven.apache.org/plugins/maven-shade-plugin/
 VCS:            git:https://github.com/apache/maven-shade-plugin.git
 #!RemoteAsset:  sha256:70b151f89c6e9d1d53930e9579e43c75f27bc5bddfda34311474f710253c3ef7
 Source0:        https://archive.apache.org/dist/maven/plugins/%{name}-%{version}-source-release.zip
-# The release sources contain Maven Plugin Tools-generated HelpMojo.java.
-#!RemoteAsset:  sha256:e1ded995af4889efb90307eace531c0db05bbab24dfa7cd16fc1dad9c448fe79
-Source1:        https://maven.aliyun.com/repository/central/org/apache/maven/plugins/%{name}/%{version}/%{name}-%{version}-sources.jar
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -60,9 +57,6 @@ resources such as service descriptors.
 %prep
 %autosetup
 
-# Retain the upstream help goal when the offline descriptor tools lack helpmojo.
-unzip -q %{SOURCE1} "org/apache/maven/plugins/maven_shade_plugin/HelpMojo.java" -d src/main/java
-sed -i '/^    <plugins>$/a      <plugin><artifactId>maven-plugin-plugin</artifactId><executions><execution><id>generate-helpmojo</id><phase>none</phase></execution></executions></plugin>' pom.xml
 
 %pom_remove_plugin org.eclipse.sisu:sisu-maven-plugin
 %pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . \
