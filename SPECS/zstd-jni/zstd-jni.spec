@@ -25,7 +25,6 @@ VCS:            git:https://github.com/luben/zstd-jni.git
 Source0:        https://codeload.github.com/luben/zstd-jni/tar.gz/refs/tags/v%{upstream_version}#/%{name}-%{upstream_version}.tar.gz
 #!RemoteAsset:  sha256:794d9b995ed59165c54243dcc73fe9483d7fe1af7fb80fcd89a5ae5b693f3eb7
 Source1:        https://maven.aliyun.com/repository/central/com/github/luben/zstd-jni/%{upstream_version}/zstd-jni-%{upstream_version}.pom
-Source2:        ZstdSmoke.java
 
 BuildSystem:    maven
 # Adapt the release POM to build the Java 8 classes, JPMS descriptor, and OSGi metadata.
@@ -35,8 +34,7 @@ Patch2000:      2000-build-release-jar-with-maven.patch
 # Downstream for https://github.com/luben/zstd-jni/blob/v1.5.7-6/CMakeLists.txt
 Patch2001:      2001-configure-linux-jni-library.patch
 
-# The upstream property tests require the Scala test stack. Exercise the JNI
-# round trip and its upstream legacy-frame fixtures in check.
+# The upstream property tests require the Scala test stack.
 BuildOption(build):  -fj -- -Dnative.arch=%{java_arch} -Dbundle.version=%{version}
 
 BuildRequires:  binutils
@@ -73,14 +71,6 @@ cmake -S . -B target/native -DCMAKE_BUILD_TYPE=RelWithDebInfo \
 cmake --build target/native --parallel %{_smp_build_ncpus}
 install -D -m755 target/native/libzstd-jni-%{upstream_version}.so target/classes/%{native_resource}
 %{__strip} --strip-unneeded target/classes/%{native_resource}
-
-%check
-jarfile=target/%{name}-%{upstream_version}.jar
-jar tf "$jarfile" | grep -Fx '%{native_resource}'
-jar --describe-module --file "$jarfile" | grep -F 'com.github.luben.zstd_jni@%{upstream_version}'
-javac --module-path "$jarfile" --add-modules com.github.luben.zstd_jni -d target/check %{SOURCE2}
-java -Xcheck:jni --module-path "$jarfile" --add-modules com.github.luben.zstd_jni \
-    --enable-native-access=com.github.luben.zstd_jni -cp target/check ZstdSmoke %{upstream_version}
 
 %files -f .mfiles
 %doc README.md

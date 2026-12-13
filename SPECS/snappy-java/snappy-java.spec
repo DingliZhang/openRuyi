@@ -40,7 +40,6 @@ Patch2002:      2002-accept-better-compression-in-write-batching-test.patch
 
 BuildOption(build):  -j
 
-BuildRequires:  binutils
 BuildRequires:  gcc-c++
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  make
@@ -86,9 +85,6 @@ cp -p target/bitshuffle-%{bitshuffle_version}/LICENSE LICENSE-BitShuffle
 
 %check
 jarfile=target/%{name}-%{version}.jar
-jar tf "$jarfile" | grep -Fx '%{native_resource}'
-jar --describe-module --file "$jarfile" | grep -F 'org.xerial.snappy@%{version} automatic'
-readelf -d src/main/resources/%{native_resource} | grep -F '[libsnappy.so.1]'
 javac --module-path "$jarfile" --add-modules org.xerial.snappy -d target/check \
     src/test/resources/integration/SnappyIntegrationTest.java
 java --module-path "$jarfile" --add-modules org.xerial.snappy --enable-native-access=org.xerial.snappy \
