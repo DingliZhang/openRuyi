@@ -1,0 +1,12 @@
+Adapt google/guice d6997b0ad0a027b0e6b7216b4fb24eb0e7b979cc to 5.1.
+Use the annotation's own spelling as the newer helper is absent in 5.1.
+
+--- a/extensions/grapher/src/com/google/inject/grapher/ShortNameFactory.java
++++ b/extensions/grapher/src/com/google/inject/grapher/ShortNameFactory.java
+@@ -58,2 +58,6 @@
+       String canonicalName = annotationType.getName();
++      if (!annotationString.startsWith("@" + canonicalName)
++          && annotationType.getCanonicalName() != null) {
++        canonicalName = annotationType.getCanonicalName();
++      }
+       String simpleName = annotationType.getSimpleName();
