@@ -4,7 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# The first build supplies Shade to Byte Buddy and the XMLUnit test libraries.
+# Byte Buddy needs Shade to relocate ASM. All three extra test libraries
+# depend on Byte Buddy. Enable these tests with --with extra_unit_tests
+# in an environment where that chain has already been built.
 %bcond extra_unit_tests 0
 
 Name:           maven-shade-plugin
@@ -34,8 +36,8 @@ BuildRequires:  mvn(org.apache.maven:maven-model)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.apache.maven:maven-resolver-provider)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
-BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
 BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.plexus)
+BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.jdom:jdom2)
 BuildRequires:  mvn(org.ow2.asm:asm)
@@ -46,6 +48,7 @@ BuildRequires:  mvn(org.vafer:jdependency)
 BuildRequires:  unzip
 %if %{with extra_unit_tests}
 BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
+BuildRequires:  mvn(org.apache.maven:maven-compat)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.xmlunit:xmlunit-legacy)
 %endif
@@ -57,18 +60,24 @@ resources such as service descriptors.
 %prep
 %autosetup
 
-
-%pom_remove_plugin org.eclipse.sisu:sisu-maven-plugin
-%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . \
-    '<configuration><proc>full</proc><annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors><annotationProcessorPaths><path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path><path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path></annotationProcessorPaths></configuration>'
-
-%if %{without extra_unit_tests}
+%if %{with extra_unit_tests}
+# AbstractMojoTestCase in the system harness looks up the legacy RepositorySystem.
+%pom_add_dep org.apache.maven:maven-compat:any:test
+%else
 # These test classes use the Mockito, XMLUnit, or Plugin Testing APIs.
 %pom_remove_dep org.apache.maven.plugin-testing:maven-plugin-testing-harness
 %pom_remove_dep org.mockito:mockito-core
 %pom_remove_dep org.xmlunit:xmlunit-legacy
-%pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" \
-    '<testExcludes><testExclude>**/DefaultShaderTest.java</testExclude><testExclude>**/ShadeMojoTest.java</testExclude><testExclude>**/SimpleFilterTest.java</testExclude><testExclude>**/MinijarFilterTest.java</testExclude><testExclude>**/ComponentsXmlResourceTransformerTest.java</testExclude></testExcludes>'
+%pom_add_plugin :maven-compiler-plugin . '
+  <configuration>
+    <testExcludes>
+      <testExclude>**/DefaultShaderTest.java</testExclude>
+      <testExclude>**/ShadeMojoTest.java</testExclude>
+      <testExclude>**/SimpleFilterTest.java</testExclude>
+      <testExclude>**/MinijarFilterTest.java</testExclude>
+      <testExclude>**/ComponentsXmlResourceTransformerTest.java</testExclude>
+    </testExcludes>
+  </configuration>'
 %endif
 
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
