@@ -4,8 +4,11 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global api_version 4.0.1
+%global compat_version 3.1.0
+
 Name:           javax-servlet-api
-Version:        4.0.1
+Version:        %{api_version}
 Release:        %autorelease
 Summary:        Java Servlet 4 API
 License:        CDDL-1.0 OR GPL-2.0-only WITH Classpath-exception-2.0
@@ -15,10 +18,14 @@ VCS:            git:https://github.com/javaee/servlet-spec.git
 Source0:        https://codeload.github.com/javaee/servlet-spec/tar.gz/refs/tags/%{version}#/servlet-spec-%{version}.tar.gz
 Source1:        javax.servlet-api.pom
 Source2:        LICENSE.txt
+#!RemoteAsset:  sha256:00538e954d89c91acabecce7c9e483e28ffa9a8680e75a8d2e8681fb9175a413
+Source3:        https://codeload.github.com/javaee/servlet-spec/tar.gz/refs/tags/%{compat_version}#/servlet-spec-%{compat_version}.tar.gz
+Source4:        servlet31.mf
+Source5:        pom.xml
 BuildArch:      noarch
 BuildSystem:    maven
 
-BuildOption(build):  -j
+BuildOption(build):  -j -- -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
 
@@ -26,18 +33,47 @@ BuildRequires:  maven-local
 The Java Servlet 4 API defines the javax.servlet classes and interfaces
 implemented by servlet containers.
 
+%package 3.1
+Version:        %{compat_version}
+Summary:        Java Servlet 3.1 API
+
+%description 3.1
+The Servlet 3.1 API for containers such as Jetty 9 that implement the
+interfaces defined before Servlet 4 added new abstract methods.
+
 %prep
-%autosetup -n servlet-spec-%{version}
-install -d src/main/resources
-(
-    cd src/main/java
-    find javax -type f ! -name '*.java' -exec cp --parents -p '{}' ../resources/ \;
-)
-install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/LICENSE.txt
-cp -p %{SOURCE1} pom.xml
+%autosetup -c -n %{name}-%{api_version} -a 3
+mv servlet-spec-%{api_version} current
+mv servlet-spec-%{compat_version} compat
+cp -p %{SOURCE5} pom.xml
+cp -p %{SOURCE1} current/pom.xml
+for tree in current compat; do
+    (
+        cd "$tree"/src/main/java
+        install -d ../resources
+        find javax -type f ! -name '*.java' -exec cp --parents -p '{}' ../resources/ \;
+        install -Dpm 0644 %{SOURCE2} ../resources/META-INF/LICENSE.txt
+    )
+done
+
+cp -p %{SOURCE4} compat/servlet-api.mf
+%pom_remove_parent compat
+%pom_xpath_remove pom:project/pom:build compat
+%pom_add_plugin :maven-jar-plugin compat '
+  <configuration>
+    <archive><manifestFile>servlet-api.mf</manifestFile></archive>
+  </configuration>'
+
+%mvn_package :servlet-apis __noinstall
+%mvn_compat_version :javax.servlet-api:%{compat_version} %{compat_version}
+%mvn_package :javax.servlet-api:%{compat_version} 3.1
+%mvn_file :javax.servlet-api:%{compat_version} %{name}-3.1/javax.servlet-api
 
 %files -f .mfiles
-%license src/main/resources/META-INF/LICENSE.txt
+%license current/src/main/resources/META-INF/LICENSE.txt
+
+%files 3.1 -f .mfiles-3.1
+%license compat/src/main/resources/META-INF/LICENSE.txt
 
 %changelog
 %autochangelog
