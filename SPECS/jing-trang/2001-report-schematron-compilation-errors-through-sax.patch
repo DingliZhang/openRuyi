@@ -1,0 +1,98 @@
+Subject: Create transformers through JAXP and report Schematron compilation errors through SAX
+
+--- a/mod/schematron/src/main/com/thaiopensource/validate/schematron/SchemaImpl.java
++++ b/mod/schematron/src/main/com/thaiopensource/validate/schematron/SchemaImpl.java
+@@ -7,4 +7,5 @@
+
+ import javax.xml.transform.Templates;
++import javax.xml.transform.TransformerFactory;
+ import javax.xml.transform.sax.SAXTransformerFactory;
+
+@@ -20,14 +21,10 @@
+   }
+
++  static SAXTransformerFactory newFactory(Class<? extends SAXTransformerFactory> type) {
++    return (SAXTransformerFactory)TransformerFactory.newInstance(type.getName(), type.getClassLoader());
++  }
++
+   public Validator createValidator(PropertyMap properties) {
+-    try {
+-      return new ValidatorImpl(templates, factoryClass.newInstance(), properties);
+-    }
+-    catch (InstantiationException e) {
+-      throw new RuntimeException("unexpected InstantiationException creating SAXTransformerFactory");
+-    }
+-    catch (IllegalAccessException e) {
+-      throw new RuntimeException("unexpected IllegalAccessException creating SAXTransformerFactory");
+-    }
++    return new ValidatorImpl(templates, newFactory(factoryClass), properties);
+   }
+ }
+--- a/mod/schematron/src/main/com/thaiopensource/validate/schematron/SchemaReaderImpl.java
++++ b/mod/schematron/src/main/com/thaiopensource/validate/schematron/SchemaReaderImpl.java
+@@ -344,5 +344,5 @@
+     ifValidHandler.setErrorHandler(ceh);
+     try {
+-      SAXTransformerFactory factory = (SAXTransformerFactory)transformerFactoryClass.newInstance();
++      SAXTransformerFactory factory = SchemaImpl.newFactory(transformerFactoryClass);
+       initTransformerFactory(factory);
+       TransformerHandler transformerHandler = factory.newTransformerHandler(schematron);
+@@ -377,5 +377,12 @@
+         throw new IncorrectSchemaException();
+       // Getting the templates can cause errors to be generated.
+-      Templates templates = templatesHandler.getTemplates();
++      Templates templates;
++      try {
++        templates = templatesHandler.getTemplates();
++      }
++      catch (IllegalStateException e) {
++        // Saxon HE reports stylesheet compilation errors from getTemplates().
++        throw new SAXException(e);
++      }
+       if (ceh.getHadErrorOrFatalError())
+         throw new IncorrectSchemaException();
+@@ -390,10 +397,4 @@
+     catch (TransformerConfigurationException e) {
+       throw new SAXException(localizer.message("unexpected_schema_creation_error"));
+-    }
+-    catch (InstantiationException e) {
+-      throw new SAXException(e);
+-    }
+-    catch (IllegalAccessException e) {
+-      throw new SAXException(e);
+     }
+   }
+--- a/mod/schematron/src/main/com/thaiopensource/validate/schematron/ISOSchemaReaderImpl.java
++++ b/mod/schematron/src/main/com/thaiopensource/validate/schematron/ISOSchemaReaderImpl.java
+@@ -344,5 +344,5 @@
+     ifValidHandler.setErrorHandler(ceh);
+     try {
+-      SAXTransformerFactory factory = (SAXTransformerFactory)transformerFactoryClass.newInstance();
++      SAXTransformerFactory factory = SchemaImpl.newFactory(transformerFactoryClass);
+       initTransformerFactory(factory);
+       TransformerHandler transformerHandler = factory.newTransformerHandler(schematron);
+@@ -377,5 +377,12 @@
+         throw new IncorrectSchemaException();
+       // Getting the templates can cause errors to be generated.
+-      Templates templates = templatesHandler.getTemplates();
++      Templates templates;
++      try {
++        templates = templatesHandler.getTemplates();
++      }
++      catch (IllegalStateException e) {
++        // Saxon HE reports stylesheet compilation errors from getTemplates().
++        throw new SAXException(e);
++      }
+       if (ceh.getHadErrorOrFatalError())
+         throw new IncorrectSchemaException();
+@@ -390,10 +397,4 @@
+     catch (TransformerConfigurationException e) {
+       throw new SAXException(localizer.message("unexpected_schema_creation_error"));
+-    }
+-    catch (InstantiationException e) {
+-      throw new SAXException(e);
+-    }
+-    catch (IllegalAccessException e) {
+-      throw new SAXException(e);
+     }
+   }
