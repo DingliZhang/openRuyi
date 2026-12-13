@@ -19,8 +19,7 @@ Backport the TestSslUtils change to 3.9.1.
 +     * @param algorithm the signing algorithm, eg "SHA256withRSA"
       * @return the signed certificate
       * @throws CertificateException
-@@ -400,4 +400,4 @@
-
+@@ -401,3 +401,3 @@
          public CertificateBuilder() {
 -            this(30, "SHA1withRSA");
 +            this(30, "SHA256withRSA");
