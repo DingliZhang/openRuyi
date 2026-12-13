@@ -7,7 +7,6 @@
 %global hbase_home %{_libexecdir}/hbase
 %global java_home %{_libdir}/jvm/java-25-openjdk
 %global hadoop_version 3.5.0
-%global hbase_thirdparty_version 4.1.14
 
 Name:           hbase
 Version:        2.6.7
@@ -27,7 +26,7 @@ BuildOption(build):  -j -G assembly:single -- -Dhadoop.profile=3.0 -Dhadoop-thre
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf2-compiler
-BuildRequires:  protobuf34-compiler
+BuildRequires:  protobuf-devel
 BuildRequires:  mvn(at.yawk.lz4:lz4-java)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
@@ -64,27 +63,27 @@ BuildRequires:  mvn(org.apache.commons:commons-math3)
 BuildRequires:  mvn(org.apache.curator:curator-client)
 BuildRequires:  mvn(org.apache.curator:curator-framework)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-annotations:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-auth:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-client:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-common:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-common::tests:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs::tests:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-minicluster:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hadoop:hadoop-minikdc:%{hadoop_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson:%{hbase_thirdparty_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jackson-jaxrs-json-provider:%{hbase_thirdparty_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jersey:%{hbase_thirdparty_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jetty:%{hbase_thirdparty_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous:%{hbase_thirdparty_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty:%{hbase_thirdparty_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty-tcnative:%{hbase_thirdparty_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-protobuf:%{hbase_thirdparty_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-thrift:%{hbase_thirdparty_version})
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-unsafe:%{hbase_thirdparty_version})
+BuildRequires:  mvn(org.apache.hadoop:hadoop-annotations)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-auth)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-client)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-common::tests:)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs::tests:)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-minicluster)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-minikdc)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jackson-jaxrs-json-provider)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jersey)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jetty)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty-tcnative)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-protobuf)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-thrift)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-unsafe)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
 BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api)
@@ -106,7 +105,7 @@ BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.jruby.joni:joni)
-BuildRequires:  mvn(org.jruby:jruby-complete) = 9.3.15.0
+BuildRequires:  mvn(org.jruby:jruby-complete)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.4)
@@ -149,11 +148,11 @@ their own Hadoop libraries.
 %pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']//pom:protocArtifact" \
     '<protocExecutable>%{_libexecdir}/protobuf2/protoc</protocExecutable>'
 %pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']//pom:protocArtifact" \
-    '<protocExecutable>%{_libexecdir}/protobuf34/protoc</protocExecutable>' hbase-protocol-shaded
+    '<protocExecutable>%{_bindir}/protoc</protocExecutable>' hbase-protocol-shaded
 
 %build -p
 export JAVA_HOME=%{java_home}
-%mvn_compat_version 'org.apache.hbase:*' %{version}
+%mvn_package 'org.apache.hbase:*:jar:tests:' __default
 %mvn_package :hbase-shaded-client shaded-client
 %mvn_package :hbase-shaded-client-byo-hadoop shaded-client
 
