@@ -10,12 +10,11 @@ Release:        %autorelease
 Summary:        Maven plugin for generating Java module descriptors
 License:        Apache-2.0
 URL:            https://github.com/raphw/modulemaker-maven-plugin
-#!RemoteAsset:  sha256:21e4345b6273d20cedc8afffd5c1987d8c5f732bc81b7a5f095023bdf05d6b00
-Source0:        https://maven.aliyun.com/repository/central/codes/rafael/modulemaker/%{name}/%{version}/%{name}-%{version}-sources.jar
-#!RemoteAsset:  sha256:e212d74e3b0734238617531d1a55ad8df74c2da18a0da6a10d3fa7a9c574fc9c
-Source1:        https://maven.aliyun.com/repository/central/codes/rafael/modulemaker/%{name}/%{version}/%{name}-%{version}.pom
+VCS:            git:https://github.com/raphw/modulemaker-maven-plugin.git
+#!RemoteAsset:  sha256:62f6bbef4fb7c0084d455a582016b11ab839996537706c98c44367911fc56d4e
+Source0:        https://codeload.github.com/raphw/modulemaker-maven-plugin/tar.gz/refs/tags/%{name}-%{version}#/modulemaker-maven-plugin-modulemaker-maven-plugin-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
-Source2:        https://www.apache.org/licenses/LICENSE-2.0.txt
+Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -27,21 +26,18 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.ow2.asm:asm)
-BuildRequires:  unzip
 
 %description
 Module Maker generates module-info.class files and can inject a module
 descriptor into an ordinary or multi-release JAR.
 
 %prep
-%autosetup -c -T
-install -d src/main/java
-unzip -q %{SOURCE0} 'codes/*' -d src/main/java
-cp -p %{SOURCE1} pom.xml
+%autosetup -n %{name}-%{name}-%{version}
+
 # Build the published plugin goals without the release and signing plugins.
 %pom_xpath_remove pom:project/pom:build
 %pom_xpath_remove pom:project/pom:profiles
-install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/LICENSE
+install -Dpm 0644 %{SOURCE1} src/main/resources/META-INF/LICENSE
 
 %files -f .mfiles
 %license src/main/resources/META-INF/LICENSE
