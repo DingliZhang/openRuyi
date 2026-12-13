@@ -4,8 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%bcond bundles_only 1
-
 Name:           apache-resource-bundles
 Version:        1.8
 Release:        %autorelease
@@ -18,26 +16,23 @@ Source0:        https://archive.apache.org/dist/maven/resources/%{name}-%{versio
 BuildArch:      noarch
 BuildSystem:    maven
 
-%if %{with bundles_only}
-BuildOption(build):  -j -- -pl :apache-jar-resource-bundle,:apache-jar-txt-resource-bundle,:apache-incubator-disclaimer-resource-bundle,:apache-license-header-resource-bundle -am
-%else
-BuildOption(build):  -j
-%endif
+BuildOption(build):  -j -- -Prun-its
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
-BuildRequires:  mvn(org.apache.maven:maven-parent:pom:47)
-BuildRequires:  unzip
-%if %{without bundles_only}
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-clean-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-failsafe-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-install-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.shared:maven-verifier)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
+BuildRequires:  mvn(org.apache.maven:maven-parent:pom:)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-archiver)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
-%endif
+BuildRequires:  unzip
 
 %description
 Apache Maven projects use these reusable resource bundles to generate
@@ -48,6 +43,49 @@ licenses, notices, and release archives.
 
 # Preserve the older group ID used by ASF parent POMs and Maven projects.
 %mvn_alias :apache-jar-resource-bundle org.apache:
+
+# Make the freshly built descriptor and parent available to the nested
+# Maven Verifier builds in the upstream integration-test repository.
+%pom_remove_plugin :maven-invoker-plugin source-release
+%pom_add_plugin :maven-install-plugin source-release '
+  <executions>
+    <execution>
+      <id>install-parent</id>
+      <phase>pre-integration-test</phase>
+      <goals><goal>install-file</goal></goals>
+      <configuration>
+        <file>${project.basedir}/../pom.xml</file>
+        <pomFile>${project.basedir}/../pom.xml</pomFile>
+        <localRepositoryPath>${project.build.directory}/it-repo</localRepositoryPath>
+      </configuration>
+    </execution>
+    <execution>
+      <id>install-jar-bundle</id>
+      <phase>pre-integration-test</phase>
+      <goals><goal>install-file</goal></goals>
+      <configuration>
+        <file>${project.basedir}/../jar/target/apache-jar-resource-bundle-${project.version}.jar</file>
+        <pomFile>${project.basedir}/../jar/pom.xml</pomFile>
+        <localRepositoryPath>${project.build.directory}/it-repo</localRepositoryPath>
+      </configuration>
+    </execution>
+    <execution>
+      <id>install-descriptor</id>
+      <phase>pre-integration-test</phase>
+      <goals><goal>install-file</goal></goals>
+      <configuration>
+        <file>${project.build.directory}/${project.build.finalName}.jar</file>
+        <pomFile>${project.basedir}/pom.xml</pomFile>
+        <localRepositoryPath>${project.build.directory}/it-repo</localRepositoryPath>
+      </configuration>
+    </execution>
+  </executions>'
+# The shared-resources IT must exercise this build instead of downloading 1.4.
+%pom_xpath_set pom:resourceBundle "org.apache.apache.resources:apache-jar-resource-bundle:%{version}" \
+    source-release/src/test/resources/maven-projects/shared-resources
+sed -i '/Verifier verifier = new Verifier/a\        verifier.addCliArgument("--offline");' \
+    source-release/src/test/java/org/apache/its/util/TestUtils.java
+%mvn_package org.apache.resources.sample: __noinstall
 
 %files -f .mfiles
 %doc README.md
