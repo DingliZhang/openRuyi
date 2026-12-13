@@ -96,10 +96,10 @@ BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_arch}:)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api)
 BuildRequires:  mvn(jakarta.json:jakarta.json-api)
 BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
-BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
 BuildRequires:  mvn(javax.cache:cache-api)
+BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(net.java.dev.jna:jna)
 BuildRequires:  mvn(net.jodah:failsafe)
@@ -216,6 +216,12 @@ client API and runtime.
 
 %prep
 %autosetup -n hadoop-%{version}-src -p1
+
+# Hadoop and Jetty 9 use the javax.servlet namespace of Servlet 4.
+# The default jakarta.servlet-api has used jakarta.servlet since Servlet 5.
+%pom_change_dep jakarta.servlet:jakarta.servlet-api javax.servlet:javax.servlet-api:any hadoop-project
+%pom_xpath_set -r "pom:dependency[pom:artifactId='jakarta.servlet-api']/pom:groupId" javax.servlet
+%pom_xpath_set -r "pom:dependency[pom:groupId='javax.servlet']/pom:artifactId[text()='jakarta.servlet-api']" javax.servlet-api
 
 %if "%{flavor}" == "timeline-hbase"
 # The HBase adapter builds against released Hadoop and HBase RPMs.
