@@ -19,6 +19,7 @@ BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
 
 BuildRequires:  maven-local
+BuildRequires:  unzip
 BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bndlib)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:felix-parent:pom:7)
