@@ -22,7 +22,7 @@ BuildOption(build):  -j -- -Dmaven.compiler.release=8
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(ch.randelshofer:fastdoubleparser)
-BuildRequires:  mvn(com.fasterxml.jackson:jackson-base:pom:2.21.2)
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-base:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
