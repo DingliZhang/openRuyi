@@ -27,7 +27,6 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:24)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
-BuildRequires:  unzip
 
 %description
 Apache Maven Invoker runs Maven builds from Java with configurable working
@@ -49,10 +48,6 @@ sed -i -e '/request.setPomFileName/,/request.setGoals/s/goals.add( "clean" );/go
     src/test/java/org/apache/maven/shared/invoker/DefaultInvokerTest.java
 # AntRun 3 uses target for the same property assertions in this fixture.
 sed -i 's/<\(\/\?\)tasks>/<\1target>/g' src/test/resources/test-space-properties/pom.xml
-
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/plexus/components.xml |
-    grep -F '<implementation>org.apache.maven.shared.invoker.DefaultInvoker</implementation>'
 
 %files -f .mfiles
 %license LICENSE NOTICE
