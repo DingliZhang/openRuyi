@@ -25,6 +25,7 @@ BuildOption(build):  -j -- -Dmaven.compiler.release=8
 BuildRequires:  maven-local
 BuildRequires:  patch
 BuildRequires:  mvn(org.apache.ant:ant)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 
 %description
 ISO-RELAX supplies the Java API for RELAX Verifiers (JARV), SAX and DOM
@@ -39,6 +40,16 @@ mv jp org src/main/java/
 cp -p %{SOURCE1} COPYING
 cp -p debian/pom.xml pom.xml
 %pom_add_dep org.apache.ant:ant:any:provided
+# Export the interfaces imported by the MSV bundles.
+%pom_xpath_set pom:project/pom:packaging bundle
+%pom_add_plugin org.apache.felix:maven-bundle-plugin . '
+  <extensions>true</extensions>
+  <configuration>
+    <instructions>
+      <Export-Package>org.iso_relax.*,jp.gr.xml.relax.*</Export-Package>
+      <Import-Package>org.apache.tools.ant*;resolution:=optional,*</Import-Package>
+    </instructions>
+  </configuration>'
 
 %files -f .mfiles
 %license COPYING

@@ -21,6 +21,7 @@ BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
@@ -31,6 +32,16 @@ and validate text as a stream.
 %autosetup -n %{name}-relaxngDatatype-%{version}
 %pom_xpath_remove pom:build/pom:extensions
 cp -p %{SOURCE1} COPYING
+
+# Export the interfaces imported by the MSV bundles.
+%pom_xpath_set pom:project/pom:packaging bundle
+%pom_add_plugin org.apache.felix:maven-bundle-plugin . '
+  <extensions>true</extensions>
+  <configuration>
+    <instructions>
+      <Export-Package>org.relaxng.datatype.*</Export-Package>
+    </instructions>
+  </configuration>'
 
 %files -f .mfiles
 %license COPYING
