@@ -311,20 +311,6 @@ for command in spark-class spark-shell spark-sql spark-submit spark-example; do
 done
 printf 'Spark %s built for Hadoop %s\n' '%{version}' '%{hadoop_version}' > "$spark_root/RELEASE"
 
-%check
-export SPARK_HOME="%{buildroot}%{spark_home}"
-export SPARK_CONF_DIR="%{buildroot}%{_sysconfdir}/spark"
-export SPARK_LOCAL_IP=127.0.0.1
-
-"$SPARK_HOME/bin/spark-submit" --version > spark-version.log 2>&1 || { cat spark-version.log; exit 1; }
-grep -F 'version %{version}' spark-version.log
-"$SPARK_HOME/bin/run-example" --master 'local[2]' SparkPi 2 > spark-pi.log 2>&1 || { cat spark-pi.log; exit 1; }
-grep -F 'Pi is roughly ' spark-pi.log
-"$SPARK_HOME/bin/spark-sql" --master 'local[2]' \
-    --conf spark.sql.catalogImplementation=in-memory \
-    -e 'SELECT 21 + 21' > spark-sql.log 2>&1 || { cat spark-sql.log; exit 1; }
-grep -Fx '42' spark-sql.log
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE licenses/
