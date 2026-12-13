@@ -43,6 +43,9 @@ library and a tool for converting schemas to RELAX NG.
 %pom_remove_dep org.apache.maven.scm:maven-scm-provider-gitexe
 %pom_change_dep -r relaxngDatatype:relaxngDatatype com.github.relaxng:relaxngDatatype:any
 %pom_remove_plugin -r :maven-javadoc-plugin
+# Woodstox uses the public grammar APIs and com.sun.msv.util.StartTagInfo.
+%pom_xpath_remove pom:instructions/pom:Private-Package msv
+sed -i '/com.sun.msv.scanner\*,/a\                                    com.sun.msv.util,' msv/pom.xml
 # Use system libraries instead of embedding them in standalone distributions.
 %pom_remove_plugin :maven-assembly-plugin msv xsdlib rngconverter
 # Run the upstream manifest test against the jar we ship.
