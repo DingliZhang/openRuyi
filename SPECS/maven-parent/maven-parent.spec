@@ -105,7 +105,11 @@ done
 # version, including the separate documentation parents introduced in 45.
 for dir in maven-parent-*; do
     v=${dir#maven-parent-}
-    %mvn_compat_version "*:*:pom:$v" "$v"
+    if [ "$v" = "%{version}" ]; then
+        %mvn_compat_version "*:*:pom:$v" "" "$v"
+    else
+        %mvn_compat_version "*:*:pom:$v" "$v"
+    fi
     for pom in "$dir"/pom.xml "$dir"/*/pom.xml "$dir"/docs/*/pom.xml; do
         if [ -f "$pom" ]; then
             %mvn_artifact -Dtype=pom "$pom"
