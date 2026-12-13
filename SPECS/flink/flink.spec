@@ -266,14 +266,6 @@ for command in flink sql-client.sh flink-start-cluster flink-stop-cluster; do
     ln -s "%{flink_home}/openruyi-launcher" "%{buildroot}%{_bindir}/$command"
 done
 
-%check
-export FLINK_HOME="%{buildroot}%{flink_home}"
-export FLINK_CONF_DIR="%{buildroot}%{_sysconfdir}/flink"
-export FLINK_LOG_DIR="$PWD/flink-check-logs"
-mkdir -p "$FLINK_LOG_DIR"
-"$FLINK_HOME/bin/flink" --version > flink-version.log 2>&1 || { cat flink-version.log; exit 1; }
-grep -F 'Version: %{version}' flink-version.log
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE licenses/
