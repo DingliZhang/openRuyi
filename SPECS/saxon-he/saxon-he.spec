@@ -26,6 +26,7 @@ BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
+BuildRequires:  unzip
 BuildRequires:  mvn(com.ibm.icu:icu4j)
 BuildRequires:  mvn(jline:jline)
 BuildRequires:  mvn(org.dom4j:dom4j)
