@@ -31,7 +31,7 @@ BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 # Spark Connect consumes these native tools directly.
 BuildRequires:  protobuf-devel
-BuildRequires:  /usr/bin/protoc-gen-grpc-java
+BuildRequires:  grpc-java-compiler
 BuildRequires:  mvn(com.clearspring.analytics:stream)
 BuildRequires:  mvn(com.databricks:databricks-jdbc)
 BuildRequires:  mvn(com.esotericsoftware:kryo-shaded)
