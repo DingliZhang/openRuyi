@@ -15,6 +15,7 @@ URL:            https://connect2id.com/products/nimbus-jose-jwt
 #!RemoteAsset:  sha256:430d0895e30272403924a590c9e9a9e47dbf1459660699bb405bbef18d66fa35
 Source0:        https://bitbucket.org/connect2id/%{name}/get/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Patch2000:      2000-await-scheduled-refresh-completion.patch
+Patch2001:      2001-bound-cache-timestamp-by-put-call.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8
