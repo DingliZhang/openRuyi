@@ -50,7 +50,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-surefire-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-classworlds)
-BuildRequires:  mvn(org.osgi:org.osgi.core) = 6.0.0
+BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  pkgconfig(snappy) >= 1.2.2
 BuildRequires:  tar
