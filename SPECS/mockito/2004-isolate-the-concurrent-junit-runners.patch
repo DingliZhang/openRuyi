@@ -1,0 +1,22 @@
+Isolate JUnit listeners for concurrent Mockito sessions
+
+JUnitCore registers each Result listener on the runner's notifier. Sharing a
+runner lets the failing fixture report failures to the passing fixture.
+Run both fixtures concurrently with independent notifiers.
+
+--- a/src/test/java/org/mockitousage/stubbing/StrictStubbingEndToEndTest.java
++++ b/src/test/java/org/mockitousage/stubbing/StrictStubbingEndToEndTest.java
+@@ -80,5 +80,5 @@
+                 new Runnable() {
+                     public void run() {
+-                        results.put(StrictStubsPassing.class, junit.run(StrictStubsPassing.class));
++                        results.put(StrictStubsPassing.class, JUnitCore.runClasses(StrictStubsPassing.class));
+                     }
+                 },
+@@ -87,5 +87,5 @@
+                         results.put(
+                                 ReportMismatchButNotUnusedStubbing.class,
+-                                junit.run(ReportMismatchButNotUnusedStubbing.class));
++                                JUnitCore.runClasses(ReportMismatchButNotUnusedStubbing.class));
+                     }
+                 });

@@ -34,6 +34,7 @@ Patch0:         2000-accept-jdk25-abstract-instantiation-failure.patch
 Patch1:         2001-select-the-mock-maker-that-created-the-handler.patch
 Patch2:         2002-synchronize-stubbing-snapshots.patch
 Patch3:         2003-isolate-the-junit-rule-and-stack-location-tests.patch
+Patch4:         2004-isolate-the-concurrent-junit-runners.patch
 BuildArch:      noarch
 BuildSystem:    maven
 
