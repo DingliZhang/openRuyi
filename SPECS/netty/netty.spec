@@ -37,7 +37,6 @@ BuildRequires:  mvn(com.barchart.udt:barchart-udt-bundle)
 BuildRequires:  mvn(com.fasterxml:aalto-xml)
 BuildRequires:  mvn(com.github.jponge:lzma-java)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
-BuildRequires:  mvn(com.google.caliper:caliper)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.protobuf.nano:protobuf-javanano)
@@ -117,6 +116,9 @@ rm -f .mvn/wrapper/maven-wrapper.jar
 %pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :xml-maven-plugin
 %pom_remove_plugin :forbiddenapis
+
+# Upstream e8c652238cd8 removed the last Caliper benchmarks from UDT.
+%pom_remove_dep com.google.caliper:caliper . transport-udt
 
 # Preserve Java APIs and compile the Linux native transports locally.
 %pom_disable_module resolver-dns-native-macos
