@@ -1,0 +1,53 @@
+Subject: Limit multicast discovery and socket tests to the loopback interface
+
+JmmDNS enumerates all interfaces independently of net.mdns.interface.
+Use its discovery delegate in both test classes and bind the raw multicast
+sockets before joining their group. Keep the real network protocol and
+listener callbacks under test.
+
+--- a/src/test/java/javax/jmdns/impl/JmmDNSTest.java
++++ b/src/test/java/javax/jmdns/impl/JmmDNSTest.java
+@@ -22,4 +22,6 @@
+
+ import java.io.IOException;
++import java.net.InetAddress;
++import java.net.NetworkInterface;
+ import java.util.HashMap;
+ import java.util.Map;
+@@ -27,4 +29,5 @@
+
+ import javax.jmdns.JmmDNS;
++import javax.jmdns.NetworkTopologyDiscovery;
+ import javax.jmdns.ServiceEvent;
+ import javax.jmdns.ServiceInfo;
+@@ -36,4 +39,14 @@
+     private ServiceInfo service;
+     private static final String SERVICE_KEY = "srvname"; // Max 9 chars
++
++    @org.junit.jupiter.api.BeforeAll
++    static void useLoopbackForDiscovery() {
++        NetworkTopologyDiscovery.Factory.setClassDelegate(() -> new NetworkTopologyDiscoveryImpl() {
++            @Override
++            public boolean useInetAddress(NetworkInterface iface, InetAddress address) {
++                return address.isLoopbackAddress();
++            }
++        });
++    }
+
+     @BeforeEach
+--- a/src/test/java/javax/jmdns/impl/JmDNSTest.java
++++ b/src/test/java/javax/jmdns/impl/JmDNSTest.java
+@@ -366,4 +366,7 @@
+             secondSocket = new MulticastSocket(MPORT);
+
++            NetworkInterface loopback = NetworkInterface.getByInetAddress(InetAddress.getLoopbackAddress());
++            firstSocket.setNetworkInterface(loopback);
++            secondSocket.setNetworkInterface(loopback);
+             firstSocket.joinGroup(someInet);
+             secondSocket.joinGroup(someInet);
+@@ -453,4 +456,5 @@
+         String firstType = "_test._type1.local.";
+
++        JmmDNSTest.useLoopbackForDiscovery();
+         try (JmmDNS jmmdns = JmmDNS.Factory.getInstance()) {
+             Thread.sleep(5000);

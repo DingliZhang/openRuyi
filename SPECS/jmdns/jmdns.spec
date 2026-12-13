@@ -13,6 +13,7 @@ URL:            https://jmdns.org/
 VCS:            git:https://github.com/jmdns/jmdns.git
 #!RemoteAsset:  sha256:93dc62f674ce280b09694da0de81ee982c769f77af62d512b50085c3347b125c
 Source0:        https://codeload.github.com/jmdns/jmdns/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
+Patch1000:      1000-use-loopback-for-multicast-tests.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -32,7 +33,7 @@ JmDNS lets Java applications register, discover and resolve services on
 a local network using multicast DNS and DNS service discovery.
 
 %prep
-%autosetup
+%autosetup -p1
 %pom_remove_plugin :license-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-source-plugin
@@ -43,7 +44,7 @@ a local network using multicast DNS and DNS service discovery.
 echo "127.0.0.1 localhost $(uname -n)" > test.hosts
 %pom_xpath_inject "pom:plugin[pom:artifactId='maven-surefire-plugin']" '
   <configuration>
-    <argLine>-javaagent:%{_javadir}/byte-buddy/byte-buddy-agent.jar -Dnet.mdns.interface=127.0.0.1 -Djdk.net.hosts.file=${project.basedir}/test.hosts</argLine>
+    <argLine>-javaagent:%{_javadir}/byte-buddy/byte-buddy-agent.jar -Djava.net.preferIPv4Stack=true -Dnet.mdns.interface=127.0.0.1 -Djdk.net.hosts.file=${project.basedir}/test.hosts</argLine>
   </configuration>'
 
 %files -f .mfiles
