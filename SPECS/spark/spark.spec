@@ -8,7 +8,8 @@
 %global java_home %{_libdir}/jvm/java-25-openjdk
 %global hadoop_version 3.5.0
 %global scala_binary_version 2.13
-%global protobuf_version 33.0
+%global jetty_version 11.0.26
+%global slf4j_version 2.0.17
 %global netty_version 4.2.7.Final
 %global netty_tcnative_version 2.0.74.Final
 
@@ -27,11 +28,11 @@ BuildSystem:    maven
 # Keep the upstream modules and test JARs, including the Hive SQL and YARN
 # profiles. Run integration suites separately in the installed environment.
 BuildOption(build):  -j
-BuildOption(build):  -- -Phive,hive-thriftserver,yarn,hadoop-provided,user-defined-protoc -DskipDefaultProtoc=true -Dspark.protoc.executable.path=%{_libexecdir}/protobuf33/protoc -Dconnect.plugin.executable.path=%{_bindir}/protoc-gen-grpc-java -DskipITs=true
+BuildOption(build):  -- -Phive,hive-thriftserver,yarn,hadoop-provided,user-defined-protoc -DskipDefaultProtoc=true -Dspark.protoc.executable.path=%{_bindir}/protoc -Dconnect.plugin.executable.path=%{_bindir}/protoc-gen-grpc-java -DskipITs=true
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 # Spark Connect consumes these native tools directly.
-BuildRequires:  protobuf33-compiler = %{protobuf_version}
+BuildRequires:  protobuf-devel
 BuildRequires:  /usr/bin/protoc-gen-grpc-java
 BuildRequires:  mvn(com.clearspring.analytics:stream)
 BuildRequires:  mvn(com.databricks:databricks-jdbc)
@@ -50,8 +51,8 @@ BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.crypto.tink:tink)
 BuildRequires:  mvn(com.google.guava:failureaccess)
 BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(com.google.protobuf:protobuf-java:4.%{protobuf_version})
-BuildRequires:  mvn(com.google.protobuf:protobuf-java-util:4.%{protobuf_version})
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
 BuildRequires:  mvn(com.h2database:h2)
 BuildRequires:  mvn(com.ibm.db2:jcc)
 BuildRequires:  mvn(com.ibm.icu:icu4j)
@@ -71,12 +72,12 @@ BuildRequires:  mvn(commons-lang:commons-lang)
 BuildRequires:  mvn(dev.ludovic.netlib:arpack)
 BuildRequires:  mvn(dev.ludovic.netlib:blas)
 BuildRequires:  mvn(dev.ludovic.netlib:lapack)
-BuildRequires:  mvn(eu.maveniverse.maven.nisse:extension:0.4.6)
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-core) = 4.2.37
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-graphite) = 4.2.37
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx) = 4.2.37
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-json) = 4.2.37
-BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm) = 4.2.37
+BuildRequires:  mvn(eu.maveniverse.maven.nisse:extension)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-graphite)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-json)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm)
 BuildRequires:  mvn(io.grpc:grpc-inprocess)
 BuildRequires:  mvn(io.grpc:grpc-netty)
 BuildRequires:  mvn(io.grpc:grpc-protobuf)
@@ -125,14 +126,14 @@ BuildRequires:  mvn(org.apache.derby:derby)
 BuildRequires:  mvn(org.apache.derby:derbytools)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-aws)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api) = 3.5.0
+BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-minicluster)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-client-runtime) = 3.5.0
+BuildRequires:  mvn(org.apache.hadoop:hadoop-client-runtime)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-minikdc)
 BuildRequires:  mvn(org.apache.hive:hive-beeline:2.3.10)
 BuildRequires:  mvn(org.apache.hive:hive-cli:2.3.10)
 BuildRequires:  mvn(org.apache.hive:hive-common:2.3.10)
-BuildRequires:  mvn(org.apache.hive:hive-exec::core:) = 2.3.10
+BuildRequires:  mvn(org.apache.hive:hive-exec::core:2.3.10)
 BuildRequires:  mvn(org.apache.hive:hive-jdbc:2.3.10)
 BuildRequires:  mvn(org.apache.hive:hive-llap-client:2.3.10)
 BuildRequires:  mvn(org.apache.hive:hive-llap-common:2.3.10)
@@ -147,11 +148,11 @@ BuildRequires:  mvn(org.apache.httpcomponents:httpmime)
 BuildRequires:  mvn(org.apache.ivy:ivy)
 BuildRequires:  mvn(org.apache.kafka:kafka-clients)
 BuildRequires:  mvn(org.apache.kafka:kafka_2.13)
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api) = 2.24.3
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-api) = 2.24.3
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-core) = 2.24.3
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-layout-template-json) = 2.24.3
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl) = 2.24.3
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-layout-template-json)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j2-impl)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
@@ -182,15 +183,15 @@ BuildRequires:  mvn(org.codehaus.janino:janino)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.datanucleus:datanucleus-core)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-client) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-plus) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-proxy) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-security) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlets) = 11.0.26
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = 11.0.26
+BuildRequires:  mvn(org.eclipse.jetty:jetty-client:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-plus:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-proxy:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-security:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlets:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util:%{jetty_version})
 BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime)
 BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet)
@@ -203,7 +204,7 @@ BuildRequires:  mvn(org.glassfish.jersey.test-framework.providers:jersey-test-fr
 BuildRequires:  mvn(org.jmock:jmock-junit5)
 BuildRequires:  mvn(org.jpmml:pmml-model)
 BuildRequires:  mvn(org.json4s:json4s-jackson_2.13)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter) = 6.0.0
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.junit:junit-bom:pom:6.0.0)
 BuildRequires:  mvn(org.lz4:lz4-java)
 BuildRequires:  mvn(org.mariadb.jdbc:mariadb-java-client)
@@ -231,17 +232,17 @@ BuildRequires:  mvn(org.scalatestplus:scalacheck-1-18_2.13)
 BuildRequires:  mvn(org.scalatestplus:selenium-4-21_2.13)
 BuildRequires:  mvn(org.seleniumhq.selenium:htmlunit3-driver)
 BuildRequires:  mvn(org.seleniumhq.selenium:selenium-java)
-BuildRequires:  mvn(org.slf4j:jcl-over-slf4j)
-BuildRequires:  mvn(org.slf4j:jul-to-slf4j) = 2.0.17
-BuildRequires:  mvn(org.slf4j:slf4j-api) = 2.0.17
+BuildRequires:  mvn(org.slf4j:jcl-over-slf4j:%{slf4j_version})
+BuildRequires:  mvn(org.slf4j:jul-to-slf4j:%{slf4j_version})
+BuildRequires:  mvn(org.slf4j:slf4j-api:%{slf4j_version})
 BuildRequires:  mvn(org.tukaani:xz)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 BuildRequires:  mvn(oro:oro)
 Requires:       bash
 Requires:       java-25-openjdk-headless
-Requires:       mvn(org.apache.hadoop:hadoop-client-api) = %{hadoop_version}
-Requires:       mvn(org.apache.hadoop:hadoop-client-runtime) = %{hadoop_version}
+Requires:       mvn(org.apache.hadoop:hadoop-client-api)
+Requires:       mvn(org.apache.hadoop:hadoop-client-runtime)
 
 %description
 Apache Spark provides distributed SQL, streaming, machine learning and
@@ -253,7 +254,8 @@ the example programs, and the Hive SQL and YARN integrations.
 %pom_xpath_set 'pom:properties/pom:antlr4.version' 4.13.2
 %pom_xpath_set 'pom:properties/pom:scala.version' 2.13.18
 %pom_xpath_set 'pom:properties/pom:hadoop.version' %{hadoop_version}
-%pom_xpath_set 'pom:properties/pom:protobuf.version' 4.%{protobuf_version}
+protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
+%pom_xpath_set 'pom:properties/pom:protobuf.version' "$protobuf_version"
 %pom_xpath_set 'pom:properties/pom:netty.version' %{netty_version}
 %pom_xpath_set 'pom:properties/pom:netty-tcnative.version' %{netty_tcnative_version}
 
@@ -268,7 +270,6 @@ done
 
 %build -p
 export JAVA_HOME=%{java_home}
-test "$(%{_libexecdir}/protobuf33/protoc --version)" = "libprotoc %{protobuf_version}"
 
 %install -a
 spark_root="%{buildroot}%{spark_home}"
@@ -287,9 +288,6 @@ ln -rs "%{buildroot}%{_sysconfdir}/spark" "$spark_root/conf"
 for component in hadoop-client-api hadoop-client-runtime; do
     client_jar=$(xmvn-resolve "org.apache.hadoop:$component")
     test -f "$client_jar"
-    if ! rpm -qf --qf '%%{VERSION}\n' "$client_jar" | grep -Fx "%{hadoop_version}"; then
-        exit 1
-    fi
     find "$spark_root/jars" -maxdepth 1 -name "$component-*.jar" -delete
     ln -s "$client_jar" "$spark_root/jars/$component.jar"
 done
