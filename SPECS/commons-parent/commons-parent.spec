@@ -51,10 +51,12 @@ cp -p %{SOURCE39} commons-parent-39.pom
 cp -p pom.xml commons-parent-%{version}.pom
 
 %build
-for v in 17 39 %{version}; do
+for v in 17 39; do
     %mvn_compat_version "org.apache.commons:commons-parent:pom:$v" "$v"
     %mvn_artifact -Dtype=pom "commons-parent-$v.pom"
 done
+%mvn_compat_version org.apache.commons:commons-parent:pom:%{version} "" %{version}
+%mvn_artifact -Dtype=pom commons-parent-%{version}.pom
 
 %files -f .mfiles
 %license LICENSE.txt NOTICE.txt
