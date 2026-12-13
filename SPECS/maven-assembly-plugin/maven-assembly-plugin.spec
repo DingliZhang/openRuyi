@@ -15,6 +15,7 @@ VCS:            git:https://github.com/apache/maven-assembly-plugin.git
 Source0:        https://codeload.github.com/apache/maven-assembly-plugin/tar.gz/refs/tags/maven-assembly-plugin-%{version}#/maven-assembly-plugin-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
+Patch0:         maven-assembly-plugin-sisu-test.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -41,8 +42,8 @@ BuildRequires:  mvn(org.codehaus.plexus:plexus-interpolation)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-io)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-xml)
-BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
 BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.plexus)
+BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.jdom:jdom2)
 BuildRequires:  mvn(org.mockito:mockito-core)
@@ -54,21 +55,8 @@ The Maven Assembly plugin creates distributable archives from project files,
 dependencies, and module outputs using assembly descriptors.
 
 %prep
-%autosetup -n maven-assembly-plugin-maven-assembly-plugin-%{version}
+%autosetup -p1 -n maven-assembly-plugin-maven-assembly-plugin-%{version}
 cp -p %{SOURCE1} LICENSE
-
-# Generate Maven's injectable component index with the installed Sisu processor.
-%pom_remove_plugin org.eclipse.sisu:sisu-maven-plugin
-%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . '
-<configuration>
-  <annotationProcessors>
-    <annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor>
-  </annotationProcessors>
-  <annotationProcessorPaths>
-    <path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path>
-    <path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path>
-  </annotationProcessorPaths>
-</configuration>'
 
 %files -f .mfiles
 %license LICENSE

@@ -1,0 +1,23 @@
+--- a/src/test/java/org/apache/maven/plugins/assembly/archive/DefaultAssemblyArchiverTest.java
++++ b/src/test/java/org/apache/maven/plugins/assembly/archive/DefaultAssemblyArchiverTest.java
+@@ -32,7 +32,9 @@
+ import org.apache.maven.plugins.assembly.mojos.AbstractAssemblyMojo;
+ import org.apache.maven.plugins.assembly.testutils.PojoConfigSource;
+ import org.apache.maven.project.MavenProject;
++import org.codehaus.plexus.DefaultContainerConfiguration;
+ import org.codehaus.plexus.DefaultPlexusContainer;
++import org.codehaus.plexus.PlexusConstants;
+ import org.codehaus.plexus.PlexusContainer;
+ import org.codehaus.plexus.PlexusContainerException;
+ import org.codehaus.plexus.archiver.Archiver;
+@@ -90,7 +92,9 @@
+     @Before
+     public void setup() throws PlexusContainerException {
+         this.archiverManager = mock(ArchiverManager.class);
+-        this.container = new DefaultPlexusContainer();
++        // Match MavenCli so that Sisu can discover the indexed basic configurator.
++        this.container = new DefaultPlexusContainer(
++                new DefaultContainerConfiguration().setClassPathScanning(PlexusConstants.SCANNING_INDEX));
+     }
+
+     @Test(expected = InvalidAssemblerConfigurationException.class)
