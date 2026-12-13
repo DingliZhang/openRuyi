@@ -21,6 +21,10 @@ Source2:        https://codeload.github.com/osgi/osgi/tar.gz/refs/tags/r8-core-f
 #!RemoteAsset:  sha256:df4a3ca1d4062e6de9c240e7c40fc2924aec465715dbecdc2234efdee294d566
 Source3:        https://codeload.github.com/osgi/osgi/tar.gz/refs/tags/r8-cmpn-final#/osgi-r8-cmpn-final.tar.gz
 Source4:        pom.xml
+#!RemoteAsset:  sha256:65db7b4d26c5d736b50bce0a8919b5f16cf0322c6d1dfdb3cf83d68160e3800d
+Source5:        https://codeload.github.com/osgi/osgi/tar.gz/refs/tags/r6-core-spec-final#/osgi-r6-core-spec-final.tar.gz
+#!RemoteAsset:  sha256:935bbe30bd3e39da6802118e2b526347e0610b64bcc8d758cc6e2d37cc621de9
+Source6:        https://codeload.github.com/osgi/osgi/tar.gz/refs/tags/8.1.0.cmpn#/osgi-8.1.0.cmpn.tar.gz
 
 # Published module POMs and OSGi bundle manifests.
 #!RemoteAsset:  sha256:5c31df9392c0479b5f812f7f8480cfb2f72b6d49aef2854b7d916e06b0b10cac
@@ -77,6 +81,13 @@ Source66:       osgi-util-promise.mf
 #!RemoteAsset:  sha256:2f7a121abcac753e5cb0f82e3fee0da47959579869e304d8c2fb6e8763e43129
 Source27:       https://maven.aliyun.com/repository/central/org/osgi/org.osgi.util.tracker/1.5.4/org.osgi.util.tracker-1.5.4.pom
 Source67:       osgi-util-tracker.mf
+#!RemoteAsset:  sha256:229a7e0c6023e693e50b93bcd30e49d1cd10e519d9615e18696dd0ecfa1b9dd7
+Source28:       https://maven.aliyun.com/repository/central/org/osgi/osgi.annotation/8.1.0/osgi.annotation-8.1.0.pom
+#!RemoteAsset:  sha256:42a22743fb32df6543536f78add4fcfd2557c8af5d0bf0aff5ba9d7491cde350
+Source29:       https://maven.aliyun.com/repository/central/org/osgi/org.osgi.core/6.0.0/org.osgi.core-6.0.0.pom
+#!RemoteAsset:  sha256:b08d9623c0cce5ca366026da96575b305fcf526b5893b17520ef413c4da24c42
+Source30:       https://maven.aliyun.com/repository/central/org/osgi/org.osgi.service.jdbc/1.1.0/org.osgi.service.jdbc-1.1.0.pom
+Source70:       osgi-service-jdbc.mf
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -85,12 +96,34 @@ BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEnco
 BuildRequires:  maven-local
 BuildRequires:  tar
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
-BuildRequires:  mvn(org.osgi:org.osgi.core)
-BuildRequires:  mvn(org.osgi:osgi.annotation)
 
 %description
 Interfaces for the OSGi framework, resource model, service APIs and
 utility libraries. Each bundle retains its upstream version and manifest.
+
+%package annotation
+Version:        8.1.0
+Summary:        OSGi bundle and versioning annotations
+
+%description annotation
+The OSGi annotations record bundle requirements, capabilities, and package
+versioning information in Java source files.
+
+%package core
+Version:        6.0.0
+Summary:        OSGi Core Release 6 APIs
+
+%description core
+The OSGi Core APIs include framework interfaces, resource and wiring APIs,
+and utilities for tracking bundles and services.
+
+%package service-jdbc
+Version:        1.1.0
+Summary:        OSGi JDBC service API
+
+%description service-jdbc
+The OSGi JDBC service API defines the DataSourceFactory interface used
+by database drivers to register and create JDBC data sources.
 
 %package dto
 Version:        1.0.0
@@ -252,6 +285,48 @@ tar -xf %{SOURCE3} \
     osgi-r8-cmpn-final/org.osgi.util.promise/src/org/osgi \
     osgi-r8-cmpn-final/org.osgi.util.tracker/src/org/osgi
 
+tar -xf %{SOURCE5} \
+    osgi-r6-core-spec-final/org.osgi.dto/src/org/osgi \
+    osgi-r6-core-spec-final/org.osgi.resource/src/org/osgi \
+    osgi-r6-core-spec-final/org.osgi.framework/src/org/osgi \
+    osgi-r6-core-spec-final/org.osgi.service.condpermadmin/src/org/osgi \
+    osgi-r6-core-spec-final/org.osgi.service.packageadmin/src/org/osgi \
+    osgi-r6-core-spec-final/org.osgi.service.permissionadmin/src/org/osgi \
+    osgi-r6-core-spec-final/org.osgi.service.startlevel/src/org/osgi \
+    osgi-r6-core-spec-final/org.osgi.service.url/src/org/osgi \
+    osgi-r6-core-spec-final/org.osgi.util.tracker/src/org/osgi \
+    osgi-r6-core-spec-final/osgi.companion/legal/LICENSE \
+    osgi-r6-core-spec-final/osgi.companion/legal/about.html
+tar -xf %{SOURCE6} \
+    osgi-8.1.0.cmpn/org.osgi.annotation.versioning/src/org/osgi \
+    osgi-8.1.0.cmpn/org.osgi.annotation.bundle/src/org/osgi \
+    osgi-8.1.0.cmpn/org.osgi.service.jdbc/src/org/osgi \
+    osgi-8.1.0.cmpn/LICENSE osgi-8.1.0.cmpn/NOTICE
+
+# The annotation and Core JARs each combine several source directories.
+mkdir -p osgi.annotation/src/main/java org.osgi.core/src/main/java
+for module in org.osgi.annotation.versioning org.osgi.annotation.bundle; do
+    cp -a "osgi-8.1.0.cmpn/$module/src/org" osgi.annotation/src/main/java/
+done
+install -Dpm 0644 osgi-8.1.0.cmpn/LICENSE osgi.annotation/src/main/resources/META-INF/LICENSE
+cp -p %{SOURCE28} osgi.annotation/pom.xml
+%mvn_package :osgi.annotation annotation
+%mvn_file :osgi.annotation osgi-annotation/osgi.annotation
+
+for module in org.osgi.dto org.osgi.resource org.osgi.framework \
+        org.osgi.service.condpermadmin org.osgi.service.packageadmin \
+        org.osgi.service.permissionadmin org.osgi.service.startlevel \
+        org.osgi.service.url org.osgi.util.tracker; do
+    cp -a "osgi-r6-core-spec-final/$module/src/org" org.osgi.core/src/main/java/
+done
+legal=osgi-r6-core-spec-final/osgi.companion/legal
+install -Dpm 0644 "$legal/LICENSE" org.osgi.core/src/main/resources/META-INF/LICENSE
+sed "s/[$]{copyright[.]html}/Copyright \&copy; OSGi Alliance (2000, 2014). All Rights Reserved./" \
+    "$legal/about.html" > org.osgi.core/about.html
+cp -p %{SOURCE29} org.osgi.core/pom.xml
+%mvn_package :org.osgi.core core
+%mvn_file :org.osgi.core osgi-core/org.osgi.core
+
 # Populate the Maven layout without extracting any bundled binary artifacts.
 prepare_bundle() {
     local bundle=$1 artifact=$2 tree=$3 year=$4 pom=$5 manifest=$6
@@ -271,7 +346,7 @@ prepare_bundle() {
     if [ "$artifact" = org.osgi.service.metatype ]; then
         rm -r "$java/org/osgi/service/metatype/annotations"
     fi
-    if [ "$artifact" != org.osgi.service.cm ]; then
+    if [ "$artifact" != org.osgi.service.cm ] && [ "$artifact" != org.osgi.service.jdbc ]; then
         mkdir -p "$resources/OSGI-OPT/src"
         cp -a "$java/org" "$resources/OSGI-OPT/src/"
     fi
@@ -308,6 +383,8 @@ prepare_bundle namespace-service org.osgi.namespace.service osgi-r6-cmpn-spec-fi
 prepare_bundle resource org.osgi.resource osgi-r6-cmpn-spec-final 2015 %{SOURCE16} %{SOURCE56}
 prepare_bundle service-cm org.osgi.service.cm osgi-r6-cmpn-spec-final 2015 %{SOURCE17} %{SOURCE57}
 prepare_bundle service-coordinator org.osgi.service.coordinator osgi-r6-cmpn-spec-final 2015 %{SOURCE18} %{SOURCE58}
+# Use the JDBC manifest generated by Bnd to avoid the Bundle Plugin cycle.
+prepare_bundle service-jdbc org.osgi.service.jdbc osgi-8.1.0.cmpn 2022 %{SOURCE30} %{SOURCE70}
 prepare_bundle service-log org.osgi.service.log osgi-r6-cmpn-spec-final 2015 %{SOURCE19} %{SOURCE59}
 prepare_bundle service-metatype org.osgi.service.metatype osgi-r7-cmpn-spec-final 2018 %{SOURCE20} %{SOURCE60}
 prepare_bundle service-metatype-annotations org.osgi.service.metatype.annotations osgi-r7-cmpn-spec-final 2018 %{SOURCE21} %{SOURCE61}
@@ -318,43 +395,52 @@ prepare_bundle util-function org.osgi.util.function osgi-r8-cmpn-final 2020 %{SO
 prepare_bundle util-promise org.osgi.util.promise osgi-r8-cmpn-final 2020 %{SOURCE26} %{SOURCE66}
 prepare_bundle util-tracker org.osgi.util.tracker osgi-r8-cmpn-final 2020 %{SOURCE27} %{SOURCE67}
 
-# R6 and R7 POMs omit compile-time dependencies. Link sibling modules
-# to their actual reactor versions instead of looking them up in XMvn.
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.dto
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.framework
+# Maven can resolve a sibling module offline only at its reactor version.
+# R6 and R7 POMs omit the annotation dependency.
+for module in org.osgi.core org.osgi.dto org.osgi.framework org.osgi.resource \
+        org.osgi.namespace.contract org.osgi.namespace.extender \
+        org.osgi.namespace.implementation org.osgi.namespace.service \
+        org.osgi.service.cm org.osgi.service.coordinator org.osgi.service.metatype \
+        org.osgi.service.metatype.annotations org.osgi.service.repository \
+        org.osgi.service.serviceloader; do
+    %pom_add_dep org.osgi:osgi.annotation:8.1.0:provided "$module"
+done
 %pom_add_dep org.osgi:org.osgi.dto:1.0.0:provided org.osgi.framework
 %pom_add_dep org.osgi:org.osgi.resource:1.0.0:provided org.osgi.framework
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.namespace.contract
 %pom_add_dep org.osgi:org.osgi.resource:1.0.0:provided org.osgi.namespace.contract
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.namespace.extender
 %pom_add_dep org.osgi:org.osgi.resource:1.0.0:provided org.osgi.namespace.extender
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.namespace.implementation
 %pom_add_dep org.osgi:org.osgi.resource:1.0.0:provided org.osgi.namespace.implementation
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.namespace.service
 %pom_add_dep org.osgi:org.osgi.resource:1.0.0:provided org.osgi.namespace.service
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.resource
 %pom_add_dep org.osgi:org.osgi.dto:1.0.0:provided org.osgi.resource
-%pom_add_dep org.osgi:org.osgi.core::provided org.osgi.service.cm
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.service.cm
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.service.coordinator
+%pom_add_dep org.osgi:org.osgi.core:6.0.0:provided org.osgi.service.cm
 %pom_add_dep org.osgi:org.osgi.framework:1.8.0:provided org.osgi.service.coordinator
 %pom_add_dep org.osgi:org.osgi.framework:1.8.0:provided org.osgi.service.log
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.service.metatype
 %pom_add_dep org.osgi:org.osgi.framework:1.8.0:provided org.osgi.service.metatype
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.service.metatype.annotations
 %pom_add_dep org.osgi:org.osgi.namespace.extender:1.0.1:provided org.osgi.service.metatype.annotations
 %pom_add_dep org.osgi:org.osgi.namespace.implementation:1.0.0:provided org.osgi.service.metatype.annotations
 %pom_add_dep org.osgi:org.osgi.service.metatype:1.4.0:provided org.osgi.service.metatype.annotations
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.service.repository
 %pom_add_dep org.osgi:org.osgi.resource:1.0.0:provided org.osgi.service.repository
 %pom_add_dep org.osgi:org.osgi.util.promise:1.2.0:provided org.osgi.service.repository
 %pom_remove_dep org.osgi:osgi.core org.osgi.service.resolver
 %pom_add_dep org.osgi:org.osgi.framework:1.8.0:provided org.osgi.service.resolver
 %pom_add_dep org.osgi:org.osgi.resource:1.0.0:provided org.osgi.service.resolver
-%pom_add_dep org.osgi:osgi.annotation::provided org.osgi.service.serviceloader
 %pom_add_dep org.osgi:org.osgi.resource:1.0.0:provided org.osgi.service.serviceloader
 %pom_change_dep :org.osgi.util.function org.osgi:org.osgi.util.function:1.2.0 org.osgi.util.promise
+for module in org.osgi.service.resolver org.osgi.util.function org.osgi.util.promise org.osgi.util.tracker; do
+    %pom_change_dep :osgi.annotation org.osgi:osgi.annotation:8.1.0 "$module"
+done
 %mvn_package :osgi-apis __noinstall
+
+%files annotation -f .mfiles-annotation
+%license osgi.annotation/src/main/resources/META-INF/LICENSE
+
+%files core -f .mfiles-core
+%doc org.osgi.core/about.html
+%license org.osgi.core/src/main/resources/META-INF/LICENSE
+
+%files service-jdbc -f .mfiles-service-jdbc
+%license org.osgi.service.jdbc/src/main/resources/META-INF/LICENSE
+%license org.osgi.service.jdbc/src/main/resources/META-INF/NOTICE
 
 %files dto -f .mfiles-dto
 %doc org.osgi.dto/src/main/resources/about.html

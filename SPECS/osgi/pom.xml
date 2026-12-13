@@ -7,6 +7,9 @@
   <version>1</version>
   <packaging>pom</packaging>
   <modules>
+    <module>osgi.annotation</module>
+    <module>org.osgi.core</module>
+    <module>org.osgi.service.jdbc</module>
     <module>org.osgi.dto</module>
     <module>org.osgi.framework</module>
     <module>org.osgi.namespace.contract</module>
