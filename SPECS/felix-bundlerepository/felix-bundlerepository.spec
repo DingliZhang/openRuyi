@@ -81,6 +81,12 @@ sed -i 's/bestVersion.compareTo(v)/bestVersion.compareTo((Version) v)/g' \
 
 %if %{with tests}
 %pom_change_dep org.easymock:easymock org.easymock:easymock:5.7.0:test
+# The test filter accepts all inputs. OSGi Core 6 also takes a Map.
+sed -i '/public boolean matchCase(Dictionary dictionary)/i\
+            public boolean matches(java.util.Map<String, ?> properties) {\
+                return true;\
+            }' \
+    src/test/java/org/apache/felix/bundlerepository/impl/RepositoryImplTest.java
 %pom_add_dep junit:junit:4.13.2:test
 for source in RepositoryAdminTest ResolverImplTest StaxParserTest; do
     sed -i \
