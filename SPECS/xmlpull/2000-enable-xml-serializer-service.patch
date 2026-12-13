@@ -1,0 +1,28 @@
+Keep the serializer Class in the same form as parser providers and
+explicitly configured serializers. The factory calls Class.newInstance()
+when a caller requests a serializer.
+
+Expose the bundled MXSerializer to modular applications too.
+
+--- a/xmlpull/src/main/java/org/xmlpull/v1/XmlPullParserFactory.java
++++ b/xmlpull/src/main/java/org/xmlpull/v1/XmlPullParserFactory.java
+@@ -288,7 +288,7 @@
+
+                 ServiceLoader<XmlSerializer> xmlSerializers = ServiceLoader.load(XmlSerializer.class);
+                 for (XmlSerializer xmlSerializer : xmlSerializers) {
+-                    serializerClasses.addElement(xmlSerializer.getClass().getCanonicalName());
++                    serializerClasses.addElement(xmlSerializer.getClass());
+                 }
+
+                 ServiceLoader<XmlPullParserFactory> xmlPullParserFactories = ServiceLoader.load(XmlPullParserFactory.class);
+--- a/xpp3_min/src/main/java/module-info.java
++++ b/xpp3_min/src/main/java/module-info.java
+@@ -2,6 +2,8 @@
+     requires org.xmlpull.v1;
+
+     exports org.xmlpull.mxp1;
++    exports org.xmlpull.mxp1_serializer;
+
+     provides org.xmlpull.v1.XmlPullParser with org.xmlpull.mxp1.MXParser;
++    provides org.xmlpull.v1.XmlSerializer with org.xmlpull.mxp1_serializer.MXSerializer;
+ }
