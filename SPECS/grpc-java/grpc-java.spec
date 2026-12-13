@@ -51,6 +51,8 @@ Source15:       https://maven.aliyun.com/repository/central/io/opencensus/opence
 Source16:       https://maven.aliyun.com/repository/central/io/opencensus/opencensus-impl-core/%{census_version}/opencensus-impl-core-%{census_version}.pom
 #!RemoteAsset:  sha256:e9c63123840846d18951d3650e9672f1043a4a6f5ad597c50dfca6d794c27aca
 Source17:       https://maven.aliyun.com/repository/central/io/opencensus/opencensus-impl/%{census_version}/opencensus-impl-%{census_version}.pom
+#!RemoteAsset:  sha256:ebe22c422217d662c7cee99476f0b52c80577ed445786ac299251befaa4c075b
+Source18:       https://maven.aliyun.com/repository/central/io/opencensus/opencensus-contrib-http-util/%{census_version}/opencensus-contrib-http-util-%{census_version}.pom
 BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8 -DargLine=-XX:ActiveProcessorCount=4
 
@@ -162,6 +164,7 @@ cp -p %{SOURCE14} opencensus/contrib/grpc_metrics/pom.xml
 cp -p %{SOURCE15} opencensus/testing/pom.xml
 cp -p %{SOURCE16} opencensus/impl_core/pom.xml
 cp -p %{SOURCE17} opencensus/impl/pom.xml
+cp -p %{SOURCE18} opencensus/contrib/http_util/pom.xml
 cp -a api/src/context/java/. api/src/main/java/
 mkdir tests
 cat > pom.xml <<'POM'
@@ -180,6 +183,7 @@ cat > pom.xml <<'POM'
     <module>opencensus/impl_core</module>
     <module>opencensus/impl</module>
     <module>opencensus/contrib/grpc_metrics</module>
+    <module>opencensus/contrib/http_util</module>
     <module>core</module>
     <module>inprocess</module>
     <module>stub</module>
@@ -207,7 +211,7 @@ POM
 # Mockito 4 renamed the no-interactions assertion.
 sed -i 's/verifyZeroInteractions/verifyNoInteractions/g' \
     opencensus/api/src/test/java/io/opencensus/trace/{CurrentSpanUtils,Tracer}Test.java
-for part in api testing impl_core impl contrib/grpc_metrics; do
+for part in api testing impl_core impl contrib/grpc_metrics contrib/http_util; do
     %pom_add_dep com.google.code.findbugs:jsr305:any:provided "opencensus/$part"
     %pom_add_dep com.google.errorprone:error_prone_annotations:any:provided "opencensus/$part"
     %pom_add_dep org.checkerframework:checker-qual:any:provided "opencensus/$part"
