@@ -4,8 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%bcond harness_only 1
-
 Name:           maven-plugin-testing
 Version:        3.3.0
 Release:        %autorelease
@@ -19,17 +17,14 @@ Source0:        https://archive.apache.org/dist/maven/plugin-testing/%{name}-%{v
 Patch0:         2000-adapt-harness-to-maven-3.9.patch
 BuildArch:      noarch
 BuildSystem:    maven
-
-%if %{with harness_only}
-BuildOption(build):  -j -- -pl :maven-plugin-testing-harness -am -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
-%else
 BuildOption(build):  -j -- -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
-%endif
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(junit:junit)
+BuildRequires:  mvn(org.apache.maven.shared:maven-invoker)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
+BuildRequires:  mvn(org.apache.maven.wagon:wagon-file)
 BuildRequires:  mvn(org.apache.maven:maven-compat)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-model)
@@ -37,19 +32,15 @@ BuildRequires:  mvn(org.apache.maven:maven-parent:pom:24)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.apache.maven:maven-resolver-provider)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-archiver)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-component-metadata)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-container-default)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
-BuildRequires:  unzip
-%if %{without harness_only}
-BuildRequires:  mvn(org.apache.maven.shared:maven-invoker)
-BuildRequires:  mvn(org.apache.maven.wagon:wagon-file)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-component-metadata)
 BuildRequires:  mvn(org.easymock:easymock)
-%endif
+BuildRequires:  unzip
 
 %description
 Apache Maven Plugin Testing provides a Maven project and plugin container
-for running unit tests on Maven Mojos.
+for testing Maven Mojos, along with tools for Maven integration tests.
 
 %prep
 %autosetup -p1
