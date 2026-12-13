@@ -26,8 +26,8 @@ BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations) = 2.21
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core) = 2.21.2
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-base:pom:2.21.2)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
