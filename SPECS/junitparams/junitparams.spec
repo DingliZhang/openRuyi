@@ -24,7 +24,7 @@ BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.assertj:assertj-core)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:9)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
 JUnitParams lets JUnit 4 run a single test with different inputs
