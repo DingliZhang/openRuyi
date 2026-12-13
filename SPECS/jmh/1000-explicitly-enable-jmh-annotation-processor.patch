@@ -1,0 +1,17 @@
+Subject: 7903596: JMH: Explicitly enable annotation processors
+Upstream: https://github.com/openjdk/jmh/commit/2aa089c4f089d3a5e647a413c01ada1234b9e7de
+
+Apply the compiler test change to JMH 1.37.
+
+--- a/jmh-core-ct/src/test/java/org/openjdk/jmh/ct/CompileTest.java
++++ b/jmh-core-ct/src/test/java/org/openjdk/jmh/ct/CompileTest.java
+@@ -113,5 +113,8 @@
+         Collection<String> result = new ArrayList<>();
+
+-        if (!annProc) {
++        if (annProc) {
++            result.add("-processor");
++            result.add("org.openjdk.jmh.generators.BenchmarkProcessor");
++        } else {
+             result.add("-proc:none");
+         }
