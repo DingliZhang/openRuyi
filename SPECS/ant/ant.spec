@@ -43,6 +43,13 @@ Requires:       %{name} = %{version}-%{release}
 %description junit
 Ant tasks and test runners for JUnit 3 and JUnit 4.
 
+%package testutil
+Summary:        Apache Ant build file testing utilities
+Requires:       %{name} = %{version}-%{release}
+
+%description testutil
+JUnit fixtures for configuring and running Ant build files in task tests.
+
 %package doc
 Summary:        Apache Ant user manual
 
@@ -60,13 +67,15 @@ ln -s "$(xmvn-resolve org.hamcrest:hamcrest)" lib/optional/hamcrest-3.0.jar
 
 %build
 export JAVA_HOME=%{java_home}
-sh ./build.sh -Doffline=true jars
+sh ./build.sh -Doffline=true jars test-jar
 
 # Ant builds its initial JARs with its own entry point and publishes these POMs.
 %mvn_file :ant ant/ant
 %mvn_file :ant-launcher ant/ant-launcher
 %mvn_file :ant-junit ant/ant-junit
 %mvn_file :ant-junit4 ant/ant-junit4
+%mvn_file :ant-testutil ant/ant-testutil
+%mvn_package :ant-testutil testutil
 %mvn_package :ant-junit junit
 %mvn_package :ant-junit4 junit
 %mvn_artifact src/etc/poms/pom.xml
@@ -74,6 +83,7 @@ sh ./build.sh -Doffline=true jars
 %mvn_artifact src/etc/poms/ant-launcher/pom.xml build/lib/ant-launcher.jar
 %mvn_artifact src/etc/poms/ant-junit/pom.xml build/lib/ant-junit.jar
 %mvn_artifact src/etc/poms/ant-junit4/pom.xml build/lib/ant-junit4.jar
+%mvn_artifact src/etc/poms/ant-testutil/pom.xml build/lib/ant-testutil.jar
 
 %install
 %mvn_install
@@ -106,6 +116,8 @@ sh ./build.sh -Doffline=true run-tests
 %files junit -f .mfiles-junit
 %{ant_home}/lib/ant-junit.jar
 %{ant_home}/lib/ant-junit4.jar
+
+%files testutil -f .mfiles-testutil
 
 %files doc
 %doc manual
