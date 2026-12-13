@@ -47,6 +47,15 @@ key management and other cryptographic operations.
 ln -s ../../../wycheproof-%{wycheproof_revision}/testvectors_v1 third_party/wycheproof/testvectors_v1
 cp -p %{SOURCE1} pom.xml
 %pom_xpath_remove pom:project/pom:repositories
+# Keep the automatic module name declared by the upstream BUILD.bazel.
+%pom_add_plugin :maven-jar-plugin . '
+  <configuration>
+    <archive>
+      <manifestEntries>
+        <Automatic-Module-Name>com.google.crypto.tink</Automatic-Module-Name>
+      </manifestEntries>
+    </archive>
+  </configuration>'
 %pom_add_dep junit:junit:any:test
 %pom_add_dep com.google.truth:truth:any:test
 %pom_change_dep org.conscrypt:conscrypt-openjdk-uber org.conscrypt:conscrypt-openjdk:any
