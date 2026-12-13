@@ -1,0 +1,34 @@
+Subject: Delegate the OSGi Core 6 service factory and service object APIs
+
+XBean targets the OSGi 4.3 interface. Forward the two additional methods
+to the same bundle context as the original service operations.
+
+--- a/xbean-bundleutils/src/main/java/org/apache/xbean/osgi/bundle/util/DelegatingBundleContext.java
++++ b/xbean-bundleutils/src/main/java/org/apache/xbean/osgi/bundle/util/DelegatingBundleContext.java
+@@ -32,6 +32,8 @@
+ import org.osgi.framework.FrameworkListener;
+ import org.osgi.framework.InvalidSyntaxException;
+ import org.osgi.framework.ServiceListener;
++import org.osgi.framework.ServiceFactory;
++import org.osgi.framework.ServiceObjects;
+ import org.osgi.framework.ServiceReference;
+ import org.osgi.framework.ServiceRegistration;
+
+@@ -92,6 +94,17 @@
+
+     public <S> S getService(ServiceReference<S> reference) {
+         return bundleContext.getService(reference);
++    }
++
++    @Override
++    public <S> ServiceObjects<S> getServiceObjects(ServiceReference<S> reference) {
++        return bundleContext.getServiceObjects(reference);
++    }
++
++    @Override
++    public <S> ServiceRegistration<S> registerService(Class<S> type, ServiceFactory<S> factory,
++                                                      Dictionary<String, ?> properties) {
++        return bundleContext.registerService(type, factory, properties);
+     }
+
+     public ServiceReference<?> getServiceReference(String clazz) {

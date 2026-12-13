@@ -1,0 +1,17 @@
+Subject: Read bootstrap class resources with the system loader
+
+Apply the existing XBEAN-354 fix in XbeanAsmParameterNameLoader to the
+system ASM path, which is selected when ASM is not shaded.
+
+--- a/xbean-reflect/src/main/java/org/apache/xbean/recipe/AsmParameterNameLoader.java
++++ b/xbean-reflect/src/main/java/org/apache/xbean/recipe/AsmParameterNameLoader.java
+@@ -199,6 +199,9 @@
+         InputStream in = null;
+         try {
+             ClassLoader classLoader = declaringClass.getClassLoader();
++            if (classLoader == null) {
++                classLoader = ClassLoader.getSystemClassLoader();
++            }
+             in = classLoader.getResourceAsStream(declaringClass.getName().replace('.', '/') + ".class");
+             ClassReader reader = new ClassReader(in);
+             return reader;
