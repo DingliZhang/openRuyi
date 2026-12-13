@@ -30,17 +30,17 @@ BuildOption(build):  -j -- -pl :surefire-grouper,:surefire-testng-utils,:surefir
 BuildRequires:  javacc >= 7.0.12
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-surefire-plugin) = %{version}
+BuildRequires:  mvn(org.apache.maven.plugins:maven-surefire-plugin)
 BuildRequires:  mvn(org.apache.maven.shared:maven-shared-utils)
-BuildRequires:  mvn(org.apache.maven.surefire:common-java5) = %{version}
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-api) = %{version}
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4) = %{version}
+BuildRequires:  mvn(org.apache.maven.surefire:common-java5)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-api)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:40)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.9.3)
 BuildRequires:  mvn(org.testng:testng) >= 7.12.0
 BuildRequires:  unzip
 
-Requires:       mvn(org.apache.maven.plugins:maven-surefire-plugin) = %{version}
+Requires:       mvn(org.apache.maven.plugins:maven-surefire-plugin)
 
 %description
 The Maven Surefire TestNG provider discovers and runs TestNG tests. It
