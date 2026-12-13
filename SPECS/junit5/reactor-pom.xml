@@ -9,6 +9,7 @@
     <module>junit-platform-commons</module>
     <module>junit-platform-engine</module>
     <module>junit-platform-launcher</module>
+    <module>junit-platform-testkit</module>
     <module>junit-platform-suite-api</module>
     <module>junit-platform-suite-commons</module>
     <module>junit-platform-suite-engine</module>

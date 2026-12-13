@@ -2,6 +2,7 @@
 junit-platform-commons 1.14.2 org.junit.platform.commons
 junit-platform-engine 1.14.2 org.junit.platform.engine
 junit-platform-launcher 1.14.2 org.junit.platform.launcher
+junit-platform-testkit 1.14.2 org.junit.platform.testkit
 junit-platform-suite-api 1.14.2 org.junit.platform.suite.api
 junit-platform-suite-commons 1.14.2 org.junit.platform.suite.commons
 junit-platform-suite-engine 1.14.2 org.junit.platform.suite.engine
