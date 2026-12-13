@@ -22,7 +22,7 @@ checks intact when using the distribution parser generator.
 -import okhttp3.Response;
 
  public class TestUtils {
-@@ -200,8 +197,6 @@
+@@ -200,10 +197,8 @@
       */
      public static void download(URL url, Path destination) throws IOException {
 -        OkHttpClient client = new OkHttpClient();
@@ -34,3 +34,5 @@ checks intact when using the distribution parser generator.
 +            Files.copy(input, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 +        }
      }
+
+     public static String temporaryDirectory() {
