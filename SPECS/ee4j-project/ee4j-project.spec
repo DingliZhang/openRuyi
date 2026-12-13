@@ -20,6 +20,11 @@ Source5:        https://maven.aliyun.com/repository/central/org/eclipse/ee4j/pro
 # Activation and JAXB API inherit the 1.0.6 plugin configuration.
 #!RemoteAsset:  sha256:4e7d8329d8da7dcf30779d824241be145f27108932f5a5a24eb907677bc8d72d
 Source6:        https://raw.githubusercontent.com/eclipse-ee4j/ee4j/1.0.6/parent/pom.xml#/ee4j-1.0.6.pom
+# Activation 2 and XML Binding 4 have different parent plugin management.
+#!RemoteAsset:  sha256:825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17
+Source9:        https://raw.githubusercontent.com/eclipse-ee4j/ee4j/1.0.9/parent/pom.xml#/ee4j-1.0.9.pom
+#!RemoteAsset:  sha256:eb47739b93270674c159a344e3d0066e6028133fcec0c58fb5924a39cf2d5707
+Source10:       https://raw.githubusercontent.com/eclipse-ee4j/ee4j/2.0.6/parent/pom.xml#/ee4j-2.0.6.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -36,6 +41,10 @@ projects including Jakarta Messaging and XML Binding.
 %mvn_compat_version org.eclipse.ee4j:project:pom:%{version} "" %{version}
 %mvn_compat_version org.eclipse.ee4j:project:pom:1.0.5 1.0.5
 %mvn_compat_version org.eclipse.ee4j:project:pom:1.0.6 1.0.6
+%mvn_compat_version org.eclipse.ee4j:project:pom:1.0.9 1.0.9
+%mvn_compat_version org.eclipse.ee4j:project:pom:2.0.6 2.0.6
+%mvn_artifact -Dtype=pom %{SOURCE9}
+%mvn_artifact -Dtype=pom %{SOURCE10}
 %mvn_artifact -Dtype=pom %{SOURCE5}
 %mvn_artifact -Dtype=pom %{SOURCE6}
 %mvn_artifact -Dtype=pom parent/pom.xml
