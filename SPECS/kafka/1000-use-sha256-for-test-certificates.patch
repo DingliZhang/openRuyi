@@ -1,0 +1,27 @@
+Subject: KAFKA-19664 Use SHA256withRSA for TLS test certificates
+Upstream: https://github.com/apache/kafka/commit/ede6c90dfb5fa5faa7472541dde3bcc90cbd68d3
+
+Backport the TestSslUtils change to 3.9.1.
+
+--- a/clients/src/test/java/org/apache/kafka/test/TestSslUtils.java
++++ b/clients/src/test/java/org/apache/kafka/test/TestSslUtils.java
+@@ -112,5 +112,5 @@
+      * @param pair the KeyPair
+      * @param days how many days from now the Certificate is valid for, or - for negative values - how many days before now
+-     * @param algorithm the signing algorithm, eg "SHA1withRSA"
++     * @param algorithm the signing algorithm, eg "SHA256withRSA"
+      * @return the self-signed certificate
+      * @throws CertificateException thrown if a security error or an IO error occurred.
+@@ -133,5 +133,5 @@
+      * @param parentKeyPair The key pair of the issuer. Leave null if you want to generate a root
+      *        CA.
+-     * @param algorithm the signing algorithm, eg "SHA1withRSA"
++     * @param algorithm the signing algorithm, eg "SHA256withRSA"
+      * @return the signed certificate
+      * @throws CertificateException
+@@ -400,4 +400,4 @@
+
+         public CertificateBuilder() {
+-            this(30, "SHA1withRSA");
++            this(30, "SHA256withRSA");
+         }
