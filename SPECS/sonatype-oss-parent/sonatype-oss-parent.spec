@@ -37,10 +37,10 @@ install -pm 0644 %{SOURCE1} LICENSE
 %pom_remove_plugin :maven-enforcer-plugin 7 %{version}
 
 %build
-for v in 7 %{version}; do
-    %mvn_compat_version "org.sonatype.oss:oss-parent:pom:$v" "$v"
-    %mvn_artifact -Dtype=pom "$v/pom.xml"
-done
+%mvn_compat_version org.sonatype.oss:oss-parent:pom:7 7
+%mvn_compat_version org.sonatype.oss:oss-parent:pom:%{version} "" %{version}
+%mvn_artifact -Dtype=pom 7/pom.xml
+%mvn_artifact -Dtype=pom %{version}/pom.xml
 
 %files -f .mfiles
 %license LICENSE
