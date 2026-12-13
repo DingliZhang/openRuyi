@@ -10,7 +10,6 @@
 %global scala_binary_version 2.13
 %global jetty_version 11.0.26
 %global slf4j_version 2.0.17
-%global netty_version 4.2.7.Final
 
 Name:           spark
 Version:        4.1.4
@@ -85,12 +84,12 @@ BuildRequires:  mvn(io.grpc:grpc-stub)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-api)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-impl)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson)
-BuildRequires:  mvn(io.netty:netty-all:%{netty_version})
-BuildRequires:  mvn(io.netty:netty-codec-http2:%{netty_version})
-BuildRequires:  mvn(io.netty:netty-handler-proxy:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-all)
+BuildRequires:  mvn(io.netty:netty-codec-http2)
+BuildRequires:  mvn(io.netty:netty-handler-proxy)
 BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_target_cpu}:)
-BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_target_cpu}:%{netty_version})
-BuildRequires:  mvn(io.netty:netty-transport-native-unix-common:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_target_cpu}:)
+BuildRequires:  mvn(io.netty:netty-transport-native-unix-common)
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
