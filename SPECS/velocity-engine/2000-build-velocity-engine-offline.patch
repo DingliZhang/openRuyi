@@ -1,15 +1,16 @@
-Subject: Build Velocity using the distribution parser and bundle tools
+Subject: Build Velocity with the distribution parser and release bundle headers
 
-Use JavaCC and Bndlib from the RPM build root while Maven builds the real
+Use JavaCC from the RPM build root while Maven builds the real
 engine and JSR 223 modules. The data-source loader tests require HSQLDB.
 Upstream: Downstream-only RPM build configuration.
 
 --- a/pom.xml
 +++ b/pom.xml
-@@ -76,49 +76,9 @@
+@@ -76,49 +76,10 @@
                      <configuration>
                          <archive>
 -                            <manifestFile>${project.build.outputDirectory}/META-INF/MANIFEST.MF</manifestFile>
++                            <manifestFile>${project.basedir}/bundle.mf</manifestFile>
                          </archive>
                      </configuration>
                  </plugin>
@@ -56,7 +57,7 @@ Upstream: Downstream-only RPM build configuration.
 -        </plugins>
      </build>
 
-@@ -146,6 +106,13 @@
+@@ -146,6 +107,13 @@
          <module>velocity-engine-scripting</module>
          <module>velocity-custom-parser-example</module>
 -        <module>spring-velocity-support</module>

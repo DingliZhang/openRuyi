@@ -1,0 +1,15 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Export-Package: org.apache.velocity.script;uses:="javax.script,org.apach
+ e.velocity,org.apache.velocity.exception,org.apache.velocity.runtime,or
+ g.apache.velocity.runtime.resource.loader"
+Import-Package: javax.script,org.apache.velocity,org.apache.velocity.con
+ text,org.apache.velocity.exception,org.apache.velocity.runtime,org.apac
+ he.velocity.runtime.resource.loader
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+Bundle-DocURL: https://www.apache.org/
+Bundle-Vendor: The Apache Software Foundation
+Bundle-Name: Apache Velocity - JSR 223 Scripting
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-Version: 2.4.1
+Bundle-SymbolicName: org.apache.velocity.engine-scripting
