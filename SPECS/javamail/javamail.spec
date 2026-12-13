@@ -17,6 +17,8 @@ VCS:            git:https://github.com/javaee/javamail.git
 Source0:        https://codeload.github.com/javaee/javamail/tar.gz/refs/tags/%{tag}#/javamail-%{tag}.tar.gz
 Patch0:         2000-use-test-server-certificate.patch
 Patch1:         2001-handle-null-log-records.patch
+# https://github.com/jakartaee/mail-api/commit/1580d063cdcd966cfebcb2f1e3a29094bb0ad22d
+Patch2:         0002-accept-dots-in-quoted-local-part.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j -- -Djvm=%{_jvmdir}/java-21-openjdk/bin/java

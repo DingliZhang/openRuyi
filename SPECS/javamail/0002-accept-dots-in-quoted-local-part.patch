@@ -1,0 +1,34 @@
+Allow consecutive dots inside quoted local parts. Keep the checks for
+leading, consecutive and trailing dots outside quotes.
+
+Upstream: https://github.com/jakartaee/mail-api/commit/1580d063cdcd966cfebcb2f1e3a29094bb0ad22d
+
+--- a/mail/src/main/java/javax/mail/internet/InternetAddress.java
++++ b/mail/src/main/java/javax/mail/internet/InternetAddress.java
+@@ -1346 +1346,5 @@
+-	    } else if (c == '.') {
++	    }
++	    if (inquote)
++		continue;
++	    // dot rules should not be applied to quoted-string
++	    if (c == '.') {
+@@ -1354,2 +1357,0 @@
+-	    if (inquote)
+-		continue;
+--- a/mail/src/test/resources/javax/mail/internet/addrlist
++++ b/mail/src/test/resources/javax/mail/internet/addrlist
+@@ -797 +797,14 @@
+ Header: false
++Strict: true
++To: ".foo"@example.com
++Expect: 1
++	".foo"@example.com
++To: "foo."@example.com
++Expect: 1
++	"foo."@example.com
++To: "foo..bar"@example.com
++Expect: 1
++	"foo..bar"@example.com
++To: "foo..bar".baz@example.com
++Expect: 1
++	"foo..bar".baz@example.com
