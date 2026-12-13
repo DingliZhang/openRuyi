@@ -19,6 +19,7 @@ BuildSystem:    maven
 BuildOption(build):  -j
 
 BuildRequires:  maven-local
+BuildRequires:  unzip
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)

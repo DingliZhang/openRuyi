@@ -19,6 +19,7 @@ BuildSystem:    maven
 BuildOption(build):  -j
 
 BuildRequires:  maven-local
+BuildRequires:  unzip
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(junit:junit)
