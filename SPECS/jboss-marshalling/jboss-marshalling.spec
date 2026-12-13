@@ -18,6 +18,7 @@ BuildSystem:    maven
 BuildOption(build):  -j
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit3)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-testng)
 BuildRequires:  mvn(org.jboss.modules:jboss-modules)
 BuildRequires:  mvn(org.jboss:jboss-parent:pom:)
