@@ -10,36 +10,34 @@ Release:        %autorelease
 Summary:        Java Servlet 4 API
 License:        CDDL-1.0 OR GPL-2.0-only WITH Classpath-exception-2.0
 URL:            https://jakarta.ee/
-#!RemoteAsset:  sha256:a2826761ae88535afb0a3a049eacc846494e22627a1dcf14de37b956ca8748d6
-Source0:        https://maven.aliyun.com/repository/central/javax/servlet/javax.servlet-api/%{version}/javax.servlet-api-%{version}-sources.jar
+VCS:            git:https://github.com/javaee/servlet-spec.git
+#!RemoteAsset:  sha256:2576f742282f88c194a5dddd33bf898e89c035fc253187b531b528df2169bc3e
+Source0:        https://codeload.github.com/javaee/servlet-spec/tar.gz/refs/tags/%{version}#/servlet-spec-%{version}.tar.gz
 Source1:        javax.servlet-api.pom
+Source2:        LICENSE.txt
 BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
 
 BuildRequires:  maven-local
-BuildRequires:  unzip
 
 %description
 The Java Servlet 4 API defines the javax.servlet classes and interfaces
 implemented by servlet containers.
 
 %prep
-%autosetup -c -T
-unzip -q %{SOURCE0} -d source
-install -d src/main/java src/main/resources/META-INF
-cp -a source/javax src/main/java/
-find src/main/java -type f ! -name '*.java' -delete
+%autosetup -n servlet-spec-%{version}
+install -d src/main/resources
 (
-    cd source
-    find javax -type f ! -name '*.java' -exec cp --parents -p '{}' ../src/main/resources/ \;
+    cd src/main/java
+    find javax -type f ! -name '*.java' -exec cp --parents -p '{}' ../resources/ \;
 )
-cp -p source/META-INF/LICENSE.txt src/main/resources/META-INF/
+install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/LICENSE.txt
 cp -p %{SOURCE1} pom.xml
 
 %files -f .mfiles
-%license source/META-INF/LICENSE.txt
+%license src/main/resources/META-INF/LICENSE.txt
 
 %changelog
 %autochangelog
