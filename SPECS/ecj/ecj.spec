@@ -32,12 +32,20 @@ adapter and a JavaCompiler service. This release accepts Java 1.4 source,
 including packages whose names became keywords in later Java releases.
 
 %prep
-%autosetup -n eclipse.jdt.core-%{jdt_tag}
+%autosetup -c -T
+# Only the batch compiler is built. Leave the IDE test workspaces and
+# the prebuilt annotation processing API in the source archive.
+batch=org.eclipse.jdt.core.compiler.batch
+tar -xf %{SOURCE0} --strip-components=1 \
+    eclipse.jdt.core-%{jdt_tag}/LICENSE \
+    eclipse.jdt.core-%{jdt_tag}/NOTICE \
+    eclipse.jdt.core-%{jdt_tag}/"$batch"/src \
+    eclipse.jdt.core-%{jdt_tag}/"$batch"/META-INF \
+    eclipse.jdt.core-%{jdt_tag}/"$batch"/about.html
+
 # Use the published standalone compiler POM. The Tycho reactor builds the IDE.
 cp -p %{SOURCE1} pom.xml
-batch=org.eclipse.jdt.core.compiler.batch
-rm "$batch/lib/javax20api.jar"
-%pom_add_dep org.apache.ant:ant:1.10.18:provided
+%pom_add_dep org.apache.ant:ant::provided
 %pom_xpath_inject pom:project '
   <build>
     <sourceDirectory>org.eclipse.jdt.core.compiler.batch/src</sourceDirectory>
