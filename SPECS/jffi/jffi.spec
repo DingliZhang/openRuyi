@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# The only ELF object is a resource inside the native JAR.
+%global debug_package %{nil}
+
 Name:           jffi
 Version:        1.3.13
 Release:        %autorelease
@@ -14,16 +17,18 @@ VCS:            git:https://github.com/jnr/jffi.git
 #!RemoteAsset:  sha256:299a1656b7ca35593623160f5bca988ea773c49480eb33d495256f46ccfc655d
 Source0:        https://codeload.github.com/jnr/jffi/tar.gz/refs/tags/jffi-%{version}#/jffi-%{version}-source.tar.gz
 BuildSystem:    maven
-BuildOption(build):  -j -f
+BuildOption(build):  -j
 
 BuildRequires:  ant
 BuildRequires:  gcc
 BuildRequires:  make
 BuildRequires:  maven-local
 BuildRequires:  pkgconfig(libffi)
+BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 Requires:       libffi%{?_isa}
 
@@ -33,31 +38,33 @@ The Java archives include the native classifier for this system architecture.
 
 %prep
 %autosetup -n jffi-jffi-%{version}
-rm -rf archive
+rm -rf archive lib
 
-# Generate version sources and JNI headers before GNU make builds the stub.
-%pom_xpath_remove pom:parent
+# Use the locally built JNI library in place of the archived binaries.
 %pom_remove_plugin :maven-antrun-plugin
-sed -i 's/name="-generate-version-source"/name="generate-version-source"/' version.xml
+%pom_xpath_remove pom:properties/pom:maven.test.skip
+%pom_xpath_remove pom:properties/pom:maven.test.failure.ignore
+%pom_xpath_inject pom:build '
+  <testResources>
+    <testResource>
+      <directory>${project.build.directory}</directory>
+      <includes><include>jni/**/*.so</include></includes>
+    </testResource>
+  </testResources>'
+
+# Reuse the OSGi host manifest for the plain JAR paired with the fragment.
+%pom_xpath_inject '//pom:execution[pom:id="default-jar"]/pom:configuration/pom:archive' '
+    <manifestFile>${project.build.directory}/META-INF-complete/MANIFEST.MF</manifestFile>'
+%mvn_package :jffi:jar:native: __default
 
 %build -p
 %set_build_flags
-jdk_home=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")
-ant -f version.xml -Dbuild.dir="$PWD/target" -Dbuild.classes.dir="$PWD/target/header-classes" generate-version-source
-mkdir -p target/native-build
-find src/main/java target/java -name '*.java' -print | LC_ALL=C sort > target/header-sources
-"$jdk_home/bin/javac" -source 8 -target 8 -encoding UTF-8 -h target/native-build \
-    -d target/header-classes @target/header-sources
-%make_build -f jni/GNUmakefile JAVA_HOME="$jdk_home" SRC_DIR="$PWD/jni" \
-    BUILD_DIR="$PWD/target/native-build" VERSION=1.2 USE_SYSTEM_LIBFFI=1 WERROR=
-install -Dpm0755 target/native-build/libjffi-1.2.so target/jni/%{_arch}-Linux/libjffi-1.2.so
-
-%mvn_compat_version 'com.github.jnr:jffi' %{version}
-
-%check
-java -cp target/jffi-%{version}.jar:target/jffi-%{version}-native.jar com.kenai.jffi.Main > target/native-check.log
-cat target/native-check.log
-grep -F 'JNI version=' target/native-check.log
+# Ant generates Version.java, JNI headers and the native library with the
+# ABI version supplied by version.xml. Keep the header classes out of Maven.
+ant -Duse.system.libffi=1 -Dbuild.dir=target -Dbuild.classes.dir=target/header-classes \
+    -Dbuild.native.dir=target/native-build compile
+install -Dpm0755 target/native-build/libjffi-*.so -t target/jni/%{_arch}-Linux
+%make_build -f libtest/GNUmakefile
 
 %files -f .mfiles
 %doc README.md
