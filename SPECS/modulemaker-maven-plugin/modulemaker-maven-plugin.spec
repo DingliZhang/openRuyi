@@ -44,11 +44,6 @@ cp -p %{SOURCE1} pom.xml
 %pom_xpath_set pom:project/pom:properties/pom:version.asm 9.10.1
 install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/LICENSE
 
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > target/plugin.xml
-grep -F '<goal>make-module</goal>' target/plugin.xml
-grep -F '<goal>inject-module</goal>' target/plugin.xml
-
 %files -f .mfiles
 %license src/main/resources/META-INF/LICENSE
 

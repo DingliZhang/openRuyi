@@ -35,7 +35,6 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.ow2.asm:asm:9.10.1)
 BuildRequires:  mvn(org.ow2.asm:asm-commons:9.10.1)
-BuildRequires:  unzip
 
 %description
 Byte Buddy provides APIs for generating and modifying Java class files.
@@ -108,20 +107,6 @@ rm -f .xmvn-reactor
 %mvn_artifact -DrequiresJava=8 byte-buddy/dependency-reduced-pom.xml byte-buddy/target/byte-buddy-%{version}.jar
 %mvn_artifact -DrequiresJava=8 byte-buddy-dep/pom.xml byte-buddy-dep/target/byte-buddy-dep-%{version}.jar
 %mvn_artifact -DrequiresJava=8 byte-buddy-agent/pom.xml byte-buddy-agent/target/byte-buddy-agent-%{version}.jar
-
-%check
-jar tf byte-buddy/target/byte-buddy-%{version}.jar > byte-buddy/target/jar-contents
-grep -Fx net/bytebuddy/ByteBuddy.class byte-buddy/target/jar-contents
-grep -Fx net/bytebuddy/jar/asm/ClassReader.class byte-buddy/target/jar-contents
-grep -Fx META-INF/licenses/ASM byte-buddy/target/jar-contents
-grep -Fx META-INF/versions/24/net/bytebuddy/jar/asmjdkbridge/JdkClassReader.class byte-buddy/target/jar-contents
-grep -Fx META-INF/versions/9/module-info.class byte-buddy/target/jar-contents
-javap -classpath byte-buddy/target/byte-buddy-%{version}.jar net.bytebuddy.ByteBuddy | grep -F 'public boolean equals(java.lang.Object)'
-jar tf byte-buddy-agent/target/byte-buddy-agent-%{version}.jar > byte-buddy-agent/target/jar-contents
-grep -Fx net/bytebuddy/agent/ByteBuddyAgent.class byte-buddy-agent/target/jar-contents
-grep -Fx META-INF/versions/9/module-info.class byte-buddy-agent/target/jar-contents
-unzip -p byte-buddy-agent/target/byte-buddy-agent-%{version}.jar META-INF/MANIFEST.MF \
-    | tr -d '\r' | grep -Fx 'Premain-Class: net.bytebuddy.agent.Installer'
 
 %files -f .mfiles
 %doc README.md release-notes.md

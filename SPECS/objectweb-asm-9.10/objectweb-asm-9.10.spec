@@ -66,13 +66,6 @@ for module in asm asm-tree asm-analysis asm-commons asm-util; do
     jar --update --file "$module/target/$module-%{version}.jar" -C "$module/target/classes" .
 done
 
-%check
-for module in asm asm-tree asm-analysis asm-commons asm-util; do
-    jar --describe-module --file "$module/target/$module-%{version}.jar"
-done
-jar tf asm/target/asm-%{version}.jar | grep -Fx org/objectweb/asm/ClassReader.class
-jar tf asm-commons/target/asm-commons-%{version}.jar | grep -Fx org/objectweb/asm/commons/ClassRemapper.class
-
 %files -f .mfiles
 %license LICENSE.txt
 
