@@ -1,0 +1,23 @@
+--- a/xalan-test/build.xml
++++ b/xalan-test/build.xml
+@@ -1703,13 +1703,7 @@
+-		<mkdir dir="results-xsltc-compile-verification-tests"/>
+-
+-	    <xsltcTestsTask inputDir="tests/xsltc/attribset"
+-	    	            resultDir="results-xsltc-compile-verification-tests"
+-	                    bootclasspathref="boot.class.path"/>
+-
+-	    <echo message=""/>
+-		<echo message=" [minitest] Completed, running the 'xsltc compilation error verification' tests, and these have passed" />
+-		<echo message=" [minitest] See details of the 'xsltc compilation error verification' test results, at results-xsltc-compile-verification-tests/actual_test_results.xml" />
+-
+-	    <echo message=""/>
+-
+-		<echo message=" [minitest] CONGRATULATIONS! The conf.xsltc tests passed!" />
++        <antcall target="verify.xsltc.compilation" />
++    </target>
++
++    <target name="verify.xsltc.compilation">
++        <mkdir dir="results-xsltc-compile-verification-tests"/>
++        <xsltcTestsTask inputDir="tests/xsltc/attribset"
++                        resultDir="results-xsltc-compile-verification-tests"/>
