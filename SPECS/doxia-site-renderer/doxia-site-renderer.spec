@@ -30,15 +30,15 @@ BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:34)
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-core) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-decoration-model) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-logging-api) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-module-xdoc) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-module-xhtml) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-module-xhtml5) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-skin-model) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-sitetools:pom:) = %{version}
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-core)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-decoration-model)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-logging-api)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-module-xdoc)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-module-xhtml)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-module-xhtml5)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-skin-model)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-sitetools:pom:)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
 BuildRequires:  mvn(org.apache.velocity.tools:velocity-tools-generic)
