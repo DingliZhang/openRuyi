@@ -1,0 +1,15 @@
+From: https://github.com/dropwizard/metrics/commit/9f0f1a112b2e4801ebdc44a88c8aaa39018337b4
+Subject: Account for the ForkJoinPool running thread estimate on JDK 25
+
+--- a/metrics-core/src/test/java/com/codahale/metrics/InstrumentedExecutorServiceTest.java
++++ b/metrics-core/src/test/java/com/codahale/metrics/InstrumentedExecutorServiceTest.java
+@@ -242,4 +242,7 @@
+             assertThat(tasksQueued.getValue()).isEqualTo(0L);
+-            assertThat(threadsActive.getValue()).isEqualTo(1);
+-            assertThat(threadsRunning.getValue()).isEqualTo(1);
++            int activeThreadCount = threadsActive.getValue();
++            int runningThreadCount = threadsRunning.getValue();
++            assertThat(activeThreadCount).isEqualTo(1);
++            // getRunningThreadCount() is an estimate, so allow 0..activeThreadCount
++            assertThat(runningThreadCount).isBetween(0, activeThreadCount);
+         };
