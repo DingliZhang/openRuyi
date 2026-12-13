@@ -46,9 +46,12 @@ for suites and parameterized tests.
 
 %prep
 %autosetup -n junit4-r%{version} -p1
+# Resolve Hamcrest from the system repository for both compilation and tests.
+find . -name '*.jar' -delete
 sed 's/@version@/%{version}/g' src/main/java/junit/runner/Version.java.template \
     > src/main/java/junit/runner/Version.java
-%pom_change_dep org.hamcrest:hamcrest-core org.hamcrest:hamcrest:3.0
+# Hamcrest now ships the core and library matchers together.
+%pom_change_dep org.hamcrest:hamcrest-core org.hamcrest:hamcrest:any
 %pom_remove_dep org.hamcrest:hamcrest-library
 %mvn_file junit:junit junit-%{version} junit
 
