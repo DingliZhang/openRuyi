@@ -17,19 +17,13 @@ URL:            https://bnd.bndtools.org/
 VCS:            git:https://github.com/bndtools/bnd.git
 #!RemoteAsset:  sha256:b1b880e68a07bab6e9c303ed429b85b7830b71efecf731e8530262d426aedf01
 Source0:        https://codeload.github.com/bndtools/bnd/tar.gz/refs/tags/%{version}#/bnd-%{version}.tar.gz
-#!RemoteAsset:  sha256:93a71205dc5862d975e32850b6a594d9262e50f53f8c212c18f91a4709039e30
-Source1:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndutil}/%{version}/%{bndutil}-%{version}-sources.jar
 #!RemoteAsset:  sha256:8068baa4d2eac692e6e898f9590f155a6546bab3f00c1695e4232d8e05b625f2
 Source2:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndutil}/%{version}/%{bndutil}-%{version}.pom
 Source3:        %{bndutil}.mf
-#!RemoteAsset:  sha256:356670bbc5df519d1fb473928ace43450dd907e022c1e35c711e500cd571bb40
-Source4:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndlib}/%{version}/%{bndlib}-%{version}-sources.jar
 #!RemoteAsset:  sha256:40ef8b7eb6be1533f63388b63cf496b613bf85296faead47f9bb51bf33e7a4d2
 Source5:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndlib}/%{version}/%{bndlib}-%{version}.pom
 Source6:        %{bndlib}.mf
 Source7:        bnd-reactor.pom
-#!RemoteAsset:  sha256:10e3ba1c18b34621b0ab3db712759571a562fd6a181becb4fe2ffd669f35c9fd
-Source8:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{libg}/%{version}/%{libg}-%{version}-sources.jar
 #!RemoteAsset:  sha256:703f10258b738b950e229c4760f60751e8d9f25cb3b5e3fc42480beafb91fef1
 Source9:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{libg}/%{version}/%{libg}-%{version}.pom
 Source10:        %{libg}.mf
@@ -54,7 +48,7 @@ BuildRequires:  mvn(org.osgi:org.osgi.util.promise)
 BuildRequires:  mvn(org.osgi:org.osgi.util.tracker)
 BuildRequires:  mvn(org.osgi:osgi.annotation)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  unzip
+BuildRequires:  tar
 
 %description
 Bndlib builds, analyzes and compares OSGi bundles. It provides the builder,
@@ -80,17 +74,31 @@ tar -xf %{SOURCE0} -C upstream --strip-components=1 \
     bnd-%{version}/LICENSE \
     bnd-%{version}/%{bndlib}/img \
     bnd-%{version}/%{bndlib}/readme.md \
-    bnd-%{version}/%{bndlib}/src \
-    bnd-%{version}/%{libg}/src
+    bnd-%{version}/biz.aQute.bnd.annotation/src \
+    bnd-%{version}/%{libg}/src \
+    bnd-%{version}/%{bndutil}/src \
+    bnd-%{version}/%{bndlib}/src
 
-# The published source archives include the same Bnd companion packages
-# and conditional utility packages that go into each released JAR.
+# Use the release bundle headers to select the private Libg and annotation packages.
 for module in %{libg} %{bndutil} %{bndlib}; do
-    install -d "$module/src/main/java" "$module/src/main/resources/OSGI-OPT/src"
+    dest="$PWD/$module/src/main/java"
+    install -d "$dest" "$module/src/main/resources/OSGI-OPT/src"
+    cp -a "upstream/$module/src/." "$dest/"
+    if test "$module" = "%{libg}"; then
+        continue
+    fi
+    sed -z 's/\r\?\n //g' "%{_sourcedir}/$module.mf" |
+        sed -nE 's/^(Private|Export)-Package: //p' |
+        sed -E 's/"[^"]*"//g' | tr ',' '\n' | cut -d ';' -f 1 | tr '.' '/' |
+        while read -r package; do
+            for src in upstream/%{libg}/src upstream/biz.aQute.bnd.annotation/src; do
+                if test -d "$src/$package"; then
+                    install -d "$dest/$package"
+                    find "$src/$package" -maxdepth 1 -type f -exec cp -p -t "$dest/$package" {} +
+                fi
+            done
+        done
 done
-unzip -q %{SOURCE8} 'aQute/*' -d %{libg}/src/main/java
-unzip -q %{SOURCE1} 'aQute/*' -d %{bndutil}/src/main/java
-unzip -q %{SOURCE4} 'aQute/*' -d %{bndlib}/src/main/java
 
 for module in %{libg} %{bndlib}; do
     resources="$PWD/$module/src/main/resources"
@@ -122,7 +130,7 @@ cp -p %{SOURCE7} pom.xml
 # The released Bndlib source includes annotations and inlines constants
 # while compiling against Libg and the OSGi Service Loader namespace.
 %pom_add_dep biz.aQute.bnd:%{libg}:%{version}:provided %{bndlib}
-%pom_add_dep org.osgi:org.osgi.service.serviceloader:1.0.0:provided %{bndlib}
+%pom_add_dep org.osgi:org.osgi.service.serviceloader::provided %{bndlib}
 
 # Preserve the bundle wiring headers while building Bnd without an older Bnd.
 cp -p %{SOURCE10} %{libg}/bundle.mf
