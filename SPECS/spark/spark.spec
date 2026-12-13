@@ -249,7 +249,8 @@ the example programs, and the Hive SQL and YARN integrations.
 
 %prep
 %autosetup -n spark-%{version}
-%pom_xpath_set 'pom:properties/pom:antlr4.version' 4.13.2
+antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4-runtime)')"
+%pom_xpath_set 'pom:properties/pom:antlr4.version' "$antlr4_version"
 %pom_xpath_set 'pom:properties/pom:scala.version' 2.13.18
 %pom_xpath_set 'pom:properties/pom:hadoop.version' %{hadoop_version}
 protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
