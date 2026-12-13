@@ -43,6 +43,9 @@ properties, environment variables and exit codes during tests.
 for dep in junit commons-io assertj-core mockito-core; do
     %pom_xpath_set "pom:dependencies/pom:dependency[pom:artifactId='$dep']/pom:version" any
 done
+# Surefire 3 replaced upstream forkMode=always with reuseForks=false.
+# The stream tests change process-wide properties including line.separator.
+%pom_xpath_replace pom:build/pom:plugins/pom:plugin/pom:configuration/pom:forkMode "<reuseForks>false</reuseForks>"
 %pom_xpath_inject -- 'pom:build/pom:plugins/pom:plugin[pom:artifactId="maven-surefire-plugin"]/pom:configuration' '<argLine>-Djava.security.manager=allow --add-opens=java.base/java.util=ALL-UNNAMED</argLine>'
 %pom_xpath_inject 'pom:build/pom:plugins/pom:plugin[pom:artifactId="maven-surefire-plugin"]' '
     <dependencies>
