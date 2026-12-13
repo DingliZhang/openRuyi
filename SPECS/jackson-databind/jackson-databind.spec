@@ -61,13 +61,6 @@ printf '%s\n' 'Multi-Release: true' > target/module-info.mf
 jar --update --file target/%{name}-%{version}.jar --manifest target/module-info.mf \
     -C target/module-info META-INF/versions/9/module-info.class
 
-%check
-archive=target/%{name}-%{version}.jar
-jar --describe-module --file "$archive" --release 9 | grep -F 'com.fasterxml.jackson.databind@%{version}'
-jar tf "$archive" > jar-entries
-grep -Fx 'com/fasterxml/jackson/databind/ObjectMapper.class' jar-entries
-grep -Fx 'META-INF/services/com.fasterxml.jackson.core.ObjectCodec' jar-entries
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE

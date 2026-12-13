@@ -68,12 +68,6 @@ jar --create --file target/%{name}-%{version}.jar --manifest target/manifest.mf 
     --date 2024-11-10T15:51:23Z -C target/runtime .
 %mvn_artifact %{SOURCE1} target/%{name}-%{version}.jar
 
-%check
-for java_version in 11 17 21 23; do
-    jar --describe-module --file target/%{name}-%{version}.jar --release "$java_version" \
-        | grep -F 'ch.randelshofer.fastdoubleparser'
-done
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

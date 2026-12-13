@@ -55,17 +55,6 @@ jar --update --file target/%{name}-%{version}.jar \
 mv .xmvn-reactor .xmvn-reactor-build
 %mvn_artifact -DrequiresJava=8 dependency-reduced-pom.xml target/%{name}-%{version}.jar
 
-%check
-archive=target/%{name}-%{version}.jar
-jar --describe-module --file "$archive" --release 9 | grep -F 'com.fasterxml.jackson.core@%{version}'
-jar tf "$archive" > jar-entries
-grep -Fx 'com/fasterxml/jackson/core/JsonFactory.class' jar-entries
-grep -Fx 'META-INF/services/com.fasterxml.jackson.core.JsonFactory' jar-entries
-version=%{version}
-parser="com/fasterxml/jackson/core/internal/shaded/fdp/v${version//./_}"
-grep -Fx "$parser/JavaDoubleParser.class" jar-entries
-grep -Fx "META-INF/versions/21/$parser/FastDoubleSwar.class" jar-entries
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE

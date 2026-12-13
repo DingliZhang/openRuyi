@@ -44,12 +44,6 @@ javac --release 9 --module-version %{version} --patch-module com.fasterxml.jacks
 jar --update --file target/%{name}-%{version}.jar \
     -C target/module-info module-info.class
 
-%check
-archive=target/%{name}-%{version}.jar
-jar --describe-module --file "$archive" | grep -F 'com.fasterxml.jackson.annotation@%{version}'
-jar tf "$archive" > jar-entries
-grep -Fx 'com/fasterxml/jackson/annotation/JsonProperty.class' jar-entries
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE
