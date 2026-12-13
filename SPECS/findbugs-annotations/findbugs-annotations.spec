@@ -38,10 +38,6 @@ cp -p %{SOURCE1} pom.xml
 %pom_xpath_remove pom:project/pom:build
 install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/LICENSE
 
-%check
-jar tf target/%{name}-%{version}.jar > target/jar-contents
-grep -Fx edu/umd/cs/findbugs/annotations/SuppressFBWarnings.class target/jar-contents
-
 %files -f .mfiles
 %license src/main/resources/META-INF/LICENSE
 

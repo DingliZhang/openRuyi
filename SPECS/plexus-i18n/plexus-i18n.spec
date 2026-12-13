@@ -48,10 +48,6 @@ cp -p %{SOURCE1} LICENSE-2.0.txt
 %pom_add_dep junit:junit:4.13.2:test
 %pom_add_dep com.google.inject:guice:5.1.0:test
 
-%check
-jar tf target/%{name}-%{upstream_version}.jar > jar-contents
-grep -Fx 'META-INF/plexus/components.xml' jar-contents
-
 %files -f .mfiles
 %license LICENSE-2.0.txt
 

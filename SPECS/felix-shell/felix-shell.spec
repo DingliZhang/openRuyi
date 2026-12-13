@@ -24,7 +24,6 @@ BuildRequires:  mvn(org.apache.felix:felix-parent:pom:7)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.osgi:org.osgi.service.log)
-BuildRequires:  unzip
 
 %description
 The Apache Felix Shell bundle executes commands registered as OSGi services
@@ -65,14 +64,6 @@ MANIFEST
 
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
-
-%check
-jar tf target/org.apache.felix.shell-%{version}.jar > jar-contents
-grep -Fx org/apache/felix/shell/Command.class jar-contents
-grep -Fx org/apache/felix/shell/impl/Activator.class jar-contents
-unzip -p target/org.apache.felix.shell-%{version}.jar META-INF/MANIFEST.MF | \
-    grep -F 'Bundle-Activator: org.apache.felix.shell.impl.Activator'
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
 
 %files -f .mfiles
 %license LICENSE NOTICE

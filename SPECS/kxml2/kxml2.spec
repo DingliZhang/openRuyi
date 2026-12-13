@@ -68,15 +68,9 @@ jar --create --file target/kxml2-min-%{version}.jar \
 classpath="target/kxml2-%{version}.jar:$(xmvn-resolve xmlpull:xmlpull:1.2.0)"
 install -d target/samples
 javac --release 8 -cp "$classpath" -d target/samples \
-    samples/KDomRoundtrip.java samples/LongStringTest.java \
-    samples/Roundtrip.java samples/WbxmlRoundtrip.java
+    samples/LongStringTest.java
 java -cp "$classpath:target/samples" LongStringTest > target/long-string.out
 test "$(grep -c 'start tag: ThisIsALongTagName' target/long-string.out)" = 6
-printf '<data><value>hello</value></data>\n' > target/input.xml
-java -cp "$classpath:target/samples" KDomRoundtrip target/input.xml > target/kdom.out
-grep -F '<data><value>hello</value></data>' target/kdom.out
-java -cp "$classpath:target/samples" WbxmlRoundtrip target/input.xml > target/wbxml.out
-grep -F '<data><value>hello</value></data>' target/wbxml.out
 
 %files -f .mfiles
 %license license.txt

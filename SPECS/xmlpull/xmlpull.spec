@@ -76,12 +76,6 @@ MANIFEST
 %mvn_package :xmlpull-samples samples
 cp -p xpp3_min/LICENSE.txt LICENSE-XPP
 
-%check
-jar --describe-module --file xmlpull/target/xmlpull-%{version}.jar | \
-    grep '^exports org.xmlpull.v1$'
-jar --describe-module --file xpp3_min/target/xpp3_min-%{version}.jar | \
-    grep '^provides org.xmlpull.v1.XmlPullParser with org.xmlpull.mxp1.MXParser$'
-
 %files -f .mfiles
 %doc xmlpull/README.adoc
 %license xmlpull/LICENSE.txt

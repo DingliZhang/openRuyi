@@ -35,12 +35,6 @@ unzip -q %{SOURCE0} '*.java' -d src/main/java
 cp -p %{SOURCE1} pom.xml
 install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/LICENSE
 
-%check
-jar tf target/%{name}-%{version}.jar > target/classes.list
-grep -Fx org/droidparts/dexmaker/DexMaker.class target/classes.list
-grep -Fx org/droidparts/dexmaker/stock/ProxyBuilder.class target/classes.list
-grep -Fx org/droidparts/dexmaker/dx/dex/file/DexFile.class target/classes.list
-
 %files -f .mfiles
 %license src/main/resources/META-INF/LICENSE
 

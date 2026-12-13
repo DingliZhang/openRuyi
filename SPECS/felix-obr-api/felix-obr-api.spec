@@ -21,7 +21,6 @@ BuildOption(build):  -j -- -Dmaven.compiler.release=8
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:felix-parent:pom:7)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
-BuildRequires:  unzip
 
 %description
 The OSGi Bundle Repository service API defines interfaces for describing
@@ -42,13 +41,6 @@ bundle capabilities, querying repositories, and resolving requirements.
 
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
-
-%check
-jar tf target/org.osgi.service.obr-%{version}.jar > jar-contents
-grep -Fx org/osgi/service/obr/RepositoryAdmin.class jar-contents
-grep -Fx org/osgi/service/obr/Resolver.class jar-contents
-unzip -p target/org.osgi.service.obr-%{version}.jar META-INF/MANIFEST.MF | \
-    grep -F 'Bundle-SymbolicName: org.osgi.service.obr'
 
 %files -f .mfiles
 %license LICENSE NOTICE

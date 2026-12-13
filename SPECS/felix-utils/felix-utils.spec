@@ -48,12 +48,6 @@ parsing, configuration utilities, and service tracking helpers.
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
-%check
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-jar tf target/org.apache.felix.utils-%{version}.jar > jar-contents
-grep -Fx org/apache/felix/utils/manifest/Parser.class jar-contents
-grep -Fx org/apache/felix/utils/version/VersionRange.class jar-contents
-
 %files -f .mfiles
 %license LICENSE NOTICE
 

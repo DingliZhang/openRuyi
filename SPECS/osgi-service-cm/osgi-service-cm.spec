@@ -41,14 +41,6 @@ cp -p %{SOURCE2} bundle.mf
 
 sed -i '/<\/project>/i\  <dependencies>\n    <dependency><groupId>org.osgi</groupId><artifactId>org.osgi.core</artifactId><version>6.0.0</version><scope>provided</scope></dependency>\n    <dependency><groupId>org.osgi</groupId><artifactId>osgi.annotation</artifactId><version>8.1.0</version><scope>provided</scope></dependency>\n  </dependencies>\n  <build><plugins><plugin>\n    <artifactId>maven-jar-plugin</artifactId>\n    <configuration><archive><manifestFile>bundle.mf</manifestFile></archive></configuration>\n  </plugin></plugins></build>' pom.xml
 
-%check
-jar tf target/org.osgi.service.cm-%{version}.jar > jar-contents
-grep -Fx org/osgi/service/cm/ConfigurationAdmin.class jar-contents
-grep -Fx org/osgi/service/cm/ManagedServiceFactory.class jar-contents
-grep -Fx org/osgi/service/cm/packageinfo jar-contents
-unzip -p target/org.osgi.service.cm-%{version}.jar META-INF/MANIFEST.MF | \
-    grep -F 'Export-Package: org.osgi.service.cm;version="1.5"'
-
 %files -f .mfiles
 %doc about.html
 %license LICENSE

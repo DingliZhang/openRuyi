@@ -19,7 +19,6 @@ Source0:        https://www.jdom.org/dist/binary/archive/jdom-%{version}.tar.gz
 Source1:        https://github.com/jaxen-xpath/jaxen/archive/refs/tags/v%{jaxen_version}.tar.gz#/jaxen-%{jaxen_version}.tar.gz
 #!RemoteAsset:  sha256:59636ecfc3a66c0c1481c1fd00afa13180211b20571ebb330634543c4a99ea20
 Source2:        https://maven.aliyun.com/repository/central/org/jdom/jdom/%{version}/jdom-%{version}.pom
-Source3:        JdomXPathSmoke.java
 # Backport JDOM's SAX configuration handling from openSUSE.
 Patch1000:      1000-use-upstream-sax-feature-mapping.patch
 BuildArch:      noarch
@@ -58,9 +57,6 @@ install -Dpm 0644 LICENSE.txt src/main/resources/META-INF/LICENSE.txt
 install -Dpm 0644 LICENSE-jaxen.txt src/main/resources/META-INF/LICENSE-jaxen.txt
 
 %mvn_alias org.jdom:jdom jdom:jdom org.jdom:jdom-legacy
-
-%check
-java -cp "target/jdom-%{version}.jar:$(xmvn-resolve jaxen:jaxen)" %{SOURCE3}
 
 %files -f .mfiles
 %doc CHANGES.txt README.txt

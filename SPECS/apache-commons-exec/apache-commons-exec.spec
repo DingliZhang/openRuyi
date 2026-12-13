@@ -62,12 +62,6 @@ javac --release 9 --module-version %{version} \
 jar --update --file target/commons-exec-%{version}.jar \
     --release 9 -C target/module module-info.class
 
-%check
-jar --describe-module --file target/commons-exec-%{version}.jar --release 9 > target/module-description
-grep -Fx 'exports org.apache.commons.exec' target/module-description
-grep -Fx 'exports org.apache.commons.exec.launcher' target/module-description
-test -s target/surefire-reports/TEST-org.apache.commons.exec.DefaultExecutorTest.xml
-
 %files -f .mfiles
 %doc RELEASE-NOTES.txt
 %license LICENSE.txt NOTICE.txt

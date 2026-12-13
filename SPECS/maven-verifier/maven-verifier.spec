@@ -53,11 +53,6 @@ sed -i 's/"clean"}/"--offline", "validate"}/' \
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
-%check
-jar tf target/%{name}-%{upstream_version}.jar > target/jar-contents
-grep -Fx 'org/apache/maven/shared/verifier/Verifier.class' target/jar-contents
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

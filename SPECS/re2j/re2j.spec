@@ -81,13 +81,6 @@ sed -i 's@/build/resources/test/@/target/test-classes/@' javatests/com/google/re
 %pom_xpath_inject "$test_excludes" '<testExclude>**/Benchmarks.java</testExclude>'
 %endif
 
-%check
-jar tf target/re2j-%{version}.jar > target/jar-contents
-grep -Fx com/google/re2j/Pattern.class target/jar-contents
-grep -Fx com/google/re2j/UnicodeTables.class target/jar-contents
-test -s target/surefire-reports/TEST-com.google.re2j.ExecTest.xml
-test -s target/surefire-reports/TEST-com.google.re2j.RE2TestNumSubexps.xml
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE

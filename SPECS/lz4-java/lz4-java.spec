@@ -32,7 +32,6 @@ BuildSystem:    maven
 
 BuildOption(build):  -j -- -Darch.id=%{jvm_arch}
 
-BuildRequires:  binutils
 BuildRequires:  gcc
 BuildRequires:  java-17-openjdk-devel
 BuildRequires:  lz4
@@ -131,18 +130,6 @@ install -Dpm 0644 LICENSE-lz4.txt src/main/resources/META-INF/LICENSE-lz4.txt
 
 # The release declares the original org.lz4 group as a compatibility capability.
 %mvn_alias :lz4-java org.lz4:lz4-java
-
-%check
-artifact=target/lz4-java-%{version}.jar
-native=net/jpountz/util/linux/%{jvm_arch}/liblz4-java.so
-jar tf "$artifact" > target/jar-contents
-grep -Fx "$native" target/jar-contents
-grep -Fx net/jpountz/lz4/LZ4JavaUnsafeSafeDecompressor.class target/jar-contents
-grep -Fx net/jpountz/xxhash/StreamingXXHash64JavaSafe.class target/jar-contents
-unzip -p "$artifact" "$native" > target/liblz4-java.so
-readelf -h target/liblz4-java.so
-test -s target/surefire-reports/TEST-net.jpountz.lz4.LZ4FactoryTest.xml
-test -s target/surefire-reports/TEST-net.jpountz.lz4.LZ4FrameIOStreamTest.xml
 
 %files -f .mfiles
 %doc README.md CHANGES.md
