@@ -1,0 +1,188 @@
+Exercise the SLF4J logging assertions through the JDK handler.
+Log4j depends on ArchUnit through its own test dependencies.
+
+--- a/archunit/src/test/java/com/tngtech/archunit/core/importer/ClassFileImporterTest.java
++++ b/archunit/src/test/java/com/tngtech/archunit/core/importer/ClassFileImporterTest.java
+@@ -80,3 +80,3 @@
+ import com.tngtech.java.junit.dataprovider.UseDataProvider;
+-import org.apache.logging.log4j.Level;
++import java.util.logging.Level;
+ import org.assertj.core.api.Condition;
+@@ -793,3 +793,3 @@
+
+-        logTest.watch(ClassFileProcessor.class, Level.WARN);
++        logTest.watch(ClassFileProcessor.class, Level.WARNING);
+
+@@ -798,3 +798,3 @@
+         assertThatTypes(classes).matchExactly(expectedClass);
+-        logTest.assertLogMessage(Level.WARN, "Evil.class");
++        logTest.assertLogMessage(Level.WARNING, "Evil.class");
+     }
+--- a/archunit/src/test/java/com/tngtech/archunit/lang/extension/ArchUnitExtensionLoaderTest.java
++++ b/archunit/src/test/java/com/tngtech/archunit/lang/extension/ArchUnitExtensionLoaderTest.java
+@@ -12,3 +12,3 @@
+ import com.tngtech.archunit.testutil.LogTestRule;
+-import org.apache.logging.log4j.Level;
++import java.util.logging.Level;
+ import org.assertj.core.api.Condition;
+--- a/archunit/src/test/java/com/tngtech/archunit/lang/extension/ArchUnitExtensionsTest.java
++++ b/archunit/src/test/java/com/tngtech/archunit/lang/extension/ArchUnitExtensionsTest.java
+@@ -9,3 +9,3 @@
+ import com.tngtech.archunit.testutil.LogTestRule;
+-import org.apache.logging.log4j.Level;
++import java.util.logging.Level;
+ import org.junit.Rule;
+@@ -96,3 +96,3 @@
+
+-        logTestRule.watch(ArchUnitExtensions.class, Level.DEBUG);
++        logTestRule.watch(ArchUnitExtensions.class, Level.FINE);
+
+@@ -102,3 +102,3 @@
+         assertThat(extensionTwo.wasNeverCalled()).as("Extension 'two' was never called").isFalse();
+-        logTestRule.assertLogMessage(Level.DEBUG,
++        logTestRule.assertLogMessage(Level.FINE,
+                 "Extension 'one' is disabled, skipping... (to enable this extension, configure extension.one.enabled=true)");
+@@ -144,3 +144,3 @@
+
+-        logTestRule.watch(ArchUnitExtensions.class, Level.WARN);
++        logTestRule.watch(ArchUnitExtensions.class, Level.WARNING);
+
+@@ -148,4 +148,4 @@
+
+-        logTestRule.assertLogMessage(Level.WARN, evilExtension.getUniqueIdentifier());
+-        logTestRule.assertException(Level.WARN, TestException.class, expectedExceptionMessage);
++        logTestRule.assertLogMessage(Level.WARNING, evilExtension.getUniqueIdentifier());
++        logTestRule.assertException(Level.WARNING, TestException.class, expectedExceptionMessage);
+     }
+--- a/archunit/src/test/java/com/tngtech/archunit/testutil/LogTestRule.java
++++ b/archunit/src/test/java/com/tngtech/archunit/testutil/LogTestRule.java
+@@ -6,3 +6,3 @@
+ import com.tngtech.archunit.testutil.TestLogRecorder.RecordedLogEvent;
+-import org.apache.logging.log4j.Level;
++import java.util.logging.Level;
+ import org.junit.Assert;
+--- a/archunit/src/test/java/com/tngtech/archunit/testutil/TestLogRecorder.java
++++ b/archunit/src/test/java/com/tngtech/archunit/testutil/TestLogRecorder.java
+@@ -5,11 +5,6 @@
+
+-import org.apache.logging.log4j.Level;
+-import org.apache.logging.log4j.LogManager;
+-import org.apache.logging.log4j.core.Appender;
+-import org.apache.logging.log4j.core.LogEvent;
+-import org.apache.logging.log4j.core.LoggerContext;
+-import org.apache.logging.log4j.core.appender.AbstractAppender;
+-import org.apache.logging.log4j.core.config.LoggerConfig;
+-import org.apache.logging.log4j.core.config.Property;
+-import org.apache.logging.log4j.core.layout.PatternLayout;
++import java.util.logging.Handler;
++import java.util.logging.Level;
++import java.util.logging.LogRecord;
++import java.util.logging.Logger;
+
+@@ -19,6 +14,18 @@
+ public class TestLogRecorder {
+-    private static final String APPENDER_NAME = "test_appender";
++    private final List<RecordedLogEvent> logEvents = new ArrayList<>();
++    private final Handler handler = new Handler() {
++        @Override
++        public void publish(LogRecord event) {
++            logEvents.add(new RecordedLogEvent(event));
++        }
+
+-    private final List<RecordedLogEvent> logEvents = new ArrayList<>();
+-    private Class<?> loggerClass;
++        @Override
++        public void flush() {
++        }
++
++        @Override
++        public void close() {
++        }
++    };
++    private Logger logger;
+     private Level oldLevel;
+@@ -26,20 +33,6 @@
+     public void record(Class<?> loggerClass, Level level) {
+-        this.loggerClass = loggerClass;
+-        Appender appender = new AbstractAppender(APPENDER_NAME, null, PatternLayout.createDefaultLayout(), true, new Property[0]) {
+-            @Override
+-            public void append(LogEvent event) {
+-                logEvents.add(new RecordedLogEvent(event));
+-            }
+-        };
+-        appender.start();
+-        LoggerContext ctx = getLoggerContext();
+-        LoggerConfig loggerConfig = ctx.getConfiguration().getLoggerConfig(loggerClass.getName());
+-        oldLevel = loggerConfig.getLevel();
+-        loggerConfig.setLevel(level);
+-        loggerConfig.addAppender(appender, level, null);
+-        ctx.updateLoggers();
+-    }
+-
+-    private LoggerContext getLoggerContext() {
+-        return (LoggerContext) LogManager.getContext(false);
++        logger = Logger.getLogger(loggerClass.getPackage().getName());
++        oldLevel = logger.getLevel();
++        logger.setLevel(level);
++        logger.addHandler(handler);
+     }
+@@ -47,11 +40,7 @@
+     public void reset() {
+-        if (loggerClass == null) {
+-            return;
++        if (logger != null) {
++            logger.removeHandler(handler);
++            logger.setLevel(oldLevel);
++            logger = null;
+         }
+-
+-        LoggerContext ctx = getLoggerContext();
+-        LoggerConfig loggerConfig = ctx.getConfiguration().getLoggerConfig(loggerClass.getName());
+-        loggerConfig.setLevel(oldLevel);
+-        loggerConfig.removeAppender(APPENDER_NAME);
+-        ctx.updateLoggers();
+     }
+@@ -77,4 +66,4 @@
+
+-        RecordedLogEvent(LogEvent event) {
+-            this(event.getLevel(), event.getMessage().getFormattedMessage(), event.getThrown());
++        RecordedLogEvent(LogRecord event) {
++            this(event.getLevel(), event.getMessage(), event.getThrown());
+         }
+--- a/archunit-junit/junit5/engine/src/test/java/com/tngtech/archunit/junit/internal/ArchUnitTestEngineTest.java
++++ b/archunit-junit/junit5/engine/src/test/java/com/tngtech/archunit/junit/internal/ArchUnitTestEngineTest.java
+@@ -102,3 +102,3 @@
+ import static java.util.stream.Collectors.toSet;
+-import static org.apache.logging.log4j.Level.DEBUG;
++import static java.util.logging.Level.FINE;
+ import static org.assertj.core.api.Assertions.assertThat;
+@@ -845,9 +845,9 @@
+
+-            logCaptor.watch(ClassFileImporter.class, DEBUG);
++            logCaptor.watch(ClassFileImporter.class, FINE);
+             testEngine.discover(discoveryRequest, engineId);
+
+-            // since we discover the classes from the classpath with ArchUnit we expect DEBUG log entries for the test classes
+-            assertThat(logCaptor.getEvents(DEBUG).stream())
++            // since we discover the classes from the classpath with ArchUnit we expect FINE log entries for the test classes
++            assertThat(logCaptor.getEvents(FINE).stream())
+                     .extracting(RecordedLogEvent::getMessage)
+-                    .as("messages of log events with level " + DEBUG)
++                    .as("messages of log events with level " + FINE)
+                     .anySatisfy(message -> assertThat(message)
+@@ -856,5 +856,5 @@
+             // but we do not want to transitively resolve dependencies of those classes like java.lang.Object
+-            assertThat(logCaptor.getEvents(DEBUG).stream())
++            assertThat(logCaptor.getEvents(FINE).stream())
+                     .extracting(RecordedLogEvent::getMessage)
+-                    .as("messages of log events with level " + DEBUG)
++                    .as("messages of log events with level " + FINE)
+                     .noneSatisfy(message -> assertThat(message)
+--- a/archunit-junit/junit5/engine/src/test/java/com/tngtech/archunit/junit/internal/testutil/LogCaptor.java
++++ b/archunit-junit/junit5/engine/src/test/java/com/tngtech/archunit/junit/internal/testutil/LogCaptor.java
+@@ -6,4 +6,4 @@
+ import com.tngtech.archunit.testutil.TestLogRecorder.RecordedLogEvent;
+-import org.apache.logging.log4j.Level;
++import java.util.logging.Level;
+
+ public class LogCaptor {

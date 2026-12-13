@@ -1,0 +1,90 @@
+Keep each random rule provider in the declaring class of its test.
+
+--- a/archunit/src/test/java/com/tngtech/archunit/lang/syntax/RandomClassesSyntaxTest.java
++++ b/archunit/src/test/java/com/tngtech/archunit/lang/syntax/RandomClassesSyntaxTest.java
+@@ -8,4 +8,14 @@
+ import com.tngtech.java.junit.dataprovider.DataProvider;
++import com.tngtech.java.junit.dataprovider.UseDataProvider;
++import org.junit.Test;
+
+ public class RandomClassesSyntaxTest extends RandomSyntaxTestBase {
++    @Override
++    @Test
++    @UseDataProvider("random_rules")
++    public void rule_has_expected_description_and_can_be_evaluated_without_error(
++            DescribedRule describedRule, String expectedDescription) {
++        super.rule_has_expected_description_and_can_be_evaluated_without_error(describedRule, expectedDescription);
++    }
++
+     @DataProvider
+--- a/archunit/src/test/java/com/tngtech/archunit/lang/syntax/RandomMembersSyntaxTest.java
++++ b/archunit/src/test/java/com/tngtech/archunit/lang/syntax/RandomMembersSyntaxTest.java
+@@ -13,4 +13,14 @@
+ import com.tngtech.java.junit.dataprovider.DataProvider;
++import com.tngtech.java.junit.dataprovider.UseDataProvider;
++import org.junit.Test;
+
+ public class RandomMembersSyntaxTest extends RandomSyntaxTestBase {
++    @Override
++    @Test
++    @UseDataProvider("random_rules")
++    public void rule_has_expected_description_and_can_be_evaluated_without_error(
++            DescribedRule describedRule, String expectedDescription) {
++        super.rule_has_expected_description_and_can_be_evaluated_without_error(describedRule, expectedDescription);
++    }
++
+     @DataProvider
+--- a/archunit/src/test/java/com/tngtech/archunit/library/dependencies/RandomSlicesSyntaxTest.java
++++ b/archunit/src/test/java/com/tngtech/archunit/library/dependencies/RandomSlicesSyntaxTest.java
+@@ -10,2 +10,4 @@
+ import com.tngtech.java.junit.dataprovider.DataProvider;
++import com.tngtech.java.junit.dataprovider.UseDataProvider;
++import org.junit.Test;
+
+@@ -14,2 +16,10 @@
+ public class RandomSlicesSyntaxTest extends RandomSyntaxTestBase {
++    @Override
++    @Test
++    @UseDataProvider("random_rules")
++    public void rule_has_expected_description_and_can_be_evaluated_without_error(
++            DescribedRule describedRule, String expectedDescription) {
++        super.rule_has_expected_description_and_can_be_evaluated_without_error(describedRule, expectedDescription);
++    }
++
+     @DataProvider
+--- a/archunit/src/test/java/com/tngtech/archunit/library/modules/RandomModulesSyntaxTest.java
++++ b/archunit/src/test/java/com/tngtech/archunit/library/modules/RandomModulesSyntaxTest.java
+@@ -20,2 +20,4 @@
+ import com.tngtech.java.junit.dataprovider.DataProvider;
++import com.tngtech.java.junit.dataprovider.UseDataProvider;
++import org.junit.Test;
+
+@@ -26,2 +28,10 @@
+ public class RandomModulesSyntaxTest extends RandomSyntaxTestBase {
++    @Override
++    @Test
++    @UseDataProvider("random_rules")
++    public void rule_has_expected_description_and_can_be_evaluated_without_error(
++            DescribedRule describedRule, String expectedDescription) {
++        super.rule_has_expected_description_and_can_be_evaluated_without_error(describedRule, expectedDescription);
++    }
++
+     @DataProvider
+--- a/archunit/src/test/java/com/tngtech/archunit/testutil/syntax/RandomSyntaxTestBase.java
++++ b/archunit/src/test/java/com/tngtech/archunit/testutil/syntax/RandomSyntaxTestBase.java
+@@ -25,5 +25,3 @@
+ import com.tngtech.java.junit.dataprovider.DataProviderRunner;
+-import com.tngtech.java.junit.dataprovider.UseDataProvider;
+ import org.junit.Rule;
+-import org.junit.Test;
+ import org.junit.runner.RunWith;
+@@ -81,4 +79,2 @@
+
+-    @Test
+-    @UseDataProvider("random_rules")
+     public void rule_has_expected_description_and_can_be_evaluated_without_error(
+@@ -224,3 +220,3 @@
+
+-    private static class DescribedRule {
++    protected static class DescribedRule {
+         private final ArchRule archRule;
