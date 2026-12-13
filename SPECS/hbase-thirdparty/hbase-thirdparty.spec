@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global protobuf_version 36.2
+%global thrift_version 0.23.0
 %global jetty12_version 12.0.32
 
 Name:           hbase-thirdparty
@@ -15,10 +17,19 @@ URL:            https://hbase.apache.org/
 VCS:            git:https://github.com/apache/hbase-thirdparty.git
 #!RemoteAsset:  sha256:6e0c6cc3d685a5c6e85acaae555127a846a8c3c136c55fc0d314418df0b1f290
 Source0:        https://archive.apache.org/dist/hbase/hbase-thirdparty-%{version}/hbase-thirdparty-%{version}-src.tar.gz
+#!RemoteAsset:  sha256:7e7eaf580ec77f1a392ff1ab1013c13d3b04a6716f002f697f67f3c1113f0530
+Source1:        https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v%{protobuf_version}#/protobuf-v%{protobuf_version}.tar.gz
+#!RemoteAsset:  sha256:087ba9517063c8252e9e7fb4e3891a9fd85e20af80e0309e2276eff16791d75c
+Source2:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{thrift_version}#/thrift-v%{thrift_version}.tar.gz
+Patch0:         2000-adapt-hbase-byte-input-to-protobuf.patch
+Patch1:         2001-implement-protobuf-byte-input-methods.patch
 BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=
 
 BuildRequires:  maven-local
+BuildRequires:  patch
+# Generated messages check their runtime against the compiler version.
+BuildRequires:  protobuf-devel = %{protobuf_version}
 BuildRequires:  mvn(org.apache:apache:pom:30)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
@@ -29,8 +40,6 @@ BuildRequires:  mvn(com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
-BuildRequires:  mvn(com.google.protobuf:protobuf-java)
-BuildRequires:  mvn(com.google.protobuf:protobuf-java::sources:)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(io.netty:netty-all)
@@ -53,10 +62,6 @@ BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
 BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-patch-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
-BuildRequires:  mvn(org.apache.thrift:libthrift::sources:)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-io)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx)
@@ -105,7 +110,42 @@ The Jetty 12 core and EE8 modules allow HBase to embed Jetty 12 alongside
 applications that use a different servlet container.
 
 %prep
-%autosetup -n hbase-thirdparty-%{version}
+%setup -q -n hbase-thirdparty-%{version} -a 1 -a 2
+%patch -P 0 -p1
+
+# Prepare the two upstream source trees directly for HBase's relocation patches.
+%pom_remove_plugin -r :maven-source-plugin
+for module in hbase-shaded-protobuf hbase-shaded-thrift; do
+    %pom_remove_plugin :maven-clean-plugin "$module"
+    %pom_remove_plugin :maven-dependency-plugin "$module"
+    %pom_remove_plugin :maven-patch-plugin "$module"
+done
+%pom_xpath_set pom:properties/pom:protobuf.version 4.%{protobuf_version}
+
+proto=protobuf-%{protobuf_version}
+dest=hbase-shaded-protobuf/src/main
+cp -a "$proto/java/core/src/main/java" "$dest/"
+cp -a "$proto/java/core/src/main/resources" "$dest/"
+for schema in any api descriptor duration empty field_mask source_context struct timestamp type wrappers compiler/plugin; do
+    install -Dpm0644 "$proto/src/google/protobuf/$schema.proto" "$dest/resources/google/protobuf/$schema.proto"
+done
+protoc -I"$dest/resources" --java_out="$dest/java" "$dest"/resources/google/protobuf/{*,compiler/plugin}.proto
+cp -p "$proto/LICENSE" LICENSE-protobuf
+
+thrift=thrift-%{thrift_version}
+dest=hbase-shaded-thrift/src/main
+cp -a "$thrift/lib/java/src/main/java" "$dest/"
+install -Dpm0644 "$thrift/LICENSE" "$dest/resources/META-INF/LICENSE.txt"
+install -Dpm0644 "$thrift/NOTICE" "$dest/resources/META-INF/NOTICE.txt"
+cp -p "$thrift/LICENSE" LICENSE-thrift
+cp -p "$thrift/NOTICE" NOTICE-thrift
+for module in hbase-shaded-protobuf hbase-shaded-thrift; do
+    for change in "$module"/src/main/patches/*.patch; do
+        patch -d "$module" -p1 < "$change"
+    done
+done
+
+%patch -P 1 -p1
 
 # Use the installed JDK and skip upstream release validation and formatting.
 %pom_remove_plugin :maven-enforcer-plugin
@@ -132,7 +172,7 @@ sed -i -e '/<move .*libnetty_tcnative_linux_aarch_64.so/d' \
 
 %files -f .mfiles
 %doc README.md
-%license LICENSE.txt NOTICE.txt
+%license LICENSE.txt NOTICE.txt LICENSE-protobuf LICENSE-thrift NOTICE-thrift
 
 %files jetty12 -f .mfiles-jetty12
 %license LICENSE.txt NOTICE.txt

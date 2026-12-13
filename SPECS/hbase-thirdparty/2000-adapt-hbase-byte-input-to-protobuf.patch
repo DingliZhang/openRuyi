@@ -1,0 +1,30 @@
+Adapt HBase's ByteInput patch to the current Protobuf Java implementation
+
+ByteBufferWriter no longer exists. Allocate the requested output range
+directly instead of accessing a private thread-local cache.
+
+--- a/hbase-shaded-protobuf/src/main/patches/HBASE-15789.patch
++++ b/hbase-shaded-protobuf/src/main/patches/HBASE-15789.patch
+@@ -1,15 +1,2 @@
+-diff --git a/src/main/java/com/google/protobuf/ByteBufferWriter.java b/src/main/java/com/google/protobuf/ByteBufferWriter.java
+-index e7d9eec8e..e17fefd39 100644
+---- a/src/main/java/com/google/protobuf/ByteBufferWriter.java
+-+++ b/src/main/java/com/google/protobuf/ByteBufferWriter.java
+-@@ -88,7 +88,7 @@ final class ByteBufferWriter {
+-     }
+-   }
+-
+--  private static byte[] getOrCreateBuffer(int requestedSize) {
+-+  static byte[] getOrCreateBuffer(int requestedSize) {
+-     requestedSize = max(requestedSize, MIN_CACHED_BUFFER_SIZE);
+-
+-     byte[] buffer = getBuffer();
+ diff --git a/src/main/java/com/google/protobuf/ByteInput.java b/src/main/java/com/google/protobuf/ByteInput.java
+ new file mode 100644
+@@ -239,5 +226,5 @@
+ +  @Override
+ +  void writeToInternal(OutputStream out, int sourceOffset, int numberToWrite) throws IOException {
+-+    byte[] buf = ByteBufferWriter.getOrCreateBuffer(numberToWrite);
+++    byte[] buf = new byte[numberToWrite];
+ +    this.buffer.read(getAbsoluteOffset(sourceOffset), buf, 0, numberToWrite);
+ +    out.write(buf, 0, numberToWrite);
