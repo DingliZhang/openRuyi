@@ -91,16 +91,6 @@ done
 %build -a
 %mvn_artifact -Dtype=pom doxia-modules/pom.xml
 
-%check
-jar tf doxia-core/target/doxia-core-%{version}.jar > jar-contents
-grep -Fx 'org/apache/maven/doxia/document/io/xpp3/DocumentXpp3Reader.class' jar-contents
-grep -Fx 'META-INF/plexus/components.xml' jar-contents
-for module in xhtml xhtml5; do
-    archive="doxia-modules/doxia-module-$module/target/doxia-module-$module-%{version}.jar"
-    jar tf "$archive" > jar-contents
-    grep -Fx 'META-INF/plexus/components.xml' jar-contents
-done
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

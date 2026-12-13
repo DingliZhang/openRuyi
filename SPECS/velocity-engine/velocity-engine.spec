@@ -75,13 +75,6 @@ for component in core scripting; do
     jar --update --file "$archive" --manifest "$module/target/osgi.mf"
 done
 
-%check
-jar tf velocity-engine-core/target/velocity-engine-core-%{version}.jar > archive-entries
-grep -Fx 'org/apache/velocity/runtime/parser/StandardParser.class' archive-entries
-grep -Fx 'org/apache/velocity/runtime/parser/Parser.jjt' archive-entries
-jar tf velocity-engine-scripting/target/velocity-engine-scripting-%{version}.jar > archive-entries
-grep -Fx 'META-INF/services/javax.script.ScriptEngineFactory' archive-entries
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

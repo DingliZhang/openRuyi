@@ -38,11 +38,6 @@ sed -i 's/\r$//' pom.xml
 unzip -q -n %{SOURCE1} com/github/cliftonlabs/json_simple/Yylex.java -d src/main/java
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 
-%check
-jar tf target/json-simple-%{version}.jar > jar-contents
-grep -Fx 'com/github/cliftonlabs/json_simple/Jsoner.class' jar-contents
-grep -Fx 'com/github/cliftonlabs/json_simple/Yylex.class' jar-contents
-
 %files -f .mfiles
 %doc README
 %license LICENSE

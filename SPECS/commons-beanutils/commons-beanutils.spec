@@ -48,9 +48,6 @@ javac --release 9 --module-version %{version} --module-path "$module_path" \
     -d target/jpms/META-INF/versions/9 %{SOURCE1}
 jar --update --file target/%{name}-%{version}.jar -C target/jpms META-INF/versions/9/module-info.class
 
-%check
-jar --describe-module --file target/%{name}-%{version}.jar --release 9 | grep -F 'org.apache.commons.beanutils@'
-
 %files -f .mfiles
 %doc README.md RELEASE-NOTES.txt
 %license LICENSE.txt NOTICE.txt

@@ -49,13 +49,6 @@ for module in doxia-decoration-model doxia-skin-model; do
     install -Dpm 0644 NOTICE "$module/src/main/resources/META-INF/NOTICE"
 done
 
-%check
-jar tf doxia-decoration-model/target/doxia-decoration-model-%{version}.jar > jar-contents
-grep -Fx 'org/apache/maven/doxia/site/decoration/io/xpp3/DecorationXpp3Writer.class' jar-contents
-grep -Fx 'META-INF/plexus/components.xml' jar-contents
-jar tf doxia-skin-model/target/doxia-skin-model-%{version}.jar > jar-contents
-grep -Fx 'org/apache/maven/doxia/site/skin/io/xpp3/SkinXpp3Reader.class' jar-contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

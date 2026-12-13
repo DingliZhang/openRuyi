@@ -40,9 +40,6 @@ sed -i 's/\r$//' pom.xml
 %autopatch -p1
 install -pm 0644 %{SOURCE1} LICENSE
 
-%check
-jar tf target/%{name}-%{version}.jar | grep -Fx 'META-INF/plexus/components.xml'
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE

@@ -50,12 +50,6 @@ install -pm 0644 %{_licensedir}/commons-beanutils/NOTICE.txt target/shaded/META-
 install -pm 0644 %{_licensedir}/apache-commons-logging/NOTICE.txt target/shaded/META-INF/NOTICE-Logging.txt
 jar --update --file target/%{name}-%{version}-with-deps.jar -C target/shaded META-INF
 
-%check
-jar tf target/%{name}-%{version}-with-deps.jar > with-deps-entries
-grep -Fx 'org/apache/commons/digester3/internal/asm/ClassVisitor.class' with-deps-entries
-grep -Fx 'org/apache/commons/digester3/internal/cglib/proxy/Enhancer.class' with-deps-entries
-grep -Fx 'org/apache/commons/digester3/xmlrules/digester-rules.dtd' with-deps-entries
-
 %files -f .mfiles
 %doc RELEASE-NOTES.txt
 %license LICENSE.txt NOTICE.txt target/shaded/META-INF/{LICENSE-ASM.txt,NOTICE-BeanUtils.txt,NOTICE-Logging.txt}

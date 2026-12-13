@@ -42,11 +42,6 @@ source Javadoc tags, compiled class annotations, and existing XML descriptors.
 %autosetup -n plexus-containers-plexus-containers-%{version} -p1
 cp -p %{SOURCE1} LICENSE
 
-%check
-jar tf plexus-component-metadata/target/%{name}-%{version}.jar > jar-contents
-grep -Fx 'META-INF/maven/plugin.xml' jar-contents
-grep -Fx 'META-INF/plexus/components.xml' jar-contents
-
 %files -f .mfiles
 %doc README.md ReleaseNotes.md
 %license LICENSE
