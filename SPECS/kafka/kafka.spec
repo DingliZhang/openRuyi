@@ -204,8 +204,8 @@ echo "::1 localhost localhost6" >> clients/test.hosts
       --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED
     </argLine>
   </configuration>
-  <!-- These consumer tests can leave polling threads alive. Run each in
-       its own fork so those threads exit before the next test class. -->
+  <!-- Use fresh forks for the million-partition assignments and for
+       consumers that can leave polling threads alive after the tests. -->
   <executions>
     <execution>
       <id>default-test</id>
@@ -213,6 +213,8 @@ echo "::1 localhost localhost6" >> clients/test.hosts
         <excludes>
           <exclude>**/KafkaConsumerTest.java</exclude>
           <exclude>**/KafkaShareConsumerMetricsTest.java</exclude>
+          <exclude>**/StickyAssignorTest.java</exclude>
+          <exclude>**/CooperativeStickyAssignorTest.java</exclude>
         </excludes>
       </configuration>
     </execution>
@@ -223,6 +225,8 @@ echo "::1 localhost localhost6" >> clients/test.hosts
         <includes>
           <include>**/KafkaConsumerTest.java</include>
           <include>**/KafkaShareConsumerMetricsTest.java</include>
+          <include>**/StickyAssignorTest.java</include>
+          <include>**/CooperativeStickyAssignorTest.java</include>
         </includes>
         <reuseForks>false</reuseForks>
       </configuration>
