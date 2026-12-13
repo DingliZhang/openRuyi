@@ -13,12 +13,8 @@ URL:            https://maven.apache.org/doxia/doxia-sitetools/
 VCS:            git:https://github.com/apache/maven-doxia-sitetools.git
 #!RemoteAsset:  sha256:b5d1e30d32129af3d026a1347efb2005824c44cf1674716a21692f4a7698057a
 Source0:        https://archive.apache.org/dist/maven/doxia/doxia-sitetools-%{version}-source-release.zip
-#!RemoteAsset:  sha256:98b53e184a19add9705bf0981aa0672dd18536a1cd86ff6937b93380574b3a8c
-Source1:        https://archive.apache.org/dist/maven/skins/maven-default-skin-1.3-source-release.zip
-#!RemoteAsset:  sha256:08ca8a4c044b22803de4859d0871db8daf6d786ae31d11ccea328c11e24c3ce2
-Source2:        https://archive.apache.org/dist/maven/skins/maven-stylus-skin-1.5-source-release.zip
 #!RemoteAsset:  sha256:cad40ac7b72a352411a55d11a11fbc98581a8021b2a51dacdb6366b511ff6bea
-Source3:        https://maven.aliyun.com/repository/central/org/apache/maven/maven-site/1.0/maven-site-1.0-site.xml
+Source1:        https://maven.aliyun.com/repository/central/org/apache/maven/maven-site/1.0/maven-site-1.0-site.xml
 Patch2000:      2000-build-model-archives-offline.patch
 Patch2001:      2001-backport-velocity-2.patch
 Patch2002:      2002-test-with-distribution-maven.patch
@@ -46,6 +42,8 @@ BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-api)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-connector-basic)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-impl)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-transport-file)
+BuildRequires:  mvn(org.apache.maven.skins:maven-default-skin)
+BuildRequires:  mvn(org.apache.maven.skins:maven-stylus-skin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-compat)
@@ -98,35 +96,27 @@ for module in doxia-decoration-model doxia-skin-model doxia-site-renderer doxia-
 done
 
 # Maven Resolver uses real artifacts in a private file repository during tests.
-skin_source=doxia-integration-tools/target/skin-sources
 test_repository=doxia-integration-tools/target/offline-repository
-install -d "$skin_source"
-unzip -q %{SOURCE1} -d "$skin_source"
-unzip -q %{SOURCE2} -d "$skin_source"
-for skin in default stylus; do
-    if [ "$skin" = default ]; then
-        skin_version=1.3
-    else
-        skin_version=1.5
-    fi
-    skin_name=maven-$skin-skin
-    skin_directory="$test_repository/org/apache/maven/skins/$skin_name/$skin_version"
-    install -d "$skin_directory"
-    skin_tree="$skin_source/$skin_name-$skin_version"
-    jar --create --file "$skin_directory/$skin_name-$skin_version.jar" -C "$skin_tree/src/main/resources" .
-    install -pm 0644 "$skin_tree/pom.xml" "$skin_directory/$skin_name-$skin_version.pom"
-done
-cat > "$test_repository/org/apache/maven/skins/maven-stylus-skin/maven-metadata.xml" <<'EOF'
+for skin_name in maven-default-skin maven-stylus-skin; do
+    skin_version="$(rpm -q --qf '%%{VERSION}' --whatprovides "mvn(org.apache.maven.skins:$skin_name)")"
+    skin_directory="$test_repository/org/apache/maven/skins/$skin_name"
+    install -d "$skin_directory/$skin_version"
+    install -pm 0644 "%{_javadir}/$skin_name/$skin_name.jar" \
+        "$skin_directory/$skin_version/$skin_name-$skin_version.jar"
+    install -pm 0644 "%{_mavenpomdir}/$skin_name/$skin_name.pom" \
+        "$skin_directory/$skin_version/$skin_name-$skin_version.pom"
+    cat > "$skin_directory/maven-metadata.xml" <<EOF
 <metadata>
   <groupId>org.apache.maven.skins</groupId>
-  <artifactId>maven-stylus-skin</artifactId>
+  <artifactId>$skin_name</artifactId>
   <versioning>
-    <release>1.5</release>
-    <versions><version>1.5</version></versions>
+    <release>$skin_version</release>
+    <versions><version>$skin_version</version></versions>
   </versioning>
 </metadata>
 EOF
-install -Dpm 0644 %{SOURCE3} "$test_repository/org/apache/maven/maven-site/1.0/maven-site-1.0-site.xml"
+done
+install -Dpm 0644 %{SOURCE1} "$test_repository/org/apache/maven/maven-site/1.0/maven-site-1.0-site.xml"
 
 %mvn_package :doxia-site-renderer renderer
 %mvn_file :doxia-site-renderer doxia-site-renderer/doxia-site-renderer
