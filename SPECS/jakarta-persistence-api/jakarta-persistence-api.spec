@@ -20,7 +20,7 @@ Source1:        https://codeload.github.com/jakartaee/persistence/tar.gz/refs/ta
 Source2:        reactor-pom.xml
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -f reactor-pom.xml
+BuildOption(build):  -j -- -f reactor-pom.xml -DskipSBOM
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
