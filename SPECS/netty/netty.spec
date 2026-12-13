@@ -25,6 +25,7 @@ BuildRequires:  java-devel
 BuildRequires:  libtool
 BuildRequires:  make
 BuildRequires:  maven-local
+BuildRequires:  mvn(ant-contrib:ant-contrib)
 BuildRequires:  mvn(ch.qos.logback:logback-classic)
 BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
 BuildRequires:  mvn(com.aayushatharva.brotli4j:native-linux-%{_target_cpu})
@@ -57,6 +58,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.basepom.maven:duplicate-finder-maven-plugin)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
@@ -78,6 +80,7 @@ BuildRequires:  mvn(org.jetbrains:annotations)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
+BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
 BuildRequires:  mvn(org.lz4:lz4-java)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.reflections:reflections)
