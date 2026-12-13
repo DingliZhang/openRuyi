@@ -22,6 +22,7 @@ BuildRequires:  mvn(com.fasterxml:oss-parent:pom:)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 
 %description
 ClassMate resolves Java type parameters and provides access to inherited
