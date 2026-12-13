@@ -83,7 +83,7 @@ sed -i '/<arg>-Xplugin:ErrorProne /d' pom.xml
 %mvn_compat_version :guava %{guava_version}-jre
 %mvn_compat_version :guava-bom %{guava_version}-jre
 %mvn_compat_version :guava-parent %{guava_version}-jre
-%mvn_compat_version :guava-testlib %{guava_version}-jre
+%mvn_compat_version :guava-testlib "" %{guava_version}-jre
 %mvn_compat_version :failureaccess %{failureaccess_version}
 %mvn_package :failureaccess failureaccess
 %mvn_package :guava-testlib testlib
