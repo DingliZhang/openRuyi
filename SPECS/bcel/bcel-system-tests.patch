@@ -1,0 +1,80 @@
+--- a/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleAccessTest.java
++++ b/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleAccessTest.java
+@@ -58,13 +58,16 @@
+                 @Override
+                 public void visitModule(final Module obj) {
+                     final String urlPath = url.getPath();
+-                    if (urlPath.contains("/commons-")) {
++                    if (urlPath.contains("/commons-") && !urlPath.contains("/commons-exec")) {
+                         assertEquals(4096, obj.getModuleFlags(), url.toString());
+                     } else {
+                         assertEquals(0, obj.getModuleFlags(), url.toString());
+                     }
+                     final String[] usedClassNames = obj.getUsedClassNames(constantPool, true);
+-                    if (urlPath.contains("junit-jupiter-engine")) {
++                    if (urlPath.contains("/commons-compress")) {
++                        assertEquals(Arrays.asList("org.apache.commons.compress.archivers.ArchiveStreamProvider",
++                                "org.apache.commons.compress.compressors.CompressorStreamProvider"), Arrays.asList(usedClassNames));
++                    } else if (urlPath.contains("junit-jupiter-engine")) {
+                         assertEquals(1, usedClassNames.length);
+                         assertEquals("org.junit.jupiter.api.extension.Extension", usedClassNames[0]);
+                     } else if (urlPath.contains("junit-platform-launcher")) {
+--- a/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleToStringTest.java
++++ b/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleToStringTest.java
+@@ -391,6 +391,10 @@
+             final boolean condition = Strings.CS.startsWithAny(s,
+                     "jdk.",
+                     "java.",
++                    "org.apache.commons.",
++                    "org.objectweb.asm",
++                    "org.tukaani.xz",
++                    "com.github.spotbugs.annotations",
+                     "org.junit",
+                     "org.apiguardian.api",
+                     "org.opentest4j",
+@@ -516,7 +520,7 @@
+         "org.apache.bcel.Const",                                // contains attributes MethodParameters
+         "java.io.StringBufferInputStream",                      // contains attributes Deprecated, StackMap
+         "java.nio.file.Files",                                  // contains attributes ConstantValue, ExceptionTable, NestMembers
+-        "org.junit.jupiter.api.AssertionsKt",                   // contains attribute ParameterAnnotation
++        "org.apache.bcel.generic.MethodGenTest$Bar$Inner",      // contains attribute ParameterAnnotation
+         "javax.annotation.ManagedBean",                         // contains attribute AnnotationDefault
+         "javax.management.remote.rmi.RMIConnectionImpl_Stub"})  // contains attribute Synthetic
+     // @formatter:on
+--- a/src/test/java/org/apache/bcel/generic/MethodGenTest.java
++++ b/src/test/java/org/apache/bcel/generic/MethodGenTest.java
+@@ -83,7 +83,10 @@
+     }
+
+     private void testInvalidNullMethodBody(final String className) throws ClassNotFoundException {
+-        final JavaClass jc = Repository.lookupClass(className);
++        testInvalidNullMethodBody(Repository.lookupClass(className));
++    }
++
++    private void testInvalidNullMethodBody(final JavaClass jc) {
+         final ClassGen classGen = new ClassGen(jc);
+         for (final Method method : jc.getMethods()) {
+             new MethodGen(method, jc.getClassName(), classGen.getConstantPool());
+@@ -96,8 +99,9 @@
+     }
+
+     @Test
+-    void testInvalidNullMethodBody_MailDateFormat() {
+-        assertThrows(IllegalStateException.class, () -> testInvalidNullMethodBody("javax.mail.internet.MailDateFormat"));
++    void testInvalidNullMethodBody_JdkSignature() throws Exception {
++        final JavaClass signature = new org.apache.bcel.classfile.ClassParser("src/test/resources/Exception.sig").parse();
++        assertThrows(IllegalStateException.class, () -> testInvalidNullMethodBody(signature));
+     }
+
+     @Test
+--- a/src/test/java/org/apache/bcel/classfile/InvalidMethodSigantureTest.java
++++ b/src/test/java/org/apache/bcel/classfile/InvalidMethodSigantureTest.java
+@@ -68,6 +68,8 @@
+         assertTrue(Files.exists(path));
+         assertTrue(Files.isDirectory(path));
+         try (URLClassLoader cl = URLClassLoader.newInstance(new URL[] { path.toUri().toURL() })) {
++            org.junit.jupiter.api.Assumptions.assumeTrue(cl.getResource("kotlin/jvm/functions/Function0.class") != null,
++                    "Loading the Kotlin lambda in the JVM requires kotlin-stdlib");
+             Class.forName(CLASS_NAME, false, cl);
+         }
+     }
