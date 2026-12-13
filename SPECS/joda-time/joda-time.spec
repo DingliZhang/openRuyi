@@ -19,8 +19,8 @@ BuildOption(build):  -j -- -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.joda:joda-convert)
 
 %description
@@ -35,6 +35,39 @@ and date and time formatting for Java applications.
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin :clirr-maven-plugin
+
+# Exec tests the JUL binding, whose build needs Joda-Time through the
+# reload4j and H2 test dependencies. Run the same time zone compiler in Ant.
+%pom_remove_plugin :exec-maven-plugin
+%pom_add_plugin :maven-antrun-plugin . '
+  <executions>
+    <execution>
+      <id>compile-tzdb</id>
+      <phase>compile</phase>
+      <goals><goal>run</goal></goals>
+      <configuration>
+        <target>
+          <java classname="org.joda.time.tz.ZoneInfoCompiler" fork="true" failonerror="true">
+            <classpath refid="maven.compile.classpath"/>
+            <sysproperty key="org.joda.time.DateTimeZone.Provider" value="org.joda.time.tz.UTCProvider"/>
+            <arg value="-src"/>
+            <arg value="${project.build.sourceDirectory}/org/joda/time/tz/src"/>
+            <arg value="-dst"/>
+            <arg value="${project.build.outputDirectory}/org/joda/time/tz/data"/>
+            <arg value="africa"/>
+            <arg value="antarctica"/>
+            <arg value="asia"/>
+            <arg value="australasia"/>
+            <arg value="europe"/>
+            <arg value="northamerica"/>
+            <arg value="southamerica"/>
+            <arg value="etcetera"/>
+            <arg value="backward"/>
+          </java>
+        </target>
+      </configuration>
+    </execution>
+  </executions>'
 
 %files -f .mfiles
 %doc README.md
