@@ -34,6 +34,18 @@ protocol and a Java serialization compatible implementation.
 # Enable the Java 16 record implementation shipped in the API JAR.
 %pom_xpath_inject "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:configuration/pom:archive/pom:manifestEntries" \
     '<Multi-Release>true</Multi-Release>' api
+# API tests run before packaging. Put the record implementation ahead
+# of the Java 11 fallback just as the JVM does for the finished JAR.
+%pom_xpath_inject 'pom:plugin[pom:artifactId="maven-surefire-plugin"]' '
+  <executions><execution>
+    <id>default-test</id>
+    <configuration>
+      <classesDirectory>${project.build.outputDirectory}/META-INF/versions/16</classesDirectory>
+      <additionalClasspathElements combine.self="override">
+        <additionalClasspathElement>${project.build.outputDirectory}</additionalClasspathElement>
+      </additionalClasspathElements>
+    </configuration>
+  </execution></executions>' api
 %mvn_package :tests __noinstall
 
 %files -f .mfiles
