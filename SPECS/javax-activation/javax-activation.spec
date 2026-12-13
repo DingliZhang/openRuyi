@@ -5,23 +5,24 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           javax-activation
-Version:        1.2.0
+Version:        1.2.2
 Release:        %autorelease
 Summary:        JavaBeans Activation Framework for the javax namespace
-License:        CDDL-1.1 OR (GPL-2.0-only WITH Classpath-exception-2.0)
-URL:            https://github.com/javaee/activation
-VCS:            git:https://github.com/javaee/activation.git
-#!RemoteAsset:  sha256:009d02f3d5bf948a5bf738a9a1f831aa90ce6a9db039ef57713ef54ad0e77c87
-Source0:        https://codeload.github.com/javaee/activation/tar.gz/refs/tags/JAF-1_2_0#/%{name}-%{version}.tar.gz
-Source1:        javax.activation.mf
-Source2:        javax.activation-api.mf
+License:        BSD-3-Clause
+URL:            https://github.com/jakartaee/jaf-api
+VCS:            git:https://github.com/jakartaee/jaf-api.git
+#!RemoteAsset:  sha256:6d2322271bf6fb00d5505317973b8797064d72390c1389906b72fc8a21636a01
+Source0:        https://codeload.github.com/jakartaee/jaf-api/tar.gz/refs/tags/%{version}#/jaf-api-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-
-BuildOption(build):  -j -- -Dmaven.compiler.release=8
+BuildOption(build):  -j -- -Dmain.basedir=$PWD
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.6)
+BuildRequires:  mvn(org.glassfish.hk2:osgiversion-maven-plugin)
 
 %description
 JavaBeans Activation Framework discovers MIME types and supplies data
@@ -34,37 +35,33 @@ Summary:        JavaBeans Activation Framework API
 The separately published javax.activation API classes.
 
 %prep
-%autosetup -n activation-JAF-1_2_0
-%pom_remove_parent
-%pom_disable_module demo
-%pom_xpath_remove pom:project/pom:profiles
-%pom_remove_plugin -r :maven-enforcer-plugin
-%pom_remove_plugin -r :maven-bundle-plugin
-%pom_remove_plugin -r :osgiversion-maven-plugin
-%pom_remove_plugin -r :build-helper-maven-plugin
+%autosetup -n jaf-api-%{version}
+%pom_remove_plugin :directory-maven-plugin
+%pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin -r :maven-source-plugin
-%pom_remove_plugin -r :maven-javadoc-plugin
-%pom_remove_plugin -r :maven-compiler-plugin
-%pom_remove_plugin -r :findbugs-maven-plugin
+%pom_remove_plugin :maven-javadoc-plugin activation
+
+# Build the API from the same tree as the implementation. The API module
+# excludes com.sun.activation from its JAR, as in the upstream build.
 %pom_remove_plugin :maven-dependency-plugin activationapi
+%pom_remove_plugin :maven-compiler-plugin activationapi
+mkdir -p activationapi/src/main
+cp -a activation/src/main/java activationapi/src/main/
 
-# Compile the same API sources used by the full implementation reactor.
-install -d activationapi/src/main/java
-cp -a activation/src/main/java/javax activationapi/src/main/java/
-%pom_add_dep com.sun.activation:javax.activation:%{version}:provided activationapi
-install -Dpm 0644 %{SOURCE1} activation/src/main/resources/META-INF/MANIFEST.MF
-install -Dpm 0644 %{SOURCE2} activationapi/src/main/resources/META-INF/MANIFEST.MF
-for module in activation activationapi; do
-    install -Dpm 0644 LICENSE.txt "$module/src/main/resources/META-INF/LICENSE.txt"
-done
-
-%mvn_package javax.activation:javax.activation-api api
+# The 1.2 release line still exports javax.activation under the new group.
+%mvn_alias com.sun.activation:jakarta.activation com.sun.activation:javax.activation
+%mvn_alias jakarta.activation:jakarta.activation-api javax.activation:javax.activation-api
+%mvn_file com.sun.activation:jakarta.activation %{name}/jakarta.activation %{name}/javax.activation
+%mvn_file jakarta.activation:jakarta.activation-api %{name}/jakarta.activation-api %{name}/javax.activation-api
+%mvn_package com.sun.activation:demo __noinstall
+%mvn_package jakarta.activation:jakarta.activation-api api
 
 %files -f .mfiles
-%license LICENSE.txt
+%doc README.md
+%license LICENSE.md NOTICE.md
 
 %files api -f .mfiles-api
-%license LICENSE.txt
+%license LICENSE.md NOTICE.md
 
 %changelog
 %autochangelog
