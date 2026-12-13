@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global tag rel_3_30_2_ga
+
 Name:           javassist
 Version:        3.30.2
 Release:        %autorelease
@@ -11,7 +13,6 @@ Summary:        Java bytecode manipulation library
 License:        MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0
 URL:            https://www.javassist.org/
 VCS:            git:https://github.com/jboss-javassist/javassist.git
-%global tag rel_%{lua:print((rpm.expand("%{version}"):gsub("%.", "_")))}_ga
 #!RemoteAsset:  sha256:4e91ce9cf454e0c441d1c6114fa414a09bc022dad82801d3ae0d24891b75ea2d
 Source0:        https://codeload.github.com/jboss-javassist/javassist/tar.gz/refs/tags/%{tag}#/javassist-%{tag}.tar.gz
 BuildArch:      noarch
