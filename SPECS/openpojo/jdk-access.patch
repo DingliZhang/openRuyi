@@ -1,0 +1,1380 @@
+From b492d74529243da186daec48d1ad285603a5cd05 Mon Sep 17 00:00:00 2001
+From: Osman Shoukry <oshoukry@openpojo.com>
+Date: Mon, 7 Dec 2026 22:38:59 -0800
+Subject: [PATCH] #158 Wrap JDK classes the JDK does not open, and say how to
+ open them
+
+Upstream-Status: Backport [https://github.com/OpenPojo/openpojo/commit/b492d74529243da186daec48d1ad285603a5cd05]
+Include the JdkEncapsulation fixture from the same tree and omit the quarantine files.
+
+--- a/src/main/java/com/openpojo/log/LoggerFactory.java
++++ b/src/main/java/com/openpojo/log/LoggerFactory.java
+@@ -22,6 +22,7 @@
+
+ import com.openpojo.reflection.exception.ReflectionException;
+ import com.openpojo.reflection.facade.FacadeFactory;
++import com.openpojo.reflection.java.runtime.Accessibility;
+
+ /**
+  * This Factory will create and return a logger based on the current availability of the underlying logger.
+@@ -112,7 +113,7 @@
+   private static Constructor<? extends Logger> getConstructorAndMakeAccessible(Class<? extends Logger> activeLoggerClass) {
+     try {
+       Constructor<? extends Logger> constructor = activeLoggerClass.getDeclaredConstructor(String.class);
+-      constructor.setAccessible(true);
++      Accessibility.trySetAccessible(constructor);
+       return constructor;
+     } catch (NoSuchMethodException ignored) {
+       throw ReflectionException.getInstance("Unable to retrieve logger constructor for class [" + activeLoggerClass + "]");
+--- a/src/main/java/com/openpojo/random/generator/print/JobStateReasonRandomGenerator.java
++++ b/src/main/java/com/openpojo/random/generator/print/JobStateReasonRandomGenerator.java
+@@ -0,0 +1,69 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.random.generator.print;
++
++import java.lang.reflect.Field;
++import java.lang.reflect.Modifier;
++import java.util.ArrayList;
++import java.util.Collection;
++import java.util.Collections;
++import java.util.List;
++import java.util.Random;
++import javax.print.attribute.standard.JobStateReason;
++
++import com.openpojo.random.RandomGenerator;
++import com.openpojo.reflection.exception.ReflectionException;
++
++/**
++ * Picks one of the public JobStateReason constants. JobStateReason has only a protected constructor, which strong
++ * encapsulation (JDK 16+) does not let OpenPojo call.
++ *
++ * @author oshoukry
++ */
++public class JobStateReasonRandomGenerator implements RandomGenerator {
++  private static final JobStateReasonRandomGenerator INSTANCE = new JobStateReasonRandomGenerator();
++  private static final Random RANDOM = new Random();
++  private final List<JobStateReason> reasons;
++
++  private JobStateReasonRandomGenerator() {
++    List<JobStateReason> constants = new ArrayList<JobStateReason>();
++    for (Field field : JobStateReason.class.getFields()) {
++      if (Modifier.isStatic(field.getModifiers()) && field.getType() == JobStateReason.class) {
++        try {
++          constants.add((JobStateReason) field.get(null));
++        } catch (IllegalAccessException e) {
++          throw ReflectionException.getInstance(e.getMessage(), e);
++        }
++      }
++    }
++    reasons = Collections.unmodifiableList(constants);
++  }
++
++  public static JobStateReasonRandomGenerator getInstance() {
++    return INSTANCE;
++  }
++
++  public Collection<Class<?>> getTypes() {
++    return Collections.<Class<?>>singletonList(JobStateReason.class);
++  }
++
++  public Object doGenerate(Class<?> type) {
++    return reasons.get(RANDOM.nextInt(reasons.size()));
++  }
++}
+--- a/src/main/java/com/openpojo/random/generator/time/JavaTimeRandomGenerator.java
++++ b/src/main/java/com/openpojo/random/generator/time/JavaTimeRandomGenerator.java
+@@ -0,0 +1,105 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.random.generator.time;
++
++import java.time.Duration;
++import java.time.LocalDate;
++import java.time.LocalDateTime;
++import java.time.LocalTime;
++import java.time.MonthDay;
++import java.time.OffsetDateTime;
++import java.time.OffsetTime;
++import java.time.Period;
++import java.time.Year;
++import java.time.YearMonth;
++import java.time.ZoneOffset;
++import java.time.ZonedDateTime;
++import java.util.Arrays;
++import java.util.Collection;
++import java.util.Collections;
++import java.util.List;
++import java.util.Random;
++
++import com.openpojo.random.RandomFactory;
++import com.openpojo.random.RandomGenerator;
++import com.openpojo.random.exception.RandomGeneratorException;
++
++/**
++ * Random values for the java.time value types, built through their public factory methods.
++ * <p>
++ * Since JDK 16, java.base does not open java.time to reflection, so building these through their private
++ * constructors fails (#149, #131).
++ *
++ * @author oshoukry
++ */
++public class JavaTimeRandomGenerator implements RandomGenerator {
++  private static final JavaTimeRandomGenerator INSTANCE = new JavaTimeRandomGenerator();
++  private static final Random RANDOM = new Random();
++  private static final List<Class<?>> TYPES = Collections.unmodifiableList(Arrays.<Class<?>>asList(
++      Duration.class,
++      LocalDate.class,
++      LocalDateTime.class,
++      LocalTime.class,
++      MonthDay.class,
++      OffsetDateTime.class,
++      OffsetTime.class,
++      Period.class,
++      Year.class,
++      YearMonth.class,
++      ZoneOffset.class));
++
++  private JavaTimeRandomGenerator() {
++  }
++
++  public static JavaTimeRandomGenerator getInstance() {
++    return INSTANCE;
++  }
++
++  public Collection<Class<?>> getTypes() {
++    return TYPES;
++  }
++
++  public Object doGenerate(Class<?> type) {
++    if (type == Duration.class)
++      return Duration.ofSeconds(RANDOM.nextInt(), RANDOM.nextInt(1000000000));
++    if (type == Period.class)
++      return Period.of(RANDOM.nextInt(200) - 100, RANDOM.nextInt(24) - 12, RANDOM.nextInt(62) - 31);
++    if (type == ZoneOffset.class)
++      return ZoneOffset.ofTotalSeconds((RANDOM.nextInt(18 * 4 * 2 + 1) - 18 * 4) * 15 * 60);
++
++    ZonedDateTime moment = (ZonedDateTime) RandomFactory.getRandomValue(ZonedDateTime.class);
++    if (type == LocalDate.class)
++      return moment.toLocalDate();
++    if (type == LocalDateTime.class)
++      return moment.toLocalDateTime();
++    if (type == LocalTime.class)
++      return moment.toLocalTime();
++    if (type == MonthDay.class)
++      return MonthDay.from(moment);
++    if (type == OffsetDateTime.class)
++      return moment.toOffsetDateTime();
++    if (type == OffsetTime.class)
++      return moment.toOffsetDateTime().toOffsetTime();
++    if (type == Year.class)
++      return Year.from(moment);
++    if (type == YearMonth.class)
++      return YearMonth.from(moment);
++    throw RandomGeneratorException.getInstance("Unsupported type [" + type + "]");
++  }
++}
+--- a/src/main/java/com/openpojo/reflection/PojoField.java
++++ b/src/main/java/com/openpojo/reflection/PojoField.java
+@@ -31,6 +31,8 @@
+    * @param instance
+    *     The instance to extract the value out of.
+    * @return The value of the field.
++   * @throws com.openpojo.reflection.exception.ReflectionException
++   *     if the field is not {@link #isAccessible() accessible}.
+    */
+   Object get(final Object instance);
+
+@@ -41,10 +43,19 @@
+    *     The instance to set the value on.
+    * @param value
+    *     The value to set it to.
++   * @throws com.openpojo.reflection.exception.ReflectionException
++   *     if the field is not {@link #isAccessible() accessible}, or it is final and the JVM denies writing it.
+    */
+   void set(final Object instance, final Object value);
+
+   /**
++   * @return false when the JDK refused to make this field accessible. Since JDK 16, strong encapsulation refuses
++   * fields in packages their module does not open, for example java.time. {@link #get} and {@link #set} then throw a
++   * ReflectionException naming the --add-opens flag that would open the package.
++   */
++  boolean isAccessible();
++
++  /**
+    * Returns true if this field has a getter method.
+    *
+    * @return Returns true if the getter is set.
+--- a/src/main/java/com/openpojo/reflection/impl/PojoFieldImpl.java
++++ b/src/main/java/com/openpojo/reflection/impl/PojoFieldImpl.java
+@@ -27,11 +27,14 @@
+ import java.util.Collections;
+ import java.util.LinkedList;
+ import java.util.List;
++import java.util.concurrent.atomic.AtomicBoolean;
+
++import com.openpojo.log.LoggerFactory;
+ import com.openpojo.reflection.PojoClass;
+ import com.openpojo.reflection.PojoField;
+ import com.openpojo.reflection.PojoMethod;
+ import com.openpojo.reflection.exception.ReflectionException;
++import com.openpojo.reflection.java.runtime.Accessibility;
+ import com.openpojo.reflection.java.type.Resolver;
+ import com.openpojo.reflection.utils.ToStringHelper;
+
+@@ -44,18 +47,31 @@
+  */
+ class PojoFieldImpl implements PojoField {
+
++  private static final AtomicBoolean FINAL_FIELD_WRITE_REPORTED = new AtomicBoolean();
++
+   private final Field field;
++  private final boolean accessible;
+   private final PojoMethod fieldGetter;
+   private final PojoMethod fieldSetter;
+
+   PojoFieldImpl(final Field field) {
+     this.field = field;
+-    this.field.setAccessible(true);
++    this.accessible = Accessibility.trySetAccessible(field);
+     fieldGetter = PojoMethodFactory.getFieldGetter(field);
+     fieldSetter = PojoMethodFactory.getFieldSetter(field);
+   }
+
++  public boolean isAccessible() {
++    return accessible;
++  }
++
++  private void ensureAccessible() {
++    if (!accessible)
++      throw ReflectionException.getInstance(Accessibility.inaccessibleMessage(field));
++  }
++
+   public Object get(final Object instance) {
++    ensureAccessible();
+     try {
+       return field.get(instance);
+     } catch (IllegalArgumentException e) {
+@@ -72,17 +88,29 @@
+   }
+
+   public void set(final Object instance, final Object value) {
++    ensureAccessible();
++    if (isFinal() && !isStatic())
++      reportFirstFinalFieldWrite();
+     try {
+       field.set(instance, value);
+     } catch (IllegalArgumentException e) {
+       throw ReflectionException.getInstance(e.getMessage(), e);
+     } catch (IllegalAccessException e) {
++      if (isFinal())
++        throw ReflectionException.getInstance(Accessibility.finalFieldWriteMessage(field), e);
+       throw ReflectionException.getInstance(e.getMessage(), e);
+     } catch (NullPointerException e) {
+       throw ReflectionException.getInstance(e.getMessage(), e);
+     }
+   }
+
++  private void reportFirstFinalFieldWrite() {
++    if (FINAL_FIELD_WRITE_REPORTED.compareAndSet(false, true))
++      LoggerFactory.getLogger(PojoField.class).warn("Writing final field [{0}] through reflection. JDK 26 warns about"
++          + " this and a later JDK denies it (JEP 500); set final fields through the constructor instead. Reported once"
++          + " per JVM.", field);
++  }
++
+   public boolean hasGetter() {
+     return fieldGetter != null;
+   }
+--- a/src/main/java/com/openpojo/reflection/impl/PojoMethodImpl.java
++++ b/src/main/java/com/openpojo/reflection/impl/PojoMethodImpl.java
+@@ -22,6 +22,7 @@
+ import java.lang.reflect.AccessibleObject;
+ import java.lang.reflect.Constructor;
+ import java.lang.reflect.InvocationTargetException;
++import java.lang.reflect.Member;
+ import java.lang.reflect.Method;
+ import java.lang.reflect.Modifier;
+ import java.lang.reflect.Type;
+@@ -32,6 +33,7 @@
+ import com.openpojo.reflection.PojoMethod;
+ import com.openpojo.reflection.PojoParameter;
+ import com.openpojo.reflection.exception.ReflectionException;
++import com.openpojo.reflection.java.runtime.Accessibility;
+
+ /**
+  * @author oshoukry
+@@ -51,8 +53,13 @@
+     this.accessibleObject = accessibleObject;
+   }
+
+-  private void allowAccessibility() {
+-    accessibleObject.setAccessible(true);
++  private boolean allowAccessibility() {
++    return Accessibility.trySetAccessible(accessibleObject);
++  }
++
++  private ReflectionException accessDenied(boolean opened, IllegalAccessException e) {
++    String message = opened ? e.getMessage() : Accessibility.inaccessibleMessage((Member) accessibleObject);
++    return ReflectionException.getInstance(message, e);
+   }
+
+   public String getName() {
+@@ -71,7 +78,7 @@
+   }
+
+   public Object invoke(final Object instance, final Object... parameters) {
+-    allowAccessibility();
++    final boolean opened = allowAccessibility();
+     if (isConstructor()) {
+       try {
+         return getAsConstructor().newInstance(parameters);
+@@ -80,7 +87,7 @@
+       } catch (final InstantiationException e) {
+         throw ReflectionException.getInstance(e.getMessage(), e);
+       } catch (final IllegalAccessException e) {
+-        throw ReflectionException.getInstance(e.getMessage(), e);
++        throw accessDenied(opened, e);
+       } catch (final InvocationTargetException e) {
+         throw ReflectionException.getInstance(e.getMessage(), e);
+       }
+@@ -91,7 +98,7 @@
+     } catch (final IllegalArgumentException e) {
+       throw ReflectionException.getInstance(e.getMessage(), e);
+     } catch (final IllegalAccessException e) {
+-      throw ReflectionException.getInstance(e.getMessage(), e);
++      throw accessDenied(opened, e);
+     } catch (final InvocationTargetException e) {
+       throw ReflectionException.getInstance(e.getMessage(), e);
+     }
+--- a/src/main/java/com/openpojo/reflection/java/runtime/Accessibility.java
++++ b/src/main/java/com/openpojo/reflection/java/runtime/Accessibility.java
+@@ -0,0 +1,118 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.reflection.java.runtime;
++
++import java.lang.reflect.AccessibleObject;
++import java.lang.reflect.Member;
++import java.lang.reflect.Method;
++import java.lang.reflect.Modifier;
++
++/**
++ * Reflective access under strong encapsulation (JDK 16+): try to open a member instead of failing, and say how to
++ * open it when the JDK refuses.
++ * <p>
++ * The java.lang.Module API is reached reflectively so this class still loads on Java 8.
++ *
++ * @author oshoukry
++ */
++public final class Accessibility {
++
++  private Accessibility() {
++    throw new UnsupportedOperationException(Accessibility.class.getName() + " should not be constructed!");
++  }
++
++  /**
++   * Calls setAccessible(true) and reports whether it worked.
++   *
++   * @param accessibleObject the field, method or constructor to open.
++   * @return false when the JDK refused, for example with InaccessibleObjectException because the declaring module
++   * does not open the package.
++   */
++  public static boolean trySetAccessible(AccessibleObject accessibleObject) {
++    try {
++      accessibleObject.setAccessible(true);
++      return true;
++    } catch (RuntimeException refused) {
++      return false;
++    }
++  }
++
++  /**
++   * @param member a field, method or constructor.
++   * @return a message saying the member could not be opened and, when the JDK knows its module, the --add-opens flag
++   * that would open it.
++   */
++  public static String inaccessibleMessage(Member member) {
++    return inaccessibleMessage(member.toString(), member.getDeclaringClass());
++  }
++
++  /**
++   * @param what           what could not be reached, as it should read in the message.
++   * @param declaringClass the class declaring it.
++   * @return a message saying it could not be opened and, when the JDK knows the module, the --add-opens flag that
++   * would open it.
++   */
++  public static String inaccessibleMessage(String what, Class<?> declaringClass) {
++    String message = "OpenPojo cannot reach [" + what + "]: the JDK refused to make it accessible.";
++    String flag = addOpensFlag(declaringClass);
++    if (flag != null)
++      message += " To let OpenPojo reach it, start the test JVM with [" + flag + "].";
++    return message;
++  }
++
++  /**
++   * @param member a field that could not be written.
++   * @return why a final field cannot be written and what to do about it.
++   */
++  public static String finalFieldWriteMessage(Member member) {
++    if (Modifier.isStatic(member.getModifiers()))
++      return "Cannot write [" + member + "]: no JDK allows writing a static final field through reflection.";
++    return "Cannot write final field [" + member + "]: this JVM denies reflective writes to final fields (JEP 500)."
++        + " Set the field through the constructor instead, or start the test JVM with"
++        + " [--enable-final-field-mutation=ALL-UNNAMED].";
++  }
++
++  /**
++   * @param type a class.
++   * @return "--add-opens module/package=ALL-UNNAMED" for the type's package, or null on Java 8, for the unnamed module,
++   * or when the module cannot be read.
++   */
++  public static String addOpensFlag(Class<?> type) {
++    if (type == null || JavaRuntime.featureVersion() < 9)
++      return null;
++    String moduleName = moduleName(type);
++    if (moduleName == null)
++      return null;
++    String className = type.getName();
++    int lastDot = className.lastIndexOf('.');
++    if (lastDot < 0)
++      return null;
++    return "--add-opens " + moduleName + "/" + className.substring(0, lastDot) + "=ALL-UNNAMED";
++  }
++
++  private static String moduleName(Class<?> type) {
++    try {
++      Object module = Class.class.getMethod("getModule").invoke(type);
++      Method getName = module.getClass().getMethod("getName");
++      return (String) getName.invoke(module);
++    } catch (Exception unavailable) {
++      return null;
++    }
++  }
++}
+--- a/src/main/java/com/openpojo/reflection/java/runtime/JavaRuntime.java
++++ b/src/main/java/com/openpojo/reflection/java/runtime/JavaRuntime.java
+@@ -0,0 +1,53 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.reflection.java.runtime;
++
++import java.util.List;
++
++import com.openpojo.reflection.java.version.VersionParser;
++
++/**
++ * Facts about the running JVM.
++ *
++ * @author oshoukry
++ */
++public final class JavaRuntime {
++  private static final int FEATURE_VERSION = parseFeatureVersion(System.getProperty("java.specification.version"));
++
++  private JavaRuntime() {
++    throw new UnsupportedOperationException(JavaRuntime.class.getName() + " should not be constructed!");
++  }
++
++  /**
++   * @return the feature release of the running JVM: 8 for Java 8 ("1.8"), 21 for Java 21.
++   */
++  public static int featureVersion() {
++    return FEATURE_VERSION;
++  }
++
++  static int parseFeatureVersion(String specificationVersion) {
++    List<Integer> parts = VersionParser.getVersionParts(specificationVersion);
++    if (parts.isEmpty())
++      return 8;
++    int first = parts.get(0);
++    if (first == 1 && parts.size() > 1)
++      return parts.get(1);
++    return first;
++  }
++}
+--- a/src/main/java/com/openpojo/reflection/java/runtime/package-info.java
++++ b/src/main/java/com/openpojo/reflection/java/runtime/package-info.java
+@@ -0,0 +1,22 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++/**
++ * How OpenPojo copes with the running JVM: its version and strong encapsulation.
++ */
++package com.openpojo.reflection.java.runtime;
+--- a/src/main/java/com/openpojo/registry/ServiceRegistrar.java
++++ b/src/main/java/com/openpojo/registry/ServiceRegistrar.java
+@@ -25,11 +25,13 @@
+ import com.openpojo.random.collection.list.*;
+ import com.openpojo.random.collection.queue.*;
+ import com.openpojo.random.collection.set.*;
++import com.openpojo.random.generator.print.JobStateReasonRandomGenerator;
+ import com.openpojo.random.generator.security.CredentialsRandomGenerator;
+ import com.openpojo.random.generator.security.EncryptionKeyRandomGenerator;
+ import com.openpojo.random.generator.security.KerberosTimeRandomGenerator;
+ import com.openpojo.random.generator.security.PrincipalNameRandomGenerator;
+ import com.openpojo.random.generator.time.InstantRandomGenerator;
++import com.openpojo.random.generator.time.JavaTimeRandomGenerator;
+ import com.openpojo.random.generator.time.TimeZoneRandomGenerator;
+ import com.openpojo.random.generator.time.XMLGregorianCalendarRandomGenerator;
+ import com.openpojo.random.generator.time.ZoneIdRandomGenerator;
+@@ -82,11 +84,13 @@
+
+     // AWT
+     newRandomGeneratorService.registerRandomGenerator(BufferedImageRandomGenerator.getInstance());
++    newRandomGeneratorService.registerRandomGenerator(JobStateReasonRandomGenerator.getInstance());
+
+     // Time
+     newRandomGeneratorService.registerRandomGenerator(ZonedDateTimeRandomGenerator.getInstance());
+     newRandomGeneratorService.registerRandomGenerator(ZoneIdRandomGenerator.getInstance());
+     newRandomGeneratorService.registerRandomGenerator(InstantRandomGenerator.getInstance());
++    newRandomGeneratorService.registerRandomGenerator(JavaTimeRandomGenerator.getInstance());
+     newRandomGeneratorService.registerRandomGenerator(TimeZoneRandomGenerator.getInstance());
+     newRandomGeneratorService.registerRandomGenerator(XMLGregorianCalendarRandomGenerator.getInstance());
+
+--- a/src/main/java/com/openpojo/validation/rule/impl/NoInaccessibleFieldsRule.java
++++ b/src/main/java/com/openpojo/validation/rule/impl/NoInaccessibleFieldsRule.java
+@@ -0,0 +1,44 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.validation.rule.impl;
++
++import com.openpojo.reflection.PojoClass;
++import com.openpojo.reflection.PojoField;
++import com.openpojo.reflection.java.runtime.Accessibility;
++import com.openpojo.validation.affirm.Affirm;
++import com.openpojo.validation.rule.Rule;
++
++/**
++ * Fails a class that has a field OpenPojo cannot reach.
++ * <p>
++ * Since JDK 16, strong encapsulation refuses access to fields in packages their module does not open, and OpenPojo
++ * skips those fields with a warning. Add this rule to fail the build instead, so a class is never validated with fewer
++ * fields on a newer JDK than on an older one.
++ *
++ * @author oshoukry
++ */
++public class NoInaccessibleFieldsRule implements Rule {
++
++  public void evaluate(final PojoClass pojoClass) {
++    for (PojoField field : pojoClass.getPojoFields()) {
++      if (!field.isAccessible())
++        Affirm.fail(Accessibility.inaccessibleMessage(pojoClass.getName() + "." + field.getName(), pojoClass.getClazz()));
++    }
++  }
++}
+--- a/src/main/java/com/openpojo/validation/utils/ValidationHelper.java
++++ b/src/main/java/com/openpojo/validation/utils/ValidationHelper.java
+@@ -26,6 +26,7 @@
+ import com.openpojo.reflection.PojoField;
+ import com.openpojo.reflection.construct.InstanceFactory;
+ import com.openpojo.reflection.java.bytecode.asm.ASMNotLoadedException;
++import com.openpojo.reflection.java.runtime.Accessibility;
+ import com.openpojo.validation.impl.DefaultValidator;
+ import com.openpojo.validation.rule.Rule;
+ import com.openpojo.validation.test.Tester;
+@@ -88,6 +89,12 @@
+       return;
+     }
+
++    for (final PojoField field : pojoClass.getPojoFields()) {
++      if (!field.isAccessible())
++        logger.warn("{0} Validation skips it; add NoInaccessibleFieldsRule to fail instead.",
++            Accessibility.inaccessibleMessage(pojoClass.getName() + "." + field.getName(), pojoClass.getClazz()));
++    }
++
+     for (final Rule rule : rules) {
+       rule.evaluate(pojoClass);
+     }
+--- a/src/test/java/com/openpojo/StructuralTest.java
++++ b/src/test/java/com/openpojo/StructuralTest.java
+@@ -84,6 +84,8 @@
+       ,com.openpojo.reflection.java.packageloader.utils.Helper.class
+       ,com.openpojo.random.generator.time.util.ReflectionHelper.class
+       ,com.openpojo.validation.affirm.Affirm.class
++      ,com.openpojo.reflection.java.runtime.Accessibility.class
++      ,com.openpojo.reflection.java.runtime.JavaRuntime.class
+   };
+
+   private Validator validator;
+--- a/src/test/java/com/openpojo/issues/issue149/IssueTest.java
++++ b/src/test/java/com/openpojo/issues/issue149/IssueTest.java
+@@ -0,0 +1,57 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.issues.issue149;
++
++import java.time.LocalDate;
++
++import com.openpojo.issues.issue149.sample.AClassWithJavaTimeFields;
++import com.openpojo.reflection.PojoClass;
++import com.openpojo.validation.Validator;
++import com.openpojo.validation.ValidatorBuilder;
++import com.openpojo.validation.rule.impl.GetterMustExistRule;
++import com.openpojo.validation.rule.impl.SetterMustExistRule;
++import com.openpojo.validation.test.impl.GetterTester;
++import com.openpojo.validation.test.impl.SetterTester;
++import org.junit.Assert;
++import org.junit.Test;
++
++import static com.openpojo.reflection.impl.PojoClassFactory.getPojoClass;
++
++/**
++ * #149 and #131: InaccessibleObjectException on JDK 16+ for a POJO with java.time fields.
++ */
++public class IssueTest {
++
++  @Test
++  public void shouldWrapAJdkClassWhosePackageIsNotOpen() {
++    PojoClass localDate = getPojoClass(LocalDate.class);
++    Assert.assertFalse(localDate.getPojoFields().isEmpty());
++  }
++
++  @Test
++  public void shouldTestGettersAndSettersOfJavaTimeFields() {
++    Validator validator = ValidatorBuilder.create()
++        .with(new GetterMustExistRule())
++        .with(new SetterMustExistRule())
++        .with(new GetterTester())
++        .with(new SetterTester())
++        .build();
++    validator.validate(getPojoClass(AClassWithJavaTimeFields.class));
++  }
++}
+--- a/src/test/java/com/openpojo/issues/issue149/sample/AClassWithJavaTimeFields.java
++++ b/src/test/java/com/openpojo/issues/issue149/sample/AClassWithJavaTimeFields.java
+@@ -0,0 +1,76 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.issues.issue149.sample;
++
++import java.time.Duration;
++import java.time.LocalDate;
++import java.time.LocalDateTime;
++import java.time.LocalTime;
++import java.time.OffsetDateTime;
++
++/**
++ * A POJO holding java.time values: since JDK 16, java.base does not open java.time to reflection.
++ */
++public class AClassWithJavaTimeFields {
++  private LocalDate localDate;
++  private LocalDateTime localDateTime;
++  private LocalTime localTime;
++  private OffsetDateTime offsetDateTime;
++  private Duration duration;
++
++  public LocalDate getLocalDate() {
++    return localDate;
++  }
++
++  public void setLocalDate(LocalDate localDate) {
++    this.localDate = localDate;
++  }
++
++  public LocalDateTime getLocalDateTime() {
++    return localDateTime;
++  }
++
++  public void setLocalDateTime(LocalDateTime localDateTime) {
++    this.localDateTime = localDateTime;
++  }
++
++  public LocalTime getLocalTime() {
++    return localTime;
++  }
++
++  public void setLocalTime(LocalTime localTime) {
++    this.localTime = localTime;
++  }
++
++  public OffsetDateTime getOffsetDateTime() {
++    return offsetDateTime;
++  }
++
++  public void setOffsetDateTime(OffsetDateTime offsetDateTime) {
++    this.offsetDateTime = offsetDateTime;
++  }
++
++  public Duration getDuration() {
++    return duration;
++  }
++
++  public void setDuration(Duration duration) {
++    this.duration = duration;
++  }
++}
+--- a/src/test/java/com/openpojo/issues/issue84/IssueTest.java
++++ b/src/test/java/com/openpojo/issues/issue84/IssueTest.java
+@@ -23,6 +23,7 @@
+ import com.openpojo.reflection.impl.PojoClassFactory;
+ import com.openpojo.reflection.java.bytecode.asm.SimpleClassLoader;
+ import com.openpojo.reflection.java.load.ClassUtil;
++import com.openpojo.utils.jdk.JdkEncapsulation;
+ import com.openpojo.validation.Validator;
+ import com.openpojo.validation.ValidatorBuilder;
+ import com.openpojo.validation.test.impl.GetterTester;
+@@ -37,6 +38,7 @@
+  * @author oshoukry
+  */
+ public class IssueTest {
++  private static final String KRB5_ADD_OPENS = "--add-opens java.security.jgss/sun.security.krb5";
+   private Class<?> classWithCredentialsDumperClass;
+   private Class<?> credentialsClass;
+
+@@ -51,18 +53,41 @@
+     return new SimpleClassLoader().loadThisClass(ClassWithCredentialsDumper.dump(), "com.openpojo.issues.issue84.ClassWithCredentials");
+   }
+
++  /**
++   * From JDK 16 the JDK does not open sun.security.krb5 unless asked, and OpenPojo must say how to open it.
++   */
++  private boolean refusedOnThisJdk() {
++    return !JdkEncapsulation.isOpen(credentialsClass);
++  }
++
+   @Test
+   public void end2endTest() {
+-    PojoClass pojoClass = PojoClassFactory.getPojoClass(classWithCredentialsDumperClass);
+-    Validator validator = ValidatorBuilder.create()
++    final PojoClass pojoClass = PojoClassFactory.getPojoClass(classWithCredentialsDumperClass);
++    final Validator validator = ValidatorBuilder.create()
+         .with(new GetterTester())
+         .with(new SetterTester())
+         .build();
++    if (refusedOnThisJdk()) {
++      JdkEncapsulation.assertRefusedNaming(KRB5_ADD_OPENS, new Runnable() {
++        public void run() {
++          validator.validate(pojoClass);
++        }
++      });
++      return;
++    }
+     validator.validate(pojoClass);
+   }
+
+   @Test
+   public void canGenerateCredentials() {
++    if (refusedOnThisJdk()) {
++      JdkEncapsulation.assertRefusedNaming(KRB5_ADD_OPENS, new Runnable() {
++        public void run() {
++          RandomFactory.getRandomValue(credentialsClass);
++        }
++      });
++      return;
++    }
+     Object credentials = RandomFactory.getRandomValue(credentialsClass);
+     Assert.assertThat(credentials, CoreMatchers.notNullValue());
+   }
+--- a/src/test/java/com/openpojo/random/generator/AbstractGeneratorTest.java
++++ b/src/test/java/com/openpojo/random/generator/AbstractGeneratorTest.java
+@@ -26,6 +26,7 @@
+ import com.openpojo.reflection.PojoClass;
+ import com.openpojo.reflection.PojoMethod;
+ import com.openpojo.reflection.java.load.ClassUtil;
++import com.openpojo.utils.jdk.JdkEncapsulation;
+ import org.junit.Assert;
+ import org.junit.Assume;
+ import org.junit.Before;
+@@ -42,6 +43,19 @@
+
+   protected abstract RandomGenerator getRandomGenerator();
+
++  /**
++   * Override for a type in a package the JDK may refuse to open (JDK 16+).
++   *
++   * @return the start of the --add-opens flag a refusal must name, or null when the type is always reachable.
++   */
++  protected String getAddOpensFlag() {
++    return null;
++  }
++
++  private boolean expectRefusal() {
++    return getAddOpensFlag() != null && !JdkEncapsulation.isOpen(ClassUtil.loadClass(getTypeName()));
++  }
++
+   @Before
+   public void before() {
+     Assume.assumeTrue(getTypeName() != null);
+@@ -75,6 +89,14 @@
+   @Test
+   public void whenDoGenerateReturnsDifferentInstances() {
+     assumeClassIsLoaded();
++    if (expectRefusal()) {
++      JdkEncapsulation.assertRefusedNaming(getAddOpensFlag(), new Runnable() {
++        public void run() {
++          getRandomGenerator().doGenerate(null);
++        }
++      });
++      return;
++    }
+
+     Object first = getRandomGenerator().doGenerate(null);
+     Assert.assertNotNull("First should not be null", first);
+@@ -98,7 +120,15 @@
+   public void end2end() {
+     assumeClassIsLoaded();
+
+-    Class<?> type = ClassUtil.loadClass(getTypeName());
++    final Class<?> type = ClassUtil.loadClass(getTypeName());
++    if (expectRefusal()) {
++      JdkEncapsulation.assertRefusedNaming(getAddOpensFlag(), new Runnable() {
++        public void run() {
++          RandomFactory.getRandomValue(type);
++        }
++      });
++      return;
++    }
+     Object instance = RandomFactory.getRandomValue(type);
+     Assert.assertNotNull("Should not generated null", instance);
+     Assert.assertTrue("Should generate compatible type", type.isAssignableFrom(instance.getClass()));
+--- a/src/test/java/com/openpojo/random/generator/print/JobStateReasonRandomGeneratorTest.java
++++ b/src/test/java/com/openpojo/random/generator/print/JobStateReasonRandomGeneratorTest.java
+@@ -0,0 +1,39 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.random.generator.print;
++
++import com.openpojo.random.RandomGenerator;
++import com.openpojo.random.generator.AbstractGeneratorTest;
++import com.openpojo.reflection.PojoClass;
++import com.openpojo.reflection.impl.PojoClassFactory;
++
++public class JobStateReasonRandomGeneratorTest extends AbstractGeneratorTest {
++
++  protected PojoClass getPojoClass() {
++    return PojoClassFactory.getPojoClass(JobStateReasonRandomGenerator.class);
++  }
++
++  protected String getTypeName() {
++    return "javax.print.attribute.standard.JobStateReason";
++  }
++
++  protected RandomGenerator getRandomGenerator() {
++    return JobStateReasonRandomGenerator.getInstance();
++  }
++}
+--- a/src/test/java/com/openpojo/random/generator/security/CredentialsRandomGeneratorTest.java
++++ b/src/test/java/com/openpojo/random/generator/security/CredentialsRandomGeneratorTest.java
+@@ -43,4 +43,9 @@
+   protected RandomGenerator getRandomGenerator() {
+     return CredentialsRandomGenerator.getInstance();
+   }
+-}
+\ No newline at end of file
++
++  @Override
++  protected String getAddOpensFlag() {
++    return "--add-opens java.security.jgss/sun.security.krb5";
++  }
++}
+--- a/src/test/java/com/openpojo/random/generator/security/EncryptionKeyRandomGeneratorTest.java
++++ b/src/test/java/com/openpojo/random/generator/security/EncryptionKeyRandomGeneratorTest.java
+@@ -43,4 +43,9 @@
+   protected RandomGenerator getRandomGenerator() {
+     return EncryptionKeyRandomGenerator.getInstance();
+   }
+-}
+\ No newline at end of file
++
++  @Override
++  protected String getAddOpensFlag() {
++    return "--add-opens java.security.jgss/sun.security.krb5";
++  }
++}
+--- a/src/test/java/com/openpojo/random/generator/security/KerberosTimeRandomGeneratorTest.java
++++ b/src/test/java/com/openpojo/random/generator/security/KerberosTimeRandomGeneratorTest.java
+@@ -43,4 +43,9 @@
+   protected RandomGenerator getRandomGenerator() {
+     return KerberosTimeRandomGenerator.getInstance();
+   }
+-}
+\ No newline at end of file
++
++  @Override
++  protected String getAddOpensFlag() {
++    return "--add-opens java.security.jgss/sun.security.krb5";
++  }
++}
+--- a/src/test/java/com/openpojo/random/generator/security/PrincipalNameRandomGeneratorTest.java
++++ b/src/test/java/com/openpojo/random/generator/security/PrincipalNameRandomGeneratorTest.java
+@@ -80,4 +80,9 @@
+       throw new RuntimeException();
+     }
+   }
+-}
+\ No newline at end of file
++
++  @Override
++  protected String getAddOpensFlag() {
++    return "--add-opens java.security.jgss/sun.security.krb5";
++  }
++}
+--- a/src/test/java/com/openpojo/random/generator/time/JavaTimeRandomGeneratorTest.java
++++ b/src/test/java/com/openpojo/random/generator/time/JavaTimeRandomGeneratorTest.java
+@@ -0,0 +1,50 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.random.generator.time;
++
++import java.time.LocalDate;
++
++import com.openpojo.random.RandomFactory;
++import com.openpojo.random.RandomGenerator;
++import org.junit.Assert;
++import org.junit.Test;
++
++public class JavaTimeRandomGeneratorTest {
++  private final RandomGenerator generator = JavaTimeRandomGenerator.getInstance();
++
++  @Test
++  public void shouldGenerateEveryDeclaredTypeAndVaryIt() {
++    Assert.assertEquals(11, generator.getTypes().size());
++    for (Class<?> type : generator.getTypes()) {
++      Object first = generator.doGenerate(type);
++      Assert.assertNotNull("Null for " + type, first);
++      Assert.assertTrue("Wrong type for " + type + ": " + first.getClass(), type.isInstance(first));
++
++      boolean varied = false;
++      for (int attempt = 0; attempt < 10 && !varied; attempt++)
++        varied = !first.equals(generator.doGenerate(type));
++      Assert.assertTrue("Always the same value for " + type, varied);
++    }
++  }
++
++  @Test
++  public void randomFactoryUsesItForJavaTimeTypes() {
++    Assert.assertNotNull(RandomFactory.getRandomValue(LocalDate.class));
++  }
++}
+--- a/src/test/java/com/openpojo/reflection/impl/PojoFieldImplAccessibilityTest.java
++++ b/src/test/java/com/openpojo/reflection/impl/PojoFieldImplAccessibilityTest.java
+@@ -0,0 +1,109 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.reflection.impl;
++
++import java.time.LocalDate;
++
++import com.openpojo.reflection.PojoClass;
++import com.openpojo.reflection.PojoField;
++import com.openpojo.reflection.exception.ReflectionException;
++import com.openpojo.reflection.java.runtime.JavaRuntime;
++import org.junit.Assert;
++import org.junit.Test;
++
++/**
++ * Strong encapsulation (JDK 16+): OpenPojo wraps a field it cannot open instead of failing, and says how to open it.
++ */
++public class PojoFieldImplAccessibilityTest {
++  private static final String ADD_OPENS_JAVA_TIME = "--add-opens java.base/java.time=ALL-UNNAMED";
++
++  @Test
++  public void fieldOfAClassOnTheClassPathIsAccessible() {
++    PojoField field = getField(PojoClassFactory.getPojoClass(SampleWithAField.class), "value");
++    Assert.assertTrue(field.isAccessible());
++
++    SampleWithAField instance = new SampleWithAField();
++    field.set(instance, "written");
++    Assert.assertEquals("written", field.get(instance));
++  }
++
++  @Test
++  public void fieldInAPackageTheJdkDoesNotOpenIsInaccessibleFromJdk16() {
++    PojoField year = getField(PojoClassFactory.getPojoClass(LocalDate.class), "year");
++    LocalDate date = LocalDate.of(2026, 12, 8);
++
++    if (JavaRuntime.featureVersion() < 16) {
++      Assert.assertTrue(year.isAccessible());
++      Assert.assertEquals(2026, year.get(date));
++      return;
++    }
++
++    Assert.assertFalse(year.isAccessible());
++    try {
++      year.get(date);
++      Assert.fail("Expected a ReflectionException reading an inaccessible field");
++    } catch (ReflectionException e) {
++      Assert.assertTrue(e.getMessage(), e.getMessage().contains(ADD_OPENS_JAVA_TIME));
++    }
++    try {
++      year.set(date, 1999);
++      Assert.fail("Expected a ReflectionException writing an inaccessible field");
++    } catch (ReflectionException e) {
++      Assert.assertTrue(e.getMessage(), e.getMessage().contains(ADD_OPENS_JAVA_TIME));
++    }
++  }
++
++  @Test
++  public void writingAStaticFinalFieldExplainsWhy() {
++    PojoField constant = getField(PojoClassFactory.getPojoClass(SampleWithAField.class), "CONSTANT");
++    try {
++      constant.set(null, "changed");
++      Assert.fail("Expected a ReflectionException writing a static final field");
++    } catch (ReflectionException e) {
++      Assert.assertTrue(e.getMessage(), e.getMessage().contains("static final"));
++    }
++  }
++
++  @Test
++  public void writingAFinalInstanceFieldWorksOrNamesTheFlagThatAllowsIt() {
++    PojoField finalField = getField(PojoClassFactory.getPojoClass(SampleWithAField.class), "finalValue");
++    SampleWithAField instance = new SampleWithAField();
++    try {
++      finalField.set(instance, "changed");
++      Assert.assertEquals("changed", finalField.get(instance));
++    } catch (ReflectionException e) {
++      // Only when the JVM runs with --illegal-final-field-mutation=deny (JDK 26+).
++      Assert.assertTrue(e.getMessage(), e.getMessage().contains("--enable-final-field-mutation=ALL-UNNAMED"));
++    }
++  }
++
++  private static PojoField getField(PojoClass pojoClass, String name) {
++    for (PojoField field : pojoClass.getPojoFields())
++      if (field.getName().equals(name))
++        return field;
++    throw new AssertionError("No field [" + name + "] in " + pojoClass);
++  }
++
++  @SuppressWarnings("unused")
++  private static class SampleWithAField {
++    private static final String CONSTANT = "constant";
++    private final String finalValue = new String("initial");
++    private String value;
++  }
++}
+--- a/src/test/java/com/openpojo/registry/ServiceRegistrarTest.java
++++ b/src/test/java/com/openpojo/registry/ServiceRegistrarTest.java
+@@ -53,7 +53,18 @@
+
+             ,"java.sql.Timestamp"
+
++            ,"java.time.Duration"
+             ,"java.time.Instant" // jdk8
++            ,"java.time.LocalDate"
++            ,"java.time.LocalDateTime"
++            ,"java.time.LocalTime"
++            ,"java.time.MonthDay"
++            ,"java.time.OffsetDateTime"
++            ,"java.time.OffsetTime"
++            ,"java.time.Period"
++            ,"java.time.Year"
++            ,"java.time.YearMonth"
++            ,"java.time.ZoneOffset"
+             ,"java.time.ZonedDateTime" // jdk8
+             ,"java.time.ZoneId" // jdk8
+
+@@ -119,6 +130,7 @@
+             ,"javax.management.relation.RoleList"
+             ,"javax.management.relation.RoleUnresolvedList"
+
++            ,"javax.print.attribute.standard.JobStateReason"
+             ,"javax.print.attribute.standard.JobStateReasons"
+
+             ,"javax.xml.datatype.XMLGregorianCalendar"
+--- a/src/test/java/com/openpojo/utils/jdk/JdkEncapsulation.java
++++ b/src/test/java/com/openpojo/utils/jdk/JdkEncapsulation.java
+@@ -0,0 +1,72 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.utils.jdk;
++
++import java.lang.reflect.Field;
++
++/**
++ * Tells whether this runtime lets code on the class path reflect into a type.
++ * <p>
++ * From JDK 16 on, strong encapsulation refuses setAccessible on packages a module does not open, for example
++ * javax.management or sun.security.krb5. Tests that sweep every registered type use this to leave out the types
++ * the runtime seals off; each of those types keeps its own test, which M3 turns into a clean-degradation test.
++ */
++public final class JdkEncapsulation {
++
++  private JdkEncapsulation() {
++    throw new UnsupportedOperationException(JdkEncapsulation.class.getName() + " should not be constructed!");
++  }
++
++  /**
++   * @param type the type to check.
++   * @return true when every field of the type and its superclasses can be made accessible on this runtime.
++   */
++  public static boolean isOpen(Class<?> type) {
++    for (Class<?> current = type; current != null; current = current.getSuperclass()) {
++      for (Field field : current.getDeclaredFields()) {
++        try {
++          field.setAccessible(true);
++        } catch (RuntimeException sealedOff) {
++          return false;
++        }
++      }
++    }
++    return true;
++  }
++
++  /**
++   * Runs an action that needs a package the JDK does not open, and checks it fails with a message naming the
++   * --add-opens flag that would open it.
++   *
++   * @param flag   the start of the expected flag, for example "--add-opens java.security.jgss/sun.security.krb5".
++   * @param action the action to run.
++   */
++  public static void assertRefusedNaming(String flag, Runnable action) {
++    try {
++      action.run();
++    } catch (RuntimeException refused) {
++      for (Throwable cause = refused; cause != null; cause = cause.getCause()) {
++        if (cause.getMessage() != null && cause.getMessage().contains(flag))
++          return;
++      }
++      throw new AssertionError("Expected a failure naming [" + flag + "], got: " + refused, refused);
++    }
++    throw new AssertionError("Expected a failure naming [" + flag + "], but the action succeeded");
++  }
++}
+--- a/src/test/java/com/openpojo/validation/PojoValidatorTest.java
++++ b/src/test/java/com/openpojo/validation/PojoValidatorTest.java
+@@ -161,6 +161,7 @@
+       if (method.getName().equals("isSynthetic")) return methodValueReturn.isSynthetic;
+
+       if (method.getName().equals("getClazz")) return this.getClass();
++      if (method.getName().equals("getPojoFields")) return java.util.Collections.emptyList();
+
+       throw new RuntimeException("UnImplemented!!");
+     }
+--- a/src/test/java/com/openpojo/validation/rule/impl/NoInaccessibleFieldsRuleTest.java
++++ b/src/test/java/com/openpojo/validation/rule/impl/NoInaccessibleFieldsRuleTest.java
+@@ -0,0 +1,44 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.validation.rule.impl;
++
++import java.time.LocalDate;
++
++import com.openpojo.reflection.java.runtime.JavaRuntime;
++import com.openpojo.validation.CommonCode;
++import com.openpojo.validation.rule.Rule;
++import com.openpojo.validation.rule.impl.sampleclasses.NoStaticExceptFinalDoesClass;
++import org.junit.Test;
++
++public class NoInaccessibleFieldsRuleTest {
++  private final Rule rule = new NoInaccessibleFieldsRule();
++
++  @Test
++  public void shouldPassAClassOnTheClassPath() {
++    CommonCode.shouldPassRuleValidation(rule, new Class<?>[] { NoStaticExceptFinalDoesClass.class });
++  }
++
++  @Test
++  public void shouldFailAClassInAPackageTheJdkDoesNotOpenFromJdk16() {
++    if (JavaRuntime.featureVersion() < 16)
++      CommonCode.shouldPassRuleValidation(rule, new Class<?>[] { LocalDate.class });
++    else
++      CommonCode.shouldFailRuleValidation(rule, new Class<?>[] { LocalDate.class });
++  }
++}

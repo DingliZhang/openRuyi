@@ -1,0 +1,283 @@
+From 65fe3589cce4aef12bdcb8f74f57e7d9fc91d6b7 Mon Sep 17 00:00:00 2001
+From: Osman Shoukry <oshoukry@openpojo.com>
+Date: Tue, 8 Dec 2026 14:47:52 -0800
+Subject: [PATCH] #158 Upgrade ASM to 9.11.1 and refuse sealed parent classes
+
+Upstream-Status: Backport [https://github.com/OpenPojo/openpojo/commit/65fe3589cce4aef12bdcb8f74f57e7d9fc91d6b7]
+Only source and test changes apply to 0.9.1.
+
+diff --git a/src/main/java/com/openpojo/reflection/java/bytecode/ByteCodeFactory.java b/src/main/java/com/openpojo/reflection/java/bytecode/ByteCodeFactory.java
+index 8a1aafe6..cdfe18c9 100644
+--- a/src/main/java/com/openpojo/reflection/java/bytecode/ByteCodeFactory.java
++++ b/src/main/java/com/openpojo/reflection/java/bytecode/ByteCodeFactory.java
+@@ -35,8 +35,10 @@
+  */
+ public class ByteCodeFactory {
+   private static final Logger LOGGER = LoggerFactory.getLogger(ByteCodeFactory.class);
+-  public static final Version ASM_MIN_VERSION = VersionFactory.getVersion("5.0.0");
+-  public static final Version ASM_MAX_VERSION = VersionFactory.getVersion("7.1.0");
++  /** The oldest ASM OpenPojo accepts: the subclass generator uses the ASM9 API. */
++  public static final Version ASM_MIN_VERSION = VersionFactory.getVersion("9.0");
++  /** The newest ASM OpenPojo is tested with; it reads class files up to the JDKs CI covers. */
++  public static final Version ASM_MAX_VERSION = VersionFactory.getVersion("9.11.1");
+
+   private static boolean asm_enabled = ASMDetector.getInstance().isASMLoaded();
+   private static Version asm_version = ASMDetector.getInstance().getVersion();
+@@ -49,6 +51,12 @@ public static <T> Class<? extends T> getSubClass(Class<T> clazz) {
+       return null;
+     }
+
++    if (isSealed(clazz)) {
++      LOGGER.error("Cannot generate a subclass for sealed class [{0}]: the JVM only loads the subclasses it permits."
++          + " Test one of its permitted subclasses instead.", clazz);
++      return null;
++    }
++
+     verifyASMLoadedAndMatchesRequiredVersions();
+
+     LOGGER.info("Generating subclass for class [{0}]", clazz);
+@@ -59,11 +67,11 @@ private static void verifyASMLoadedAndMatchesRequiredVersions() {
+     if (!asm_enabled)
+       throw ASMNotLoadedException.getInstance();
+
+-    if (ASM_MIN_VERSION.compareTo(asm_version) >= 0 || ASM_MAX_VERSION.compareTo(asm_version) < 0) {
++    if (ASM_MIN_VERSION.compareTo(asm_version) > 0 || ASM_MAX_VERSION.compareTo(asm_version) < 0) {
+       throw ASMNotLoadedException.getInstance("Incorrect version of ASM found, "
+-          + "expected versions between ["
++          + "expected versions from ["
+           + ASM_MIN_VERSION.getVersion()
+-          + " and not greater than "
++          + "] up to ["
+           + ASM_MAX_VERSION.getVersion()
+           + "] found [" + asm_version.getVersion() + "]");
+     }
+@@ -93,6 +101,17 @@ private static <T> boolean isFinal(Class<T> clazz) {
+     return Modifier.isFinal(clazz.getModifiers());
+   }
+
++  /**
++   * Class.isSealed() exists from Java 17; it is called reflectively so this class still loads on Java 8.
++   */
++  private static <T> boolean isSealed(Class<T> clazz) {
++    try {
++      return (Boolean) Class.class.getMethod("isSealed").invoke(clazz);
++    } catch (Exception beforeJava17) {
++      return false;
++    }
++  }
++
+   private ByteCodeFactory() {
+     throw new UnsupportedOperationException(ByteCodeFactory.class.getName() + " should not be constructed!");
+   }
+diff --git a/src/main/java/com/openpojo/reflection/java/bytecode/asm/SubClassCreator.java b/src/main/java/com/openpojo/reflection/java/bytecode/asm/SubClassCreator.java
+index f2efd1ca..71fe76a5 100644
+--- a/src/main/java/com/openpojo/reflection/java/bytecode/asm/SubClassCreator.java
++++ b/src/main/java/com/openpojo/reflection/java/bytecode/asm/SubClassCreator.java
+@@ -42,7 +42,7 @@ class SubClassCreator extends ClassVisitor {
+   private final String generateWithName;
+
+   SubClassCreator(ClassWriter cw, String generateWithName) {
+-    super(ASM5);
++    super(ASM9);
+     this.cw = cw;
+     this.generateWithName = generateWithName;
+   }
+diff --git a/src/test/java/com/openpojo/reflection/java/version/VersionFactoryTest.java b/src/test/java/com/openpojo/reflection/java/version/VersionFactoryTest.java
+index 4f485157..5d38f0ff 100644
+--- a/src/test/java/com/openpojo/reflection/java/version/VersionFactoryTest.java
++++ b/src/test/java/com/openpojo/reflection/java/version/VersionFactoryTest.java
+@@ -104,7 +104,7 @@ public void shouldGetEmptyStringForOpenPojoClasses() {
+   @Test
+   public void shouldGetASMVersion() {
+     final Version version = getImplementationVersion(ClassUtil.loadClass(ASMDetector.ASM_CLASS_NAME));
+-    assertThat(version.getVersion(), Matchers.anyOf(startsWith("5."), startsWith("6."), startsWith("7.")));
++    assertThat(version.getVersion(), startsWith("9."));
+   }
+
+   @Test
+diff --git a/src/test/java17/com/openpojo/java17/sample/APermittedPojo.java b/src/test/java17/com/openpojo/java17/sample/APermittedPojo.java
+new file mode 100644
+index 00000000..b4d9e85a
+--- /dev/null
++++ b/src/test/java17/com/openpojo/java17/sample/APermittedPojo.java
+@@ -0,0 +1,22 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.java17.sample;
++
++public final class APermittedPojo extends ASealedAbstractPojo {
++}
+diff --git a/src/test/java17/com/openpojo/java17/sample/ASealedAbstractPojo.java b/src/test/java17/com/openpojo/java17/sample/ASealedAbstractPojo.java
+new file mode 100644
+index 00000000..e3761782
+--- /dev/null
++++ b/src/test/java17/com/openpojo/java17/sample/ASealedAbstractPojo.java
+@@ -0,0 +1,34 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.java17.sample;
++
++/**
++ * A sealed abstract class: the JVM refuses to load any subclass it does not permit, so OpenPojo cannot generate one.
++ */
++public abstract sealed class ASealedAbstractPojo permits APermittedPojo {
++  private String name;
++
++  public String getName() {
++    return name;
++  }
++
++  public void setName(String name) {
++    this.name = name;
++  }
++}
+diff --git a/src/test/java17/com/openpojo/java17/sample/AnAbstractJava17Pojo.java b/src/test/java17/com/openpojo/java17/sample/AnAbstractJava17Pojo.java
+new file mode 100644
+index 00000000..f7ac9d3b
+--- /dev/null
++++ b/src/test/java17/com/openpojo/java17/sample/AnAbstractJava17Pojo.java
+@@ -0,0 +1,36 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.java17.sample;
++
++/**
++ * An abstract POJO compiled to a Java 17 class file (version 61), which ASM 7 cannot read (#145).
++ */
++public abstract class AnAbstractJava17Pojo {
++  private String name;
++
++  public String getName() {
++    return name;
++  }
++
++  public void setName(String name) {
++    this.name = name;
++  }
++
++  public abstract int size();
++}
+diff --git a/src/test/java17/com/openpojo/java17/sample/ByteCodeFactoryJava17Test.java b/src/test/java17/com/openpojo/java17/sample/ByteCodeFactoryJava17Test.java
+new file mode 100644
+index 00000000..7917c879
+--- /dev/null
++++ b/src/test/java17/com/openpojo/java17/sample/ByteCodeFactoryJava17Test.java
+@@ -0,0 +1,70 @@
++/*
++ * Copyright (c) 2010-2026 Osman Shoukry
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
++ * or implied.
++ *
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.openpojo.java17.sample;
++
++import java.io.DataInputStream;
++import java.io.IOException;
++import java.io.InputStream;
++
++import com.openpojo.reflection.impl.PojoClassFactory;
++import com.openpojo.reflection.java.bytecode.ByteCodeFactory;
++import com.openpojo.validation.Validator;
++import com.openpojo.validation.ValidatorBuilder;
++import com.openpojo.validation.test.impl.GetterTester;
++import com.openpojo.validation.test.impl.SetterTester;
++import org.junit.Assert;
++import org.junit.Test;
++
++/**
++ * ASM 9 reads Java 17+ class files (#145), and a sealed parent is refused up front instead of failing verification.
++ */
++public class ByteCodeFactoryJava17Test {
++
++  @Test
++  public void subclassesAnAbstractClassCompiledForJava17() throws IOException {
++    Assert.assertTrue(classFileMajorVersion(AnAbstractJava17Pojo.class) >= 61);
++
++    Class<? extends AnAbstractJava17Pojo> subclass = ByteCodeFactory.getSubClass(AnAbstractJava17Pojo.class);
++    Assert.assertNotNull(subclass);
++    Assert.assertTrue(AnAbstractJava17Pojo.class.isAssignableFrom(subclass));
++  }
++
++  @Test
++  public void testsGettersAndSettersOfAnAbstractJava17Pojo() {
++    Validator validator = ValidatorBuilder.create()
++        .with(new GetterTester())
++        .with(new SetterTester())
++        .build();
++    validator.validate(PojoClassFactory.getPojoClass(AnAbstractJava17Pojo.class));
++  }
++
++  @Test
++  public void refusesToSubclassASealedClass() {
++    Assert.assertNull(ByteCodeFactory.getSubClass(ASealedAbstractPojo.class));
++  }
++
++  private static int classFileMajorVersion(Class<?> type) throws IOException {
++    try (InputStream in = type.getResourceAsStream(type.getSimpleName() + ".class");
++         DataInputStream data = new DataInputStream(in)) {
++      data.readInt(); // magic
++      data.readUnsignedShort(); // minor
++      return data.readUnsignedShort();
++    }
++  }
++}
