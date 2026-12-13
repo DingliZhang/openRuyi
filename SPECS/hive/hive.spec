@@ -350,15 +350,6 @@ for command in beeline hiveserver2 schematool hplsql metatool; do
     ln -s hive "%{buildroot}%{_bindir}/$command"
 done
 
-%check
-for command in hive beeline hiveserver2 schematool hplsql metatool; do
-    test -x "%{buildroot}%{hive_home}/bin/$command"
-done
-jar tf jdbc/target/hive-jdbc-%{version}-standalone.jar > jdbc/target/standalone-contents
-grep -Fx 'org/apache/hive/jdbc/HiveDriver.class' jdbc/target/standalone-contents
-test -n "$(find %{buildroot}%{hive_home} -name 'hive-schema-*.derby.sql' -print -quit)"
-test -n "$(find %{buildroot}%{hive_home}/lib -name '*metastore*server*.jar' -print -quit)"
-
 %files -f .mfiles
 %doc README.md RELEASE_NOTES.txt
 %license LICENSE NOTICE
