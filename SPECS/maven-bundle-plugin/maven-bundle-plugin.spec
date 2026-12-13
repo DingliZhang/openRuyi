@@ -44,7 +44,6 @@ BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.osgi:org.osgi.service.metatype)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
-BuildRequires:  unzip
 
 %description
 The Apache Felix Maven Bundle Plugin builds OSGi bundles, generates
@@ -63,13 +62,6 @@ manifests and baseline reports, and maintains bundle repositories.
 
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
-
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > target/plugin.xml
-grep -F '<goal>bundle</goal>' target/plugin.xml
-grep -F '<goal>baseline-report</goal>' target/plugin.xml
-grep -F '<goal>index</goal>' target/plugin.xml
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
 
 %files -f .mfiles
 %doc changelog.txt

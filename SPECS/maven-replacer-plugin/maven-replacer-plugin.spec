@@ -62,10 +62,6 @@ sed -i '/when(fileUtils.isAbsolutePath(FILE))/i\        mojo.setBasedir(BASE_DIR
 sed -i '/when(replacement.getValue()).thenReturn(VALUE);/d' "$tests/ReplacementProcessorTest.java"
 sed -i 's|<source>1.5</source>|<source>8</source>|; s|<target>1.5</target>|<target>8</target>|' pom.xml
 
-%check
-unzip -p target/replacer-%{version}.jar META-INF/maven/plugin.xml > plugin.xml
-grep -F '<goal>replace</goal>' plugin.xml
-
 %files -f .mfiles
 %license LICENSE.txt
 

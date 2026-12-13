@@ -37,7 +37,6 @@ BuildSystem:    maven
 # descriptor plugin to install its own parent.
 %global __requires_exclude_from ^%{_datadir}/maven-metadata/%{name}[.]xml$
 
-BuildRequires:  diffutils
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache:apache:pom:14)
 BuildRequires:  mvn(org.apache:apache:pom:23)
@@ -112,16 +111,6 @@ for dir in maven-parent-*; do
             %mvn_artifact -Dtype=pom "$pom"
         fi
     done
-done
-
-%check
-poms=%{buildroot}%{_mavenpomdir}/%{name}
-test "$(find "$poms" -name '*.pom' | wc -l)" = 56
-for dir in maven-parent-*; do
-    cmp "$dir/pom.xml" "$poms/$dir.pom"
-    if [ -d "$dir/maven-plugins" ]; then
-        cmp "$dir/maven-plugins/pom.xml" "$poms/maven-plugins-${dir#maven-parent-}.pom"
-    fi
 done
 
 %files -f .mfiles

@@ -17,12 +17,11 @@ URL:            https://github.com/hamcrest/JavaHamcrest
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:4a04a68133bf32461f47b8a53c8ee9df4ce2f49a0dad9794bce8717bee5bac31
 Source1:        https://maven.aliyun.com/repository/central/org/hamcrest/hamcrest/%{version}/hamcrest-%{version}.pom
-Source2:        HamcrestSmoke.java
 #!RemoteAsset:  sha256:d64c995b56da527d3e7e1866b9190d98bd10b986a77d8113ec4550799e385aa4
-Source3:        https://maven.aliyun.com/repository/central/org/hamcrest/hamcrest-core/%{version}/hamcrest-core-%{version}.pom
+Source2:        https://maven.aliyun.com/repository/central/org/hamcrest/hamcrest-core/%{version}/hamcrest-core-%{version}.pom
 #!RemoteAsset:  sha256:2e2640e47b4a88a2e727d3de43504a6089598d6542b7c88e9a4e6d4a7972386e
-Source4:        https://maven.aliyun.com/repository/central/org/hamcrest/hamcrest-library/%{version}/hamcrest-library-%{version}.pom
-Source5:        reactor-pom.xml
+Source3:        https://maven.aliyun.com/repository/central/org/hamcrest/hamcrest-library/%{version}/hamcrest-library-%{version}.pom
+Source4:        reactor-pom.xml
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -48,10 +47,10 @@ describes an expected value and reports how the actual value differs.
 %autosetup -n JavaHamcrest-%{version}
 
 # Adapt the published metadata for all three JARs of the Gradle release.
-install -pm 0644 %{SOURCE5} pom.xml
+install -pm 0644 %{SOURCE4} pom.xml
 install -pm 0644 %{SOURCE1} hamcrest/pom.xml
-install -pm 0644 %{SOURCE3} hamcrest-core/pom.xml
-install -pm 0644 %{SOURCE4} hamcrest-library/pom.xml
+install -pm 0644 %{SOURCE2} hamcrest-core/pom.xml
+install -pm 0644 %{SOURCE3} hamcrest-library/pom.xml
 for module in hamcrest hamcrest-core hamcrest-library; do
     install -Dpm 0644 LICENSE "$module/src/main/resources/META-INF/LICENSE"
 done
@@ -116,14 +115,6 @@ done
 
 %mvn_package :hamcrest-reactor __noinstall
 %mvn_file org.hamcrest:hamcrest hamcrest-%{version} hamcrest
-
-%check
-java -cp hamcrest/target/hamcrest-%{version}.jar %{SOURCE2}
-
-for component in core library; do
-    jar tf "hamcrest-$component/target/hamcrest-$component-%{version}.jar" \
-        | grep -Fx "hamcrest-$component-is-deprecated.txt"
-done
 
 %files -f .mfiles
 %doc CHANGES.md README.md

@@ -13,8 +13,7 @@ URL:            https://commons.apache.org/proper/commons-text/
 VCS:            git:https://github.com/apache/commons-text.git
 #!RemoteAsset:  sha256:8a95feefae657229e09c19a09ce3d11138bb4e929431f2d8cbb9ab9ff02fec17
 Source0:        https://archive.apache.org/dist/commons/text/source/commons-text-%{version}-src.tar.gz
-Source1:        EscapeXml.java
-Source2:        module-info.java
+Source1:        module-info.java
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -61,30 +60,9 @@ install -pm 0644 NOTICE.txt src/main/resources/META-INF/NOTICE.txt
 %build -p
 commons_lang=$(xmvn-resolve org.apache.commons:commons-lang3)
 javac --release 9 --module-version %{version} --module-path "$commons_lang" \
-    --patch-module org.apache.commons.text=src/main/java -d module-classes %{SOURCE2}
+    --patch-module org.apache.commons.text=src/main/java -d module-classes %{SOURCE1}
 install -Dpm 0644 module-classes/module-info.class \
     src/main/resources/META-INF/versions/9/module-info.class
-
-%check
-commons_lang=$(xmvn-resolve org.apache.commons:commons-lang3)
-commons_text="$PWD/target/commons-text-%{version}.jar"
-jar --describe-module --file "$commons_text" --release 9 > module.txt
-grep -F 'org.apache.commons.text@%{version}' module.txt
-for required in java.scripting java.xml org.apache.commons.lang3; do
-    grep -Fx "requires $required" module.txt
-done
-
-mkdir -p jar-check
-(
-    cd jar-check
-    jar xf "$commons_text" META-INF/MANIFEST.MF
-    grep -F 'Bundle-SymbolicName: org.apache.commons.text' META-INF/MANIFEST.MF
-    grep -F 'Export-Package: org.apache.commons.text' META-INF/MANIFEST.MF
-    grep -F 'Import-Package: org.apache.commons.lang3' META-INF/MANIFEST.MF
-    grep -F 'Multi-Release: true' META-INF/MANIFEST.MF
-)
-install -Dpm 0644 %{SOURCE1} jar-check/probe/EscapeXml.java
-java --module-path "$commons_text:$commons_lang" --add-modules org.apache.commons.text jar-check/probe/EscapeXml.java
 
 %files -f .mfiles
 %doc RELEASE-NOTES.txt

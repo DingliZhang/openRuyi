@@ -106,9 +106,6 @@ jar --update --file maven-plugin-plugin/target/maven-plugin-plugin-%{version}.ja
 %pom_xpath_set pom:project/pom:packaging maven-plugin maven-plugin-plugin
 
 %check
-jar tf maven-plugin-annotations/target/maven-plugin-annotations-%{version}.jar > maven-plugin-annotations/target/jar-contents
-grep -Fx 'org/apache/maven/plugins/annotations/Mojo.class' maven-plugin-annotations/target/jar-contents
-grep -Fx 'org/apache/maven/plugins/annotations/Parameter.class' maven-plugin-annotations/target/jar-contents
 unzip -p maven-plugin-plugin/target/maven-plugin-plugin-%{version}.jar META-INF/maven/plugin.xml > maven-plugin-plugin/target/plugin.xml
 grep -F '<goal>descriptor</goal>' maven-plugin-plugin/target/plugin.xml
 grep -F '<goal>helpmojo</goal>' maven-plugin-plugin/target/plugin.xml

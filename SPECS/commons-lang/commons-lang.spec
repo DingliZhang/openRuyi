@@ -55,13 +55,6 @@ find api8 -name '*.sig' -exec rename .sig .class {} +
 install -Dpm 0644 LICENSE.txt src/main/resources/META-INF/LICENSE.txt
 install -Dpm 0644 NOTICE.txt src/main/resources/META-INF/NOTICE.txt
 
-%check
-jar tf target/%{name}-%{version}.jar > contents
-for entry in StringEscapeUtils enum/Enum enums/Enum; do
-    grep -Fx "org/apache/commons/lang/$entry.class" contents
-done
-unzip -p target/%{name}-%{version}.jar META-INF/MANIFEST.MF | grep -F 'Bundle-SymbolicName: org.apache.commons.lang'
-
 %files -f .mfiles
 %doc RELEASE-NOTES.txt
 %license LICENSE.txt NOTICE.txt

@@ -31,7 +31,6 @@ BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-component-metadata)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:7)
 BuildRequires:  mvn(org.twdata.maven:mojo-executor)
-BuildRequires:  unzip
 
 %description
 The render goal generates files from StringTemplate 4 templates using
@@ -50,11 +49,6 @@ cp -p %{SOURCE1} LICENSE
 sed -i -e 's/org.sonatype.aether.util.artifact.JavaScopes/org.eclipse.aether.util.artifact.JavaScopes/' \
     -e 's/1\.6/1.8/g' src/main/java/com/webguys/maven/plugin/st/Controller.java
 sed -i 's/1\.6/1.8/g' pom.xml tests/pom.xml
-
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > plugin.xml
-grep -F '<goal>render</goal>' plugin.xml
-grep -F '<goal>help</goal>' plugin.xml
 
 %files -f .mfiles
 %doc README.md

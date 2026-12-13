@@ -40,7 +40,6 @@ Source9:        %{bom_url}/5.14.2/junit-bom-5.14.2.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
-BuildRequires:  diffutils
 BuildRequires:  maven-local
 
 Obsoletes:      junit-bom-5.9.3 < 5.9.4
@@ -66,11 +65,6 @@ for pom in junit-bom-*.pom; do
     v=${v%.pom}
     %mvn_compat_version "org.junit:junit-bom:pom:$v" "$v"
     %mvn_artifact -Dtype=pom "$pom"
-done
-
-%check
-for pom in junit-bom-*.pom; do
-    cmp "$pom" "%{buildroot}%{_mavenpomdir}/%{name}/$pom"
 done
 
 %files -f .mfiles

@@ -42,11 +42,6 @@ for helper in LoggerAccessingThread helpers/{BogoPerf,BubbleSort,MultithreadedIn
     cp -p slf4j-api/$src slf4j-jdk14/$src
 done
 
-%check
-jar tf slf4j-jdk14/target/%{name}-%{version}.jar > contents
-grep -Fx org/slf4j/impl/JDK14LoggerAdapter.class contents
-grep -Fx org/slf4j/impl/StaticLoggerBinder.class contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt

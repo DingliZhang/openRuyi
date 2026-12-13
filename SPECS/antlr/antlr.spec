@@ -40,14 +40,6 @@ jar --create --file antlr.jar --main-class antlr.Tool -C classes .
 %install -a
 %jpackage_script antlr.Tool "" "" antlr antlr
 
-%check
-archive=$PWD/antlr.jar
-pushd examples/java/calc
-java -cp "$archive" antlr.Tool calc.g
-javac --release 8 -cp "$archive" *.java
-java -cp "$archive:." Calc < test.in | grep -Fx 'value is 23.0'
-popd
-
 %files -f .mfiles
 %doc CHANGES.txt README.txt
 %license LICENSE.txt

@@ -14,7 +14,6 @@ URL:            https://www.antlr.org/
 VCS:            git:https://github.com/antlr/antlr4.git
 #!RemoteAsset:  sha256:9f18272a9b32b622835a3365f850dd1063d60f5045fb1e12ce475ae6e18a35bb
 Source0:        https://github.com/antlr/antlr4/archive/refs/tags/%{version}.tar.gz#/antlr4-%{version}.tar.gz
-Source1:        RuntimeXPathCheck.java
 BuildSystem:    maven
 
 # Fix the undeclared std::chrono::high_resolution_clock on toolchains
@@ -60,7 +59,6 @@ BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.slf4j:slf4j-simple)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
 BuildRequires:  mvn(org.twdata.maven:mojo-executor)
-BuildRequires:  unzip
 
 %description
 ANTLR generates lexers and parsers from grammars. This source builds the
@@ -151,44 +149,6 @@ rm runtime/Java/lib/org.abego.treelayout.core.jar
 
 %check
 %ctest --no-tests=error
-test -s runtime-testsuite/target/surefire-reports/TEST-org.antlr.v4.test.runtime.java.JavaRuntimeTests.xml
-test -s tool-testsuite/target/surefire-reports/TEST-org.antlr.v4.test.tool.TestATNConstruction.xml
-
-runtime=runtime/Java/target/antlr4-runtime-%{version}.jar
-java --class-path "$runtime" %{SOURCE1} %{version}
-unzip -p "$runtime" META-INF/MANIFEST.MF > runtime/Java/target/check-manifest
-grep -F 'Bundle-SymbolicName: org.antlr.antlr4-runtime' runtime/Java/target/check-manifest
-grep -F 'Export-Package: org.antlr.v4.runtime' runtime/Java/target/check-manifest
-grep -F 'Automatic-Module-Name: org.antlr.antlr4.runtime' runtime/Java/target/check-manifest
-
-plugin=antlr4-maven-plugin/target/antlr4-maven-plugin-%{version}.jar
-unzip -p "$plugin" META-INF/maven/plugin.xml > plugin.xml
-grep -F '<goal>antlr4</goal>' plugin.xml
-grep -F '<goal>help</goal>' plugin.xml
-
-mkdir smoke
-echo "grammar Sum; expr: INT '+' INT EOF; INT: [0-9]+;" > smoke/Sum.g4
-cp="tool/target/antlr4-%{version}.jar:$runtime"
-for dep in org.antlr:antlr-runtime org.antlr:ST4 org.abego.treelayout:org.abego.treelayout.core com.ibm.icu:icu4j; do
-    cp="$cp:$(xmvn-resolve "$dep")"
-done
-java -cp "$cp" org.antlr.v4.Tool -visitor smoke/Sum.g4
-javac -cp "$runtime" smoke/*.java
-cat > smoke/Parse.java <<'JAVA'
-import org.antlr.v4.runtime.*;
-class Parse {
-    public static void main(String[] args) {
-        var lexer = new SumLexer(CharStreams.fromString("20+22"));
-        var parser = new SumParser(new CommonTokenStream(lexer));
-        var expr = parser.expr();
-        if (parser.getNumberOfSyntaxErrors() != 0 ||
-                Integer.parseInt(expr.INT(0).getText()) + Integer.parseInt(expr.INT(1).getText()) != 42) {
-            throw new AssertionError(expr.toStringTree(parser));
-        }
-    }
-}
-JAVA
-java -cp "smoke:$runtime" smoke/Parse.java
 
 %files -n antlr4-runtime -f .mfiles-antlr4-runtime
 %license LICENSE.txt

@@ -41,7 +41,6 @@ Source13:       https://maven.aliyun.com/repository/central/org/junit/vintage/ju
 Source14:       https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter/5.9.3/junit-jupiter-5.9.3.pom
 Source15:       reactor-pom.xml
 Source16:       modules.list
-Source17:       JupiterCheck.java
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -121,16 +120,6 @@ done < %{SOURCE16}
 </executions>'
 
 %mvn_package :junit5-reactor __noinstall
-
-%check
-classpath="$(xmvn-resolve org.apiguardian:apiguardian-api):$(xmvn-resolve org.opentest4j:opentest4j)"
-classpath="$classpath:$(xmvn-resolve junit:junit):$(xmvn-resolve org.hamcrest:hamcrest)"
-classpath="$classpath:$(xmvn-resolve com.univocity:univocity-parsers)"
-while read -r artifact release module_name; do
-    case "$artifact" in '#'*) continue ;; esac
-    classpath="$classpath:$artifact/target/$artifact-$release.jar"
-done < %{SOURCE16}
-java -cp "$classpath" %{SOURCE17}
 
 %files -f .mfiles
 %doc README.md

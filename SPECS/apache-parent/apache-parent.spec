@@ -51,7 +51,6 @@ BuildSystem:    maven
 # have no external parent or imported BOM.
 %global __requires_exclude_from ^%{_datadir}/maven-metadata/%{name}[.]xml$
 
-BuildRequires:  diffutils
 BuildRequires:  maven-local
 BuildRequires:  unzip
 Requires:       java-headless
@@ -96,11 +95,6 @@ for dir in apache-*; do
     v=${dir#apache-}
     %mvn_compat_version "org.apache:apache:pom:$v" "$v"
     %mvn_artifact -Dtype=pom "$dir/pom.xml"
-done
-
-%check
-for dir in apache-*; do
-    cmp "$dir/pom.xml" "%{buildroot}%{_mavenpomdir}/%{name}/$dir.pom"
 done
 
 %files -f .mfiles

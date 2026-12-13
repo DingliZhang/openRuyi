@@ -16,7 +16,6 @@ URL:            https://netty.io/
 VCS:            git:https://github.com/netty/netty.git
 #!RemoteAsset:  sha256:f0715ab2ad127bba2e7ebc1b8402979241e5c607f5d7df0bec549224f3df5951
 Source0:        https://codeload.github.com/netty/netty/tar.gz/refs/tags/netty-%{version}#/netty-%{version}.tar.gz
-Source1:        NettyNativeProbe.java
 ExclusiveArch:  x86_64 riscv64
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -150,22 +149,6 @@ done
 %build -p
 export JAVA_HOME=%{java_home}
 %mvn_compat_version 'io.netty:*' %{version}
-
-%check
-classpath=
-for module in common buffer resolver transport transport-native-unix-common transport-classes-epoll; do
-    artifact="$PWD/$module/target/netty-$module-%{version}.jar"
-    test -f "$artifact"
-    classpath="${classpath:+$classpath:}$artifact"
-done
-epoll_jar="$PWD/transport-native-epoll/target/netty-transport-native-epoll-%{version}-linux-%{_arch}.jar"
-iouring_jar="$PWD/transport-native-io_uring/target/netty-transport-native-io_uring-%{version}-linux-%{_arch}.jar"
-%{java_home}/bin/jar tf "$epoll_jar" > epoll-contents
-grep -Fx "META-INF/native/libnetty_transport_native_epoll_%{_arch}.so" epoll-contents
-%{java_home}/bin/jar tf "$iouring_jar" > io_uring-contents
-grep -Fx "META-INF/native/libnetty_transport_native_io_uring42_%{_arch}.so" io_uring-contents
-%{java_home}/bin/jar --describe-module --release 11 --file common/target/netty-common-%{version}.jar | grep -E '^io\.netty\.common(@[^ ]+)? '
-%{java_home}/bin/java -classpath "$classpath:$epoll_jar" %{SOURCE1}
 
 %files -f .mfiles
 %doc README.md

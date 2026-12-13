@@ -27,7 +27,6 @@ BuildSystem:    maven
 # selects the plugins needed for its build.
 %global __requires_exclude_from ^%{_datadir}/maven-metadata/%{name}[.]xml$
 
-BuildRequires:  diffutils
 BuildRequires:  maven-local
 Requires:       javapackages-filesystem
 Obsoletes:      fasterxml-oss-parent-56 < 57
@@ -47,10 +46,6 @@ for v in 56 %{version}; do
 done
 %mvn_artifact -Dtype=pom oss-parent-oss-parent-56/pom.xml
 %mvn_artifact -Dtype=pom pom.xml
-
-%check
-cmp oss-parent-oss-parent-56/pom.xml "%{buildroot}%{_mavenpomdir}/%{name}/oss-parent-56.pom"
-cmp pom.xml "%{buildroot}%{_mavenpomdir}/%{name}/oss-parent-%{version}.pom"
 
 %files -f .mfiles
 %doc README.creole

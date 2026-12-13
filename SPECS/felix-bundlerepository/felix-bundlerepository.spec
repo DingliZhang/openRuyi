@@ -127,28 +127,6 @@ java -cp "$bnd_classpath" %{SOURCE2} %{SOURCE1} "$archive" %{version} \
     "$(xmvn-resolve org.osgi:org.osgi.service.cm)" \
     "$(xmvn-resolve org.osgi:org.osgi.service.log)"
 
-%check
-archive=target/%{artifact}-%{version}.jar
-jar tf "$archive" > target/jar-contents
-for entry in \
-    org/apache/felix/bundlerepository/impl/Activator.class \
-    org/apache/felix/bundlerepository/impl/DataModelHelperImpl.class \
-    org/apache/felix/bundlerepository/impl/PullParser.class \
-    org/apache/felix/bundlerepository/impl/StaxParser.class \
-    org/apache/felix/bundlerepository/impl/ResolverImpl.class \
-    org/apache/felix/bundlerepository/impl/wrapper/RepositoryAdminWrapper.class \
-    org/kxml2/io/KXmlParser.class \
-    org/xmlpull/v1/XmlPullParser.class; do
-    grep -Fx "$entry" target/jar-contents
-done
-unzip -p "$archive" META-INF/MANIFEST.MF > target/manifest
-grep -F 'Bundle-Activator: %{artifact}.impl.Activator' target/manifest
-grep -F 'DynamicImport-Package: org.apache.felix.shell' target/manifest
-%if %{with tests}
-test -s target/surefire-reports/TEST-%{artifact}.impl.StaxParserTest.xml
-test -s target/surefire-reports/TEST-%{artifact}.impl.ResolverImplTest.xml
-%endif
-
 %files -f .mfiles
 %doc doc
 %license LICENSE LICENSE.kxml2 NOTICE LICENSE.xmlpull

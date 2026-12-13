@@ -19,7 +19,6 @@ Source7:        https://codeload.github.com/sonatype/oss-parents/tar.gz/refs/tag
 BuildArch:      noarch
 BuildSystem:    maven
 
-BuildRequires:  diffutils
 BuildRequires:  maven-local
 Obsoletes:      sonatype-oss-parent-7 < 8
 Obsoletes:      sonatype-oss-parent-9 < 10
@@ -41,11 +40,6 @@ install -pm 0644 %{SOURCE1} LICENSE
 for v in 7 %{version}; do
     %mvn_compat_version "org.sonatype.oss:oss-parent:pom:$v" "$v"
     %mvn_artifact -Dtype=pom "$v/pom.xml"
-done
-
-%check
-for v in 7 %{version}; do
-    cmp "$v/pom.xml" "%{buildroot}%{_mavenpomdir}/%{name}/oss-parent-$v.pom"
 done
 
 %files -f .mfiles

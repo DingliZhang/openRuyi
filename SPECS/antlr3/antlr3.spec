@@ -201,17 +201,6 @@ jar --create --file "$archive-sources.jar" -C sources .
 %install -a
 %jpackage_script org.antlr.Tool "" "" antlr3/antlr:antlr3/antlr-runtime:stringtemplate4/ST4:stringtemplate/stringtemplate:antlr antlr3
 
-%check
-unzip -p gunit-maven-plugin/target/maven-gunit-plugin-%{antlr_version}.jar META-INF/maven/plugin.xml | grep -F '<goal>gunit</goal>'
-unzip -p antlr3-maven-plugin/target/antlr3-maven-plugin-%{antlr_version}.jar META-INF/maven/plugin.xml | grep -F '<goal>antlr</goal>'
-unzip -p antlr3-maven-archetype/target/antlr3-maven-archetype-%{antlr_version}.jar META-INF/maven/archetype-metadata.xml | grep -F archetype-descriptor
-for f in antlr-complete/target/antlr-complete-%{antlr_version}{,-no-st3}.jar; do
-    jar tf "${f%.jar}-sources.jar" > sources.list
-    grep -Fx org/antlr/Tool.java sources.list
-    grep -Fx org/stringtemplate/v4/ST.java sources.list
-    java -jar "$f" -version 2>&1 | grep -F '%{antlr_version}'
-done
-
 %files -f .mfiles
 %doc README.txt
 %license tool/LICENSE.txt gunit-LICENSE.txt

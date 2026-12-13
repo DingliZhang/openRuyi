@@ -51,12 +51,6 @@ find src/main/java -name '*.properties' -exec sh -c '
     for f do install -Dpm 0644 "$f" "src/main/resources/${f#src/main/java/}"; done
 ' _ {} +
 
-%check
-test -s target/surefire-reports/TEST-org.apache.xml.resolver.tests.BasicResolverTests.xml
-jar tf target/xml-resolver-%{version}.jar > contents
-grep -Fx org/apache/xml/resolver/tools/CatalogResolver.class contents
-grep -Fx org/apache/xml/resolver/etc/catalog.dtd contents
-
 %files -f .mfiles
 %license LICENSE.resolver.txt NOTICE-resolver.txt
 

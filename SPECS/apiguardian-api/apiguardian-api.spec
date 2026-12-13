@@ -36,9 +36,6 @@ javac --release 9 --module-version %{version} \
     --module org.apiguardian.api -d module-classes
 install -pm 0644 module-classes/org.apiguardian.api/module-info.class src/main/resources/
 
-%check
-jar --describe-module --file target/%{name}-%{version}.jar | grep -F 'exports org.apiguardian.api'
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE

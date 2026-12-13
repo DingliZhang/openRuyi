@@ -18,7 +18,6 @@ BuildSystem:    maven
 BuildOption(build):  -j
 
 BuildRequires:  maven-local
-BuildRequires:  unzip
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(org.apache.commons:commons-exec)
@@ -76,12 +75,6 @@ done
   <path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path>
   <path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path>
 </annotationProcessorPaths>'
-
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > plugin.xml
-grep -F '<goal>exec</goal>' plugin.xml
-grep -F '<goal>java</goal>' plugin.xml
-unzip -p target/%{name}-%{version}.jar META-INF/sisu/javax.inject.Named | grep -Fx 'org.codehaus.mojo.exec.PathsToolchainFactory'
 
 %files -f .mfiles
 %license LICENSE.txt

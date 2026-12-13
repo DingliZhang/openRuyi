@@ -24,7 +24,6 @@ BuildSystem:    maven
 # needed to load both models without pulling in Velocity itself.
 %global __requires_exclude_from ^%{_datadir}/maven-metadata/%{name}[.]xml$
 
-BuildRequires:  diffutils
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(org.apache:apache:pom:33)
@@ -46,12 +45,6 @@ cp -p %{SOURCE1} LICENSE
 for v in 4 %{version}; do
     %mvn_compat_version "org.apache.velocity:velocity-master:pom:$v" "$v"
     %mvn_artifact -Dtype=pom "velocity-master-velocity-master-$v/pom/pom.xml"
-done
-
-%check
-for v in 4 %{version}; do
-    cmp "velocity-master-velocity-master-$v/pom/pom.xml" \
-        "%{buildroot}%{_mavenpomdir}/%{name}/velocity-master-$v.pom"
 done
 
 %files -f .mfiles

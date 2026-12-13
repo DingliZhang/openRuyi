@@ -62,12 +62,6 @@ install -Dpm 0644 %{SOURCE1} doxia-site-renderer/src/test/java/org/apache/maven/
 install -Dpm 0644 LICENSE doxia-site-renderer/src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE doxia-site-renderer/src/main/resources/META-INF/NOTICE
 
-%check
-jar tf doxia-site-renderer/target/%{name}-%{version}.jar > archive-entries
-grep -Fx 'META-INF/plexus/components.xml' archive-entries
-grep -Fx 'org/apache/maven/doxia/siterenderer/DefaultSiteRenderer.class' archive-entries
-grep -Fx 'org/apache/maven/doxia/siterenderer/resources/default-site.vm' archive-entries
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

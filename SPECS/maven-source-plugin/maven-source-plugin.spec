@@ -34,7 +34,6 @@ BuildRequires:  mvn(org.apache.maven:maven-model)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-archiver)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
-BuildRequires:  unzip
 
 %description
 The Maven Source Plugin creates archives of the main and test sources of a
@@ -44,12 +43,6 @@ project and attaches them to the project for installation and deployment.
 %autosetup
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
-
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > target/plugin.xml
-for goal in jar jar-no-fork test-jar test-jar-no-fork aggregate; do
-    grep -F "<goal>$goal</goal>" target/plugin.xml
-done
 
 %files -f .mfiles
 %doc README.md

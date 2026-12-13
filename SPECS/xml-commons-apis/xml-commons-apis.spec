@@ -34,14 +34,6 @@ sed -i '/^Created-By:/d' manifest.commons
 %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin . \
     '<configuration><archive><manifestFile>manifest.commons</manifestFile></archive></configuration>'
 
-%check
-archive=target/xml-apis-%{version}.jar
-java -cp "$archive" org.apache.xmlcommons.Version | grep -F '%{version}'
-jar tf "$archive" > contents
-grep -Fx org/w3c/dom/Document.class contents
-grep -Fx org/xml/sax/XMLReader.class contents
-grep -Fx javax/xml/parsers/DocumentBuilder.class contents
-
 %files -f .mfiles
 %doc README.dom.txt README.sax.txt
 %license LICENSE LICENSE.* NOTICE

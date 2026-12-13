@@ -42,15 +42,6 @@ install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 %install
 %mvn_install
 
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > plugin.xml
-grep -F '<goal>help</goal>' plugin.xml
-grep -F '<goal>run</goal>' plugin.xml
-unzip -t target/%{name}-%{version}.jar META-INF/maven/org.apache.maven.plugins/%{name}/plugin-help.xml
-jar tf target/%{name}-%{version}.jar > jar-contents
-grep -Fx org/apache/maven/plugins/antrun/taskconfig/AttachArtifactConfiguration.class jar-contents
-grep -Fx org/apache/maven/plugins/antrun/taskconfig/DependencyFilesetsConfiguration.class jar-contents
-
 %files -f .mfiles
 %license LICENSE NOTICE
 

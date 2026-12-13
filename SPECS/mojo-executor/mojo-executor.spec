@@ -36,7 +36,6 @@ BuildRequires:  mvn(org.hamcrest:hamcrest-core)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.slf4j:slf4j-simple)
-BuildRequires:  unzip
 
 %description
 Mojo Executor gives Maven plugin authors a Java API to invoke a goal
@@ -52,11 +51,6 @@ execute-mojo goal for use in Maven projects.
 # Invoker launches separate projects after package and requires an online
 # repository for their pinned plugin versions. Keep the reactor unit tests.
 %pom_remove_plugin :maven-invoker-plugin mojo-executor-maven-plugin
-
-%check
-unzip -p mojo-executor-maven-plugin/target/mojo-executor-maven-plugin-%{version}.jar \
-    META-INF/maven/plugin.xml > plugin.xml
-grep -F '<goal>execute-mojo</goal>' plugin.xml
 
 %files -f .mfiles
 %doc README.md

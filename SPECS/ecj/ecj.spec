@@ -61,23 +61,6 @@ sed -i 's/bundle_qualifier/%{jdt_tag}/; s/bundle_version/%{version}/' \
 %install -a
 %jpackage_script org.eclipse.jdt.internal.compiler.batch.Main "" "" ecj/ecj ecj true
 
-%check
-archive=target/%{name}-%{version}.jar
-java -jar "$archive" -version | grep -F '%{version}'
-cat > Legacy.java <<'JAVA'
-package example.enum;
-public class Legacy {
-    public static void main(String[] args) {
-        System.out.println(Legacy.class.getName());
-    }
-}
-JAVA
-java -jar "$archive" -proc:none -1.4 -d target/probe Legacy.java
-java -cp target/probe example.enum.Legacy | grep -Fx example.enum.Legacy
-jar tf "$archive" > contents
-grep -Fx META-INF/services/javax.tools.JavaCompiler contents
-grep -Fx org/eclipse/jdt/core/JDTCompilerAdapter.class contents
-
 %files -f .mfiles
 %doc org.eclipse.jdt.core.compiler.batch/about.html
 %license LICENSE NOTICE

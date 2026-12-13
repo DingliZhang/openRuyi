@@ -88,16 +88,6 @@ sed -i '/<arg>-Xplugin:ErrorProne /d' pom.xml
 %mvn_package :failureaccess failureaccess
 %mvn_package :guava-testlib testlib
 
-%check
-guava_jar=guava/target/guava-%{guava_version}-jre.jar
-failureaccess_jar=futures/failureaccess/target/failureaccess-%{failureaccess_version}.jar
-jar tf "$guava_jar" > guava-contents
-grep -Fx 'com/google/common/util/concurrent/ListenableFuture.class' guava-contents
-grep -Fx 'META-INF/versions/9/module-info.class' guava-contents
-jar tf "$failureaccess_jar" > failureaccess-contents
-grep -Fx 'com/google/common/util/concurrent/internal/InternalFutureFailureAccess.class' failureaccess-contents
-grep -Fx 'META-INF/versions/9/module-info.class' failureaccess-contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE

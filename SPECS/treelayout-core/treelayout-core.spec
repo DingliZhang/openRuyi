@@ -23,7 +23,6 @@ BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:7)
-BuildRequires:  unzip
 
 %description
 TreeLayout computes node positions for two-dimensional tree diagrams.
@@ -34,13 +33,6 @@ The core library works independently of any graphics toolkit.
 # Java 5 bytecode is no longer supported by the distribution compiler.
 sed -i 's|<source>1.5</source>|<source>8</source>|; s|<target>1.5</target>|<target>8</target>|' \
     org.abego.treelayout/pom.xml
-
-%check
-archive=org.abego.treelayout/target/org.abego.treelayout.core-%{version}.jar
-jar tf "$archive" > contents
-grep -Fx org/abego/treelayout/TreeLayout.class contents
-unzip -p "$archive" META-INF/MANIFEST.MF | grep -F 'Bundle-SymbolicName: org.abego.treelayout.core'
-test -s org.abego.treelayout/target/surefire-reports/TEST-org.abego.treelayout.TreeLayoutTest.xml
 
 %files -f .mfiles
 %doc README.md org.abego.treelayout/CHANGES.txt

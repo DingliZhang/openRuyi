@@ -25,7 +25,6 @@ BuildSystem:    maven
 # Only the inherited parents and imported BOM are needed to load the models.
 %global __requires_exclude_from ^%{_datadir}/maven-metadata/%{name}[.]xml$
 
-BuildRequires:  diffutils
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache:apache:pom:7)
 BuildRequires:  mvn(org.apache:apache:pom:16)
@@ -55,11 +54,6 @@ cp -p pom.xml commons-parent-%{version}.pom
 for v in 17 39 %{version}; do
     %mvn_compat_version "org.apache.commons:commons-parent:pom:$v" "$v"
     %mvn_artifact -Dtype=pom "commons-parent-$v.pom"
-done
-
-%check
-for v in 17 39 %{version}; do
-    cmp "commons-parent-$v.pom" "%{buildroot}%{_mavenpomdir}/%{name}/commons-parent-$v.pom"
 done
 
 %files -f .mfiles

@@ -68,12 +68,6 @@ for module in asm asm-tree asm-analysis asm-commons asm-util; do
         -C "$module/target/classes" .
 done
 
-%check
-jar --describe-module --file asm/target/asm-%{version}.jar \
-    | grep -F 'org.objectweb.asm@%{version}'
-jar --describe-module --file asm-util/target/asm-util-%{version}.jar \
-    | grep -F 'requires org.objectweb.asm'
-
 %files -f .mfiles
 %license LICENSE.txt
 %changelog

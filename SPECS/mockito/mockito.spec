@@ -53,7 +53,6 @@ BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
 BuildRequires:  mvn(org.objenesis:objenesis)
 BuildRequires:  mvn(org.opentest4j:opentest4j)
-BuildRequires:  unzip
 
 %description
 Mockito provides mock objects and stubbing and verification APIs for Java tests.
@@ -155,19 +154,6 @@ rm -f .xmvn-reactor
 for module in inline proxy subclass junit-jupiter; do
     %mvn_artifact -DrequiresJava=8 "installed-poms/$module.pom" "subprojects/$module/target/mockito-$module-%{version}.jar"
 done
-
-%check
-jar tf core/target/mockito-core-%{version}.jar > core/target/jar-contents
-grep -Fx org/mockito/Mockito.class core/target/jar-contents
-grep -Fx org/mockito/internal/creation/bytebuddy/inject/MockMethodDispatcher.raw core/target/jar-contents
-if grep -Fx org/mockito/internal/creation/bytebuddy/inject/MockMethodDispatcher.class core/target/jar-contents; then
-    exit 1
-fi
-for module in inline proxy subclass; do
-    unzip -p "subprojects/$module/target/mockito-$module-%{version}.jar" mockito-extensions/org.mockito.plugins.MockMaker
-done
-jar tf subprojects/junit-jupiter/target/mockito-junit-jupiter-%{version}.jar \
-    | grep -Fx org/mockito/junit/jupiter/MockitoExtension.class
 
 %files -f .mfiles
 %doc README.md

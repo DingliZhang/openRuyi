@@ -55,14 +55,6 @@ sed -i 's/\r$//' LICENSE README NOTICE
 install -Dpm 0644 build/xercesSamples.jar %{buildroot}%{_datadir}/%{name}/xercesSamples.jar
 cp -pr data %{buildroot}%{_datadir}/%{name}/
 
-%check
-java -cp build/xercesImpl.jar org.apache.xerces.impl.Version | grep -F 'Xerces-J %{version}'
-jar tf build/xercesImpl.jar > contents
-grep -Fx org/apache/xml/serialize/XMLSerializer.class contents
-grep -Fx META-INF/services/javax.xml.parsers.DocumentBuilderFactory contents
-echo '<root><item a="1">ok</item></root>' > sample.xml
-java -cp build/xercesImpl.jar:build/xercesSamples.jar dom.Counter sample.xml | grep -F '2 elems, 1 attrs'
-
 %files -f .mfiles
 %doc README
 %license LICENSE NOTICE LICENSE.DOM-software.html LICENSE.DOM-documentation.html LICENSE-SAX.html

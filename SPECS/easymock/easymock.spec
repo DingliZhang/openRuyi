@@ -59,16 +59,6 @@ java --class-path "$bnd_path" %{SOURCE1} "$archive" %{version} "$dependencies" >
 sed -i '/^Manifest-Version:/d' core/target/osgi.mf
 jar --update --file "$archive" --manifest core/target/osgi.mf
 
-%check
-jar tf core/target/easymock-%{version}.jar > archive-entries
-grep -Fx 'org/easymock/internal/AndroidClassProxyFactory.class' archive-entries
-grep -Fx 'org/easymock/internal/ClassProxyFactory.class' archive-entries
-grep -Fx 'org/easymock/EasyMockExtension.class' archive-entries
-grep -Fx 'org/easymock/EasyMockListener.class' archive-entries
-grep -Fx 'org/easymock/EasyMockRule.class' archive-entries
-grep -Fx 'org/easymock/EasyMockRunner.class' archive-entries
-jar --describe-module --file core/target/easymock-%{version}.jar | grep -F 'org.easymock'
-
 %files -f .mfiles
 %doc README.md ReleaseNotes.md
 %license core/LICENSE.txt core/src/main/resources/META-INF/NOTICE

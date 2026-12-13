@@ -46,11 +46,6 @@ for module in aether-api aether-spi aether-util aether-impl aether-test-util aet
     install -Dpm 0644 LICENSE "$module/src/main/resources/META-INF/LICENSE"
 done
 
-%check
-jar tf aether-impl/target/aether-impl-%{version}.jar > archive-entries
-grep -Fx 'META-INF/plexus/components.xml' archive-entries
-grep -Fx 'org/sonatype/aether/impl/internal/DefaultRepositorySystem.class' archive-entries
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE

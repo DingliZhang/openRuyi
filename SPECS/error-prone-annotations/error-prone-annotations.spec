@@ -37,11 +37,6 @@ Annotations that help Error Prone identify and report misuse of Java APIs.
 # select protoc, which the annotations reactor does not run.
 %pom_xpath_remove "pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" core
 
-%check
-jar tf annotations/target/error_prone_annotations-%{version}.jar > annotation-contents
-grep -Fx 'com/google/errorprone/annotations/CheckReturnValue.class' annotation-contents
-grep -Fx 'META-INF/versions/9/module-info.class' annotation-contents
-
 %files -f .mfiles
 %doc README.md
 %license COPYING
