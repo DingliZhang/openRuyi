@@ -27,8 +27,8 @@ BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=ISO-8859-1
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(jaxen:jaxen) = %{jaxen_version}
-Requires:       mvn(jaxen:jaxen) = %{jaxen_version}
+BuildRequires:  mvn(jaxen:jaxen)
+Requires:       mvn(jaxen:jaxen)
 Provides:       bundled(jaxen-jdom-adapter) = %{jaxen_version}
 
 %description
