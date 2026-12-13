@@ -1,0 +1,186 @@
+Use the JDK to allocate ports and mock the servlet interface with Mockito in the request tests.
+
+--- a/jadler-junit/src/test/java/net/jadler/junit/rule/JadlerFixedPortRuleTest.java
++++ b/jadler-junit/src/test/java/net/jadler/junit/rule/JadlerFixedPortRuleTest.java
+@@ -7,7 +7,8 @@
+ import net.jadler.Jadler;
+ import org.junit.Rule;
+ import org.junit.Test;
+-import org.springframework.util.SocketUtils;
++import java.io.IOException;
++import java.net.ServerSocket;
+
+ import static org.hamcrest.CoreMatchers.is;
+ import static org.hamcrest.MatcherAssert.assertThat;
+@@ -19,7 +20,14 @@
+  */
+ public class JadlerFixedPortRuleTest {
+
+-    private static final int PORT = SocketUtils.findAvailableTcpPort();
++    private static final int PORT;
++    static {
++        try (ServerSocket socket = new ServerSocket(0)) {
++            PORT = socket.getLocalPort();
++        } catch (IOException e) {
++            throw new ExceptionInInitializerError(e);
++        }
++    }
+
+     @Rule
+     public JadlerRule fixedPortJadler = new JadlerRule(PORT);
+--- a/jadler-all/src/test/java/net/jadler/FacadeIntegrationTest.java
++++ b/jadler-all/src/test/java/net/jadler/FacadeIntegrationTest.java
+@@ -10,7 +10,7 @@
+ import org.apache.http.client.fluent.Request;
+ import org.junit.AfterClass;
+ import org.junit.Test;
+-import org.springframework.util.SocketUtils;
++import java.net.ServerSocket;
+
+ import java.io.IOException;
+ import java.nio.charset.Charset;
+@@ -145,7 +145,11 @@
+      */
+     @Test
+     public void portConfigurationScenario() throws IOException {
+-        initJadlerListeningOn(SocketUtils.findAvailableTcpPort());
++        final int port;
++        try (ServerSocket socket = new ServerSocket(0)) {
++            port = socket.getLocalPort();
++        }
++        initJadlerListeningOn(port);
+
+         try {
+             onRequest().respond().withStatus(EXPECTED_STATUS);
+--- a/jadler-jetty/src/test/java/net/jadler/stubbing/server/jetty/RequestUtilsTest.java
++++ b/jadler-jetty/src/test/java/net/jadler/stubbing/server/jetty/RequestUtilsTest.java
+@@ -6,7 +6,16 @@
+
+ import net.jadler.Request;
+ import org.junit.Test;
+-import org.springframework.mock.web.MockHttpServletRequest;
++import javax.servlet.ServletInputStream;
++import javax.servlet.http.HttpServletRequest;
++import java.io.ByteArrayInputStream;
++import java.nio.charset.StandardCharsets;
++import static java.util.Arrays.asList;
++import static java.util.Collections.enumeration;
++import static java.util.Collections.emptyEnumeration;
++import static org.mockito.AdditionalAnswers.delegatesTo;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.when;
+
+ import java.io.IOException;
+ import java.net.URI;
+@@ -21,7 +30,7 @@
+
+     @Test
+     public void method() throws IOException {
+-        final MockHttpServletRequest httpRequest = prepareEmptyRequest();
++        final HttpServletRequest httpRequest = prepareRequest("");
+         Request req = RequestUtils.convert(httpRequest);
+         assertThat(req.getMethod(), is("POST"));
+     }
+@@ -29,8 +38,7 @@
+
+     @Test
+     public void body() throws IOException {
+-        final MockHttpServletRequest httpRequest = prepareEmptyRequest();
+-        httpRequest.setContent("abcd".getBytes());
++        final HttpServletRequest httpRequest = prepareRequest("abcd");
+
+         final Request req = RequestUtils.convert(httpRequest);
+         assertThat(req.getBodyAsString(), is("abcd"));
+@@ -39,10 +47,10 @@
+
+     @Test
+     public void headers() throws IOException {
+-        final MockHttpServletRequest httpRequest = prepareEmptyRequest();
+-        httpRequest.addHeader("header1", "value11");
+-        httpRequest.addHeader("header2", "value21");
+-        httpRequest.addHeader("header2", "value22");
++        final HttpServletRequest httpRequest = prepareRequest("");
++        when(httpRequest.getHeaderNames()).thenReturn(enumeration(asList("header1", "header2")));
++        when(httpRequest.getHeaders("header1")).thenReturn(enumeration(asList("value11")));
++        when(httpRequest.getHeaders("header2")).thenReturn(enumeration(asList("value21", "value22")));
+
+         final Request req = RequestUtils.convert(httpRequest);
+
+@@ -54,10 +62,10 @@
+
+     @Test
+     public void parameters() throws IOException {
+-        final MockHttpServletRequest httpRequest = prepareEmptyRequest();
+-        httpRequest.setQueryString("a=1&b=3");
+-        httpRequest.setContent("a=2".getBytes());
+-        httpRequest.addHeader("content-type", "application/x-www-form-urlencoded");
++        final HttpServletRequest httpRequest = prepareRequest("a=2");
++        when(httpRequest.getQueryString()).thenReturn("a=1&b=3");
++        when(httpRequest.getHeaderNames()).thenReturn(enumeration(asList("content-type")));
++        when(httpRequest.getHeaders("content-type")).thenReturn(enumeration(asList("application/x-www-form-urlencoded")));
+
+         final Request req = RequestUtils.convert(httpRequest);
+         assertThat(req.getParameters().getKeys(), containsInAnyOrder("a", "b"));
+@@ -68,10 +76,10 @@
+
+     @Test
+     public void parametersURLEncoded() throws IOException {
+-        final MockHttpServletRequest httpRequest = prepareEmptyRequest();
+-        httpRequest.setQueryString("param1%20name=param1%20value");
+-        httpRequest.setContent("param2%20name=param2%20value".getBytes());
+-        httpRequest.addHeader("content-type", "application/x-www-form-urlencoded");
++        final HttpServletRequest httpRequest = prepareRequest("param2%20name=param2%20value");
++        when(httpRequest.getQueryString()).thenReturn("param1%20name=param1%20value");
++        when(httpRequest.getHeaderNames()).thenReturn(enumeration(asList("content-type")));
++        when(httpRequest.getHeaders("content-type")).thenReturn(enumeration(asList("application/x-www-form-urlencoded")));
+
+         final Request req = RequestUtils.convert(httpRequest);
+         assertThat(req.getParameters().getKeys(), containsInAnyOrder("param1%20name", "param2%20name"));
+@@ -82,11 +90,8 @@
+
+     @Test
+     public void uri() throws IOException {
+-        final MockHttpServletRequest httpRequest = prepareEmptyRequest();
+-        httpRequest.setScheme("https");
+-        httpRequest.setServerName("example.com");
+-        httpRequest.setServerPort(1234);
+-        httpRequest.setRequestURI("/test/a/b?a=1");
++        final HttpServletRequest httpRequest = prepareRequest("");
++        when(httpRequest.getRequestURL()).thenReturn(new StringBuffer("https://example.com:1234/test/a/b?a=1"));
+
+         Request req = RequestUtils.convert(httpRequest);
+         assertThat(req.getURI(), is(URI.create("https://example.com:1234/test/a/b?a=1")));
+@@ -95,11 +100,8 @@
+
+     @Test
+     public void uriURLEncoded() throws IOException {
+-        final MockHttpServletRequest httpRequest = prepareEmptyRequest();
+-        httpRequest.setScheme("https");
+-        httpRequest.setServerName("example.com");
+-        httpRequest.setServerPort(1234);
+-        httpRequest.setRequestURI("/te%20st/a/%20/b?a=1&param%20name=param%20value");
++        final HttpServletRequest httpRequest = prepareRequest("");
++        when(httpRequest.getRequestURL()).thenReturn(new StringBuffer("https://example.com:1234/te%20st/a/%20/b?a=1&param%20name=param%20value"));
+
+         Request req = RequestUtils.convert(httpRequest);
+         assertThat(req.getURI(),
+@@ -107,11 +109,13 @@
+     }
+
+
+-    private MockHttpServletRequest prepareEmptyRequest() {
+-        final MockHttpServletRequest res = new MockHttpServletRequest();
+-        res.setMethod("POST");
+-        res.setContent(new byte[0]);
+-
+-        return res;
++    private HttpServletRequest prepareRequest(String body) throws IOException {
++        final HttpServletRequest request = mock(HttpServletRequest.class);
++        when(request.getMethod()).thenReturn("POST");
++        when(request.getRequestURL()).thenReturn(new StringBuffer("http://localhost/"));
++        when(request.getHeaderNames()).thenReturn(emptyEnumeration());
++        ByteArrayInputStream bytes = new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8));
++        when(request.getInputStream()).thenReturn(mock(ServletInputStream.class, delegatesTo(bytes)));
++        return request;
+     }
+ }
