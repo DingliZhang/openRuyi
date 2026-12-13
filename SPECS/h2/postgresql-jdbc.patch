@@ -1,0 +1,53 @@
+Support pgjdbc startup and metadata queries in PostgreSQL mode
+
+--- a/h2/src/main/org/h2/command/Parser.java
++++ b/h2/src/main/org/h2/command/Parser.java
+@@ -3133,6 +3133,21 @@
+                         addMultipleExpected(BETWEEN, IN, LIKE);
+                     }
+                     throw getSyntaxError();
++                } else if (currentTokenType == IDENTIFIER && database.getMode().getEnum() == ModeEnum.PostgreSQL
++                        && readIfCompat("OPERATOR", OPEN_PAREN, "PG_CATALOG", DOT)) {
++                    // pgjdbc qualifies operators used by its catalog queries.
++                    if (readIf(EQUAL, CLOSE_PAREN)) {
++                        r = readComparison(r, Comparison.EQUAL, whenOperand);
++                    } else if (readIf(TILDE, TILDE, CLOSE_PAREN)) {
++                        r = readLikePredicate(r, LikeType.LIKE, false, whenOperand);
++                    } else {
++                        boolean negate = readIf(NOT_TILDE);
++                        if (!negate) {
++                            read(TILDE);
++                        }
++                        read(CLOSE_PAREN);
++                        r = new CompareLike(database, r, negate, whenOperand, readSum(), null, LikeType.REGEXP);
++                    }
+                 } else {
+                     int compareType = getCompareType(currentTokenType);
+                     if (compareType < 0) {
+@@ -5706,6 +5721,11 @@
+             while (readIf(ARRAY)) {
+                 typeInfo = parseArrayType(typeInfo);
+             }
++            if (database.getMode().getEnum() == ModeEnum.PostgreSQL) {
++                while (readIfCompat(OPEN_BRACKET, CLOSE_BRACKET)) {
++                    typeInfo = TypeInfo.getTypeInfo(Value.ARRAY, -1, -1, typeInfo);
++                }
++            }
+         }
+         return typeInfo;
+     }
+@@ -7828,6 +7848,14 @@
+                 Set command = new Set(session, SetTypes.QUERY_TIMEOUT);
+                 command.setInt(readNonNegativeInt());
+                 return command;
++            } else if (readIfCompat("EXTRA_FLOAT_DIGITS")) {
++                // H2 already uses round-trippable floating-point output.
++                readIfEqualOrTo();
++                int digits = readNonNegativeInt();
++                if (digits < 1 || digits > 3) {
++                    throw getSyntaxError();
++                }
++                return new NoOperation(session);
+             } else if (readIfCompat("CLIENT_ENCODING") || readIfCompat("CLIENT_MIN_MESSAGES")
+                     || readIfCompat("JOIN_COLLAPSE_LIMIT")) {
+                 readIfEqualOrTo();
