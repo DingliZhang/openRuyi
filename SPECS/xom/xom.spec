@@ -67,6 +67,8 @@ mv src/test/java/nu/xom/tests/XOMTestCase.java src/nu/xom/tests/
 # Use the same test selection as the upstream Ant test target.
 %pom_add_plugin org.apache.maven.plugins:maven-surefire-plugin '
   <configuration>
+    <!-- AttributesTest checks the message on repeated bounds exceptions. -->
+    <argLine>-XX:-OmitStackTraceInFastThrow</argLine>
     <environmentVariables><CI>true</CI></environmentVariables>
     <includes><include>**/*Test.java</include></includes>
     <excludes>
