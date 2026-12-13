@@ -35,6 +35,15 @@ Summary:        SLF4J binding that discards log messages
 The NOP binding lets applications and Maven plugins silence SLF4J logging
 without bringing another logging implementation into their class path.
 
+%package -n slf4j-api-tests
+Summary:        Upstream SLF4J test fixtures for logging bindings
+Requires:       mvn(junit:junit)
+Requires:       mvn(org.slf4j:slf4j-api)
+
+%description -n slf4j-api-tests
+The SLF4J API tests classifier contains the shared fixtures used by
+the upstream binding suites.
+
 %prep
 %autosetup -n slf4j-v_%{version}
 find . -name '*.jar' -delete
@@ -45,7 +54,11 @@ find . -name '*.jar' -delete
 # Let the upstream API module produce the tests classifier in the reactor.
 # The distribution already supplies the API itself.
 sed -i -e 's/<tasks>/<target>/' -e 's@</tasks>@</target>@' slf4j-api/pom.xml
+# The tests classifier must not advertise the production OSGi bundle.
+%pom_xpath_inject 'pom:execution[pom:id="bundle-test-jar"]' '
+  <configuration><archive combine.self="override"/></configuration>' slf4j-api
 %mvn_package :slf4j-nop slf4j-nop
+%mvn_package :slf4j-api:jar:tests: slf4j-api-tests
 
 %build -p
 # Only the original test fixture is missing from the system repository.
@@ -53,11 +66,18 @@ sed -i -e 's/<tasks>/<target>/' -e 's@</tasks>@</target>@' slf4j-api/pom.xml
 fixture=slf4j-api-%{version}-tests.jar
 install -Dpm 0644 slf4j-api/target/$fixture test-repo/org/slf4j/slf4j-api/%{version}/$fixture
 
+%build -a
+# Share the classifier with bindings built after reload4j.
+%mvn_artifact org.slf4j:slf4j-api:jar:tests:%{version} slf4j-api/target/slf4j-api-%{version}-tests.jar
+
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt
 
 %files -n slf4j-nop -f .mfiles-slf4j-nop
+%license LICENSE.txt
+
+%files -n slf4j-api-tests -f .mfiles-slf4j-api-tests
 %license LICENSE.txt
 
 %changelog
