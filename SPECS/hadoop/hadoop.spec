@@ -165,7 +165,7 @@ BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server)
 BuildRequires:  mvn(org.glassfish.jersey.inject:jersey-hk2)
 BuildRequires:  mvn(org.glassfish:javax.json)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
-BuildRequires:  mvn(org.hsqldb:hsqldb::jdk8:)
+BuildRequires:  mvn(org.hsqldb:hsqldb)
 BuildRequires:  mvn(org.jsonschema2pojo:jsonschema2pojo-core)
 BuildRequires:  mvn(org.jsonschema2pojo:jsonschema2pojo-maven-plugin)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
@@ -218,6 +218,10 @@ client API and runtime.
 
 %prep
 %autosetup -n hadoop-%{version}-src -p1
+
+# The examples and JDBC tests use the driver and Server from the modular
+# HyperSQL jar. Use the same artifact in dependency management and consumers.
+%pom_xpath_remove -r "pom:dependency[pom:groupId='org.hsqldb' and pom:artifactId='hsqldb']/pom:classifier[.='jdk8']"
 
 # Hadoop and Jetty 9 use the javax.servlet namespace of Servlet 4.
 # The default jakarta.servlet-api has used jakarta.servlet since Servlet 5.
