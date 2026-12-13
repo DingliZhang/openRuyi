@@ -23,6 +23,8 @@ Source7:        https://maven.aliyun.com/repository/central/org/apache/apache/7/
 Source14:       %{parent_url}/apache-14-source-release.zip
 #!RemoteAsset:  sha256:9f85ff2fd7d6cb3097aa47fb419ee7f0ebe869109f98aba9f4eca3f49e74a40e
 Source16:       https://maven.aliyun.com/repository/central/org/apache/apache/16/apache-16.pom
+#!RemoteAsset:  sha256:caaa0cbfa374157cac65548aebed0125c9b81c2bf9112937889120e41cc9fe2c
+Source18:       %{parent_url}/apache-18-source-release.zip
 #!RemoteAsset:  sha256:cc350f9cb665fd0c6e82296c5a624d9d21a418bedefc2a119ec94a477f6edbac
 Source21:       %{parent_url}/apache-21-source-release.zip
 #!RemoteAsset:  sha256:b751d2449f827690a1b86e467bfd57127fadf91eb3d4bbb7945d3a1bdab6636e
@@ -73,7 +75,7 @@ Apache projects inherit Maven build settings from these parent POMs.
 Each project selects the parent version specified in its own POM.
 
 %prep
-%setup -q -c -a 14 -a 21 -a 23 -a 27 -a 29 -a 30 -a 31 -a 33 -a 34 -a 35
+%setup -q -c -a 14 -a 18 -a 21 -a 23 -a 27 -a 29 -a 30 -a 31 -a 33 -a 34 -a 35
 install -Dpm 0644 %{SOURCE7} apache-7/pom.xml
 install -Dpm 0644 %{SOURCE16} apache-16/pom.xml
 cp -p %{SOURCE1} LICENSE-2.0.txt
@@ -83,7 +85,7 @@ pushd apache-33
 popd
 
 # Retain pluginManagement. Offline builds install their own license resources.
-for v in 14 21 23 27 29 30 31 34 35 %{version}; do
+for v in 14 18 21 23 27 29 30 31 34 35 %{version}; do
     for plugin in maven-remote-resources-plugin maven-enforcer-plugin maven-site-plugin; do
         %pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='$plugin']" "apache-$v"
     done
