@@ -27,7 +27,7 @@ BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-model)
 BuildRequires:  mvn(org.assertj:assertj-core)
-BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
+BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 BuildRequires:  mvn(org.ow2.asm:asm)
@@ -42,10 +42,6 @@ and unused dependencies and dependencies missing from declarations.
 %prep
 %autosetup -p1
 
-# Generate the Sisu index using its compiler processor.
-%pom_remove_plugin org.eclipse.sisu:sisu-maven-plugin
-%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . \
-    '<configuration><annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors><annotationProcessorPaths><path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path><path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path></annotationProcessorPaths></configuration>'
 %pom_remove_plugin org.apache.rat:apache-rat-plugin
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE

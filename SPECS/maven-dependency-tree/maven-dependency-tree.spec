@@ -24,7 +24,7 @@ BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-api)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-util)
 BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:37)
 BuildRequires:  mvn(org.apache.maven:maven-core)
-BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
+BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  unzip
 
@@ -36,13 +36,8 @@ resolving and inspecting Maven project dependencies.
 %autosetup -p1
 
 # Maven Resolver is the maintained implementation of the org.eclipse.aether API.
-%pom_change_dep org.eclipse.aether:aether-api org.apache.maven.resolver:maven-resolver-api:1.9.22:provided
-%pom_change_dep org.eclipse.aether:aether-util org.apache.maven.resolver:maven-resolver-util:1.9.22:provided
-
-# Generate the Sisu index with the compiler processor from the Sisu runtime.
-%pom_remove_plugin org.eclipse.sisu:sisu-maven-plugin
-%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . \
-    '<configuration><annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors><annotationProcessorPaths><path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path><path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path></annotationProcessorPaths></configuration>'
+%pom_change_dep org.eclipse.aether:aether-api org.apache.maven.resolver:maven-resolver-api:any:provided
+%pom_change_dep org.eclipse.aether:aether-util org.apache.maven.resolver:maven-resolver-util:any:provided
 
 # The ASF parent temporarily omits the remote resources plugin in the candidate.
 %pom_remove_plugin org.apache.rat:apache-rat-plugin
