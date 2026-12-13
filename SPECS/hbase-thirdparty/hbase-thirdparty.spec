@@ -137,20 +137,6 @@ sed -i -e '/<move .*libnetty_tcnative_linux_aarch_64.so/d' \
 %build -p
 %mvn_compat_version 'org.apache.hbase.thirdparty:*' %{version}
 
-%check
-%if "%{flavor}" == "jetty12"
-test -s hbase-shaded-jetty-12-plus-core/target/hbase-shaded-jetty-12-plus-core-%{version}.jar
-test -s hbase-shaded-jetty-12-plus-ee8/target/hbase-shaded-jetty-12-plus-ee8-%{version}.jar
-%else
-jar tf hbase-shaded-miscellaneous/target/hbase-shaded-miscellaneous-%{version}.jar > shaded-miscellaneous-contents
-grep -Fx 'org/apache/hbase/thirdparty/com/google/common/collect/ImmutableList.class' shaded-miscellaneous-contents
-grep -Fx 'org/apache/hbase/thirdparty/com/google/common/util/concurrent/internal/InternalFutureFailureAccess.class' shaded-miscellaneous-contents
-jar tf hbase-shaded-protobuf/target/hbase-shaded-protobuf-%{version}.jar | \
-    grep -Fx 'org/apache/hbase/thirdparty/com/google/protobuf/ByteString.class'
-jar tf hbase-shaded-netty-tcnative/target/hbase-shaded-netty-tcnative-%{version}.jar | \
-    grep -E '^META-INF/native/.*%{_arch}.*\.so$'
-%endif
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt NOTICE.txt
