@@ -25,10 +25,10 @@ BuildSystem:    maven
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml:oss-parent:pom:56)
-BuildRequires:  mvn(com.fasterxml:oss-parent:pom:75)
+BuildRequires:  mvn(com.fasterxml:oss-parent:pom:)
 Requires:       javapackages-filesystem
 Requires:       mvn(com.fasterxml:oss-parent:pom:56)
-Requires:       mvn(com.fasterxml:oss-parent:pom:75)
+Requires:       mvn(com.fasterxml:oss-parent:pom:)
 Obsoletes:      jackson-parent-2.16 < 2.17
 
 %description
@@ -40,9 +40,8 @@ It also supplies the parent configuration for the Jackson BOM.
 cp -p %{SOURCE1} LICENSE
 
 %build
-for v in 2.16 %{version}; do
-    %mvn_compat_version "com.fasterxml.jackson:jackson-parent:pom:$v" "$v"
-done
+%mvn_compat_version com.fasterxml.jackson:jackson-parent:pom:2.16 2.16
+%mvn_compat_version com.fasterxml.jackson:jackson-parent:pom:%{version} "" %{version}
 %mvn_artifact -Dtype=pom jackson-parent-jackson-parent-2.16/pom.xml
 %mvn_artifact -Dtype=pom pom.xml
 
