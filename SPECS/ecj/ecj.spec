@@ -10,6 +10,7 @@
 
 Name:           ecj
 Version:        3.35.0
+%global ecj_version %{version}
 Release:        %autorelease
 Summary:        Eclipse Java batch compiler
 License:        EPL-2.0
@@ -93,7 +94,7 @@ for module in "$batch" "$annotations"; do
     sed -i '/^Bundle-Version:/s/\.qualifier$//' "$module/META-INF/MANIFEST.MF"
 done
 %pom_add_plugin :maven-compiler-plugin org.eclipse.jdt.annotation '<configuration><release>8</release></configuration>'
-sed -i 's/bundle_qualifier/%{jdt_tag}/; s/bundle_version/%{version}/' \
+sed -i 's/bundle_qualifier/%{jdt_tag}/; s/bundle_version/%{ecj_version}/' \
     "$batch/src/org/eclipse/jdt/internal/compiler/batch/messages.properties"
 %mvn_package :eclipse.jdt.core __noinstall
 %mvn_package :org.eclipse.jdt.annotation annotation
