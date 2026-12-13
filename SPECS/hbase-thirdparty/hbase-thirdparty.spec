@@ -43,14 +43,7 @@ BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(io.netty:netty-all)
-# OBS resolves the classifier before RPM defines the target architecture macro.
-%ifarch riscv64
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-riscv64:)
-%elifarch x86_64
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-x86_64:)
-%else
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_arch}:)
-%endif
+BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_target_cpu}:)
 BuildRequires:  mvn(io.netty:netty-tcnative-classes)
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api)
 BuildRequires:  mvn(jakarta.validation:jakarta.validation-api)
@@ -162,10 +155,10 @@ rm -r hbase-noop-htrace/src/test
 
 # Use the source-built Netty JNI artifact for the OBS worker architecture.
 %pom_xpath_inject "pom:dependencies/pom:dependency[pom:artifactId='netty-tcnative-boringssl-static']" \
-    '<classifier>linux-%{_arch}</classifier><exclusions><exclusion><groupId>io.netty</groupId><artifactId>netty-tcnative-boringssl-static</artifactId></exclusion></exclusions>' hbase-shaded-netty-tcnative
+    '<classifier>linux-%{_target_cpu}</classifier><exclusions><exclusion><groupId>io.netty</groupId><artifactId>netty-tcnative-boringssl-static</artifactId></exclusion></exclusions>' hbase-shaded-netty-tcnative
 sed -i -e '/<move .*libnetty_tcnative_linux_aarch_64.so/d' \
     -e '/<move .*libnetty_tcnative_osx_/d' \
-    -e 's/linux_x86_64\.so/linux_%{_arch}.so/g' hbase-shaded-netty-tcnative/pom.xml
+    -e 's/linux_x86_64\.so/linux_%{_target_cpu}.so/g' hbase-shaded-netty-tcnative/pom.xml
 
 %build -p
 %mvn_package ':hbase-shaded-jetty-12-plus-*' jetty12
