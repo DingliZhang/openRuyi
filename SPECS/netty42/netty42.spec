@@ -4,6 +4,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global jni_util_version 0.0.10.Final
 %global tcnative_version 2.0.74.Final
 %global java_home %{_libdir}/jvm/java-25-openjdk
 
@@ -16,6 +17,8 @@ URL:            https://netty.io/
 VCS:            git:https://github.com/netty/netty.git
 #!RemoteAsset:  sha256:f0715ab2ad127bba2e7ebc1b8402979241e5c607f5d7df0bec549224f3df5951
 Source0:        https://codeload.github.com/netty/netty/tar.gz/refs/tags/netty-%{version}#/netty-%{version}.tar.gz
+#!RemoteAsset:  sha256:d82db18182ff94c6bce9d5d4b191d9468a11b5d668fd063fb6f4148965ff798e
+Source1:        https://codeload.github.com/netty/netty-jni-util/tar.gz/refs/tags/netty-jni-util-%{jni_util_version}#/netty-jni-util-%{jni_util_version}.tar.gz
 ExclusiveArch:  x86_64 riscv64
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -46,7 +49,6 @@ BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(io.github.artsok:rerunner-jupiter)
 BuildRequires:  mvn(io.github.dmlloyd.module-info:module-info)
-BuildRequires:  mvn(io.netty:netty-jni-util::sources:) = 0.0.10.Final
 BuildRequires:  mvn(io.netty:netty-tcnative-classes:%{tcnative_version})
 BuildRequires:  mvn(io.netty:netty-tcnative::linux-%{_arch}:%{tcnative_version})
 BuildRequires:  mvn(io.projectreactor.tools:blockhound)
@@ -100,7 +102,13 @@ for network applications. This versioned package includes the Linux epoll
 and io_uring classifiers for the host architecture alongside the Java modules.
 
 %prep
-%autosetup -n netty-netty-%{version}
+%autosetup -n netty-netty-%{version} -a 1
+
+# Use the upstream C sources directly in the native Unix transport.
+%pom_remove_dep :netty-jni-util transport-native-unix-common
+%pom_remove_plugin :maven-dependency-plugin transport-native-unix-common
+%pom_xpath_set pom:properties/pom:jniUtilIncludeDir \
+    '${project.basedir}/../netty-jni-util-netty-jni-util-%{jni_util_version}/src/main/c' transport-native-unix-common
 rm -f .mvn/wrapper/maven-wrapper.jar
 
 # Publication and network-dependent API comparison do not run in RPM builds.
