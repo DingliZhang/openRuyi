@@ -21,6 +21,7 @@ Source0:        https://codeload.github.com/pingidentity/ldapsdk/tar.gz/refs/tag
 Patch2000:      2000-expose-ant-generators-for-maven.patch
 Patch2001:      2001-supply-eof-to-noninteractive-tests.patch
 Patch2002:      2002-close-connection-internals-once.patch
+Patch2003:      2003-finish-logging-on-the-unbinding-thread.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8

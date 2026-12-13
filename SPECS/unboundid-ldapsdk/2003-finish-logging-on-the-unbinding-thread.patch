@@ -1,0 +1,22 @@
+Subject: Leave disconnect notification to the sender of an unbind
+
+The server can close its end before the client returns from sendMessage.
+When the reader claims the connection in this window, close() can return
+before logDisconnect is called. Keep the reader responsible for unsolicited
+disconnects and leave the remaining reader cleanup in place.
+
+--- a/src/com/unboundid/ldap/sdk/LDAPConnectionReader.java
++++ b/src/com/unboundid/ldap/sdk/LDAPConnectionReader.java
+@@ -1074,7 +1074,11 @@
+        Debug.debugException(e);
+      }
+
+-     if (notifyConnection)
++     // terminate() sets the flag before sending the unbind and calls
++     // setClosed() itself, even if the write fails. If the peer closes
++     // first, let the caller finish logging the disconnect before its
++     // close() returns. Never wait for the caller on the reader thread.
++     if (notifyConnection && (! connection.unbindRequestSent()))
+      {
+        connection.setClosed();
+      }
