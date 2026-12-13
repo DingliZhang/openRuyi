@@ -1,0 +1,48 @@
+--- a/src/test/java/org/junit/contrib/java/lang/system/TextFromStandardInputStreamTest.java
++++ b/src/test/java/org/junit/contrib/java/lang/system/TextFromStandardInputStreamTest.java
+@@ -3 +3 @@
+-import static com.github.stefanbirkner.fishbowl.Fishbowl.exceptionThrownBy;
++import static org.junit.Assert.assertThrows;
+@@ -27,7 +26,0 @@
+-	private static final com.github.stefanbirkner.fishbowl.Statement READ_NEXT_BYTE
+-		= new com.github.stefanbirkner.fishbowl.Statement() {
+-			public void evaluate() throws Throwable {
+-				System.in.read();
+-			}
+-		};
+-
+@@ -125 +118 @@
+-			Throwable exception = exceptionThrownBy(READ_NEXT_BYTE);
++			Throwable exception = assertThrows(Throwable.class, () -> System.in.read());
+@@ -138 +131 @@
+-			Throwable exception = exceptionThrownBy(READ_NEXT_BYTE);
++			Throwable exception = assertThrows(Throwable.class, () -> System.in.read());
+@@ -153 +146 @@
+-			Throwable exception = exceptionThrownBy(READ_NEXT_BYTE);
++			Throwable exception = assertThrows(Throwable.class, () -> System.in.read());
+@@ -166 +159 @@
+-			Throwable exception = exceptionThrownBy(READ_NEXT_BYTE);
++			Throwable exception = assertThrows(Throwable.class, () -> System.in.read());
+--- a/src/test/java/org/junit/contrib/java/lang/system/internal/NoExitSecurityManagerTest.java
++++ b/src/test/java/org/junit/contrib/java/lang/system/internal/NoExitSecurityManagerTest.java
+@@ -3 +3 @@
+-import static com.github.stefanbirkner.fishbowl.Fishbowl.exceptionThrownBy;
++import static org.junit.Assert.assertThrows;
+@@ -14 +13,0 @@
+-import com.github.stefanbirkner.fishbowl.Statement;
+@@ -53,5 +52,2 @@
+-			CheckExitCalled exception = exceptionThrownBy(new Statement() {
+-				public void evaluate() {
+-					securityManager.checkExit(DUMMY_STATUS);
+-				}
+-			}, CheckExitCalled.class);
++			CheckExitCalled exception = assertThrows(CheckExitCalled.class,
++				() -> securityManager.checkExit(DUMMY_STATUS));
+@@ -89,5 +85,2 @@
+-			Throwable exception = exceptionThrownBy(new Statement() {
+-				public void evaluate() {
+-					securityManager.getStatusOfFirstCheckExitCall();
+-				}
+-			});
++			Throwable exception = assertThrows(IllegalStateException.class,
++				securityManager::getStatusOfFirstCheckExitCall);
