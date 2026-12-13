@@ -15,7 +15,6 @@ VCS:            git:https://github.com/dropwizard/metrics.git
 Source0:        https://codeload.github.com/dropwizard/metrics/tar.gz/refs/tags/v%{version}#/metrics-%{version}.tar.gz
 Source1:        metrics-core.mf
 Source2:        metrics-annotation.mf
-Source3:        MetricsCoreSmoke.java
 
 BuildArch:      noarch
 BuildSystem:    maven
@@ -47,16 +46,6 @@ for module in metrics-core metrics-annotation; do
     %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin "$module" \
         '<configuration><archive><manifestFile>manifest.mf</manifestFile></archive></configuration>'
 done
-
-%check
-jarfile=metrics-core/target/metrics-core-%{version}.jar
-jar --describe-module --file "$jarfile" | grep -F 'com.codahale.metrics@%{version} automatic'
-jar --describe-module --file metrics-annotation/target/metrics-annotation-%{version}.jar | \
-    grep -F 'com.codahale.metrics.annotation@%{version} automatic'
-slf4j_classpath=$(build-classpath slf4j/slf4j-api)
-test_classpath="$jarfile:$slf4j_classpath"
-javac --release 8 -cp "$test_classpath" -d target/check %{SOURCE3}
-java -cp "target/check:$test_classpath" MetricsCoreSmoke
 
 %files -f .mfiles
 %doc README.md

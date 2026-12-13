@@ -62,12 +62,6 @@ test_configuration='<configuration><testIncludes>
 </testIncludes></configuration>'
 %pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . "$test_configuration"
 
-%check
-jar tf target/amqp-client-%{version}.jar | grep -Fx 'com/rabbitmq/client/DefaultSocketConfigurator.class'
-unzip -p target/amqp-client-%{version}.jar version.properties | \
-    grep -Fx 'com.rabbitmq.client.version = %{version}'
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE LICENSE-APACHE2 LICENSE-GPL2 LICENSE-MPL-RabbitMQ

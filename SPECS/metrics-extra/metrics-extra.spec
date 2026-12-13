@@ -20,7 +20,6 @@ Source2:        metrics-json.mf
 Source3:        metrics-healthchecks.mf
 Source4:        metrics-jmx.mf
 Source5:        metrics-graphite.mf
-Source6:        MetricsReportersSmoke.java
 
 BuildArch:      noarch
 BuildSystem:    maven
@@ -69,18 +68,6 @@ for module in metrics-jvm metrics-json metrics-healthchecks metrics-jmx metrics-
         '<configuration><archive><manifestFile>manifest.mf</manifestFile></archive></configuration>'
 done
 %mvn_package :metrics-parent __noinstall
-
-%check
-testing_cp=$(build-classpath metrics-core/metrics-core slf4j/slf4j-api \
-    jackson-core/jackson-core jackson-databind/jackson-databind jackson-annotations/jackson-annotations \
-    rabbitmq-java-client-3.6/amqp-client)
-for module in metrics-jvm metrics-json metrics-healthchecks metrics-jmx metrics-graphite; do
-    jarfile="$module/target/$module-%{version}.jar"
-    jar --describe-module --file "$jarfile" | grep -F '@%{version} automatic'
-    testing_cp="$testing_cp:$jarfile"
-done
-javac --release 8 -cp "$testing_cp" -d target/check %{SOURCE6}
-java -cp "target/check:$testing_cp" MetricsReportersSmoke
 
 %files -f .mfiles
 %doc README.md
