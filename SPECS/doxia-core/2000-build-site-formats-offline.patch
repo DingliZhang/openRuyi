@@ -1,7 +1,6 @@
 Subject: Build the Doxia engine and site formats offline
 
-Use the published generated Java for the document and FAQ models. Keep
-the descriptor generator and replace XMLUnit assertions with DOM equality.
+Keep the upstream Modello executions and Plexus component descriptors.
 Upstream: Downstream-only RPM build configuration.
 
 --- a/pom.xml
@@ -98,41 +97,6 @@ Upstream: Downstream-only RPM build configuration.
 -    </dependency>
 
    </dependencies>
-@@ -110,34 +100,4 @@
-         </executions>
-       </plugin>
--      <plugin>
--        <groupId>org.codehaus.modello</groupId>
--        <artifactId>modello-maven-plugin</artifactId>
--        <executions>
--          <execution>
--            <id>descriptor</id>
--            <phase>generate-sources</phase>
--            <goals>
--              <goal>java</goal>
--              <goal>xpp3-reader</goal>
--              <goal>xpp3-writer</goal>
--              <goal>xsd</goal>
--            </goals>
--          </execution>
--          <execution>
--            <id>docs</id>
--            <phase>pre-site</phase>
--            <goals>
--              <goal>xdoc</goal>
--              <goal>xsd</goal>
--            </goals>
--          </execution>
--        </executions>
--        <configuration>
--          <version>1.0.1</version>
--          <models>
--            <model>src/main/mdo/document.mdo</model>
--          </models>
--        </configuration>
--      </plugin>
-     </plugins>
-   </build>
 --- a/doxia-modules/doxia-module-apt/pom.xml
 +++ b/doxia-modules/doxia-module-apt/pom.xml
 @@ -47,14 +47,4 @@
@@ -167,32 +131,6 @@ Upstream: Downstream-only RPM build configuration.
 -    </dependency>
    </dependencies>
  </project>
---- a/doxia-modules/doxia-module-fml/pom.xml
-+++ b/doxia-modules/doxia-module-fml/pom.xml
-@@ -54,23 +54,4 @@
-   <build>
-     <plugins>
--      <plugin>
--        <groupId>org.codehaus.modello</groupId>
--        <artifactId>modello-maven-plugin</artifactId>
--        <executions>
--          <execution>
--            <id>descriptor</id>
--            <phase>generate-sources</phase>
--            <goals>
--              <goal>java</goal>
--            </goals>
--            <configuration>
--              <models>
--                <model>src/main/mdo/fml.mdo</model>
--              </models>
--              <version>1.0.0</version>
--            </configuration>
--          </execution>
--        </executions>
--      </plugin>
-     </plugins>
-   </build>
 --- a/doxia-modules/doxia-module-xdoc/pom.xml
 +++ b/doxia-modules/doxia-module-xdoc/pom.xml
 @@ -48,14 +48,4 @@

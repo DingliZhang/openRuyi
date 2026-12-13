@@ -16,11 +16,6 @@ URL:            https://maven.apache.org/doxia/
 VCS:            git:https://github.com/apache/maven-doxia.git
 #!RemoteAsset:  sha256:642f5646ff2cb9d7a9ca1f20897e6db96e6fc7985b0dfa7731e10b7126503c36
 Source0:        https://archive.apache.org/dist/maven/doxia/doxia-%{version}-source-release.zip
-# Generated Java sources for the upstream document and FAQ models.
-#!RemoteAsset:  sha256:06638861b211b307710abc5153edfe18b3173a190449b4a9b1a4d53a38bbeee8
-Source1:        https://maven.aliyun.com/repository/central/org/apache/maven/doxia/doxia-core/%{version}/doxia-core-%{version}-sources.jar
-#!RemoteAsset:  sha256:ad99a6d6ce0fece4a0ec1d09a84a1de6952dcd70a40d15a58b1142c7a18540b5
-Source2:        https://maven.aliyun.com/repository/central/org/apache/maven/doxia/doxia-module-fml/%{version}/doxia-module-fml-%{version}-sources.jar
 # XHTML validation fixtures cached by the tests.
 #!RemoteAsset:  sha256:c477851fac23a922dcfdbde97d2f8c3cdc6dbf3e5abc298b31b6601369e71d40
 Source3:        https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd
@@ -33,9 +28,9 @@ Source6:        https://www.w3.org/TR/xhtml1/DTD/xhtml-special.ent
 # Adapt the selected engine and site format modules to the system Maven tools.
 Patch2000:      2000-build-site-formats-offline.patch
 BuildArch:      noarch
-BuildSystem:    maven
 
-BuildOption(build):  -j -- -pl :doxia-core,:doxia-module-apt,:doxia-module-confluence,:doxia-module-docbook-simple,:doxia-module-fml,:doxia-module-xdoc,:doxia-module-xhtml,:doxia-module-xhtml5 -DjavaVersion=8 -Dmaven.compiler.release=8
+# The model generator's own integration dependencies include Doxia.
+BuildRequires:  javapackages-bootstrap
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.inject:guice)
 BuildRequires:  mvn(junit:junit)
@@ -75,9 +70,6 @@ find . -name pom.xml -exec sed -i 's/\r$//' {} +
 sed -i 's/\r$//' doxia-core/src/test/java/org/apache/maven/doxia/sink/impl/AbstractSinkTest.java
 %autopatch -p1
 
-unzip -q -n %{SOURCE1} 'org/apache/maven/doxia/document/*.java' -d doxia-core/src/main/java
-unzip -q -n %{SOURCE2} 'org/apache/maven/doxia/module/fml/model/*.java' \
-    -d doxia-modules/doxia-module-fml/src/main/java
 install -d target/xhtml-dtd
 install -pm 0644 %{SOURCE3} %{SOURCE4} %{SOURCE5} %{SOURCE6} target/xhtml-dtd/
 
@@ -88,8 +80,12 @@ for module in doxia-core doxia-modules/doxia-module-*; do
     install -Dpm 0644 NOTICE "$module/src/main/resources/META-INF/NOTICE"
 done
 
-%build -a
+%build
+%mvn_build -j -- -pl :doxia-core,:doxia-module-apt,:doxia-module-confluence,:doxia-module-docbook-simple,:doxia-module-fml,:doxia-module-xdoc,:doxia-module-xhtml,:doxia-module-xhtml5 -DjavaVersion=8 -Dmaven.compiler.release=8 -Dmaven.consumer.pom=false
 %mvn_artifact -Dtype=pom doxia-modules/pom.xml
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %doc README.md
