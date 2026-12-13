@@ -31,6 +31,8 @@ Source8:        asm-analysis.mf
 Source9:        asm-commons.mf
 Source10:       asm-util.mf
 Source11:       reactor-pom.xml
+#!RemoteAsset:  sha256:709472d69cf785d4b679eee0e6e0575d4b104476ddf35265ef1117e73c129cd4
+Source12:       https://maven.aliyun.com/repository/central/org/ow2/asm/asm-bom/%{version}/asm-bom-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -38,23 +40,27 @@ BuildSystem:    maven
 BuildOption(build):  -j -f -- -Dmaven.compiler.release=11 -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.ow2:ow2:pom:)
+Requires:       mvn(org.ow2:ow2:pom:)
 Obsoletes:      objectweb-asm-9.10 < 9.11
 
 %description
 ASM manipulates and analyzes Java class files. This package includes the
-ASM core, tree, analysis, commons and util modules.
+ASM core, tree, analysis, commons and util modules and their Maven BOM.
 
 %prep
 %autosetup -n asm-ASM_%{tagver}
 cp -p %{SOURCE11} pom.xml
+install -Dpm 0644 %{SOURCE12} asm-bom/pom.xml
 for module in asm asm-tree asm-analysis asm-commons asm-util; do
     cp -p "%{_sourcedir}/$module-%{version}.pom" "$module/pom.xml"
     cp -p "%{_sourcedir}/$module.mf" "$module/bundle.mf"
-    %pom_remove_parent "$module"
     %pom_add_plugin :maven-jar-plugin "$module" '<configuration><archive><manifestFile>bundle.mf</manifestFile></archive></configuration>'
 done
 %mvn_package :asm-reactor __noinstall
-%mvn_compat_version 'org.ow2.asm:*' "" %{version}
+# Already published Modulemaker, EasyMock and Byte Buddy RPMs require these two coordinates.
+%mvn_compat_version org.ow2.asm:asm "" %{version}
+%mvn_compat_version org.ow2.asm:asm-commons "" %{version}
 
 %build -a
 # Use ASM's release class-file pass and module descriptor generator.
