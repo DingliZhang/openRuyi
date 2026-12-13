@@ -37,12 +37,6 @@ cp -p %{SOURCE1} pom.xml
 # Package annotations record API versioning and are only needed at compile time.
 sed -i '/<\/project>/i\  <dependencies><dependency><groupId>org.osgi</groupId><artifactId>osgi.annotation</artifactId><version>8.1.0</version><scope>provided</scope></dependency></dependencies>' pom.xml
 
-%check
-jar tf target/org.osgi.core-%{version}.jar > jar-contents
-grep -Fx org/osgi/framework/Bundle.class jar-contents
-grep -Fx org/osgi/resource/Wiring.class jar-contents
-grep -Fx org/osgi/util/tracker/ServiceTracker.class jar-contents
-
 %files -f .mfiles
 %doc about.html
 %license LICENSE

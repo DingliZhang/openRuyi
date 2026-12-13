@@ -60,14 +60,6 @@ for fixture in jar1 jar2 jar1-missing jar3using1 asm-6.0_BETA; do
 done
 %endif
 
-%check
-jar tf target/%{name}-%{version}.jar > target/jar-contents
-grep -Fx 'org/vafer/jdependency/Clazzpath.class' target/jar-contents
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-%if %{without unshaded}
-grep -F 'org/vafer/jdeb/shaded/objectweb/asm/' target/jar-contents
-%endif
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt

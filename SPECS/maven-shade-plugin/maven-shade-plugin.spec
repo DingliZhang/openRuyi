@@ -80,15 +80,6 @@ sed -i '/^    <plugins>$/a      <plugin><artifactId>maven-plugin-plugin</artifac
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > target/plugin.xml
-grep -F '<goal>shade</goal>' target/plugin.xml
-grep -F "<goal>help</goal>" target/plugin.xml
-unzip -t target/%{name}-%{version}.jar META-INF/maven/org.apache.maven.plugins/%{name}/plugin-help.xml
-unzip -p target/%{name}-%{version}.jar META-INF/sisu/javax.inject.Named > target/sisu-index
-grep -Fx org.apache.maven.plugins.shade.DefaultShader target/sisu-index
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

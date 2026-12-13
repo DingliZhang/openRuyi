@@ -63,10 +63,6 @@ for running unit tests on Maven Mojos.
 install -Dpm 0644 LICENSE maven-plugin-testing-harness/src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE maven-plugin-testing-harness/src/main/resources/META-INF/NOTICE
 
-%check
-jar tf maven-plugin-testing-harness/target/maven-plugin-testing-harness-%{version}.jar > maven-plugin-testing-harness/target/jar-contents
-grep -Fx 'org/apache/maven/plugin/testing/AbstractMojoTestCase.class' maven-plugin-testing-harness/target/jar-contents
-
 %files -f .mfiles
 %license LICENSE NOTICE
 

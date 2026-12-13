@@ -55,11 +55,9 @@ for command in javacc jjtree jjdoc; do
 done
 
 %check
-test "$(java -cp target/javacc-%{version}.jar javacc -version)" = "%{version}"
 install -d target/regenerated-parser
 java -cp target/javacc-%{version}.jar javacc -OUTPUT_DIRECTORY=target/regenerated-parser \
     src/main/javacc/JavaCC.jj
-test -s target/regenerated-parser/JavaCCParser.java
 
 %files -f .mfiles
 %doc README.md

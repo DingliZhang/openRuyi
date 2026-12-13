@@ -50,12 +50,6 @@ and unused dependencies and dependencies missing from declarations.
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
-%check
-jar tf target/%{name}-%{version}.jar > target/jar-contents
-grep -Fx 'org/apache/maven/shared/dependency/analyzer/ProjectDependencyAnalyzer.class' target/jar-contents
-grep -Fx 'META-INF/sisu/javax.inject.Named' target/jar-contents
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

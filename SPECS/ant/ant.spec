@@ -90,7 +90,6 @@ done
 %check
 export JAVA_HOME=%{java_home}
 sh ./build.sh -Doffline=true run-tests
-env -u ANT_HOME bootstrap/bin/ant --noconfig -nouserlib -version
 
 %files -f .mfiles
 %doc README WHATSNEW

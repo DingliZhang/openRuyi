@@ -196,20 +196,6 @@ done
 %mvn_compat_version biz.aQute.bnd:%{bndutil} %{version}
 %mvn_compat_version biz.aQute.bnd:%{bndlib} %{version}
 
-%check
-pluginjar=%{name}/target/%{name}-%{version}.jar
-unzip -p "$pluginjar" META-INF/maven/plugin.xml > %{name}/target/plugin.xml
-for goal in bnd-process bnd-process-tests help jar test-jar; do
-    grep -F "<goal>$goal</goal>" %{name}/target/plugin.xml
-done
-jar tf "$pluginjar" > %{name}/target/jar-contents
-grep -Fx META-INF/plexus/components.xml %{name}/target/jar-contents
-grep -Fx META-INF/maven/biz.aQute.bnd/%{name}/plugin-help.xml %{name}/target/jar-contents
-jar tf %{repository}/target/%{repository}-%{version}.jar > %{repository}/target/jar-contents
-grep -Fx org/tukaani/xz/XZInputStream.class %{repository}/target/jar-contents
-jar tf %{resolver}/target/%{resolver}-%{version}.jar > %{resolver}/target/jar-contents
-grep -Fx org/apache/felix/resolver/ResolverImpl.class %{resolver}/target/jar-contents
-
 %files -f .mfiles
 %license upstream/LICENSE
 

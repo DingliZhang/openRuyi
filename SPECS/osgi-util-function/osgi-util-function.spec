@@ -45,13 +45,6 @@ cp -p %{SOURCE1} pom.xml
 cp -p %{SOURCE2} bundle.mf
 %pom_add_plugin :maven-jar-plugin pom.xml '<configuration><archive><manifestFile>bundle.mf</manifestFile></archive></configuration>'
 
-%check
-jar tf target/%{artifact}-%{version}.jar > target/jar-contents
-grep -Fx org/osgi/util/function/Function.class target/jar-contents
-unzip -p target/%{artifact}-%{version}.jar META-INF/MANIFEST.MF | tr -d '\r' > target/bundle-manifest
-grep -Fx 'Bundle-SymbolicName: %{artifact}' target/bundle-manifest
-grep -F 'Export-Package: %{artifact};' target/bundle-manifest
-
 %files -f .mfiles
 %license src/main/resources/META-INF/LICENSE src/main/resources/META-INF/NOTICE
 

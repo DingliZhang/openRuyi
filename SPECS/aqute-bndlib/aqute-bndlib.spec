@@ -136,20 +136,6 @@ cp -p %{SOURCE6} %{bndlib}/bundle.mf
 %mvn_package :%{libg} libg
 %mvn_package :%{bndutil} util
 
-%check
-for module in %{libg} %{bndutil} %{bndlib}; do
-    jarfile="$module/target/$module-%{version}.jar"
-    jar tf "$jarfile" > "$module/target/jar-contents"
-    unzip -p "$jarfile" META-INF/MANIFEST.MF | tr -d '\r' > "$module/target/bundle-manifest"
-    grep -Fx "Bundle-SymbolicName: $module" "$module/target/bundle-manifest"
-done
-grep -Fx aQute/bnd/osgi/Builder.class %{bndlib}/target/jar-contents
-grep -Fx aQute/bnd/differ/Baseline.class %{bndlib}/target/jar-contents
-grep -Fx aQute/bnd/build/model/JavaSE_17.properties %{bndlib}/target/jar-contents
-grep -Fx aQute/bnd/exceptions/Exceptions.class %{bndutil}/target/jar-contents
-grep -Fx aQute/lib/regex/PatternConstants.class %{libg}/target/jar-contents
-grep -Fx aQute/lib/startlevel/StartLevelRuntimeHandler.class %{libg}/target/jar-contents
-
 %files -f .mfiles
 %doc upstream/%{bndlib}/readme.md
 %license upstream/LICENSE

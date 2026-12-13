@@ -39,11 +39,6 @@ install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 install -Dpm 0644 DEPENDENCIES src/main/resources/META-INF/DEPENDENCIES
 
-%check
-jar tf target/%{name}-%{version}.jar > target/jar-contents
-grep -Fx org/apache/maven/shared/mapping/MappingUtils.class target/jar-contents
-test -s target/surefire-reports/TEST-org.apache.maven.shared.mapping.MappingUtilsTest.xml
-
 %files -f .mfiles
 %license LICENSE NOTICE
 

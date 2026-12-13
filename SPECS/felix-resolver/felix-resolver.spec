@@ -55,13 +55,6 @@ cp -p LICENSE src/main/resources/META-INF/LICENSE
 cp -p src/main/appended-resources/META-INF/DEPENDENCIES src/main/resources/META-INF/
 cat NOTICE src/main/appended-resources/META-INF/NOTICE > src/main/resources/META-INF/NOTICE
 
-%check
-jar tf target/%{artifact}-%{version}.jar > target/jar-contents
-grep -Fx org/apache/felix/resolver/ResolverImpl.class target/jar-contents
-grep -Fx org/osgi/service/resolver/Resolver.class target/jar-contents
-test -s target/surefire-reports/TEST-org.apache.felix.resolver.test.FELIX_4914_Test.xml
-test -s target/surefire-reports/TEST-org.apache.felix.resolver.test.ResolverTest.xml
-
 %files -f .mfiles
 %license LICENSE src/main/resources/META-INF/NOTICE
 

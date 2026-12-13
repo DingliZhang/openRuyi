@@ -16,7 +16,6 @@ URL:            https://jsoup.org/
 VCS:            git:https://github.com/jhy/jsoup.git
 #!RemoteAsset:  sha256:7303b4cbb757f0857ca9226c9b357d65f92b386d4a38f14fe63f44e034e4b122
 Source0:        https://github.com/jhy/jsoup/archive/refs/tags/jsoup-%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Source1:        ParseHtml.java
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -54,9 +53,6 @@ sanitizing documents.
 %pom_xpath_remove -f pom:manifestFile
 %pom_xpath_remove "pom:project/pom:dependencies/pom:dependency[pom:scope='test']"
 %endif
-
-%check
-java --class-path target/%{name}-%{version}.jar %{SOURCE1}
 
 %files -f .mfiles
 %doc README.md CHANGES

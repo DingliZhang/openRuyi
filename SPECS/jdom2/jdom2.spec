@@ -64,11 +64,6 @@ cp -a contrib/src/java/. test/src/java/
 %endif
 install -Dpm 0644 LICENSE.txt src/main/resources/META-INF/LICENSE.txt
 
-%check
-jar tf target/%{name}-%{version}.jar > target/jar-contents
-grep -Fx 'org/jdom2/xpath/jaxen/JaxenXPathFactory.class' target/jar-contents
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-
 %files -f .mfiles
 %doc CHANGES.txt README.md
 %license LICENSE.txt

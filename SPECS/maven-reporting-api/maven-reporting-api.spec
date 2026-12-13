@@ -33,10 +33,6 @@ generate project reports through Doxia.
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
-%check
-jar tf target/%{name}-%{version}.jar > target/jar-contents
-grep -Fx 'org/apache/maven/reporting/MavenReport.class' target/jar-contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

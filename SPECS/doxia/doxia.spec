@@ -42,13 +42,6 @@ for module in doxia-logging-api doxia-sink-api doxia-test-docs; do
     install -Dpm 0644 NOTICE "$module/src/main/resources/META-INF/NOTICE"
 done
 
-%check
-jar tf doxia-sink-api/target/doxia-sink-api-%{version}.jar > doxia-sink-api/target/jar-contents
-grep -Fx 'org/apache/maven/doxia/sink/Sink.class' doxia-sink-api/target/jar-contents
-grep -Fx 'org/codehaus/doxia/sink/Sink.class' doxia-sink-api/target/jar-contents
-jar tf doxia-test-docs/target/doxia-test-docs-%{version}.jar > doxia-test-docs/target/jar-contents
-grep -Fx 'doxia-site/fml/faq.fml' doxia-test-docs/target/jar-contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

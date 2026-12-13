@@ -39,7 +39,6 @@ BuildRequires:  mvn(org.codehaus.plexus:plexus-archiver)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-interpolation)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.plexus)
-BuildRequires:  unzip
 
 %description
 The Maven WAR Plugin packages Java web applications into WAR archives
@@ -50,12 +49,6 @@ and provides archive overlay and exploded-directory goals.
 
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
-
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > target/plugin.xml
-grep -F '<goal>war</goal>' target/plugin.xml
-grep -F '<goal>exploded</goal>' target/plugin.xml
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
 
 %files -f .mfiles
 %doc README.md

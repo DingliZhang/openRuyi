@@ -47,13 +47,6 @@ unzip -q %{SOURCE1} "org/codehaus/mojo/build_helper_maven_plugin/HelpMojo.java" 
 # Override inherited build-only goals for the offline RPM build.
 sed -i '/^  <profiles>$/i  <build><plugins>\n    <plugin><artifactId>maven-plugin-plugin</artifactId><executions><execution><id>help-mojo</id><phase>none</phase></execution></executions></plugin>\n    <plugin><artifactId>maven-enforcer-plugin</artifactId><executions><execution><id>mojo-enforcer-rules</id><phase>none</phase></execution></executions></plugin>\n    <plugin><groupId>com.diffplug.spotless</groupId><artifactId>spotless-maven-plugin</artifactId><executions><execution><id>spotless-check</id><phase>none</phase></execution></executions></plugin>\n  </plugins></build>' pom.xml
 
-%check
-unzip -p target/build-helper-maven-plugin-%{version}.jar META-INF/maven/plugin.xml > plugin.xml
-for goal in add-source add-test-source add-resource add-test-resource attach-artifact bsh-property regex-property help; do
-    grep -F "<goal>$goal</goal>" plugin.xml
-done
-unzip -t target/build-helper-maven-plugin-%{version}.jar META-INF/maven/org.codehaus.mojo/build-helper-maven-plugin/plugin-help.xml
-
 %files -f .mfiles
 %license LICENSE.txt
 

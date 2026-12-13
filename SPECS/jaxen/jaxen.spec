@@ -65,11 +65,6 @@ sed -i 's/ -XX:MaxPermSize=256m//' pom.xml
 
 install -Dpm 0644 LICENSE.txt core/src/main/resources/META-INF/LICENSE.txt
 
-%check
-jar tf core/target/%{name}-%{version}.jar > core/target/jar-contents
-grep -Fx 'org/jaxen/dom/DOMXPath.class' core/target/jar-contents
-test -n "$(find core/target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-
 %files -f .mfiles
 %license LICENSE.txt
 

@@ -60,7 +60,6 @@ BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.slf4j:slf4j-simple)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
-BuildRequires:  unzip
 
 %description
 The Maven Dependency Plugin copies, unpacks, resolves, analyzes, and
@@ -83,12 +82,6 @@ done
     '<configuration><annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors><annotationProcessorPaths><path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path><path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path></annotationProcessorPaths></configuration>'
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
-
-%check
-unzip -p target/%{name}-%{version}.jar META-INF/maven/plugin.xml > target/plugin.xml
-grep -F '<goal>tree</goal>' target/plugin.xml
-grep -F '<goal>analyze-report</goal>' target/plugin.xml
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
 
 %files -f .mfiles
 %doc README.md

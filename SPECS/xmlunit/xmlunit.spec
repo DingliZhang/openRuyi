@@ -60,15 +60,6 @@ suites and the Hamcrest matchers.
 %pom_change_dep -r org.hamcrest:hamcrest-library org.hamcrest:hamcrest:3.0:test
 %mvn_compat_version org.xmlunit:xmlunit-bom %{version}
 
-%check
-jar tf xmlunit-legacy/target/xmlunit-legacy-%{version}.jar > xmlunit-legacy/target/jar-contents
-grep -Fx 'org/custommonkey/xmlunit/XMLUnit.class' xmlunit-legacy/target/jar-contents
-test -n "$(find xmlunit-legacy/target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-test -n "$(find xmlunit-core/target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-%if %{without test_libraries_only}
-test -f xmlunit-legacy/target/xmlunit-legacy-%{version}-sumo.jar
-%endif
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE

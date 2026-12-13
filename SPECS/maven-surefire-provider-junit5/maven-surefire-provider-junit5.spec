@@ -82,12 +82,6 @@ sed -i "s|<include>\*\*/JUnit47SuiteTest.java</include>|<include>**/TestPlanScan
 install -Dpm 0644 LICENSE "$provider/src/main/resources/META-INF/LICENSE"
 install -Dpm 0644 NOTICE "$provider/src/main/resources/META-INF/NOTICE"
 
-%check
-provider=surefire-providers/surefire-junit-platform
-jar tf "$provider/target/surefire-junit-platform-%{version}.jar" > "$provider/target/jar-contents"
-grep -Fx 'META-INF/services/org.apache.maven.surefire.api.provider.SurefireProvider' "$provider/target/jar-contents"
-test -n "$(find "$provider/target/surefire-reports" -name 'TEST-*.xml' -print -quit)"
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

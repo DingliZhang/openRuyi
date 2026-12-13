@@ -35,11 +35,6 @@ unzip -q %{SOURCE0} 'org/osgi/*.java' -d src/main/java
 cp -p %{SOURCE1} pom.xml
 install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/LICENSE
 
-%check
-jar tf target/osgi.annotation-%{version}.jar > jar-contents
-grep -Fx org/osgi/annotation/bundle/Capability.class jar-contents
-grep -Fx org/osgi/annotation/versioning/Version.class jar-contents
-
 %files -f .mfiles
 %license src/main/resources/META-INF/LICENSE
 

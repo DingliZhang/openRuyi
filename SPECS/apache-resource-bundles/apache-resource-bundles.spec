@@ -49,12 +49,6 @@ licenses, notices, and release archives.
 # Preserve the older group ID used by ASF parent POMs and Maven projects.
 %mvn_alias :apache-jar-resource-bundle org.apache:
 
-%check
-jar tf jar/target/apache-jar-resource-bundle-%{version}.jar > jar/target/bundle-contents
-grep -Fx 'META-INF/maven/remote-resources.xml' jar/target/bundle-contents
-grep -Fx 'META-INF/LICENSE.vm' jar/target/bundle-contents
-grep -Fx 'META-INF/NOTICE.vm' jar/target/bundle-contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

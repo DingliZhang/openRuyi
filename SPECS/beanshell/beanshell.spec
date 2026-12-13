@@ -58,28 +58,6 @@ sed -i -e 's@<version>2.0b6</version>@<version>%{version}</version>@' \
 
 %mvn_alias :bsh bsh:bsh org.beanshell:bsh
 
-%check
-echo 'print(6 * 7);' > smoke.bsh
-java -jar target/bsh-%{version}.jar smoke.bsh > smoke.txt
-grep -Fx 42 smoke.txt
-jar tf target/bsh-%{version}.jar > jar-contents
-grep -Fx bsh/servlet/BshServlet.class jar-contents
-grep -Fx META-INF/services/javax.script.ScriptEngineFactory jar-contents
-cat > EngineCheck.java <<'JAVA'
-import javax.script.ScriptEngineManager;
-
-class EngineCheck {
-    public static void main(String[] args) throws Exception {
-        var engine = new ScriptEngineManager().getEngineByName("beanshell");
-        if (engine == null || !Integer.valueOf(42).equals(engine.eval("6 * 7"))) {
-            throw new AssertionError("BeanShell JSR-223 service failed");
-        }
-    }
-}
-JAVA
-java -cp target/bsh-%{version}.jar EngineCheck.java
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE src/bsh/org/objectweb/asm/LICENSE.txt

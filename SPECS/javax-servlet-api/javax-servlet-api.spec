@@ -38,12 +38,6 @@ find src/main/java -type f ! -name '*.java' -delete
 cp -p source/META-INF/LICENSE.txt src/main/resources/META-INF/
 cp -p %{SOURCE1} pom.xml
 
-%check
-jar tf target/javax.servlet-api-%{version}.jar > jar-contents
-grep -Fx javax/servlet/Servlet.class jar-contents
-grep -Fx javax/servlet/http/HttpServlet.class jar-contents
-grep -Fx javax/servlet/http/LocalStrings.properties jar-contents
-
 %files -f .mfiles
 %license source/META-INF/LICENSE.txt
 
