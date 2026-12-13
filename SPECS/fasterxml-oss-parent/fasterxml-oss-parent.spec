@@ -41,9 +41,8 @@ other FasterXML libraries. Each release keeps its own Maven coordinates.
 cp -p oss-parent-oss-parent-56/NOTICE NOTICE-56
 
 %build
-for v in 56 %{version}; do
-    %mvn_compat_version "com.fasterxml:oss-parent:pom:$v" "$v"
-done
+%mvn_compat_version com.fasterxml:oss-parent:pom:56 56
+%mvn_compat_version com.fasterxml:oss-parent:pom:%{version} "" %{version}
 %mvn_artifact -Dtype=pom oss-parent-oss-parent-56/pom.xml
 %mvn_artifact -Dtype=pom pom.xml
 
