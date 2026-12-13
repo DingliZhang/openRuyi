@@ -43,10 +43,10 @@ BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
 BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-logging-api) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-test-docs) = %{version}
-BuildRequires:  mvn(org.apache.maven.doxia:doxia:pom:) = %{version}
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-logging-api)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia-test-docs)
+BuildRequires:  mvn(org.apache.maven.doxia:doxia:pom:)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:34)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-component-annotations)
