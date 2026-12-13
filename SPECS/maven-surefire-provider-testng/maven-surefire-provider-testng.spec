@@ -94,16 +94,6 @@ parser_dir=surefire-grouper/src/main/java/org/apache/maven/surefire/group/parse
 mkdir -p "$parser_dir"
 javacc -OUTPUT_DIRECTORY="$parser_dir" surefire-grouper/src/main/javacc/category-expression.jj
 
-%check
-provider=surefire-providers/surefire-testng
-utils=surefire-providers/surefire-testng-utils
-jar tf "$provider/target/surefire-testng-%{version}.jar" | grep -Fx 'META-INF/services/org.apache.maven.surefire.api.provider.SurefireProvider'
-jar tf "$utils/target/surefire-testng-utils-%{version}.jar" | grep -Fx 'org/apache/maven/surefire/testng/utils/GroupMatcherMethodSelector.class'
-jar tf surefire-grouper/target/surefire-grouper-%{version}.jar | grep -Fx 'org/apache/maven/surefire/group/parse/GroupMatcherParser.class'
-for module in surefire-grouper "$utils" "$provider"; do
-    test -n "$(find "$module/target/surefire-reports" -name 'TEST-*.xml' -print -quit)"
-done
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE

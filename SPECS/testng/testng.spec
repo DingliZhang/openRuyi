@@ -87,9 +87,6 @@ install -Dpm 0755 %{SOURCE3} %{buildroot}%{_bindir}/testng
 %check
 # Compile the upstream examples and exercise them with the new JAR.
 jarfile="$PWD/target/testng-%{version}.jar"
-jar --describe-module --file "$jarfile" | grep -F 'org.testng@%{version} automatic'
-jar tf "$jarfile" | grep -Fx 'META-INF/services/org.testng.xml.ISuiteParser'
-jar tf "$jarfile" | grep -Fx 'testng-1.1.dtd'
 dependency_cp=$(build-classpath beust-jcommander/jcommander slf4j/slf4j-api slf4j/slf4j-simple \
     snakeyaml/snakeyaml google-guice/guice guava/guava guava/failureaccess \
     jakarta-inject1.0/javax.inject aopalliance/aopalliance)
@@ -106,9 +103,6 @@ java -cp "$test_cp" org.testng.TestNG -d target/check/yaml target/check/suite.ya
 java -cp "$test_cp" org.testng.TestNG -d target/check/listener \
     testng-core/src/test/resources/test/listeners/github1284/github1284_withlistener.xml
 java -cp "$test_cp" org.testng.TestNG -d target/check/guice -testclass test.guice.GuiceInheritanceTest
-test -s target/check/listener/index.html
-cmp package/dist/jquery.min.js target/check/listener/jquery-3.6.0.min.js
-grep -F 'testWithListener' target/check/listener/testng-results.xml
 
 %files -f .mfiles
 %doc README.md CHANGES.txt

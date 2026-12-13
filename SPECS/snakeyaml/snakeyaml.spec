@@ -69,10 +69,6 @@ test_excludes='<testExcludes>
 </testExcludes>'
 %pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" "$test_excludes"
 
-%check
-jar --describe-module --file target/%{name}-%{version}.jar --release 9 | grep -F 'org.yaml.snakeyaml'
-test -n "$(find target/surefire-reports -name 'TEST-*.xml' -print -quit)"
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt

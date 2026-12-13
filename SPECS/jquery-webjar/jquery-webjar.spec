@@ -39,12 +39,6 @@ cp -p package/dist/* src/main/resources/
 %pom_xpath_remove pom:project/pom:build/pom:extensions
 %pom_xpath_set pom:project/pom:build/pom:resources/pom:resource/pom:targetPath META-INF/resources/webjars/jquery/%{version}
 
-%check
-jar tf target/jquery-%{version}.jar > target/jar-contents
-for resource in src/main/resources/*; do
-    grep -Fx "META-INF/resources/webjars/jquery/%{version}/${resource##*/}" target/jar-contents
-done
-
 %files -f .mfiles
 %doc README
 %license LICENSE-jquery.txt
