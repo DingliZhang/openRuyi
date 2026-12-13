@@ -1,0 +1,70 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: biz.aQute.resolve
+Bundle-Copyright: Copyright (c) aQute SARL (2000, 2022) and others. Al
+ l Rights Reserved.
+Bundle-Developers: pkriens; email=Peter.Kriens@aQute.biz; name="Peter
+  Kriens"; organization=Bndtools; organizationUrl=https://github.com/b
+ ndtools; roles="architect,developer"; timezone=1, bjhargrave; name="B
+ J Hargrave"; email="bj@hargrave.dev"; url="https://github.com/bjhargr
+ ave"; organization="IBM"; organizationUrl="https://developer.ibm.com"
+ ; roles="developer"; timezone="America/New_York", rotty3000; name="Ra
+ y Augé"; email="raymond.auge@liferay.com"; url="https://rotty3000.gi
+ thub.io"; organization="Liferay Inc."; organizationUrl="https://www.l
+ iferay.com"; roles="developer"; timezone="America/New_York"
+Bundle-DocURL: https://bnd.bndtools.org/
+Bundle-License: "(Apache-2.0 OR EPL-2.0)";description="This program an
+ d the accompanying materials are made available under the terms of th
+ e Apache License, Version 2.0, or the Eclipse Public License 2.0.";li
+ nk="https://opensource.org/licenses/Apache-2.0,https://opensource.org
+ /licenses/EPL-2.0"
+Bundle-ManifestVersion: 2
+Bundle-Name: biz.aQute.resolve
+Bundle-SCM: url=https://github.com/bndtools/bnd,connection=scm:git:htt
+ ps://github.com/bndtools/bnd.git,developerConnection=scm:git:git@gith
+ ub.com:bndtools/bnd.git,tag=6.4.0
+Bundle-SymbolicName: biz.aQute.resolve
+Bundle-Vendor: Bndtools https://bndtools.org/
+Bundle-Version: 6.4.0.202211291949
+Export-Package: biz.aQute.resolve;version="8.2.0";bnd-plugins=true;use
+ s:="aQute.bnd.build,aQute.bnd.build.model,aQute.bnd.build.model.claus
+ es,aQute.bnd.build.model.conversions,aQute.bnd.help.instructions,aQut
+ e.bnd.osgi,aQute.bnd.osgi.repository,aQute.bnd.osgi.resource,aQute.bn
+ d.result,aQute.bnd.service,aQute.bnd.service.resolve.hook,aQute.bnd.u
+ til.dto,aQute.bnd.version,aQute.service.reporter,org.osgi.framework,o
+ rg.osgi.resource,org.osgi.service.log,org.osgi.service.repository,org
+ .osgi.service.resolver"
+Import-Package: aQute.bnd.annotation.plugin;version="[1.1,2)",aQute.bn
+ d.build;version="[4.4,5)",aQute.bnd.build.model;version="[4.2,5)",aQu
+ te.bnd.build.model.clauses;version="[2.5,3)",aQute.bnd.build.model.co
+ nversions;version="[1.2,2)",aQute.bnd.deployer.repository;version="[4
+ .3,5)",aQute.bnd.exceptions;version="[3.0,4)",aQute.bnd.header;versio
+ n="[2.5,3)",aQute.bnd.help;version="[1.4,2)",aQute.bnd.help.instructi
+ ons;version="[1.5,2)",aQute.bnd.http;version="[1.6,2)",aQute.bnd.osgi
+ ;version="[5.6,6)",aQute.bnd.osgi.repository;version="[3.0,4)",aQute.
+ bnd.osgi.resource;version="[4.3,5)",aQute.bnd.repository.osgi;version
+ ="[1.1,2)",aQute.bnd.result;version="[2.0,3)",aQute.bnd.service;versi
+ on="[4.7,5)",aQute.bnd.service.export;version="[1.0,2)",aQute.bnd.ser
+ vice.resolve.hook;version="[1.0,2)",aQute.bnd.unmodifiable;version="[
+ 2.1,3)",aQute.bnd.util.dto;version="[1.0,2)",aQute.bnd.version;versio
+ n="[2.2,3)",aQute.service.reporter;version="[1.2,2)",org.osgi.framewo
+ rk;version="[1.8,2)",org.osgi.resource;version="[1.0,2)",org.osgi.ser
+ vice.log;version="[1.3,2)",org.osgi.service.repository;version="[1.1,
+ 2)",org.osgi.service.resolver;version="[1.1,1.2)",org.slf4j;version="
+ [1.7,2)"
+Private-Package: biz.aQute.resolve.obr.plugin,org.apache.felix.resolve
+ r,org.apache.felix.resolver.reason;version="1.0.0",org.apache.felix.r
+ esolver.util,aQute.lib.collections;version="4.2.0",aQute.lib.converte
+ r;version="2.4.0",aQute.lib.dot;version="1.0.0",aQute.lib.io;version=
+ "4.3.0",aQute.lib.json;version="3.4.0",aQute.lib.justif;version="1.1.
+ 0",aQute.lib.strings;version="1.12.0",aQute.lib.utf8properties;versio
+ n="4.1.0",aQute.libg.cryptography;version="1.3.0",aQute.libg.generics
+ ;version="1.0.1",aQute.libg.tarjan;version="1.0",aQute.libg.tuple;ver
+ sion="1.0",aQute.lib.base64;version="1.3.0",aQute.lib.date;version="1
+ .0.0",aQute.lib.fileset;version="3.3.0",aQute.lib.hex;version="1.4.0"
+ ,aQute.lib.stringrover;version="1.2.0",aQute.libg.glob;version="1.6.0
+ ",aQute.libg.qtokens;version="1.3.0"
+Provide-Capability: bnd.external.plugin;implementation="biz.aQute.reso
+ lve.obr.plugin.ObrExporter";bnd.external.plugin="OBR Exporter"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+SPDX-License-Identifier: Apache-2.0 OR EPL-2.0
+SPDX-FileCopyrightText: aQute SARL and contributors

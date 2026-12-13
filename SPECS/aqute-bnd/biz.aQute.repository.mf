@@ -1,0 +1,132 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: biz.aQute.repository
+Bundle-Copyright: Copyright (c) aQute SARL (2000, 2022) and others. Al
+ l Rights Reserved.
+Bundle-Developers: pkriens; email=Peter.Kriens@aQute.biz; name="Peter
+  Kriens"; organization=Bndtools; organizationUrl=https://github.com/b
+ ndtools; roles="architect,developer"; timezone=1, bjhargrave; name="B
+ J Hargrave"; email="bj@hargrave.dev"; url="https://github.com/bjhargr
+ ave"; organization="IBM"; organizationUrl="https://developer.ibm.com"
+ ; roles="developer"; timezone="America/New_York", rotty3000; name="Ra
+ y Augé"; email="raymond.auge@liferay.com"; url="https://rotty3000.gi
+ thub.io"; organization="Liferay Inc."; organizationUrl="https://www.l
+ iferay.com"; roles="developer"; timezone="America/New_York"
+Bundle-DocURL: https://bnd.bndtools.org/
+Bundle-License: "(Apache-2.0 OR EPL-2.0)";description="This program an
+ d the accompanying materials are made available under the terms of th
+ e Apache License, Version 2.0, or the Eclipse Public License 2.0.";li
+ nk="https://opensource.org/licenses/Apache-2.0,https://opensource.org
+ /licenses/EPL-2.0"
+Bundle-ManifestVersion: 2
+Bundle-Name: biz.aQute.repository
+Bundle-SCM: url=https://github.com/bndtools/bnd,connection=scm:git:htt
+ ps://github.com/bndtools/bnd.git,developerConnection=scm:git:git@gith
+ ub.com:bndtools/bnd.git,tag=6.4.0
+Bundle-SymbolicName: biz.aQute.repository
+Bundle-Vendor: Bndtools https://bndtools.org/
+Bundle-Version: 6.4.0.202211291949
+Export-Package: aQute.bnd.deployer.http;version="1.0.1";bnd-plugins=tr
+ ue;uses:="aQute.bnd.annotation.plugin,aQute.bnd.service,aQute.bnd.ser
+ vice.url,aQute.service.reporter",aQute.p2.api;version="1.4.0";uses:="
+ aQute.bnd.util.dto,org.osgi.framework",aQute.bnd.deployer.repository;
+ version="4.3";bnd-plugins=true;uses:="aQute.bnd.annotation.plugin,aQu
+ te.bnd.deployer.repository.api,aQute.bnd.osgi.repository,aQute.bnd.re
+ pository.osgi,aQute.bnd.service,aQute.bnd.service.progress,aQute.bnd.
+ service.url,aQute.bnd.version,aQute.service.reporter,org.osgi.framewo
+ rk,org.osgi.resource,org.osgi.service.coordinator,org.osgi.service.lo
+ g,org.osgi.service.repository",aQute.bnd.deployer.repository.api;vers
+ ion="2.0";uses:="aQute.bnd.service,org.osgi.resource,org.osgi.service
+ .log",aQute.bnd.deployer.repository.providers;version="2.1";bnd-plugi
+ ns=true;uses:="aQute.bnd.deployer.repository.api,aQute.bnd.service,or
+ g.osgi.service.log",aQute.bnd.repository.maven.provider;version="1.10
+ .0";bnd-plugins=true;uses:="aQute.bnd.annotation.plugin,aQute.bnd.bui
+ ld,aQute.bnd.osgi,aQute.bnd.osgi.repository,aQute.bnd.service,aQute.b
+ nd.service.maven,aQute.bnd.service.release,aQute.bnd.service.reposito
+ ry,aQute.bnd.util.dto,aQute.bnd.version,aQute.maven.api,aQute.service
+ .reporter,org.osgi.resource",aQute.bnd.repository.p2.provider;version
+ ="1.3.1";bnd-plugins=true;uses:="aQute.bnd.annotation.plugin,aQute.bn
+ d.osgi.repository,aQute.bnd.service,aQute.bnd.version,aQute.service.r
+ eporter,org.osgi.resource",aQute.bnd.repository.maven.pom.provider;ve
+ rsion="2.1.0";bnd-plugins=true;uses:="aQute.bnd.annotation.plugin,aQu
+ te.bnd.osgi.repository,aQute.bnd.service,aQute.bnd.service.repository
+ ,aQute.bnd.version,aQute.maven.api,aQute.service.reporter,org.osgi.re
+ source",aQute.bnd.repository.osgi;version="1.1.1";bnd-plugins=true;us
+ es:="aQute.bnd.annotation.plugin,aQute.bnd.osgi.repository,aQute.bnd.
+ service,aQute.bnd.service.repository,aQute.bnd.version,aQute.service.
+ reporter,org.osgi.resource",aQute.bnd.repository.fileset;version="1.1
+ .0";bnd-plugins=true;uses:="aQute.bnd.osgi.repository,aQute.bnd.servi
+ ce,aQute.bnd.version,aQute.service.reporter,org.osgi.resource",aQute.
+ maven.api;version="1.8.0";uses:="aQute.bnd.util.dto,aQute.bnd.version
+ ,aQute.maven.provider,org.osgi.util.promise",aQute.maven.dto;version=
+ "1.0";uses:="aQute.bnd.util.dto,aQute.bnd.version",aQute.maven.nexus.
+ provider;version="1.5.0";uses:="aQute.bnd.http,aQute.bnd.result,aQute
+ .bnd.service.url,aQute.bnd.util.dto,org.osgi.dto",aQute.maven.provide
+ r;version="2.5";uses:="aQute.bnd.http,aQute.bnd.service.url,aQute.bnd
+ .util.dto,aQute.bnd.version,aQute.maven.api,aQute.service.reporter,or
+ g.osgi.util.promise,org.w3c.dom",aQute.bnd.deployer.obr;bnd-plugins=t
+ rue;version="6.4.0",aQute.bnd.deployer.repository.wrapper;bnd-plugins
+ =true;version="6.4.0"
+Import-Package: aQute.bnd.annotation.plugin;version="[1.1,2)",aQute.bn
+ d.build;version="[4.4,5)",aQute.bnd.deployer.repository.api;version="
+ [2.0,3)",aQute.bnd.exceptions;version="[3.0,4)",aQute.bnd.filerepo;ve
+ rsion="[1.0,2)",aQute.bnd.header;version="[2.5,3)",aQute.bnd.http;ver
+ sion="[1.6,2)",aQute.bnd.maven;version="[3.3,4)",aQute.bnd.memoize;ve
+ rsion="[2.0,3)",aQute.bnd.osgi;version="[5.6,6)",aQute.bnd.osgi.repos
+ itory;version="[3.0,4)",aQute.bnd.osgi.resource;version="[4.3,5)",aQu
+ te.bnd.result;version="[2.0,3)",aQute.bnd.service;version="[4.7,5)",a
+ Qute.bnd.service.clipboard;version="[1.0,2)",aQute.bnd.service.maven;
+ version="[1.0,2)",aQute.bnd.service.progress;version="[1.3,1.4)",aQut
+ e.bnd.service.release;version="[1.0,2)",aQute.bnd.service.repository;
+ version="[1.6,2)",aQute.bnd.service.url;version="[1.5,2)",aQute.bnd.s
+ tream;version="[1.3,2)",aQute.bnd.unmodifiable;version="[2.1,3)",aQut
+ e.bnd.util.dto;version="[1.0,2)",aQute.bnd.util.repository;version="[
+ 2.1,3)",aQute.bnd.version;version="[2.2,3)",aQute.p2.api;version="[1.
+ 4,2)",aQute.service.reporter;version="[1.2,2)",javax.net.ssl,javax.xm
+ l.namespace,javax.xml.parsers,javax.xml.stream,javax.xml.transform,ja
+ vax.xml.xpath,org.osgi.dto;version="[1.0,2)",org.osgi.framework;versi
+ on="[1.8,2)",org.osgi.resource;version="[1.0,2)",org.osgi.service.coo
+ rdinator;version="[1.0,2)",org.osgi.service.log;version="[1.3,2)",org
+ .osgi.service.repository;version="[1.1,1.2)",org.osgi.util.function;v
+ ersion="[1.2,2)",org.osgi.util.promise;version="[1.2,2)",org.slf4j;ve
+ rsion="[1.7,2)",org.w3c.dom,org.xml.sax
+Private-Package: aQute.p2.provider;version="1.0.0",aQute.p2.packed,aQu
+ te.lib.base64;version="1.3.0",aQute.lib.collections;version="4.2.0",a
+ Qute.lib.converter;version="2.4.0",aQute.lib.date;version="1.0.0",aQu
+ te.lib.filter;version="1.2.0",aQute.lib.getopt;version="3.0.1",aQute.
+ lib.hex;version="1.4.0",aQute.lib.io;version="4.3.0",aQute.lib.string
+ s;version="1.12.0",aQute.lib.tag;version="1.4",aQute.lib.utf8properti
+ es;version="4.1.0",aQute.lib.xml;version="1.0.0",aQute.lib.zip;versio
+ n="1.2.0",aQute.libg.command;version="3.3.0",aQute.libg.cryptography;
+ version="1.3.0",aQute.libg.generics;version="1.0.1",aQute.libg.glob;v
+ ersion="1.6.0",aQute.libg.gzip;version="1.0.0",aQute.libg.reporter.sl
+ f4j;version="1.6.0",aQute.libg.uri;version="3.5.0",org.tukaani.xz,aQu
+ te.configurable;version="2.0.0",aQute.lib.fileset;version="3.3.0",aQu
+ te.lib.hierarchy;version="1.0.0",aQute.lib.justif;version="1.1.0",aQu
+ te.lib.markdown;version="3.2.0",aQute.lib.stringrover;version="1.2.0"
+ ,aQute.libg.qtokens;version="1.3.0",aQute.libg.reporter;version="1.5.
+ 1",aQute.libg.tuple;version="1.0",org.tukaani.xz.check,org.tukaani.xz
+ .common,org.tukaani.xz.delta,org.tukaani.xz.index,org.tukaani.xz.lz,o
+ rg.tukaani.xz.lzma,org.tukaani.xz.rangecoder,org.tukaani.xz.simple,aQ
+ ute.libg.ints;version="1.0.0"
+Provide-Capability: bnd.external.plugin;implementation="aQute.bnd.depl
+ oyer.http.HttpBasicAuthURLConnector";bnd.external.plugin=urlconnector
+ ;parameters="aQute.bnd.deployer.http.HttpBasicAuthURLConnector$Config
+ ";hide=true,bnd.external.plugin;implementation="aQute.bnd.deployer.re
+ pository.LocalIndexedRepo";bnd.external.plugin=LocalIndexedRepo;param
+ eters="aQute.bnd.deployer.repository.LocalIndexedRepo$Config",bnd.ext
+ ernal.plugin;implementation="aQute.bnd.repository.maven.pom.provider.
+ BndPomRepository";bnd.external.plugin=BndPomRepository;parameters="aQ
+ ute.bnd.repository.maven.pom.provider.PomConfiguration",bnd.external.
+ plugin;implementation="aQute.bnd.repository.maven.provider.MavenBndRe
+ pository";bnd.external.plugin=MavenBndRepository;parameters="aQute.bn
+ d.repository.maven.provider.Configuration",bnd.external.plugin;implem
+ entation="aQute.bnd.repository.maven.provider.MavenPlugin";bnd.extern
+ al.plugin=MavenPlugin;hide=true,bnd.external.plugin;implementation="a
+ Qute.bnd.repository.osgi.OSGiRepository";bnd.external.plugin=OSGiRepo
+ sitory;parameters="aQute.bnd.repository.osgi.OSGiRepository$Config",b
+ nd.external.plugin;implementation="aQute.bnd.repository.p2.provider.P
+ 2Repository";bnd.external.plugin="P2 Repo";parameters="aQute.bnd.repo
+ sitory.p2.provider.P2Config"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+SPDX-License-Identifier: Apache-2.0 OR EPL-2.0
+SPDX-FileCopyrightText: aQute SARL and contributors
