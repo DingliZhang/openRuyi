@@ -10,30 +10,31 @@ Release:        %autorelease
 Summary:        Versioned Javax Servlet 3.1 API
 License:        CDDL-1.0 OR (GPL-2.0-only WITH Classpath-exception-2.0)
 URL:            https://github.com/javaee/servlet-spec
-#!RemoteAsset:  sha256:5c6d640f01e8e7ffdba21b2b75c0f64f0c30fd1fc3372123750c034cb363012a
-Source0:        https://maven.aliyun.com/repository/central/javax/servlet/javax.servlet-api/%{version}/javax.servlet-api-%{version}-sources.jar
-#!RemoteAsset:  sha256:b31109e22ea3f2df1ad7955432e718a35def50ae6c19698034afa8a0cf9e9069
-Source1:        https://maven.aliyun.com/repository/central/javax/servlet/javax.servlet-api/%{version}/javax.servlet-api-%{version}.pom
-Source2:        javax.servlet-api.mf
+VCS:            git:https://github.com/javaee/servlet-spec.git
+#!RemoteAsset:  sha256:00538e954d89c91acabecce7c9e483e28ffa9a8680e75a8d2e8681fb9175a413
+Source0:        https://codeload.github.com/javaee/servlet-spec/tar.gz/refs/tags/%{version}#/servlet-spec-%{version}.tar.gz
+Source1:        javax.servlet-api.mf
+Source2:        LICENSE.txt
 BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j -- -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
-BuildRequires:  unzip
 
 %description
 The released Javax Servlet 3.1 interfaces and resources for applications
 that compile against the Servlet 3.1 contract.
 
 %prep
-%autosetup -c -T
-install -d src/main/java src/main/resources/META-INF
-unzip -q %{SOURCE0} 'javax/servlet/*.java' -d src/main/java
-unzip -q %{SOURCE0} 'javax/servlet/*.properties' 'META-INF/LICENSE.txt' -d src/main/resources
-cp -p %{SOURCE1} pom.xml
-cp -p %{SOURCE2} servlet-api.mf
+%autosetup -n servlet-spec-%{version}
+install -d src/main/resources
+(
+    cd src/main/java
+    find javax -type f ! -name '*.java' -exec cp --parents -p '{}' ../resources/ \;
+)
+install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/LICENSE.txt
+cp -p %{SOURCE1} servlet-api.mf
 %pom_remove_parent
 %pom_xpath_remove pom:project/pom:build
 %pom_add_plugin :maven-jar-plugin . '<configuration><archive><manifestFile>servlet-api.mf</manifestFile></archive></configuration>'
