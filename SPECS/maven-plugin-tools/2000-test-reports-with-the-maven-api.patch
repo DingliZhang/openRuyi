@@ -1,0 +1,70 @@
+Subject: Use the Maven report interface in the initial plugin build
+
+The test only loads a report type to check its assignability to MavenReport.
+Use the real MavenProject and a report type that needs no reporting engine.
+The existing assertions still exercise both report and non-report classes.
+
+--- a/maven-plugin-tools-generators/src/test/java/org/apache/maven/tools/plugin/generator/GeneratorUtilsTest.java
++++ b/maven-plugin-tools-generators/src/test/java/org/apache/maven/tools/plugin/generator/GeneratorUtilsTest.java
+@@ -26,7 +26,7 @@
+ import org.apache.maven.artifact.Artifact;
+ import org.apache.maven.artifact.DefaultArtifact;
+ import org.apache.maven.plugin.descriptor.PluginDescriptor;
+-import org.apache.maven.plugin.testing.stubs.MavenProjectStub;
++import org.apache.maven.project.MavenProject;
+ import org.codehaus.plexus.component.repository.ComponentDependency;
+ import org.codehaus.plexus.util.xml.CompactXMLWriter;
+ import org.codehaus.plexus.util.xml.XMLWriter;
+@@ -195,8 +195,8 @@
+
+         String impl = "org.apache.maven.tools.plugin.generator.stubs.MavenReportStub";
+
+-        MavenProjectStub stub = new MavenProjectStub();
+-        stub.setCompileSourceRoots(Collections.singletonList(System.getProperty("basedir") + "/target/classes"));
++        MavenProject stub = new MavenProject();
++        stub.getBuild().setOutputDirectory(System.getProperty("basedir") + "/target/classes");
+
+         assertTrue(GeneratorUtils.isMavenReport(impl, stub));
+
+--- a/maven-plugin-tools-generators/src/test/java/org/apache/maven/tools/plugin/generator/stubs/MavenReportStub.java
++++ b/maven-plugin-tools-generators/src/test/java/org/apache/maven/tools/plugin/generator/stubs/MavenReportStub.java
+@@ -20,37 +20,12 @@
+
+ import java.util.Locale;
+
+-import org.apache.maven.doxia.siterenderer.Renderer;
+-import org.apache.maven.project.MavenProject;
+-import org.apache.maven.reporting.AbstractMavenReport;
+-import org.apache.maven.reporting.MavenReportException;
++import org.apache.maven.reporting.MavenReport;
+
+ /**
+  * Dummy report.
+  */
+-public class MavenReportStub extends AbstractMavenReport {
+-    /** {@inheritDoc} */
+-    @Override
+-    protected void executeReport(Locale locale) throws MavenReportException {}
+-
+-    /** {@inheritDoc} */
+-    @Override
+-    protected String getOutputDirectory() {
+-        return null;
+-    }
+-
+-    /** {@inheritDoc} */
+-    @Override
+-    protected MavenProject getProject() {
+-        return null;
+-    }
+-
+-    /** {@inheritDoc} */
+-    @Override
+-    protected Renderer getSiteRenderer() {
+-        return null;
+-    }
+-
++public abstract class MavenReportStub implements MavenReport {
+     /** {@inheritDoc} */
+     @Override
+     public String getDescription(Locale locale) {

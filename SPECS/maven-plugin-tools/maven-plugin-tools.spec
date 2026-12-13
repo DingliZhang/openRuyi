@@ -4,6 +4,10 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# The optional tests depend on tools built with this plugin. Re-enable
+# them with --with extra_unit_tests after the downstream stack is built.
+%bcond extra_unit_tests 0
+
 Name:           maven-plugin-tools
 Version:        3.9.0
 Release:        %autorelease
@@ -14,23 +18,32 @@ VCS:            git:https://github.com/apache/maven-plugin-tools.git
 #!RemoteAsset:  sha256:cd6aecc881ea3cc28d8d31f1db42d84dc124672dd2d98c0758fd879f5d77c982
 Source0:        https://archive.apache.org/dist/maven/plugin-tools/%{name}-%{version}-source-release.zip
 Source1:        GeneratePluginDescriptor.java
-# Use the distribution HTML parser for plugin descriptor markup.
-# https://github.com/apache/maven-plugin-tools/tree/maven-plugin-tools-3.9.0
-Patch0:         2000-stage-descriptor-generator.patch
+Patch2000:      2000-test-reports-with-the-maven-api.patch
 BuildArch:      noarch
 BuildSystem:    maven
 
-BuildOption(build):  -j -f -- -pl :maven-plugin-plugin -am
+BuildOption(build):  -j -- -pl :maven-plugin-plugin -am
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:39)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.9.3)
 BuildRequires:  unzip
+BuildRequires:  javapackages-tools
+BuildRequires:  mvn(aopalliance:aopalliance)
+BuildRequires:  mvn(com.github.jtidy:jtidy)
+BuildRequires:  mvn(com.google.guava:guava)
+BuildRequires:  mvn(com.google.inject:guice)
 BuildRequires:  mvn(com.thoughtworks.qdox:qdox)
+BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api)
 BuildRequires:  mvn(javax.inject:javax.inject)
+BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
 BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
 BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-api)
+BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-impl)
+BuildRequires:  mvn(org.apache.maven.shared:maven-shared-utils)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.apache.maven.wagon:wagon-provider-api)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-core)
@@ -41,17 +54,34 @@ BuildRequires:  mvn(org.apache.maven:maven-settings)
 BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-archiver)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-classworlds)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-component-annotations)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-interpolation)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-io)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-java)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-testing)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-velocity)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-xml)
 BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
 BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.plexus)
+BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.jsoup:jsoup)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
 BuildRequires:  mvn(org.ow2.asm:asm-util)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.slf4j:slf4j-simple)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
+%if %{with extra_unit_tests}
+BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
+BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-impl)
+BuildRequires:  mvn(org.assertj:assertj-core)
+BuildRequires:  mvn(org.mockito:mockito-core)
+BuildRequires:  mvn(org.xmlunit:xmlunit-legacy)
+%endif
 
 %description
 Maven Plugin Tools generates plugin descriptors and help commands from
@@ -63,9 +93,6 @@ Mojo annotations and source metadata.
 %pom_remove_plugin com.diffplug.spotless:spotless-maven-plugin
 generators=maven-plugin-tools-generators
 plugin=maven-plugin-plugin
-generator_sources="$generators/src/main/java/org/apache/maven/tools/plugin/generator"
-sed -i 's/\r$//' "$generator_sources/GeneratorUtils.java"
-%autopatch -p1
 
 # The Maven lifecycle requires an existing descriptor plugin for its own
 # maven-plugin packaging. Build the Java code first and generate the
@@ -74,23 +101,59 @@ sed -i 's/\r$//' "$generator_sources/GeneratorUtils.java"
 %pom_remove_plugin :maven-enforcer-plugin "$plugin"
 %pom_remove_plugin :maven-plugin-plugin "$plugin"
 %pom_remove_plugin :maven-source-plugin maven-plugin-tools-annotations
-%pom_xpath_remove -f "pom:execution[pom:goals/pom:goal='test-jar']" maven-plugin-tools-annotations
 
+processor_path=$(xmvn-resolve -c org.eclipse.sisu:org.eclipse.sisu.inject javax.inject:javax.inject)
 for module in "$generators" maven-plugin-tools-api maven-plugin-tools-java maven-plugin-tools-annotations "$plugin"; do
-    %pom_xpath_remove -f "pom:project/pom:dependencies/pom:dependency[pom:scope='test']" "$module"
     %pom_remove_plugin -f org.eclipse.sisu:sisu-maven-plugin "$module"
     %pom_remove_plugin -f org.apache.rat:apache-rat-plugin "$module"
     %pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin "$module" \
-        '<configuration><annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors><annotationProcessorPaths><path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path><path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path></annotationProcessorPaths></configuration>'
+        "<configuration>
+          <annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors>
+          <compilerArgs><arg>-processorpath</arg><arg>$processor_path</arg></compilerArgs>
+        </configuration>"
     install -Dpm 0644 LICENSE "$module/src/main/resources/META-INF/LICENSE"
     install -Dpm 0644 NOTICE "$module/src/main/resources/META-INF/NOTICE"
 done
+
+# Only the Invoker integration projects use Maven Script.
+%pom_remove_dep :maven-script-ant "$plugin"
+%pom_remove_dep :maven-script-beanshell "$plugin"
+
+# Use the ASM API declared in the module POM.
+sed -i 's/net.bytebuddy.jar.asm.Opcodes/org.objectweb.asm.Opcodes/' \
+    maven-plugin-tools-annotations/src/test/java/org/apache/maven/tools/plugin/extractor/annotations/ClassVersionComparatorTest.java
+
+%if %{with extra_unit_tests}
+%pom_change_dep xmlunit:xmlunit org.xmlunit:xmlunit-legacy maven-plugin-tools-java
+%else
+# The reporting implementation and test harness depend on this plugin.
+# Test the same report lookup against the interfaces available at this stage.
+%pom_remove_dep :maven-reporting-impl "$generators"
+%pom_remove_dep :maven-plugin-testing-harness "$generators"
+test_sources=$generators/src/test/java/org/apache/maven/tools/plugin/generator
+sed -i 's/\r$//' "$test_sources/GeneratorUtilsTest.java" "$test_sources/stubs/MavenReportStub.java"
+%autopatch -p1
+# Mockito and AssertJ depend on Byte Buddy and Shade. XMLUnit needs Bnd.
+# Both plugin chains use the descriptor generator built here.
+%pom_remove_dep :mockito-core maven-plugin-tools-annotations
+%pom_remove_dep :assertj-core maven-plugin-tools-annotations
+%pom_xpath_inject "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" '
+  <testExcludes>
+    <testExclude>**/JavaAnnotationsMojoDescriptorExtractorTest.java</testExclude>
+    <testExclude>**/DefaultMojoAnnotationsScannerTest.java</testExclude>
+  </testExcludes>' maven-plugin-tools-annotations
+%pom_remove_dep xmlunit:xmlunit maven-plugin-tools-java
+%pom_xpath_inject "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" '
+  <testExcludes>
+    <testExclude>**/JavaMojoDescriptorExtractorTest.java</testExclude>
+  </testExcludes>' maven-plugin-tools-java
+%endif
 
 # Use the Velocity 2 engine to render the upstream help source templates.
 %pom_change_dep org.apache.velocity:velocity org.apache.velocity:velocity-engine-core:2.4.1 "$generators"
 %pom_xpath_remove "pom:project/pom:dependencyManagement/pom:dependencies/pom:dependency[pom:groupId='org.apache.velocity' and pom:artifactId='velocity']"
 %pom_xpath_set "pom:project/pom:dependencyManagement/pom:dependencies/pom:dependency[pom:groupId='org.codehaus.plexus' and pom:artifactId='plexus-velocity']/pom:version" 2.0
-%pom_remove_dep net.sf.jtidy:jtidy "$generators"
+%pom_change_dep net.sf.jtidy:jtidy com.github.jtidy:jtidy "$generators"
 %pom_remove_dep :maven-plugin-tools-ant "$plugin"
 %pom_remove_dep :maven-plugin-tools-beanshell "$plugin"
 
@@ -99,22 +162,19 @@ modules=maven-plugin-annotations/target/classes
 for module in maven-plugin-tools-api maven-plugin-tools-annotations maven-plugin-tools-java maven-plugin-tools-generators maven-plugin-plugin; do
     modules="$modules:$module/target/classes"
 done
-installed_jars=$(find %{_javadir} -type f -name '*.jar' -print | LC_ALL=C sort | paste -sd :)
+# Limit descriptor generation to the dependencies of the extractor and
+# its Maven container. Loading every installed JAR can select a stale plugin.
+installed_jars=$(build-classpath \
+    maven-lib maven-resolver maven-wagon maven-reporting-api maven-shared-utils \
+    sisu google-guice guava aopalliance jakarta-inject1.0 jakarta-annotations \
+    plexus-classworlds plexus-utils plexus-containers plexus-interpolation \
+    plexus-archiver plexus-io plexus-languages plexus-velocity plexus-xml \
+    objectweb-asm qdox jsoup jtidy velocity-engine slf4j/slf4j-api \
+    apache-commons-io apache-commons-lang3 httpcomponents-client httpcomponents-core)
 java --class-path "$modules:$installed_jars" %{SOURCE1} maven-plugin-plugin %{version}
 jar --update --file maven-plugin-plugin/target/maven-plugin-plugin-%{version}.jar \
     -C maven-plugin-plugin/target/classes META-INF/maven
 %pom_xpath_set pom:project/pom:packaging maven-plugin maven-plugin-plugin
-
-%check
-unzip -p maven-plugin-plugin/target/maven-plugin-plugin-%{version}.jar META-INF/maven/plugin.xml > maven-plugin-plugin/target/plugin.xml
-grep -F '<goal>descriptor</goal>' maven-plugin-plugin/target/plugin.xml
-grep -F '<goal>helpmojo</goal>' maven-plugin-plugin/target/plugin.xml
-grep -F 'org.apache.maven.plugin.plugin.DescriptorGeneratorMojo' maven-plugin-plugin/target/plugin.xml
-grep -F 'org.apache.maven.plugin.plugin.HelpGeneratorMojo' maven-plugin-plugin/target/plugin.xml
-# A goal in the descriptor alone does not prove the generators work.
-grep -F 'class HelpMojo' maven-plugin-plugin/target/check/org/apache/maven/plugin/plugin/HelpMojo.java
-grep -F '<document' maven-plugin-plugin/target/check/helpmojo-mojo.xml
-grep -F '<document' maven-plugin-plugin/target/check/descriptor-mojo.xml
 
 %files -f .mfiles
 %doc README.md

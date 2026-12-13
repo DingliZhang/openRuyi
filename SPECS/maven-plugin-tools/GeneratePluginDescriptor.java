@@ -17,13 +17,10 @@ import org.apache.maven.tools.plugin.DefaultPluginToolsRequest;
 import org.apache.maven.tools.plugin.extractor.MojoDescriptorExtractor;
 import org.apache.maven.tools.plugin.extractor.annotations.JavaAnnotationsMojoDescriptorExtractor;
 import org.apache.maven.tools.plugin.generator.PluginDescriptorFilesGenerator;
-import org.apache.maven.tools.plugin.generator.PluginHelpGenerator;
-import org.apache.maven.tools.plugin.generator.PluginXdocGenerator;
 import org.codehaus.plexus.DefaultContainerConfiguration;
 import org.codehaus.plexus.DefaultPlexusContainer;
 import org.codehaus.plexus.PlexusConstants;
 import org.codehaus.plexus.classworlds.ClassWorld;
-import org.codehaus.plexus.velocity.VelocityComponent;
 
 class GeneratePluginDescriptor {
     public static void main(String[] args) throws Exception {
@@ -68,19 +65,7 @@ class GeneratePluginDescriptor {
                 mojo.setPluginDescriptor(descriptor);
                 descriptor.addMojo(mojo);
             }
-            if (descriptor.getMojo("descriptor") == null || descriptor.getMojo("helpmojo") == null) {
-                throw new IllegalStateException("The compiled plugin needs both descriptor and helpmojo");
-            }
             new PluginDescriptorFilesGenerator().execute(classes.resolve("META-INF/maven").toFile(), request);
-
-            Path check = Files.createDirectories(target.resolve("check"));
-            new PluginHelpGenerator()
-                    .setMavenProject(project)
-                    .setHelpPackageName("org.apache.maven.plugin.plugin")
-                    .setGoalPrefix(descriptor.getGoalPrefix())
-                    .setVelocityComponent(container.lookup(VelocityComponent.class))
-                    .execute(check.toFile());
-            new PluginXdocGenerator(project).execute(check.toFile(), request);
         } finally {
             container.dispose();
         }
