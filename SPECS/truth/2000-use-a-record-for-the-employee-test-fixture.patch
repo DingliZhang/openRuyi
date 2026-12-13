@@ -1,0 +1,38 @@
+Subject: Use a record for the Employee test fixture
+Upstream: https://github.com/google/truth/blob/v1.4.4/core/src/test/java/com/google/common/truth/extension/Employee.java
+Status: Downstream for building without the AutoValue processor
+
+The published sources include generated classes for the library only.
+Use a record for the test data so the JVM extension examples still run.
+The library itself continues to target Java 8.
+
+--- a/core/src/test/java/com/google/common/truth/extension/Employee.java
++++ b/core/src/test/java/com/google/common/truth/extension/Employee.java
+@@ -15,25 +15,12 @@
+  */
+ package com.google.common.truth.extension;
+
+-import com.google.auto.value.AutoValue;
+-
+ /** Represents an employee. */
+-@AutoValue
+-public abstract class Employee {
++public record Employee(String username, long id, String name, Location location, boolean isCeo) {
+   public static Employee create(
+       String username, long id, String name, Location location, boolean isCeo) {
+-    return new AutoValue_Employee(username, id, name, location, isCeo);
++    return new Employee(username, id, name, location, isCeo);
+   }
+-
+-  abstract String username();
+-
+-  abstract long id();
+-
+-  abstract String name();
+-
+-  abstract Location location();
+-
+-  abstract boolean isCeo();
+
+   public enum Location {
+     MTV,
