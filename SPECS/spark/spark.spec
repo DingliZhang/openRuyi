@@ -173,7 +173,7 @@ BuildRequires:  mvn(org.apache.thrift:libthrift)
 BuildRequires:  mvn(org.apache.ws.xmlschema:xmlschema-core)
 BuildRequires:  mvn(org.apache.xbean:xbean-asm9-shaded)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
-BuildRequires:  mvn(org.apache:apache:pom:)
+BuildRequires:  mvn(org.apache:apache:pom:34)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.clapper:classutil_2.13)
@@ -250,6 +250,7 @@ the example programs, and the Hive SQL and YARN integrations.
 
 %prep
 %autosetup -n spark-%{version}
+%pom_xpath_set 'pom:properties/pom:antlr4.version' 4.13.2
 %pom_xpath_set 'pom:properties/pom:scala.version' 2.13.18
 %pom_xpath_set 'pom:properties/pom:hadoop.version' %{hadoop_version}
 %pom_xpath_set 'pom:properties/pom:protobuf.version' 4.%{protobuf_version}
