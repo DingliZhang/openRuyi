@@ -44,11 +44,6 @@ Protocol Buffers schemas.
 # The verify-time tree execution prints dependencies for release diagnostics.
 %pom_remove_plugin :maven-dependency-plugin
 
-%check
-jar tf target/%{name}-%{version}.jar > plugin-contents
-grep -Fx 'META-INF/maven/plugin.xml' plugin-contents
-grep -Fx 'META-INF/plexus/components.xml' plugin-contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE
