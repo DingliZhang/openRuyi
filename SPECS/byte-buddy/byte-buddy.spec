@@ -25,7 +25,7 @@ BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dmaven.test.skip=true
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(codes.rafael.asmjdkbridge:asm-jdk-bridge:0.0.13)
+BuildRequires:  mvn(codes.rafael.asmjdkbridge:asm-jdk-bridge)
 BuildRequires:  mvn(codes.rafael.modulemaker:modulemaker-maven-plugin)
 BuildRequires:  mvn(com.google.code.findbugs:findbugs-annotations)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
@@ -33,8 +33,8 @@ BuildRequires:  mvn(net.java.dev.jna:jna)
 BuildRequires:  mvn(net.java.dev.jna:jna-platform)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.ow2.asm:asm:9.10.1)
-BuildRequires:  mvn(org.ow2.asm:asm-commons:9.10.1)
+BuildRequires:  mvn(org.ow2.asm:asm)
+BuildRequires:  mvn(org.ow2.asm:asm-commons)
 
 %description
 Byte Buddy provides APIs for generating and modifying Java class files.

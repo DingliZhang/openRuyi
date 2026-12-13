@@ -26,7 +26,7 @@ BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
-BuildRequires:  mvn(org.ow2.asm:asm:9.10.1)
+BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  unzip
 
 %description
@@ -41,7 +41,6 @@ cp -p %{SOURCE1} pom.xml
 # Build the published plugin goals without the release and signing plugins.
 %pom_xpath_remove pom:project/pom:build
 %pom_xpath_remove pom:project/pom:profiles
-%pom_xpath_set pom:project/pom:properties/pom:version.asm 9.10.1
 install -Dpm 0644 %{SOURCE2} src/main/resources/META-INF/LICENSE
 
 %files -f .mfiles
