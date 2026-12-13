@@ -17,6 +17,8 @@ VCS:            git:https://github.com/apache/maven-apache-parent.git
 Source0:        %{parent_url}/apache-%{version}-source-release.zip
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
+#!RemoteAsset:  sha256:1397ce1db433adc9f223dbf07496d133681448751f4ae29e58f68e78fb4b6c25
+Source7:        https://maven.aliyun.com/repository/central/org/apache/apache/7/apache-7.pom
 #!RemoteAsset:  sha256:3fc17396cbdb61dd048d9c012700dcbb2683fc57f8b580318fdb375140d3adcf
 Source14:       %{parent_url}/apache-14-source-release.zip
 #!RemoteAsset:  sha256:9f85ff2fd7d6cb3097aa47fb419ee7f0ebe869109f98aba9f4eca3f49e74a40e
@@ -73,6 +75,7 @@ Each project selects the parent version specified in its own POM.
 
 %prep
 %setup -q -c -a 14 -a 21 -a 23 -a 27 -a 29 -a 30 -a 31 -a 33 -a 34 -a 35
+install -Dpm 0644 %{SOURCE7} apache-7/pom.xml
 install -Dpm 0644 %{SOURCE16} apache-16/pom.xml
 cp -p %{SOURCE1} LICENSE-2.0.txt
 mv maven-apache-parent-apache-33 apache-33
