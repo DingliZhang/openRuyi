@@ -17,7 +17,7 @@ BuildArch:      noarch
 BuildSystem:    maven
 # The upstream initialization test starts four threads plus two per CPU,
 # with a fixed allowance of 16 events during the logger handoff.
-BuildOption(build):  -j -- -DargLine=-XX:ActiveProcessorCount=4 -Dmaven.repo.local=$PWD/test-repo -pl :slf4j-jdk14,:slf4j-nop,:slf4j-reload4j,:slf4j-log4j12,:jul-to-slf4j
+BuildOption(build):  -j -- -DargLine=-XX:ActiveProcessorCount=4 -Dmaven.repo.local=$PWD/test-repo -pl :slf4j-jdk14,:slf4j-nop,:slf4j-reload4j,:slf4j-log4j12,:jul-to-slf4j,:log4j-over-slf4j
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(ch.qos.reload4j:reload4j)
@@ -66,6 +66,13 @@ Summary:        Bridge from java.util.logging to SLF4J
 %description -n jul-to-slf4j
 This bridge forwards java.util.logging records to the SLF4J logging API.
 
+%package -n log4j-over-slf4j
+Summary:        Bridge from the Log4j 1.2 API to SLF4J
+License:        Apache-2.0
+
+%description -n log4j-over-slf4j
+This bridge routes calls from applications using the Log4j 1.2 API to SLF4J.
+
 %prep
 %autosetup -n slf4j-v_%{version}
 find . -name '*.jar' -delete
@@ -91,6 +98,8 @@ for module in slf4j-reload4j slf4j-log4j12; do
 done
 %mvn_package :jul-to-slf4j jul-to-slf4j
 %mvn_file :jul-to-slf4j slf4j-reload4j/jul-to-slf4j
+%mvn_package :log4j-over-slf4j log4j-over-slf4j
+%mvn_file :log4j-over-slf4j slf4j-bindings/log4j-over-slf4j
 
 %build -p
 # Only the original test fixture is missing from the system repository.
@@ -118,6 +127,9 @@ install -Dpm 0644 slf4j-api/target/$fixture test-repo/org/slf4j/slf4j-api/%{vers
 
 %files -n jul-to-slf4j -f .mfiles-jul-to-slf4j
 %license LICENSE.txt
+
+%files -n log4j-over-slf4j -f .mfiles-log4j-over-slf4j
+%license jcl-over-slf4j/LICENSE.txt
 
 %changelog
 %autochangelog
