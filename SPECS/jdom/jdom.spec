@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global jdom2_version 2.0.6.1
+%bcond_with all_parser_tests
 %bcond_with stax_roundtrip_failures
 
 Name:           jdom
@@ -26,11 +27,14 @@ BuildSystem:    maven
 BuildOption(build):  -j -- -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(isorelax:isorelax)
 BuildRequires:  mvn(jaxen:jaxen)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
+# Xalan needs BCEL, whose test dependencies include Byte Buddy built
+# with the Shade plugin. Shade needs JDOM 2 itself.
+%if %{with all_parser_tests}
 BuildRequires:  mvn(xalan:xalan)
+%endif
 BuildRequires:  mvn(xerces:xercesImpl)
 Requires:       mvn(jaxen:jaxen)
 
@@ -96,11 +100,15 @@ sed -i 's/\r$//' LICENSE.txt CHANGES.txt
 sed -e 's/@artifactID@/jdom2/g' -e 's/@version@/%{jdom2_version}/g' -e 's/@jdk@/8/g' \
     -e '/^@license@$/r LICENSE.txt' -e '/^@license@$/d' maven/maven.pom > pom.xml
 %pom_add_dep "junit:junit:$junit_ver:test"
-%pom_add_dep isorelax:isorelax::test
 
-# Match the upstream compile.junit target, including the contrib XPath
-# adapters and the DTD and XML fixtures stored beside the test sources.
-cp -a contrib/src/java/. test/src/java/
+# TestJavaCompiled and TestXalanCompiled use the contrib XPath adapters.
+# The unrelated schema adapter would introduce a cycle through ISO RELAX.
+install -d test/src/java/org/jdom2/contrib
+cp -a contrib/src/java/org/jdom2/contrib/dom test/src/java/org/jdom2/contrib/
+install -d test/src/java/org/jdom2/contrib/xpath
+cp -a contrib/src/java/org/jdom2/contrib/xpath/java test/src/java/org/jdom2/contrib/xpath/
+
+# The upstream compile.junit target also copies non-Java test fixtures.
 %pom_xpath_inject pom:project '<build>
   <sourceDirectory>core/src/java</sourceDirectory>
   <testSourceDirectory>test/src/java</testSourceDirectory>
@@ -112,6 +120,13 @@ cp -a contrib/src/java/. test/src/java/
     </testResource>
   </testResources>
 </build>'
+%if %{with all_parser_tests}
+cp -a contrib/src/java/org/jdom2/contrib/xpath/xalan test/src/java/org/jdom2/contrib/xpath/
+%else
+%pom_remove_dep xalan:xalan
+%pom_add_plugin :maven-compiler-plugin . '
+  <configuration><testExcludes><testExclude>**/TestXalanCompiled.java</testExclude></testExcludes></configuration>'
+%endif
 %pom_add_plugin :maven-jar-plugin . '
   <configuration><archive><manifestEntries>
     <Automatic-Module-Name>org.jdom2</Automatic-Module-Name>
