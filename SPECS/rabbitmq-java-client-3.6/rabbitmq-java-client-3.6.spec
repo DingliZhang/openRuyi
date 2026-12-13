@@ -13,8 +13,8 @@ URL:            https://github.com/rabbitmq/rabbitmq-java-client
 VCS:            git:https://github.com/rabbitmq/rabbitmq-java-client.git
 #!RemoteAsset:  sha256:ce05abc1818ac6e4c3e643591ca2f1eb448f0cd86cc0e1eb0a78c11f06bf5f00
 Source0:        https://codeload.github.com/rabbitmq/rabbitmq-java-client/tar.gz/refs/tags/rabbitmq_v3_6_6#/rabbitmq-java-client-%{version}.tar.gz
-#!RemoteAsset:  sha256:1be36f7a7fcb09e986daaa1df88f07273b13b7657d9bdbae1afcc8691d4f4094
-Source1:        https://maven.aliyun.com/repository/central/com/rabbitmq/amqp-client/%{version}/amqp-client-%{version}-sources.jar
+#!RemoteAsset:  sha256:74e945c6a353905cadd654b789034fdde335b8b5110dce5f67f544d7b8f7a4df
+Source1:        https://codeload.github.com/rabbitmq/rabbitmq-codegen/tar.gz/refs/tags/rabbitmq_v3_6_6#/rabbitmq-codegen-%{version}.tar.gz
 Source2:        amqp-client.mf
 
 BuildArch:      noarch
@@ -27,16 +27,18 @@ BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  unzip
+BuildRequires:  python3
 
 %description
 Java implementation of the AMQP 0-9-1 client API used by Dropwizard Metrics.
 
 %prep
-%autosetup -n rabbitmq-java-client-rabbitmq_v3_6_6
-# The published source archive includes the Java protocol classes generated at release.
-unzip -oq %{SOURCE1} com/rabbitmq/client/AMQP.java com/rabbitmq/client/impl/AMQImpl.java \
-    -d src/main/java
+%autosetup -n rabbitmq-java-client-rabbitmq_v3_6_6 -a 1
+# Run the client's generator against the protocol specification from the same release.
+mv rabbitmq-codegen-rabbitmq_v3_6_6 codegen
+sed -i '1s|^#!.*|#!/usr/bin/python3|' codegen.py
+./codegen.py header codegen/amqp-rabbitmq-0.9.1.json src/main/java/com/rabbitmq/client/AMQP.java
+./codegen.py body codegen/amqp-rabbitmq-0.9.1.json src/main/java/com/rabbitmq/client/impl/AMQImpl.java
 sed -i 's/\${project\.version}/%{version}/' src/main/resources/version.properties
 install -pm 0644 %{SOURCE2} .
 
