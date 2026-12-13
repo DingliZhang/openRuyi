@@ -1,0 +1,35 @@
+Subject: Run the compiler escaping regression test with JUnit 4
+
+Upstream: Downstream-only for the JUnit 4 tests in Avro 1.11.
+
+--- a/lang/java/compiler/src/test/java/org/apache/avro/compiler/specific/TestSpecificCompiler.java
++++ b/lang/java/compiler/src/test/java/org/apache/avro/compiler/specific/TestSpecificCompiler.java
+@@ -956,5 +956,5 @@
+
+   @Test
+-  void docsAreEscaped_avro4053() {
++  public void docsAreEscaped_avro4053() {
+     String jsonSchema = "{\n" + "  \"protocol\": \"DummyProtocol\",\n"
+         + "  \"doc\": \"*/\\nTest escaping <threats>\\n/*\",\n" + "  \"types\" : [\n"
+@@ -975,5 +975,5 @@
+     Collection<SpecificCompiler.OutputFile> outputs = new SpecificCompiler(Protocol.parse(jsonSchema)).compile();
+     for (SpecificCompiler.OutputFile outputFile : outputs) {
+-      assertFalse(outputFile.contents.contains("*/\\nTest escaping <threats>\\n/*"), "Threats present?");
++      assertFalse("Threats present?", outputFile.contents.contains("*/\\nTest escaping <threats>\\n/*"));
+
+       int expectedEscapeCount = countOccurrences(Pattern.compile("Test escaping", Pattern.LITERAL),
+@@ -985,9 +985,9 @@
+           Pattern.compile("\\\"doc\\\":\\\"*/\\\\nTest escaping <threats>\\\\n/*\\\"", Pattern.LITERAL),
+           outputFile.contents);
+-      assertEquals(expectedEscapeCount, escapedJavaDocCount + escapedDocStringCount,
+-          "Escaped threats in " + outputFile.path);
+-
+-      assertFalse(Pattern.compile("\\{ System.exit\\(\\); }(?!\\\\\")").matcher(outputFile.contents).find(),
+-          "Code injection present? " + outputFile.contents);
++      assertEquals("Escaped threats in " + outputFile.path, expectedEscapeCount,
++          escapedJavaDocCount + escapedDocStringCount);
++
++      assertFalse("Code injection present? " + outputFile.contents,
++          Pattern.compile("\\{ System.exit\\(\\); }(?!\\\\\")").matcher(outputFile.contents).find());
+     }
+   }

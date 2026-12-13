@@ -51,6 +51,7 @@ BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-tools)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.shared:file-management)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.apache.maven:maven-compat)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
@@ -104,7 +105,6 @@ rm -f .mvn/extensions.xml
 %pom_remove_plugin :maven-checkstyle-plugin lang/java
 %pom_remove_plugin :spotless-maven-plugin lang/java
 %pom_remove_plugin :cyclonedx-maven-plugin lang/java
-%pom_xpath_set pom:properties/pom:maven-surefire-plugin.version 3.2.2
 
 # Preserve OSGi bundle generation and test fixtures across the reactor builds.
 %pom_disable_module perf lang/java

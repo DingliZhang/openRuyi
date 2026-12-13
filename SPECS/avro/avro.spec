@@ -22,6 +22,8 @@ URL:            https://avro.apache.org/
 VCS:            git:https://github.com/apache/avro.git
 #!RemoteAsset:  sha256:cba7dd3110ae871a8c11078c51549f65abf9e694aea40786edbdedecb7fae08d
 Source0:        https://archive.apache.org/dist/avro/avro-%{version}/avro-src-%{version}.tar.gz
+Patch2000:      2000-use-junit4-message-arguments-in-compiler-test.patch
+Patch2001:      2001-write-generated-header-as-block-comment.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -34,6 +36,7 @@ BuildRequires:  mvn(com.github.luben:zstd-jni)
 BuildRequires:  mvn(org.apache:apache:pom:29)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.junit.vintage:junit-vintage-engine)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
@@ -105,10 +108,19 @@ Summary:        Apache Avro bindings for gRPC, Protobuf and Thrift
 
 %description -n avro-bindings
 Libraries to integrate Avro with gRPC, Protobuf and Thrift.
+%else
+
+%package tests
+Summary:        Test fixtures for the Avro and Trevni integration modules
+Requires:       %{name} = %{version}-%{release}
+
+%description tests
+The Avro IPC, tools and MapReduce modules use these compiled test
+fixtures from the core Avro and Trevni builds.
 %endif
 
 %prep
-%autosetup -n avro-src-%{version}
+%autosetup -n avro-src-%{version} -p1
 
 # Avoid build cache, release, formatting, and audit plugins in the RPM build.
 rm -f .mvn/extensions.xml
@@ -118,7 +130,6 @@ rm -f .mvn/extensions.xml
 %pom_remove_plugin :maven-checkstyle-plugin lang/java
 %pom_remove_plugin :spotless-maven-plugin lang/java
 %pom_remove_plugin :cyclonedx-maven-plugin lang/java
-%pom_xpath_set pom:properties/pom:maven-surefire-plugin.version 3.2.2
 
 # Preserve OSGi bundle generation and test fixtures across the reactor builds.
 %pom_disable_module perf lang/java
@@ -156,6 +167,8 @@ done
 %mvn_package :avro-toplevel __noinstall
 %mvn_package :avro-parent __noinstall
 %else
+%mvn_package :avro:jar:tests: tests
+%mvn_package :trevni-core:jar:tests: tests
 %mvn_package :avro-integration-test __noinstall
 %mvn_package :avro-codegen-test __noinstall
 %mvn_package :avro-test-custom-conversions __noinstall
@@ -177,6 +190,9 @@ java -cp "$(xmvn-resolve net.java.dev.javacc:javacc)" javacc -OUTPUT_DIRECTORY="
 %license LICENSE.txt NOTICE.txt
 
 %files -n avro-bindings -f .mfiles-bindings
+%license LICENSE.txt NOTICE.txt
+%else
+%files tests -f .mfiles-tests
 %license LICENSE.txt NOTICE.txt
 %endif
 
