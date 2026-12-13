@@ -1,0 +1,15 @@
+Match java.util.logging.Handler.isLoggable on supported OpenJDK releases.
+MailHandlerTest.testIsLoggable compares this behavior to MemoryHandler.
+
+--- a/mail/src/main/java/com/sun/mail/util/logging/MailHandler.java
++++ b/mail/src/main/java/com/sun/mail/util/logging/MailHandler.java
+@@ -595,6 +595,9 @@
+     @Override
+     public boolean isLoggable(final LogRecord record) {
+         int levelValue = getLevel().intValue();
++        if (record == null) {
++            return false;
++        }
+         if (record.getLevel().intValue() < levelValue || levelValue == offValue) {
+             return false;
+         }
