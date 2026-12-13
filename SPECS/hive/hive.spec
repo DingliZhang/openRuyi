@@ -279,7 +279,10 @@ BuildRequires:  mvn(org.immutables:value-annotations)
 BuildRequires:  mvn(org.jamon:jamon-maven-plugin)
 BuildRequires:  mvn(org.jamon:jamon-runtime)
 BuildRequires:  mvn(org.jetbrains:annotations)
-BuildRequires:  mvn(org.jline:jline)
+BuildRequires:  mvn(org.jline:jline-builtins)
+BuildRequires:  mvn(org.jline:jline-reader)
+BuildRequires:  mvn(org.jline:jline-terminal)
+BuildRequires:  mvn(org.jline:jline-terminal-jni)
 BuildRequires:  mvn(org.jodd:jodd-util)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
@@ -327,8 +330,16 @@ client, and the standalone Hive JDBC driver.
 %prep
 %autosetup -n apache-hive-%{version}-src
 # The metastore has its own ANTLR 4 property. The root antlr.version selects ANTLR 3.
-%pom_xpath_set 'pom:properties/pom:antlr4.version' 4.13.2
-%pom_xpath_set 'pom:properties/pom:antlr.version' 4.13.2 standalone-metastore
+antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4-runtime)')"
+%pom_xpath_set 'pom:properties/pom:antlr4.version' "$antlr4_version"
+%pom_xpath_set 'pom:properties/pom:antlr.version' "$antlr4_version" standalone-metastore
+
+# Use modular JLine artifacts and select a native terminal for the CLI.
+%pom_change_dep org.jline:jline org.jline:jline-reader . beeline cli common hcatalog/hcatalog-pig-adapter
+%pom_change_dep org.jline:jline org.jline:jline-terminal standalone-metastore standalone-metastore/metastore-server
+%pom_add_dep org.jline:jline-terminal:any beeline cli llap-server
+%pom_add_dep org.jline:jline-builtins:any beeline
+%pom_add_dep org.jline:jline-terminal-jni:any:runtime beeline cli
 
 # Use the installed compiler with the Protobuf generator on both architectures.
 %pom_xpath_remove -rf pom:protocArtifact
