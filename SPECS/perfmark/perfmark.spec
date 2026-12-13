@@ -49,7 +49,9 @@ The recorder, storage and generation providers selected at run time by
 PerfMark according to the capabilities of the Java virtual machine.
 
 %prep
-%autosetup -n %{name}-%{version}
+# SecurityManagerTest permits reading JARs only under a perfmark directory.
+%autosetup -c -n %{name}
+mv %{name}-%{version}/{api,impl,java6,java7,java9,java15,testing,README.md,LICENSE,NOTICE} .
 # The backwards compatibility matrix requires prebuilt historical API jars.
 find . -name '*.jar' -delete
 rm api/src/test/java/io/perfmark/CompatibilityTest.java
