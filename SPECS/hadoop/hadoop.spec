@@ -42,8 +42,10 @@ BuildRequires:  mvn(org.apache.hbase:hbase-testing-util)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 %else
+# Hadoop's non-x86_64 profile selects the tagged legacy Protobuf 2.5 Java
+# sources on every architecture. Native code still uses the target CPU.
 # Compile and package the upstream test fixtures used by downstream projects.
-BuildOption(build):  -j -- -Pdist,native,non-x86_64,!x86_64 -Dtar -DskipTests -Dprotobuf.compiler.version=PATH -Drequire.openssl -Drequire.snappy -Drequire.zstd -Dos.detected.classifier=linux-%{_arch}
+BuildOption(build):  -j -- -Pdist,native,non-x86_64,!x86_64 -Dtar -DskipTests -Dprotobuf.compiler.version=PATH -Drequire.openssl -Drequire.snappy -Drequire.zstd -Dos.detected.classifier=linux-%{_target_cpu}
 
 BuildRequires:  boost-devel
 BuildRequires:  cmake
@@ -92,7 +94,7 @@ BuildRequires:  mvn(dnsjava:dnsjava)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core:3.2.4)
 BuildRequires:  mvn(io.netty:netty-all)
 BuildRequires:  mvn(io.netty:netty-handler)
-BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_arch}:)
+BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_target_cpu}:)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api)
 BuildRequires:  mvn(jakarta.json:jakarta.json-api)
 BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
