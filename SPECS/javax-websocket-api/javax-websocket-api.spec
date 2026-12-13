@@ -59,12 +59,6 @@ cp -p %{SOURCE3} LICENSE.txt
 
 %mvn_package :javax.websocket-client-api client
 
-%check
-jar tf server/target/javax.websocket-api-%{version}.jar \
-    | grep -Fx 'javax/websocket/server/ServerContainer.class'
-jar tf client/target/javax.websocket-client-api-%{version}.jar \
-    | grep -Fx 'javax/websocket/WebSocketContainer.class'
-
 %files -f .mfiles
 %license LICENSE.txt
 

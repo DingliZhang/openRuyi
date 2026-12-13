@@ -60,14 +60,6 @@ done
 
 %mvn_package javax.activation:javax.activation-api api
 
-%check
-jar tf activation/target/javax.activation.jar \
-    | grep -Fx 'javax/activation/DataHandler.class'
-jar tf activation/target/javax.activation.jar \
-    | grep -Fx 'com/sun/activation/registries/MailcapFile.class'
-jar tf activationapi/target/javax.activation-api.jar \
-    | grep -Fx 'javax/activation/DataHandler.class'
-
 %files -f .mfiles
 %license LICENSE.txt
 

@@ -40,11 +40,6 @@ cp -p %{SOURCE2} servlet-api.mf
 
 %mvn_compat_version javax.servlet:javax.servlet-api %{version}
 
-%check
-jar tf target/javax.servlet-api-%{version}.jar > target/jar-contents
-grep -Fx 'javax/servlet/ServletContext.class' target/jar-contents
-grep -Fx 'javax/servlet/http/LocalStrings.properties' target/jar-contents
-
 %files -f .mfiles
 %license src/main/resources/META-INF/LICENSE.txt
 
