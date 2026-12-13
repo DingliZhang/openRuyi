@@ -26,6 +26,7 @@ BuildRequires:  mvn(com.google.j2objc:j2objc-annotations)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.jspecify:jspecify)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:9)
 
 %description
 Guava provides immutable collections, caching, concurrency utilities,
@@ -61,6 +62,7 @@ and concurrency interfaces.
 # Use the installed build JDK rather than the downloaded JDK toolchains.
 %pom_remove_plugin -r org.mvnsearch:toolchains-maven-plugin
 %pom_remove_plugin -r :maven-toolchains-plugin
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:configuration/pom:jdkToolchain"
 %pom_remove_plugin -r :javahome-resolver-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
 %pom_remove_plugin -r :animal-sniffer-maven-plugin
@@ -76,7 +78,6 @@ sed -i '/<arg>-Xplugin:ErrorProne /d' pom.xml
 # Maven RPMs carry JAR and POM metadata through XMvn.
 %pom_remove_plugin :build-helper-maven-plugin guava
 %pom_xpath_remove "pom:execution[pom:id='gradle-module-metadata']" guava
-%pom_xpath_remove "pom:profile[starts-with(pom:id, 'srczip-')]" guava
 
 %build -p
 %mvn_compat_version :guava %{guava_version}-jre
