@@ -1,0 +1,118 @@
+Subject: Adapt Surefire test descriptors to JUnit Platform 1.14
+
+Use the same containsTests calculation as the original TestPlan factory.
+These tests do not write reports, so the directory creator can be mocked.
+
+--- a/surefire-providers/surefire-junit-platform/src/test/java/org/apache/maven/surefire/junitplatform/RunListenerAdapterTest.java
++++ b/surefire-providers/surefire-junit-platform/src/test/java/org/apache/maven/surefire/junitplatform/RunListenerAdapterTest.java
+@@ -94,3 +94,3 @@
+         adapter = new RunListenerAdapter(listener);
+-        adapter.testPlanExecutionStarted(TestPlan.from(emptyList(), CONFIG_PARAMS));
++        adapter.testPlanExecutionStarted(testPlanFrom(emptyList(), CONFIG_PARAMS));
+         adapter.setRunMode(NORMAL_RUN);
+@@ -102,3 +102,3 @@
+
+-        TestPlan testPlan = TestPlan.from(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
++        TestPlan testPlan = testPlanFrom(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
+         adapter.testPlanExecutionStarted(testPlan);
+@@ -121,3 +121,3 @@
+
+-        TestPlan testPlan = TestPlan.from(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
++        TestPlan testPlan = testPlanFrom(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
+         adapter.testPlanExecutionStarted(testPlan);
+@@ -145,3 +145,3 @@
+         parent.addChild(child);
+-        TestPlan plan = TestPlan.from(singletonList(engine), CONFIG_PARAMS);
++        TestPlan plan = testPlanFrom(singletonList(engine), CONFIG_PARAMS);
+
+@@ -202,6 +202,6 @@
+         TestDescriptor child2 = new TestMethodTestDescriptor(
+-                id2, MyTestClass.class, m2, new DefaultJupiterConfiguration(CONFIG_PARAMS));
++                id2, MyTestClass.class, m2, java.util.Collections::emptyList, new DefaultJupiterConfiguration(CONFIG_PARAMS, mock(org.junit.platform.engine.OutputDirectoryCreator.class)));
+         parent.addChild(child2);
+
+-        TestPlan plan = TestPlan.from(singletonList(engine), CONFIG_PARAMS);
++        TestPlan plan = testPlanFrom(singletonList(engine), CONFIG_PARAMS);
+
+@@ -297,3 +297,3 @@
+         };
+-        TestPlan plan = TestPlan.from(singletonList(engine), CONFIG_PARAMS);
++        TestPlan plan = testPlanFrom(singletonList(engine), CONFIG_PARAMS);
+
+@@ -349,3 +349,3 @@
+         engineDescriptor.addChild(classTestDescriptor);
+-        TestPlan testPlan = TestPlan.from(singletonList(engineDescriptor), CONFIG_PARAMS);
++        TestPlan testPlan = testPlanFrom(singletonList(engineDescriptor), CONFIG_PARAMS);
+         adapter.testPlanExecutionStarted(testPlan);
+@@ -420,3 +420,3 @@
+         ArgumentCaptor<ReportEntry> entryCaptor = ArgumentCaptor.forClass(ReportEntry.class);
+-        TestPlan testPlan = TestPlan.from(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
++        TestPlan testPlan = testPlanFrom(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
+         adapter.testPlanExecutionStarted(testPlan);
+@@ -438,3 +438,3 @@
+         ArgumentCaptor<ReportEntry> entryCaptor = ArgumentCaptor.forClass(ReportEntry.class);
+-        TestPlan testPlan = TestPlan.from(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
++        TestPlan testPlan = testPlanFrom(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
+         adapter.testPlanExecutionStarted(testPlan);
+@@ -456,3 +456,3 @@
+         ArgumentCaptor<ReportEntry> entryCaptor = ArgumentCaptor.forClass(ReportEntry.class);
+-        TestPlan testPlan = TestPlan.from(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
++        TestPlan testPlan = testPlanFrom(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
+         adapter.testPlanExecutionStarted(testPlan);
+@@ -481,3 +481,3 @@
+         engineDescriptor.addChild(classDescriptor);
+-        adapter.testPlanExecutionStarted(TestPlan.from(singleton(engineDescriptor), CONFIG_PARAMS));
++        adapter.testPlanExecutionStarted(testPlanFrom(singleton(engineDescriptor), CONFIG_PARAMS));
+         adapter.executionStarted(TestIdentifier.from(classDescriptor));
+@@ -511,3 +511,3 @@
+         // Set up a test plan
+-        TestPlan plan = TestPlan.from(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
++        TestPlan plan = testPlanFrom(singletonList(new EngineDescriptor(newId(), "Luke's Plan")), CONFIG_PARAMS);
+         adapter.testPlanExecutionStarted(plan);
+@@ -531,3 +531,3 @@
+     public void stackTraceWriterPresentWhenParentHasSource() {
+-        TestPlan plan = TestPlan.from(singletonList(new EngineDescriptor(newId(), "Some Plan")), CONFIG_PARAMS);
++        TestPlan plan = testPlanFrom(singletonList(new EngineDescriptor(newId(), "Some Plan")), CONFIG_PARAMS);
+         adapter.testPlanExecutionStarted(plan);
+@@ -544,3 +544,3 @@
+     public void stackTraceWriterDefaultsToTestClass() {
+-        TestPlan plan = TestPlan.from(singletonList(new EngineDescriptor(newId(), "Some Plan")), CONFIG_PARAMS);
++        TestPlan plan = testPlanFrom(singletonList(new EngineDescriptor(newId(), "Some Plan")), CONFIG_PARAMS);
+         adapter.testPlanExecutionStarted(plan);
+@@ -596,3 +596,3 @@
+                 MyTestClass.class.getDeclaredMethod(MY_TEST_METHOD_NAME, parameterTypes),
+-                new DefaultJupiterConfiguration(CONFIG_PARAMS));
++                java.util.Collections::emptyList, new DefaultJupiterConfiguration(CONFIG_PARAMS, mock(org.junit.platform.engine.OutputDirectoryCreator.class)));
+     }
+@@ -617,3 +617,3 @@
+                 MyTestClass.class,
+-                new DefaultJupiterConfiguration(CONFIG_PARAMS));
++                new DefaultJupiterConfiguration(CONFIG_PARAMS, mock(org.junit.platform.engine.OutputDirectoryCreator.class)));
+     }
+@@ -653,3 +653,3 @@
+                 MyTestClass.class.getDeclaredMethod(MY_TEST_METHOD_NAME),
+-                new DefaultJupiterConfiguration(CONFIG_PARAMS)));
++                java.util.Collections::emptyList, new DefaultJupiterConfiguration(CONFIG_PARAMS, mock(org.junit.platform.engine.OutputDirectoryCreator.class))));
+     }
+@@ -714,2 +714,9 @@
+     }
++
++    private static TestPlan testPlanFrom(
++            java.util.Collection<org.junit.platform.engine.TestDescriptor> roots,
++            org.junit.platform.engine.ConfigurationParameters parameters) {
++        boolean containsTests = roots.stream().anyMatch(org.junit.platform.engine.TestDescriptor::containsTests);
++        return TestPlan.from(containsTests, roots, parameters, mock(org.junit.platform.engine.OutputDirectoryCreator.class));
++    }
+ }
+--- a/surefire-providers/surefire-junit-platform/src/test/java/org/apache/maven/surefire/junitplatform/TestMethodFilterTest.java
++++ b/surefire-providers/surefire-junit-platform/src/test/java/org/apache/maven/surefire/junitplatform/TestMethodFilterTest.java
+@@ -82,3 +82,3 @@
+         return new TestMethodTestDescriptor(
+-                uniqueId, testClass, testMethod, new DefaultJupiterConfiguration(CONFIG_PARAMS));
++                uniqueId, testClass, testMethod, java.util.Collections::emptyList, new DefaultJupiterConfiguration(CONFIG_PARAMS, mock(org.junit.platform.engine.OutputDirectoryCreator.class)));
+     }
+@@ -87,3 +87,3 @@
+         UniqueId uniqueId = UniqueId.forEngine("class");
+-        return new ClassTestDescriptor(uniqueId, TestClass.class, new DefaultJupiterConfiguration(CONFIG_PARAMS));
++        return new ClassTestDescriptor(uniqueId, TestClass.class, new DefaultJupiterConfiguration(CONFIG_PARAMS, mock(org.junit.platform.engine.OutputDirectoryCreator.class)));
+     }

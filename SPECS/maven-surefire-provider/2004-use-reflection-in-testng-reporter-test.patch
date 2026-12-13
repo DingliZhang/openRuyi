@@ -1,0 +1,45 @@
+Subject: Use JDK reflection for the TestNG reporter tests
+
+--- a/surefire-providers/surefire-testng/src/test/java/org/apache/maven/surefire/testng/TestNGReporterTest.java
++++ b/surefire-providers/surefire-testng/src/test/java/org/apache/maven/surefire/testng/TestNGReporterTest.java
+@@ -34,5 +34,4 @@
+ import static org.mockito.Mockito.verifyNoMoreInteractions;
+ import static org.mockito.Mockito.when;
+-import static org.powermock.reflect.Whitebox.invokeMethod;
+
+ /**
+@@ -41,4 +40,10 @@
+ @SuppressWarnings("checkstyle:magicnumber")
+ public class TestNGReporterTest extends TestCase {
++    private static String testName(ITestResult result) throws ReflectiveOperationException {
++        java.lang.reflect.Method method = TestNGReporter.class.getDeclaredMethod("testName", ITestResult.class);
++        method.setAccessible(true);
++        return (String) method.invoke(null, result);
++    }
++
+     public void testParameterizedTestName() throws Exception {
+         ITestNGMethod method = mock(ITestNGMethod.class);
+@@ -48,5 +53,5 @@
+         when(testResult.getParameters()).thenReturn(new String[] {"val1", "val2"});
+         when(testResult.getMethod()).thenReturn(method);
+-        String testName = invokeMethod(TestNGReporter.class, "testName", testResult);
++        String testName = testName(testResult);
+         assertThat(testName).isEqualTo("myTest[val1, val2](3)");
+     }
+@@ -57,5 +62,5 @@
+         when(testResult.getName()).thenReturn("myTest");
+         when(testResult.getMethod()).thenReturn(method);
+-        String testName = invokeMethod(TestNGReporter.class, "testName", testResult);
++        String testName = testName(testResult);
+         assertThat(testName).isEqualTo("myTest");
+     }
+@@ -131,3 +136,3 @@
+         when(testResult.getThrowable()).thenReturn(stackTrace);
+-        when(cls.getRealClass()).thenReturn(getClass());
++        org.mockito.Mockito.<Class<?>>when(cls.getRealClass()).thenReturn(getClass());
+         when(testResult.getTestClass()).thenReturn(cls);
+@@ -202,3 +207,3 @@
+         when(testResult.getThrowable()).thenReturn(stackTrace);
+-        when(cls.getRealClass()).thenReturn(getClass());
++        org.mockito.Mockito.<Class<?>>when(cls.getRealClass()).thenReturn(getClass());
+         when(testResult.getTestClass()).thenReturn(cls);

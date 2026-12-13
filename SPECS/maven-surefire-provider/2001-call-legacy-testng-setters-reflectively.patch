@@ -1,0 +1,53 @@
+Subject: Compile the TestNG provider against the installed TestNG API
+
+Keep the legacy setters in their existing version-specific configurators and resolve their signatures at runtime.
+
+--- a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/AbstractDirectConfigurator.java
++++ b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/AbstractDirectConfigurator.java
+@@ -29,6 +29,8 @@
+ import org.testng.TestNG;
+ import org.testng.xml.XmlSuite;
+
++import static org.apache.maven.surefire.api.util.ReflectionUtils.invokeSetter;
++
+ /**
+  * Configurator that relies on reflection to set parameters in TestNG
+  *
+@@ -57,7 +59,7 @@
+         testng.setUseDefaultListeners(false);
+         configureInstance(testng, options);
+         // TODO: we should have the Profile so that we can decide if this is needed or not
+-        testng.setListenerClasses(loadListenerClasses(listeners));
++        invokeSetter(testng, "setListenerClasses", List.class, loadListenerClasses(listeners));
+     }
+
+     @Override
+--- a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/TestNGMapConfigurator.java
++++ b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/TestNGMapConfigurator.java
+@@ -29,16 +29,13 @@
+
+ import static org.apache.maven.surefire.api.booter.ProviderParameterNames.PARALLEL_PROP;
+ import static org.apache.maven.surefire.api.booter.ProviderParameterNames.THREADCOUNT_PROP;
++import static org.apache.maven.surefire.api.util.ReflectionUtils.invokeSetter;
+ import static org.apache.maven.surefire.testng.conf.AbstractDirectConfigurator.loadListenerClasses;
+
+ /**
+  * TestNG configurator for 5.3+ versions. TestNG exposes a {@link org.testng.TestNG#configure(java.util.Map)} method.
+- * All supported TestNG options are passed in String format, except
+- * {@link org.testng.TestNGCommandLineArgs#LISTENER_COMMAND_OPT} which is {@link java.util.List List&gt;Class&lt;},
+- * {@link org.testng.TestNGCommandLineArgs#JUNIT_DEF_OPT} which is a {@link Boolean},
+- * {@link org.testng.TestNGCommandLineArgs#SKIP_FAILED_INVOCATION_COUNT_OPT} which is a {@link Boolean},
+- * {@link org.testng.TestNGCommandLineArgs#OBJECT_FACTORY_COMMAND_OPT} which is a {@link Class},
+- * {@link org.testng.TestNGCommandLineArgs#REPORTERS_LIST} which is a {@link java.util.List List&gt;ReporterConfig&lt;}.
++ * Most options are strings. Listener classes, boolean options, object factory classes
++ * and reporter configurations are converted to the types expected by TestNG.
+  * <br>
+  * Test classes and/or suite files are not passed along as options parameters, but configured separately.
+  *
+@@ -72,5 +69,5 @@
+         String parallel = options.get(PARALLEL_PROP);
+         if (parallel != null) {
+-            suite.setParallel(parallel);
++            invokeSetter(suite, "setParallel", String.class, parallel);
+         }
+     }

@@ -1,0 +1,37 @@
+Subject: Resolve the relocated TestNG reporter configuration class
+
+Support the original reporter class name and the location used by the installed TestNG release.
+
+--- a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/TestNGMapConfigurator.java
++++ b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/TestNGMapConfigurator.java
+@@ -30,6 +30,7 @@
+ import static org.apache.maven.surefire.api.booter.ProviderParameterNames.PARALLEL_PROP;
+ import static org.apache.maven.surefire.api.booter.ProviderParameterNames.THREADCOUNT_PROP;
+ import static org.apache.maven.surefire.api.util.ReflectionUtils.invokeSetter;
++import static org.apache.maven.surefire.api.util.ReflectionUtils.tryLoadClass;
+ import static org.apache.maven.surefire.testng.conf.AbstractDirectConfigurator.loadListenerClasses;
+
+ /**
+@@ -124,7 +125,10 @@
+     // ReporterConfig only became available in later versions of TestNG
+     protected Object convertReporterConfig(Object val) {
+         try {
+-            Class<?> reporterConfig = Class.forName("org.testng.ReporterConfig");
++            Class<?> reporterConfig = tryLoadClass(TestNG.class.getClassLoader(), "org.testng.ReporterConfig");
++            if (reporterConfig == null) {
++                reporterConfig = Class.forName("org.testng.internal.ReporterConfig");
++            }
+             Method deserialize = reporterConfig.getMethod("deserialize", String.class);
+             Object rc = deserialize.invoke(null, val);
+             ArrayList<Object> reportersList = new ArrayList<>();
+--- a/surefire-providers/surefire-testng/src/test/java/org/apache/maven/surefire/testng/conf/TestNGMapConfiguratorTest.java
++++ b/surefire-providers/surefire-testng/src/test/java/org/apache/maven/surefire/testng/conf/TestNGMapConfiguratorTest.java
+@@ -24,7 +24,7 @@
+
+ import junit.framework.TestCase;
+ import org.apache.maven.surefire.api.testset.TestSetFailedException;
+-import org.testng.ReporterConfig;
++import org.testng.internal.ReporterConfig;
+
+ /**
+  * @author Kristian Rosenvold
