@@ -64,7 +64,7 @@ tar -xf %{SOURCE1}
 mkdir api8 signatures
 (
     cd signatures
-    unzip -q "$JAVA_HOME/lib/ct.sym" '*8*/java.base/*.sig' '*8*/java.sql/*.sig' '*8*/java.xml/*.sig'
+    unzip -q %{java_home}/lib/ct.sym '*8*/java.base/*.sig' '*8*/java.sql/*.sig' '*8*/java.xml/*.sig'
     for base in *8*/java.*; do
         cp -r "$base"/. ../api8/
     done
