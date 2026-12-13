@@ -4,9 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global jni_util_version 0.0.10.Final
-%global java_home %{_libdir}/jvm/java-25-openjdk
-
 Name:           netty
 Version:        4.2.7.Final
 Release:        %autorelease
@@ -16,8 +13,6 @@ URL:            https://netty.io/
 VCS:            git:https://github.com/netty/netty.git
 #!RemoteAsset:  sha256:f0715ab2ad127bba2e7ebc1b8402979241e5c607f5d7df0bec549224f3df5951
 Source0:        https://codeload.github.com/netty/netty/tar.gz/refs/tags/netty-%{version}#/netty-%{version}.tar.gz
-#!RemoteAsset:  sha256:d82db18182ff94c6bce9d5d4b191d9468a11b5d668fd063fb6f4148965ff798e
-Source1:        https://codeload.github.com/netty/netty-jni-util/tar.gz/refs/tags/netty-jni-util-%{jni_util_version}#/netty-jni-util-%{jni_util_version}.tar.gz
 ExclusiveArch:  x86_64 riscv64
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -26,7 +21,7 @@ BuildOption(build):  -- -Plinux-native-dependencies -DskipITs=true
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  gcc
-BuildRequires:  java-25-openjdk-devel
+BuildRequires:  java-devel
 BuildRequires:  libtool
 BuildRequires:  make
 BuildRequires:  maven-local
@@ -70,7 +65,7 @@ BuildRequires:  mvn(org.bouncycastle:bctls-jdk18on)
 BuildRequires:  mvn(org.codehaus.gmaven:groovy-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
-BuildRequires:  mvn(org.conscrypt:conscrypt-openjdk-uber)
+BuildRequires:  mvn(org.conscrypt:conscrypt-openjdk)
 BuildRequires:  mvn(org.fusesource.hawtjni:hawtjni-maven-plugin)
 BuildRequires:  mvn(org.graalvm.nativeimage:svm)
 BuildRequires:  mvn(org.hamcrest:hamcrest-library)
@@ -90,6 +85,7 @@ BuildRequires:  mvn(org.rxtx:rxtx)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.tukaani:xz)
+BuildRequires:  netty-jni-util
 %ifarch x86_64
 BuildRequires:  mvn(software.amazon.cryptools:AmazonCorrettoCryptoProvider::linux-x86_64:)
 %endif
@@ -100,13 +96,19 @@ for network applications. This package includes the Linux epoll
 and io_uring classifiers for the host architecture alongside the Java modules.
 
 %prep
-%autosetup -n netty-netty-%{version} -a 1
+%autosetup -n netty-netty-%{version}
 
-# Use the upstream C sources directly in the native Unix transport.
+# The Unix transport archive is linked into both epoll and io_uring.
+# Start it with the packaged JNI objects and ship the matching public header.
 %pom_remove_dep :netty-jni-util transport-native-unix-common
 %pom_remove_plugin :maven-dependency-plugin transport-native-unix-common
-%pom_xpath_set pom:properties/pom:jniUtilIncludeDir \
-    '${project.basedir}/../netty-jni-util-netty-jni-util-%{jni_util_version}/src/main/c' transport-native-unix-common
+sed -i '/$(AR) rcs/i\	cp %{_libdir}/libnetty_jni_util.a $@' transport-native-unix-common/Makefile
+install -Dpm 0644 %{_includedir}/netty_jni_util.h \
+    transport-native-unix-common/target/netty-jni-util/netty_jni_util.h
+cp -p %{_licensedir}/netty-jni-util/NOTICE.txt NOTICE.jni-util
+
+# The distribution OpenJDK provider loads its JNI library from the system.
+%pom_xpath_set pom:properties/pom:conscrypt.artifactId conscrypt-openjdk
 rm -f .mvn/wrapper/maven-wrapper.jar
 
 # Publication and network-dependent API comparison do not run in RPM builds.
@@ -155,12 +157,17 @@ done
 %pom_add_plugin :maven-compiler-plugin handler '<configuration><testExcludes><testExclude>**/AmazonCorrettoSslEngineTest.java</testExclude></testExcludes></configuration>'
 %endif
 
+# XMvn otherwise drops the attached Linux artifacts at installation.
+%mvn_package :netty-transport-native-unix-common:jar:linux-%{_target_cpu}: __default
+%mvn_package :netty-transport-native-epoll:jar:linux-%{_target_cpu}: __default
+%mvn_package :netty-transport-native-io_uring:jar:linux-%{_target_cpu}: __default
+
 %build -p
 export JAVA_HOME=%{java_home}
 
 %files -f .mfiles
 %doc README.md
-%license LICENSE.txt NOTICE.txt
+%license LICENSE.txt NOTICE.txt NOTICE.jni-util
 
 %changelog
 %autochangelog
