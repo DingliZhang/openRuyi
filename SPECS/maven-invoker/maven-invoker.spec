@@ -22,6 +22,7 @@ Patch2000:      2000-register-default-invoker-with-plexus.patch
 BuildOption(build):  -j -- -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
+BuildRequires:  unzip
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:24)
