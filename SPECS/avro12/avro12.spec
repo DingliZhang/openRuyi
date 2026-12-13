@@ -6,7 +6,6 @@
 
 %global hadoop_version 3.5.0
 %global jetty_version  9.4.58.v20250814
-%global netty_version 4.2.7.Final
 
 Name:           avro12
 Version:        1.12.1
@@ -32,8 +31,8 @@ BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(io.grpc:grpc-core)
 BuildRequires:  mvn(io.grpc:grpc-netty)
 BuildRequires:  mvn(io.grpc:grpc-stub)
-BuildRequires:  mvn(io.netty:netty-buffer:%{netty_version})
-BuildRequires:  mvn(io.netty:netty-handler:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-buffer)
+BuildRequires:  mvn(io.netty:netty-handler)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(net.java.dev.javacc:javacc)
@@ -111,7 +110,6 @@ rm -f .mvn/extensions.xml
 %pom_disable_module archetypes lang/java
 %pom_disable_module interop-data-test lang/java
 %pom_xpath_set pom:properties/pom:jetty.version %{jetty_version} lang/java
-%pom_xpath_set pom:properties/pom:netty.version %{netty_version} lang/java
 %pom_remove_plugin :maven-enforcer-plugin lang/java/grpc lang/java/thrift
 protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
 %pom_xpath_set pom:properties/pom:protobuf.version "$protobuf_version" lang/java
