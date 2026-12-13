@@ -43,6 +43,8 @@ Test fixtures and test classes from the upstream reload4j test JAR.
 %autosetup -n %{name}-v_%{version}
 %pom_xpath_set pom:properties/pom:jdk.version 8
 %pom_remove_plugin :maven-toolchains-plugin
+# Without a toolchain, let Surefire use the JVM running Maven.
+%pom_xpath_remove 'pom:profile[pom:id="toolchains"]'
 %pom_remove_plugin :maven-source-plugin
 # Surefire 3 dropped forkMode=pertest. The suites replace system
 # properties and manipulate thread-local diagnostic contexts.
