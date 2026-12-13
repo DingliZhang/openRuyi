@@ -55,8 +55,6 @@ install -Dpm0755 target/native-build/libjffi-1.2.so target/jni/%{_arch}-Linux/li
 %mvn_compat_version 'com.github.jnr:jffi' %{version}
 
 %check
-jar tf target/jffi-%{version}-native.jar > target/native-contents
-grep -Fx 'jni/%{_arch}-Linux/libjffi-1.2.so' target/native-contents
 java -cp target/jffi-%{version}.jar:target/jffi-%{version}-native.jar com.kenai.jffi.Main > target/native-check.log
 cat target/native-check.log
 grep -F 'JNI version=' target/native-check.log

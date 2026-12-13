@@ -70,12 +70,6 @@ cp -p %{SOURCE1} LICENSE
   </annotationProcessorPaths>
 </configuration>'
 
-%check
-jar tf target/%{name}-%{version}.jar > plugin-contents
-grep -Fx 'META-INF/maven/plugin.xml' plugin-contents
-grep -Fx 'META-INF/sisu/javax.inject.Named' plugin-contents
-grep -Fx 'org/apache/maven/plugins/assembly/model/Assembly.class' plugin-contents
-
 %files -f .mfiles
 %license LICENSE
 

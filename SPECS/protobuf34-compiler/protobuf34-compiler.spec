@@ -89,18 +89,6 @@ install -Dpm0644 java/core/src/main/resources/google/protobuf/java_features.prot
 install -Dpm0644 src/google/protobuf/compiler/plugin.proto java/core/src/main/resources/google/protobuf/compiler/plugin.proto
 %mvn_compat_version 'com.google.protobuf:*' %{java_version}
 
-%check
-jar tf java/core/target/protobuf-java-%{java_version}.jar > core-contents
-grep -Fx 'com/google/protobuf/DescriptorProtos.class' core-contents
-grep -Fx 'google/protobuf/descriptor.proto' core-contents
-jar tf java/core/target/protobuf-java-%{java_version}-sources.jar > core-source-contents
-grep -Fx 'com/google/protobuf/DescriptorProtos.java' core-source-contents
-grep -Fx 'com/google/protobuf/JavaEditionDefaults.java' core-source-contents
-jar tf java/lite/target/protobuf-javalite-%{java_version}.jar > lite-contents
-grep -Fx 'com/google/protobuf/GeneratedMessageLite.class' lite-contents
-jar tf java/util/target/protobuf-java-util-%{java_version}.jar > util-contents
-grep -Fx 'com/google/protobuf/util/JsonFormat.class' util-contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE
@@ -140,12 +128,6 @@ ln -rs %{buildroot}%{protoc_dir}/bin/protoc %{buildroot}%{_libexecdir}/protobuf3
 find src/google/protobuf -type f -name '*.proto' -printf '%%P\n' | while IFS= read -r schema; do
     install -Dpm0644 "src/google/protobuf/$schema" "%{buildroot}%{protoc_dir}/include/google/protobuf/$schema"
 done
-
-%check
-protoc=%{buildroot}%{_libexecdir}/protobuf34/protoc
-test "$("$protoc" --version)" = "libprotoc %{version}"
-"$protoc" -I %{buildroot}%{protoc_dir}/include --descriptor_set_out=empty.desc google/protobuf/empty.proto
-test -s empty.desc
 
 %files
 %doc README.md

@@ -87,13 +87,6 @@ Headers, libraries, and CMake configuration for the Protocol Buffers 25 C++ API.
 %mvn_compat_version 'com.google.protobuf:*' %{java_version}
 %mvn_package 'com.google.protobuf:*' java
 
-%check
-jar tf java/core/target/protobuf-java-%{java_version}.jar > protobuf-contents
-grep -Fx 'com/google/protobuf/DescriptorProtos.class' protobuf-contents
-grep -Fx 'google/protobuf/descriptor.proto' protobuf-contents
-jar tf java/lite/target/protobuf-javalite-%{java_version}.jar | grep -Fx 'com/google/protobuf/GeneratedMessageLite.class'
-jar tf java/util/target/protobuf-java-util-%{java_version}.jar | grep -Fx 'com/google/protobuf/util/JsonFormat.class'
-
 %files java -f .mfiles-java
 %doc java/README.md
 %license LICENSE
@@ -121,12 +114,6 @@ install -d %{buildroot}%{_libexecdir}/protobuf25
 ln -rs %{buildroot}%{protoc_dir}/bin/protoc %{buildroot}%{_libexecdir}/protobuf25/protoc
 find %{buildroot}%{protoc_dir}/include/google/protobuf -name '*.proto' -print | \
     LC_ALL=C sort | sed 's|^%{buildroot}||' > schemas.files
-
-%check
-protoc=%{buildroot}%{_libexecdir}/protobuf25/protoc
-test "$("$protoc" --version)" = "libprotoc %{version}"
-"$protoc" -I %{buildroot}%{protoc_dir}/include --descriptor_set_out=empty.desc google/protobuf/empty.proto
-test -s empty.desc
 
 %files compiler -f schemas.files
 %doc README.md

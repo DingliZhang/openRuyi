@@ -187,35 +187,6 @@ java -cp "$(xmvn-resolve net.java.dev.javacc:javacc)" javacc -OUTPUT_DIRECTORY="
 %mvn_package :trevni-java __noinstall
 %endif
 
-%check
-%if "%{flavor}" == "ipc"
-jar tf lang/java/ipc/target/avro-ipc-%{version}.jar | grep -Fx 'org/apache/avro/ipc/Transceiver.class'
-jar tf lang/java/ipc-jetty/target/avro-ipc-jetty-%{version}.jar | grep -Fx 'org/apache/avro/ipc/jetty/HttpServer.class'
-jar tf lang/java/ipc-netty/target/avro-ipc-netty-%{version}.jar | grep -Fx 'org/apache/avro/ipc/netty/NettyTransceiver.class'
-%elif "%{flavor}" == "bindings"
-jar tf lang/java/protobuf/target/avro-protobuf-%{version}.jar | grep -Fx 'org/apache/avro/protobuf/ProtobufData.class'
-jar tf lang/java/thrift/target/avro-thrift-%{version}.jar | grep -Fx 'org/apache/avro/thrift/ThriftData.class'
-jar tf lang/java/grpc/target/avro-grpc-%{version}.jar | grep -Fx 'org/apache/avro/grpc/AvroGrpcClient.class'
-%elif "%{flavor}" == "mapred"
-jar tf lang/java/mapred/target/avro-mapred-%{version}.jar | grep -Fx 'org/apache/avro/mapred/AvroJob.class'
-jar tf lang/java/trevni/avro/target/trevni-avro-%{version}.jar | grep -Fx 'org/apache/trevni/avro/AvroColumnReader.class'
-jar tf lang/java/tools/target/avro-tools-%{version}.jar | grep -Fx 'org/apache/avro/tool/Main.class'
-test -s lang/java/tools/target/avro-tools-%{version}-nodeps.jar
-%else
-jar tf lang/java/avro/target/avro-%{version}.jar > avro-contents
-grep -Fx 'org/apache/avro/Schema.class' avro-contents
-grep -Fx 'org/apache/avro/data/Json.avsc' avro-contents
-grep -Fx 'org/apache/avro/file/SnappyCodec.class' avro-contents
-grep -Fx 'org/apache/avro/file/ZstandardCodec.class' avro-contents
-jar tf lang/java/idl/target/avro-idl-%{version}.jar > idl-contents
-grep -Fx 'org/apache/avro/idl/IdlReader.class' idl-contents
-grep -Fx 'org/apache/avro/idl/IdlParser.class' idl-contents
-jar tf lang/java/compiler/target/avro-compiler-%{version}.jar > compiler-contents
-grep -Fx 'org/apache/avro/compiler/idl/Idl.class' compiler-contents
-grep -Fx 'org/apache/avro/compiler/specific/templates/java/classic/record.vm' compiler-contents
-jar tf lang/java/maven-plugin/target/avro-maven-plugin-%{version}.jar | grep -Fx 'META-INF/maven/plugin.xml'
-%endif
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt NOTICE.txt

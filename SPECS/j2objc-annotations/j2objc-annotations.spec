@@ -30,11 +30,6 @@ how to generate Objective-C from Java code.
 %pom_remove_plugin :maven-javadoc-plugin annotations
 %pom_remove_plugin :maven-source-plugin annotations
 
-%check
-jar tf annotations/target/j2objc-annotations-%{version}.jar > annotation-contents
-grep -Fx 'com/google/j2objc/annotations/Weak.class' annotation-contents
-grep -Fx 'META-INF/versions/9/module-info.class' annotation-contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE

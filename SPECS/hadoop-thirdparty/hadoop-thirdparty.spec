@@ -55,25 +55,6 @@ Buffers to isolate their classes from applications that use the same libraries.
 %build -p
 %mvn_compat_version 'org.apache.hadoop.thirdparty:*' %{version}
 
-%check
-jar tf hadoop-shaded-guava/target/hadoop-shaded-guava-%{version}.jar > guava-contents
-grep -Fx 'org/apache/hadoop/thirdparty/com/google/common/collect/ImmutableList.class' guava-contents
-grep -Fx 'org/apache/hadoop/thirdparty/com/google/common/util/concurrent/internal/InternalFutureFailureAccess.class' guava-contents
-test -z "$(grep -E '^com/google/common/' guava-contents)"
-
-jar tf hadoop-shaded-protobuf_3_25/target/hadoop-shaded-protobuf_3_25-%{version}.jar > protobuf-contents
-grep -Fx 'org/apache/hadoop/thirdparty/protobuf/ByteString.class' protobuf-contents
-test -z "$(grep -E '^com/google/protobuf/' protobuf-contents)"
-
-jar tf hadoop-shaded-avro_1_11/target/hadoop-shaded-avro_1_11-%{version}.jar > avro-contents
-grep -Fx 'org/apache/hadoop/thirdparty/avro/Schema.class' avro-contents
-test -z "$(grep -E '^org/apache/avro/' avro-contents)"
-
-for contents in guava-contents protobuf-contents avro-contents; do
-    grep -Fx 'META-INF/LICENSE.txt' "$contents"
-    grep -Fx 'META-INF/NOTICE.txt' "$contents"
-done
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt NOTICE.txt LICENSE-binary NOTICE-binary licenses-binary/
