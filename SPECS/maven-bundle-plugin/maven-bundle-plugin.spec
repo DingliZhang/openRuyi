@@ -40,7 +40,6 @@ BuildRequires:  mvn(org.apache.maven:maven-compat)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-model)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
-BuildRequires:  mvn(org.jdom:jdom)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.osgi:org.osgi.service.metatype)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
@@ -57,6 +56,9 @@ manifests and baseline reports, and maintains bundle repositories.
 %pom_remove_plugin org.apache.rat:apache-rat-plugin
 # The invoker suite starts separate Maven projects with a test repository.
 %pom_remove_plugin :maven-invoker-plugin
+# Neither the plugin nor its tests use the legacy JDOM API. Keeping it
+# here would create a build cycle through XML libraries using this plugin.
+%pom_remove_dep org.jdom:jdom
 %pom_change_dep org.eclipse.aether:aether-impl org.apache.maven.resolver:maven-resolver-impl:1.9.22:test
 # ManifestPlugin reads the metatype documents location from the OSGi service API.
 %pom_add_dep org.osgi:org.osgi.service.metatype:1.4.0
