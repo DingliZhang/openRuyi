@@ -25,13 +25,11 @@ BuildSystem:    maven
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-parent:pom:2.16)
-BuildRequires:  mvn(com.fasterxml.jackson:jackson-parent:pom:2.21)
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-parent:pom:)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.1)
 Requires:       javapackages-filesystem
 Requires:       mvn(com.fasterxml.jackson:jackson-parent:pom:2.16)
-Requires:       mvn(com.fasterxml.jackson:jackson-parent:pom:2.21)
-# XMvn publishes SYSTEM separately from the unversioned RPM capability.
-Provides:       mvn(com.fasterxml.jackson:jackson-bom:pom:) = %{version}
+Requires:       mvn(com.fasterxml.jackson:jackson-parent:pom:)
 Obsoletes:      jackson-bom-2.16.1 < 2.17
 
 %description
@@ -53,10 +51,9 @@ Jackson components.
 
 %build
 %mvn_compat_version com.fasterxml.jackson:jackson-bom:pom:2.16.1 2.16.1
-%mvn_compat_version com.fasterxml.jackson:jackson-bom:pom:%{version} SYSTEM %{version}
-for v in 2.16.1 %{version}; do
-    %mvn_compat_version "com.fasterxml.jackson:jackson-base:pom:$v" "$v"
-done
+%mvn_compat_version com.fasterxml.jackson:jackson-bom:pom:%{version} "" %{version}
+%mvn_compat_version com.fasterxml.jackson:jackson-base:pom:2.16.1 2.16.1
+%mvn_compat_version com.fasterxml.jackson:jackson-base:pom:%{version} "" %{version}
 %mvn_package com.fasterxml.jackson:jackson-base base
 %mvn_artifact -Dtype=pom jackson-bom-jackson-bom-2.16.1/pom.xml
 %mvn_artifact -Dtype=pom jackson-bom-jackson-bom-2.16.1/base/pom.xml
