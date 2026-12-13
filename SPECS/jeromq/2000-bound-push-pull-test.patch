@@ -1,0 +1,173 @@
+Subject: Bound the push/pull regression test and propagate worker failures
+
+The test can stall at PushPullTest on an OBS worker. Binding a free port
+before publishing it removes the close/rebind race. Use bounded socket
+operations and report failures in either worker to JUnit. Keep the receive
+high-water mark, message ordering assertions and delay between reads.
+
+--- a/src/test/java/org/zeromq/PushPullTest.java
++++ b/src/test/java/org/zeromq/PushPullTest.java
+@@ -4,23 +4,27 @@
+ import static org.hamcrest.CoreMatchers.notNullValue;
+ import static org.hamcrest.MatcherAssert.assertThat;
+
+-import java.io.IOException;
++import java.util.concurrent.CompletableFuture;
+ import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.Future;
++import java.util.concurrent.TimeUnit;
+
+ import org.junit.Test;
+-
+-import zmq.util.Utils;
+
+ public class PushPullTest
+ {
+     private static final int REPETITIONS = 10;
+
++    private static final int TIMEOUT_MS = 15000;
++
+     static class Sender implements Runnable
+     {
+         private final CountDownLatch latch;
+-        private final int            port;
++        private final CompletableFuture<Integer> port;
+
+-        public Sender(CountDownLatch latch, int port)
++        public Sender(CountDownLatch latch, CompletableFuture<Integer> port)
+         {
+             this.latch = latch;
+             this.port = port;
+@@ -29,35 +33,28 @@
+         @Override
+         public void run()
+         {
+-            String address = "tcp://*:" + port;
++            try (ZMQ.Context context = ZMQ.context(1);
++                 ZMQ.Socket socket = context.socket(SocketType.PUSH)) {
++                assertThat(context, notNullValue());
++                assertThat(socket, notNullValue());
++                assertThat(socket.setLinger(1000), is(true));
++                assertThat(socket.setSendTimeOut(TIMEOUT_MS), is(true));
++                port.complete(socket.bindToRandomPort("tcp://127.0.0.1"));
+
+-            ZMQ.Context context = ZMQ.context(1);
+-            assertThat(context, notNullValue());
+-            ZMQ.Socket socket = context.socket(SocketType.PUSH);
+-            assertThat(socket, notNullValue());
+-
+-            // Socket options
+-            boolean rc = socket.setLinger(1000);
+-            assertThat(rc, is(true));
+-
+-            rc = socket.bind(address);
+-            assertThat(rc, is(true));
+-
+-            // Ensure that receiver is "connected" before sending
+-            try {
+-                latch.await();
++                // Wait until the receiving socket has called connect.
++                assertThat(latch.await(TIMEOUT_MS, TimeUnit.MILLISECONDS), is(true));
++                for (int idx = 0; idx < REPETITIONS; ++idx) {
++                    assertThat(socket.send("data" + idx), is(true));
++                }
+             }
+             catch (InterruptedException e) {
+-                e.printStackTrace();
++                Thread.currentThread().interrupt();
++                throw new AssertionError(e);
+             }
+-
+-            for (int idx = 0; idx < REPETITIONS; ++idx) {
+-                rc = socket.send("data" + idx);
+-                assertThat(rc, is(true));
++            catch (RuntimeException | Error e) {
++                port.completeExceptionally(e);
++                throw e;
+             }
+-
+-            socket.close();
+-            context.close();
+         }
+     }
+
+@@ -75,50 +72,40 @@
+         @Override
+         public void run()
+         {
+-            String address = "tcp://localhost:" + port;
++            String address = "tcp://127.0.0.1:" + port;
+
+-            ZMQ.Context context = ZMQ.context(1);
+-            assertThat(context, notNullValue());
+-            ZMQ.Socket socket = context.socket(SocketType.PULL);
+-            assertThat(socket, notNullValue());
++            try (ZMQ.Context context = ZMQ.context(1);
++                 ZMQ.Socket socket = context.socket(SocketType.PULL)) {
++                assertThat(context, notNullValue());
++                assertThat(socket, notNullValue());
++                assertThat(socket.setRcvHWM(1), is(true));
++                assertThat(socket.setReceiveTimeOut(TIMEOUT_MS), is(true));
++                assertThat(socket.connect(address), is(true));
++                latch.countDown();
+
+-            // Options Section
+-            boolean rc = socket.setRcvHWM(1);
+-            assertThat(rc, is(true));
+-
+-            rc = socket.connect(address);
+-            assertThat(rc, is(true));
+-
+-            latch.countDown();
+-
+-            for (int idx = 0; idx < REPETITIONS; ++idx) {
+-                String recvd = socket.recvStr();
+-                assertThat(recvd, is("data" + idx));
+-
+-                ZMQ.msleep(10);
++                for (int idx = 0; idx < REPETITIONS; ++idx) {
++                    String recvd = socket.recvStr();
++                    assertThat(recvd, is("data" + idx));
++                    ZMQ.msleep(10);
++                }
+             }
+-
+-            socket.close();
+-            context.close();
+         }
+     }
+
+-    @Test
+-    public void testIssue131() throws InterruptedException, IOException
++    @Test(timeout = 60000)
++    public void testIssue131() throws Exception
+     {
+         CountDownLatch latch = new CountDownLatch(1);
+-
+-        final int port = Utils.findOpenPort();
+-
+-        Thread sender = new Thread(new Sender(latch, port));
+-        Thread receiver = new Thread(new Receiver(latch, port));
+-
+-        // Start sender before receiver and use latch to ensure that receiver has connected
+-        // before sender is sending messages
+-        sender.start();
+-        receiver.start();
+-
+-        sender.join();
+-        receiver.join();
++        CompletableFuture<Integer> port = new CompletableFuture<>();
++        ExecutorService workers = Executors.newFixedThreadPool(2);
++        try {
++            Future<?> sender = workers.submit(new Sender(latch, port));
++            Future<?> receiver = workers.submit(new Receiver(latch, port.get(TIMEOUT_MS, TimeUnit.MILLISECONDS)));
++            sender.get();
++            receiver.get();
++        }
++        finally {
++            workers.shutdownNow();
++        }
+     }
+ }

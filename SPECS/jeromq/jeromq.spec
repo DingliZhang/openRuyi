@@ -13,6 +13,7 @@ URL:            https://github.com/zeromq/jeromq
 VCS:            git:https://github.com/zeromq/jeromq.git
 #!RemoteAsset:  sha256:53a7350eac8340fa0f5b0528dbba224422cdbcb99d1bdf7a75ad899be25e7159
 Source0:        https://codeload.github.com/zeromq/jeromq/tar.gz/refs/tags/v%{version}#/%{name}-v%{version}.tar.gz
+Patch2000:      2000-bound-push-pull-test.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -29,7 +30,7 @@ JeroMQ implements ZeroMQ messaging patterns, transports and socket APIs
 in Java. It uses JNaCl to implement the CURVE protocol.
 
 %prep
-%autosetup
+%autosetup -p1
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 
