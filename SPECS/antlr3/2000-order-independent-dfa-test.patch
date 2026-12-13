@@ -1,0 +1,26 @@
+Subject: Select the ambiguity under test by input in the DFA tests
+Upstream: https://github.com/antlr/antlr3/tree/3.5.3
+Status: Downstream test fixture for current Java collections
+
+The multiple collision grammar produces one diagnostic for A and another
+for B. The test checks the three alternatives of A. HashSet iteration
+can produce either diagnostic first. Select the one for the requested
+input before checking its alternatives, keeping the count and all DFA
+assertions intact.
+
+--- a/tool/src/test/java/org/antlr/test/TestDFAConversion.java
++++ b/tool/src/test/java/org/antlr/test/TestDFAConversion.java
+@@ -1664 +1664,12 @@
+-			// first, find nondet message
++			// Multiple diagnostics can arrive in either order.
++			for (int i = 0; i < equeue.warnings.size(); i++) {
++				Message m = equeue.warnings.get(i);
++				if (!(m instanceof GrammarNonDeterminismMessage)) continue;
++				GrammarNonDeterminismMessage candidate = (GrammarNonDeterminismMessage)m;
++				List<Label> sample = candidate.probe.getSampleNonDeterministicInputSequence(
++					candidate.problemState);
++				if (expectingAmbigInput.equals(candidate.probe.getInputSequenceDisplay(sample))) {
++					Collections.swap(equeue.warnings, 0, i);
++					break;
++				}
++			}
