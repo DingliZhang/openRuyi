@@ -109,6 +109,7 @@ BuildRequires:  mvn(org.jruby.joni:joni)
 BuildRequires:  mvn(org.jruby:jruby-complete) = 9.3.15.0
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.4)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.slf4j:jcl-over-slf4j)
 BuildRequires:  mvn(org.slf4j:jul-to-slf4j)
