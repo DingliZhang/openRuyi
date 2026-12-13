@@ -326,6 +326,9 @@ client, and the standalone Hive JDBC driver.
 
 %prep
 %autosetup -n apache-hive-%{version}-src
+# The metastore has its own ANTLR 4 property. The root antlr.version selects ANTLR 3.
+%pom_xpath_set 'pom:properties/pom:antlr4.version' 4.13.2
+%pom_xpath_set 'pom:properties/pom:antlr.version' 4.13.2 standalone-metastore
 
 # Use the installed compiler with the Protobuf generator on both architectures.
 %pom_xpath_remove -rf pom:protocArtifact
