@@ -32,7 +32,7 @@ BuildRequires:  mvn(org.droidparts.dexmaker:dexmaker)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.junit.vintage:junit-vintage-engine)
 BuildRequires:  mvn(org.objenesis:objenesis)
-BuildRequires:  mvn(org.ow2.asm:asm:9.10.1)
+BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.slf4j:slf4j-simple)
 BuildRequires:  mvn(org.testng:testng)
@@ -53,7 +53,7 @@ install -Dpm 0644 %{SOURCE2} core/src/main/resources/META-INF/NOTICE
 
 %build -a
 bnd_path=$(find %{_javadir}/aqute-bndlib %{_javadir}/osgi-* %{_javadir}/slf4j -name '*.jar' | sort | paste -sd :)
-dependencies=$(xmvn-resolve -c net.bytebuddy:byte-buddy org.objenesis:objenesis org.ow2.asm:asm:9.10.1)
+dependencies=$(xmvn-resolve -c net.bytebuddy:byte-buddy org.objenesis:objenesis org.ow2.asm:asm)
 archive=core/target/easymock-%{version}.jar
 java --class-path "$bnd_path" %{SOURCE1} "$archive" %{version} "$dependencies" > core/target/osgi.mf
 sed -i '/^Manifest-Version:/d' core/target/osgi.mf
