@@ -238,7 +238,8 @@ the SQL client, and their runtime libraries.
 
 %prep
 %autosetup -n flink-%{version} -p1
-%pom_xpath_set 'pom:properties/pom:antlr4.version' 4.13.2 flink-table/flink-table-code-splitter
+antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4-runtime)')"
+%pom_xpath_set 'pom:properties/pom:antlr4.version' "$antlr4_version" flink-table/flink-table-code-splitter
 %pom_xpath_set 'pom:properties/pom:flink.hadoop.version' 3.5.0
 %pom_xpath_set 'pom:properties/pom:avro.version' 1.11.5
 
