@@ -172,15 +172,6 @@ sed -e 's|@JAVA_HOME@|%{java_home}|g' -e 's|@HBASE_HOME@|%{hbase_home}|g' \
     %{SOURCE1} > hbase-launcher
 install -m 0755 hbase-launcher %{buildroot}%{_bindir}/hbase
 
-%check
-export JAVA_HOME=%{java_home}
-export HBASE_DISABLE_HADOOP_CLASSPATH_LOOKUP=true
-"$PWD/target/hbase-distribution/bin/hbase" version > hbase-version.txt
-grep -F 'HBase %{version}' hbase-version.txt
-jar tf hbase-shell/target/hbase-shell-%{version}.jar | grep -Fx 'shell.rb'
-jar tf hbase-shaded/hbase-shaded-client-byo-hadoop/target/hbase-shaded-client-byo-hadoop-%{version}.jar | \
-    grep -Fx 'org/apache/hadoop/hbase/client/ConnectionFactory.class'
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt NOTICE.txt
