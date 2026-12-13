@@ -1,0 +1,115 @@
+Subject: Update Metrics 3 console and snapshot tests for modern JDKs and Mockito
+
+Adapt the expected US time format for JDK 20+ and test doubles
+from Metrics 4.2.37. A spy of a JDK collection cannot copy its private
+fields on a modular JDK. Preserve the inaccurate size and all five samples.
+
+Reference: https://github.com/dropwizard/metrics/tree/v4.2.37
+
+--- a/metrics-core/src/test/java/com/codahale/metrics/ConsoleReporterTest.java
++++ b/metrics-core/src/test/java/com/codahale/metrics/ConsoleReporterTest.java
+@@ -55,5 +55,5 @@
+         assertThat(consoleOutput())
+                 .isEqualTo(lines(
+-                        "3/17/13 6:04:36 PM =============================================================",
++                        "3/17/13, 6:04:36\u202FPM ============================================================",
+                         "",
+                         "-- Gauges ----------------------------------------------------------------------",
+@@ -78,5 +78,5 @@
+         assertThat(consoleOutput())
+                 .isEqualTo(lines(
+-                        "3/17/13 6:04:36 PM =============================================================",
++                        "3/17/13, 6:04:36\u202FPM ============================================================",
+                         "",
+                         "-- Counters --------------------------------------------------------------------",
+@@ -115,5 +115,5 @@
+         assertThat(consoleOutput())
+                 .isEqualTo(lines(
+-                        "3/17/13 6:04:36 PM =============================================================",
++                        "3/17/13, 6:04:36\u202FPM ============================================================",
+                         "",
+                         "-- Histograms ------------------------------------------------------------------",
+@@ -152,5 +152,5 @@
+         assertThat(consoleOutput())
+                 .isEqualTo(lines(
+-                        "3/17/13 6:04:36 PM =============================================================",
++                        "3/17/13, 6:04:36\u202FPM ============================================================",
+                         "",
+                         "-- Meters ----------------------------------------------------------------------",
+@@ -198,5 +198,5 @@
+         assertThat(consoleOutput())
+                 .isEqualTo(lines(
+-                        "3/17/13 6:04:36 PM =============================================================",
++                        "3/17/13, 6:04:36\u202FPM ============================================================",
+                         "",
+                         "-- Timers ----------------------------------------------------------------------",
+@@ -252,5 +252,5 @@
+         assertThat(consoleOutput())
+                 .isEqualTo(lines(
+-                        "3/17/13 6:04:36 PM =============================================================",
++                        "3/17/13, 6:04:36\u202FPM ============================================================",
+                         "",
+                         "-- Meters ----------------------------------------------------------------------",
+@@ -308,5 +308,5 @@
+         assertThat(consoleOutput())
+                 .isEqualTo(lines(
+-                        "3/17/13 6:04:36 PM =============================================================",
++                        "3/17/13, 6:04:36\u202FPM ============================================================",
+                         "",
+                         "-- Timers ----------------------------------------------------------------------",
+@@ -368,5 +368,5 @@
+         assertThat(consoleOutput())
+                 .isEqualTo(lines(
+-                        "3/17/13 6:04:36 PM =============================================================",
++                        "3/17/13, 6:04:36\u202FPM ============================================================",
+                         "",
+                         "-- Histograms ------------------------------------------------------------------",
+--- a/metrics-core/src/test/java/com/codahale/metrics/WeightedSnapshotTest.java
++++ b/metrics-core/src/test/java/com/codahale/metrics/WeightedSnapshotTest.java
+@@ -11,4 +11,6 @@
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.assertj.core.api.Assertions.offset;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.doReturn;
+ import static org.mockito.Mockito.spy;
+ import static org.mockito.Mockito.when;
+@@ -103,5 +105,7 @@
+     @Test
+     public void worksWithUnderestimatedCollections() throws Exception {
+-        final List<WeightedSample> items = spy(WeightedArray(new long[]{5, 1, 2, 3, 4}, new double[]{1, 2, 3, 2, 2}));
++        final List<WeightedSample> original = WeightedArray(new long[]{5, 1, 2, 3, 4}, new double[]{1, 2, 3, 2, 2});
++        final List<WeightedSample> items = spy(original);
++        doReturn(original.toArray(new WeightedSample[0])).when(items).toArray(any(WeightedSample[].class));
+         when(items.size()).thenReturn(4, 5);
+
+@@ -114,5 +118,7 @@
+     @Test
+     public void worksWithOverestimatedCollections() throws Exception {
+-        final List<WeightedSample> items = spy(WeightedArray(new long[]{5, 1, 2, 3, 4}, new double[]{1, 2, 3, 2, 2}));
++        final List<WeightedSample> original = WeightedArray(new long[]{5, 1, 2, 3, 4}, new double[]{1, 2, 3, 2, 2});
++        final List<WeightedSample> items = spy(original);
++        doReturn(original.toArray(new WeightedSample[0])).when(items).toArray(any(WeightedSample[].class));
+         when(items.size()).thenReturn(6, 5);
+
+--- a/metrics-graphite/src/test/java/com/codahale/metrics/graphite/GraphiteTest.java
++++ b/metrics-graphite/src/test/java/com/codahale/metrics/graphite/GraphiteTest.java
+@@ -28,5 +28,5 @@
+
+     private final Socket socket = mock(Socket.class);
+-    private final ByteArrayOutputStream output = spy(new ByteArrayOutputStream());
++    private final ByteArrayOutputStream output = spy(ByteArrayOutputStream.class);
+
+     private Graphite graphite;
+--- a/metrics-graphite/src/test/java/com/codahale/metrics/graphite/GraphiteRabbitMQTest.java
++++ b/metrics-graphite/src/test/java/com/codahale/metrics/graphite/GraphiteRabbitMQTest.java
+@@ -1,5 +1,4 @@
+ package com.codahale.metrics.graphite;
+
+-import com.rabbitmq.client.AMQP;
+ import com.rabbitmq.client.Channel;
+ import com.rabbitmq.client.Connection;
+@@ -43,3 +42,3 @@
+                 .when(bogusChannel)
+-                .basicPublish(anyString(), anyString(), any(AMQP.BasicProperties.class), any(byte[].class));
++                .basicPublish(anyString(), anyString(), isNull(), any(byte[].class));
+     }

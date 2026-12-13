@@ -1,0 +1,30 @@
+Subject: Read file descriptor counts from the exported Unix MXBean
+
+Use the public interface for the platform bean and keep the legacy access path for custom beans.
+
+--- a/metrics-jvm/src/main/java/com/codahale/metrics/jvm/FileDescriptorRatioGauge.java
++++ b/metrics-jvm/src/main/java/com/codahale/metrics/jvm/FileDescriptorRatioGauge.java
+@@ -12,4 +12,6 @@
+  */
+ public class FileDescriptorRatioGauge extends RatioGauge {
++    private static final Class<?> UNIX_OPERATING_SYSTEM_MX_BEAN = findUnixOperatingSystemMXBean();
++
+     private final OperatingSystemMXBean os;
+
+@@ -44,5 +46,16 @@
+     }
+
++    private static Class<?> findUnixOperatingSystemMXBean() {
++        try {
++            return Class.forName("com.sun.management.UnixOperatingSystemMXBean");
++        } catch (ClassNotFoundException e) {
++            return null;
++        }
++    }
++
+     private long invoke(String name) throws NoSuchMethodException, IllegalAccessException, InvocationTargetException {
++        if (UNIX_OPERATING_SYSTEM_MX_BEAN != null && UNIX_OPERATING_SYSTEM_MX_BEAN.isInstance(os)) {
++            return (Long) UNIX_OPERATING_SYSTEM_MX_BEAN.getMethod(name).invoke(os);
++        }
+         final Method method = os.getClass().getDeclaredMethod(name);
+         method.setAccessible(true);
