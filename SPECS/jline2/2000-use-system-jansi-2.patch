@@ -1,0 +1,112 @@
+--- a/src/main/java/jline/internal/Ansi.java
++++ b/src/main/java/jline/internal/Ansi.java
+@@ -13,3 +13,7 @@
+
+-import org.fusesource.jansi.AnsiOutputStream;
++import java.nio.charset.Charset;
++import org.fusesource.jansi.AnsiColors;
++import org.fusesource.jansi.AnsiMode;
++import org.fusesource.jansi.AnsiType;
++import org.fusesource.jansi.io.AnsiOutputStream;
+
+@@ -27,3 +31,5 @@
+             ByteArrayOutputStream baos = new ByteArrayOutputStream();
+-            AnsiOutputStream aos = new AnsiOutputStream(baos);
++            AnsiOutputStream aos = new AnsiOutputStream(baos, new AnsiOutputStream.ZeroWidthSupplier(),
++                    AnsiMode.Strip, null, AnsiType.Unsupported, AnsiColors.Colors16,
++                    Charset.defaultCharset(), null, null, false);
+             aos.write(str.getBytes());
+--- a/src/main/java/jline/WindowsTerminal.java
++++ b/src/main/java/jline/WindowsTerminal.java
+@@ -17,3 +17,2 @@
+ import jline.internal.Log;
+-import org.fusesource.jansi.internal.WindowsSupport;
+ import org.fusesource.jansi.internal.Kernel32;
+@@ -210,3 +209,4 @@
+     private static int getConsoleMode() {
+-        return WindowsSupport.getConsoleMode();
++        int[] mode = new int[1];
++        return GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), mode) == 0 ? -1 : mode[0];
+     }
+@@ -214,3 +214,3 @@
+     private static void setConsoleMode(int mode) {
+-        WindowsSupport.setConsoleMode(mode);
++        SetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), mode);
+     }
+@@ -221,3 +221,3 @@
+         try {
+-            events = WindowsSupport.readConsoleInput(1);
++            events = readConsoleKeyInput(GetStdHandle(STD_INPUT_HANDLE), 1, false);
+         } catch (IOException e) {
+@@ -306,3 +306,4 @@
+     private static int getWindowsTerminalWidth() {
+-        return WindowsSupport.getWindowsTerminalWidth();
++        CONSOLE_SCREEN_BUFFER_INFO info = new CONSOLE_SCREEN_BUFFER_INFO();
++        return GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), info) == 0 ? -1 : info.windowWidth();
+     }
+@@ -310,3 +311,4 @@
+     private static int getWindowsTerminalHeight() {
+-        return WindowsSupport.getWindowsTerminalHeight();
++        CONSOLE_SCREEN_BUFFER_INFO info = new CONSOLE_SCREEN_BUFFER_INFO();
++        return GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), info) == 0 ? -1 : info.windowHeight();
+     }
+--- a/src/main/java/jline/AnsiWindowsTerminal.java
++++ b/src/main/java/jline/AnsiWindowsTerminal.java
+@@ -11,6 +11,10 @@
+ import jline.internal.Configuration;
+-import org.fusesource.jansi.AnsiConsole;
+-import org.fusesource.jansi.AnsiOutputStream;
+-import org.fusesource.jansi.WindowsAnsiOutputStream;
++import org.fusesource.jansi.AnsiColors;
++import org.fusesource.jansi.AnsiMode;
++import org.fusesource.jansi.AnsiType;
++import org.fusesource.jansi.io.AnsiOutputStream;
++import org.fusesource.jansi.io.WindowsAnsiProcessor;
+
++import java.io.IOException;
++import java.nio.charset.Charset;
+ import java.io.ByteArrayOutputStream;
+@@ -41,14 +45,14 @@
+     private static OutputStream wrapOutputStream(final OutputStream stream) {
+-        if (Configuration.isWindows()) {
+-            // On windows we know the console does not interpret ANSI codes..
+-            try {
+-                return new WindowsAnsiOutputStream(stream);
+-            } catch (Throwable ignore) {
+-                // this happens when JNA is not in the path.. or
+-                // this happens when the stdout is being redirected to a file.
+-            }
+-            // Use the ANSIOutputStream to strip out the ANSI escape sequences.
+-            return new AnsiOutputStream(stream);
++        if (!Configuration.isWindows()) {
++            return stream;
+         }
+-        return stream;
++        try {
++            return new AnsiOutputStream(stream, new AnsiOutputStream.ZeroWidthSupplier(),
++                    AnsiMode.Default, new WindowsAnsiProcessor(stream), AnsiType.Emulation,
++                    AnsiColors.Colors16, Charset.defaultCharset(), null, null, false);
++        } catch (IOException | LinkageError unavailable) {
++            return new AnsiOutputStream(stream, new AnsiOutputStream.ZeroWidthSupplier(),
++                    AnsiMode.Strip, null, AnsiType.Redirected, AnsiColors.Colors16,
++                    Charset.defaultCharset(), null, null, false);
++        }
+     }
+@@ -56,10 +60,11 @@
+     private static boolean detectAnsiSupport() {
+-        OutputStream out = AnsiConsole.wrapOutputStream(new ByteArrayOutputStream());
++        if (!Configuration.isWindows()) {
++            return false;
++        }
+         try {
+-            out.close();
++            new WindowsAnsiProcessor(new ByteArrayOutputStream());
++            return true;
++        } catch (IOException | LinkageError unavailable) {
++            return false;
+         }
+-        catch (Exception e) {
+-            // ignore;
+-        }
+-        return out instanceof WindowsAnsiOutputStream;
+     }
