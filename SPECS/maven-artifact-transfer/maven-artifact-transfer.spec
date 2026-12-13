@@ -16,8 +16,8 @@ VCS:            git:https://github.com/apache/maven-artifact-transfer.git
 #!RemoteAsset:  sha256:e65f0a33059442f259fa4a924412ff050268d6272239be2bcc4c49aae7a48776
 Source0:        https://archive.apache.org/dist/maven/shared/%{name}-%{version}-source-release.zip
 # Source of the Eclipse Aether helper classes embedded in the upstream release.
-#!RemoteAsset:  sha256:a1533d60307bf7ab22fafd0cde5c9b9f603ede347724a39958684eb7a0c9f92a
-Source1:        https://maven.aliyun.com/repository/central/org/eclipse/aether/aether-util/%{bundled_aether_version}/aether-util-%{bundled_aether_version}-sources.jar
+#!RemoteAsset:  sha256:51a6ca1484bfff3048f9ff50983ae192d28ff6c04fe07c0e75213733d2728ce5
+Source1:        https://codeload.github.com/apache/maven-resolver/tar.gz/refs/tags/aether-%{bundled_aether_version}#/maven-resolver-aether-%{bundled_aether_version}.tar.gz
 #!RemoteAsset:  sha256:f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25
 Source2:        https://raw.githubusercontent.com/spdx/license-list-data/v3.27.0/text/EPL-1.0.txt
 # Source of the original filter adapter for the Sonatype backend.
@@ -72,8 +72,10 @@ sed -i 's/\r$//' pom.xml \
     src/test/java/org/apache/maven/shared/transfer/artifact/install/internal/Maven30ArtifactInstallerTest.java \
     src/test/java/org/apache/maven/shared/transfer/repository/internal/Maven30RepositoryManagerTest.java
 %autopatch -M 2002 -p1
-unzip -q %{SOURCE1} 'org/eclipse/aether/util/artifact/SubArtifact.java' \
-    'org/eclipse/aether/util/filter/*.java' -d src/main/java
+aether=maven-resolver-aether-%{bundled_aether_version}/aether-util/src/main/java
+tar -xf %{SOURCE1} -C src/main/java --strip-components=5 \
+    "$aether/org/eclipse/aether/util/artifact/SubArtifact.java" \
+    "$aether/org/eclipse/aether/util/filter"
 transfer_package=org/apache/maven/shared/transfer/dependencies/resolve/internal
 install -d "src/main/java/$transfer_package" "src/test/java/$transfer_package"
 unzip -jq %{SOURCE3} '*/src/main/java/*/SonatypeAetherFilterTransformer.java' \
