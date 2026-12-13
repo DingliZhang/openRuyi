@@ -4,71 +4,71 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# Upstream uses underscores in release tags.
-%global tagver 9_9_1
+%global tagver 9_10_1
 
 Name:           objectweb-asm
-Version:        9.9.1
+Version:        9.10.1
 Release:        %autorelease
 Summary:        Java bytecode manipulation framework
 License:        BSD-3-Clause
 URL:            https://asm.ow2.io/
-#!RemoteAsset:  sha256:8cd806938681afa5de1f387798f9708bc836fc42c4c4948317deea6047bb599f
+VCS:            git:https://gitlab.ow2.org/asm/asm.git
+#!RemoteAsset:  sha256:ef72ea058b91514b750165591d7245c23bc3c60e11e14933f23a0cc4bc69b08c
 Source0:        https://gitlab.ow2.org/asm/asm/-/archive/ASM_%{tagver}/asm-ASM_%{tagver}.tar.gz
-#!RemoteAsset:  sha256:aca68dee9ba2f6cd90ffde728efdc7e3ebfcf59f3f41fbfe248d2d01d5b866af
+#!RemoteAsset:  sha256:e1b1c3832ca3ac0a9e563c405f4c760118b5556a4920daee14058886197e094d
 Source1:        https://maven.aliyun.com/repository/central/org/ow2/asm/asm/%{version}/asm-%{version}.pom
-#!RemoteAsset:  sha256:67fee446ba512871300738f0f956f61a500a852f6861ff70f0a3c7bf0c0fa405
+#!RemoteAsset:  sha256:963eebdea6e2e1ff25c9068b64a238e1585c99f8acd455595ac159a7f52b6c41
 Source2:        https://maven.aliyun.com/repository/central/org/ow2/asm/asm-tree/%{version}/asm-tree-%{version}.pom
-#!RemoteAsset:  sha256:36217e82d8a60134cf210f80eb76ddae595591c6085cab816b5aa10ce99fcba0
+#!RemoteAsset:  sha256:534fbb85f643c2330691e92652ec40dd497b4f279ef13d829d85858905d33ba3
 Source3:        https://maven.aliyun.com/repository/central/org/ow2/asm/asm-analysis/%{version}/asm-analysis-%{version}.pom
-#!RemoteAsset:  sha256:def70fa7d3a4bb71660bc661523329579a4bc31ccc96c42d3a5c3b9f76a6b649
+#!RemoteAsset:  sha256:ceb2c43f3a273db88af8652d89ed6312f3e91a1a1e0ffc6f7823169278cf795c
 Source4:        https://maven.aliyun.com/repository/central/org/ow2/asm/asm-commons/%{version}/asm-commons-%{version}.pom
-#!RemoteAsset:  sha256:527969d08a4d75f9bdaf9cbf3837e98696a29890bc017d95fca6ff810f0d704c
+#!RemoteAsset:  sha256:fcea2bad7868ed18949a2e71c40cf26de1516d16440e63f585c3e05d285c0d2b
 Source5:        https://maven.aliyun.com/repository/central/org/ow2/asm/asm-util/%{version}/asm-util-%{version}.pom
-Source6:        reactor-pom.xml
+Source6:        asm.mf
+Source7:        asm-tree.mf
+Source8:        asm-analysis.mf
+Source9:        asm-commons.mf
+Source10:       asm-util.mf
+Source11:       reactor-pom.xml
 BuildArch:      noarch
 BuildSystem:    maven
 
-# Upstream tests use the asm-test fixtures and the Jupiter Platform provider.
-BuildOption(build):  -j -f
-BuildOption(build):  -- -Dmaven.compiler.release=11 -Dproject.build.sourceEncoding=UTF-8
+# The upstream test suites use the separate Gradle asm-test project.
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=11 -Dproject.build.sourceEncoding=UTF-8
+
 BuildRequires:  maven-local
+Obsoletes:      objectweb-asm-9.10 < 9.11
 
 %description
-Java bytecode manipulation framework.
+ASM manipulates and analyzes Java class files. This package includes the
+ASM core, tree, analysis, commons and util modules.
 
 %prep
 %autosetup -n asm-ASM_%{tagver}
-install -pm 0644 %{SOURCE6} pom.xml
-install -pm 0644 %{SOURCE1} asm/pom.xml
-install -pm 0644 %{SOURCE2} asm-tree/pom.xml
-install -pm 0644 %{SOURCE3} asm-analysis/pom.xml
-install -pm 0644 %{SOURCE4} asm-commons/pom.xml
-install -pm 0644 %{SOURCE5} asm-util/pom.xml
-
+cp -p %{SOURCE11} pom.xml
 for module in asm asm-tree asm-analysis asm-commons asm-util; do
-    # The OW2 parent only supplies the original publishing configuration.
+    cp -p "%{_sourcedir}/$module-%{version}.pom" "$module/pom.xml"
+    cp -p "%{_sourcedir}/$module.mf" "$module/bundle.mf"
     %pom_remove_parent "$module"
-    install -Dpm 0644 LICENSE.txt "$module/src/main/resources/META-INF/LICENSE.txt"
+    %pom_add_plugin :maven-jar-plugin "$module" '<configuration><archive><manifestFile>bundle.mf</manifestFile></archive></configuration>'
 done
-
 %mvn_package :asm-reactor __noinstall
+%mvn_compat_version 'org.ow2.asm:*' "" %{version}
 
 %build -a
-# Restore the module descriptors and compatibility transformation that the
-# upstream Gradle build applies with its Retrofitter.
-retrofitter=tools/retrofitter/src/main
-asm_jar="asm/target/asm-%{version}.jar"
-javac --release 11 -cp "$asm_jar" -d retrofit-classes \
-    "$retrofitter/java/org/objectweb/asm/tools/Retrofitter.java"
+# Use ASM's release class-file pass and module descriptor generator.
+install -d retrofitter
+javac --release 11 -cp asm/target/classes -d retrofitter \
+    tools/retrofitter/src/main/java/org/objectweb/asm/tools/Retrofitter.java
 for module in asm asm-tree asm-analysis asm-commons asm-util; do
-    java -cp "$asm_jar:retrofit-classes:$retrofitter/resources" \
-        org.objectweb.asm.tools.Retrofitter "$module/target/classes" %{version}
-    jar --update --file "$module/target/$module-%{version}.jar" \
-        -C "$module/target/classes" .
+    java -cp retrofitter:asm/target/classes org.objectweb.asm.tools.Retrofitter \
+        "$module/target/classes" %{version}
+    jar --update --file "$module/target/$module-%{version}.jar" -C "$module/target/classes" .
 done
 
 %files -f .mfiles
 %license LICENSE.txt
+
 %changelog
 %autochangelog
