@@ -52,9 +52,6 @@ Buffers to isolate their classes from applications that use the same libraries.
 %pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin org.apache.rat:apache-rat-plugin
 
-%build -p
-%mvn_compat_version 'org.apache.hadoop.thirdparty:*' %{version}
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt NOTICE.txt LICENSE-binary NOTICE-binary licenses-binary/
