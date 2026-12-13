@@ -16,7 +16,7 @@ Source0:        https://codeload.github.com/eclipse-ee4j/parsson/tar.gz/refs/tag
 BuildArch:      noarch
 BuildSystem:    maven
 
-BuildOption(build):  -j -- -pl :parsson -am -DbuildNumber=6087705a6784bf49e668bf98bc06acd25c5accfc
+BuildOption(build):  -j -- -DskipSBOM -pl :parsson -am -DbuildNumber=6087705a6784bf49e668bf98bc06acd25c5accfc
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(jakarta.json:jakarta.json-api)
