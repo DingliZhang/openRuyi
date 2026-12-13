@@ -1,0 +1,19 @@
+Wait for the scheduled key refresh event instead of sleeping for a clock-dependent interval.
+
+--- a/src/test/java/com/nimbusds/jose/jwk/source/RefreshAheadCachingJWKSetSourceTest.java
++++ b/src/test/java/com/nimbusds/jose/jwk/source/RefreshAheadCachingJWKSetSourceTest.java
+@@ -762 +762,6 @@
+-		RefreshAheadCachingJWKSetSource<SecurityContext> source = new RefreshAheadCachingJWKSetSource<>(wrappedJWKSetSource, timeToLive, cacheRefreshTimeout, refreshAheadTime, true, null);
++		CountDownLatch refreshed = new CountDownLatch(1);
++		RefreshAheadCachingJWKSetSource<SecurityContext> source = new RefreshAheadCachingJWKSetSource<>(wrappedJWKSetSource, timeToLive, cacheRefreshTimeout, refreshAheadTime, true, event -> {
++			if (event instanceof RefreshAheadCachingJWKSetSource.ScheduledRefreshCompletedEvent) {
++				refreshed.countDown();
++			}
++		});
+@@ -791,2 +796,2 @@
+-			// sleep and check that keys were actually updated
+-			Thread.sleep(left + Math.min(25, 4 * skew));
++			// Wait for an actual update within the configured refresh window.
++			assertTrue(refreshed.await(left + cacheRefreshTimeout, TimeUnit.MILLISECONDS));
+@@ -794 +798,0 @@
+-			source.getExecutorService().awaitTermination(Math.min(25, 4 * skew), TimeUnit.MILLISECONDS);
