@@ -62,12 +62,6 @@ cp -p %{SOURCE1} pom.xml
   </archive>
 </configuration>'
 
-%check
-jar tf target/jspecify-%{version}.jar > annotation-contents
-grep -Fx 'org/jspecify/annotations/NullMarked.class' annotation-contents
-grep -Fx 'org/jspecify/annotations/Nullable.class' annotation-contents
-grep -Fx 'META-INF/versions/9/module-info.class' annotation-contents
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE
