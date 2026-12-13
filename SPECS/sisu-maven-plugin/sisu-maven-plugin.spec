@@ -32,7 +32,6 @@ BuildRequires:  mvn(org.codehaus.plexus:plexus-build-api)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
 BuildRequires:  mvn(org.eclipse.sisu:sisu-inject:pom:)
-BuildRequires:  mvn(org.slf4j:slf4j-nop)
 %if %{with integration_tests}
 BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-invoker-plugin)
@@ -47,6 +46,9 @@ classes and can also index project dependencies.
 %autosetup -n sisu-project-releases-%{version}
 # The distribution Sisu package builds the parent and both runtime modules.
 %pom_xpath_inject pom:parent '<relativePath/>' org.eclipse.sisu.mojos
+# Maven supplies the SLF4J binding in the plugin realm. Pulling in a second
+# binding also cycles through the bundle plugin and the dependency tree.
+%pom_remove_dep org.slf4j:slf4j-nop org.eclipse.sisu.mojos
 %if %{without integration_tests}
 # The upstream nested Maven build requires the Invoker plugin.
 %pom_remove_plugin :maven-invoker-plugin org.eclipse.sisu.mojos
