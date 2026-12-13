@@ -1,0 +1,106 @@
+Subject: Keep library builds independent of Maven site and publishing extensions
+
+Upstream: Downstream-only RPM build configuration.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -409,36 +409,2 @@
+
+-      <plugin>
+-        <groupId>org.apache.maven.plugins</groupId>
+-        <artifactId>maven-enforcer-plugin</artifactId>
+-        <version>${version.plugin.enforcer}</version>
+-        <executions>
+-          <execution>
+-            <id>enforce-java</id>
+-            <phase>validate</phase>
+-            <goals>
+-              <goal>enforce</goal>
+-            </goals>
+-            <configuration>
+-              <rules>
+-                <!-- 08-Aug-2017, tatu: No FX/CTC lib allows 1.5 any more -->
+-                <requireJavaVersion>
+-                  <version>[1.6,)</version>
+-                  <message>[ERROR] The currently supported version of Java is 1.6 or higher</message>
+-                </requireJavaVersion>
+-                <requireMavenVersion>
+-                  <version>[3.0,)</version>
+-                  <message>[ERROR] The currently supported version of Maven is 3.0 or higher</message>
+-                </requireMavenVersion>
+-                <requirePluginVersions>
+-                  <banLatest>true</banLatest>
+-                  <banRelease>true</banRelease>
+-                  <banSnapshots>true</banSnapshots>
+-                  <phases>clean,deploy,site</phases>
+-                  <message>[ERROR] Best Practice is to always define plugin versions!</message>
+-                </requirePluginVersions>
+-              </rules>
+-            </configuration>
+-          </execution>
+-        </executions>
+-      </plugin>
+
+@@ -456,27 +422,3 @@
+
+-      <plugin>
+-        <groupId>org.apache.maven.plugins</groupId>
+-        <artifactId>maven-scm-plugin</artifactId>
+-        <version>${version.plugin.scm}</version>
+-        <dependencies>
+-          <dependency>
+-            <groupId>org.apache.maven.scm</groupId>
+-            <artifactId>maven-scm-provider-gitexe</artifactId>
+-            <version>${version.plugin.scm}</version>
+-          </dependency>
+-        </dependencies>
+-      </plugin>
+-
+-      <plugin>
+-        <groupId>org.apache.maven.plugins</groupId>
+-        <artifactId>maven-site-plugin</artifactId>
+-        <executions>
+-          <execution>
+-            <id>attach-descriptor</id>
+-            <goals>
+-              <goal>attach-descriptor</goal>
+-            </goals>
+-          </execution>
+-        </executions>
+-      </plugin>
++
+
+@@ -491,33 +433,4 @@
+    -->
+-      <plugin>
+-        <groupId>org.sonatype.central</groupId>
+-        <artifactId>central-publishing-maven-plugin</artifactId>
+-        <extensions>true</extensions>
+-        <configuration>
+-          <deploymentName>Deployment-${project.artifactId}</deploymentName>
+-          <publishingServerId>central</publishingServerId>
+-        </configuration>
+-      </plugin>
+     </plugins>
+
+-    <extensions>
+-      <extension>
+-        <groupId>org.apache.maven.scm</groupId>
+-        <artifactId>maven-scm-provider-gitexe</artifactId>
+-        <version>${version.plugin.scm}</version>
+-      </extension>
+-
+-      <extension>
+-        <groupId>org.apache.maven.scm</groupId>
+-        <artifactId>maven-scm-manager-plexus</artifactId>
+-        <version>${version.plugin.scm}</version>
+-      </extension>
+-
+-      <!-- WTH is this? -->
+-      <extension>
+-        <groupId>org.kathrynhuxtable.maven.wagon</groupId>
+-        <artifactId>wagon-gitsite</artifactId>
+-        <version>0.3.1</version>
+-      </extension>
+-    </extensions>
+   </build>
