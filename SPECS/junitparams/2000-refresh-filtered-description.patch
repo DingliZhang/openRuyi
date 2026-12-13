@@ -1,0 +1,31 @@
+Subject: Refresh the suite description when applying a JUnit filter
+Upstream: https://github.com/Pragmatists/JUnitParams/tree/JUnitParams-1.1.1
+Status: Downstream compatibility with JUnit 4.13
+
+JUnit can ask for the suite description before the user filter is
+installed. Rebuild that description on the next request, so the method
+list agrees with what the runner actually executes. Account for JUnit
+4.13's class name and error index in the invalid test diagnostics.
+
+--- a/src/main/java/junitparams/JUnitParamsRunner.java
++++ b/src/main/java/junitparams/JUnitParamsRunner.java
+@@ -407,2 +407,3 @@
+         this.parametrizedTestMethodsFilter = new ParametrizedTestMethodsFilter(this, filter);
++        this.description = null;
+     }
+--- a/src/test/java/junitparams/BeforeAfterClassTest.java
++++ b/src/test/java/junitparams/BeforeAfterClassTest.java
+@@ -43,3 +43,4 @@
+         assertThat(result.getFailures().get(0).getException())
+-                .hasMessage("Method fail() should be static");
++                .hasMessage("Invalid test class '" + testClass.getName()
++                        + "':\n  1. Method fail() should be static");
+     }
+--- a/src/test/java/junitparams/RulesTest.java
++++ b/src/test/java/junitparams/RulesTest.java
+@@ -47,3 +47,4 @@
+         assertThat(result.getFailures().get(0).getException())
+-                .hasMessage("The @Rule 'testRule' must be public.");
++                .hasMessage("Invalid test class '" + ProtectedRuleTest.class.getName()
++                        + "':\n  1. The @Rule 'testRule' must be public.");
+     }
