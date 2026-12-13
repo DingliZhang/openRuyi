@@ -13,6 +13,7 @@ URL:            https://maven.apache.org/plugins/maven-dependency-plugin/
 VCS:            git:https://github.com/apache/maven-dependency-plugin.git
 #!RemoteAsset:  sha256:77e50babee8e8e00fe35954e79f168ad9addf392eb669f8d0973e67d786522e4
 Source0:        https://archive.apache.org/dist/maven/plugins/%{name}-%{version}-source-release.zip
+Patch0:         offline-resolver-tests.patch
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -57,7 +58,7 @@ BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-security)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
-BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
+BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.slf4j:slf4j-simple)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
@@ -67,20 +68,35 @@ The Maven Dependency Plugin copies, unpacks, resolves, analyzes, and
 reports on project dependencies.
 
 %prep
-%autosetup
+%autosetup -N
+# The Apache source release uses CRLF in Java sources.
+find src/test/java -name "*.java" -exec sed -i 's/\r$//' {} +
+%autopatch -p1
+# Rebuild the test repository from two upstream integration test classes.
+# Both file-based resolution and authenticated Jetty requests use it.
+repo=src/test/resources/unit/get-test/repository/test/test/1.0
+mkdir test-classes
+javac -d test-classes \
+    src/it/projects/analyze-testDependencyWithNonTestScope/src/main/java/hello/Hello.java \
+    src/it/projects/used-dependencies/annotation/src/main/java/org/apache/maven/plugins/dependency/MySourceRetentionAnnotation.java
+jar cf "$repo/test-1.0.jar" -C test-classes hello -C test-classes org
+for file in "$repo"/test-1.0.{jar,pom}; do
+    sha1sum "$file" | cut -d' ' -f1 > "$file.sha1"
+done
+for expected in src/test/resources/unit/list-test/testListClasses{,Not}Transitive.txt; do
+    printf 'hello.Hello\norg.apache.maven.plugins.dependency.MySourceRetentionAnnotation\n' > "$expected"
+done
+
 
 # Use the current distribution Maven Resolver implementations of Aether.
-%pom_change_dep org.apache.maven:maven-aether-provider org.apache.maven:maven-resolver-provider:3.9.11:provided
+%pom_change_dep org.apache.maven:maven-aether-provider org.apache.maven:maven-resolver-provider:any:provided
 for artifact in api util; do
-    %pom_change_dep "org.eclipse.aether:aether-$artifact" "org.apache.maven.resolver:maven-resolver-$artifact:1.9.22:provided"
+    %pom_change_dep "org.eclipse.aether:aether-$artifact" "org.apache.maven.resolver:maven-resolver-$artifact:any:provided"
 done
 for artifact in connector-basic transport-file transport-http; do
-    %pom_change_dep "org.eclipse.aether:aether-$artifact" "org.apache.maven.resolver:maven-resolver-$artifact:1.9.22:test"
+    %pom_change_dep "org.eclipse.aether:aether-$artifact" "org.apache.maven.resolver:maven-resolver-$artifact:any:test"
 done
 
-%pom_remove_plugin org.eclipse.sisu:sisu-maven-plugin
-%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . \
-    '<configuration><annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors><annotationProcessorPaths><path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path><path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path></annotationProcessorPaths></configuration>'
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 

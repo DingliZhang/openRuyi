@@ -1,0 +1,226 @@
+Use the local test repository and the Maven 3.9 model and resolver APIs
+
+--- a/src/test/java/org/apache/maven/plugins/dependency/AbstractDependencyMojoTest.java
++++ b/src/test/java/org/apache/maven/plugins/dependency/AbstractDependencyMojoTest.java
+@@ -25,6 +25,7 @@
+ import junit.framework.TestCase;
+ import org.apache.maven.artifact.repository.ArtifactRepository;
+ import org.apache.maven.execution.MavenSession;
++import org.apache.maven.project.DefaultProjectBuildingRequest;
+ import org.apache.maven.project.ProjectBuildingRequest;
+
+ import static org.apache.maven.plugins.dependency.AbstractDependencyMojoTest.ConcreteDependencyMojo.createConcreteDependencyMojoWithArtifactRepositories;
+@@ -35,7 +36,7 @@
+ public class AbstractDependencyMojoTest extends TestCase {
+     private MavenSession session = mock(MavenSession.class);
+
+-    private ProjectBuildingRequest buildingRequest = mock(ProjectBuildingRequest.class);
++    private ProjectBuildingRequest buildingRequest = new DefaultProjectBuildingRequest();
+
+     private ArrayList<ArtifactRepository> artifactRepos = new ArrayList<>();
+
+--- a/src/test/java/org/apache/maven/plugins/dependency/analyze/TestAnalyzeDepMgt.java
++++ b/src/test/java/org/apache/maven/plugins/dependency/analyze/TestAnalyzeDepMgt.java
+@@ -105,39 +105,49 @@
+                 stubFactory.createArtifact("group", "artifact", "1.0", Artifact.SCOPE_COMPILE, "type", "class");
+
+         // basic case ok
++        dep.clearManagementKey();
+         assertEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+
+         // now change each one and make sure it fails, then set it back and make
+         // sure it's ok before
+         // testing the next one
+         dep.setType("t");
++        dep.clearManagementKey();
+         assertNotEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+
+         dep.setType("type");
++        dep.clearManagementKey();
+         assertEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+
+         dep.setArtifactId("a");
++        dep.clearManagementKey();
+         assertNotEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+
+         dep.setArtifactId("artifact");
++        dep.clearManagementKey();
+         assertEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+
+         dep.setClassifier("c");
++        dep.clearManagementKey();
+         assertNotEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+
+         dep.setClassifier("class");
++        dep.clearManagementKey();
+         assertEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+
+         dep.setGroupId("g");
++        dep.clearManagementKey();
+         assertNotEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+
+         dep.setGroupId("group");
+         dep.setClassifier(null);
+         artifact = stubFactory.createArtifact("group", "artifact", "1.0", Artifact.SCOPE_COMPILE, "type", null);
++        dep.clearManagementKey();
+         assertEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+
+         dep.setClassifier("");
+         artifact = stubFactory.createArtifact("group", "artifact", "1.0", Artifact.SCOPE_COMPILE, "type", "");
++        dep.clearManagementKey();
+         assertEquals(dep.getManagementKey(), mojo.getArtifactManagementKey(artifact));
+     }
+
+--- a/src/test/java/org/apache/maven/plugins/dependency/fromConfiguration/TestCopyMojo.java
++++ b/src/test/java/org/apache/maven/plugins/dependency/fromConfiguration/TestCopyMojo.java
+@@ -25,6 +25,9 @@
+ import java.util.List;
+
+ import org.apache.maven.artifact.Artifact;
++import org.apache.maven.artifact.repository.ArtifactRepositoryPolicy;
++import org.apache.maven.artifact.repository.MavenArtifactRepository;
++import org.apache.maven.artifact.repository.layout.DefaultRepositoryLayout;
+ import org.apache.maven.artifact.versioning.VersionRange;
+ import org.apache.maven.execution.MavenSession;
+ import org.apache.maven.model.Dependency;
+@@ -150,10 +153,26 @@
+
+         item.setArtifactId("artifact");
+         item.setGroupId("groupId");
++        // Resolver looks up timestamped snapshots through remote repositories.
++        createArtifactItemArtifacts(list);
++        File repository = new File(testDir, "remote");
++        stubFactory.setWorkingDir(repository);
++        MavenArtifactRepository remote = new MavenArtifactRepository(
++                "snapshots", repository.toURI().toASCIIString(), new DefaultRepositoryLayout(),
++                new ArtifactRepositoryPolicy(), new ArtifactRepositoryPolicy());
++        setVariableValueToObject(mojo, "remoteRepositories", java.util.Collections.singletonList(remote));
++
+         item.setVersion("1.0-20130210.213424-191");
+-        list.add(item);
+-
+-        mojo.setArtifactItems(createArtifactItemArtifacts(list));
++        stubFactory.setCreateFiles(true);
++        File snapshot = stubFactory.createArtifact(item.getGroupId(), item.getArtifactId(), item.getVersion(),
++                null, item.getType(), null).getFile();
++        String sha1 = (String) org.eclipse.aether.util.ChecksumUtils
++                .calc(snapshot, java.util.Collections.singleton("SHA-1")).get("SHA-1");
++        java.nio.file.Files.write(new File(snapshot + ".sha1").toPath(),
++                sha1.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
++        list.add(item);
++
++        mojo.setArtifactItems(list);
+         mojo.setUseBaseVersion(true);
+
+         mojo.execute();
+--- a/src/test/java/org/apache/maven/plugins/dependency/TestListClassesMojo.java
++++ b/src/test/java/org/apache/maven/plugins/dependency/TestListClassesMojo.java
+@@ -37,6 +37,9 @@
+ public class TestListClassesMojo extends AbstractDependencyMojoTestCase {
+     private ListClassesMojo mojo;
+
++    private final String repository = new File(getBasedir(), "src/test/resources/unit/get-test/repository")
++            .toURI().toASCIIString();
++
+     protected void setUp() throws Exception {
+         super.setUp("markers", false);
+         File testPom = new File(getBasedir(), "target/test-classes/unit/get-test/plugin-config.xml");
+@@ -69,9 +72,8 @@
+         setVariableValueToObject(
+                 mojo,
+                 "remoteRepositories",
+-                "central::default::https://repo.maven.apache.org/maven2,"
+-                        + "central::::https://repo.maven.apache.org/maven2," + "https://repo.maven.apache.org/maven2");
+-        setVariableValueToObject(mojo, "artifact", "org.apache.commons:commons-lang3:3.6");
++                "central::default::" + repository + ",central::::" + repository + "," + repository);
++        setVariableValueToObject(mojo, "artifact", "test:test:1.0");
+         setVariableValueToObject(mojo, "transitive", Boolean.FALSE);
+
+         Log log = Mockito.mock(Log.class);
+@@ -91,11 +93,10 @@
+         setVariableValueToObject(
+                 mojo,
+                 "remoteRepositories",
+-                "central::default::https://repo.maven.apache.org/maven2,"
+-                        + "central::::https://repo.maven.apache.org/maven2," + "https://repo.maven.apache.org/maven2");
+-        setVariableValueToObject(mojo, "groupId", "org.apache.commons");
+-        setVariableValueToObject(mojo, "artifactId", "commons-lang3");
+-        setVariableValueToObject(mojo, "version", "3.6");
++                "central::default::" + repository + ",central::::" + repository + "," + repository);
++        setVariableValueToObject(mojo, "groupId", "test");
++        setVariableValueToObject(mojo, "artifactId", "test");
++        setVariableValueToObject(mojo, "version", "1.0");
+         setVariableValueToObject(mojo, "transitive", Boolean.FALSE);
+
+         Log log = Mockito.mock(Log.class);
+@@ -115,9 +116,8 @@
+         setVariableValueToObject(
+                 mojo,
+                 "remoteRepositories",
+-                "central::default::https://repo.maven.apache.org/maven2,"
+-                        + "central::::https://repo.maven.apache.org/maven2," + "https://repo.maven.apache.org/maven2");
+-        setVariableValueToObject(mojo, "artifact", "org.apache.commons:commons-lang3:3.6");
++                "central::default::" + repository + ",central::::" + repository + "," + repository);
++        setVariableValueToObject(mojo, "artifact", "test:test:1.0");
+         setVariableValueToObject(mojo, "transitive", Boolean.TRUE);
+
+         Log log = Mockito.mock(Log.class);
+@@ -137,11 +137,10 @@
+         setVariableValueToObject(
+                 mojo,
+                 "remoteRepositories",
+-                "central::default::https://repo.maven.apache.org/maven2,"
+-                        + "central::::https://repo.maven.apache.org/maven2," + "https://repo.maven.apache.org/maven2");
+-        setVariableValueToObject(mojo, "groupId", "org.apache.commons");
+-        setVariableValueToObject(mojo, "artifactId", "commons-lang3");
+-        setVariableValueToObject(mojo, "version", "3.6");
++                "central::default::" + repository + ",central::::" + repository + "," + repository);
++        setVariableValueToObject(mojo, "groupId", "test");
++        setVariableValueToObject(mojo, "artifactId", "test");
++        setVariableValueToObject(mojo, "version", "1.0");
+         setVariableValueToObject(mojo, "transitive", Boolean.TRUE);
+
+         Log log = Mockito.mock(Log.class);
+--- a/src/test/java/org/apache/maven/plugins/dependency/TestGetMojo.java
++++ b/src/test/java/org/apache/maven/plugins/dependency/TestGetMojo.java
+@@ -46,6 +46,9 @@
+ public class TestGetMojo extends AbstractDependencyMojoTestCase {
+     private GetMojo mojo;
+
++    private final String repository = new File(getBasedir(), "src/test/resources/unit/get-test/repository")
++            .toURI().toASCIIString();
++
+     protected void setUp() throws Exception {
+         // required for mojo lookups to work
+         super.setUp("markers", false);
+@@ -78,10 +81,10 @@
+     public void testTransitive() throws Exception {
+         // Set properties, transitive = default value = true
+         setVariableValueToObject(mojo, "transitive", Boolean.FALSE);
+-        setVariableValueToObject(mojo, "remoteRepositories", "central::default::https://repo.maven.apache.org/maven2");
+-        mojo.setGroupId("org.apache.maven");
+-        mojo.setArtifactId("maven-model");
+-        mojo.setVersion("2.0.9");
++        setVariableValueToObject(mojo, "remoteRepositories", "central::default::" + repository);
++        mojo.setGroupId("test");
++        mojo.setArtifactId("test");
++        mojo.setVersion("1.0");
+
+         mojo.execute();
+
+@@ -99,11 +102,10 @@
+         setVariableValueToObject(
+                 mojo,
+                 "remoteRepositories",
+-                "central::default::https://repo.maven.apache.org/maven2,"
+-                        + "central::::https://repo.maven.apache.org/maven2," + "https://repo.maven.apache.org/maven2");
+-        mojo.setGroupId("org.apache.maven");
+-        mojo.setArtifactId("maven-model");
+-        mojo.setVersion("2.0.9");
++                "central::default::" + repository + ",central::::" + repository + "," + repository);
++        mojo.setGroupId("test");
++        mojo.setArtifactId("test");
++        mojo.setVersion("1.0");
+
+         mojo.execute();
+     }
