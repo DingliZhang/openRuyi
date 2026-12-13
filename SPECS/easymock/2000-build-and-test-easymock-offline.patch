@@ -5,7 +5,7 @@ Status: Downstream packaging
 Replace release-only Maven goals with the distribution tooling. Compile
 and exercise the existing JUnit integrations with the shipped JUnit
 platform, and retain the TestNG integration and its version-matched
-Surefire provider. Generate the main archive's bundle manifest with Bndlib.
+Surefire provider. Use the release bundle headers.
 
 --- a/pom.xml
 +++ b/pom.xml
@@ -145,17 +145,18 @@ Surefire provider. Generate the main archive's bundle manifest with Bndlib.
    </profiles>
 --- a/core/pom.xml
 +++ b/core/pom.xml
-@@ -90,9 +90,8 @@
+@@ -90,9 +90,9 @@
        <plugin>
          <artifactId>maven-jar-plugin</artifactId>
          <configuration>
            <archive>
 -            <manifestFile>${project.build.outputDirectory}/META-INF/MANIFEST.MF</manifestFile>
++            <manifestFile>${project.basedir}/bundle.mf</manifestFile>
              <manifestEntries>
                <Automatic-Module-Name>org.easymock</Automatic-Module-Name>
              </manifestEntries>
            </archive>
-@@ -111,100 +110,8 @@
+@@ -111,100 +111,8 @@
                <sources>
                  <source>${basedir}/src/samples/java</source>
                </sources>
