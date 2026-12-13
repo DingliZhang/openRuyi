@@ -4,20 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global flavor @BUILD_FLAVOR@%{nil}
-%global protobuf_version 4.34.0
-%global thrift_version   0.23.0
-%global netty_version    4.1.131.Final
-%global tcnative_version 2.0.75.Final
-%global jetty_version    9.4.58.v20250814
-%global jetty12_version  12.0.32
-%global jersey_version   2.47
+%global jetty12_version 12.0.32
 
-%if "%{flavor}" == "jetty12"
-%global hbase_thirdparty_suffix -jetty12
-%endif
-
-Name:           hbase-thirdparty%{?hbase_thirdparty_suffix}
+Name:           hbase-thirdparty
 Version:        4.1.14
 Release:        %autorelease
 Summary:        Relocated Java libraries for Apache HBase
@@ -27,57 +16,38 @@ VCS:            git:https://github.com/apache/hbase-thirdparty.git
 #!RemoteAsset:  sha256:6e0c6cc3d685a5c6e85acaae555127a846a8c3c136c55fc0d314418df0b1f290
 Source0:        https://archive.apache.org/dist/hbase/hbase-thirdparty-%{version}/hbase-thirdparty-%{version}-src.tar.gz
 BuildSystem:    maven
+BuildOption(build):  -j -- -Dmaven.compiler.release=
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache:apache:pom:30)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
-
-%if "%{flavor}" == "jetty12"
-BuildArch:      noarch
-BuildOption(build):  -j -- -pl :hbase-shaded-jetty-12-plus-core,:hbase-shaded-jetty-12-plus-ee8
-
-BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-nested) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-security) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-servlet) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-webapp) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-ee) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-io) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-security) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-session) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax) = %{jetty12_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-xml) = %{jetty12_version}
-%else
-# The no-op HTrace integration tests require the matching HBase distribution.
-BuildOption(build):  -j -f -- -Dmaven.compiler.release=
 
 BuildRequires:  mvn(com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.guava:guava:33.4.8-jre)
-BuildRequires:  mvn(com.google.protobuf:protobuf-java:%{protobuf_version})
-BuildRequires:  mvn(com.google.protobuf:protobuf-java::sources:%{protobuf_version})
-BuildRequires:  mvn(com.google.protobuf:protobuf-java-util:%{protobuf_version})
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java::sources:)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
 BuildRequires:  mvn(commons-cli:commons-cli)
-BuildRequires:  mvn(io.netty:netty-all) = %{netty_version}
+BuildRequires:  mvn(io.netty:netty-all)
 # OBS resolves the classifier before RPM defines the target architecture macro.
 %ifarch riscv64
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-riscv64:) = %{tcnative_version}
+BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-riscv64:)
 %elifarch x86_64
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-x86_64:) = %{tcnative_version}
+BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-x86_64:)
 %else
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_arch}:) = %{tcnative_version}
+BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_arch}:)
 %endif
-BuildRequires:  mvn(io.netty:netty-tcnative-classes) = %{tcnative_version}
-BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api) = 1.3.5
-BuildRequires:  mvn(jakarta.validation:jakarta.validation-api) = 2.0.2
-BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api) = 2.1.6
+BuildRequires:  mvn(io.netty:netty-tcnative-classes)
+BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api)
+BuildRequires:  mvn(jakarta.validation:jakarta.validation-api)
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
+BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
@@ -86,29 +56,53 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-patch-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
-BuildRequires:  mvn(org.apache.thrift:libthrift::sources:%{thrift_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-http) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-io) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-security) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-server) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax) = %{jetty_version}
-BuildRequires:  mvn(org.eclipse.jetty:jetty-webapp) = %{jetty_version}
+BuildRequires:  mvn(org.apache.thrift:libthrift::sources:)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-io)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-security)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-webapp)
 BuildRequires:  mvn(org.glassfish.hk2.external:jakarta.inject)
-BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core) = %{jersey_version}
-BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client) = %{jersey_version}
-BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server) = %{jersey_version}
-BuildRequires:  mvn(org.glassfish.jersey.inject:jersey-hk2) = %{jersey_version}
-BuildRequires:  mvn(org.glassfish.jersey.media:jersey-media-jaxb) = %{jersey_version}
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core)
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client)
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server)
+BuildRequires:  mvn(org.glassfish.jersey.inject:jersey-hk2)
+BuildRequires:  mvn(org.glassfish.jersey.media:jersey-media-jaxb)
 BuildRequires:  mvn(org.javassist:javassist)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-%endif
+BuildRequires:  mvn(org.slf4j:slf4j-simple)
+
+# The Jetty 12 modules share several artifact IDs with the Jetty 9 module.
+BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-nested)
+BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-security)
+BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-servlet)
+BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-webapp)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-ee)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http:%{jetty12_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-io:%{jetty12_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx:%{jetty12_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-security:%{jetty12_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server:%{jetty12_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-session)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util:%{jetty12_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax:%{jetty12_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-xml:%{jetty12_version})
 
 %description
 Apache HBase uses these relocated libraries to isolate their classes from
 applications that use the same dependencies.
+
+%package jetty12
+Summary:        Relocated Jetty 12 libraries for Apache HBase
+BuildArch:      noarch
+
+%description jetty12
+The Jetty 12 core and EE8 modules allow HBase to embed Jetty 12 alongside
+applications that use a different servlet container.
 
 %prep
 %autosetup -n hbase-thirdparty-%{version}
@@ -119,9 +113,9 @@ applications that use the same dependencies.
 %pom_remove_plugin :spotless-maven-plugin
 %pom_xpath_remove "pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']"
 
-%if "%{flavor}" != "jetty12"
-%pom_disable_module hbase-shaded-jetty-12-plus-core
-%pom_disable_module hbase-shaded-jetty-12-plus-ee8
+# HTrace's integration test requires hbase-shaded-testing-util, built by HBase.
+%pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" hbase-noop-htrace
+rm -r hbase-noop-htrace/src/test
 
 # Compile sources using the Unsafe API with source and target set to Java 8.
 %pom_xpath_remove pom:properties/pom:maven.compiler.release
@@ -132,13 +126,15 @@ applications that use the same dependencies.
 sed -i -e '/<move .*libnetty_tcnative_linux_aarch_64.so/d' \
     -e '/<move .*libnetty_tcnative_osx_/d' \
     -e 's/linux_x86_64\.so/linux_%{_arch}.so/g' hbase-shaded-netty-tcnative/pom.xml
-%endif
 
 %build -p
-%mvn_compat_version 'org.apache.hbase.thirdparty:*' %{version}
+%mvn_package ':hbase-shaded-jetty-12-plus-*' jetty12
 
 %files -f .mfiles
 %doc README.md
+%license LICENSE.txt NOTICE.txt
+
+%files jetty12 -f .mfiles-jetty12
 %license LICENSE.txt NOTICE.txt
 
 %changelog
