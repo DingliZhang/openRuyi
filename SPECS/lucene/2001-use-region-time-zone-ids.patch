@@ -1,0 +1,24 @@
+Use region time zones for randomized tests on recent JDKs.
+
+The old three-letter aliases cause deprecation warnings on stderr,
+which can break nested test checks for a silent assumption failure.
+
+--- a/lucene/test-framework/src/java/org/apache/lucene/util/LuceneTestCase.java
++++ b/lucene/test-framework/src/java/org/apache/lucene/util/LuceneTestCase.java
+@@ -48,2 +48,3 @@
+ import java.text.Collator;
++import java.time.ZoneId;
+ import java.util.ArrayList;
+@@ -1603,2 +1604,6 @@
+       .toArray(String[]::new);
++
++  // Short legacy aliases trigger JDK warnings on stderr during nested tests.
++  private static final String[] availableTimeZoneIds =
++      ZoneId.getAvailableZoneIds().stream().sorted().toArray(String[]::new);
+
+@@ -1617,4 +1622,3 @@
+   public static TimeZone randomTimeZone(Random random) {
+-    String tzIds[] = TimeZone.getAvailableIDs();
+-    return TimeZone.getTimeZone(tzIds[random.nextInt(tzIds.length)]);
++    return TimeZone.getTimeZone(availableTimeZoneIds[random.nextInt(availableTimeZoneIds.length)]);
+   }

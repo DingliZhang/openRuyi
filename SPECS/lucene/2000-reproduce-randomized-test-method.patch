@@ -1,0 +1,27 @@
+Use the runner's method name for the test reproduction command.
+
+RandomizedTesting uses square brackets around repeated test seeds.
+Its methodName helper handles both square brackets and braces.
+
+--- a/lucene/test-framework/src/java/org/apache/lucene/util/RunListenerPrintReproduceInfo.java
++++ b/lucene/test-framework/src/java/org/apache/lucene/util/RunListenerPrintReproduceInfo.java
+@@ -32,2 +32,3 @@
+ import com.carrotsearch.randomizedtesting.RandomizedContext;
++import com.carrotsearch.randomizedtesting.RandomizedRunner;
+
+@@ -94,4 +95,3 @@
+       reportAdditionalFailureInfo(
+-          stripTestNameAugmentations(
+-              description.getMethodName()));
++          stripTestNameAugmentations(description));
+     }
+@@ -107,7 +107,4 @@
+    */
+-  private String stripTestNameAugmentations(String methodName) {
+-    if (methodName != null) {
+-      methodName = methodName.replaceAll("\\s*\\{.+?\\}", "");
+-    }
+-    return methodName;
++  private String stripTestNameAugmentations(Description description) {
++    return description.getMethodName() == null ? null : RandomizedRunner.methodName(description);
+   }
