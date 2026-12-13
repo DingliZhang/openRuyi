@@ -11,7 +11,6 @@
 %global jetty_version 11.0.26
 %global slf4j_version 2.0.17
 %global netty_version 4.2.7.Final
-%global netty_tcnative_version 2.0.74.Final
 
 Name:           spark
 Version:        4.1.4
@@ -89,8 +88,8 @@ BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson)
 BuildRequires:  mvn(io.netty:netty-all:%{netty_version})
 BuildRequires:  mvn(io.netty:netty-codec-http2:%{netty_version})
 BuildRequires:  mvn(io.netty:netty-handler-proxy:%{netty_version})
-BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_arch}:%{netty_tcnative_version})
-BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_arch}:%{netty_version})
+BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_target_cpu}:)
+BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_target_cpu}:%{netty_version})
 BuildRequires:  mvn(io.netty:netty-transport-native-unix-common:%{netty_version})
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
@@ -256,8 +255,6 @@ the example programs, and the Hive SQL and YARN integrations.
 %pom_xpath_set 'pom:properties/pom:hadoop.version' %{hadoop_version}
 protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
 %pom_xpath_set 'pom:properties/pom:protobuf.version' "$protobuf_version"
-%pom_xpath_set 'pom:properties/pom:netty.version' %{netty_version}
-%pom_xpath_set 'pom:properties/pom:netty-tcnative.version' %{netty_tcnative_version}
 
 # Maven can resolve the ordinary Hadoop client packages directly.
 %pom_remove_dep -r org.spark-project.spark:unused
@@ -265,7 +262,7 @@ protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.pro
 # Install the native transports and SSL library built for this Linux architecture.
 for pom in . common/network-common core; do
     %pom_xpath_remove "//pom:dependency[pom:groupId='io.netty' and (pom:classifier='linux-aarch_64' or starts-with(pom:classifier, 'osx-'))]" "$pom"
-    %pom_xpath_set "//pom:dependency[pom:groupId='io.netty' and pom:classifier='linux-x86_64']/pom:classifier" "linux-%{_arch}" "$pom"
+    %pom_xpath_set "//pom:dependency[pom:groupId='io.netty' and pom:classifier='linux-x86_64']/pom:classifier" "linux-%{_target_cpu}" "$pom"
 done
 
 %build -p
