@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global jni_util_version 0.0.10.Final
-%global tcnative_version 2.0.74.Final
 %global java_home %{_libdir}/jvm/java-25-openjdk
 
 Name:           netty42
@@ -33,7 +32,7 @@ BuildRequires:  make
 BuildRequires:  maven-local
 BuildRequires:  mvn(ch.qos.logback:logback-classic)
 BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
-BuildRequires:  mvn(com.aayushatharva.brotli4j:native-linux-%{_arch})
+BuildRequires:  mvn(com.aayushatharva.brotli4j:native-linux-%{_target_cpu})
 BuildRequires:  mvn(com.barchart.udt:barchart-udt-bundle)
 BuildRequires:  mvn(com.fasterxml:aalto-xml)
 BuildRequires:  mvn(com.github.jponge:lzma-java)
@@ -49,8 +48,8 @@ BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(io.github.artsok:rerunner-jupiter)
 BuildRequires:  mvn(io.github.dmlloyd.module-info:module-info)
-BuildRequires:  mvn(io.netty:netty-tcnative-classes:%{tcnative_version})
-BuildRequires:  mvn(io.netty:netty-tcnative::linux-%{_arch}:%{tcnative_version})
+BuildRequires:  mvn(io.netty:netty-tcnative-classes)
+BuildRequires:  mvn(io.netty:netty-tcnative::linux-%{_target_cpu}:)
 BuildRequires:  mvn(io.projectreactor.tools:blockhound)
 BuildRequires:  mvn(kr.motd.maven:os-maven-plugin)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
@@ -90,7 +89,7 @@ BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.reflections:reflections)
 BuildRequires:  mvn(org.rxtx:rxtx)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:9)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.tukaani:xz)
 %ifarch x86_64
 BuildRequires:  mvn(software.amazon.cryptools:AmazonCorrettoCryptoProvider::linux-x86_64:)
@@ -122,16 +121,16 @@ rm -f .mvn/wrapper/maven-wrapper.jar
 # Preserve Java APIs and compile the Linux native transports locally.
 %pom_disable_module resolver-dns-native-macos
 %pom_disable_module transport-native-kqueue
-%pom_xpath_set pom:properties/pom:tcnative.classifier linux-%{_arch}
+%pom_xpath_set pom:properties/pom:tcnative.classifier linux-%{_target_cpu}
 
 for pom in all codec-http3; do
-    %pom_xpath_remove "//pom:dependency[pom:classifier and starts-with(pom:classifier, 'linux-') and pom:classifier!='linux-%{_arch}']" "$pom"
+    %pom_xpath_remove "//pom:dependency[pom:classifier and starts-with(pom:classifier, 'linux-') and pom:classifier!='linux-%{_target_cpu}']" "$pom"
     %pom_xpath_remove "//pom:dependency[pom:classifier and (starts-with(pom:classifier, 'osx-') or starts-with(pom:classifier, 'windows-'))]" "$pom"
 done
 
 # Drop only unsupported deployment profiles from the packaged aggregate POM.
 %pom_xpath_remove "pom:profiles/pom:profile[pom:id='mac' or pom:id='native-dependencies']" all
-%pom_xpath_remove "//pom:dependency[pom:groupId='com.aayushatharva.brotli4j' and starts-with(pom:artifactId, 'native-') and pom:artifactId!='native-linux-%{_arch}']" codec-compression
+%pom_xpath_remove "//pom:dependency[pom:groupId='com.aayushatharva.brotli4j' and starts-with(pom:artifactId, 'native-') and pom:artifactId!='native-linux-%{_target_cpu}']" codec-compression
 
 # Restore native QUIC after packaging the pinned BoringSSL and quiche sources
 # and their offline Rust dependencies. Keep the HTTP/3 and QUIC Java APIs.
