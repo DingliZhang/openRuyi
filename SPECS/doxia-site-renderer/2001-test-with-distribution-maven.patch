@@ -1,0 +1,125 @@
+Subject: Test the site renderer with the offline Maven toolchain
+Upstream: https://github.com/apache/maven-doxia-sitetools/tree/doxia-sitetools-1.11.1
+Status: Downstream packaging
+
+The HtmlUnit and Mockito suites require additional test-only dependencies.
+Keep the renderer, sink and skin packaging complete and exercise these
+paths with a standalone Plexus site template test.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -253,24 +253,8 @@
+             </goals>
+           </execution>
+         </executions>
+       </plugin>
+-      <plugin>
+-        <groupId>org.codehaus.mojo</groupId>
+-        <artifactId>clirr-maven-plugin</artifactId>
+-        <executions>
+-          <execution>
+-            <phase>verify</phase>
+-            <goals>
+-              <goal>check</goal>
+-            </goals>
+-            <configuration>
+-              <excludes>
+-              </excludes>
+-            </configuration>
+-          </execution>
+-        </executions>
+-      </plugin>
+     </plugins>
+   </build>
+
+   <profiles>
+--- a/doxia-site-renderer/pom.xml
++++ b/doxia-site-renderer/pom.xml
+@@ -71,23 +71,8 @@
+     <!-- The modules are not in doxia core anymore so you have to state a dependency so that
+          the component descriptor gets picked up. -->
+     <dependency>
+       <groupId>org.apache.maven.doxia</groupId>
+-      <artifactId>doxia-module-apt</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.maven.doxia</groupId>
+-      <artifactId>doxia-module-confluence</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.maven.doxia</groupId>
+-      <artifactId>doxia-module-docbook-simple</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.maven.doxia</groupId>
+       <artifactId>doxia-module-xdoc</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+@@ -96,13 +81,8 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.maven.doxia</groupId>
+       <artifactId>doxia-module-xhtml5</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.maven.doxia</groupId>
+-      <artifactId>doxia-module-fml</artifactId>
+-      <scope>test</scope>
+     </dependency>
+
+     <!-- plexus -->
+     <dependency>
+@@ -155,32 +135,28 @@
+       <artifactId>junit</artifactId>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+-      <groupId>commons-io</groupId>
+-      <artifactId>commons-io</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.maven.doxia</groupId>
+-      <artifactId>doxia-core</artifactId>
+-      <version>${doxiaVersion}</version>
+-      <type>test-jar</type>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>net.sourceforge.htmlunit</groupId>
+-      <artifactId>htmlunit</artifactId>
+-      <version>2.24</version>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.mockito</groupId>
+-      <artifactId>mockito-core</artifactId>
+-      <version>2.28.2</version>
++      <groupId>com.google.inject</groupId>
++      <artifactId>guice</artifactId>
++      <version>5.1.0</version>
+       <scope>test</scope>
+     </dependency>
+   </dependencies>
++
++  <build>
++    <plugins>
++      <plugin>
++        <artifactId>maven-compiler-plugin</artifactId>
++        <configuration>
++          <testExcludes>
++            <testExclude>**/*Verifier.java</testExclude>
++            <testExclude>**/DefaultSiteRendererTest.java</testExclude>
++          </testExcludes>
++        </configuration>
++      </plugin>
++    </plugins>
++  </build>
+
+   <profiles>
+     <profile>
+       <id>reporting</id>

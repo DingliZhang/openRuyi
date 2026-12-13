@@ -1,0 +1,160 @@
+From: Michael Osipov <michaelo@apache.org>
+Subject: Backport DOXIASITETOOLS-230 to Doxia Sitetools 1.11.1
+Upstream: https://github.com/apache/maven-doxia-sitetools/commit/423a4106c9eaea8045709800d1bbb0cc1089fda8
+Status: Adapted backport from Doxia Sitetools 2.0
+
+Use Velocity Engine 2 and the Generic Velocity Tools as in the upstream
+upgrade. The older renderer also retains the deprecated SkinResourceLoader
+and its stream API alongside the new ResourceLoader reader API.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -166,22 +166,12 @@
+         </exclusions>
+       </dependency>
+       <dependency>
+         <groupId>org.codehaus.plexus</groupId>
+-        <artifactId>plexus-velocity</artifactId>
+-        <version>1.2</version>
+-      </dependency>
+-      <dependency>
+-        <groupId>org.codehaus.plexus</groupId>
+         <artifactId>plexus-utils</artifactId>
+         <version>3.3.0</version>
+       </dependency>
+       <!-- misc -->
+-      <dependency>
+-        <groupId>org.apache.velocity</groupId>
+-        <artifactId>velocity</artifactId>
+-        <version>1.7</version>
+-      </dependency>
+       <!-- Test -->
+       <dependency>
+         <groupId>junit</groupId>
+         <artifactId>junit</artifactId>
+--- a/doxia-site-renderer/pom.xml
++++ b/doxia-site-renderer/pom.xml
+@@ -34,8 +34,13 @@
+   <name>Doxia Sitetools :: Site Renderer</name>
+   <description>The Site Renderer handles the rendering of sites, merging site decoration with document content.</description>
+
+
++  <properties>
++    <velocityEngineVersion>2.4.1</velocityEngineVersion>
++    <velocityToolsVersion>3.1</velocityToolsVersion>
++  </properties>
++
+   <dependencies>
+     <dependency>
+       <groupId>org.apache.maven</groupId>
+       <artifactId>maven-artifact</artifactId>
+@@ -114,8 +119,9 @@
+     </dependency>
+     <dependency>
+       <groupId>org.codehaus.plexus</groupId>
+       <artifactId>plexus-velocity</artifactId>
++      <version>2.0</version>
+     </dependency>
+     <dependency>
+       <groupId>org.codehaus.plexus</groupId>
+       <artifactId>plexus-utils</artifactId>
+@@ -123,41 +129,15 @@
+
+     <!-- misc -->
+     <dependency>
+       <groupId>org.apache.velocity</groupId>
+-      <artifactId>velocity</artifactId>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.velocity</groupId>
+-      <artifactId>velocity-tools</artifactId>
+-      <version>2.0</version>
+-      <exclusions>
+-        <!-- exclude VelocityView and VelocityStruts specific dependencies -->
+-        <exclusion>
+-          <groupId>javax.servlet</groupId>
+-          <artifactId>servlet-api</artifactId>
+-        </exclusion>
+-        <exclusion>
+-          <groupId>org.apache.struts</groupId>
+-          <artifactId>struts-core</artifactId>
+-        </exclusion>
+-        <exclusion>
+-          <groupId>org.apache.struts</groupId>
+-          <artifactId>struts-taglib</artifactId>
+-        </exclusion>
+-        <exclusion>
+-          <groupId>org.apache.struts</groupId>
+-          <artifactId>struts-tiles</artifactId>
+-        </exclusion>
+-        <exclusion>
+-          <groupId>sslext</groupId>
+-          <artifactId>sslext</artifactId>
+-        </exclusion>
+-        <exclusion>
+-          <groupId>commons-validator</groupId>
+-          <artifactId>commons-validator</artifactId>
+-        </exclusion>
+-      </exclusions>
++      <artifactId>velocity-engine-core</artifactId>
++      <version>${velocityEngineVersion}</version>
++    </dependency>
++    <dependency>
++      <groupId>org.apache.velocity.tools</groupId>
++      <artifactId>velocity-tools-generic</artifactId>
++      <version>${velocityToolsVersion}</version>
+     </dependency>
+     <dependency>
+       <groupId>commons-collections</groupId>
+       <artifactId>commons-collections</artifactId>
+--- a/doxia-site-renderer/src/main/java/org/apache/maven/doxia/siterenderer/SkinResourceLoader.java
++++ b/doxia-site-renderer/src/main/java/org/apache/maven/doxia/siterenderer/SkinResourceLoader.java
+@@ -22,12 +22,14 @@
+ import java.io.ByteArrayInputStream;
+ import java.io.ByteArrayOutputStream;
+ import java.io.IOException;
+ import java.io.InputStream;
++import java.io.Reader;
+
+ import org.apache.velocity.runtime.resource.Resource;
+ import org.apache.velocity.runtime.resource.loader.ResourceLoader;
+ import org.apache.velocity.exception.ResourceNotFoundException;
++import org.apache.velocity.util.ExtProperties;
+ import org.apache.commons.collections.ExtendedProperties;
+ import org.codehaus.plexus.util.IOUtil;
+
+ /**
+@@ -42,8 +44,33 @@
+     extends ResourceLoader
+ {
+     public void init( ExtendedProperties configuration )
+     {
++    }
++
++    @Override
++    public void init( ExtProperties configuration )
++    {
++    }
++
++    @Override
++    public Reader getResourceReader( String name, String encoding )
++        throws ResourceNotFoundException
++    {
++        InputStream stream = getResourceStream( name );
++        if ( stream == null )
++        {
++            throw new ResourceNotFoundException( "cannot find resource " + name );
++        }
++        try
++        {
++            return buildReader( stream, encoding );
++        }
++        catch ( IOException ioe )
++        {
++            IOUtil.close( stream );
++            throw new ResourceNotFoundException( "cannot read resource " + name, ioe );
++        }
+     }
+
+     public synchronized InputStream getResourceStream( String name )
+         throws ResourceNotFoundException
