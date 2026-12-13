@@ -1,0 +1,34 @@
+--- a/src/java/net/sf/antcontrib/antserver/commands/SendFileCommand.java
++++ b/src/java/net/sf/antcontrib/antserver/commands/SendFileCommand.java
+@@ -122,25 +122,12 @@
+                            InputStream content)
+             throws Throwable
+     {
+-        File dest = null;
+-
+-        if (tofile != null)
+-        {
+-            dest = new File(project.getBaseDir(), tofile);
+-            if (! new File(tofile).getCanonicalPath().startsWith(project.getBaseDir().getCanonicalPath())) {
+-                System.out.println("throwing an exception");
+-                throw new SecurityException("The requested filename must be a relative path.");
+-            }
+-        }
+-        else
+-        {
+-            dest = new File(project.getBaseDir(), todir);
+-            dest = new File(dest, fileBaseName);
+-
+-            if (! new File(todir, tofile).getCanonicalPath().startsWith(project.getBaseDir().getCanonicalPath())) {
+-                throw new SecurityException("The requested filename must be a relative path.");
+-            }
+-
++        File base = project.getBaseDir().getCanonicalFile();
++        File dest = tofile != null ? new File(base, tofile)
++                : new File(new File(base, todir), fileBaseName);
++        dest = dest.getCanonicalFile();
++        if (!dest.toPath().startsWith(base.toPath())) {
++            throw new BuildException("Destination must be inside the project directory.");
+         }
+
+         FileOutputStream fos =  null;

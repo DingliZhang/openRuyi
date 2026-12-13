@@ -1,0 +1,51 @@
+--- a/test/resources/antserver/antservertest.xml
++++ b/test/resources/antserver/antservertest.xml
+@@ -3,7 +3,7 @@
+
+     <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+-    <property name="server.host" value="localhost" />
++    <property name="server.host" value="127.0.0.1" />
+     <property name="server.port" value="17000" />
+
+     <target name="default">
+@@ -54,7 +54,7 @@
+     <!--                      TEST 3                     -->
+     <!-- =============================================== -->
+     <target name="test3_remote">
+-        <touch file="E:/test3.txt" />
++        <touch file="test3.txt" />
+         <echo message="Test3 Successfully Called" />
+     </target>
+
+--- a/test/resources/antclipse/antclipsetest.xml
++++ b/test/resources/antclipse/antclipsetest.xml
+@@ -32,7 +32,8 @@
+     <!-- makes a jar file with the content of the output directory -->
+     <zip destfile="out.jar"><fileset refid="ecl1-${ecl1outpath}"/></zip>
+     <!-- makes a zip file with all your sources (supposing you have only source directory) -->
+-     <zip destfile="src.zip"><fileset refid="ecl2-${ecl2srcpath}"/></zip>
++     <propertyregex property="source.id" input="${ecl2srcpath}" regexp="/" replace="-" global="true"/>
++     <zip destfile="src.zip"><fileset refid="ecl2-${source.id}"/></zip>
+     <!-- makes a big zip file with all your project libraries -->
+      <zip destfile="libs.zip"><fileset refid="ecl3"/></zip>
+      <!-- imports the classpath into a property then echoes the property -->
+--- a/test/resources/design/designfiles/declarejavax.xml
++++ b/test/resources/design/designfiles/declarejavax.xml
+@@ -1,4 +1,5 @@
+ <design>
++<package name="swing" package="javax.swing"/>
+
+ <package name="dummy" package="mod.dummy"/>
+ <package name="client" package="mod.declarejavax"/>
+--- a/test/resources/logic/asserttest.xml
++++ b/test/resources/logic/asserttest.xml
+@@ -26,7 +26,7 @@
+
+    <target name="test3">
+       <property name="testprop" value="true"/>
+-      <assert name="testprop" value="12"/>
++      <assert name="testprop" value="false"/>
+    </target>
+
+    <!-- test boolean conditions -->

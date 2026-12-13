@@ -1,0 +1,34 @@
+--- a/src/java/net/sf/antcontrib/design/VisitorImpl.java
++++ b/src/java/net/sf/antcontrib/design/VisitorImpl.java
+@@ -80,7 +80,7 @@
+      * @see org.apache.bcel.classfile.Visitor#visitField(org.apache.bcel.classfile.Field)
+      */
+     public void visitField(Field f) {
+-        String type = Utility.methodSignatureReturnType(f.getSignature());
++        String type = Utility.signatureToString(f.getSignature(), false);
+         log("      field type=" + type, Project.MSG_VERBOSE);
+         design.checkClass(type);
+
+@@ -90,7 +90,7 @@
+      * @see org.apache.bcel.classfile.Visitor#visitLocalVariable(org.apache.bcel.classfile.LocalVariable)
+      */
+     public void visitLocalVariable(LocalVariable v) {
+-        String type = Utility.methodSignatureReturnType(v.getSignature());
++        String type = Utility.signatureToString(v.getSignature(), false);
+         log("         localVar type=" + type, Project.MSG_VERBOSE);
+         design.checkClass(type);
+     }
+--- a/src/java/net/sf/antcontrib/design/Design.java
++++ b/src/java/net/sf/antcontrib/design/Design.java
+@@ -144,8 +144,9 @@
+      */
+     public void verifyDependencyOk(String className) {
+         log.log("         className="+className, Project.MSG_DEBUG);
+-        if(className.startsWith("L"))
+-            className = className.substring(1, className.length());
++        if (className.startsWith("L") && className.endsWith(";")) {
++            className = className.substring(1, className.length() - 1);
++        }
+
+         //get the classPackage our currentAliasPackage depends on....
+         String classPackage = VerifyDesignDelegate.getPackageName(className);
