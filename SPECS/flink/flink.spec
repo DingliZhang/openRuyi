@@ -175,7 +175,7 @@ BuildRequires:  mvn(org.apache.parquet:parquet-protobuf)
 BuildRequires:  mvn(org.apache.pekko:pekko-actor_2.12)
 BuildRequires:  mvn(org.apache.pekko:pekko-remote_2.12)
 BuildRequires:  mvn(org.apache.pekko:pekko-slf4j_2.12)
-BuildRequires:  mvn(org.apache:apache:pom:)
+BuildRequires:  mvn(org.apache:apache:pom:35)
 BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.checkerframework:checker-qual)
 BuildRequires:  mvn(org.codehaus.jackson:jackson-mapper-asl)
@@ -237,6 +237,7 @@ the SQL client, and their runtime libraries.
 
 %prep
 %autosetup -n flink-%{version} -p1
+%pom_xpath_set 'pom:properties/pom:antlr4.version' 4.13.2 flink-table/flink-table-code-splitter
 %pom_xpath_set 'pom:properties/pom:flink.hadoop.version' 3.5.0
 %pom_xpath_set 'pom:properties/pom:avro.version' 1.11.5
 
