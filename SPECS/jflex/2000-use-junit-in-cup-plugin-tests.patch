@@ -1,0 +1,150 @@
+Use JUnit assertions in the CUP plugin tests.
+
+Truth needs guava-testlib, whose build loads JSON Simple through the
+bundle plugin, Doxia and Velocity Tools. JSON Simple needs JFlex.
+Check both outputs of the sample grammar in the integration test.
+
+--- a/cup-maven-plugin/src/test/java/de/jflex/plugin/cup/CliCupInvokerTest.java
++++ b/cup-maven-plugin/src/test/java/de/jflex/plugin/cup/CliCupInvokerTest.java
+@@ -1,8 +1,7 @@
+ package de.jflex.plugin.cup;
+
+-import static com.google.common.truth.Truth.assertThat;
++import static org.junit.Assert.assertArrayEquals;
+
+-import com.google.common.collect.ImmutableList;
+ import java.io.File;
+ import org.junit.Test;
+
+@@ -11,26 +10,12 @@
+
+   @Test
+   public void buildArgv() throws Exception {
+-    assertThat(
+-            ImmutableList.copyOf(
+-                CliCupInvoker.buildArgv(
+-                    "foo.bar",
+-                    new File("/outputDirectory"),
+-                    "Parser",
+-                    "Symbols", /* interface */
+-                    true,
+-                    "/a/b/c/def.cup")))
+-        .containsExactly(
+-            "-package",
+-            "foo.bar",
+-            "-destdir",
+-            "/outputDirectory",
+-            "-parser",
+-            "Parser",
+-            "-symbols",
+-            "Symbols",
+-            "-interface",
+-            "/a/b/c/def.cup")
+-        .inOrder();
++    assertArrayEquals(
++        new String[] {
++          "-package", "foo.bar", "-destdir", "/outputDirectory",
++          "-parser", "Parser", "-symbols", "Symbols", "-interface", "/a/b/c/def.cup"
++        },
++        CliCupInvoker.buildArgv(
++            "foo.bar", new File("/outputDirectory"), "Parser", "Symbols", true, "/a/b/c/def.cup"));
+   }
+ }
+--- a/cup-maven-plugin/src/test/java/de/jflex/plugin/cup/GenerateMojoIntegrationTest.java
++++ b/cup-maven-plugin/src/test/java/de/jflex/plugin/cup/GenerateMojoIntegrationTest.java
+@@ -1,7 +1,7 @@
+ package de.jflex.plugin.cup;
+
+-import static com.google.common.truth.Truth.assertThat;
+-import static com.google.common.truth.Truth.assertWithMessage;
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertTrue;
+
+ import java.io.File;
+ import org.apache.maven.plugin.testing.MojoRule;
+@@ -21,8 +21,8 @@
+         protected void before() throws Throwable {
+           super.before();
+           mavenTestProject = readMavenProject(new File("../cup/sample-project"));
+-          assertThat(mavenTestProject.getGroupId()).isEqualTo("de.jflex.testing");
+-          assertThat(mavenTestProject.getArtifactId()).isEqualTo("sample-project");
++          assertEquals("de.jflex.testing", mavenTestProject.getGroupId());
++          assertEquals("sample-project", mavenTestProject.getArtifactId());
+         }
+       };
+
+@@ -30,26 +30,22 @@
+   public void testExecution() throws Exception {
+     mojoRule.executeMojo(mavenTestProject, "generate");
+     File outputDir = new File(mavenTestProject.getBasedir(), "/target/generated-sources/cup");
+-    assertWithMessage("The target `cup` directory exists in the target directory")
+-        .that(outputDir.exists())
+-        .isTrue();
++    assertTrue("The target `cup` directory exists in the target directory",
++        outputDir.exists());
+     File generatedJavaPath = new File(outputDir, "/de/jflex/testing");
+-    assertWithMessage(
++    assertTrue(
+             "The target `cup` directory contains the path inferred from the package"
+-                + " declaration in the cup file")
+-        .that(generatedJavaPath.exists())
+-        .isTrue();
++                + " declaration in the cup file",
++        generatedJavaPath.exists());
+     File generatedParseFile = new File(generatedJavaPath, "MyParser.java");
+-    assertWithMessage(
++    assertTrue(
+             "The java path in the target `cup` directory contains the generated parser, "
+-                + "using the name defined in the sample-project pom.xml")
+-        .that(generatedParseFile.exists())
+-        .isTrue();
++                + "using the name defined in the sample-project pom.xml",
++        generatedParseFile.exists());
+-    File generatedSymbolsFile = new File(generatedJavaPath, "MySymbol.java");
++    File generatedSymbolsFile = new File(generatedJavaPath, "MySymbols.java");
+-    assertWithMessage(
++    assertTrue(
+             "The java path in the target `cup` directory contains the generated sym, "
+-                + "using the name defined in the sample-project pom.xml")
+-        .that(generatedParseFile.exists())
+-        .isTrue();
++                + "using the name defined in the sample-project pom.xml",
++        generatedSymbolsFile.exists());
+   }
+ }
+--- a/cup-maven-plugin/src/test/java/de/jflex/plugin/cup/GenerateMojoTest.java
++++ b/cup-maven-plugin/src/test/java/de/jflex/plugin/cup/GenerateMojoTest.java
+@@ -1,6 +1,7 @@
+ package de.jflex.plugin.cup;
+
+-import static com.google.common.truth.Truth.assertThat;
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
+ import static org.mockito.ArgumentMatchers.endsWith;
+ import static org.mockito.ArgumentMatchers.eq;
+ import static org.mockito.Mockito.verify;
+@@ -44,20 +45,18 @@
+
+   @Test
+   public void optionalJavaPackage() {
+-    assertThat(mojo.optionalJavaPackage("package foo.bar;")).hasValue("foo.bar");
++    assertEquals("foo.bar", mojo.optionalJavaPackage("package foo.bar;").get());
+   }
+
+   @Test
+   public void optionalJavaPackage_spaces() {
+-    assertThat(mojo.optionalJavaPackage("package   foo.bar   ;")).hasValue("foo.bar");
++    assertEquals("foo.bar", mojo.optionalJavaPackage("package   foo.bar   ;").get());
+   }
+
+   @Test
+   public void optionalJavaPackage_noPackage() {
+-    // assertWithMessage("Only lines starting with `package are valid package declarations")
+-    assertThat(mojo.optionalJavaPackage("hello world foo.bar;")).isAbsent();
+-    // assertWithMessage("Only lines ending with `;` are valid package declarations")
+-    assertThat(mojo.optionalJavaPackage("package foo.bar")).isAbsent();
++    assertFalse(mojo.optionalJavaPackage("hello world foo.bar;").isPresent());
++    assertFalse(mojo.optionalJavaPackage("package foo.bar").isPresent());
+   }
+
+   /** Test the correct invocation of the CUP command-line interface. */

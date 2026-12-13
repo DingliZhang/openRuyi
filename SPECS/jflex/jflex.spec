@@ -17,6 +17,7 @@ VCS:            git:https://github.com/jflex-de/jflex.git
 Source0:        https://codeload.github.com/jflex-de/jflex/tar.gz/refs/tags/v%{version}#/jflex-v%{version}.tar.gz
 #!RemoteAsset:  sha256:ed25f020c3eedad02d7bea4ce9fd845ca312e7433ddfa6405769502c3353dab2
 Source1:        https://codeload.github.com/DrMichaelPetter/cup/tar.gz/%{cup_commit}#/cup-%{cup_commit}.tar.gz
+Patch0:         2000-use-junit-in-cup-plugin-tests.patch
 BuildArch:      noarch
 
 # JFlex and CUP generate one another's parsers. Use only their generators
@@ -24,7 +25,6 @@ BuildArch:      noarch
 BuildRequires:  javapackages-bootstrap
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(com.google.truth:truth)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.ant:ant)
@@ -60,7 +60,7 @@ Summary:        Maven plugins for generating scanners and parsers
 Generate Java scanners and parsers during the Maven generate-sources phase.
 
 %prep
-%autosetup -a 1
+%autosetup -p1 -a 1
 find . -name '*.jar' -delete
 # The upstream CUP module normally unpacks a prebuilt generator.
 # Build CUP and its runtime from the same 0.11b revision. Empty productions
@@ -75,6 +75,8 @@ rm -r cup/cup_runtime/src/main/java/java_cup/runtime
 mv cup/cup/src/main/java/java_cup/runtime cup/cup_runtime/src/main/java/java_cup/
 sed -i 's/+ version_str/+ "v0.11b 20150326 (SVN rev 65)"/' cup/cup/src/main/java/java_cup/version.java
 
+# Truth would pull in JSON Simple, which uses the JFlex plugin.
+%pom_remove_dep com.google.truth:truth cup-maven-plugin
 # The JDK compiler module supplies the former tools.jar classes.
 %pom_remove_dep sun.jdk:tools testsuite/jflex-testsuite-maven-plugin
 %pom_remove_plugin :jflex-maven-plugin jflex
