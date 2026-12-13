@@ -5,8 +5,9 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global jdom_version 1.1.3
+%global dom4j_version 2.1.4
 
-# Build the DOM and JDOM adapters without pulling in the optional XML stacks.
+# Build DOM, JDOM and dom4j adapters without the XOM and OSGi test stacks.
 %bcond dom_only 1
 
 Name:           jaxen
@@ -21,6 +22,8 @@ Source0:        https://github.com/jaxen-xpath/jaxen/archive/refs/tags/v%{versio
 %if %{with dom_only}
 #!RemoteAsset:  sha256:d03b383d96e8c3a0a3857f023683e413a4b1702a40fb1ef679d21d71e60d004b
 Source1:        https://codeload.github.com/hunterhacker/jdom/tar.gz/refs/tags/jdom-%{jdom_version}#/jdom-jdom-%{jdom_version}.tar.gz
+#!RemoteAsset:  sha256:a908e65bf3695cca03041fee27a62087ef5d3f07dce7690b724ae1e058da798e
+Source2:        https://codeload.github.com/dom4j/dom4j/tar.gz/refs/tags/version-%{dom4j_version}#/dom4j-version-%{dom4j_version}.tar.gz
 %endif
 BuildArch:      noarch
 BuildSystem:    maven
@@ -43,11 +46,12 @@ BuildRequires:  mvn(xom:xom)
 
 %description
 Jaxen evaluates XPath expressions over Java object models, including
-W3C DOM and JDOM 1. JDOM 2 supplies its own adapter.
+W3C DOM, JDOM 1 and dom4j. JDOM 2 supplies its own adapter.
 
 %prep
 %if %{with dom_only}
 %autosetup -a 1
+tar -xf %{SOURCE2}
 %else
 %autosetup
 %endif
@@ -66,35 +70,39 @@ sed -i 's/ -XX:MaxPermSize=256m//' pom.xml
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_xpath_set pom:project/pom:packaging jar core
-%pom_remove_dep dom4j:dom4j core
 %pom_remove_dep xom:xom core
 %pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin core \
     '<configuration>
        <excludes>
-         <exclude>org/jaxen/dom4j/**</exclude>
          <exclude>org/jaxen/xom/**</exclude>
        </excludes>
        <testExcludes>
-         <testExclude>**/DOM4J*.java</testExclude>
          <testExclude>**/XOM*.java</testExclude>
        </testExcludes>
      </configuration>'
 
-# JDOM's XPath implementation needs this very adapter. Compile both sets
-# of sources together for the upstream tests, then ship only Jaxen.
+# Both XPath implementations require these Jaxen adapters. Compile the
+# upstream model sources for the tests and keep them out of the Jaxen JAR.
+# The optional JAXB, datatype and pull readers belong to the dom4j build.
+cp -a dom4j-version-%{dom4j_version}/src/main/java/org/dom4j core/src/java/main/org/
+# dom4j 2 validates the local name. The Namespace already supplies the prefix.
+sed -i 's/new DefaultAttribute("pre:foo",/new DefaultAttribute("foo",/g' \
+    core/src/java/test/org/jaxen/test/DOM4JXPathTest.java
+rm -r core/src/java/main/org/dom4j/{datatype,jaxb,xpp,io/XPPReader.java,io/XPP3Reader.java}
 find jdom-jdom-%{jdom_version} -name '*.jar' -delete
 cp -a jdom-jdom-%{jdom_version}/core/src/java/org/jdom core/src/java/main/org/
 %pom_xpath_inject "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:configuration" \
-    '<excludes><exclude>org/jdom/**</exclude></excludes>' core
+    '<excludes><exclude>org/jdom/**</exclude><exclude>org/dom4j/**</exclude></excludes>' core
 cp -p core/pom.xml core/pom-distribution.xml
 %pom_remove_dep org.jdom:jdom-legacy core
+%pom_remove_dep dom4j:dom4j core
 %endif
 
 install -Dpm 0644 LICENSE.txt core/src/main/resources/META-INF/LICENSE.txt
 
 %if %{with dom_only}
 %build -a
-# Preserve the upstream optional JDOM dependency for installed clients.
+# Preserve the upstream optional JDOM and dom4j dependencies for installed clients.
 cp -p core/pom-distribution.xml core/pom.xml
 %endif
 
