@@ -11,14 +11,13 @@ Summary:        Maven plugin for running external and Java programs
 License:        Apache-2.0
 URL:            https://www.mojohaus.org/exec-maven-plugin/
 VCS:            git:https://github.com/mojohaus/exec-maven-plugin.git
-#!RemoteAsset:  sha256:e823f2e4e4fec934f48103add5ca570d1cf9524d698c87effd33bbdfd6152f37
-Source0:        https://maven.aliyun.com/repository/central/org/codehaus/mojo/%{name}/%{version}/%{name}-%{version}-source-release.zip
+#!RemoteAsset:  sha256:0032c59d19117a2f87845f30aefd09d208209fb4890a58e259252bc378adec61
+Source0:        https://codeload.github.com/mojohaus/exec-maven-plugin/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 
 BuildRequires:  maven-local
-BuildRequires:  unzip
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(org.apache.commons:commons-exec)
@@ -35,7 +34,7 @@ BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.codehaus.mojo:mojo-parent:pom:80)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils:4.0.2)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-xml)
-BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
+BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
@@ -49,11 +48,12 @@ a Maven build.
 
 %prep
 %autosetup
+find src/test/repository -name '*.jar' -delete
 %pom_remove_plugin :animal-sniffer-maven-plugin
 %pom_remove_plugin :maven-dependency-plugin
 %pom_change_dep :plexus-utils org.codehaus.plexus:plexus-utils:4.0.2
 
-# Packaging checks replace the repository policy and formatting executions.
+# Disable the parent POM release policy and source formatter.
 %pom_add_plugin org.apache.maven.plugins:maven-enforcer-plugin . \
     '<executions><execution><id>mojo-enforcer-rules</id><phase>none</phase></execution></executions>'
 %pom_add_plugin com.diffplug.spotless:spotless-maven-plugin . \
@@ -64,18 +64,6 @@ mkdir -p target/test-dependencies
 for module in slf4j-api slf4j-simple slf4j-jdk14; do
     cp -p "$(xmvn-resolve -c org.slf4j:$module)" target/test-dependencies/$module.jar
 done
-
-# Generate Sisu's component index with the installed compiler processor.
-%pom_remove_plugin org.eclipse.sisu:sisu-maven-plugin
-%pom_xpath_remove "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:proc"
-%pom_xpath_inject "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" '
-<annotationProcessors>
-  <annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor>
-</annotationProcessors>
-<annotationProcessorPaths>
-  <path><groupId>org.eclipse.sisu</groupId><artifactId>org.eclipse.sisu.inject</artifactId><version>1.0.0</version></path>
-  <path><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></path>
-</annotationProcessorPaths>'
 
 %files -f .mfiles
 %license LICENSE.txt
