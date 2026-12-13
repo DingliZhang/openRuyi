@@ -21,6 +21,7 @@ Patch0:         jdk-access.patch
 Patch1:         runtime-image.patch
 Patch2:         asm9.patch
 Patch3:         system-libraries.patch
+Patch4:         reset-test-logger.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
