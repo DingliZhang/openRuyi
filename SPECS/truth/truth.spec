@@ -15,7 +15,7 @@ VCS:            git:https://github.com/google/truth.git
 Source0:        https://codeload.github.com/google/truth/tar.gz/refs/tags/v%{version}#/truth-v%{version}.tar.gz
 # Generated Java sources published with this release of Truth.
 #!RemoteAsset:  sha256:32da2ce3fd5f2622cda8bdecc316ee1634b376a8a330c910e4e46831f2c7a4f3
-Source1:        https://repo.maven.apache.org/maven2/com/google/truth/truth/%{version}/truth-%{version}-sources.jar
+Source1:        https://maven.aliyun.com/repository/central/com/google/truth/truth/%{version}/truth-%{version}-sources.jar
 Patch2000:      2000-use-a-record-for-the-employee-test-fixture.patch
 BuildArch:      noarch
 BuildSystem:    maven
