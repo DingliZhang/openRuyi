@@ -22,11 +22,6 @@ Source1:        https://codeload.github.com/antlr/stringtemplate4/tar.gz/refs/ta
 # generator. Only its Java sources and templates are used, never the binaries.
 #!RemoteAsset:  sha256:6b830d989c0729df291d88ac99a4e889988e5cc418bc3c659264e8eb9286db82
 Source2:        https://www.antlr3.org/download/antlr-3.1.2.tar.gz
-# Licenses for the two libraries embedded in the full shaded archive.
-#!RemoteAsset:  sha256:853aeb021aef7586bda29e74a6b03006bcb565a755c86b66032d8ec31b67dbb9
-Source3:        https://www.antlr2.org/download/antlr-2.7.7.tar.gz
-#!RemoteAsset:  sha256:3a0adbb7510c2822ca515c635e1ff1469b3ac78f6d2072e48478876b9191de20
-Source4:        https://www.stringtemplate.org/download/stringtemplate-3.2.1.tar.gz
 # Match the diagnostic to the grammar input regardless of set iteration order.
 Patch2000:      2000-order-independent-dfa-test.patch
 # Synchronize lookups with lazy group loading when templates have default arguments.
@@ -131,8 +126,9 @@ sed -i -e 's/D, G, A, B, C/D, A, B, G, C/' \
     "$tests/TestTopologicalSort.java"
 
 %pom_xpath_set pom:createSourcesJar false antlr-complete
-tar -xOf %{SOURCE3} antlr-2.7.7/LICENSE.txt > antlr2-LICENSE.txt
-tar -xOf %{SOURCE4} stringtemplate-3.2.1/LICENSE.txt > ST3-LICENSE.txt
+# Keep the licenses of the exact libraries used to shade the complete JAR.
+cp -p %{_licensedir}/antlr/LICENSE.txt antlr2-LICENSE.txt
+cp -p %{_licensedir}/stringtemplate/LICENSE.txt ST3-LICENSE.txt
 cp -p gunit/LICENSE.txt gunit-LICENSE.txt
 cp -p ST4/LICENSE.txt ST4-LICENSE.txt
 
