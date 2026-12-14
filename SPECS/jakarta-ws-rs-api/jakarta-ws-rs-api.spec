@@ -15,19 +15,14 @@ VCS:            git:https://github.com/jakartaee/rest.git
 Source0:        https://codeload.github.com/jakartaee/rest/tar.gz/refs/tags/%{version}#/rest-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -f jaxrs-api/pom.xml
+BuildOption(build):  -j -f -- -f jaxrs-api/pom.xml
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.glassfish.build:spec-version-maven-plugin)
-BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime)
-BuildRequires:  mvn(org.hamcrest:hamcrest)
-BuildRequires:  mvn(org.mockito:mockito-core)
 # The java.ws.rs module requires java.xml.bind transitively.
 Requires:       mvn(jakarta.xml.bind:jakarta.xml.bind-api)
 
@@ -44,13 +39,6 @@ resource, provider and server APIs used by JAX-RS applications.
 %pom_remove_plugin :maven-checkstyle-plugin jaxrs-api
 %pom_remove_plugin :glassfish-copyright-maven-plugin jaxrs-api
 %pom_xpath_remove pom:Build-Id jaxrs-api
-
-# JAXB brings the complete Activation module for tests. Keep the
-# standalone API on the compile path only to avoid two copies of it.
-%pom_xpath_inject 'pom:profile[pom:id="jdk11+"]/pom:build/pom:pluginManagement/pom:plugins/pom:plugin[pom:artifactId="maven-surefire-plugin"]/pom:configuration' '
-  <classpathDependencyExcludes>
-    <classpathDependencyExclude>jakarta.activation:jakarta.activation-api</classpathDependencyExclude>
-  </classpathDependencyExcludes>' jaxrs-api
 
 # The coordinates changed before the javax.ws.rs namespace did.
 %mvn_alias jakarta.ws.rs:jakarta.ws.rs-api javax.ws.rs:javax.ws.rs-api
