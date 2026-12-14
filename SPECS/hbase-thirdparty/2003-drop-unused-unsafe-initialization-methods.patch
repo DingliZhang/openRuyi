@@ -1,0 +1,35 @@
+Remove unused class initialization wrappers for JDK 25
+
+The two wrappers refer to methods removed from sun.misc.Unsafe.
+HBase 2.6 does not call either method.
+
+--- a/hbase-unsafe/src/main/java/org/apache/hadoop/hbase/unsafe/HBasePlatformDependent.java
++++ b/hbase-unsafe/src/main/java/org/apache/hadoop/hbase/unsafe/HBasePlatformDependent.java
+@@ -379,12 +379,4 @@
+   }
+
+-  public static boolean shouldBeInitialized(Class<?> c) {
+-    return HBaseUnsafeInternal.shouldBeInitialized(c);
+-  }
+-
+-  public static void ensureClassInitialized(Class<?> c) {
+-    HBaseUnsafeInternal.ensureClassInitialized(c);
+-  }
+-
+   public static int arrayBaseOffset(Class<?> arrayClass) {
+     return HBaseUnsafeInternal.arrayBaseOffset(arrayClass);
+--- a/hbase-unsafe/src/main/java/org/apache/hadoop/hbase/unsafe/HBaseUnsafeInternal.java
++++ b/hbase-unsafe/src/main/java/org/apache/hadoop/hbase/unsafe/HBaseUnsafeInternal.java
+@@ -230,12 +230,4 @@
+   }
+
+-  public static boolean shouldBeInitialized(Class<?> c) {
+-    return UNSAFE.shouldBeInitialized(c);
+-  }
+-
+-  public static void ensureClassInitialized(Class<?> c) {
+-    UNSAFE.ensureClassInitialized(c);
+-  }
+-
+   public static int arrayBaseOffset(Class<?> arrayClass) {
+     return UNSAFE.arrayBaseOffset(arrayClass);

@@ -4,9 +4,10 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Netty native libraries are already packaged inside the relocated JARs.
+%global debug_package %{nil}
 %global protobuf_version 36.2
 %global thrift_version 0.23.0
-%global jetty12_version 12.0.32
 
 Name:           hbase-thirdparty
 Version:        4.1.14
@@ -23,9 +24,12 @@ Source1:        https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs
 Source2:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{thrift_version}#/thrift-v%{thrift_version}.tar.gz
 Patch0:         2000-adapt-hbase-byte-input-to-protobuf.patch
 Patch1:         2001-implement-protobuf-byte-input-methods.patch
+Patch2:         2002-relocate-system-netty-libraries.patch
+Patch3:         2003-drop-unused-unsafe-initialization-methods.patch
 BuildSystem:    maven
 BuildOption(build):  -j -f -- -Dmaven.compiler.release=
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  patch
 # Generated messages check their runtime against the compiler version.
@@ -77,15 +81,15 @@ BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-security)
 BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-servlet)
 BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-webapp)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-ee)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-http:%{jetty12_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-io:%{jetty12_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx:%{jetty12_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-security:%{jetty12_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-server:%{jetty12_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http:12)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-io:12)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx:12)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-security:12)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-session)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util:%{jetty12_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax:%{jetty12_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-xml:%{jetty12_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util:12)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax:12)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-xml:12)
 
 %description
 Apache HBase uses these relocated libraries to isolate their classes from
@@ -102,6 +106,8 @@ applications that use a different servlet container.
 %prep
 %setup -q -n hbase-thirdparty-%{version} -a 1 -a 2
 %patch -P 0 -p1
+%patch -P 2 -p1
+%patch -P 3 -p1
 
 # Prepare the two upstream source trees directly for HBase's relocation patches.
 %pom_remove_plugin -r :maven-source-plugin
@@ -145,6 +151,9 @@ done
 
 # Compile sources using the Unsafe API with source and target set to Java 8.
 %pom_xpath_remove pom:properties/pom:maven.compiler.release
+%pom_xpath_inject pom:properties '
+    <maven.compiler.source>${java.release.version}</maven.compiler.source>
+    <maven.compiler.target>${java.release.version}</maven.compiler.target>'
 
 # Use the same JSR 330 API as HK2 and Jersey. Keep it outside the shaded JAR.
 %pom_change_dep org.glassfish.hk2.external:jakarta.inject javax.inject:javax.inject:any hbase-shaded-jersey
@@ -153,9 +162,6 @@ done
 # Use the source-built Netty JNI artifact for the OBS worker architecture.
 %pom_xpath_inject "pom:dependencies/pom:dependency[pom:artifactId='netty-tcnative-boringssl-static']" \
     '<classifier>linux-%{_target_cpu}</classifier><exclusions><exclusion><groupId>io.netty</groupId><artifactId>netty-tcnative-boringssl-static</artifactId></exclusion></exclusions>' hbase-shaded-netty-tcnative
-sed -i -e '/<move .*libnetty_tcnative_linux_aarch_64.so/d' \
-    -e '/<move .*libnetty_tcnative_osx_/d' \
-    -e 's/linux_x86_64\.so/linux_%{_target_cpu}.so/g' hbase-shaded-netty-tcnative/pom.xml
 
 %build -p
 %mvn_package ':hbase-shaded-jetty-12-plus-*' jetty12

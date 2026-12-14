@@ -1,0 +1,44 @@
+Relocate the Linux Netty libraries packaged by the distribution
+
+The upstream build assumes an archive with macOS and Linux binaries
+for multiple architectures. The system Netty packages provide native
+libraries for the build architecture, including the io_uring transport.
+
+--- a/hbase-shaded-netty/pom.xml
++++ b/hbase-shaded-netty/pom.xml
+@@ -127,12 +127,10 @@
+               <target>
+                 <echo message="unjar"/>
+                 <unzip dest="${project.build.directory}/unpacked/" src="${project.build.directory}/${project.artifactId}-${project.version}.jar"/>
+-                <echo message="Rename netty .so in META-INF"/>
+-                <move file="${project.build.directory}/unpacked/META-INF/native/libnetty_transport_native_epoll_x86_64.so" tofile="${project.build.directory}/unpacked/META-INF/native/liborg_apache_hbase_thirdparty_netty_transport_native_epoll_x86_64.so"/>
+-                <move file="${project.build.directory}/unpacked/META-INF/native/libnetty_transport_native_epoll_aarch_64.so" tofile="${project.build.directory}/unpacked/META-INF/native/liborg_apache_hbase_thirdparty_netty_transport_native_epoll_aarch_64.so"/>
+-                <echo message="Rename netty .jnilib in META-INF"/>
+-                <move file="${project.build.directory}/unpacked/META-INF/native/libnetty_transport_native_kqueue_x86_64.jnilib" tofile="${project.build.directory}/unpacked/META-INF/native/liborg_apache_hbase_thirdparty_netty_transport_native_kqueue_x86_64.jnilib"/>
+-                <move file="${project.build.directory}/unpacked/META-INF/native/libnetty_resolver_dns_native_macos_x86_64.jnilib" tofile="${project.build.directory}/unpacked/META-INF/native/liborg_apache_hbase_thirdparty_netty_resolver_dns_native_macos_x86_64.jnilib"/>
++                <move todir="${project.build.directory}/unpacked/META-INF/native">
++                  <fileset dir="${project.build.directory}/unpacked/META-INF/native" includes="libnetty_*.so"/>
++                  <globmapper from="libnetty_*.so" to="liborg_apache_hbase_thirdparty_netty_*.so"/>
++                </move>
+                 <echo message="Redo jar"/>
+                 <jar basedir="${project.build.directory}/unpacked" destfile="${project.build.directory}/${project.artifactId}-${project.version}.jar"/>
+               </target>
+--- a/hbase-shaded-netty-tcnative/pom.xml
++++ b/hbase-shaded-netty-tcnative/pom.xml
+@@ -128,12 +128,10 @@
+                   </patternset>
+                   <mapper from="META-INF/license/(LICENSE.*.txt)$$" to="META-INF/\1" type="regexp"/>
+                 </unzip>
+-                <echo message="Rename netty .so in META-INF"/>
+-                <move file="${project.build.directory}/unpacked/META-INF/native/libnetty_tcnative_linux_x86_64.so" tofile="${project.build.directory}/unpacked/META-INF/native/liborg_apache_hbase_thirdparty_netty_tcnative_linux_x86_64.so"/>
+-                <move file="${project.build.directory}/unpacked/META-INF/native/libnetty_tcnative_linux_aarch_64.so" tofile="${project.build.directory}/unpacked/META-INF/native/liborg_apache_hbase_thirdparty_netty_tcnative_linux_aarch_64.so"/>
+-                <echo message="Rename netty .jnilib in META-INF"/>
+-                <move file="${project.build.directory}/unpacked/META-INF/native/libnetty_tcnative_osx_x86_64.jnilib" tofile="${project.build.directory}/unpacked/META-INF/native/liborg_apache_hbase_thirdparty_netty_tcnative_osx_x86_64.jnilib"/>
+-                <move file="${project.build.directory}/unpacked/META-INF/native/libnetty_tcnative_osx_aarch_64.jnilib" tofile="${project.build.directory}/unpacked/META-INF/native/liborg_apache_hbase_thirdparty_netty_tcnative_osx_aarch_64.jnilib"/>
++                <move todir="${project.build.directory}/unpacked/META-INF/native">
++                  <fileset dir="${project.build.directory}/unpacked/META-INF/native" includes="libnetty_*.so"/>
++                  <globmapper from="libnetty_*.so" to="liborg_apache_hbase_thirdparty_netty_*.so"/>
++                </move>
+                 <echo message="Redo jar"/>
+                 <jar basedir="${project.build.directory}/unpacked" destfile="${project.build.directory}/${project.artifactId}-${project.version}.jar"/>
+               </target>
