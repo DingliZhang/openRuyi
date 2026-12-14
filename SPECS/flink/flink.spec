@@ -258,6 +258,8 @@ done
 %pom_remove_dep -r org.apache.flink:flink-test-utils-junit
 %pom_xpath_remove -r "pom:dependencies/pom:dependency[pom:scope='test']"
 %pom_remove_dep org.testcontainers:testcontainers-bom
+# Only PojoTypeExtractionTest and InitOutputPathTest use Lombok.
+%pom_xpath_remove "pom:annotationProcessorPaths[pom:path/pom:artifactId='lombok']" flink-core
 %pom_remove_dep org.junit:junit-bom
 
 # These supplemental programs are consumed only by the Web, Avro and
