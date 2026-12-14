@@ -37,6 +37,8 @@ Source8:        %{bom_url}/5.14.1/junit-bom-5.14.1.pom
 # Maven Parent 47 and AssertJ use the last patch release in this set.
 #!RemoteAsset:  sha256:ed2dcc7855bd460bccc93a1bf0c962e63b566ff7d8f1ded0f1f2593ba8183aaf
 Source9:        %{bom_url}/5.14.2/junit-bom-5.14.2.pom
+#!RemoteAsset:  sha256:5706e8f29a0a07f56efbbea4a0670793414194bb8d24d8143ba1e787a2f32856
+Source10:       %{bom_url}/5.14.4/junit-bom-5.14.4.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -56,7 +58,7 @@ Vintage modules. Each Maven import selects the original upstream POM.
 %prep
 %setup -q -c -T
 cp -p %{SOURCE1} LICENSE.md
-cp -p %{SOURCE0} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} %{SOURCE6} %{SOURCE7} %{SOURCE8} %{SOURCE9} .
+cp -p %{SOURCE0} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} %{SOURCE6} %{SOURCE7} %{SOURCE8} %{SOURCE9} %{SOURCE10} .
 
 %build
 # Each POM manages its own versions. Never fall back to a different BOM.
