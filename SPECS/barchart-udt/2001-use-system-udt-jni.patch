@@ -1,0 +1,81 @@
+Subject: Load the system JNI library and include the integer type definitions
+
+The RPM installs a single native implementation for the target architecture.
+
+--- a/barchart-udt-core/src/main/java/com/barchart/udt/lib/LibraryLoaderUDT.java
++++ b/barchart-udt-core/src/main/java/com/barchart/udt/lib/LibraryLoaderUDT.java
+@@ -9,8 +9,6 @@
+
+ import java.util.List;
+
+-import org.slf4j.Logger;
+-import org.slf4j.LoggerFactory;
+
+ /**
+  * default library loader implementation;
+@@ -26,54 +24,13 @@
+  */
+ public class LibraryLoaderUDT implements LibraryLoader {
+
+-	private final static Logger log = LoggerFactory
+-			.getLogger(LibraryLoaderUDT.class);
+-
+ 	/**
+ 	 * load using provided extract location
+ 	 */
+ 	@Override
+ 	public void load(final String targetFolder) throws Exception {
+
+-		if (PluginPropsUDT.isSupportedPlatform()) {
+-			log.info("Platform supported.");
+-		} else {
+-			throw new IllegalStateException("Unsupported platform.");
+-		}
+-
+-		if (targetFolder == null || targetFolder.length() == 0) {
+-			throw new IllegalStateException("Invalid extract location.");
+-		}
+-
+-		try {
+-			log.info("Loading release libraries.");
+-			loadRelease(targetFolder);
+-			log.info("Release libraries loaded.");
+-			return;
+-		} catch (final Throwable e) {
+-			log.warn("Release libraries missing: {}", e.getMessage());
+-		}
+-
+-		try {
+-			log.info("Loading staging libraries.");
+-			loadStaging(targetFolder);
+-			log.info("Staging libraries loaded.");
+-			return;
+-		} catch (final Throwable e) {
+-			log.warn("Staging libraries missing: {}", e.getMessage());
+-		}
+-
+-		try {
+-			log.info("Loading testing libraries.");
+-			loadTesting(targetFolder);
+-			log.info("Testing libraries loaded.");
+-			return;
+-		} catch (final Throwable e) {
+-			log.warn("Testing libraries missing: {}", e.getMessage());
+-		}
+-
+-		throw new IllegalStateException("Fatal: library load failed.");
+-
++		System.loadLibrary("barchart-udt");
+ 	}
+
+ 	protected void loadAll(final List<String> sourceList,
+--- a/barchart-udt-core/src/main/c++/jni/JNIHelpers.h
++++ b/barchart-udt-core/src/main/c++/jni/JNIHelpers.h
+@@ -39,6 +39,7 @@
+ #ifndef JNIHELPERS_H_
+ #define JNIHELPERS_H_
+
++#include <stdint.h>
+ #include "udt.h"
+
+ #include <cassert>

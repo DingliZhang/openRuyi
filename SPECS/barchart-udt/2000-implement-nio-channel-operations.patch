@@ -1,0 +1,169 @@
+Subject: Implement the NIO channel operations added in Java 7
+
+Use the UDT address and socket option APIs and keep the existing socket
+adapter semantics for binding and shutdown. The provider supports UDT
+stream channels and has no datagram implementation.
+
+--- a/barchart-udt-core/src/main/java/com/barchart/udt/nio/ServerSocketChannelUDT.java
++++ b/barchart-udt-core/src/main/java/com/barchart/udt/nio/ServerSocketChannelUDT.java
+@@ -8,6 +8,9 @@
+ package com.barchart.udt.nio;
+
+ import java.io.IOException;
++import java.net.SocketAddress;
++import java.net.SocketOption;
++import java.util.Set;
+ import java.nio.channels.ServerSocketChannel;
+
+ import org.slf4j.Logger;
+@@ -139,4 +142,30 @@
+ 		return providerUDT().type();
+ 	}
+
++	@Override
++	public ServerSocketChannelUDT bind(SocketAddress local, int backlog) throws IOException {
++		socket().bind(local, backlog);
++		return this;
++	}
++
++	@Override
++	public SocketAddress getLocalAddress() throws IOException {
++		return socketUDT.getLocalSocketAddress();
++	}
++
++	@Override
++	public Set<SocketOption<?>> supportedOptions() {
++		return ChannelOptions.SUPPORTED;
++	}
++
++	@Override
++	public <T> T getOption(SocketOption<T> option) throws IOException {
++		return ChannelOptions.get(socketUDT, option);
++	}
++
++	@Override
++	public <T> ServerSocketChannelUDT setOption(SocketOption<T> option, T value) throws IOException {
++		ChannelOptions.set(socketUDT, option, value);
++		return this;
++	}
+ }
+--- a/barchart-udt-core/src/main/java/com/barchart/udt/nio/SocketChannelUDT.java
++++ b/barchart-udt-core/src/main/java/com/barchart/udt/nio/SocketChannelUDT.java
+@@ -8,6 +8,8 @@
+ package com.barchart.udt.nio;
+
+ import java.io.IOException;
++import java.net.SocketOption;
++import java.util.Set;
+ import java.net.InetSocketAddress;
+ import java.net.SocketAddress;
+ import java.nio.ByteBuffer;
+@@ -512,14 +514,47 @@
+ 		return providerUDT().type();
+ 	}
+
+-	/** java 7 */
+-	public SocketChannelUDT bind(final SocketAddress localAddress)
+-			throws IOException {
+-
+-		socketUDT.bind((InetSocketAddress) localAddress);
+-
++	@Override
++	public SocketChannelUDT bind(SocketAddress local) throws IOException {
++		socketUDT.bind(local == null ? new InetSocketAddress(0) : (InetSocketAddress) local);
+ 		return this;
+-
+-	}
+-
++	}
++
++	@Override
++	public SocketAddress getRemoteAddress() throws IOException {
++		return socketUDT.getRemoteSocketAddress();
++	}
++
++	@Override
++	public SocketChannelUDT shutdownInput() throws IOException {
++		socket().shutdownInput();
++		return this;
++	}
++
++	@Override
++	public SocketChannelUDT shutdownOutput() throws IOException {
++		socket().shutdownOutput();
++		return this;
++	}
++
++	@Override
++	public SocketAddress getLocalAddress() throws IOException {
++		return socketUDT.getLocalSocketAddress();
++	}
++
++	@Override
++	public Set<SocketOption<?>> supportedOptions() {
++		return ChannelOptions.SUPPORTED;
++	}
++
++	@Override
++	public <T> T getOption(SocketOption<T> option) throws IOException {
++		return ChannelOptions.get(socketUDT, option);
++	}
++
++	@Override
++	public <T> SocketChannelUDT setOption(SocketOption<T> option, T value) throws IOException {
++		ChannelOptions.set(socketUDT, option, value);
++		return this;
++	}
+ }
+--- a/barchart-udt-core/src/main/java/com/barchart/udt/nio/SelectorProviderUDT.java
++++ b/barchart-udt-core/src/main/java/com/barchart/udt/nio/SelectorProviderUDT.java
+@@ -8,6 +8,7 @@
+ package com.barchart.udt.nio;
+
+ import java.io.IOException;
++import java.net.ProtocolFamily;
+ import java.nio.channels.DatagramChannel;
+ import java.nio.channels.Pipe;
+ import java.nio.channels.spi.SelectorProvider;
+@@ -137,4 +138,8 @@
+ 		maxSelectorSize = selectorSize;
+ 	}
+
++	@Override
++	public DatagramChannel openDatagramChannel(ProtocolFamily family) throws IOException {
++		return openDatagramChannel();
++	}
+ }
+--- /dev/null
++++ b/barchart-udt-core/src/main/java/com/barchart/udt/nio/ChannelOptions.java
+@@ -0,0 +1,30 @@
++package com.barchart.udt.nio;
++
++import java.io.IOException;
++import java.net.SocketOption;
++import java.util.Arrays;
++import java.util.Collections;
++import java.util.HashSet;
++import java.util.Set;
++import com.barchart.udt.SocketUDT;
++import static java.net.StandardSocketOptions.*;
++
++final class ChannelOptions {
++	static final Set<SocketOption<?>> SUPPORTED = Collections.unmodifiableSet(
++			new HashSet<SocketOption<?>>(Arrays.asList(SO_RCVBUF, SO_SNDBUF, SO_REUSEADDR)));
++
++	static <T> T get(SocketUDT socket, SocketOption<T> option) throws IOException {
++		if (option == SO_RCVBUF) return option.type().cast(socket.getReceiveBufferSize());
++		if (option == SO_SNDBUF) return option.type().cast(socket.getSendBufferSize());
++		if (option == SO_REUSEADDR) return option.type().cast(socket.getReuseAddress());
++		throw new UnsupportedOperationException(option.name());
++	}
++
++	static <T> void set(SocketUDT socket, SocketOption<T> option, T value) throws IOException {
++		if (!option.type().isInstance(value)) throw new IllegalArgumentException(option.name());
++		if (option == SO_RCVBUF) socket.setReceiveBufferSize((Integer) value);
++		else if (option == SO_SNDBUF) socket.setSendBufferSize((Integer) value);
++		else if (option == SO_REUSEADDR) socket.setReuseAddress((Boolean) value);
++		else throw new UnsupportedOperationException(option.name());
++	}
++}
