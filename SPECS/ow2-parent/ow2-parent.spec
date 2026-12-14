@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Required by the initial Maven toolchain.
+%bcond bootstrap 1
+
 Name:           ow2-parent
 Version:        1.5.1
 Release:        %autorelease
@@ -15,9 +18,12 @@ Source0:        https://maven.aliyun.com/repository/central/org/ow2/ow2/%{versio
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
 BuildArch:      noarch
-BuildSystem:    maven
 
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
+%endif
 
 %description
 This parent POM provides inherited Maven settings for OW2 projects,
@@ -32,6 +38,9 @@ install -pm 0644 %{SOURCE1} LICENSE
 
 %build
 %mvn_artifact -Dtype=pom pom.xml
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %license LICENSE
