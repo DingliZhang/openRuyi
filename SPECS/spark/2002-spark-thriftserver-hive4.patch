@@ -1,0 +1,875 @@
+Use Hive 4.2 APIs in Spark SQL CLI and Thrift Server
+
+Status: downstream adaptation for Spark 4.1.4 and Hadoop 3.5
+Based on: https://github.com/apache/spark/pull/52099 (vrozov)
+
+Use the Hive 4 command, session stream, authentication and metadata APIs.
+Let Spark route operation output by thread and append it to the file
+read by Hive's OperationLog. Keep existing operation constructors and
+release the thread binding for foreground and asynchronous statements.
+Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
+
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/auth/HiveAuthFactory.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/auth/HiveAuthFactory.java
+@@ -30,10 +30,10 @@
+ import org.apache.hadoop.hive.ql.metadata.Hive;
+ import org.apache.hadoop.hive.shims.HadoopShims.KerberosNameShim;
+ import org.apache.hadoop.hive.shims.ShimLoader;
+-import org.apache.hadoop.hive.thrift.DBTokenStore;
+-import org.apache.hadoop.hive.thrift.HiveDelegationTokenManager;
+-import org.apache.hadoop.hive.thrift.HadoopThriftAuthBridge;
+-import org.apache.hadoop.hive.thrift.HadoopThriftAuthBridge.Server.ServerMode;
++import org.apache.hadoop.hive.metastore.security.DBTokenStore;
++import org.apache.hadoop.hive.metastore.security.MetastoreDelegationTokenManager;
++import org.apache.hadoop.hive.metastore.security.HadoopThriftAuthBridge;
++import org.apache.hadoop.hive.metastore.security.HadoopThriftAuthBridge.Server.ServerMode;
+ import org.apache.hadoop.security.SecurityUtil;
+ import org.apache.hadoop.security.UserGroupInformation;
+ import org.apache.hadoop.security.authorize.ProxyUsers;
+@@ -80,7 +80,7 @@
+   private String authTypeStr;
+   private final String transportMode;
+   private final HiveConf conf;
+-  private HiveDelegationTokenManager delegationTokenManager = null;
++  private MetastoreDelegationTokenManager delegationTokenManager = null;
+
+   public static final String HS2_PROXY_USER = "hive.server2.proxy.user";
+   public static final String HS2_CLIENT_TOKEN = "hiveserver2ClientToken";
+@@ -114,18 +114,19 @@
+         authTypeStr = AuthTypes.NONE.getAuthName();
+       }
+       if (authTypeStr.equalsIgnoreCase(AuthTypes.KERBEROS.getAuthName())) {
++        String keytab = conf.getVar(ConfVars.HIVE_SERVER2_KERBEROS_KEYTAB);
+         String principal = conf.getVar(ConfVars.HIVE_SERVER2_KERBEROS_PRINCIPAL);
+-        String keytab = conf.getVar(ConfVars.HIVE_SERVER2_KERBEROS_KEYTAB);
++        String client = conf.getVar(ConfVars.HIVE_SERVER2_CLIENT_KERBEROS_PRINCIPAL);
+         if (needUgiLogin(UserGroupInformation.getCurrentUser(),
+           SecurityUtil.getServerPrincipal(principal, "0.0.0.0"), keytab)) {
+-          saslServer = ShimLoader.getHadoopThriftAuthBridge().createServer(keytab, principal);
++          saslServer = HadoopThriftAuthBridge.getBridge().createServer(keytab, principal, client);
+         } else {
+           // Using the default constructor to avoid unnecessary UGI login.
+           saslServer = new HadoopThriftAuthBridge.Server();
+         }
+
+         // start delegation token manager
+-        delegationTokenManager = new HiveDelegationTokenManager();
++        delegationTokenManager = new MetastoreDelegationTokenManager();
+         try {
+           // rawStore is only necessary for DBTokenStore
+           Object rawStore = null;
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/auth/HttpAuthUtils.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/auth/HttpAuthUtils.java
+@@ -17,8 +17,6 @@
+
+ package org.apache.hive.service.auth;
+
+-import java.security.AccessControlContext;
+-import java.security.AccessController;
+ import java.security.PrivilegedExceptionAction;
+ import java.security.SecureRandom;
+ import java.util.Arrays;
+@@ -31,8 +29,9 @@
+
+ import javax.security.auth.Subject;
+
+-import org.apache.hadoop.hive.shims.ShimLoader;
++import org.apache.hadoop.hive.metastore.security.HadoopThriftAuthBridge;
+ import org.apache.hadoop.security.UserGroupInformation;
++import org.apache.hadoop.security.authentication.util.SubjectUtil;
+ import org.apache.http.protocol.BasicHttpContext;
+ import org.apache.http.protocol.HttpContext;
+ import org.ietf.jgss.GSSContext;
+@@ -68,21 +67,19 @@
+    */
+   public static String getKerberosServiceTicket(String principal, String host,
+       String serverHttpUrl, boolean assumeSubject) throws Exception {
+-    String serverPrincipal =
+-        ShimLoader.getHadoopThriftAuthBridge().getServerPrincipal(principal, host);
++    String serverPrincipal = HadoopThriftAuthBridge.getBridge().getServerPrincipal(principal, host);
+     if (assumeSubject) {
+       // With this option, we're assuming that the external application,
+       // using the JDBC driver has done a JAAS kerberos login already
+-      AccessControlContext context = AccessController.getContext();
+-      Subject subject = Subject.getSubject(context);
++      Subject subject = SubjectUtil.current();
+       if (subject == null) {
+         throw new Exception("The Subject is not set");
+       }
+-      return Subject.doAs(subject, new HttpKerberosClientAction(serverPrincipal, serverHttpUrl));
++      return SubjectUtil.doAs(subject, new HttpKerberosClientAction(serverPrincipal, serverHttpUrl));
+     } else {
+       // JAAS login from ticket cache to setup the client UserGroupInformation
+       UserGroupInformation clientUGI =
+-          ShimLoader.getHadoopThriftAuthBridge().getCurrentUGIWithConf("kerberos");
++          HadoopThriftAuthBridge.getBridge().getCurrentUGIWithConf("kerberos");
+       return clientUGI.doAs(new HttpKerberosClientAction(serverPrincipal, serverHttpUrl));
+     }
+   }
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/auth/KerberosSaslHelper.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/auth/KerberosSaslHelper.java
+@@ -20,9 +20,8 @@
+ import java.util.Map;
+ import javax.security.sasl.SaslException;
+
+-import org.apache.hadoop.hive.shims.ShimLoader;
+-import org.apache.hadoop.hive.thrift.HadoopThriftAuthBridge;
+-import org.apache.hadoop.hive.thrift.HadoopThriftAuthBridge.Server;
++import org.apache.hadoop.hive.metastore.security.HadoopThriftAuthBridge;
++import org.apache.hadoop.hive.metastore.security.HadoopThriftAuthBridge.Server;
+ import org.apache.hive.service.cli.thrift.ThriftCLIService;
+ import org.apache.hive.service.rpc.thrift.TCLIService;
+ import org.apache.hive.service.rpc.thrift.TCLIService.Iface;
+@@ -52,7 +51,7 @@
+         return createSubjectAssumedTransport(principal, underlyingTransport, saslProps);
+       } else {
+         HadoopThriftAuthBridge.Client authBridge =
+-          ShimLoader.getHadoopThriftAuthBridge().createClientWithConf("kerberos");
++          HadoopThriftAuthBridge.getBridge().createClientWithConf("kerberos");
+         return authBridge.createClientTransport(principal, host, "KERBEROS", null,
+                                                 underlyingTransport, saslProps);
+       }
+@@ -77,7 +76,7 @@
+   public static TTransport getTokenTransport(String tokenStr, String host,
+     TTransport underlyingTransport, Map<String, String> saslProps) throws SaslException {
+     HadoopThriftAuthBridge.Client authBridge =
+-      ShimLoader.getHadoopThriftAuthBridge().createClientWithConf("kerberos");
++      HadoopThriftAuthBridge.getBridge().createClientWithConf("kerberos");
+
+     try {
+       return authBridge.createClientTransport(null, host, "DIGEST", tokenStr, underlyingTransport,
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/auth/TSubjectAssumingTransport.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/auth/TSubjectAssumingTransport.java
+@@ -17,19 +17,18 @@
+
+ package org.apache.hive.service.auth;
+
+-import java.security.AccessControlContext;
+-import java.security.AccessController;
+ import java.security.PrivilegedActionException;
+ import java.security.PrivilegedExceptionAction;
+ import javax.security.auth.Subject;
+
+ import org.apache.hadoop.hive.thrift.TFilterTransport;
++import org.apache.hadoop.security.authentication.util.SubjectUtil;
+ import org.apache.thrift.transport.TTransport;
+ import org.apache.thrift.transport.TTransportException;
+
+ /**
+  * This is used on the client side, where the API explicitly opens a transport to
+- * the server using the Subject.doAs().
++ * the server using the SubjectUtil.doAs().
+  */
+ public class TSubjectAssumingTransport extends TFilterTransport {
+
+@@ -40,13 +39,12 @@
+   @Override
+   public void open() throws TTransportException {
+     try {
+-      AccessControlContext context = AccessController.getContext();
+-      Subject subject = Subject.getSubject(context);
+-      Subject.doAs(subject, (PrivilegedExceptionAction<Void>) () -> {
++      Subject subject = SubjectUtil.current();
++      SubjectUtil.doAs(subject, (PrivilegedExceptionAction<Void>) () -> {
+         try {
+           wrapped.open();
+         } catch (TTransportException tte) {
+-          // Wrap the transport exception in an RTE, since Subject.doAs() then goes
++          // Wrap the transport exception in an RTE, since SubjectUtil.doAs() then goes
+           // and unwraps this for us out of the doAs block. We then unwrap one
+           // more time in our catch clause to get back the TTE. (ugh)
+           throw new RuntimeException(tte);
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/CLIService.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/CLIService.java
+@@ -92,10 +92,8 @@
+       try {
+         HiveAuthFactory.loginFromKeytab(hiveConf);
+         this.serviceUGI = Utils.getUGI();
+       } catch (IOException e) {
+-        throw new ServiceException("Unable to login to kerberos with given principal/keytab", e);
+-      } catch (LoginException e) {
+         throw new ServiceException("Unable to login to kerberos with given principal/keytab", e);
+       }
+
+       // Also try creating a UGI object for the SPNego principal
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/ExecuteStatementOperation.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/ExecuteStatementOperation.java
+@@ -18,7 +18,6 @@
+
+ import java.util.Map;
+
+-import org.apache.hadoop.hive.ql.session.OperationLog;
+ import org.apache.hive.service.cli.OperationType;
+ import org.apache.hive.service.cli.session.HiveSession;
+
+@@ -34,16 +33,4 @@
+   public String getStatement() {
+     return statement;
+   }
+-
+-  protected void registerCurrentOperationLog() {
+-    if (isOperationLogEnabled) {
+-      if (operationLog == null) {
+-        LOG.warn("Failed to get current OperationLog object of Operation: " +
+-          getHandle().getHandleIdentifier());
+-        isOperationLogEnabled = false;
+-        return;
+-      }
+-      OperationLog.setCurrentOperationLog(operationLog);
+-    }
+-  }
+ }
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/GetColumnsOperation.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/GetColumnsOperation.java
+@@ -33,7 +33,7 @@
+ import org.apache.hadoop.hive.metastore.api.PrimaryKeysRequest;
+ import org.apache.hadoop.hive.metastore.api.SQLPrimaryKey;
+ import org.apache.hadoop.hive.metastore.api.Table;
+-import org.apache.hadoop.hive.ql.metadata.TableIterable;
++import org.apache.hadoop.hive.metastore.TableIterable;
+ import org.apache.hadoop.hive.ql.security.authorization.plugin.HiveOperationType;
+ import org.apache.hadoop.hive.ql.security.authorization.plugin.HivePrivilegeObject;
+ import org.apache.hadoop.hive.ql.security.authorization.plugin.HivePrivilegeObject.HivePrivilegeObjectType;
+@@ -119,8 +119,8 @@
+
+   protected final RowSet rowSet;
+
+-  protected GetColumnsOperation(HiveSession parentSession, String catalogName, String schemaName,
+-      String tableName, String columnName) {
++  protected GetColumnsOperation(HiveSession parentSession,
++      String catalogName, String schemaName, String tableName, String columnName) {
+     super(parentSession, OperationType.GET_COLUMNS);
+     this.catalogName = catalogName;
+     this.schemaName = schemaName;
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/GetFunctionsOperation.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/GetFunctionsOperation.java
+@@ -91,7 +91,7 @@
+       }
+       // authorize this call on the schema objects
+       List<HivePrivilegeObject> privObjs = HivePrivilegeObjectUtils
+-          .getHivePrivDbObjects(matchingDbs);
++          .getHivePrivDbObjects(catalogName, matchingDbs);
+       String cmdStr = "catalog : " + catalogName + ", schemaPattern : " + schemaName;
+       authorizeMetaGets(HiveOperationType.GET_FUNCTIONS, privObjs, cmdStr);
+     }
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/GetTablesOperation.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/GetTablesOperation.java
+@@ -96,7 +96,7 @@
+       String schemaPattern = convertSchemaPattern(schemaName);
+       List<String> matchingDbs = metastoreClient.getDatabases(schemaPattern);
+       if(isAuthV2Enabled()){
+-        List<HivePrivilegeObject> privObjs = HivePrivilegeObjectUtils.getHivePrivDbObjects(matchingDbs);
++        List<HivePrivilegeObject> privObjs = HivePrivilegeObjectUtils.getHivePrivDbObjects(catalogName, matchingDbs);
+         String cmdStr = "catalog : " + catalogName + ", schemaPattern : " + schemaName;
+         authorizeMetaGets(HiveOperationType.GET_TABLES, privObjs, cmdStr);
+       }
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/LogDivertAppender.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/LogDivertAppender.java
+@@ -17,6 +17,7 @@
+
+ package org.apache.hive.service.cli.operation;
+ import java.io.CharArrayWriter;
++import java.io.IOException;
+ import java.io.Serializable;
+ import java.util.Map;
+ import java.util.regex.Pattern;
+@@ -294,7 +295,7 @@
+   }
+
+   @Override
+-  public void append(LogEvent event) {
++  public synchronized void append(LogEvent event) {
+     OperationLog log = operationManager.getOperationLogByThread();
+
+     // Set current layout depending on the verbose/non-verbose mode.
+@@ -317,6 +318,10 @@
+       LOG.debug(" ---+++=== Dropped log event from thread " + event.getThreadName());
+       return;
+     }
+-    log.writeOperationLog(logOutput);
++    try {
++      Operation.appendOperationLog(logOutput);
++    } catch (IOException e) {
++      error("Cannot append to the operation log", event, e);
++    }
+   }
+ }
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/Operation.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/Operation.java
+@@ -17,7 +17,9 @@
+ package org.apache.hive.service.cli.operation;
+
+ import java.io.File;
+-import java.io.FileNotFoundException;
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.StandardOpenOption;
+ import java.util.EnumSet;
+ import java.util.HashMap;
+ import java.util.Map;
+@@ -26,7 +28,7 @@
+
+ import org.apache.hadoop.hive.conf.HiveConf;
+ import org.apache.hadoop.hive.ql.QueryState;
+-import org.apache.hadoop.hive.ql.processors.CommandProcessorResponse;
++import org.apache.hadoop.hive.ql.processors.CommandProcessorException;
+ import org.apache.hadoop.hive.ql.session.OperationLog;
+ import org.apache.hive.service.cli.FetchOrientation;
+ import org.apache.hive.service.cli.HiveSQLException;
+@@ -56,6 +58,9 @@
+   protected volatile HiveSQLException operationException;
+   protected final boolean runAsync;
+   protected volatile Future<?> backgroundHandle;
++  // Hive 4 leaves log routing and writing to the service layer.
++  private static final ThreadLocal<Operation> CURRENT = new ThreadLocal<>();
++  private File operationLogFile;
+   protected OperationLog operationLog;
+   protected boolean isOperationLogEnabled;
+   protected Map<String, String> confOverlay = new HashMap<String, String>();
+@@ -89,7 +94,11 @@
+     lastAccessTime = System.currentTimeMillis();
+     operationTimeout = HiveConf.getTimeVar(parentSession.getHiveConf(),
+         HiveConf.ConfVars.HIVE_SERVER2_IDLE_OPERATION_TIMEOUT, TimeUnit.MILLISECONDS);
+-    queryState = new QueryState(parentSession.getHiveConf(), confOverlay, runInBackground);
++    queryState = new QueryState.Builder()
++        .withHiveConf(parentSession.getHiveConf())
++        .withConfOverlay(confOverlay)
++        .withGenerateNewQueryId(runInBackground)
++        .build();
+   }
+
+   public Future<?> getBackgroundHandle() {
+@@ -204,7 +213,7 @@
+
+   protected void createOperationLog() {
+     if (parentSession.isOperationLogEnabled()) {
+-      File operationLogFile = new File(parentSession.getOperationLogSessionDir(),
++      operationLogFile = new File(parentSession.getOperationLogSessionDir(),
+           opHandle.getHandleIdentifier().toString());
+       isOperationLogEnabled = true;
+
+@@ -233,24 +242,33 @@
+         return;
+       }
+
+-      // create OperationLog object with above log file
+-      try {
+-        operationLog = new OperationLog(opHandle.toString(), operationLogFile, parentSession.getHiveConf());
+-      } catch (FileNotFoundException e) {
+-        LOG.warn("Unable to instantiate OperationLog object for operation: {}", e,
+-          MDC.of(LogKeys.OPERATION_HANDLE, opHandle));
+-        isOperationLogEnabled = false;
+-        return;
+-      }
+-
+-      // register this operationLog to current thread
+-      OperationLog.setCurrentOperationLog(operationLog);
++      operationLog = new OperationLog(
++          opHandle.toString(), operationLogFile, parentSession.getHiveConf());
++      registerCurrentOperationLog();
++    }
++  }
++
++  protected void registerCurrentOperationLog() {
++    if (isOperationLogEnabled && operationLog != null) {
++      CURRENT.set(this);
++    }
++  }
++
++  static OperationLog currentOperationLog() {
++    Operation current = CURRENT.get();
++    return current == null ? null : current.operationLog;
++  }
++
++  static void appendOperationLog(String message) throws IOException {
++    Operation current = CURRENT.get();
++    if (current != null) {
++      Files.writeString(current.operationLogFile.toPath(), message, StandardOpenOption.APPEND);
+     }
+   }
+
+   protected void unregisterOperationLog() {
+-    if (isOperationLogEnabled) {
+-      OperationLog.removeCurrentOperationLog();
++    if (CURRENT.get() == this) {
++      CURRENT.remove();
+     }
+   }
+
+@@ -336,13 +354,9 @@
+     }
+   }
+
+-  protected HiveSQLException toSQLException(String prefix, CommandProcessorResponse response) {
+-    HiveSQLException ex = new HiveSQLException(prefix + ": " + response.getErrorMessage(),
+-        response.getSQLState(), response.getResponseCode());
+-    if (response.getException() != null) {
+-      ex.initCause(response.getException());
+-    }
+-    return ex;
++  protected HiveSQLException toSQLException(String prefix, CommandProcessorException error) {
++    return new HiveSQLException(prefix + ": " + error.getMessage(),
++        error.getSqlState(), error.getResponseCode(), error);
+   }
+
+   protected Map<String, String> getConfOverlay() {
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/OperationManager.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/operation/OperationManager.java
+@@ -284,7 +284,7 @@
+   }
+
+   public OperationLog getOperationLogByThread() {
+-    return OperationLog.getCurrentOperationLog();
++    return Operation.currentOperationLog();
+   }
+
+   public List<Operation> removeExpiredOperations(OperationHandle[] handles) {
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/session/HiveSessionImpl.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/session/HiveSessionImpl.java
+@@ -115,8 +115,8 @@
+     try {
+       // In non-impersonation mode, map scheduler queue to current user
+       // if fair scheduler is configured.
+-      if (! hiveConf.getBoolVar(ConfVars.HIVE_SERVER2_ENABLE_DOAS) &&
+-        hiveConf.getBoolVar(ConfVars.HIVE_SERVER2_MAP_FAIR_SCHEDULER_QUEUE)) {
++      if (!hiveConf.getBoolVar(ConfVars.HIVE_SERVER2_ENABLE_DOAS) &&
++          hiveConf.getBoolean("hive.server2.map.fair.scheduler.queue", true)) {
+         ShimLoader.getHadoopShims().refreshDefaultQueue(hiveConf, username);
+       }
+     } catch (IOException e) {
+@@ -272,7 +272,7 @@
+         new VariableSubstitution(() -> SessionState.get().getHiveVariables());
+     HiveConf conf = SessionState.get().getConf();
+     String value = substitution.substitute(conf, varvalue);
+-    if (conf.getBoolVar(HiveConf.ConfVars.HIVECONFVALIDATION)) {
++    if (conf.getBoolVar(HiveConf.ConfVars.HIVE_CONF_VALIDATION)) {
+       HiveConf.ConfVars confVars = HiveConf.getConfVars(key);
+       if (confVars != null) {
+         if (!confVars.isType(value)) {
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/session/HiveSessionImplwithUGI.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/session/HiveSessionImplwithUGI.java
+@@ -23,8 +23,10 @@
+ import org.apache.hadoop.hive.conf.HiveConf;
+ import org.apache.hadoop.hive.ql.metadata.Hive;
+ import org.apache.hadoop.hive.ql.metadata.HiveException;
+-import org.apache.hadoop.hive.shims.Utils;
++import org.apache.hadoop.io.Text;
+ import org.apache.hadoop.security.UserGroupInformation;
++import org.apache.hadoop.security.token.Token;
++import org.apache.hadoop.security.token.TokenIdentifier;
+ import org.apache.hive.service.auth.HiveAuthFactory;
+ import org.apache.hive.service.cli.HiveSQLException;
+ import org.apache.hive.service.rpc.thrift.TProtocolVersion;
+@@ -96,6 +98,14 @@
+     }
+   }
+
++  private static Token<TokenIdentifier> createToken(String tokenStr, String tokenService)
++      throws IOException {
++    Token<TokenIdentifier> delegationToken = new Token<>();
++    delegationToken.decodeFromUrlString(tokenStr);
++    delegationToken.setService(new Text(tokenService));
++    return delegationToken;
++  }
++
+   /**
+    * Enable delegation token for the session
+    * save the token string and set the token.signature in hive conf. The metastore client uses
+@@ -108,7 +118,8 @@
+     if (delegationTokenStr != null) {
+       getHiveConf().set("hive.metastore.token.signature", HS2TOKEN);
+       try {
+-        Utils.setTokenStr(sessionUgi, delegationTokenStr, HS2TOKEN);
++        Token<TokenIdentifier> delegationToken = createToken(delegationTokenStr, HS2TOKEN);
++        sessionUgi.addToken(delegationToken);
+       } catch (IOException e) {
+         throw new HiveSQLException("Couldn't setup delegation token in the ugi", e);
+       }
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/thrift/ThriftBinaryCLIService.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/thrift/ThriftBinaryCLIService.java
+@@ -81,8 +81,13 @@
+         }
+         String keyStorePassword = ShimLoader.getHadoopShims().getPassword(hiveConf,
+             HiveConf.ConfVars.HIVE_SERVER2_SSL_KEYSTORE_PASSWORD.varname);
++        String keyStoreType = hiveConf.getVar(ConfVars.HIVE_SERVER2_SSL_KEYSTORE_TYPE).trim();
++        String keyStoreAlgorithm = hiveConf.getVar(ConfVars.HIVE_SERVER2_SSL_KEYMANAGERFACTORY_ALGORITHM).trim();
++        String includeCiphersuites = hiveConf.getVar(ConfVars.HIVE_SERVER2_SSL_BINARY_INCLUDE_CIPHERSUITES).trim();
++
+         serverSocket = HiveAuthUtils.getServerSSLSocket(hiveHost, portNum, keyStorePath,
+-            keyStorePassword, sslVersionBlacklist);
++            keyStorePassword, keyStoreType, keyStoreAlgorithm, sslVersionBlacklist,
++            includeCiphersuites);
+       }
+
+       // In case HIVE_SERVER2_THRIFT_PORT or hive.server2.thrift.port is configured with 0 which
+--- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/server/ThreadWithGarbageCleanup.java
++++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/server/ThreadWithGarbageCleanup.java
+@@ -20,7 +20,7 @@
+
+ import java.util.Map;
+
+-import org.apache.hadoop.hive.metastore.HiveMetaStore;
++import org.apache.hadoop.hive.metastore.HMSHandler;
+ import org.apache.hadoop.hive.metastore.RawStore;
+
+ import org.apache.spark.internal.SparkLogger;
+@@ -67,7 +67,7 @@
+    */
+   public void cacheThreadLocalRawStore() {
+     Long threadId = this.getId();
+-    RawStore threadLocalRawStore = HiveMetaStore.HMSHandler.getRawStore();
++    RawStore threadLocalRawStore = HMSHandler.getRawStore();
+     if (threadLocalRawStore != null && !threadRawStoreMap.containsKey(threadId)) {
+       LOG.debug("Adding RawStore: " + threadLocalRawStore + ", for the thread: " +
+           this.getName() + " to threadRawStoreMap for future cleanup.");
+--- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkExecuteStatementOperation.scala
++++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkExecuteStatementOperation.scala
+@@ -173,6 +173,8 @@
+                 }
+               } catch {
+                 case e: HiveSQLException => setOperationException(e)
++              } finally {
++                unregisterOperationLog()
+               }
+             }
+           }
+--- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkGetFunctionsOperation.scala
++++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkGetFunctionsOperation.scala
+@@ -64,9 +64,9 @@
+
+     if (isAuthV2Enabled) {
+       // authorize this call on the schema objects
+       val privObjs =
+-        HivePrivilegeObjectUtils.getHivePrivDbObjects(matchingDbs.asJava)
++        HivePrivilegeObjectUtils.getHivePrivDbObjects(catalogName, matchingDbs.asJava)
+       authorizeMetaGets(HiveOperationType.GET_FUNCTIONS, privObjs, cmdMDC.message)
+     }
+
+     HiveThriftServer2.eventManager.onStatementStart(
+--- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkGetTablesOperation.scala
++++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkGetTablesOperation.scala
+@@ -73,9 +73,9 @@
+     val matchingDbs = catalog.listDatabases(schemaPattern)
+
+     if (isAuthV2Enabled) {
+       val privObjs =
+-        HivePrivilegeObjectUtils.getHivePrivDbObjects(matchingDbs.asJava)
++        HivePrivilegeObjectUtils.getHivePrivDbObjects(catalogName, matchingDbs.asJava)
+       authorizeMetaGets(HiveOperationType.GET_TABLES, privObjs, cmdStr)
+     }
+
+     HiveThriftServer2.eventManager.onStatementStart(
+--- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLCLIDriver.scala
++++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLCLIDriver.scala
+@@ -20,6 +20,7 @@
+ import java.io._
+ import java.util.{ArrayList => JArrayList, List => JList, Locale}
+ import java.util.concurrent.TimeUnit
++import java.util.concurrent.atomic.AtomicBoolean
+
+ import scala.jdk.CollectionConverters._
+
+@@ -30,7 +31,7 @@
+ import org.apache.hadoop.hive.cli.{CliDriver, CliSessionState, OptionsProcessor}
+ import org.apache.hadoop.hive.common.HiveInterruptUtils
+ import org.apache.hadoop.hive.conf.HiveConf
+-import org.apache.hadoop.hive.ql.Driver
++import org.apache.hadoop.hive.ql.IDriver
+ import org.apache.hadoop.hive.ql.processors._
+ import org.apache.hadoop.hive.ql.session.SessionState
+ import org.apache.hadoop.security.{Credentials, UserGroupInformation}
+@@ -43,9 +44,9 @@
+ import org.apache.spark.sql.AnalysisException
+ import org.apache.spark.sql.catalyst.analysis.FunctionRegistry
+ import org.apache.spark.sql.catalyst.util.SQLKeywordUtils
++import org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.closeHiveSessionStateIfStarted
+ import org.apache.spark.sql.hive.client.HiveClientImpl
+ import org.apache.spark.sql.hive.security.HiveDelegationTokenProvider
+-import org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.closeHiveSessionStateIfStarted
+ import org.apache.spark.sql.internal.{SharedState, SQLConf}
+ import org.apache.spark.sql.internal.SQLConf.LEGACY_EMPTY_CURRENT_DB_IN_CLI
+ import org.apache.spark.util.{SparkStringUtils, Utils}
+@@ -188,17 +189,28 @@
+     cli.printMasterAndAppId()
+
+     if (sessionState.execString != null) {
+-      exit(cli.processLine(sessionState.execString))
++      try {
++        cli.processLine(sessionState.execString)
++        exit(0)
++      } catch {
++        case e: CommandProcessorException =>
++          logError(log"Could not execute. (${MDC(ERROR, e.getMessage)})")
++          exit(e.getResponseCode)
++      }
+     }
+
+     try {
+       if (sessionState.fileName != null) {
+-        exit(cli.processFile(sessionState.fileName))
++        cli.processFile(sessionState.fileName)
++        exit(0)
+       }
+     } catch {
+       case e: FileNotFoundException =>
+         logError(log"Could not open input file for reading. (${MDC(ERROR, e.getMessage)})")
+         exit(ERROR_PATH_NOT_FOUND)
++      case e: CommandProcessorException =>
++        logError(log"Could not process input file. (${MDC(ERROR, e.getMessage)})")
++        exit(e.getResponseCode)
+     }
+
+     val reader = new ConsoleReader(new FileInputStream(FileDescriptor.in), sessionState.out)
+@@ -239,7 +251,6 @@
+       }
+     }
+
+-    var ret = 0
+     var prefix = ""
+
+     def currentDB = {
+@@ -258,6 +269,7 @@
+
+     var currentPrompt = promptWithCurrentDB
+     var line = reader.readLine(currentPrompt + "> ")
++    var ret = 0
+
+     while (line != null) {
+       if (!line.startsWith("--")) {
+@@ -267,7 +279,15 @@
+
+         if (line.trim().endsWith(";") && !line.trim().endsWith("\\;")) {
+           line = prefix + line
+-          ret = cli.processLine(line, true)
++          try {
++            cli.processLine(line, true)
++            ret = 0
++          } catch {
++            case e: CommandProcessorException => ret = e.getResponseCode
++            case e: RuntimeException =>
++              logError(log"Failed to process command", e)
++              ret = EXIT_FAILURE
++          }
+           prefix = ""
+           currentPrompt = promptWithCurrentDB
+         } else {
+@@ -289,7 +309,7 @@
+   }
+
+   private def closeHiveSessionStateIfStarted(state: SessionState): Unit = {
+-    if (ReflectionUtils.getSuperField(state, "isStarted").asInstanceOf[Boolean]) {
++    if (ReflectionUtils.getSuperField[AtomicBoolean](state, "isStarted").get()) {
+       state.close()
+     }
+   }
+@@ -403,7 +423,8 @@
+     console.printInfo(s"Spark master: $master, Application Id: $appId")
+   }
+
+-  override def processCmd(cmd: String): Int = {
++  override def processCmd(cmd: String): CommandProcessorResponse = {
++    val ret = new CommandProcessorResponse()
+     val cmd_trimmed: String = cmd.trim()
+     val cmd_lower = cmd_trimmed.toLowerCase(Locale.ROOT)
+     val tokens: Array[String] = cmd_trimmed.split("\\s+")
+@@ -419,21 +440,19 @@
+       val endTimeNs = System.nanoTime()
+       val timeTaken: Double = TimeUnit.NANOSECONDS.toMillis(endTimeNs - startTimeNs) / 1000.0
+       console.printInfo(s"Time taken: $timeTaken seconds")
+-      0
++      ret
+     } else {
+-      var ret = 0
+       val hconf = conf.asInstanceOf[HiveConf]
+       val proc: CommandProcessor = CommandProcessorFactory.get(tokens, hconf)
+
+       if (proc != null) {
+         // scalastyle:off println
+-        if (proc.isInstanceOf[Driver] || proc.isInstanceOf[SetProcessor] ||
++        if (proc.isInstanceOf[IDriver] || proc.isInstanceOf[SetProcessor] ||
+           proc.isInstanceOf[AddResourceProcessor] || proc.isInstanceOf[ListResourceProcessor] ||
+           proc.isInstanceOf[DeleteResourceProcessor] ||
+           proc.isInstanceOf[ResetProcessor] ) {
+           val driver = new SparkSQLDriver
+
+-          driver.init()
+           val out = sessionState.out
+           val err = sessionState.err
+           val startTimeNs: Long = System.nanoTime()
+@@ -444,7 +463,6 @@
+             driver.run(cmd)
+           } catch {
+             case t: Throwable =>
+-              ret = 1
+               val format = SparkSQLEnv.sparkSession.sessionState.conf.errorMessageFormat
+               val msg = t match {
+                 case st: SparkThrowable with Throwable =>
+@@ -458,7 +476,7 @@
+                 t.printStackTrace(err)
+               }
+               driver.close()
+-              return ret
++              throw new CommandProcessorException(t)
+           }
+           val endTimeNs = System.nanoTime()
+           val timeTaken: Double = TimeUnit.NANOSECONDS.toMillis(endTimeNs - startTimeNs) / 1000.0
+@@ -488,12 +506,9 @@
+                 s"""Failed with exception ${e.getClass.getName}: ${e.getMessage}
+                    |${Utils.stringifyException(e)}
+                  """.stripMargin)
+-              ret = 1
+-          }
+-
+-          val cret = driver.close()
+-          if (ret == 0) {
+-            ret = cret
++              throw new CommandProcessorException(e)
++          } finally {
++            driver.close()
+           }
+
+           var responseMsg = s"Time taken: $timeTaken seconds"
+@@ -507,7 +522,7 @@
+           if (sessionState.getIsVerbose) {
+             sessionState.out.println(tokens(0) + " " + cmd_1)
+           }
+-          ret = proc.run(cmd_1).getResponseCode
++          proc.run(cmd_1)
+         }
+         // scalastyle:on println
+       }
+@@ -516,7 +531,7 @@
+   }
+
+   // Adapted processLine from Hive 2.3's CliDriver.processLine.
+-  override def processLine(line: String, allowInterrupting: Boolean): Int = {
++  override def processLine(line: String, allowInterrupting: Boolean): CommandProcessorResponse = {
+     var oldSignal: SignalHandler = null
+     var interruptSignal: Signal = null
+
+@@ -541,38 +556,38 @@
+           // to prompt
+           console.printInfo("Interrupting... Be patient, this might take some time.")
+           console.printInfo("Press Ctrl+C again to kill JVM")
+-
+           HiveInterruptUtils.interrupt()
+         }
+       })
+     }
+
+     try {
+-      var lastRet: Int = 0
+-
++      var ret: CommandProcessorResponse = new CommandProcessorResponse
+       // we can not use "split" function directly as ";" may be quoted
+       val commands = splitSemiColon(line).asScala
+-      var command: String = ""
++      val commandBuilder = new StringBuilder
+       for (oneCmd <- commands) {
+         if (oneCmd.endsWith("\\")) {
+-          command += oneCmd.dropRight(1) + ";"
++          commandBuilder.append(oneCmd.dropRight(1) + ";")
+         } else {
+-          command += oneCmd
++          commandBuilder.append(oneCmd)
++          val command = commandBuilder.toString
+           if (!SparkStringUtils.isBlank(command)) {
+-            val ret = processCmd(command)
+-            command = ""
+-            lastRet = ret
+-            val ignoreErrors =
+-              HiveConf.getBoolVar(conf, HiveConf.getConfVars("hive.cli.errors.ignore"))
+-            if (ret != 0 && !ignoreErrors) {
+-              CommandProcessorFactory.clean(conf.asInstanceOf[HiveConf])
+-              return ret
++            try {
++              ret = processCmd(command)
++            } catch {
++              case e: CommandProcessorException =>
++                val ignoreErrors = HiveConf.getBoolVar(conf, HiveConf.ConfVars.CLI_IGNORE_ERRORS)
++                if (!ignoreErrors) {
++                  throw e
++                }
++            } finally {
++              commandBuilder.clear()
+             }
+           }
+         }
+       }
+-      CommandProcessorFactory.clean(conf.asInstanceOf[HiveConf])
+-      lastRet
++      ret
+     } finally {
+       // Once we are done processing the line, restore the old handler
+       if (oldSignal != null && interruptSignal != null) {
+--- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLDriver.scala
++++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLDriver.scala
+@@ -23,6 +23,7 @@
+
+ import org.apache.hadoop.hive.metastore.api.{FieldSchema, Schema}
+ import org.apache.hadoop.hive.ql.Driver
++import org.apache.hadoop.hive.ql.QueryState
+ import org.apache.hadoop.hive.ql.processors.CommandProcessorResponse
+
+ import org.apache.spark.SparkThrowable
+@@ -38,14 +39,11 @@
+
+
+ private[hive] class SparkSQLDriver(val sparkSession: SparkSession = SparkSQLEnv.sparkSession)
+-  extends Driver
++  extends Driver(new QueryState.Builder().build())
+   with Logging {
+
+   private[hive] var tableSchema: Schema = _
+   private[hive] var hiveResponse: Seq[String] = _
+-
+-  override def init(): Unit = {
+-  }
+
+   private def getResultSetSchema(query: QueryExecution): Schema = {
+     val analyzed = query.analyzed
+@@ -81,7 +79,7 @@
+           }
+       }
+       tableSchema = getResultSetSchema(execution)
+-      new CommandProcessorResponse(0)
++      new CommandProcessorResponse()
+     } catch {
+         case st: SparkThrowable =>
+           logDebug(s"Failed in [$command]", st)
+@@ -92,10 +90,9 @@
+     }
+   }
+
+-  override def close(): Int = {
++  override def close(): Unit = {
+     hiveResponse = null
+     tableSchema = null
+-    0
+   }
+
+   override def getResults(res: JList[_]): Boolean = {
+--- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLEnv.scala
++++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLEnv.scala
+@@ -17,8 +17,9 @@
+
+ package org.apache.spark.sql.hive.thriftserver
+
+-import java.io.PrintStream
+ import java.nio.charset.StandardCharsets.UTF_8
++
++import org.apache.hadoop.hive.common.io.SessionStream
+
+ import org.apache.spark.{SparkConf, SparkContext}
+ import org.apache.spark.internal.Logging
+@@ -33,8 +34,8 @@
+ private[hive] object SparkSQLEnv extends Logging {
+   logDebug("Initializing SparkSQLEnv")
+
+-  val out = new PrintStream(System.out, true, UTF_8)
+-  val err = new PrintStream(System.err, true, UTF_8)
++  val out = new SessionStream(System.out, true, UTF_8.name())
++  val err = new SessionStream(System.err, true, UTF_8.name())
+
+   var sparkSession: SparkSession = _
+   var sparkContext: SparkContext = _

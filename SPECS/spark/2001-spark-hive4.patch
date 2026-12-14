@@ -1,0 +1,919 @@
+Compile Spark SQL's Hive integration against Hive 4.2
+
+Status: downstream adaptation for Spark 4.1.4
+Based on: https://github.com/apache/spark/pull/52099 (vrozov)
+          https://github.com/apache/spark/pull/56337 (LuciferYang)
+          https://github.com/apache/spark/pull/56390 (LuciferYang)
+
+Use Hive 4's SerDes, writable date and timestamp classes, and metastore
+configuration. Keep the conversion code in spark-hive. Preserve isolated
+clients by looking up the removed partition, index and command APIs only
+on the releases that provide them. Hive 4 continues to use the 4.x shim.
+
+--- /dev/null
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/HiveDateTimeUtils.scala
+@@ -0,0 +1,42 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.spark.sql.hive
++
++import java.time.{LocalDateTime, ZoneId, ZoneOffset}
++
++import org.apache.hadoop.hive.common.`type`.{Date => HiveDate, Timestamp => HiveTimestamp}
++
++import org.apache.spark.sql.catalyst.util.DateTimeUtils
++
++private[hive] object HiveDateTimeUtils {
++  def fromHiveDate(date: HiveDate): Int = date.toEpochDay
++
++  def toHiveDate(days: Int): HiveDate = HiveDate.ofEpochDay(days)
++
++  // Hive encodes the fields of a wall-clock timestamp as if they were UTC.
++  // Its JDBC bridge and Spark's Java timestamp API use the JVM default zone.
++  def fromHiveTimestamp(ts: HiveTimestamp): Long = {
++    val local = LocalDateTime.ofEpochSecond(ts.toEpochSecond, ts.getNanos, ZoneOffset.UTC)
++    DateTimeUtils.instantToMicros(local.atZone(ZoneId.systemDefault()).toInstant)
++  }
++
++  def toHiveTimestamp(micros: Long): HiveTimestamp = {
++    val instant = DateTimeUtils.microsToInstant(micros)
++    new HiveTimestamp(LocalDateTime.ofInstant(instant, ZoneId.systemDefault()))
++  }
++}
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/HiveInspectors.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/HiveInspectors.scala
+@@ -23,7 +23,7 @@
+ import scala.jdk.CollectionConverters._
+
+ import org.apache.hadoop.{io => hadoopIo}
+-import org.apache.hadoop.hive.common.`type`.{HiveChar, HiveDecimal, HiveIntervalDayTime, HiveIntervalYearMonth, HiveVarchar}
++import org.apache.hadoop.hive.common.`type`.{Date => HiveDate, HiveChar, HiveDecimal, HiveIntervalDayTime, HiveIntervalYearMonth, HiveVarchar, Timestamp => HiveTimestamp}
+ import org.apache.hadoop.hive.serde2.{io => hiveIo}
+ import org.apache.hadoop.hive.serde2.objectinspector.{StructField => HiveStructField, _}
+ import org.apache.hadoop.hive.serde2.objectinspector.primitive._
+@@ -35,7 +35,6 @@
+ import org.apache.spark.sql.catalyst.expressions._
+ import org.apache.spark.sql.catalyst.util._
+ import org.apache.spark.sql.errors.DataTypeErrors.toSQLType
+-import org.apache.spark.sql.execution.datasources.DaysWritable
+ import org.apache.spark.sql.types
+ import org.apache.spark.sql.types._
+ import org.apache.spark.unsafe.types.UTF8String
+@@ -93,8 +92,8 @@
+  *       org.apache.hadoop.hive.serde2.io.ShortWritable
+  *       org.apache.hadoop.hive.serde2.io.ByteWritable
+  *       org.apache.hadoop.io.BytesWritable
+- *       org.apache.hadoop.hive.serde2.io.DateWritable
+- *       org.apache.hadoop.hive.serde2.io.TimestampWritable
++ *       org.apache.hadoop.hive.serde2.io.DateWritableV2
++ *       org.apache.hadoop.hive.serde2.io.TimestampWritableV2
+  *       org.apache.hadoop.hive.serde2.io.HiveDecimalWritable
+  * Complex Type
+  *   List: Object[] / java.util.List
+@@ -192,7 +191,9 @@
+     case c: Class[_] if c == classOf[hiveIo.ByteWritable] => ByteType
+     case c: Class[_] if c == classOf[hiveIo.ShortWritable] => ShortType
+     case c: Class[_] if c == classOf[hiveIo.DateWritable] => DateType
++    case c: Class[_] if c == classOf[hiveIo.DateWritableV2] => DateType
+     case c: Class[_] if c == classOf[hiveIo.TimestampWritable] => TimestampType
++    case c: Class[_] if c == classOf[hiveIo.TimestampWritableV2] => TimestampType
+     case c: Class[_] if c == classOf[hadoopIo.Text] => StringType
+     case c: Class[_] if c == classOf[hadoopIo.IntWritable] => IntegerType
+     case c: Class[_] if c == classOf[hadoopIo.LongWritable] => LongType
+@@ -202,6 +203,8 @@
+
+     // java class
+     case c: Class[_] if c == classOf[java.lang.String] => StringType
++    case c: Class[_] if c == classOf[HiveDate] => DateType
++    case c: Class[_] if c == classOf[HiveTimestamp] => TimestampType
+     case c: Class[_] if c == classOf[java.sql.Date] => DateType
+     case c: Class[_] if c == classOf[java.sql.Timestamp] => TimestampType
+     case c: Class[_] if c == classOf[HiveDecimal] => DecimalType.SYSTEM_DEFAULT
+@@ -326,12 +329,6 @@
+       case _: JavaHiveDecimalObjectInspector =>
+         withNullSafe(o =>
+           HiveDecimal.create(o.asInstanceOf[Decimal].toJavaBigDecimal))
+-      case _: JavaDateObjectInspector =>
+-        withNullSafe(o =>
+-            DateTimeUtils.toJavaDate(o.asInstanceOf[Int]))
+-      case _: JavaTimestampObjectInspector =>
+-        withNullSafe(o =>
+-            DateTimeUtils.toJavaTimestamp(o.asInstanceOf[Long]))
+       case _: HiveDecimalObjectInspector if x.preferWritable() =>
+         withNullSafe(o => getDecimalWritable(o.asInstanceOf[Decimal]))
+       case _: HiveDecimalObjectInspector =>
+@@ -342,13 +339,13 @@
+       case _: BinaryObjectInspector =>
+         withNullSafe(o => o.asInstanceOf[Array[Byte]])
+       case _: DateObjectInspector if x.preferWritable() =>
+-        withNullSafe(o => getDateWritable(o))
++        withNullSafe(o => getDateWritableV2(o))
+       case _: DateObjectInspector =>
+-        withNullSafe(o => DateTimeUtils.toJavaDate(o.asInstanceOf[Int]))
++        withNullSafe(o => HiveDateTimeUtils.toHiveDate(o.asInstanceOf[Int]))
+       case _: TimestampObjectInspector if x.preferWritable() =>
+-        withNullSafe(o => getTimestampWritable(o))
++        withNullSafe(o => getTimestampWritableV2(o))
+       case _: TimestampObjectInspector =>
+-        withNullSafe(o => DateTimeUtils.toJavaTimestamp(o.asInstanceOf[Long]))
++        withNullSafe(o => HiveDateTimeUtils.toHiveTimestamp(o.asInstanceOf[Long]))
+       case _: HiveIntervalDayTimeObjectInspector  if x.preferWritable() =>
+         withNullSafe(o => getHiveIntervalDayTimeWritable(o))
+       case _: HiveIntervalDayTimeObjectInspector =>
+@@ -480,7 +477,7 @@
+         _ => constant
+       case poi: WritableConstantTimestampObjectInspector =>
+         val t = poi.getWritableConstantValue
+-        val constant = DateTimeUtils.fromJavaTimestamp(t.getTimestamp)
++        val constant = HiveDateTimeUtils.fromHiveTimestamp(t.getTimestamp)
+         _ => constant
+       case poi: WritableConstantIntObjectInspector =>
+         val constant = poi.getWritableConstantValue.get()
+@@ -509,7 +506,7 @@
+         System.arraycopy(writable.getBytes, 0, constant, 0, constant.length)
+         _ => constant
+       case poi: WritableConstantDateObjectInspector =>
+-        val constant = DateTimeUtils.fromJavaDate(poi.getWritableConstantValue.get())
++        val constant = HiveDateTimeUtils.fromHiveDate(poi.getWritableConstantValue.get())
+         _ => constant
+       case mi: StandardConstantMapObjectInspector =>
+         val keyUnwrapper = unwrapperFor(mi.getMapKeyObjectInspector)
+@@ -633,7 +630,7 @@
+         case x: DateObjectInspector if x.preferWritable() =>
+           data: Any => {
+             if (data != null) {
+-              new DaysWritable(x.getPrimitiveWritableObject(data)).gregorianDays
++              x.getPrimitiveWritableObject(data).getDays
+             } else {
+               null
+             }
+@@ -641,7 +638,7 @@
+         case x: DateObjectInspector =>
+           data: Any => {
+             if (data != null) {
+-              DateTimeUtils.fromJavaDate(x.getPrimitiveJavaObject(data))
++              HiveDateTimeUtils.fromHiveDate(x.getPrimitiveJavaObject(data))
+             } else {
+               null
+             }
+@@ -649,15 +646,15 @@
+         case x: TimestampObjectInspector if x.preferWritable() =>
+           data: Any => {
+             if (data != null) {
+-              DateTimeUtils.fromJavaTimestamp(x.getPrimitiveWritableObject(data).getTimestamp)
+-            } else {
+-              null
+-            }
+-          }
+-        case ti: TimestampObjectInspector =>
+-          data: Any => {
+-            if (data != null) {
+-              DateTimeUtils.fromJavaTimestamp(ti.getPrimitiveJavaObject(data))
++              HiveDateTimeUtils.fromHiveTimestamp(x.getPrimitiveWritableObject(data).getTimestamp)
++            } else {
++              null
++            }
++          }
++        case x: TimestampObjectInspector =>
++          data: Any => {
++            if (data != null) {
++              HiveDateTimeUtils.fromHiveTimestamp(x.getPrimitiveJavaObject(data))
+             } else {
+               null
+             }
+@@ -1029,11 +1026,11 @@
+
+   private def getDateWritableConstantObjectInspector(value: Any): ObjectInspector =
+     PrimitiveObjectInspectorFactory.getPrimitiveWritableConstantObjectInspector(
+-      TypeInfoFactory.dateTypeInfo, getDateWritable(value))
++      TypeInfoFactory.dateTypeInfo, getDateWritableV2(value))
+
+   private def getTimestampWritableConstantObjectInspector(value: Any): ObjectInspector =
+     PrimitiveObjectInspectorFactory.getPrimitiveWritableConstantObjectInspector(
+-      TypeInfoFactory.timestampTypeInfo, getTimestampWritable(value))
++      TypeInfoFactory.timestampTypeInfo, getTimestampWritableV2(value))
+
+   private def getDecimalWritableConstantObjectInspector(value: Any): ObjectInspector =
+     PrimitiveObjectInspectorFactory.getPrimitiveWritableConstantObjectInspector(
+@@ -1094,18 +1091,19 @@
+       new hadoopIo.BytesWritable(value.asInstanceOf[Array[Byte]])
+     }
+
+-  private def getDateWritable(value: Any): DaysWritable =
++  private def getDateWritableV2(value: Any): hiveIo.DateWritableV2 =
+     if (value == null) {
+       null
+     } else {
+-      new DaysWritable(value.asInstanceOf[Int])
+-    }
+-
+-  private def getTimestampWritable(value: Any): hiveIo.TimestampWritable =
++      new hiveIo.DateWritableV2(value.asInstanceOf[Int])
++    }
++
++  private def getTimestampWritableV2(value: Any): hiveIo.TimestampWritableV2 =
+     if (value == null) {
+       null
+     } else {
+-      new hiveIo.TimestampWritable(DateTimeUtils.toJavaTimestamp(value.asInstanceOf[Long]))
++      new hiveIo.TimestampWritableV2(
++        HiveDateTimeUtils.toHiveTimestamp(value.asInstanceOf[Long]))
+     }
+
+   private def getHiveIntervalDayTimeWritable(value: Any): hiveIo.HiveIntervalDayTimeWritable =
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/HiveUtils.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/HiveUtils.scala
+@@ -29,7 +29,7 @@
+ import org.apache.hadoop.fs.Path
+ import org.apache.hadoop.hive.common.FileUtils
+ import org.apache.hadoop.hive.conf.HiveConf
+-import org.apache.hadoop.hive.conf.HiveConf.ConfVars
++import org.apache.hadoop.hive.metastore.conf.MetastoreConf.ConfVars
+ import org.apache.hadoop.hive.ql.session.SessionState
+ import org.apache.hadoop.util.VersionInfo
+ import org.apache.hive.common.util.HiveVersionInfo
+@@ -76,7 +76,7 @@
+     .doc("Version of the Hive metastore. Available options are " +
+       "<code>2.0.0</code> through <code>2.3.10</code>, " +
+       "<code>3.0.0</code> through <code>3.1.3</code> and " +
+-      "<code>4.0.0</code> through <code>4.1.0</code>.")
++      "<code>4.0.0</code> through <code>4.2.1</code>.")
+     .version("1.4.0")
+     .stringConf
+     .checkValue(isCompatibleHiveVersion, "Unsupported Hive Metastore version")
+@@ -492,14 +492,19 @@
+     // You can search hive.metastore.uris in the code of HiveConf (in Hive's repo).
+     // Then, you will find that the local metastore mode is only set to true when
+     // hive.metastore.uris is not set.
+-    propMap.put("hive.metastore.uris", "")
++    // Mask both generations of keys when using the isolated execution catalog.
++    def clear(conf: ConfVars): Unit = {
++      propMap.put(conf.getVarname, "")
++      propMap.put(conf.getHiveName, "")
++    }
++    clear(ConfVars.THRIFT_URIS)
+
+     // The execution client will generate garbage events, therefore the listeners that are generated
+     // for the execution clients are useless. In order to not output garbage, we don't generate
+     // these listeners.
+-    propMap.put(ConfVars.METASTORE_PRE_EVENT_LISTENERS.varname, "")
+-    propMap.put(ConfVars.METASTORE_EVENT_LISTENERS.varname, "")
+-    propMap.put(ConfVars.METASTORE_END_FUNCTION_LISTENERS.varname, "")
++    clear(ConfVars.PRE_EVENT_LISTENERS)
++    clear(ConfVars.EVENT_LISTENERS)
++    clear(ConfVars.END_FUNCTION_LISTENERS)
+
+     // SPARK-21451: Spark will gather all `spark.hadoop.*` properties from a `SparkConf` to a
+     // Hadoop Configuration internally, as long as it happens after SparkContext initialized.
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/TableReader.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/TableReader.scala
+@@ -27,7 +27,7 @@
+ import org.apache.hadoop.hive.ql.exec.Utilities
+ import org.apache.hadoop.hive.ql.metadata.{Partition => HivePartition, Table => HiveTable}
+ import org.apache.hadoop.hive.ql.plan.{PartitionDesc, TableDesc}
+-import org.apache.hadoop.hive.serde2.Deserializer
++import org.apache.hadoop.hive.serde2.{AbstractSerDe, Deserializer}
+ import org.apache.hadoop.hive.serde2.avro.AvroSerdeUtils.AvroTableProperties
+ import org.apache.hadoop.hive.serde2.objectinspector.{ObjectInspectorConverters, StructObjectInspector}
+ import org.apache.hadoop.hive.serde2.objectinspector.primitive._
+@@ -43,11 +43,10 @@
+ import org.apache.spark.sql.catalyst.{InternalRow, SQLConfHelper}
+ import org.apache.spark.sql.catalyst.analysis.CastSupport
+ import org.apache.spark.sql.catalyst.expressions._
+-import org.apache.spark.sql.catalyst.util.DateTimeUtils
+ import org.apache.spark.sql.internal.SQLConf
+ import org.apache.spark.unsafe.types.UTF8String
+-import org.apache.spark.util.{SerializableConfiguration, Utils}
+ import org.apache.spark.util.ArrayImplicits._
++import org.apache.spark.util.SerializableConfiguration
+
+ /**
+  * A trait for subclasses that handle table scans.
+@@ -96,7 +95,7 @@
+   override def makeRDDForTable(hiveTable: HiveTable): RDD[InternalRow] =
+     makeRDDForTable(
+       hiveTable,
+-      Utils.classForName[Deserializer](tableDesc.getSerdeClassName),
++      tableDesc.getSerDeClass,
+       filterOpt = None)
+
+   /**
+@@ -110,7 +109,7 @@
+    */
+   def makeRDDForTable(
+       hiveTable: HiveTable,
+-      deserializerClass: Class[_ <: Deserializer],
++      deserializerClass: Class[_ <: AbstractSerDe],
+       filterOpt: Option[PathFilter]): RDD[InternalRow] = {
+
+     assert(!hiveTable.isPartitioned,
+@@ -135,7 +134,7 @@
+       val hconf = broadcastedHadoopConf.value.value
+       val deserializer = deserializerClass.getConstructor().newInstance()
+       DeserializerLock.synchronized {
+-        deserializer.initialize(hconf, localTableDesc.getProperties)
++        deserializer.initialize(hconf, localTableDesc.getProperties, null)
+       }
+       HadoopTableReader.fillObject(iter, deserializer, attrsWithIndex, mutableRow, deserializer)
+     }
+@@ -145,7 +144,7 @@
+
+   override def makeRDDForPartitionedTable(partitions: Seq[HivePartition]): RDD[InternalRow] = {
+     val partitionToDeserializer = partitions.map(part =>
+-      (part, part.getDeserializer.getClass.asInstanceOf[Class[Deserializer]])).toMap
++      (part, part.getDeserializer.getClass)).toMap
+     makeRDDForPartitionedTable(partitionToDeserializer, filterOpt = None)
+   }
+
+@@ -162,7 +161,7 @@
+   def makeRDDForPartitionedTable(
+       partitionToDeserializer: Map[HivePartition, Class[_ <: Deserializer]],
+       filterOpt: Option[PathFilter]): RDD[InternalRow] = {
+-    val hivePartitionRDDs = partitionToDeserializer.map { case (partition, partDeserializer) =>
++    val hivePartitionRDDs = partitionToDeserializer.map { case (partition, partDeserializerClass) =>
+       val partDesc = Utilities.getPartitionDescFromTableDesc(tableDesc, partition, true)
+       val partPath = partition.getDataLocation
+       val inputPathStr = applyFilterIfNeeded(partPath, filterOpt)
+@@ -181,7 +180,7 @@
+       }
+
+       val broadcastedHiveConf = _broadcastedHadoopConf
+-      val localDeserializer = partDeserializer
++      val localDeserializerClass = partDeserializerClass
+       val mutableRow = new SpecificInternalRow(attributes.map(_.dataType))
+
+       // Splits all attributes into two groups, partition key attributes and those that are not.
+@@ -210,7 +209,8 @@
+
+       createHadoopRDD(partDesc, inputPathStr).mapPartitions { iter =>
+         val hconf = broadcastedHiveConf.value.value
+-        val deserializer = localDeserializer.getConstructor().newInstance()
++        val deserializer = localDeserializerClass.getConstructor().newInstance()
++          .asInstanceOf[AbstractSerDe]
+         // SPARK-13709: For SerDes like AvroSerDe, some essential information (e.g. Avro schema
+         // information) may be defined in table properties. Here we should merge table properties
+         // and partition properties before initializing the deserializer. Note that partition
+@@ -226,12 +226,11 @@
+           case (key, value) => props.setProperty(key, value)
+         }
+         DeserializerLock.synchronized {
+-          deserializer.initialize(hconf, props)
++          deserializer.initialize(hconf, props, partProps)
+         }
+         // get the table deserializer
+-        val tableSerDe = localTableDesc.getDeserializerClass.getConstructor().newInstance()
+-        DeserializerLock.synchronized {
+-          tableSerDe.initialize(hconf, tableProperties)
++        val tableSerDe = DeserializerLock.synchronized {
++          localTableDesc.getDeserializer(hconf)
+         }
+
+         // fill the non partition key attributes
+@@ -488,10 +487,11 @@
+             row.update(ordinal, HiveShim.toCatalystDecimal(oi, value))
+         case oi: TimestampObjectInspector =>
+           (value: Any, row: InternalRow, ordinal: Int) =>
+-            row.setLong(ordinal, DateTimeUtils.fromJavaTimestamp(oi.getPrimitiveJavaObject(value)))
++            row.setLong(ordinal,
++              HiveDateTimeUtils.fromHiveTimestamp(oi.getPrimitiveJavaObject(value)))
+         case oi: DateObjectInspector =>
+           (value: Any, row: InternalRow, ordinal: Int) =>
+-            row.setInt(ordinal, DateTimeUtils.fromJavaDate(oi.getPrimitiveJavaObject(value)))
++            row.setInt(ordinal, HiveDateTimeUtils.fromHiveDate(oi.getPrimitiveJavaObject(value)))
+         case oi: BinaryObjectInspector =>
+           (value: Any, row: InternalRow, ordinal: Int) =>
+             row.update(ordinal, oi.getPrimitiveJavaObject(value))
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/HiveClientImpl.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/HiveClientImpl.scala
+@@ -37,9 +37,9 @@
+ import org.apache.hadoop.hive.metastore.api.{Database => HiveDatabase, Table => MetaStoreApiTable, _}
+ import org.apache.hadoop.hive.ql.Driver
+ import org.apache.hadoop.hive.ql.metadata.{Hive, HiveException, Partition => HivePartition, Table => HiveTable}
+-import org.apache.hadoop.hive.ql.parse.BaseSemanticAnalyzer.HIVE_COLUMN_ORDER_ASC
+ import org.apache.hadoop.hive.ql.processors._
+ import org.apache.hadoop.hive.ql.session.SessionState
++import org.apache.hadoop.hive.ql.util.DirectionUtils
+ import org.apache.hadoop.hive.serde.serdeConstants
+ import org.apache.hadoop.hive.serde2.MetadataTypedColumnsetSerDe
+ import org.apache.hadoop.hive.serde2.`lazy`.LazySimpleSerDe
+@@ -127,6 +127,7 @@
+     case hive.v3_1 => new Shim_v3_1()
+     case hive.v4_0 => new Shim_v4_0()
+     case hive.v4_1 => new Shim_v4_1()
++    case hive.v4_2 => new Shim_v4_2()
+   }
+
+   // Create an internal session state for this HiveClientImpl.
+@@ -201,7 +202,12 @@
+     // bin/spark-shell, bin/spark-sql and sbin/start-thriftserver.sh to automatically create the
+     // Derby Metastore when running Spark in the non-production environment.
+     val isEmbeddedMetaStore = {
+-      val msUri = hiveConf.getVar(HiveConf.getConfVars("hive.metastore.uris"))
++      val legacyUri = hiveConf.getVar(HiveConf.getConfVars("hive.metastore.uris"))
++      val msUri = if (version >= hive.v3_0) {
++        hiveConf.get("metastore.thrift.uris", legacyUri)
++      } else {
++        legacyUri
++      }
+       val msConnUrl = hiveConf.getVar(HiveConf.getConfVars("javax.jdo.option.ConnectionURL"))
+       (msUri == null || msUri.trim().isEmpty) &&
+         (msConnUrl != null && msConnUrl.startsWith("jdbc:derby"))
+@@ -209,6 +215,13 @@
+     if (isEmbeddedMetaStore) {
+       hiveConf.setBoolean("hive.metastore.schema.verification", false)
+       hiveConf.setBoolean("datanucleus.schema.autoCreateAll", true)
++      if (version >= hive.v3_0) {
++        hiveConf.setBoolean("metastore.schema.verification", false)
++      }
++      if (version >= hive.v4_0) {
++        // Keep Spark-managed tables managed in the local Derby catalog.
++        hiveConf.setIfUnset("metastore.metadata.transformer.class", "")
++      }
+     }
+     hiveConf
+   }
+@@ -423,6 +436,9 @@
+       msClient.getTableObjectsByName(dbName, tableNames.asJava).asScala
+         .map(extraFixesForNonView).map(new HiveTable(_)).toSeq
+     } catch {
++      // HIVE-27473 can fail a batch lookup when only some tables are missing.
++      case _: NoSuchObjectException if shim.databaseExists(client, dbName) =>
++        tableNames.flatMap(getRawTableOption(dbName, _))
+       case ex: Exception =>
+         throw QueryExecutionErrors.cannotFetchTablesOfDatabaseError(dbName, ex)
+     }
+@@ -473,7 +489,7 @@
+       // are sorted in ascending order, only then propagate the sortedness information
+       // to downstream processing / optimizations in Spark
+       // TODO: In future we can have Spark support columns sorted in descending order
+-      val allAscendingSorted = sortColumnOrders.forall(_.getOrder == HIVE_COLUMN_ORDER_ASC)
++      val allAscendingSorted = sortColumnOrders.forall(_.getOrder == DirectionUtils.ASCENDING_CODE)
+
+       val sortColumnNames = if (allAscendingSorted) {
+         sortColumnOrders.map(_.getCol)
+@@ -876,19 +892,24 @@
+       // and the CommandProcessorFactory.clean function removed.
+       driver.getClass.getMethod("close").invoke(driver)
+       if (version < hive.v3_0) {
+-        CommandProcessorFactory.clean(conf)
++        classOf[CommandProcessorFactory].getMethod("clean", classOf[HiveConf])
++          .invoke(null, conf)
+       }
+     }
+
+     def getResponseCode(response: CommandProcessorResponse): Int = {
+       if (version < hive.v4_0) {
+-        response.getResponseCode
++        response.getClass.getMethod("getResponseCode").invoke(response).asInstanceOf[Int]
+       } else {
+         // Since Hive 4.0, response code is removed from CommandProcessorResponse.
+         // Here we simply return 0 for the positive cases as for error cases it will
+         // throw exceptions early.
+         0
+       }
++    }
++
++    def getErrorMessage(response: CommandProcessorResponse): String = {
++      response.getClass.getMethod("getErrorMessage").invoke(response).asInstanceOf[String]
+     }
+
+     // Hive query needs to start SessionState.
+@@ -908,7 +929,7 @@
+             if (getResponseCode(response) != 0) {
+               // Throw an exception if there is an error in query processing.
+               // This works for hive 3.x and earlier versions.
+-              throw new QueryExecutionException(response.getErrorMessage)
++              throw new QueryExecutionException(getErrorMessage(response))
+             }
+             driver.setMaxRows(maxRows)
+             val results = shim.getDriverResults(driver)
+@@ -938,7 +959,7 @@
+             // Throw an exception if there is an error in query processing.
+             // This works for hive 3.x and earlier versions. For 4.x and later versions,
+             // It will go to the catch block directly.
+-            throw new QueryExecutionException(response.getErrorMessage)
++            throw new QueryExecutionException(getErrorMessage(response))
+           }
+           Seq(responseCode.toString)
+       }
+@@ -1062,17 +1083,15 @@
+     others.foreach { table =>
+       val t = table.getTableName
+       logDebug(s"Deleting table $t")
+-      try {
+-        shim.getIndexes(client, "default", t, 255).foreach { index =>
+-          shim.dropIndex(client, "default", t, index.getIndexName)
++      // Hive 3 removed index tables and the corresponding metastore APIs.
++      if (version < hive.v3_0) {
++        shim.getIndexNames(client, "default", t, 255).foreach { name =>
++          shim.dropIndex(client, "default", t, name)
+         }
+-        if (!table.isIndexTable) {
+-          shim.dropTable(client, "default", t)
+-        }
+-      } catch {
+-        case _: NoSuchMethodError =>
+-          // HIVE-18448 Hive 3.0 remove index APIs
+-          shim.dropTable(client, "default", t)
++      }
++      if (version >= hive.v3_0 ||
++          !table.getClass.getMethod("isIndexTable").invoke(table).asInstanceOf[Boolean]) {
++        shim.dropTable(client, "default", t)
+       }
+     }
+     shim.getAllDatabases(client).filterNot(_ == "default").foreach { db =>
+@@ -1205,7 +1224,7 @@
+         if (bucketSpec.sortColumnNames.nonEmpty) {
+           hiveTable.setSortCols(
+             bucketSpec.sortColumnNames
+-              .map(col => new Order(col, HIVE_COLUMN_ORDER_ASC))
++              .map(col => new Order(col, DirectionUtils.ASCENDING_CODE))
+               .toList
+               .asJava
+           )
+@@ -1375,6 +1394,8 @@
+     }
+     // Disable CBO because we removed the Calcite dependency.
+     hiveConf.setBoolean("hive.cbo.enable", false)
++    // Use the regular Driver on Hive 3 and later (HIVE-17626).
++    hiveConf.setBoolean("hive.query.reexecution.enabled", false)
+     // If this is true, SessionState.start will create a file to log hive job which will not be
+     // deleted on exit and is useless for spark
+     if (hiveConf.getBoolean("hive.session.history.enabled", false)) {
+@@ -1484,7 +1505,12 @@
+             }
+           case _ =>
+         }
+-        configure(msc.getTTransport)
++        // Hive 4.2 moved the transport to a private delegate and already applies
++        // HIVE-26633. Only older clients expose the accessor on this object.
++        msc.getClass.getMethods.find(m => m.getName == "getTTransport" &&
++          m.getParameterCount == 0).foreach { method =>
++          configure(method.invoke(msc).asInstanceOf[TTransport])
++        }
+       case _ => // do nothing
+     }
+   } catch {
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/HiveShim.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/HiveShim.scala
+@@ -29,11 +29,11 @@
+ import org.apache.hadoop.fs.Path
+ import org.apache.hadoop.hive.conf.HiveConf
+ import org.apache.hadoop.hive.metastore.{IMetaStoreClient, PartitionDropOptions, TableType}
+-import org.apache.hadoop.hive.metastore.api.{Database, EnvironmentContext, Function => HiveFunction, FunctionType, Index, MetaException, PrincipalType, ResourceType, ResourceUri}
++import org.apache.hadoop.hive.metastore.api.{Database, EnvironmentContext, Function => HiveFunction, FunctionType, MetaException, PrincipalType, ResourceType, ResourceUri}
+ import org.apache.hadoop.hive.ql.Driver
+ import org.apache.hadoop.hive.ql.io.AcidUtils
+ import org.apache.hadoop.hive.ql.metadata.{Hive, HiveException, Partition, Table}
+-import org.apache.hadoop.hive.ql.plan.{AddPartitionDesc, DynamicPartitionCtx}
++import org.apache.hadoop.hive.ql.plan.DynamicPartitionCtx
+ import org.apache.hadoop.hive.ql.processors.{CommandProcessor, CommandProcessorFactory}
+ import org.apache.hadoop.hive.ql.session.SessionState
+ import org.apache.hadoop.hive.serde.serdeConstants
+@@ -235,7 +235,7 @@
+
+   def getMSC(hive: Hive): IMetaStoreClient
+
+-  def getIndexes(hive: Hive, dbName: String, tableName: String, max: Short): Seq[Index]
++  def getIndexNames(hive: Hive, dbName: String, tableName: String, max: Short): Seq[String]
+
+   protected def findMethod(klass: Class[_], name: String, args: Class[_]*): Method = {
+     klass.getMethod(name, args: _*)
+@@ -324,16 +324,23 @@
+       table: Table,
+       parts: Seq[CatalogTablePartition],
+       ignoreIfExists: Boolean): Unit = {
+-    val addPartitionDesc = new AddPartitionDesc(table.getDbName, table.getTableName, ignoreIfExists)
+-    parts.zipWithIndex.foreach { case (s, i) =>
+-      addPartitionDesc.addPartition(
+-        s.spec.asJava, s.storage.locationUri.map(CatalogUtils.URIToString).orNull)
+-      if (s.parameters.nonEmpty) {
+-        addPartitionDesc.getPartition(i).setPartParams(s.parameters.asJava)
++    // The 2.x/3.x descriptor disappeared in Hive 4. Preserve the partition
++    // specs, locations, properties and IF NOT EXISTS in isolated clients.
++    val descClass = Class.forName("org.apache.hadoop.hive.ql.plan.AddPartitionDesc")
++    val desc = descClass.getConstructor(classOf[String], classOf[String], classOf[Boolean])
++      .newInstance(table.getDbName, table.getTableName, Boolean.box(ignoreIfExists))
++    val add = findMethod(descClass, "addPartition", classOf[JMap[_, _]], classOf[String])
++    val get = findMethod(descClass, "getPartition", classOf[Int])
++    parts.zipWithIndex.foreach { case (part, i) =>
++      add.invoke(desc, part.spec.asJava, part.storage.locationUri.map(CatalogUtils.URIToString).orNull)
++      if (part.parameters.nonEmpty) {
++        val partition = get.invoke(desc, Int.box(i))
++        findMethod(partition.getClass, "setPartParams", classOf[JMap[_, _]])
++          .invoke(partition, part.parameters.asJava)
+       }
+     }
+     recordHiveCall()
+-    hive.createPartitions(addPartitionDesc)
++    findMethod(classOf[Hive], "createPartitions", descClass).invoke(hive, desc.asInstanceOf[AnyRef])
+   }
+
+   override def getAllPartitions(hive: Hive, table: Table): Seq[Partition] = {
+@@ -518,7 +525,9 @@
+
+   override def dropIndex(hive: Hive, dbName: String, tableName: String, indexName: String): Unit = {
+     recordHiveCall()
+-    hive.dropIndex(dbName, tableName, indexName, throwExceptionInDropIndex, deleteDataInDropIndex)
++    findMethod(classOf[Hive], "dropIndex", classOf[String], classOf[String],
++      classOf[String], classOf[Boolean], classOf[Boolean]).invoke(
++      hive, dbName, tableName, indexName, throwExceptionInDropIndex, deleteDataInDropIndex)
+   }
+
+   override def dropTable(
+@@ -995,16 +1004,21 @@
+       oldPartSpec: JMap[String, String],
+       newPart: Partition): Unit = {
+     recordHiveCall()
+-    hive.renamePartition(table, oldPartSpec, newPart)
+-  }
+-
+-  override def getIndexes(
++    findMethod(classOf[Hive], "renamePartition", classOf[Table], classOf[JMap[_, _]],
++      classOf[Partition]).invoke(hive, table, oldPartSpec, newPart)
++  }
++
++  override def getIndexNames(
+       hive: Hive,
+       dbName: String,
+       tableName: String,
+-      max: Short): Seq[Index] = {
+-    recordHiveCall()
+-    hive.getIndexes(dbName, tableName, max).asScala.toSeq
++      max: Short): Seq[String] = {
++    recordHiveCall()
++    findMethod(classOf[Hive], "getIndexes", classOf[String], classOf[String], classOf[Short])
++      .invoke(hive, dbName, tableName, Short.box(max))
++      .asInstanceOf[JList[AnyRef]].asScala.toSeq.map { index =>
++        index.getClass.getMethod("getIndexName").invoke(index).asInstanceOf[String]
++      }
+   }
+ }
+
+@@ -1545,3 +1559,5 @@
+ }
+
+ private[client] class Shim_v4_1 extends Shim_v4_0
++
++private[client] class Shim_v4_2 extends Shim_v4_1
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/IsolatedClientLoader.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/IsolatedClientLoader.scala
+@@ -99,6 +99,7 @@
+       case (3, 1, _) => Some(hive.v3_1)
+       case (4, 0, _) => Some(hive.v4_0)
+       case (4, 1, _) => Some(hive.v4_1)
++      case (4, 2, _) => Some(hive.v4_2)
+       case _ => None
+     }.getOrElse {
+       throw QueryExecutionErrors.unsupportedHiveMetastoreVersionError(
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/package.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/package.scala
+@@ -128,10 +128,36 @@
+             Seq.empty
+           }
+         })
+
++    case object v4_2 extends HiveVersion("4.2.1",
++      extraDeps =
++        "org.antlr:antlr4-runtime:4.13.2" ::
++        "org.apache.derby:derby:10.17.1.0" ::
++        "org.apache.hadoop:hadoop-hdfs:3.4.1" ::
++        "org.datanucleus:datanucleus-api-jdo:6.0.3" ::
++        "org.datanucleus:datanucleus-core:6.0.10" ::
++        "org.datanucleus:datanucleus-rdbms:6.0.10" ::
++        "org.datanucleus:javax.jdo:3.2.0-release" ::
++        "org.springframework:spring-core:5.3.39" ::
++        "org.springframework:spring-jdbc:5.3.39" :: Nil,
++      exclusions =
++        "org.apache.curator:*" ::
++        "org.apache.hive:hive-service-rpc" ::
++        "org.apache.zookeeper:zookeeper" :: Nil ++
++        {
++          if (!Utils.isTesting) {
++            // HiveClientImpl#runHive which is used for testing refers
++            // `org.apache.hadoop.hive.ql.DriverContext` indirectly and `DriverContext` refers
++            // Tez APIs.
++            Seq("org.apache.tez:tez-api")
++          } else {
++            Seq.empty
++          }
++        })
++
+     val allSupportedHiveVersions: Set[HiveVersion] =
+-      Set(v2_0, v2_1, v2_2, v2_3, v3_0, v3_1, v4_0, v4_1)
++      Set(v2_0, v2_1, v2_2, v2_3, v3_0, v3_1, v4_0, v4_1, v4_2)
+   }
+   // scalastyle:on
+
+ }
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveFileFormat.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveFileFormat.scala
+@@ -23,7 +23,6 @@
+ import org.apache.hadoop.hive.ql.exec.Utilities
+ import org.apache.hadoop.hive.ql.io.{HiveFileFormatUtils, HiveOutputFormat}
+ import org.apache.hadoop.hive.ql.plan.FileSinkDesc
+-import org.apache.hadoop.hive.serde2.Serializer
+ import org.apache.hadoop.hive.serde2.objectinspector.{ObjectInspectorUtils, StructObjectInspector}
+ import org.apache.hadoop.hive.serde2.objectinspector.ObjectInspectorUtils.ObjectInspectorCopyOption
+ import org.apache.hadoop.hive.serde2.typeinfo.TypeInfoUtils
+@@ -93,7 +92,7 @@
+     // Add table properties from storage handler to hadoopConf, so any custom storage
+     // handler settings can be set to hadoopConf
+     HiveTableUtil.configureJobPropertiesForStorageHandler(tableDesc, conf, false)
+-    Utilities.copyTableJobPropertiesToConf(tableDesc, conf)
++    Utilities.copyTableJobPropertiesToConf(tableDesc, conf.asInstanceOf[JobConf])
+
+     // Avoid referencing the outer object.
+     val fileSinkConfSer = fileSinkConf
+@@ -139,12 +138,7 @@
+
+   private def tableDesc = fileSinkConf.getTableInfo
+
+-  private val serializer = {
+-    val serializer = tableDesc.getDeserializerClass.getConstructor().
+-      newInstance().asInstanceOf[Serializer]
+-    serializer.initialize(jobConf, tableDesc.getProperties)
+-    serializer
+-  }
++  private val serializer = tableDesc.getDeserializer(jobConf)
+
+   private val hiveWriter = HiveFileFormatUtils.getHiveRecordWriter(
+     jobConf,
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveScriptTransformationExec.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveScriptTransformationExec.scala
+@@ -145,7 +145,8 @@
+
+     val (outputStream, proc, inputStream, stderrBuffer) = initProc
+
+-    val (inputSerde, inputSoi) = initInputSerDe(ioschema, child.output).getOrElse((null, null))
++    val (inputSerde, inputSoi) =
++      initInputSerDe(hadoopConf, ioschema, child.output).getOrElse((null, null))
+
+     // For HiveScriptTransformationExec, if inputSerde == null, but outputSerde != null
+     // We will use StringBuffer to pass data, in this case, we should cast data as string too.
+@@ -173,7 +174,7 @@
+     )
+
+     val (outputSerde, outputSoi) = {
+-      initOutputSerDe(ioschema, output).getOrElse((null, null))
++      initOutputSerDe(hadoopConf, ioschema, output).getOrElse((null, null))
+     }
+
+     val outputIterator = if (outputSerde == null) {
+@@ -239,11 +240,12 @@
+ object HiveScriptIOSchema extends HiveInspectors {
+
+   def initInputSerDe(
++      hadoopConf: Configuration,
+       ioschema: ScriptTransformationIOSchema,
+       input: Seq[Expression]): Option[(AbstractSerDe, StructObjectInspector)] = {
+     ioschema.inputSerdeClass.map { serdeClass =>
+       val (columns, columnTypes) = parseAttrs(input)
+-      val serde = initSerDe(serdeClass, columns, columnTypes, ioschema.inputSerdeProps)
++      val serde = initSerDe(hadoopConf, serdeClass, columns, columnTypes, ioschema.inputSerdeProps)
+       val fieldObjectInspectors = columnTypes.map(toInspector)
+       val objectInspector = ObjectInspectorFactory
+         .getStandardStructObjectInspector(columns.asJava, fieldObjectInspectors.asJava)
+@@ -252,11 +254,12 @@
+   }
+
+   def initOutputSerDe(
++      hadoopConf: Configuration,
+       ioschema: ScriptTransformationIOSchema,
+       output: Seq[Attribute]): Option[(AbstractSerDe, StructObjectInspector)] = {
+     ioschema.outputSerdeClass.map { serdeClass =>
+       val (columns, columnTypes) = parseAttrs(output)
+-      val serde = initSerDe(serdeClass, columns, columnTypes, ioschema.outputSerdeProps)
++      val serde = initSerDe(hadoopConf, serdeClass, columns, columnTypes, ioschema.outputSerdeProps)
+       val structObjectInspector = serde.getObjectInspector().asInstanceOf[StructObjectInspector]
+       (serde, structObjectInspector)
+     }
+@@ -269,6 +272,7 @@
+   }
+
+   def initSerDe(
++      hadoopConf: Configuration,
+       serdeClassName: String,
+       columns: Seq[String],
+       columnTypes: Seq[DataType],
+@@ -284,7 +288,7 @@
+
+     val properties = new Properties()
+     properties.putAll(propsMap.asJava)
+-    serde.initialize(null, properties)
++    serde.initialize(hadoopConf, properties, null)
+
+     serde
+   }
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveTableScanExec.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveTableScanExec.scala
+@@ -123,8 +123,7 @@
+
+     HiveShim.appendReadColumns(hiveConf, neededColumnIDs, neededColumnNames)
+
+-    val deserializer = tableDesc.getDeserializerClass.getConstructor().newInstance()
+-    deserializer.initialize(hiveConf, tableDesc.getProperties)
++    val deserializer = tableDesc.getDeserializer(hiveConf)
+
+     // Specifies types and object inspectors of columns to be scanned.
+     val structOI = ObjectInspectorUtils
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveTempPath.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveTempPath.scala
+@@ -149,7 +149,7 @@
+     try {
+       stagingDirForCreating.foreach { stagingDir =>
+         val fs: FileSystem = stagingDir.getFileSystem(hadoopConf)
+-        if (!FileUtils.mkdir(fs, stagingDir, true, hadoopConf)) {
++        if (!FileUtils.mkdir(fs, stagingDir, hadoopConf)) {
+           throw SparkException.internalError(
+             "Cannot create staging directory  '" + stagingDir.toString + "'")
+         }
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/InsertIntoHiveTable.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/InsertIntoHiveTable.scala
+@@ -146,9 +146,9 @@
+       if (numDynamicPartitions > 0) {
+         if (overwrite && table.tableType == CatalogTableType.EXTERNAL) {
+           val numWrittenParts = writtenParts.size
+-          val maxDynamicPartitionsKey = HiveConf.ConfVars.DYNAMICPARTITIONMAXPARTS.varname
++          val maxDynamicPartitionsKey = HiveConf.ConfVars.DYNAMIC_PARTITION_MAX_PARTS.varname
+           val maxDynamicPartitions = hadoopConf.getInt(maxDynamicPartitionsKey,
+-            HiveConf.ConfVars.DYNAMICPARTITIONMAXPARTS.defaultIntVal)
++            HiveConf.ConfVars.DYNAMIC_PARTITION_MAX_PARTS.defaultIntVal)
+           if (numWrittenParts > maxDynamicPartitions) {
+             throw QueryExecutionErrors.writePartitionExceedConfigSizeWhenDynamicPartitionError(
+               numWrittenParts, maxDynamicPartitions, maxDynamicPartitionsKey)
+--- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/orc/OrcFileFormat.scala
++++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/orc/OrcFileFormat.scala
+@@ -27,7 +27,7 @@
+ import org.apache.hadoop.conf.Configuration
+ import org.apache.hadoop.fs.{FileStatus, Path}
+ import org.apache.hadoop.hive.ql.io.orc._
+-import org.apache.hadoop.hive.ql.io.sarg.SearchArgument
++import org.apache.hadoop.hive.ql.io.sarg.{ConvertAstToSearchArg, SearchArgument}
+ import org.apache.hadoop.hive.serde2.objectinspector
+ import org.apache.hadoop.hive.serde2.objectinspector.{SettableStructObjectInspector, StructObjectInspector}
+ import org.apache.hadoop.hive.serde2.typeinfo.{StructTypeInfo, TypeInfoUtils}
+@@ -140,7 +140,7 @@
+     if (getSqlConf(sparkSession).orcFilterPushDown) {
+       // Sets pushed predicates
+       OrcFilters.createFilter(requiredSchema, filters).foreach { f =>
+-        hadoopConf.set(OrcFileFormat.SARG_PUSHDOWN, toKryo(f))
++        hadoopConf.set(ConvertAstToSearchArg.SARG_PUSHDOWN, ConvertAstToSearchArg.sargToKryo(f))
+         hadoopConf.setBoolean("hive.optimize.index.filter", true)
+       }
+     }
+@@ -173,7 +173,11 @@
+           // ObjectInspector during recordReader creation itself and can
+           // avoid NameNode call in unwrapOrcStructs per file.
+           // Specifically would be helpful for partitioned datasets.
+-          val orcReader = OrcFile.createReader(filePath, OrcFile.readerOptions(conf))
++          val orcReader = OrcFile.createReader(filePath,
++            // Hive blindly assumes that Timestamps are in UTC time zone
++            OrcFile.readerOptions(conf)
++              .convertToProlepticGregorian(false)
++              .useUTCTimestamp(true))
+           new SparkOrcNewRecordReader(orcReader, conf, file.start, file.length)
+         }
+
+@@ -236,7 +240,7 @@
+     table.setProperty("columns.types", dataSchema.map(_.dataType.catalogString).mkString(":"))
+
+     val serde = new OrcSerde
+-    serde.initialize(conf, table)
++    serde.initialize(conf, table, null)
+     serde
+   }
+
+@@ -311,7 +315,7 @@
+       // Hive ORC initializes its private `writer` field at the first write.
+       // For empty write task, we need to create it manually to record our meta.
+       val options = OrcFile.writerOptions(context.getConfiguration)
+-      options.inspector(serializer.structOI)
++        .inspector(serializer.structOI)
+       writer = OrcFile.createWriter(new Path(path), options)
+       // set the writer to make it flush meta on close
+       writerField.set(recordWriter, writer)
+@@ -321,8 +325,6 @@
+ }
+
+ private[orc] object OrcFileFormat extends HiveInspectors with Logging {
+-  // This constant duplicates `OrcInputFormat.SARG_PUSHDOWN`, which is unfortunately not public.
+-  private[orc] val SARG_PUSHDOWN = "sarg.pushdown"
+
+   def unwrapOrcStructs(
+       conf: Configuration,
