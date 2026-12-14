@@ -1,0 +1,29 @@
+From: Mikolaj Izdebski <mizdebsk@redhat.com>
+Date: Fri, 31 Oct 2014 12:48:44 +0100
+Subject: Port to Servlet API 3.1
+Upstream: https://src.fedoraproject.org/rpms/groovy/raw/f31/f/0001-Port-to-Servlet-API-3.1.patch
+Status: Backport from Fedora
+
+--- a/subprojects/groovy-servlet/src/main/java/groovy/servlet/ServletBinding.java
++++ b/subprojects/groovy-servlet/src/main/java/groovy/servlet/ServletBinding.java
+@@ -152,6 +152,20 @@ public class ServletBinding extends Binding {
+                 public void write(byte[] b, int off, int len) throws IOException {
+                     getResponseStream().write(b, off, len);
+                 }
++                public boolean isReady() {
++                    try {
++                        return getResponseStream().isReady();
++                    } catch (IOException e) {
++                        throw new RuntimeException(e);
++                    }
++                }
++                public void setWriteListener(javax.servlet.WriteListener writeListener) {
++                    try {
++                        getResponseStream().setWriteListener(writeListener);
++                    } catch (IOException e) {
++                        throw new RuntimeException(e);
++                    }
++                }
+             };
+         }
+         private PrintWriter getResponseWriter() {
