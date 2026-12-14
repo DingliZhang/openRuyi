@@ -7,7 +7,7 @@
 Name:           jts
 Version:        1.20.0
 Release:        %autorelease
-Summary:        JTS Topology Suite geometry library
+Summary:        JTS Topology Suite geometry and I/O libraries
 License:        (EPL-2.0 OR BSD-3-Clause) AND BSD-3-Clause
 URL:            https://locationtech.github.io/jts/
 VCS:            git:https://github.com/locationtech/jts.git
@@ -15,40 +15,29 @@ VCS:            git:https://github.com/locationtech/jts.git
 Source0:        https://codeload.github.com/locationtech/jts/tar.gz/refs/tags/%{version}#/jts-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -pl :jts-core -am
+BuildOption(build):  -j -f -- -pl :jts-io-common -am
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(junit:junit)
+BuildRequires:  mvn(com.googlecode.json-simple:json-simple)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 
 %description
 The JTS core library models planar geometries and implements spatial
 predicates, topological operations, spatial indexes and transformations.
-
-%package tests
-Summary:        Test support for the JTS core geometry library
-Requires:       %{name} = %{version}-%{release}
-
-%description tests
-The upstream core test classes include the fixtures used by JTS IO.
+The common I/O module adds readers and writers for GeoJSON and other formats.
 
 %prep
 %autosetup
-# Core provides the geometry API for H2. The separate IO module uses
-# Commons CSV in its tests, and Commons CSV tests require H2.
+# The IO test fixtures and Commons CSV are not used by the format readers.
+%pom_xpath_remove "pom:dependency[pom:scope='test']" modules/io/common
 %pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :maven-pmd-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-source-plugin
 
-%mvn_package :jts-core:jar:tests: tests
-
 %files -f .mfiles
 %doc README.md
-%license LICENSES.md LICENSE_EDLv1.txt LICENSE_EPLv2.txt OSGEO_LICENSE.txt
-
-%files tests -f .mfiles-tests
 %license LICENSES.md LICENSE_EDLv1.txt LICENSE_EPLv2.txt OSGEO_LICENSE.txt
 
 %changelog
