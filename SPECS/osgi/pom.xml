@@ -18,6 +18,7 @@
     <module>org.osgi.namespace.service</module>
     <module>org.osgi.resource</module>
     <module>org.osgi.service.cm</module>
+    <module>org.osgi.service.component.annotations</module>
     <module>org.osgi.service.coordinator</module>
     <module>org.osgi.service.log</module>
     <module>org.osgi.service.metatype</module>
