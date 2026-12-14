@@ -5,43 +5,39 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           spec-version-maven-plugin
-Version:        1.5
+Version:        2.1
 Release:        %autorelease
 Summary:        Maven plugin for deriving Java specification metadata
-License:        CDDL-1.1 OR (GPL-2.0-only WITH Classpath-exception-2.0)
-URL:            https://github.com/javaee/spec-version-maven-plugin
-VCS:            git:https://github.com/javaee/spec-version-maven-plugin.git
-#!RemoteAsset:  sha256:5a8de88c0fd9fd9e10899f4676ca2fcbdff3ab763f1c709e397c64c6d7348370
-Source0:        https://codeload.github.com/javaee/spec-version-maven-plugin/tar.gz/refs/tags/%{version}#/spec-version-maven-plugin-%{version}.tar.gz
+License:        EPL-2.0 OR (GPL-2.0-only WITH Classpath-exception-2.0)
+URL:            https://github.com/eclipse-ee4j/glassfish-spec-version-maven-plugin
+VCS:            git:https://github.com/eclipse-ee4j/glassfish-spec-version-maven-plugin.git
+#!RemoteAsset:  sha256:cbaadf3f4d385de31079d7febb5d4e8bb5293263c9302fcb90feac7648252030
+Source0:        https://codeload.github.com/eclipse-ee4j/glassfish-spec-version-maven-plugin/tar.gz/refs/tags/%{version}#/glassfish-spec-version-maven-plugin-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(net.java:jvnet-parent:pom:)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
+BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.6)
 
 %description
 This plugin calculates specification and implementation versions for
 Java and Jakarta API modules and validates the resulting manifest entries.
 
 %prep
-%autosetup
-%pom_xpath_set "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:source" 8
-%pom_xpath_set "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:target" 8
-# These repository checks require upstream copyright and formatting tools.
-%pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-checkstyle-plugin']"
-%pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='glassfish-copyright-maven-plugin']"
+%autosetup -n glassfish-%{name}-%{version}
+%pom_remove_plugin :maven-checkstyle-plugin
+%pom_remove_plugin :glassfish-copyright-maven-plugin
+%pom_remove_plugin :build-helper-maven-plugin
+%pom_remove_plugin :maven-invoker-plugin
 
 %files -f .mfiles
 %doc README.md
-%license LICENSE
+%license LICENSE.md NOTICE.md
 
 %changelog
 %autochangelog
