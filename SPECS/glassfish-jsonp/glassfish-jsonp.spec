@@ -15,7 +15,7 @@ VCS:            git:https://github.com/javaee/jsonp.git
 Source0:        https://codeload.github.com/javaee/jsonp/tar.gz/refs/tags/%{version}-RELEASE#/jsonp-%{version}-RELEASE.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -f
+BuildOption(build):  -j -f -- -DspecMode=javaee
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
