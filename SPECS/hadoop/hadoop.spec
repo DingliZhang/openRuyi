@@ -33,13 +33,20 @@ BuildArch:      noarch
 BuildOption(build):  -j -f -- -pl :hadoop-yarn-server-timelineservice-hbase,:hadoop-yarn-server-timelineservice-hbase-common,:hadoop-yarn-server-timelineservice-hbase-client,:hadoop-yarn-server-timelineservice-hbase-server,:hadoop-yarn-server-timelineservice-hbase-server-2
 
 BuildRequires:  hadoop = %{version}
+BuildRequires:  java-devel
+BuildRequires:  libxml2
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.hbase:hbase-client)
 BuildRequires:  mvn(org.apache.hbase:hbase-common)
 BuildRequires:  mvn(org.apache.hbase:hbase-server)
 BuildRequires:  mvn(org.apache.hbase:hbase-shaded-client-byo-hadoop)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
+BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 %else
 # Hadoop's non-x86_64 profile selects the tagged legacy Protobuf 2.5 Java
 # sources on every architecture. Native code still uses the target CPU.
@@ -239,6 +246,11 @@ sed -i 's|<project xmlns:pom=|<project xmlns=|' hadoop-yarn-project/hadoop-yarn/
 %if "%{flavor}" == "timeline-hbase"
 # The HBase adapter builds against released Hadoop and HBase RPMs.
 %pom_xpath_set pom:properties/pom:hbase.version %{hbase_version} hadoop-project
+# The current Assembly plugin expects a list of descriptors.
+timeline=hadoop-yarn-server-timelineservice-hbase
+%pom_xpath_replace "pom:execution[pom:id='create-coprocessor-jar']/pom:configuration/pom:descriptor" \
+    '<descriptors><descriptor>src/assembly/coprocessor.xml</descriptor></descriptors>' \
+    "hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/$timeline/$timeline-server/$timeline-server-2"
 %else
 # Only the JVM component of JNI is required by the native libraries.
 sed -i 's/find_package(JNI REQUIRED)/find_package(JNI REQUIRED COMPONENTS JVM)/' \
@@ -397,6 +409,7 @@ sed -i -e '/<module>hadoop-build-tools<\/module>/d' \
 
 %build -p
 %if "%{flavor}" == "timeline-hbase"
+%mvn_package :hadoop-yarn-server-timelineservice-hbase-server-2:jar:coprocessor: timeline-hbase
 %mvn_package ':hadoop-yarn-server-timelineservice-hbase*' timeline-hbase
 
 %files timeline-hbase -f .mfiles-timeline-hbase
