@@ -114,6 +114,10 @@ rm -f .mvn/wrapper/maven-wrapper.jar
 %pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :xml-maven-plugin
 %pom_remove_plugin :forbiddenapis
+# dev-tools only bundles signatures.txt for the forbidden APIs check.
+%pom_disable_module dev-tools
+%pom_remove_dep :netty-dev-tools common
+%pom_remove_plugin :maven-remote-resources-plugin
 
 # Upstream e8c652238cd8 removed the last Caliper benchmarks from UDT.
 %pom_remove_dep com.google.caliper:caliper . transport-udt
