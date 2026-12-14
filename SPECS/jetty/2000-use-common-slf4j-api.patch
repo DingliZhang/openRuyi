@@ -1,0 +1,21 @@
+Subject: Use the debug API common to SLF4J 1.7 and 2.x
+Upstream: https://github.com/jetty/jetty.project/tree/jetty-12.0.32
+Status: Distribution-specific
+
+Preserve each exception as the last argument so SLF4J logs the stack
+trace together with the original message and format arguments.
+
+--- a/current/jetty-core/jetty-io/src/main/java/org/eclipse/jetty/io/NegotiatingClientConnection.java
++++ b/current/jetty-core/jetty-io/src/main/java/org/eclipse/jetty/io/NegotiatingClientConnection.java
+@@ -112,3 +112,3 @@
+         {
+-            LOG.atDebug().setCause(failure).log("Unable to fill from endpoint");
++            LOG.debug("Unable to fill from endpoint", failure);
+             close();
+--- a/current/jetty-core/jetty-server/src/main/java/org/eclipse/jetty/server/internal/HttpChannelState.java
++++ b/current/jetty-core/jetty-server/src/main/java/org/eclipse/jetty/server/internal/HttpChannelState.java
+@@ -1587,3 +1587,3 @@
+                     if (LOG.isDebugEnabled())
+-                        LOG.atDebug().setCause(failure).log("consumeAvailable: {} {}", unconsumed == null, httpChannelState);
++                        LOG.debug("consumeAvailable: {} {}", unconsumed == null, httpChannelState, failure);
+                 }
