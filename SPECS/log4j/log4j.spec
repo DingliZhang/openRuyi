@@ -102,6 +102,11 @@ This module manages Log4j initialization and shutdown in servlet containers.
 %pom_change_dep :org.osgi.annotation.bundle org.osgi:osgi.annotation log4j-parent
 %pom_remove_dep :org.osgi.annotation.versioning log4j-parent
 
+# Bnd derives "jspecify" from the file name when the descriptor is
+# under META-INF/versions/9. Use the module name from that descriptor.
+sed -i 's/org.jspecify;transitive=false/org.jspecify;substitute="jspecify";transitive=false/' \
+    log4j-{api,core}/pom.xml
+
 # The Jakarta Messaging 2.0 release still provides the javax.jms packages.
 %pom_change_dep javax.jms:javax.jms-api jakarta.jms:jakarta.jms-api log4j-parent log4j-core log4j-1.2-api
 
