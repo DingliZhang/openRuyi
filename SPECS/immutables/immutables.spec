@@ -108,7 +108,7 @@ done
     "<arg>-processorpath</arg><arg>$processors</arg>" value-processor
 
 %mvn_package :value-annotations annotations
-%mvn_alias :value-annotations org.immutables:value:jar:annotations:
+%mvn_alias org.immutables:value-annotations:jar:: org.immutables:value:jar:annotations:
 
 %build -a
 # Install the dependency-reduced POM for the self-contained processor.
