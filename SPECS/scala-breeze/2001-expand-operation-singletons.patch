@@ -100,7 +100,7 @@ to argument and exclusion lists before Scala resolves these types.
      import context.mirror.universe._
      val x = v.mods.annotations.collectFirst {
        case x @ q"new expand.sequence[${Ident(nme2)}](...$args)" =>
-@@ -203,37 +231,39 @@
+@@ -203,39 +231,41 @@
     * @param td
     * @return
     */
@@ -152,3 +152,5 @@ to argument and exclusion lists before Scala resolves these types.
 +        args.map(aa => targs.zip(aa.map(argumentName(c)(_))).toMap)
      }.flatten.toSeq
    }
+
+   private def checkValify(c: Context)(mods: c.Modifiers) = {
