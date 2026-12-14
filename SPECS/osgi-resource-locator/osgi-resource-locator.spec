@@ -15,12 +15,12 @@ VCS:            git:https://github.com/eclipse-ee4j/glassfish-hk2-extra.git
 Source0:        https://codeload.github.com/eclipse-ee4j/glassfish-hk2-extra/tar.gz/refs/tags/%{version}-RELEASE#/glassfish-hk2-extra-%{version}-RELEASE.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -f osgi-resource-locator/pom.xml -Dmaven.compiler.release=8
+BuildOption(build):  -j -f -- -f osgi-resource-locator/pom.xml -Dmaven.compiler.release=8
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.5)
-BuildRequires:  mvn(org.glassfish.hk2:osgiversion-maven-plugin)
 BuildRequires:  mvn(org.osgi:org.osgi.framework)
 
 %description
@@ -29,6 +29,9 @@ across bundle class loaders in an OSGi framework.
 
 %prep
 %autosetup -n glassfish-hk2-extra-%{version}-RELEASE
+# The release version is already valid for OSGi. The HK2 plugin itself builds with this locator.
+%pom_remove_plugin :osgiversion-maven-plugin osgi-resource-locator
+sed -i 's/project\.osgi\.version/project.version/' osgi-resource-locator/osgi.bundle
 %pom_remove_plugin :maven-source-plugin osgi-resource-locator
 %pom_remove_plugin :maven-javadoc-plugin osgi-resource-locator
 %pom_remove_plugin :maven-gpg-plugin osgi-resource-locator
