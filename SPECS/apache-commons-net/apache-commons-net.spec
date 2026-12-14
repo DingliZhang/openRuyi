@@ -36,6 +36,7 @@ SMTP, IMAP, POP3, Telnet, NTP and DNS.
 # The main library already contains the FTP client. Omit the FTP-only and examples JARs.
 %pom_remove_plugin :maven-antrun-plugin
 %pom_remove_plugin :build-helper-maven-plugin
+%pom_remove_plugin :exec-maven-plugin
 
 # Exclude site publication metadata and upstream release reports.
 %pom_add_plugin :maven-site-plugin . '
