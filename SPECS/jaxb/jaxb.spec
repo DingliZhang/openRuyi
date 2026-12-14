@@ -154,6 +154,8 @@ done
 
 # Maven resolves lifecycle plugins before applying the test skip flag.
 %pom_remove_plugin :maven-failsafe-plugin $legacy/runtime
+# The iStack plugin declares JUnit at compile scope but uses it only in tests.
+%pom_remove_dep junit:junit $istack/maven-plugin
 
 for dir in $legacy $istack; do
     %pom_remove_plugin :maven-enforcer-plugin $dir
