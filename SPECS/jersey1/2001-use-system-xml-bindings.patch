@@ -1,0 +1,41 @@
+Subject: Update JSON bindings for Jettison 1.5 and EclipseLink 2.7
+Upstream: https://github.com/javaee/jersey-1.x/tree/1.19.3
+Status: Distribution-specific
+
+Jettison declares exceptions when building nested objects. MOXy returns
+the mapping interfaces, while Jersey's XML adapters expect their JAXB
+implementations.
+
+--- a/jersey-json/src/main/java/com/sun/jersey/json/impl/MoxyXmlStructure.java
++++ b/jersey-json/src/main/java/com/sun/jersey/json/impl/MoxyXmlStructure.java
+@@ -224,3 +224,3 @@
+         if (!isRoot) {
+-            final HashMap<Type, QName> typeToSchemaType = moxyJaxbContext.getTypeToSchemaType();
++            final Map<Type, QName> typeToSchemaType = moxyJaxbContext.getTypeToSchemaType();
+
+@@ -350,6 +350,6 @@
+                 if (nodeValue != null) {
+-                    ClassDescriptor descriptor = nodeValue.getMapping().getReferenceDescriptor();
++                    ClassDescriptor descriptor = (ClassDescriptor) nodeValue.getMapping().getReferenceDescriptor();
+
+                     if (descriptor == null && !isReader) {
+-                        descriptor = nodeValue.getMapping().getDescriptor();
++                        descriptor = (ClassDescriptor) nodeValue.getMapping().getDescriptor();
+                     }
+@@ -427,3 +427,3 @@
+         if (currentNodeWrapper.nodeValue != null && currentNodeWrapper.nodeValue.isContainerValue()) {
+-            final DatabaseMapping mapping = currentNodeWrapper.nodeValue.getMapping();
++            final DatabaseMapping mapping = (DatabaseMapping) currentNodeWrapper.nodeValue.getMapping();
+             Converter valueConverter = null;
+--- a/jersey-json/src/main/java/com/sun/jersey/json/impl/JSONTransformer.java
++++ b/jersey-json/src/main/java/com/sun/jersey/json/impl/JSONTransformer.java
+@@ -87,3 +87,3 @@
+
+-    static String asJsonArray(Collection<? extends Object> collection) {
++    static String asJsonArray(Collection<? extends Object> collection) throws JSONException {
+         return (null == collection) ? "[]" : (new JSONArray(collection)).toString();
+@@ -91,3 +91,3 @@
+
+-    static String asJsonObject(Map map) {
++    static String asJsonObject(Map map) throws JSONException {
+         return (null == map) ? "{}" : (new JSONObject(map)).toString();
