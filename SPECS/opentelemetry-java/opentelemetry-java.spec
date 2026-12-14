@@ -35,6 +35,8 @@ Source9:        https://maven.aliyun.com/repository/central/io/opentelemetry/ope
 Source10:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure/%{version}/opentelemetry-sdk-extension-autoconfigure-%{version}.pom
 #!RemoteAsset:  sha256:4cf4cd632219590314701062ac3dfaf7d4d5e5f379a886d891cba4fd0b36edc2
 Source11:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-exporter-logging/%{version}/opentelemetry-exporter-logging-%{version}.pom
+#!RemoteAsset:  sha256:44fcba73912b950d3ec88129e38e03c181b975f5b5ee73d7bab7866a4b376c50
+Source12:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-bom/%{version}/opentelemetry-bom-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
@@ -58,6 +60,7 @@ and logging exporters.
 rm -f gradle/wrapper/gradle-wrapper.jar
 
 # Use the published Gradle module POMs in a single offline Maven build.
+install -Dpm 0644 %{SOURCE12} bom/pom.xml
 cp -p %{SOURCE1} context/pom.xml
 cp -p %{SOURCE2} api/all/pom.xml
 cp -p %{SOURCE3} api/incubator/pom.xml
@@ -78,6 +81,7 @@ cat > pom.xml <<'EOF'
   <version>%{version}</version>
   <packaging>pom</packaging>
   <modules>
+    <module>bom</module>
     <module>context</module>
     <module>api/all</module>
     <module>api/incubator</module>
