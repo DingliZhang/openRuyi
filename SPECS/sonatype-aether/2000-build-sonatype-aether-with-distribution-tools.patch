@@ -7,9 +7,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
 
 --- a/pom.xml
 +++ b/pom.xml
-@@ -13,16 +13,10 @@
- See the Apache License Version 2.0 for the specific language governing permissions and limitations there under.
- -->
+@@ -15,12 +15,6 @@
 
  <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
    <modelVersion>4.0.0</modelVersion>
@@ -22,11 +20,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
 
    <groupId>org.sonatype.aether</groupId>
    <artifactId>aether-parent</artifactId>
-   <version>1.7</version>
-   <packaging>pom</packaging>
-@@ -95,19 +89,20 @@
-     <module>aether-connector-wagon</module>
-   </modules>
+@@ -97,6 +91,7 @@
 
    <properties>
      <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -34,8 +28,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
      <forgeReleaseUrl>https://repository.sonatype.org/service/local/staging/deploy/maven2</forgeReleaseUrl>
    </properties>
 
-   <dependencyManagement>
-     <dependencies>
+@@ -105,7 +100,7 @@
        <dependency>
          <groupId>junit</groupId>
          <artifactId>junit</artifactId>
@@ -44,11 +37,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
          <scope>test</scope>
        </dependency>
      </dependencies>
-   </dependencyManagement>
-
-@@ -121,12 +116,12 @@
-         <plugin>
-           <groupId>org.apache.maven.plugins</groupId>
+@@ -123,8 +118,8 @@
            <artifactId>maven-compiler-plugin</artifactId>
            <version>2.1</version>
            <configuration>
@@ -59,11 +48,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
            </configuration>
          </plugin>
          <plugin>
-           <artifactId>maven-gpg-plugin</artifactId>
-           <version>1.1</version>
-@@ -170,11 +165,11 @@
-           </executions>
-         </plugin>
+@@ -172,7 +167,7 @@
          <plugin>
            <groupId>org.codehaus.plexus</groupId>
            <artifactId>plexus-component-metadata</artifactId>
@@ -72,13 +57,9 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
            <executions>
              <execution>
                <id>generate-components-xml</id>
-               <goals>
-                 <goal>generate-metadata</goal>
 --- a/aether-api/pom.xml
 +++ b/aether-api/pom.xml
-@@ -35,14 +35,6 @@
-       <artifactId>junit</artifactId>
-       <scope>test</scope>
+@@ -37,12 +37,4 @@
      </dependency>
    </dependencies>
 
@@ -93,9 +74,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
  </project>
 --- a/aether-spi/pom.xml
 +++ b/aether-spi/pom.xml
-@@ -35,14 +35,6 @@
-       <artifactId>aether-api</artifactId>
-       <version>${project.version}</version>
+@@ -37,12 +37,4 @@
      </dependency>
    </dependencies>
 
@@ -110,9 +89,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
  </project>
 --- a/aether-util/pom.xml
 +++ b/aether-util/pom.xml
-@@ -46,14 +46,6 @@
-       <version>${project.version}</version>
-       <scope>test</scope>
+@@ -48,12 +48,4 @@
      </dependency>
    </dependencies>
 
@@ -127,9 +104,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
  </project>
 --- a/aether-impl/pom.xml
 +++ b/aether-impl/pom.xml
-@@ -52,17 +52,17 @@
-       <version>${project.version}</version>
-     </dependency>
+@@ -54,13 +54,13 @@
      <dependency>
        <groupId>org.codehaus.plexus</groupId>
        <artifactId>plexus-component-annotations</artifactId>
@@ -145,28 +120,20 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
        <scope>provided</scope>
        <exclusions>
          <exclusion>
-           <groupId>org.codehaus.plexus</groupId>
-           <artifactId>plexus-classworlds</artifactId>
-@@ -97,12 +97,12 @@
-   </dependencies>
-
+@@ -99,10 +99,6 @@
    <build>
      <plugins>
        <plugin>
 -        <groupId>org.codehaus.mojo</groupId>
 -        <artifactId>animal-sniffer-maven-plugin</artifactId>
-+        <groupId>org.codehaus.plexus</groupId>
-+        <artifactId>plexus-component-metadata</artifactId>
-       </plugin>
-       <plugin>
+-      </plugin>
+-      <plugin>
          <groupId>org.codehaus.plexus</groupId>
          <artifactId>plexus-component-metadata</artifactId>
        </plugin>
 --- a/aether-test-util/pom.xml
 +++ b/aether-test-util/pom.xml
-@@ -45,14 +45,6 @@
-       <artifactId>junit</artifactId>
-       <scope>compile</scope>
+@@ -47,12 +47,4 @@
      </dependency>
    </dependencies>
 
@@ -181,9 +148,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
  </project>
 --- a/aether-connector-file/pom.xml
 +++ b/aether-connector-file/pom.xml
-@@ -46,11 +46,11 @@
-       <version>${project.version}</version>
-     </dependency>
+@@ -48,7 +48,7 @@
      <dependency>
        <groupId>org.codehaus.plexus</groupId>
        <artifactId>plexus-component-annotations</artifactId>
@@ -192,28 +157,20 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
        <scope>provided</scope>
      </dependency>
      <dependency>
-       <groupId>junit</groupId>
-       <artifactId>junit</artifactId>
-@@ -64,12 +64,12 @@
-   </dependencies>
-
+@@ -66,10 +66,6 @@
    <build>
      <plugins>
        <plugin>
 -        <groupId>org.codehaus.mojo</groupId>
 -        <artifactId>animal-sniffer-maven-plugin</artifactId>
-+        <groupId>org.codehaus.plexus</groupId>
-+        <artifactId>plexus-component-metadata</artifactId>
-       </plugin>
-       <plugin>
+-      </plugin>
+-      <plugin>
          <groupId>org.codehaus.plexus</groupId>
          <artifactId>plexus-component-metadata</artifactId>
        </plugin>
 --- a/aether-connector-wagon/pom.xml
 +++ b/aether-connector-wagon/pom.xml
-@@ -46,42 +46,42 @@
-       <version>${project.version}</version>
-     </dependency>
+@@ -48,18 +48,18 @@
      <dependency>
        <groupId>org.apache.maven.wagon</groupId>
        <artifactId>wagon-provider-api</artifactId>
@@ -235,10 +192,7 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
      </dependency>
      <dependency>
        <groupId>org.sonatype.aether</groupId>
-       <artifactId>aether-test-util</artifactId>
-       <version>${project.version}</version>
-       <scope>test</scope>
-     </dependency>
+@@ -70,7 +70,7 @@
      <dependency>
        <groupId>org.apache.maven.wagon</groupId>
        <artifactId>wagon-file</artifactId>
@@ -247,16 +201,14 @@ framework with the distribution Java compiler, Wagon and Plexus toolchain.
        <scope>test</scope>
      </dependency>
    </dependencies>
-
+@@ -78,10 +78,6 @@
    <build>
      <plugins>
        <plugin>
 -        <groupId>org.codehaus.mojo</groupId>
 -        <artifactId>animal-sniffer-maven-plugin</artifactId>
-+        <groupId>org.codehaus.plexus</groupId>
-+        <artifactId>plexus-component-metadata</artifactId>
-       </plugin>
-       <plugin>
+-      </plugin>
+-      <plugin>
          <groupId>org.codehaus.plexus</groupId>
          <artifactId>plexus-component-metadata</artifactId>
        </plugin>

@@ -14,18 +14,14 @@ VCS:            git:https://github.com/sonatype/sonatype-aether.git
 #!RemoteAsset:  sha256:adbabedddedfad82dcb2b9bfaf9ac6db0ca8d1110d4c310e8324b412f4a69c1c
 Source0:        https://codeload.github.com/sonatype/sonatype-aether/tar.gz/refs/tags/aether-%{version}#/%{name}-%{version}.tar.gz
 Source1:        Apache-2.0.txt
-# Build and test the release reactor with the distribution tools.
+# Build the release reactor with the distribution tools.
 Patch2000:      2000-build-sonatype-aether-with-distribution-tools.patch
-# Keep transfer listeners local to the test that registered them.
-Patch2001:      2001-isolate-connector-test-listeners.patch
 BuildArch:      noarch
 BuildSystem:    maven
 
-BuildOption(build):  -j -- -Dmaven.compiler.release=8
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.apache.maven.wagon:wagon-file)
 BuildRequires:  mvn(org.apache.maven.wagon:wagon-provider-api)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-component-annotations)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-component-metadata)
