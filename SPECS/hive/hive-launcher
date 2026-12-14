@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-License-Identifier: MulanPSL-2.0
+
+HIVE_HOME=${HIVE_HOME:-/usr/libexec/hive}
+HIVE_CONF_DIR=${HIVE_CONF_DIR:-/etc/hive}
+HADOOP_HOME=${HADOOP_HOME:-/usr/libexec/hadoop}
+export HIVE_HOME HIVE_CONF_DIR HADOOP_HOME
+
+exec "$HIVE_HOME/bin/${0##*/}" "$@"
