@@ -1,0 +1,54 @@
+Subject: Adapt the Derby SQL and ij parsers to JavaCC 7
+Upstream: https://archive.apache.org/dist/db/derby/db-derby-10.17.1.0/
+Status: Distribution-specific
+
+Derby keeps a custom Token class for source offsets. Preserve it and
+initialize the kind and image supplied by current JavaCC token managers.
+The ij input stream supports configurable tab width and position tracking
+while retaining its original eight-column tabs and tracking by default.
+
+--- a/java/org.apache.derby.engine/org/apache/derby/impl/sql/compile/Token.java
++++ b/java/org.apache.derby.engine/org/apache/derby/impl/sql/compile/Token.java
+@@ -105,6 +105,14 @@ class Token {
+      {
+        default : return new Token();
+      }
+   }
++
++  public static Token newToken(int ofKind, String image)
++  {
++     Token token = newToken(ofKind);
++     token.kind = ofKind;
++     token.image = image;
++     return token;
++  }
+
+ }
+--- a/java/org.apache.derby.tools/org/apache/derby/impl/tools/ij/UCode_CharStream.java
++++ b/java/org.apache.derby.tools/org/apache/derby/impl/tools/ij/UCode_CharStream.java
+@@ -38,4 +38,12 @@
+   private int bufcolumn[];
+
++  private int tabSize = 8;
++  private boolean trackLineColumn = true;
++
++  public void setTabSize(int size) { tabSize = size; }
++  public int getTabSize() { return tabSize; }
++  public void setTrackLineColumn(boolean enable) { trackLineColumn = enable; }
++  public boolean getTrackLineColumn() { return trackLineColumn; }
++
+   private int column = 0;
+   private int line = 1;
+@@ -180,5 +188,5 @@
+         case '\t' :
+            column--;
+-           column += (8 - (column & 07));
++           column += (tabSize - (column % tabSize));
+            break;
+         default :
+@@ -199,4 +207,4 @@
+      char c = ReadChar();
+-     UpdateLineColumn(c);
++     if (trackLineColumn) UpdateLineColumn(c);
+
+      if (bufpos == available)
