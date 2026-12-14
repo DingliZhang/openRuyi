@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Required by the initial Maven toolchain.
+%bcond bootstrap 1
+
 %global tagver 9_10_1
 
 Name:           objectweb-asm
@@ -34,12 +37,12 @@ Source11:       reactor-pom.xml
 #!RemoteAsset:  sha256:709472d69cf785d4b679eee0e6e0575d4b104476ddf35265ef1117e73c129cd4
 Source12:       https://maven.aliyun.com/repository/central/org/ow2/asm/asm-bom/%{version}/asm-bom-%{version}.pom
 BuildArch:      noarch
-BuildSystem:    maven
 
-# The upstream test suites use the separate Gradle asm-test project.
-BuildOption(build):  -j -f -- -Dmaven.compiler.release=11 -Dproject.build.sourceEncoding=UTF-8
-
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
+%endif
 BuildRequires:  mvn(org.ow2:ow2:pom:)
 Requires:       mvn(org.ow2:ow2:pom:)
 Obsoletes:      objectweb-asm-9.10 < 9.11
@@ -62,7 +65,9 @@ done
 %mvn_compat_version org.ow2.asm:asm "" %{version}
 %mvn_compat_version org.ow2.asm:asm-commons "" %{version}
 
-%build -a
+%build
+# The upstream test suites use the separate Gradle asm-test project.
+%mvn_build -j -f -- -Dmaven.compiler.release=11 -Dproject.build.sourceEncoding=UTF-8
 # Use ASM's release class-file pass and module descriptor generator.
 install -d retrofitter
 javac --release 11 -cp asm/target/classes -d retrofitter \
@@ -72,6 +77,9 @@ for module in asm asm-tree asm-analysis asm-commons asm-util; do
         "$module/target/classes" %{version}
     jar --update --file "$module/target/$module-%{version}.jar" -C "$module/target/classes" .
 done
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %license LICENSE.txt
