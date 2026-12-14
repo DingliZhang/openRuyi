@@ -1,0 +1,126 @@
+Use the Protobuf runtime and Parquet configuration for message lookup
+
+Status: downstream adaptation to distribution libraries
+Upstream: https://github.com/apache/parquet-java/tree/apache-parquet-1.17.1/parquet-protobuf
+
+Obtain descriptors and new builders from the generated default instance.
+Resolve message classes through the application's Parquet configuration.
+This avoids bringing in the old Elephant Bird Hadoop stack for three
+reflection helpers.
+
+--- a/parquet-protobuf/src/main/java/org/apache/parquet/proto/ProtoReadSupport.java
++++ b/parquet-protobuf/src/main/java/org/apache/parquet/proto/ProtoReadSupport.java
+@@ -19,11 +19,11 @@
+ package org.apache.parquet.proto;
+
+ import com.google.protobuf.Message;
+-import com.twitter.elephantbird.util.Protobufs;
+ import java.util.Map;
+ import org.apache.hadoop.conf.Configuration;
+ import org.apache.parquet.conf.HadoopParquetConfiguration;
+ import org.apache.parquet.conf.ParquetConfiguration;
++import org.apache.parquet.hadoop.BadConfigurationException;
+ import org.apache.parquet.hadoop.api.InitContext;
+ import org.apache.parquet.hadoop.api.ReadSupport;
+ import org.apache.parquet.io.api.RecordMaterializer;
+@@ -103,7 +103,12 @@
+     LOG.debug("Reading data with Protocol Buffer class {}", headerProtoClass);
+
+     MessageType requestedSchema = readContext.getRequestedSchema();
+-    Class<? extends Message> protobufClass = Protobufs.getProtobufClass(headerProtoClass);
++    Class<? extends Message> protobufClass;
++    try {
++      protobufClass = configuration.getClassByName(headerProtoClass).asSubclass(Message.class);
++    } catch (ClassNotFoundException | ClassCastException e) {
++      throw new BadConfigurationException("Invalid Protobuf message class " + headerProtoClass, e);
++    }
+     return new ProtoRecordMaterializer(configuration, requestedSchema, protobufClass, keyValueMetaData);
+   }
+ }
+--- a/parquet-protobuf/src/main/java/org/apache/parquet/proto/ProtoWriteSupport.java
++++ b/parquet-protobuf/src/main/java/org/apache/parquet/proto/ProtoWriteSupport.java
+@@ -33,6 +33,7 @@
+ import com.google.protobuf.FloatValue;
+ import com.google.protobuf.Int32Value;
+ import com.google.protobuf.Int64Value;
++import com.google.protobuf.Internal;
+ import com.google.protobuf.Message;
+ import com.google.protobuf.MessageOrBuilder;
+ import com.google.protobuf.StringValue;
+@@ -42,7 +43,6 @@
+ import com.google.protobuf.util.Timestamps;
+ import com.google.type.Date;
+ import com.google.type.TimeOfDay;
+-import com.twitter.elephantbird.util.Protobufs;
+ import java.lang.reflect.Array;
+ import java.time.LocalDate;
+ import java.time.LocalTime;
+@@ -174,7 +174,7 @@
+           throw new BadConfigurationException(msg + hint);
+         }
+       }
+-      descriptor = Protobufs.getMessageDescriptor(protoMessage);
++      descriptor = Internal.getDefaultInstance(protoMessage).getDescriptorForType();
+       extraMetaData.put(ProtoReadSupport.PB_CLASS, protoMessage.getName());
+     }
+
+--- a/parquet-protobuf/src/main/java/org/apache/parquet/proto/ProtoMessageConverter.java
++++ b/parquet-protobuf/src/main/java/org/apache/parquet/proto/ProtoMessageConverter.java
+@@ -36,12 +36,12 @@
+ import com.google.protobuf.FloatValue;
+ import com.google.protobuf.Int32Value;
+ import com.google.protobuf.Int64Value;
++import com.google.protobuf.Internal;
+ import com.google.protobuf.Message;
+ import com.google.protobuf.StringValue;
+ import com.google.protobuf.UInt32Value;
+ import com.google.protobuf.UInt64Value;
+ import com.google.protobuf.util.Timestamps;
+-import com.twitter.elephantbird.util.Protobufs;
+ import java.time.LocalDate;
+ import java.time.LocalTime;
+ import java.util.HashMap;
+@@ -103,7 +103,7 @@
+       Class<? extends Message> protoClass,
+       GroupType parquetSchema,
+       Map<String, String> extraMetadata) {
+-    this(conf, pvc, Protobufs.getMessageBuilder(protoClass), parquetSchema, extraMetadata);
++    this(conf, pvc, Internal.getDefaultInstance(protoClass).newBuilderForType(), parquetSchema, extraMetadata);
+   }
+
+   ProtoMessageConverter(
+@@ -112,7 +112,7 @@
+       Class<? extends Message> protoClass,
+       GroupType parquetSchema,
+       Map<String, String> extraMetadata) {
+-    this(conf, pvc, Protobufs.getMessageBuilder(protoClass), parquetSchema, extraMetadata);
++    this(conf, pvc, Internal.getDefaultInstance(protoClass).newBuilderForType(), parquetSchema, extraMetadata);
+   }
+
+   // For usage in message arrays
+--- a/parquet-protobuf/src/main/java/org/apache/parquet/proto/ProtoSchemaConverter.java
++++ b/parquet-protobuf/src/main/java/org/apache/parquet/proto/ProtoSchemaConverter.java
+@@ -44,6 +44,7 @@
+ import com.google.protobuf.FloatValue;
+ import com.google.protobuf.Int32Value;
+ import com.google.protobuf.Int64Value;
++import com.google.protobuf.Internal;
+ import com.google.protobuf.Message;
+ import com.google.protobuf.StringValue;
+ import com.google.protobuf.Timestamp;
+@@ -51,7 +52,6 @@
+ import com.google.protobuf.UInt64Value;
+ import com.google.type.Date;
+ import com.google.type.TimeOfDay;
+-import com.twitter.elephantbird.util.Protobufs;
+ import java.util.List;
+ import javax.annotation.Nullable;
+ import org.apache.hadoop.conf.Configuration;
+@@ -193,6 +193,6 @@
+    */
+   public MessageType convert(Class<? extends Message> protobufClass) {
+     LOG.debug("Converting protocol buffer class \"{}\" to parquet schema", protobufClass);
+-    Descriptors.Descriptor descriptor = Protobufs.getMessageDescriptor(protobufClass);
++    Descriptors.Descriptor descriptor = Internal.getDefaultInstance(protobufClass).getDescriptorForType();
+     return convert(descriptor);
+   }

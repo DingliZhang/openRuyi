@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+%global format_version 2.12.0
+
+Name:           apache-parquet
+Version:        1.17.1
+Release:        %autorelease
+Summary:        Java libraries for the Apache Parquet columnar file format
+License:        Apache-2.0
+URL:            https://parquet.apache.org/
+VCS:            git:https://github.com/apache/parquet-java.git
+#!RemoteAsset:  sha256:bf68ed249a828213e4b18de8de3865e2f4edbb856cd19057b2f559a7c9e8f1e5
+Source0:        https://codeload.github.com/apache/parquet-java/tar.gz/refs/tags/apache-parquet-%{version}#/apache-parquet-%{version}.tar.gz
+#!RemoteAsset:  sha256:184bc4aaa61935ed8c5d571044347610fe5f9028c842f87dd2a0953c51e0ea84
+Source1:        https://codeload.github.com/apache/parquet-format/tar.gz/refs/tags/apache-parquet-format-%{format_version}#/parquet-format-%{format_version}.tar.gz
+Patch0:         2000-use-commons-pool2.patch
+Patch1:         2001-use-protobuf-runtime.patch
+Patch2:         2002-delegate-native-thrift-uuid.patch
+BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j -f
+
+BuildRequires:  java-devel
+BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.github.luben:zstd-jni)
+BuildRequires:  mvn(com.google.api.grpc:proto-google-common-protos)
+BuildRequires:  mvn(com.google.code.findbugs:jsr305)
+BuildRequires:  mvn(com.google.guava:guava)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
+BuildRequires:  mvn(io.airlift:aircompressor)
+BuildRequires:  mvn(it.unimi.dsi:fastutil)
+BuildRequires:  mvn(net.openhft:zero-allocation-hashing)
+BuildRequires:  mvn(org.apache.avro:avro)
+BuildRequires:  mvn(org.apache.commons:commons-pool2)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-annotations)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-client)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
+BuildRequires:  mvn(org.apache.thrift:libthrift)
+BuildRequires:  mvn(org.apache:apache:pom:33)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
+BuildRequires:  mvn(org.locationtech.jts:jts-core)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.xerial.snappy:snappy-java)
+BuildRequires:  tar
+BuildRequires:  thrift
+
+%description
+Apache Parquet is a column-oriented file format for analytical workloads.
+This package provides the Java file metadata, encodings, column readers and
+writers, Hadoop integration, Variant data types and Avro and Protobuf support.
+
+%prep
+%autosetup -n parquet-java-apache-parquet-%{version} -p1
+# Compile the schema from the independent Parquet format release.
+mkdir format
+root=parquet-format-apache-parquet-format-%{format_version}
+tar -xf %{SOURCE1} --strip-components=1 -C format "$root/src/main/thrift/parquet.thrift" "$root/LICENSE" "$root/NOTICE"
+thrift --gen java:generated_annotations=suppress -out parquet-format-structures/src/main/java format/src/main/thrift/parquet.thrift
+cp format/LICENSE LICENSE-format
+cp format/NOTICE NOTICE-format
+%pom_remove_plugin :thrift-maven-plugin parquet-format-structures
+%pom_remove_dep javax.annotation:javax.annotation-api parquet-format-structures
+
+%pom_xpath_remove "pom:modules/pom:module[.='parquet-arrow' or .='parquet-benchmarks' or .='parquet-cli' or .='parquet-thrift' or .='parquet-hadoop-bundle' or .='parquet-jackson']"
+%pom_xpath_remove pom:profiles . parquet-format-structures parquet-hadoop
+%pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" . parquet-common parquet-encoding parquet-column parquet-hadoop parquet-avro parquet-variant parquet-protobuf
+%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" . parquet-protobuf
+%pom_remove_plugin :maven-enforcer-plugin parquet-generator parquet-common parquet-encoding parquet-column parquet-hadoop parquet-avro
+%pom_remove_plugin :maven-license-plugin
+%pom_remove_plugin :maven-remote-resources-plugin
+%pom_remove_plugin :maven-failsafe-plugin
+%pom_remove_plugin :maven-surefire-plugin
+%pom_remove_plugin :buildnumber-maven-plugin
+%pom_remove_plugin :apache-rat-plugin
+%pom_remove_plugin :spotless-maven-plugin
+%pom_remove_plugin :japicmp-maven-plugin
+%pom_remove_plugin :maven-dependency-plugin . parquet-format-structures
+%pom_remove_plugin :cyclonedx-maven-plugin
+%pom_remove_plugin :avro-maven-plugin parquet-avro
+%pom_remove_plugin :build-helper-maven-plugin parquet-avro
+%pom_remove_plugin :protoc-jar-maven-plugin parquet-protobuf
+
+# Keep the encoding, filter and version generators in the reactor. The
+# release tag's commit supplies the version stamp without a Git checkout.
+%pom_xpath_inject pom:properties '<buildNumber>78a8d3230eb4769db93de5f2f2e18363c04cae81</buildNumber>'
+%mvn_package :parquet-generator __noinstall
+
+# Use the distribution libraries directly throughout the reactor.
+%pom_remove_plugin :maven-shade-plugin parquet-format-structures parquet-column parquet-hadoop parquet-variant parquet-avro parquet-protobuf
+%pom_remove_dep org.apache.parquet:parquet-jackson parquet-hadoop
+%pom_remove_dep com.twitter.elephantbird:elephant-bird-core parquet-protobuf
+%pom_change_dep commons-pool:commons-pool org.apache.commons:commons-pool2:any parquet-hadoop
+%pom_xpath_set pom:properties/pom:avro.version any
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE NOTICE LICENSE-format NOTICE-format
+
+%changelog
+%autochangelog
