@@ -16,24 +16,20 @@ Source0:        https://archive.apache.org/dist/felix/%{name}-%{version}-source-
 BuildArch:      noarch
 BuildSystem:    maven
 
-BuildOption(build):  -j -- -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
+BuildOption(build):  -j -f -- -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
 
 BuildRequires:  maven-local
 BuildRequires:  unzip
 BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bndlib)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:felix-parent:pom:7)
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.bundlerepository)
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.utils)
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api)
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-site-renderer)
-BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-api)
-BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-impl)
 BuildRequires:  mvn(org.apache.maven.shared:maven-dependency-tree)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-archiver)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-compat)
@@ -59,7 +55,7 @@ manifests and baseline reports, and maintains bundle repositories.
 # Neither the plugin nor its tests use the legacy JDOM API. Keeping it
 # here would create a build cycle through XML libraries using this plugin.
 %pom_remove_dep org.jdom:jdom
-%pom_change_dep org.eclipse.aether:aether-impl org.apache.maven.resolver:maven-resolver-impl:1.9.22:test
+%pom_remove_dep org.eclipse.aether:aether-impl
 # ManifestPlugin reads the metatype documents location from the OSGi service API.
 %pom_add_dep org.osgi:org.osgi.service.metatype:1.4.0
 
