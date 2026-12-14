@@ -38,6 +38,7 @@ BuildRequires:  mvn(javax.transaction:javax.transaction-api)
 BuildRequires:  mvn(javax.websocket:javax.websocket-api)
 BuildRequires:  mvn(javax.websocket:javax.websocket-client-api)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
@@ -78,6 +79,13 @@ Requires:       mvn(javax.transaction:javax.transaction-api)
 Resource injection, annotation scanning and transaction integration for
 web applications deployed to Jetty.
 
+%package apache-jsp
+Summary:        Jetty integration for the Apache Jasper JSP engine
+
+%description apache-jsp
+The Jetty JSP servlet and tag library scanner integrate Apache Jasper
+with Jetty web applications. This package includes the JULI log adapter.
+
 %package websocket
 Summary:        Jetty WebSocket client and server
 
@@ -108,7 +116,7 @@ modules=(
     jetty-util jetty-util-ajax jetty-io jetty-http jetty-xml jetty-jmx jetty-server
     jetty-security jetty-continuation jetty-servlet jetty-webapp jetty-servlets
     jetty-rewrite jetty-client jetty-proxy jetty-jndi jetty-plus jetty-annotations
-    jetty-websocket
+    jetty-websocket apache-jsp
 )
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${modules[*]} ',concat(' ',.,' ')))]"
 %pom_disable_module jetty-websocket-tests jetty-websocket
@@ -132,6 +140,14 @@ modules=(
 %pom_remove_plugin :maven-assembly-plugin
 %pom_remove_plugin :maven-assembly-plugin jetty-jndi jetty-plus jetty-websocket/javax-websocket-server-impl
 %pom_change_dep :javax.mail.glassfish com.sun.mail:javax.mail jetty-jndi
+# Use Jasper directly. Tomcat already supplies the servlet and JSP schemas
+# and registers its own ServletContainerInitializer for TLD discovery.
+%pom_change_dep org.mortbay.jasper:apache-jsp org.apache.tomcat:tomcat-jasper:any apache-jsp
+%pom_remove_dep org.eclipse.jetty.toolchain:jetty-schemas apache-jsp
+rm apache-jsp/src/main/resources/META-INF/services/javax.servlet.ServletContainerInitializer
+%pom_xpath_set pom:Provide-Capability 'osgi.serviceloader;osgi.serviceloader=org.apache.juli.logging.Log' apache-jsp
+# Only the default JAR contains the JULI logging service declared above.
+%pom_xpath_remove "pom:execution[pom:id='nolog-jar']" apache-jsp
 # Keep the normal client libraries and omit benchmark and standalone bundles.
 %pom_remove_plugin :maven-shade-plugin jetty-http jetty-client jetty-websocket/websocket-client
 %pom_remove_plugin :maven-dependency-plugin jetty-client
@@ -154,6 +170,7 @@ popd
 %mvn_package :jetty-jndi jndi
 %mvn_package :jetty-plus plus
 %mvn_package :jetty-annotations plus
+%mvn_package org.eclipse.jetty:apache-jsp apache-jsp
 %mvn_package 'org.eclipse.jetty.websocket:*' websocket
 
 # Jetty generates the EE8 javax.servlet sources from its EE9 modules.
@@ -231,6 +248,9 @@ done
 %license legacy/LICENSE legacy/NOTICE.txt
 
 %files plus -f .mfiles-plus
+%license legacy/LICENSE legacy/NOTICE.txt
+
+%files apache-jsp -f .mfiles-apache-jsp
 %license legacy/LICENSE legacy/NOTICE.txt
 
 %files websocket -f .mfiles-websocket
