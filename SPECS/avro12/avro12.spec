@@ -28,6 +28,7 @@ BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(io.grpc:grpc-core)
 BuildRequires:  mvn(io.grpc:grpc-stub)
+BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.netty:netty-buffer)
 BuildRequires:  mvn(io.netty:netty-handler)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
@@ -55,7 +56,9 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.slf4j:slf4j-reload4j)
+BuildRequires:  mvn(org.slf4j:slf4j-api:2)
+BuildRequires:  mvn(org.slf4j:slf4j-reload4j:2)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.tukaani:xz)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 
@@ -106,8 +109,10 @@ rm -f .mvn/extensions.xml
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:classifier='tests' and starts-with(pom:artifactId, 'trevni-')]" lang/java/tools
 %pom_remove_plugin :maven-enforcer-plugin lang/java/grpc lang/java/thrift
 %pom_disable_module doc lang/java/trevni
-%pom_remove_plugin :maven-enforcer-plugin lang/java/mapred lang/java/tools
-%pom_change_dep :slf4j-log4j12 org.slf4j:slf4j-reload4j lang/java/tools
+%pom_remove_plugin :maven-enforcer-plugin lang/java/mapred lang/java/tools lang/java/trevni/avro
+# Select the ServiceLoader provider that implements the SLF4J 2 API.
+%pom_xpath_set pom:properties/pom:slf4j.version 2 lang/java
+%pom_change_dep :slf4j-log4j12 org.slf4j:slf4j-reload4j:2 lang/java/tools
 
 # Generate the same IDL parser with the JavaCC release installed by RPM.
 %pom_remove_plugin org.javacc.plugin:javacc-maven-plugin lang/java/compiler
