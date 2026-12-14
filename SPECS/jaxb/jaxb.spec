@@ -4,14 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%if %{defined buildsystem_maven_generate_buildrequires}
-%undefine buildsystem_maven_conf
-%undefine buildsystem_maven_generate_buildrequires
-%undefine buildsystem_maven_build
-%undefine buildsystem_maven_install
-%endif
-%global jpb_env XDG_DATA_DIRS="$PWD/target/data"
-
 %global jakarta_version 4.0.10
 %global istack_version 3.0.12
 %global jakarta_istack_version 4.1.3
@@ -33,30 +25,26 @@ Source2:        https://codeload.github.com/eclipse-ee4j/jaxb-istack-commons/tar
 Source3:        https://codeload.github.com/eclipse-ee4j/jaxb-istack-commons/tar.gz/refs/tags/%{jakarta_istack_version}#/jaxb-istack-commons-%{jakarta_istack_version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -DskipSBOM -Dproject.build.sourceEncoding=UTF-8 -pl javax/jaxb-ri/runtime/impl,jakarta/jaxb-ri/runtime/impl -am
+BuildOption(build):  -j -f -- -DskipSBOM -Dproject.build.sourceEncoding=UTF-8 -pl javax/jaxb-ri/runtime/impl,jakarta/jaxb-ri/runtime/impl,jakarta/jaxb-ri/xjc -am
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  javapackages-bootstrap
-BuildRequires:  libxml2
 BuildRequires:  mvn(com.github.relaxng:relaxngDatatype)
 BuildRequires:  mvn(com.sun.activation:jakarta.activation)
+BuildRequires:  mvn(com.sun.xml.dtd-parser:dtd-parser)
 BuildRequires:  mvn(com.sun.xml.fastinfoset:FastInfoset)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api:2)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(net.java.dev.msv:xsdlib)
 BuildRequires:  mvn(org.apache.ant:ant)
-BuildRequires:  mvn(org.apache.ant:ant-junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-failsafe-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-api)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-impl)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
@@ -114,11 +102,11 @@ the JAXB reference implementation.
 
 %package tools
 Version:        %{jakarta_version}
-Summary:        Schema parsers and typed XML writer compiler
+Summary:        XML Schema compiler and parsers for JAXB
 
 %description tools
-Parsers for Relax NG and XML Schema and the compiler that generates
-Java interfaces for the typed XML writer.
+XJC compiles XML schemas into Java classes. This package also includes
+the Relax NG and XML Schema parsers and the typed XML writer compiler.
 
 %prep
 %autosetup -c -a 1
@@ -128,21 +116,6 @@ mv jaxb-ri-%{javax_version}-RI javax
 mv jaxb-ri-%{jakarta_version}-RI jakarta
 mv jaxb-istack-commons-%{istack_version} old
 mv jaxb-istack-commons-%{jakarta_istack_version} current
-
-# XMLUnit tests need JAXB. JavaParser builds via Parsson, the Maven
-# Assembly Plugin, Modello and XMLUnit. Use only the two test libraries
-# from bootstrap metadata, leaving Maven and its plugins on maven-local.
-mkdir -p target/data/xmvn target/cycle-deps
-{
-    echo '<metadata><artifacts>'
-    xmllint --xpath '/metadata/artifacts/artifact[
-        (groupId="org.xmlunit" and artifactId="xmlunit-core") or
-        (groupId="com.github.javaparser" and artifactId="javaparser-core")]' \
-        %{_datadir}/javapackages-bootstrap/maven-metadata/javapackages-bootstrap.xml
-    echo '</artifacts></metadata>'
-} > target/cycle-deps/cycle.xml
-sed "s@%{_datadir}/javapackages-bootstrap/maven-metadata@$PWD/target/cycle-deps@" \
-    %{_datadir}/xmvn/configuration.xml > target/data/xmvn/configuration.xml
 
 # CodeModel builds the iStack plugin which generates JAXB 4 sources.
 # Reactor order provides both tools without an installed copy of JAXB.
@@ -216,24 +189,8 @@ done
 sed -i 's/zipFile = new ZipFile(artifact.getPath().toFile())/zipFile = new ZipFile(artifact.getFile())/' \
     $istack/maven-plugin/src/main/java/com/sun/istack/maven/MetainfServicesCompilerMojo.java
 
-# Use the current parser API to check CodeModel's generated initializer.
-%pom_change_dep com.google.code.javaparser:javaparser com.github.javaparser:javaparser-core:any:test $ri/codemodel/codemodel
-sed -i -e 's/import japa.parser.JavaParser;/import com.github.javaparser.StaticJavaParser;/' \
-    -e 's/import japa.parser.ast/import com.github.javaparser.ast/' \
-    -e 's/JavaParser.parse(bis, encoding)/StaticJavaParser.parse(bis, java.nio.charset.Charset.forName(encoding))/' \
-    $ri/codemodel/codemodel/src/test/java/com/sun/codemodel/tests/JDefinedClassInstanceInitTest.java
-# Compare the parsed XML through XMLUnit's core API.
-%pom_change_dep xmlunit:xmlunit org.xmlunit:xmlunit-core:any:test $ri/external/rngom
-sed -i -e 's/import org.custommonkey.xmlunit.XMLAssert;/import org.xmlunit.builder.DiffBuilder;/' \
-    -e 's/XMLAssert.assertXMLEqual(input, output);/assertFalse(DiffBuilder.compare(new javax.xml.transform.stream.StreamSource(input)).withTest(new javax.xml.transform.stream.StreamSource(output)).checkForSimilar().build().hasDifferences());/' \
-    $ri/external/rngom/src/test/java/com/sun/tools/rngom/digested/DXMLPrinterTest.java
-
-# The full Activation module supplies both the API and the registries.
-# Keep just that module on the JAXB 2 test module path.
-%pom_xpath_inject 'pom:plugin[pom:artifactId="maven-surefire-plugin"]/pom:configuration' '
-  <classpathDependencyExcludes>
-    <classpathDependencyExclude>jakarta.activation:jakarta.activation-api</classpathDependencyExclude>
-  </classpathDependencyExcludes>' javax/jaxb-ri/runtime/impl
+# XJC's Ant tests copy a private set of libraries into the build tree.
+%pom_remove_plugin :maven-dependency-plugin $ri/xjc
 
 # The parent coordinates have changed group, but share file names.
 for module in jaxb-bom-ext jaxb-parent jaxb-runtime-parent jaxb-txw-parent; do
@@ -254,8 +211,10 @@ done
 %mvn_package com.sun.istack:istack-commons-maven-plugin plugin
 %mvn_package com.sun.istack:*:*::%{istack_version} istack
 %mvn_package com.sun.istack:*:*::%{jakarta_istack_version} jakarta-istack
+%mvn_package :codemodel-annotation-compiler codemodel
 %mvn_package :codemodel codemodel
 %mvn_package :jaxb-codemodel-parent codemodel
+%mvn_package :jaxb-xjc tools
 %mvn_package :rngom tools
 %mvn_package :xsom tools
 %mvn_package :relaxng-datatype tools
