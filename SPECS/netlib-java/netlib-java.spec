@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           netlib-java
+Version:        3.0.4
+Release:        %autorelease
+Summary:        BLAS, LAPACK and ARPACK interfaces for the JVM
+License:        MIT
+URL:            https://github.com/luhenry/netlib
+VCS:            git:https://github.com/luhenry/netlib.git
+#!RemoteAsset:  sha256:cd5334c511a6869e43703023a416ff633b21a04687beec83d5bc8f3cf7881d84
+Source0:        https://codeload.github.com/luhenry/netlib/tar.gz/refs/tags/v%{version}#/netlib-java-%{version}.tar.gz
+Patch0:         2000-load-system-jni.patch
+Patch1:         2001-return-on-missing-symbols.patch
+BuildSystem:    maven
+BuildOption(build):  -j -f
+
+BuildRequires:  gcc
+BuildRequires:  java-devel
+BuildRequires:  maven-local
+BuildRequires:  mvn(net.sourceforge.f2j:arpack_combined_all)
+BuildRequires:  python3
+
+# The JNI libraries discover these optional backends with dlopen.
+Recommends:     arpack-ng%{?_isa}
+Recommends:     lapack%{?_isa}
+
+%description
+Netlib provides Java implementations of the BLAS, LAPACK and ARPACK
+numerical routines and JNI bridges for the corresponding system libraries.
+It falls back to Java when the native backend is unavailable.
+
+%prep
+%autosetup -n netlib-%{version} -N
+sed -i 's/[[:blank:]]*$//' generator.py
+%autopatch -p1
+%pom_disable_module benchmarks
+%pom_xpath_remove "pom:dependency[pom:scope='test']" blas lapack arpack
+%pom_remove_plugin :maven-surefire-plugin
+%pom_remove_plugin :maven-source-plugin
+%pom_remove_plugin :maven-javadoc-plugin
+%pom_remove_plugin :maven-gpg-plugin
+%pom_remove_plugin :jacoco-maven-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
+
+# Build JNI only for the RPM target, outside the Java archives.
+%pom_remove_plugin :maven-antrun-plugin . blas lapack arpack
+%pom_remove_plugin :maven-resources-plugin
+
+%build -a
+for module in blas lapack arpack; do
+    python3 generator.py "$module" > "$module/src/main/native/jni.c"
+    %{__cc} %{build_cflags} -fPIC -shared %{build_ldflags} \
+        -I%{java_home}/include -I%{java_home}/include/linux -I"$module/target/include" \
+        "$module/src/main/native/jni.c" -ldl -o "libnetlib${module}jni.so"
+done
+
+%install -a
+install -Dpm 0755 -t %{buildroot}%{_libdir} libnetlib*jni.so
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE
+%{_libdir}/libnetlibblasjni.so
+%{_libdir}/libnetliblapackjni.so
+%{_libdir}/libnetlibarpackjni.so
+
+%changelog
+%autochangelog
