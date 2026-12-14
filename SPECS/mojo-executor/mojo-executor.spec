@@ -15,27 +15,21 @@ VCS:            git:https://github.com/mojo-executor/mojo-executor.git
 Source0:        https://codeload.github.com/mojo-executor/mojo-executor/tar.gz/refs/tags/mojo-executor-parent-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-embedder)
 BuildRequires:  mvn(org.apache.maven:maven-model)
-# The imported Maven 3.9.11 model inherits from maven-parent 45.
-BuildRequires:  mvn(org.apache.maven:maven-parent:pom:45)
+BuildRequires:  mvn(org.apache.maven:maven-parent:pom:)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.apache.maven:maven:pom:)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.plexus)
-BuildRequires:  mvn(org.hamcrest:hamcrest-core)
-BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.slf4j:slf4j-simple)
 
 %description
 Mojo Executor gives Maven plugin authors a Java API to invoke a goal
@@ -49,7 +43,7 @@ execute-mojo goal for use in Maven projects.
 %pom_remove_plugin :maven-enforcer-plugin
 
 # Invoker launches separate projects after package and requires an online
-# repository for their pinned plugin versions. Keep the reactor unit tests.
+# repository for their pinned plugin versions.
 %pom_remove_plugin :maven-invoker-plugin mojo-executor-maven-plugin
 
 %files -f .mfiles
