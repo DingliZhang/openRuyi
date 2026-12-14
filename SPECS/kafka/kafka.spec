@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Hive uses the test classifier even when the client suite is not run.
+%bcond tests 0
+
 Name:           kafka
 Version:        3.9.1
 Release:        %autorelease
@@ -20,9 +23,13 @@ Patch1001:      1001-stabilize-compressed-record-test-data.patch
 Patch1002:      1002-prepare-responses-before-consumer-starts.patch
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -i -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8 -Djvm=%{_jvmdir}/java-21-openjdk/bin/java
+BuildOption(build):  -i -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
+%if %{with tests}
+BuildOption(build):  -Djvm=%{_jvmdir}/java-21-openjdk/bin/java
+%else
+BuildOption(build):  -DskipTests
+%endif
 
-BuildRequires:  java-21-openjdk-headless
 BuildRequires:  maven-local
 BuildRequires:  mvn(ch.qos.reload4j:reload4j)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
@@ -30,13 +37,11 @@ BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jdk8)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(io.opentelemetry.proto:opentelemetry-proto)
-BuildRequires:  mvn(net.bytebuddy:byte-buddy-agent)
 BuildRequires:  mvn(net.jqwik:jqwik-api)
 BuildRequires:  mvn(net.sourceforge.argparse4j:argparse4j)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.bitbucket.b_c:jose4j)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
@@ -47,6 +52,11 @@ BuildRequires:  mvn(org.mockito:mockito-junit-jupiter)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.slf4j:slf4j-reload4j)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
+%if %{with tests}
+BuildRequires:  java-21-openjdk-headless
+BuildRequires:  mvn(net.bytebuddy:byte-buddy-agent)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
+%endif
 
 %description
 Apache Kafka provides a distributed event streaming platform. This
@@ -180,6 +190,7 @@ VERSION
 cp -p LICENSE NOTICE clients/src/main/resources/
 cp -p LICENSE NOTICE clients/src/test/resources/
 
+%if %{with tests}
 # DIGEST-MD5 uses the reverse name on the server and the connect name on
 # the client. Make the loopback address resolve to localhost on both ends.
 echo "127.0.0.1 localhost localhost.localdomain $(uname -n)" > clients/test.hosts
@@ -205,13 +216,14 @@ echo "::1 localhost localhost6" >> clients/test.hosts
       --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED
     </argLine>
   </configuration>
-  <!-- Use fresh forks for the million-partition assignments and for
-       consumers that can leave polling threads alive after the tests. -->
+  <!-- Run the memory-intensive fetch and assignment tests and consumers
+       with long-lived polling threads in separate JVMs. -->
   <executions>
     <execution>
       <id>default-test</id>
       <configuration>
         <excludes>
+          <exclude>**/FetcherTest.java</exclude>
           <exclude>**/KafkaConsumerTest.java</exclude>
           <exclude>**/KafkaShareConsumerMetricsTest.java</exclude>
           <exclude>**/StickyAssignorTest.java</exclude>
@@ -224,6 +236,7 @@ echo "::1 localhost localhost6" >> clients/test.hosts
       <goals><goal>test</goal></goals>
       <configuration>
         <includes>
+          <include>**/FetcherTest.java</include>
           <include>**/KafkaConsumerTest.java</include>
           <include>**/KafkaShareConsumerMetricsTest.java</include>
           <include>**/StickyAssignorTest.java</include>
@@ -233,6 +246,7 @@ echo "::1 localhost localhost6" >> clients/test.hosts
       </configuration>
     </execution>
   </executions>'
+%endif
 %pom_add_plugin :maven-jar-plugin clients '
   <executions>
     <execution>
