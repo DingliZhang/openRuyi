@@ -17,19 +17,33 @@ VCS:            git:https://github.com/apache/hbase.git
 #!RemoteAsset:  sha256:c452b472439cc254925e42876b510d942af2fdcbf925c70eec9e1506d2c77374
 Source0:        https://downloads.apache.org/hbase/%{version}/hbase-%{version}-src.tar.gz
 Source1:        hbase-launcher
+# Published web assets corresponding to the versions in the HBase POM.
+#!RemoteAsset:  sha256:38cee936dbd80138de6775683149f22e9226fc2d654392337a921f53000c789e
+Source2:        https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.3.tgz
+#!RemoteAsset:  sha256:68a9f787516da47c680e09c187bcbac4536b6f85d90eb882844e12919e583f53
+Source3:        https://registry.npmjs.org/jquery/-/jquery-3.7.1.tgz
+#!RemoteAsset:  sha256:7912803370541218cfc9a27d9715c929a1b5dc524635b92e1ff5143b6ee3e2d1
+Source4:        https://registry.npmjs.org/tablesorter/-/tablesorter-2.32.0.tgz
+#!RemoteAsset:  sha256:b40db48b6aac0ae9c08d77ac1a540a8d70b820136395798c088f07770e9457a1
+Source5:        https://registry.npmjs.org/vega/-/vega-5.32.0.tgz
+#!RemoteAsset:  sha256:ecf1ee709c2bac9e0a4ead6908114b05b62c71493e10a8a4308109bb070f8eb1
+Source6:        https://registry.npmjs.org/vega-embed/-/vega-embed-6.29.0.tgz
+#!RemoteAsset:  sha256:e4cbfdd8f6f1abe381c59cd558fd6a559c12b1496bfdf2e0c3295263a40fe4da
+Source7:        https://registry.npmjs.org/vega-lite/-/vega-lite-5.23.0.tgz
 BuildArch:      noarch
 BuildSystem:    maven
-# Compile test fixtures required by the shaded testing utility and consumers.
-BuildOption(build):  -j -G assembly:single -- -Dhadoop.profile=3.0 -Dhadoop-three.version=%{hadoop_version} -DskipTests -Dos.detected.classifier=linux-%{_arch} -pl :hbase-assembly,:hbase-shaded-testing-util -am
+BuildOption(build):  -j -f -G assembly:single -- -Dhadoop.profile=3.0 -Dhadoop-three.version=%{hadoop_version} -Dos.detected.classifier=linux-%{_arch} -pl :hbase-assembly -am
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf2-compiler
 BuildRequires:  protobuf-devel
 BuildRequires:  mvn(at.yawk.lz4:lz4-java)
+BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
 BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations)
@@ -39,22 +53,24 @@ BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
 BuildRequires:  mvn(com.lmax:disruptor)
 BuildRequires:  mvn(com.sun.activation:javax.activation)
-BuildRequires:  mvn(com.sun.xml.ws:jaxws-rt)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(io.airlift:aircompressor)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core:3.2.6)
+BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-bom:pom:)
+BuildRequires:  mvn(jakarta.el:jakarta.el-api)
 BuildRequires:  mvn(javax.activation:javax.activation-api)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(javax.servlet.jsp:javax.servlet.jsp-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(javax.xml.bind:jaxb-api)
 BuildRequires:  mvn(jline:jline)
-BuildRequires:  mvn(net.revelc.code:warbucks-maven-plugin)
+BuildRequires:  mvn(net.spy:spymemcached)
 BuildRequires:  mvn(org.agrona:agrona)
-BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(org.apache.avro:avro:1.11.5)
 BuildRequires:  mvn(org.apache.commons:commons-crypto)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
@@ -62,17 +78,14 @@ BuildRequires:  mvn(org.apache.commons:commons-math3)
 BuildRequires:  mvn(org.apache.curator:curator-client)
 BuildRequires:  mvn(org.apache.curator:curator-framework)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-annotations)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-auth)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-common::tests:)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs::tests:)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-minicluster)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-minikdc)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jackson-jaxrs-json-provider)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jersey)
@@ -97,25 +110,23 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper)
 BuildRequires:  mvn(org.apache.yetus:audience-annotations)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
+BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(org.codehaus.jettison:jettison)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
-BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.jruby.joni:joni)
 BuildRequires:  mvn(org.jruby:jruby-complete)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
-BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.4)
-BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.slf4j:jcl-over-slf4j)
 BuildRequires:  mvn(org.slf4j:jul-to-slf4j)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 
 Requires:       java-headless
+Requires:       mvn(org.jruby:jruby-complete)
 
 %description
 Apache HBase provides random, real-time read and write access to large
@@ -141,6 +152,63 @@ their own Hadoop libraries.
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :spotbugs-maven-plugin
 %pom_remove_plugin -r :spotless-maven-plugin
+%pom_remove_plugin -r :warbucks-maven-plugin
+# RSGroup is activated by a profile outside the default module list.
+%pom_remove_plugin :warbucks-maven-plugin hbase-rsgroup
+%pom_remove_plugin :maven-checkstyle-plugin hbase-rsgroup
+%pom_remove_plugin -r :maven-surefire-plugin
+# The upstream timestamp goal supplies the copyright year for NOTICE files.
+%pom_remove_plugin :buildnumber-maven-plugin
+year=$(date -u -r NOTICE.txt +%%Y)
+%pom_xpath_inject pom:project/pom:properties "<build.year>$year</build.year>"
+
+# hbase-openssl contains no code. Include its runtime library directly.
+%pom_disable_module hbase-extensions
+%pom_change_dep :hbase-openssl org.apache.hbase.thirdparty:hbase-shaded-netty-tcnative hbase-assembly
+# Tracing is opt-in. The launcher supports OPENTELEMETRY_JAVAAGENT_PATH.
+%pom_remove_dep io.opentelemetry.javaagent:opentelemetry-javaagent hbase-assembly
+
+# The assembly pulls in HBase's integration suites and their test tools.
+# Only RESTApiClusterManager in hbase-it imports javax.xml.ws.
+%pom_disable_module hbase-it
+%pom_disable_module hbase-testing-util
+%pom_xpath_remove "pom:modules/pom:module[contains(.,'testing-util') or contains(.,'check-invariants')]" hbase-shaded
+%pom_xpath_remove "pom:dependency[pom:type='test-jar' or pom:artifactId='hbase-testing-util' or pom:artifactId='jaxws-rt' or starts-with(pom:groupId,'org.junit.') or pom:groupId='org.hamcrest' or pom:groupId='org.mockito']" hbase-assembly
+%pom_remove_dep -r org.apache.hadoop:hadoop-minikdc
+%pom_remove_dep -r org.apache.hadoop:hadoop-minicluster
+%pom_xpath_remove -r "pom:dependencies/pom:dependency[pom:scope='test']"
+%pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" hbase-rsgroup
+%pom_remove_dep :junit-bom
+%pom_remove_dep :mockito-bom
+sed -i '/This is only necessary until maven fixes/,/<\/fileSets>/{ /<\/fileSets>/!d; }' \
+    hbase-assembly/src/main/assembly/{client-components,components}.xml
+# The performance and load test commands live in the omitted test JARs.
+sed -i -e '/^  echo "  pe /d' -e '/^  echo "  ltt /d' \
+    -e '/^elif .* = "pe" /,/HBASE_LTT_OPTS/d' bin/hbase
+
+# SpotBugs provides the edu.umd.cs.findbugs.annotations API.
+%pom_change_dep -r com.github.stephenc.findbugs:findbugs-annotations com.github.spotbugs:spotbugs-annotations:any . hbase-rsgroup
+
+# Supply the same UI assets that the upstream build extracts from WebJars.
+%pom_xpath_remove "pom:execution[starts-with(pom:id,'unpack-ui-resources-')]" hbase-server
+static=hbase-server/src/main/resources/hbase-webapps/static
+mkdir -p "$static"/{js,css}
+tar -xOf %{SOURCE2} package/dist/js/bootstrap.bundle.min.js > "$static/js/bootstrap.bundle.min.js"
+tar -xOf %{SOURCE2} package/dist/css/bootstrap.min.css > "$static/css/bootstrap.min.css"
+tar -xOf %{SOURCE3} package/dist/jquery.min.js > "$static/js/jquery.min.js"
+tar -xOf %{SOURCE4} package/dist/js/jquery.tablesorter.min.js > "$static/js/jquery.tablesorter.min.js"
+tar -xOf %{SOURCE4} package/dist/js/parsers/parser-date-iso8601.min.js > "$static/js/parser-date-iso8601.min.js"
+tar -xOf %{SOURCE5} package/build/vega.min.js > "$static/js/vega.min.js"
+tar -xOf %{SOURCE6} package/build/vega-embed.min.js > "$static/js/vega-embed.min.js"
+tar -xOf %{SOURCE7} package/build/vega-lite.min.js > "$static/js/vega-lite.min.js"
+
+mkdir web-licenses
+tar -xOf %{SOURCE2} package/LICENSE > web-licenses/bootstrap
+tar -xOf %{SOURCE3} package/LICENSE.txt > web-licenses/jquery
+tar -xOf %{SOURCE4} package/README.md > web-licenses/tablesorter
+tar -xOf %{SOURCE5} package/LICENSE > web-licenses/vega
+tar -xOf %{SOURCE6} package/LICENSE > web-licenses/vega-embed
+tar -xOf %{SOURCE7} package/LICENSE > web-licenses/vega-lite
 
 # Use the installed compilers for both protobuf API generations.
 %pom_xpath_remove "pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']"
@@ -151,7 +219,6 @@ their own Hadoop libraries.
 
 %build -p
 export JAVA_HOME=%{java_home}
-%mvn_package 'org.apache.hbase:*:jar:tests:' __default
 %mvn_package :hbase-shaded-client shaded-client
 %mvn_package :hbase-shaded-client-byo-hadoop shaded-client
 
@@ -172,7 +239,7 @@ install -m 0755 hbase-launcher %{buildroot}%{_bindir}/hbase
 
 %files -f .mfiles
 %doc README.md
-%license LICENSE.txt NOTICE.txt
+%license LICENSE.txt NOTICE.txt web-licenses/
 %config(noreplace) %{_sysconfdir}/hbase/
 %{_bindir}/hbase
 %{hbase_home}/
