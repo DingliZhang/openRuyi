@@ -238,6 +238,10 @@ sed -i 's|<project xmlns:pom=|<project xmlns=|' hadoop-yarn-project/hadoop-yarn/
 # The HBase adapter builds against released Hadoop and HBase RPMs.
 %pom_xpath_set pom:properties/pom:hbase.version %{hbase_version} hadoop-project
 %else
+# Only the JVM component of JNI is required by the native libraries.
+sed -i 's/find_package(JNI REQUIRED)/find_package(JNI REQUIRED COMPONENTS JVM)/' \
+    hadoop-common-project/hadoop-common/HadoopJNI.cmake
+
 # dist-copynativelibs only installs libhdfs and libhdfspp. The standalone
 # C++ examples, tools and tests are not part of the Hadoop distribution.
 %pom_xpath_inject "pom:execution[pom:id='cmake-compile']/pom:configuration/pom:vars" '<BUILD_TESTING>OFF</BUILD_TESTING><HDFSPP_LIBRARY_ONLY>ON</HDFSPP_LIBRARY_ONLY>' hadoop-hdfs-project/hadoop-hdfs-native-client
