@@ -1,0 +1,110 @@
+Build the REPL and script runner without the standalone BSP server
+
+Status: openRuyi packaging choice for Spark Connect
+Upstream: https://github.com/com-lihaoyi/Ammonite/tree/3.0.9/amm
+
+Keep the ordinary runner and interpreter initialization intact. Remove the
+BSP-only command switch with its handler so unavailable functionality is
+not advertised. Remove imports for the build-time cycle checker.
+
+--- a/amm/src/main/scala/ammonite/AmmoniteMain.scala
++++ b/amm/src/main/scala/ammonite/AmmoniteMain.scala
+@@ -2,19 +2,8 @@
+
+ import java.io.{InputStream, OutputStream, PrintStream}
+
+-import ammonite.compiler.DefaultCodeWrapper
+-import ammonite.compiler.iface.CompilerBuilder
+-import ammonite.interp.PredefInitialization
+-import ammonite.interp.script.AmmoniteBuildServer
+ import ammonite.main._
+-import ammonite.util.Util.newLine
+ import ammonite.util._
+-
+-import scala.concurrent.Await
+-import scala.concurrent.duration.Duration
+-
+-// needed to support deprecated Main.main
+-import acyclic.skipped
+
+ object AmmoniteMain {
+
+@@ -54,22 +43,7 @@
+         printErr.println(msg)
+         false
+       case Right(cliConfig) =>
+-        if (cliConfig.core.bsp.value) {
+-          val buildServer = new AmmoniteBuildServer(
+-            ammonite.compiler.CompilerBuilder(),
+-            ammonite.compiler.Parsers,
+-            ammonite.compiler.DefaultCodeWrapper,
+-            initialScripts = cliConfig.rest.value.map(os.Path(_)),
+-            initialImports = PredefInitialization.initBridges(
+-              Seq("ammonite.interp.api.InterpBridge" -> "interp")
+-            ) ++ AmmoniteBuildServer.defaultImports
+-          )
+-          printErr.println("Starting BSP server")
+-          val (launcher, shutdownFuture) = AmmoniteBuildServer.start(buildServer)
+-          Await.result(shutdownFuture, Duration.Inf)
+-          printErr.println("BSP server done")
+-          true
+-        } else if (cliConfig.core.showVersion.value) {
++        if (cliConfig.core.showVersion.value) {
+           printOut.println(customName)
+           true
+         } else {
+--- a/amm/src/main/scala/ammonite/Main.scala
++++ b/amm/src/main/scala/ammonite/Main.scala
+@@ -7,7 +7,6 @@
+ import ammonite.compiler.{CodeClassWrapper, DefaultCodeWrapper}
+ import ammonite.compiler.iface.{CodeWrapper, CompilerBuilder, Parser}
+ import ammonite.interp.{Watchable, Interpreter, PredefInitialization}
+-import ammonite.interp.script.AmmoniteBuildServer
+ import ammonite.runtime.{Frame, Storage}
+ import ammonite.main._
+ import ammonite.repl.{FrontEndAPIImpl, Repl}
+@@ -17,11 +16,6 @@
+ import scala.annotation.tailrec
+ import ammonite.runtime.ImportHook
+ import coursierapi.Dependency
+-import scala.concurrent.Await
+-import scala.concurrent.duration.Duration
+-
+-// needed to support deprecated Main.main
+-import acyclic.skipped
+
+ /**
+  * Contains the various entry points to the Ammonite REPL.
+--- a/amm/src/main/scala/ammonite/MainRunner.scala
++++ b/amm/src/main/scala/ammonite/MainRunner.scala
+@@ -6,7 +6,6 @@
+
+ import ammonite.compiler.iface.{CodeWrapper, CompilerBuilder, Parser}
+ import ammonite.compiler.{CodeClassWrapper, DefaultCodeWrapper}
+-import ammonite.interp.script.AmmoniteBuildServer
+ import ammonite.interp.{Interpreter, PredefInitialization, Watchable}
+ import ammonite.main._
+ import ammonite.runtime.{Frame, ImportHook, Storage}
+@@ -15,11 +14,6 @@
+ import coursierapi.Dependency
+ import ammonite.repl.Repl
+ import scala.annotation.tailrec
+-import scala.concurrent.Await
+-import scala.concurrent.duration.Duration
+-
+-// needed to support deprecated Main.main
+-import acyclic.skipped
+
+ /**
+  * Bundles together:
+--- a/amm/src/main/scala/ammonite/main/Config.scala
++++ b/amm/src/main/scala/ammonite/main/Config.scala
+@@ -30,8 +30,6 @@
+         doc = "Watch and re-run your scripts when they change"
+       )
+       watch: Flag,
+-      @arg(doc = "Run a BSP server against the passed scripts")
+-      bsp: Flag,
+       @arg(
+         short = 'c',
+         doc = "Pass in code to be run immediately in the REPL"
