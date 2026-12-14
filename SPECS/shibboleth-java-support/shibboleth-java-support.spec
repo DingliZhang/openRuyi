@@ -11,8 +11,9 @@ Summary:        Shared Java utilities for Shibboleth and OpenSAML
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://codeberg.org/Shibboleth/java-support
 VCS:            git:https://codeberg.org/Shibboleth/java-support.git
-#!RemoteAsset:  sha256:5c6431c735fcfcaa0b1464da7f3cb8335a9d37ce5ae576ee9ac2ad80a1d22c46
-Source0:        https://codeberg.org/Shibboleth/java-support/archive/%{version}.tar.gz#/java-support-%{version}.tar.gz
+# The mirror tag matches the upstream Codeberg tree.
+#!RemoteAsset:  sha256:336f4867292b8690175d16add76d9bd4dfce1b9d58fae99305cf35fd01e71cdc
+Source0:        https://codeload.github.com/unofficial-shibboleth-mirror/java-support/tar.gz/refs/tags/%{version}#/java-support-%{version}.tar.gz
 Patch2001:      2001-forward-servlet-api-calls.patch
 BuildArch:      noarch
 BuildSystem:    maven
@@ -38,7 +39,7 @@ Common XML, HTTP, security, component lifecycle and collection utilities
 for Shibboleth applications and the OpenSAML libraries.
 
 %prep
-%autosetup -p1 -n java-support
+%autosetup -p1 -n java-support-%{version}
 %pom_remove_parent
 %pom_xpath_remove pom:repositories
 %pom_xpath_remove "pom:dependency[pom:scope='test' or pom:groupId='ch.qos.logback']"
