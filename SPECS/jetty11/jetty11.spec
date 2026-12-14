@@ -15,7 +15,8 @@ VCS:            git:https://github.com/jetty/jetty.project.git
 Source0:        https://codeload.github.com/jetty/jetty.project/tar.gz/refs/tags/jetty-%{version}#/jetty.project-jetty-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -f
+BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -69,7 +70,9 @@ for module in "${modules[@]}" jetty-alpn/jetty-alpn-client; do
 done
 
 # The distribution's Servlet 5 JAR exposes the jakarta.servlet module.
-%pom_change_dep -r org.eclipse.jetty.toolchain:jetty-jakarta-servlet-api jakarta.servlet:jakarta.servlet-api:any
+# The parent already manages the standard Servlet API.
+%pom_xpath_remove "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:artifactId='jetty-jakarta-servlet-api']"
+%pom_change_dep -r org.eclipse.jetty.toolchain:jetty-jakarta-servlet-api jakarta.servlet:jakarta.servlet-api
 sed -i 's/requires transitive jetty.servlet.api;/requires transitive jakarta.servlet;/' \
     jetty-{server,servlets}/src/main/java/module-info.java
 %pom_change_dep jakarta.activation:jakarta.activation-api ::2 jetty-jndi
