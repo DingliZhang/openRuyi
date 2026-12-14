@@ -19,6 +19,7 @@ BuildOption(build):  -j -f -- -DskipSBOM
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.sun.activation:jakarta.activation)
 BuildRequires:  mvn(com.sun.istack:istack-commons-maven-plugin)
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api)
 BuildRequires:  mvn(jakarta.persistence:jakarta.persistence-api)
