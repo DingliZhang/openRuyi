@@ -1,0 +1,62 @@
+--- a/reactor-core/src/main/java/reactor/core/publisher/Traces.java
++++ b/reactor-core/src/main/java/reactor/core/publisher/Traces.java
+@@ -25,3 +24,0 @@
+-import sun.misc.JavaLangAccess;
+-import sun.misc.SharedSecrets;
+-
+@@ -56 +52,0 @@
+-				Traces.class.getName() + "$SharedSecretsCallSiteSupplierFactory",
+@@ -59,2 +55 @@
+-		// find one available call-site supplier w.r.t. the jdk version to provide
+-		// linkage-compatibility between jdk 8 and 9+
++		// Use the public StackWalker API and keep the exception fallback.
+@@ -165,49 +159,0 @@
+-		}
+-	}
+-
+-	@SuppressWarnings("unused")
+-	static class SharedSecretsCallSiteSupplierFactory implements Supplier<Supplier<String>> {
+-
+-		@Override
+-		public Supplier<String> get() {
+-			return new TracingException();
+-		}
+-
+-		static class TracingException extends Throwable implements Supplier<String> {
+-
+-			static final JavaLangAccess javaLangAccess = SharedSecrets.getJavaLangAccess();
+-
+-			@Override
+-			public String get() {
+-				int stackTraceDepth = javaLangAccess.getStackTraceDepth(this);
+-
+-				StackTraceElement previousElement = null;
+-				// Skip get()
+-				for (int i = 2; i < stackTraceDepth; i++) {
+-					StackTraceElement e = javaLangAccess.getStackTraceElement(this, i);
+-
+-					String className = e.getClassName();
+-					if (isUserCode(className)) {
+-						StringBuilder sb = new StringBuilder();
+-
+-						if (previousElement != null) {
+-							sb.append("\t").append(previousElement.toString()).append("\n");
+-						}
+-						sb.append("\t").append(e.toString()).append("\n");
+-						return sb.toString();
+-					}
+-					else {
+-						if (!full && e.getLineNumber() <= 1) {
+-							continue;
+-						}
+-
+-						String classAndMethod = className + "." + e.getMethodName();
+-						if (!full && shouldSanitize(classAndMethod)) {
+-							continue;
+-						}
+-						previousElement = e;
+-					}
+-				}
+-
+-				return "";
+-			}
