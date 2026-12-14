@@ -1,0 +1,39 @@
+Use the SSH agent support built into the system JSch library
+
+--- a/src/java/org/apache/ivy/plugins/repository/ssh/SshCache.java
++++ b/src/java/org/apache/ivy/plugins/repository/ssh/SshCache.java
+@@ -39,9 +39,8 @@
+ import com.jcraft.jsch.Session;
+ import com.jcraft.jsch.UIKeyboardInteractive;
+ import com.jcraft.jsch.UserInfo;
+-import com.jcraft.jsch.agentproxy.Connector;
+-import com.jcraft.jsch.agentproxy.ConnectorFactory;
+-import com.jcraft.jsch.agentproxy.RemoteIdentityRepository;
++import com.jcraft.jsch.AgentIdentityRepository;
++import com.jcraft.jsch.SSHAgentConnector;
+
+ /**
+  * a class to cache SSH Connections and Channel for the SSH Repository each session is defined by
+@@ -295,7 +294,7 @@
+     }
+
+     /**
+-     * Attempts to connect to a local SSH agent (using either UNIX sockets or PuTTY's Pageant)
++     * Attempts to connect to a local SSH agent over a UNIX socket
+      *
+      * @param jsch
+      *            Connection to be attached to an available local agent
+@@ -303,8 +302,11 @@
+      */
+     private boolean attemptAgentUse(JSch jsch) {
+         try {
+-            Connector con = ConnectorFactory.getDefault().createConnector();
+-            jsch.setIdentityRepository(new RemoteIdentityRepository(con));
++            SSHAgentConnector con = new SSHAgentConnector();
++            if (!con.isAvailable()) {
++                return false;
++            }
++            jsch.setIdentityRepository(new AgentIdentityRepository(con));
+             return true;
+         } catch (Exception e) {
+             Message.verbose(":: SSH :: Failure connecting to agent :: " + e.toString());
