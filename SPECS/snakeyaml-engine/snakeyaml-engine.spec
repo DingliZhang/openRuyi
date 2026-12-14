@@ -29,6 +29,8 @@ supports custom schemas, low-level events and node representations.
 %prep
 %autosetup -n %{name}-%{name}-%{version}
 %pom_xpath_remove "pom:dependency[pom:scope='test']"
+# Surefire resolves the test engine even when Maven skips the tests.
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:dependencies"
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :formatter-maven-plugin
 %pom_remove_plugin :license-maven-plugin
