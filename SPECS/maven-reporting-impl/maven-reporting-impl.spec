@@ -18,6 +18,7 @@ BuildSystem:    maven
 BuildOption(build):  -j -f -- -DjavaVersion=8
 
 BuildRequires:  maven-local
+BuildRequires:  unzip
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
