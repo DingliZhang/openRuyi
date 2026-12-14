@@ -1,0 +1,70 @@
+Use the distribution Nashorn engine for partition expressions
+
+Status: downstream
+Upstream: https://github.com/apache/hive/tree/rel/release-4.2.1/ql
+
+The two filter paths request Nashorn compatibility mode from GraalJS.
+Use the standalone engine directly, retaining the bindings and exception
+handling. Expressions can access the supplied objects without importing
+arbitrary Java classes.
+
+--- a/ql/src/java/org/apache/hadoop/hive/ql/metadata/PartitionTree.java
++++ b/ql/src/java/org/apache/hadoop/hive/ql/metadata/PartitionTree.java
+@@ -17,7 +17,6 @@
+  */
+ package org.apache.hadoop.hive.ql.metadata;
+
+-import com.oracle.truffle.js.scriptengine.GraalJSScriptEngine;
+ import org.apache.hadoop.hive.metastore.api.AlreadyExistsException;
+ import org.apache.hadoop.hive.metastore.api.GetPartitionsFilterSpec;
+ import org.apache.hadoop.hive.metastore.api.GetPartitionsRequest;
+@@ -29,8 +28,9 @@
+ import org.apache.hadoop.hive.metastore.api.PartitionFilterMode;
+ import org.apache.hadoop.hive.metastore.api.PartitionListComposingSpec;
+ import org.apache.hadoop.hive.metastore.api.PartitionSpec;
+-import org.graalvm.polyglot.Context;
+-
++import org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory;
++
++import javax.script.ScriptEngine;
+ import javax.script.ScriptException;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+@@ -47,6 +47,11 @@
+  * via references.
+  */
+ final class PartitionTree {
++
++  private static ScriptEngine newFilterEngine() {
++    // Expressions use the supplied partition bindings without class lookup.
++    return new NashornScriptEngineFactory().getScriptEngine(name -> false);
++  }
+   private Map<String, org.apache.hadoop.hive.metastore.api.Partition> parts = new LinkedHashMap<>();
+   private final org.apache.hadoop.hive.metastore.api.Table tTable;
+
+@@ -254,10 +259,8 @@
+       return new ArrayList<>(parts.values());
+     }
+     List<Partition> result = new ArrayList<>();
+-    try (GraalJSScriptEngine se = GraalJSScriptEngine.create(null,
+-            Context.newBuilder().allowExperimentalOptions(true)
+-                    .option("js.nashorn-compat", "true")
+-                    .allowAllAccess(true))) {
++    {
++      ScriptEngine se = newFilterEngine();
+       for (Map.Entry<String, Partition> entry : parts.entrySet()) {
+         se.put("partitionName", entry.getKey());
+         se.put("values", entry.getValue().getValues());
+@@ -306,10 +309,8 @@
+           matches = filterSpec.getFilters().stream().anyMatch(str -> entry.getValue().getValues().contains(str));
+           break;
+         case BY_EXPR:
+-          try (GraalJSScriptEngine se = GraalJSScriptEngine.create(null,
+-                  Context.newBuilder().allowExperimentalOptions(true)
+-                          .option("js.nashorn-compat", "true")
+-                          .allowAllAccess(true))) {
++          {
++            ScriptEngine se = newFilterEngine();
+             for (String filter : filterSpec.getFilters()) {
+               try {
+                 se.put("partition", partition);
