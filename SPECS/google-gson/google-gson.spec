@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Maven Resolver uses Gson to decode HTTP error responses.
+%bcond bootstrap 1
+
 Name:           google-gson
 Version:        2.13.2
 Release:        %autorelease
@@ -14,18 +17,16 @@ VCS:            git:https://github.com/google/gson.git
 #!RemoteAsset:  sha256:cd766ae605d73e1a2f057fd4469f0b8bc0aa112140d11a817f599f68beefb168
 Source0:        https://codeload.github.com/google/gson/tar.gz/refs/tags/gson-parent-%{version}#/gson-gson-parent-%{version}.tar.gz
 BuildArch:      noarch
-BuildSystem:    maven
-BuildOption(build):  -j
 
+BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
-BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(com.google.guava:guava-testlib)
-BuildRequires:  mvn(com.google.truth:truth)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
+%endif
 
 %description
 Gson reads and writes JSON using Java objects. It supports generic types,
@@ -48,8 +49,7 @@ and other specialized uses of Gson.
 %pom_disable_module test-graal-native-image
 %pom_disable_module test-shrinker
 
-# Keep the Java 8 library target and JDK 17 tests without the Error Prone
-# compiler or the formatting and publication steps.
+# Compile the library without running Error Prone or the release plugins.
 %pom_remove_plugin :maven-compiler-plugin
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :spotless-maven-plugin
@@ -66,18 +66,23 @@ sed 's/${project.version}/%{version}/g' gson/src/main/java-templates/com/google/
 %pom_remove_plugin :copy-rename-maven-plugin gson
 %pom_remove_plugin :proguard-maven-plugin gson
 %pom_xpath_remove 'pom:execution[pom:id="post-obfuscate-class"]' gson
-%pom_xpath_inject pom:testExcludes '<exclude>**/EnumWithObfuscatedTest.java</exclude>' gson
-
-%build -p
+%if %{with bootstrap}
+%pom_remove_plugin -r :bnd-maven-plugin
+%pom_xpath_remove -rf pom:manifestFile
+%endif
 %mvn_package :gson-extras extras
 
-%build -a
+%build
+%mvn_build -j -f
+
+%install
+%mvn_install
 # Compile the upstream Java 9 descriptor separately from the Java 8 classes.
 javac --release 9 --module-version %{version} \
-    --module-path "$(xmvn-resolve com.google.errorprone:error_prone_annotations)" \
+    --module-path "$(%{?jpb_env} xmvn-resolve com.google.errorprone:error_prone_annotations)" \
     --patch-module com.google.gson=gson/target/classes \
     -d module-classes gson/src/main/java/module-info.java
-jar --update --file gson/target/gson-%{version}.jar --release 9 -C module-classes module-info.class
+jar --update --file %{buildroot}%{_javadir}/%{name}/gson.jar --release 9 -C module-classes module-info.class
 
 %files -f .mfiles
 %doc README.md CHANGELOG.md
