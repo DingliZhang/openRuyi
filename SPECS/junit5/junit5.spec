@@ -3,15 +3,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# Keep maven-local's build macros and launcher for the JUnit reactor.
-%if %{defined buildsystem_maven_generate_buildrequires}
-%undefine buildsystem_maven_conf
-%undefine buildsystem_maven_generate_buildrequires
-%undefine buildsystem_maven_build
-%undefine buildsystem_maven_install
-%endif
-%global jpb_env XDG_DATA_DIRS="$PWD/target/data"
-
 %global platform_version 1.14.2
 %global jte_version 3.2.1
 
@@ -58,8 +49,6 @@ Source16:       modules.list
 #!RemoteAsset:  sha256:4e3736a04d7056452ac99e2b989bdd3d86bda279b8ed3d466ac4ee242b0be3ea
 Source17:       https://codeload.github.com/casid/jte/tar.gz/refs/tags/%{jte_version}#/jte-%{jte_version}.tar.gz
 Source18:       JRE.java
-#!RemoteAsset:  sha256:9db6d3bde1bfd6a00c9ab99a2ad6e3674c90690257f1e0bb5ba3cdcb01cf96af
-Source19:       https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-testkit/%{platform_version}/junit-platform-testkit-%{platform_version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -68,8 +57,6 @@ BuildSystem:    maven
 BuildOption(build):  -j -f
 BuildOption(build):  -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 BuildRequires:  maven-local
-BuildRequires:  javapackages-bootstrap
-BuildRequires:  libxml2
 BuildRequires:  mvn(com.univocity:univocity-parsers)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apiguardian:apiguardian-api)
@@ -81,31 +68,10 @@ BuildRequires:  mvn(org.yaml:snakeyaml)
 JUnit Jupiter provides Java test APIs and execution, JUnit Platform discovers
 and launches tests, and JUnit Vintage executes existing JUnit 4 suites.
 
-%package testkit
-Summary:        JUnit Platform Test Kit for testing engine and launcher integrations
-
-%description testkit
-The JUnit Platform Test Kit lets developers execute test plans and
-assert the sequence of events produced by a test engine.
-
 %prep
 %autosetup -n junit-framework-r%{version}
 rm -f gradle/wrapper/gradle-wrapper.jar
 install -pm 0644 %{SOURCE15} pom.xml
-# AssertJ tests require Jupiter. Byte Buddy builds with ModuleMaker and
-# Maven Plugin Tools, which also require Jupiter. Limit the bootstrap
-# metadata to this pair so the Test Kit still uses the normal Maven plugins.
-mkdir -p target/data/xmvn target/testkit-deps
-{
-    echo '<metadata><artifacts>'
-    xmllint --xpath '/metadata/artifacts/artifact[
-        (groupId="org.assertj" and artifactId="assertj-core") or
-        (groupId="net.bytebuddy" and artifactId="byte-buddy")]' \
-        %{_datadir}/javapackages-bootstrap/maven-metadata/javapackages-bootstrap.xml
-    echo '</artifacts></metadata>'
-} > target/testkit-deps/testkit.xml
-sed "s@%{_datadir}/javapackages-bootstrap/maven-metadata@$PWD/target/testkit-deps@" \
-    %{_datadir}/xmvn/configuration.xml > target/data/xmvn/configuration.xml
 
 # Generate the public enum from the same template and YAML as Gradle.
 # The generator stays outside the Maven reactor and the installed JARs.
@@ -172,10 +138,6 @@ done < %{SOURCE16}
 %pom_xpath_inject pom:manifestEntries '<Multi-Release>true</Multi-Release>' junit-platform-commons
 
 %mvn_package :junit5-reactor __noinstall
-%mvn_package :junit-platform-testkit testkit
-
-%files testkit -f .mfiles-testkit
-%license LICENSE.md
 
 %files -f .mfiles
 %doc README.md
