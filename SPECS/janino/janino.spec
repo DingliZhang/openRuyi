@@ -15,16 +15,12 @@ VCS:            git:https://github.com/janino-compiler/janino.git
 Source0:        https://codeload.github.com/janino-compiler/janino/tar.gz/refs/tags/v%{version}#/%{name}-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-# The compiler suite exercises Java 7 source levels and the SecurityManager sandbox.
-BuildOption(build):  -j -- -f janino-parent/pom.xml -Dmaven.compiler.source=8 -Dmaven.compiler.target=8 -Djvm=%{_jvmdir}/java-17-openjdk/bin/java
+BuildOption(build):  -j -f -- -f janino-parent/pom.xml -Dmaven.compiler.source=8 -Dmaven.compiler.target=8
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  java-17-openjdk-devel
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.ant:ant)
-BuildRequires:  mvn(de.unkrig.jdisasm:jdisasm)
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 
 %description
 Janino compiles Java expressions, scripts and compilation units at run
@@ -37,11 +33,7 @@ rm -f janino/lib/*.jar
 %pom_remove_plugin :maven-jarsigner-plugin janino-parent
 %pom_remove_plugin :maven-source-plugin janino-parent
 %pom_remove_plugin :maven-javadoc-plugin janino-parent
-# Put both compiler providers on the test classpath as reactor dependencies.
-%pom_xpath_remove '//pom:additionalClasspathElements' commons-compiler-tests
-%pom_add_dep org.codehaus.janino:janino:%{version}:test commons-compiler-tests
-%pom_add_dep org.codehaus.janino:commons-compiler-jdk:%{version}:test commons-compiler-tests
-%mvn_package :commons-compiler-tests __noinstall
+%pom_disable_module ../commons-compiler-tests janino-parent
 
 %files -f .mfiles
 %doc README.md

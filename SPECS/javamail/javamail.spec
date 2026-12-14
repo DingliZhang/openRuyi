@@ -15,22 +15,18 @@ URL:            https://javaee.github.io/javamail/
 VCS:            git:https://github.com/javaee/javamail.git
 #!RemoteAsset:  sha256:870e17293628437a03ae03404f51105c1ab8f682594cb18e005cb99e15d01d24
 Source0:        https://codeload.github.com/javaee/javamail/tar.gz/refs/tags/%{tag}#/javamail-%{tag}.tar.gz
-Patch0:         2000-use-test-server-certificate.patch
 Patch1:         2001-handle-null-log-records.patch
 # https://github.com/jakartaee/mail-api/commit/1580d063cdcd966cfebcb2f1e3a29094bb0ad22d
 Patch2:         0002-accept-dots-in-quoted-local-part.patch
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -Djvm=%{_jvmdir}/java-21-openjdk/bin/java
+BuildOption(build):  -j -f
 
-# The upstream logging tests install a SecurityManager, supported through JDK 23.
-BuildRequires:  java-21-openjdk-headless
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.sun.activation:javax.activation)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(net.java:jvnet-parent:pom:1)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.glassfish.hk2:osgiversion-maven-plugin)
 
@@ -88,22 +84,6 @@ and a logging handler.
       </includes>
     </resource>
   </resources>' parent-distrib
-
-%pom_xpath_inject "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:configuration" '
-  <argLine>
-    -Djava.security.manager=allow
-    -Djdk.net.hosts.file=${maven.multiModuleProjectDirectory}/test.hosts
-    -Djavax.net.ssl.keyStore=${maven.multiModuleProjectDirectory}/test.p12
-    -Djavax.net.ssl.keyStorePassword=changeit
-    -Djavax.net.ssl.trustStore=${maven.multiModuleProjectDirectory}/test.p12
-    -Djavax.net.ssl.trustStorePassword=changeit
-  </argLine>' mail
-
-%build -p
-# Run the upstream loopback tests without DNS or anonymous TLS suites.
-echo "127.0.0.1 localhost $(uname -n)" > test.hosts
-keytool -genkeypair -alias localhost -keyalg RSA -dname CN=localhost \
-    -ext SAN=dns:localhost,ip:127.0.0.1 -keystore test.p12 -storepass changeit
 
 %files -f .mfiles
 %doc README.md

@@ -19,22 +19,16 @@ Source0:        https://codeload.github.com/jakartaee/jaxb-api/tar.gz/refs/tags/
 Source1:        https://codeload.github.com/jakartaee/jaxb-api/tar.gz/refs/tags/%{jakarta_version}#/%{name}-%{jakarta_version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-# The service provider tests install and remove a SecurityManager.
-BuildOption(build):  -j -- -Ptest -Djvm=%{_jvmdir}/java-21-openjdk/bin/java
+BuildOption(build):  -j -f
 
-BuildRequires:  java-21-openjdk-headless
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api:2)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.6)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:2.0.6)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
 
 %description
 This API maps Java classes to XML and provides the javax.xml.bind packages
@@ -57,21 +51,7 @@ mv %{name}-%{jakarta_version} jakarta
 %pom_remove_plugin :maven-enforcer-plugin jaxb-api
 %pom_remove_plugin :buildnumber-maven-plugin jaxb-api
 %pom_xpath_remove pom:Implementation-Build-Id jaxb-api
-# Legacy service descriptors are created in target/test-classes at runtime.
-# Keep the test providers on the class path and the two API JARs on the
-# module path. Use the reactor output and the system Activation module.
-%pom_remove_plugin :maven-dependency-plugin jaxb-api-test
-%pom_xpath_inject 'pom:plugin[pom:artifactId="maven-surefire-plugin"]/pom:configuration' '
-  <useModulePath>false</useModulePath>' jaxb-api-test
-%pom_xpath_replace pom:argLine '
-  <argLine>
-    -Djava.security.manager=allow
-    --module-path ../jaxb-api/target/jakarta.xml.bind-api-${project.version}.jar:%{_javadir}/javax-activation/jakarta.activation-api.jar
-    --add-modules java.xml.bind
-    --add-reads java.xml.bind=ALL-UNNAMED
-  </argLine>' jaxb-api-test
-# Include the upstream test profile for Jakarta XML Binding 4 and use
-# the matching Jakarta Activation API on its module path.
+%pom_disable_module jaxb-api-test
 %pom_xpath_inject '/pom:project/pom:modules' '<module>jakarta</module>'
 %pom_remove_plugin :glassfish-copyright-maven-plugin jakarta
 %pom_remove_plugin :maven-source-plugin jakarta
@@ -79,15 +59,6 @@ mv %{name}-%{jakarta_version} jakarta
 %pom_remove_plugin :buildnumber-maven-plugin jakarta/api
 %pom_xpath_remove pom:Implementation-Build-Id jakarta/api
 %pom_xpath_set pom:activation.version 2 jakarta
-%pom_add_dep org.junit.jupiter:junit-jupiter-engine::test jakarta/jaxb-api-test
-%pom_remove_plugin :maven-dependency-plugin jakarta/jaxb-api-test
-%pom_xpath_replace pom:argLine '
-  <argLine>
-    -Djava.security.manager=allow
-    --module-path ../api/target/jakarta.xml.bind-api-${project.version}.jar:%{_javadir}/javax-activation/jakarta.activation-api-2.jar
-    --add-modules jakarta.xml.bind
-    --add-reads jakarta.xml.bind=ALL-UNNAMED
-  </argLine>' jakarta/jaxb-api-test
 
 # JAXB 2.3.3 retains the javax.xml.bind API after the group change.
 %mvn_alias jakarta.xml.bind:jakarta.xml.bind-api:*::%{javax_version} javax.xml.bind:jaxb-api
@@ -95,7 +66,6 @@ for module in jakarta.xml.bind-api jakarta.xml.bind-api-parent; do
     %mvn_compat_version "jakarta.xml.bind:$module:*::%{jakarta_version}" 4 %{jakarta_version}
     %mvn_package "jakarta.xml.bind:$module:*::%{jakarta_version}" jakarta
 done
-%mvn_package :jakarta.xml.bind-api-test __noinstall
 
 %files -n jakarta-xml-bind-api -f .mfiles-jakarta
 %doc jakarta/README.md

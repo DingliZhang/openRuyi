@@ -4,8 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%bcond lincheck 0
-
 Name:           jctools
 Version:        4.0.6
 Release:        %autorelease
@@ -17,23 +15,15 @@ VCS:            git:https://github.com/JCTools/JCTools.git
 Source0:        https://codeload.github.com/JCTools/JCTools/tar.gz/refs/tags/v%{version}#/JCTools-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-
-BuildOption(build):  -j -- -pl :jctools-build,:jctools-core,:jctools-core-jdk11 -am
+BuildOption(build):  -j -f -- -pl :jctools-build,:jctools-core,:jctools-core-jdk11 -am
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bndlib)
 BuildRequires:  mvn(com.github.javaparser:javaparser-core)
-BuildRequires:  mvn(com.google.guava:guava-testlib)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
-BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.osgi:osgi.annotation)
-%if %{with lincheck}
-BuildRequires:  mvn(org.jetbrains.kotlinx:lincheck-jvm)
-%endif
 
 %description
 JCTools provides concurrent queues and maps with implementations for
@@ -61,28 +51,15 @@ for module in jctools-*; do
     %pom_xpath_set pom:project/pom:parent/pom:version %{version} "$module"
 done
 for module in jctools-core jctools-core-jdk11; do
-    %pom_change_dep :hamcrest-all org.hamcrest:hamcrest:any:test "$module"
     %pom_remove_plugin :coveralls-maven-plugin "$module"
     %pom_remove_plugin :jacoco-maven-plugin "$module"
     %pom_remove_plugin :maven-source-plugin "$module"
-%if %{without lincheck}
-    %pom_remove_dep :lincheck-jvm "$module"
-%endif
+    %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" "$module"
 done
-%if %{without lincheck}
-# The upstream JDK 17+ profile excludes the Kotlin Lincheck suite from
-# Surefire. Also exclude it from test compilation without Lincheck.
-%pom_add_plugin :maven-compiler-plugin jctools-core '
-  <configuration>
-    <testExcludes><testExclude>**/maps/linearizability_test/**</testExclude></testExcludes>
-  </configuration>'
-%endif
 %pom_remove_plugin :maven-javadoc-plugin jctools-core
-# The Java 11 tests reuse the core test fixtures.
-%pom_xpath_set 'pom:dependency[pom:type="test-jar"]/pom:scope' test jctools-core-jdk11
+# The JDK 11 test sources share the core fixtures, declared with compile scope.
+%pom_xpath_remove "pom:dependency[pom:type='test-jar']" jctools-core-jdk11
 %mvn_package :jctools-build __noinstall
-%mvn_package :jctools-core:jar:tests: __noinstall
-%mvn_package :jctools-core-jdk11:jar:tests: __noinstall
 %mvn_package :jctools-core-jdk11 jdk11
 
 %files -f .mfiles

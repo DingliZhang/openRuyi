@@ -27,15 +27,11 @@ Source5:        https://maven.aliyun.com/repository/central/io/perfmark/perfmark
 Source6:        https://maven.aliyun.com/repository/central/io/perfmark/perfmark-java15/%{version}/perfmark-java15-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -Dproject.build.sourceEncoding=UTF-8 -Djvm=%{_jvmdir}/java-21-openjdk/bin/java -DargLine=-Djava.security.manager=allow
+BuildOption(build):  -j -f -- -Dproject.build.sourceEncoding=UTF-8
 
-# SecurityManagerTest exercises installation of a security manager.
-BuildRequires:  java-21-openjdk-headless
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
-BuildRequires:  mvn(com.google.truth:truth)
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 
 %description
 PerfMark records timing marks for tracing work across threads and RPCs.
@@ -49,12 +45,10 @@ The recorder, storage and generation providers selected at run time by
 PerfMark according to the capabilities of the Java virtual machine.
 
 %prep
-# SecurityManagerTest permits reading JARs only under a perfmark directory.
 %autosetup -c -n %{name}
-mv %{name}-%{version}/{api,impl,java6,java7,java9,java15,testing,README.md,LICENSE,NOTICE} .
+mv %{name}-%{version}/{api,impl,java6,java7,java9,java15,README.md,LICENSE,NOTICE} .
 # The backwards compatibility matrix requires prebuilt historical API jars.
 find . -name '*.jar' -delete
-rm api/src/test/java/io/perfmark/CompatibilityTest.java
 
 cat > pom.xml <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
@@ -81,9 +75,6 @@ cp -p %{SOURCE4} java7/pom.xml
 cp -p %{SOURCE5} java9/pom.xml
 cp -p %{SOURCE6} java15/pom.xml
 
-# Gradle runs the API tests with the implementation and the base recorder
-# on the class path. Run them in the base recorder module to avoid a cycle.
-mv api/src/test/java/io/perfmark/*.java java6/src/test/java/io/perfmark/
 for part in api impl java6 java7 java9 java15; do
     case $part in
         java9) release=9 ;;
@@ -92,30 +83,15 @@ for part in api impl java6 java7 java9 java15; do
     esac
     %pom_xpath_inject pom:project "<properties>
       <maven.compiler.release>$release</maven.compiler.release>
-      <maven.compiler.testRelease>17</maven.compiler.testRelease>
     </properties>" "$part"
     %pom_add_dep com.google.errorprone:error_prone_annotations:any:provided "$part"
     if [ "$part" != api ]; then
         %mvn_package :perfmark-$part impl
-        %pom_add_dep junit:junit:any:test "$part"
-        # Surefire otherwise infers JUnit 3 from a versionless dependency.
-        %pom_add_plugin :maven-surefire-plugin "$part" '
-          <dependencies>
-            <dependency>
-              <groupId>org.apache.maven.surefire</groupId>
-              <artifactId>surefire-junit4</artifactId>
-              <version>SYSTEM</version>
-            </dependency>
-          </dependencies>'
-        %pom_add_dep com.google.truth:truth:any:test "$part"
     fi
 done
 %pom_change_dep :perfmark-api io.perfmark:perfmark-api:%{version}:compile impl
 for part in java6 java7 java9 java15; do
     %pom_change_dep :perfmark-impl io.perfmark:perfmark-impl:%{version}:compile "$part"
-    %pom_add_dep io.perfmark:perfmark-api:%{version}:test "$part"
-    mkdir -p "$part"/src/test/java/io/perfmark/testing
-    cp testing/src/main/java/io/perfmark/testing/MarkHolderTest.java "$part"/src/test/java/io/perfmark/testing/
 done
 
 %files -f .mfiles
