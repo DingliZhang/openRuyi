@@ -37,6 +37,7 @@ BuildRequires:  grpc-java-compiler
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf25-compiler
+BuildRequires:  mvn(ant-contrib:ant-contrib)
 BuildRequires:  mvn(com.carrotsearch:hppc)
 BuildRequires:  mvn(com.cronutils:cron-utils)
 BuildRequires:  mvn(com.esotericsoftware.kryo:kryo5)
