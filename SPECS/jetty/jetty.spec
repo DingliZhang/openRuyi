@@ -193,7 +193,7 @@ ee8=(jetty-ee8-{nested,security,servlet,webapp})
 %pom_remove_plugin :maven-assembly-plugin
 %pom_remove_plugin :maven-shade-plugin jetty-core/jetty-http
 # Maven still resolves the Surefire extension class path when tests are skipped.
-%pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:dependencies[pom:dependency/pom:artifactId='junit-platform-engine']"
+%pom_remove_plugin -r :maven-surefire-plugin
 %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" jetty-core/jetty-session
 # Use the commit recorded in the release archive and its modification time.
 timestamp=$(stat -c %%Y VERSION.txt)000
