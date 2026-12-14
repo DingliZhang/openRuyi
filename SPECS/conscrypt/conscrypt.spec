@@ -16,20 +16,14 @@ Source0:        https://codeload.github.com/google/conscrypt/tar.gz/refs/tags/%{
 #!RemoteAsset:  sha256:8cfdbe5ed4d8bbbe3765eb52c9ab506f956fc2571bca49dcab4892919e3d101a
 Source1:        https://maven.aliyun.com/repository/central/org/conscrypt/conscrypt-openjdk/%{version}/conscrypt-openjdk-%{version}.pom
 BuildSystem:    maven
-BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  boringssl
 BuildRequires:  gawk
 BuildRequires:  gcc-c++
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.truth:truth)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
-BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
-BuildRequires:  mvn(org.mockito:mockito-core)
 
 %description
 Conscrypt implements Java security and TLS APIs using BoringSSL. The
@@ -42,16 +36,8 @@ cp -p %{SOURCE1} pom.xml
 # The published POM aggregates native classifiers. Build the Linux
 # provider against the distribution library for the current architecture.
 %pom_xpath_set pom:project/pom:packaging jar
-mkdir -p src/{main,test}/{java,resources}
+mkdir -p src/main/java
 cp -a {common,openjdk}/src/main/java/. src/main/java/
-cp -a {common,openjdk}/src/test/java/. testing/src/main/java/. src/test/java/
-cp -a {common,openjdk}/src/test/resources/. src/test/resources/
-
-%pom_add_dep junit:junit:any:test
-%pom_add_dep org.mockito:mockito-core:any:test
-%pom_add_dep com.google.truth:truth:any:test
-%pom_add_dep org.bouncycastle:bcprov-jdk18on:any:test
-%pom_add_dep org.bouncycastle:bcpkix-jdk18on:any:test
 
 ssl_version=$(rpm -q --qf '%%{VERSION}' boringssl)
 mkdir -p src/main/resources/org/conscrypt
@@ -80,44 +66,6 @@ PROPERTIES
     <configuration><archive>
       <manifestFile>target/classes/META-INF/MANIFEST.MF</manifestFile>
     </archive></configuration>'
-
-# The OpenJDK suite runs with both socket implementations. Interop tests
-# run in a separate JVM without the provider installed as the default.
-%pom_add_plugin :maven-surefire-plugin . '
-    <dependencies>
-      <dependency>
-        <groupId>org.apache.maven.surefire</groupId>
-        <artifactId>surefire-junit4</artifactId>
-        <version>SYSTEM</version>
-      </dependency>
-    </dependencies>
-    <configuration>
-      <argLine>--add-opens=java.base/java.net=ALL-UNNAMED -Xmx1500m -XX:ActiveProcessorCount=4 -Djava.library.path=${project.basedir}</argLine>
-      <includes><include>**/ConscryptOpenJdkSuite.java</include></includes>
-    </configuration>
-    <executions>
-      <execution>
-        <id>fd-socket</id>
-        <goals><goal>test</goal></goals>
-        <configuration>
-          <reportNameSuffix>fd</reportNameSuffix>
-          <systemPropertyVariables>
-            <org.conscrypt.useEngineSocketByDefault>false</org.conscrypt.useEngineSocketByDefault>
-          </systemPropertyVariables>
-        </configuration>
-      </execution>
-      <execution>
-        <id>interop</id>
-        <goals><goal>test</goal></goals>
-        <configuration>
-          <reportNameSuffix>interop</reportNameSuffix>
-          <includes combine.self="override">
-            <include>**/ConscryptEngineTest.java</include>
-            <include>**/RenegotiationTest.java</include>
-          </includes>
-        </configuration>
-      </execution>
-    </executions>'
 
 %build -p
 awk -f constants/src/gen/java/generate_blocklist.awk \

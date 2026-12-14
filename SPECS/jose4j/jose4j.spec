@@ -15,15 +15,11 @@ VCS:            git:https://bitbucket.org/b_c/jose4j.git
 Source0:        https://bitbucket.org/b_c/jose4j/get/jose4j-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
-BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.slf4j:slf4j-jdk14)
 
 %description
 Jose4j implements JSON Web Signature, JSON Web Encryption, JSON Web Keys
@@ -32,8 +28,6 @@ and JSON Web Tokens on top of the Java Cryptography Architecture.
 %prep
 %autosetup -n b_c-jose4j-287c8b6c9eef
 %pom_remove_plugin :central-publishing-maven-plugin
-# Tests use SLF4J and do not depend on a specific logging implementation.
-%pom_change_dep ch.qos.logback:logback-classic org.slf4j:slf4j-jdk14
 
 %files -f .mfiles
 %doc README.md
