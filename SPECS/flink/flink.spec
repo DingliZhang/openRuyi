@@ -27,7 +27,7 @@ Patch1:         2001-use-user-state-for-logs.patch
 # web profile allows this first offline build to use the Java runtime while
 # the dashboard's offline Node dependencies are packaged.
 BuildOption(build):  -j
-BuildOption(build):  -- -Pskip-webui-build -DskipITs=true -Dscala.version=2.12.21
+BuildOption(build):  -- -Pskip-webui-build -DskipITs=true
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  protobuf-devel
 BuildRequires:  maven-local
@@ -208,9 +208,9 @@ BuildRequires:  mvn(org.projectlombok:lombok)
 BuildRequires:  mvn(org.quartz-scheduler:quartz)
 BuildRequires:  mvn(org.reflections:reflections)
 BuildRequires:  mvn(org.roaringbitmap:RoaringBitmap)
-BuildRequires:  mvn(org.scala-lang:scala-compiler:2.12.21)
-BuildRequires:  mvn(org.scala-lang:scala-library:2.12.21)
-BuildRequires:  mvn(org.scala-lang:scala-reflect:2.12.21)
+BuildRequires:  mvn(org.scala-lang:scala-compiler:2.12)
+BuildRequires:  mvn(org.scala-lang:scala-library:2.12)
+BuildRequires:  mvn(org.scala-lang:scala-reflect:2.12)
 BuildRequires:  mvn(org.scalatest:scalatest_2.12)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.snakeyaml:snakeyaml-engine)
@@ -238,6 +238,10 @@ the SQL client, and their runtime libraries.
 
 %prep
 %autosetup -n flink-%{version} -p1
+scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:scala-compiler:2.12)')"
+%pom_xpath_set 'pom:properties/pom:scala.version' "$scala_version"
+# Inherit the same compiler for the Scala end-to-end example.
+%pom_xpath_remove "pom:properties/pom:scala.version" flink-end-to-end-tests/flink-end-to-end-tests-scala
 antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4-runtime)')"
 %pom_xpath_set 'pom:properties/pom:antlr4.version' "$antlr4_version" flink-table/flink-table-code-splitter
 %pom_xpath_set 'pom:properties/pom:flink.hadoop.version' 3.5.0
