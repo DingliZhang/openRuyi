@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Gson is needed by Maven Resolver before maven-local is available.
+%bcond bootstrap 1
+
 Name:           error-prone-annotations
 Version:        2.36.0
 Release:        %autorelease
@@ -14,12 +17,13 @@ VCS:            git:https://github.com/google/error-prone.git
 #!RemoteAsset:  sha256:086fdd7c6d43964f6330c797bc08f39f0921a3fcef43b88dcd79c9906d920ddb
 Source0:        https://codeload.github.com/google/error-prone/tar.gz/refs/tags/v%{version}#/error-prone-%{version}.tar.gz
 BuildArch:      noarch
-BuildSystem:    maven
-BuildOption(build):  -j -- -pl :error_prone_annotations -am
 
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
-BuildRequires:  mvn(junit:junit)
+%endif
 
 %description
 Annotations that help Error Prone identify and report misuse of Java APIs.
@@ -36,6 +40,17 @@ Annotations that help Error Prone identify and report misuse of Java APIs.
 # Maven reads extensions before applying -pl. Only core uses this one to
 # select protoc, which the annotations reactor does not run.
 %pom_xpath_remove "pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']" core
+
+%if %{with bootstrap}
+%pom_remove_plugin -r :bnd-maven-plugin
+%pom_xpath_remove -rf pom:manifestFile
+%endif
+
+%build
+%mvn_build -j -f -- -pl :error_prone_annotations -am
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %doc README.md
