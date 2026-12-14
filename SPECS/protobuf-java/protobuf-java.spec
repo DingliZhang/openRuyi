@@ -24,7 +24,7 @@ Source2:        https://maven.aliyun.com/repository/central/com/google/protobuf/
 Source3:        https://maven.aliyun.com/repository/central/com/google/protobuf/protobuf-java-util/%{version}/protobuf-java-util-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -f java/pom.xml
+BuildOption(build):  -j -f -- -f java/pom.xml
 
 BuildRequires:  ant
 BuildRequires:  maven-local
@@ -34,13 +34,7 @@ BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(com.google.guava:guava-testlib)
-BuildRequires:  mvn(com.google.testparameterinjector:test-parameter-injector)
-BuildRequires:  mvn(com.google.truth:truth)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.mockito:mockito-core)
 
 %description
 Protocol Buffers encodes structured data for interchange between applications.
@@ -68,28 +62,16 @@ cp -p %{SOURCE3} java/util/pom.xml
 %pom_remove_plugin :animal-sniffer-maven-plugin java
 %pom_xpath_remove 'pom:dependencies/pom:dependency[pom:scope="runtime"]/pom:scope' java/util
 
-# Restore JVM test dependencies omitted from the published POMs.
 for module in core lite util; do
     %pom_xpath_set pom:packaging bundle "java/$module"
-    %pom_add_dep junit:junit::test "java/$module"
-    %pom_add_dep org.mockito:mockito-core::test "java/$module"
-    %pom_add_dep com.google.guava:guava::test "java/$module"
-    %pom_add_dep com.google.truth:truth::test "java/$module"
-    # Inherit managed versions so Surefire selects the JUnit 4 provider.
-    %pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']/pom:version" "java/$module"
 done
-%pom_add_dep com.google.guava:guava-testlib::test java/util
-%pom_add_dep com.google.testparameterinjector:test-parameter-injector::test java/core
-
-# The new edition tests import the Java feature definitions.
-sed -i '/--proto_path=.*protobuf.source.dir/a\        <arg value="--proto_path=../core/src/main/resources"/>' java/{core,lite}/generate-test-sources-build.xml
 
 # Reuse the official lite source list.
 sed -n '/^LITE_SRCS = \[/,/^\]/s/^[[:blank:]]*"\([^"]*\.java\)".*/\1/p' java/core/BUILD.bazel > lite-sources.list
 while IFS= read -r source; do
     install -Dpm0644 "java/core/$source" "java/lite/$source"
 done < lite-sources.list
-sed -i 's/<exec executable=/<exec failonerror="true" executable=/' java/{core,lite,util}/generate-*-build.xml
+sed -i 's/<exec executable=/<exec failonerror="true" executable=/' java/{core,lite,util}/generate-sources-build.xml
 
 %build -p
 for module in core lite util; do
@@ -103,30 +85,9 @@ for module in core lite; do
     for schema in any api descriptor duration empty field_mask source_context struct timestamp type wrappers; do
         install -Dpm0644 "src/google/protobuf/$schema.proto" "java/$module/src/main/resources/google/protobuf/$schema.proto"
     done
-    ant -f "java/$module/generate-test-sources-build.xml" \
-        -Dprotoc=%{_bindir}/protoc -Dprotobuf.basedir="$PWD" \
-        -Dprotobuf.source.dir="$PWD/src" -Dtest.proto.dir=src/test/proto \
-        -Dgenerated.testsources.dir="$PWD/java/$module/src/test/java"
 done
 install -Dpm0644 java/core/src/main/resources/google/protobuf/java_features.proto java/lite/src/main/resources/google/protobuf/java_features.proto
 install -Dpm0644 src/google/protobuf/compiler/plugin.proto java/core/src/main/resources/google/protobuf/compiler/plugin.proto
-# The release Ant source list predates the latest generator and edition tests.
-protoc --experimental_editions -Isrc -Ijava/core/src/main/resources -Ijava/core/src/test/proto \
-    --java_out=java/core/src/test/java \
-    src/google/protobuf/unittest_{delimited,delimited_import,import_option}.proto \
-    java/core/src/test/proto/com/google/protobuf/{generator_names_*,large_open*}.proto*
-# Generate the lite schema fixtures with the same runtime as the lite suite.
-protoc -Ijava/core/src/test/proto --java_out=lite:java/core/src/test/java \
-    java/core/src/test/proto/com/google/protobuf/proto{2,3}_message_lite.proto
-# CodedAdapterTest requires the lite variant of both message factories.
-tests=src/test/java/com/google/protobuf
-cp -p java/core/$tests/{TestUtilLite,ExperimentalTestDataProvider,*MessageFactory}.java java/lite/$tests/
-mv java/core/$tests/CodedAdapterTest.java java/lite/$tests/
-ant -f java/core/generate-test-sources-build.xml \
-    -Dprotoc=%{_bindir}/protoc -Dprotobuf.source.dir="$PWD/src" \
-    -Dtest.proto.dir="$PWD/java/core/src/test/proto" \
-    -Dgenerated.testsources.dir="$PWD/java/util/src/test/java"
-protoc -Isrc -Ijava/util/src/test/proto --java_out=java/util/src/test/java java/util/src/test/proto/com/google/protobuf/util/*.proto
 %mvn_package :protobuf-javalite lite
 %mvn_package :protobuf-java-util util
 

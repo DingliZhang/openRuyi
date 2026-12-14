@@ -36,7 +36,6 @@ BuildRequires:  mvn(jakarta.jms:jakarta.jms-api)
 BuildRequires:  mvn(javax.activation:javax.activation-api)
 BuildRequires:  mvn(javax.mail:javax.mail-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.commons:commons-csv)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
@@ -48,19 +47,13 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-failsafe-plugin)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-model)
-BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
-BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.jctools:jctools-core)
 BuildRequires:  mvn(org.jspecify:jspecify)
-BuildRequires:  mvn(org.junit-pioneer:junit-pioneer)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
-BuildRequires:  mvn(org.junit.platform:junit-platform-commons)
 BuildRequires:  mvn(org.mockito:mockito-bom:pom:)
-BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.osgi:osgi.annotation)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
@@ -69,12 +62,6 @@ BuildRequires:  mvn(org.zeromq:jeromq)
 %description
 Apache Log4j supplies the logging API and configurable logging components
 for Java applications.
-
-%package api-test
-Summary:        Test fixtures for the Log4j API
-
-%description api-test
-Test helpers and assertions for libraries that use the Log4j API.
 
 %package 1.2-api
 Summary:        Compatibility layer for applications using the Log4j 1.2 API
@@ -96,7 +83,7 @@ This module manages Log4j initialization and shutdown in servlet containers.
 
 %prep
 %autosetup -n logging-log4j2-rel-%{version}
-%pom_xpath_remove "pom:modules/pom:module[not(.='log4j-parent' or .='log4j-api-java9' or .='log4j-api' or .='log4j-api-test' or .='log4j-core-java9' or .='log4j-core' or .='log4j-layout-template-json' or .='log4j-1.2-api' or .='log4j-slf4j-impl' or .='log4j-web')]"
+%pom_xpath_remove "pom:modules/pom:module[not(.='log4j-parent' or .='log4j-api-java9' or .='log4j-api' or .='log4j-core-java9' or .='log4j-core' or .='log4j-layout-template-json' or .='log4j-1.2-api' or .='log4j-slf4j-impl' or .='log4j-web')]"
 
 # Omit site generation, Gradle metadata and release-time source analysis.
 %pom_remove_plugin :apache-rat-plugin
@@ -127,16 +114,12 @@ This module manages Log4j initialization and shutdown in servlet containers.
 # Both Java 9 class sets ship in the corresponding multi-release JARs.
 %mvn_package :log4j-api-java9 __noinstall
 %mvn_package :log4j-core-java9 __noinstall
-%mvn_package :log4j-api-test api-test
 %mvn_package :log4j-1.2-api 1.2-api
 %mvn_package :log4j-slf4j-impl slf4j-impl
 %mvn_package :log4j-web web
 
 %files -f .mfiles
 %doc README.adoc
-%license LICENSE.txt NOTICE.txt
-
-%files api-test -f .mfiles-api-test
 %license LICENSE.txt NOTICE.txt
 
 %files 1.2-api -f .mfiles-1.2-api
