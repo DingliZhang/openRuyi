@@ -47,6 +47,7 @@ BuildRequires:  mvn(io.netty:netty-tcnative-classes)
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api)
 BuildRequires:  mvn(jakarta.validation:jakarta.validation-api)
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
+BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
@@ -62,7 +63,6 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-webapp)
-BuildRequires:  mvn(org.glassfish.hk2.external:jakarta.inject)
 BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core)
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client)
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server)
@@ -145,6 +145,10 @@ done
 
 # Compile sources using the Unsafe API with source and target set to Java 8.
 %pom_xpath_remove pom:properties/pom:maven.compiler.release
+
+# Use the same JSR 330 API as HK2 and Jersey. Keep it outside the shaded JAR.
+%pom_change_dep org.glassfish.hk2.external:jakarta.inject javax.inject:javax.inject:any hbase-shaded-jersey
+%pom_xpath_set "pom:exclude[.='org.glassfish.hk2.external:jakarta.inject']" javax.inject:javax.inject hbase-shaded-jersey
 
 # Use the source-built Netty JNI artifact for the OBS worker architecture.
 %pom_xpath_inject "pom:dependencies/pom:dependency[pom:artifactId='netty-tcnative-boringssl-static']" \
