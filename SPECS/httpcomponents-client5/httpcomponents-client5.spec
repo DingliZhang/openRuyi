@@ -21,6 +21,7 @@ BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
+BuildRequires:  mvn(org.apache:apache:pom:27)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.httpcomponents:httpcomponents-parent:pom:14)
 BuildRequires:  mvn(org.apache.httpcomponents.core5:httpcore5)
