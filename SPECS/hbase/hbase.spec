@@ -4,8 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# The shaded client and MapReduce JARs contain Linux JNI libraries.
+%global debug_package %{nil}
 %global hbase_home %{_libexecdir}/hbase
-%global hadoop_version 3.5.0
 
 Name:           hbase
 Version:        2.6.7
@@ -30,9 +31,8 @@ Source5:        https://registry.npmjs.org/vega/-/vega-5.32.0.tgz
 Source6:        https://registry.npmjs.org/vega-embed/-/vega-embed-6.29.0.tgz
 #!RemoteAsset:  sha256:e4cbfdd8f6f1abe381c59cd558fd6a559c12b1496bfdf2e0c3295263a40fe4da
 Source7:        https://registry.npmjs.org/vega-lite/-/vega-lite-5.23.0.tgz
-BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -f -G assembly:single -- -Dhadoop.profile=3.0 -Dhadoop-three.version=%{hadoop_version} -Dos.detected.classifier=linux-%{_arch} -pl :hbase-assembly -am
+BuildOption(build):  -j -f -G assembly:single -- -Dhadoop.profile=3.0 -Dos.detected.classifier=linux-%{_arch} -pl :hbase-assembly -am
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -62,7 +62,7 @@ BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-bom:pom:)
-BuildRequires:  mvn(jakarta.el:jakarta.el-api)
+BuildRequires:  mvn(jakarta.el:jakarta.el-api:3)
 BuildRequires:  mvn(javax.activation:javax.activation-api)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(javax.servlet.jsp:javax.servlet.jsp-api)
@@ -126,6 +126,7 @@ BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 
 Requires:       java-headless
+Requires:       mvn(jakarta.el:jakarta.el-api:3)
 Requires:       mvn(org.jruby:jruby-complete)
 
 %description
@@ -142,6 +143,9 @@ their own Hadoop libraries.
 
 %prep
 %autosetup -n hbase-%{version}
+
+hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoop:hadoop-common)')"
+%pom_xpath_set 'pom:properties/pom:hadoop-three.version' "$hadoop_version"
 
 # The RPM build runs the upstream code generators and binary assembly.
 %pom_remove_plugin -r :apache-rat-plugin
@@ -232,6 +236,8 @@ ln -rs %{buildroot}%{_sysconfdir}/hbase %{buildroot}%{hbase_home}/conf
 find %{buildroot}%{hbase_home} %{buildroot}%{_sysconfdir}/hbase \
     -type f -name '*.cmd' -delete
 %mvn_subst %{buildroot}%{hbase_home}/lib
+# Jasper uses javax.el. The unversioned Jakarta EL JAR exports jakarta.el.
+ln -sfn %{_javadir}/jakarta-el/jakarta.el-api-3.jar %{buildroot}%{hbase_home}/lib/jakarta.el-api-3.jar
 
 sed -e 's|@JAVA_HOME@|%{java_home}|g' -e 's|@HBASE_HOME@|%{hbase_home}|g' \
     %{SOURCE1} > hbase-launcher
