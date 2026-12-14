@@ -305,6 +305,10 @@ protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.pro
 for backend in flink-statebackend-{rocksdb,forst}; do
     %pom_disable_module "$backend" flink-state-backends
     %pom_remove_dep ":$backend" flink-dist
+%if %{with examples}
+    # StateMachineExample selects the backend by configuration name.
+    %pom_remove_dep ":$backend" flink-examples/flink-examples-streaming
+%endif
 done
 %endif
 %if %{without external_services}
