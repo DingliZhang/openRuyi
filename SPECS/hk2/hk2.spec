@@ -24,10 +24,13 @@ BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api)
 BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(javax.validation:validation-api)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
+BuildRequires:  mvn(org.apache.maven:maven-core)
+BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:)
 BuildRequires:  mvn(org.glassfish.hk2:osgi-resource-locator)
-BuildRequires:  mvn(org.glassfish.hk2:osgiversion-maven-plugin)
 BuildRequires:  mvn(org.javassist:javassist)
 
 %description
@@ -35,10 +38,23 @@ HK2 implements dependency injection and dynamic service discovery.
 This package provides its API, utilities and service locator for Java
 applications including Jersey.
 
+%package -n osgiversion-maven-plugin
+Summary:        Maven plugin for computing OSGi bundle versions
+
+%description -n osgiversion-maven-plugin
+The HK2 version plugin converts Maven versions to OSGi bundle versions.
+It sets the project.osgi.version property used to generate manifests.
+
 %prep
 %autosetup -n glassfish-hk2-%{version}
-%pom_xpath_remove "pom:modules/pom:module[not(.='hk2-utils' or .='hk2-api' or .='hk2-locator')]"
+%pom_xpath_remove "pom:modules/pom:module[not(.='maven-plugins' or .='hk2-utils' or .='hk2-api' or .='hk2-locator')]"
+%pom_xpath_remove "pom:project/pom:modules/pom:module[.!='osgiversion-maven-plugin']" maven-plugins
 %pom_remove_plugin :maven-enforcer-plugin
+
+# Felix maintains the org.apache.maven.shared.osgi converter in its bundle plugin.
+%pom_change_dep org.apache.maven.shared:maven-osgi org.apache.felix:maven-bundle-plugin:any maven-plugins/osgiversion-maven-plugin
+%pom_add_dep org.apache.maven:maven-core::provided maven-plugins/osgiversion-maven-plugin
+%pom_add_dep org.codehaus.plexus:plexus-utils maven-plugins/osgiversion-maven-plugin
 
 # The external HK2 modules repackage the standard JSR 330 and AOP
 # Alliance interfaces. Use their existing distribution bundles.
@@ -53,8 +69,14 @@ applications including Jersey.
 sed -i '/import org.hibernate.validator.HibernateValidator;/d; /setContextClassLoader(HibernateValidator.class/d' \
     hk2-utils/src/main/java/org/glassfish/hk2/utilities/general/ValidatorUtilities.java
 
+%mvn_package :maven-plugins plugin
+%mvn_package :osgiversion-maven-plugin plugin
+
 %files -f .mfiles
 %doc README.md
+%license LICENSE.md NOTICE.md
+
+%files -n osgiversion-maven-plugin -f .mfiles-plugin
 %license LICENSE.md NOTICE.md
 
 %changelog
