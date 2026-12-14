@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Required by the initial Maven toolchain.
+%bcond bootstrap 1
+
 %global parent_url https://archive.apache.org/dist/maven/pom
 
 Name:           apache-parent
@@ -46,14 +49,17 @@ Source35:       %{parent_url}/apache-35-source-release.zip
 # Preserve the offline build configuration used by Velocity Master 7.
 Patch2000:      2000-keep-offline-build-independent-of-staging-plugins.patch
 BuildArch:      noarch
-BuildSystem:    maven
 
 # The published parent 16 configures remote resources for its children.
 # Leave their build plugins to the inheriting packages. These root POMs
 # have no external parent or imported BOM.
 %global __requires_exclude_from ^%{_datadir}/maven-metadata/%{name}[.]xml$
 
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
+%endif
 BuildRequires:  unzip
 Requires:       java-headless
 Requires:       javapackages-filesystem
@@ -98,6 +104,9 @@ for dir in apache-*; do
     %mvn_compat_version "org.apache:apache:pom:$v" "$v"
     %mvn_artifact -Dtype=pom "$dir/pom.xml"
 done
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %doc apache-%{version}/README.md
