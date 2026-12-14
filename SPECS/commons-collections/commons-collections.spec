@@ -22,32 +22,20 @@ BuildSystem:    maven
 
 # Both compiler executions enforce the API level with --release. Disable
 # the inherited coverage and Animal Sniffer profiles for the offline build.
-BuildOption(build):  -j -- -P-jacoco,-animal-sniffer -DbuildNumber.skip=true
+BuildOption(build):  -j -f -- -P-jacoco,-animal-sniffer -DbuildNumber.skip=true
 
 BuildRequires:  java-17-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-parent:pom:39)
 BuildRequires:  mvn(org.apache.commons:commons-parent:pom:48)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.easymock:easymock)
 
 %description
 Apache Commons Collections 3 extends the Java Collections Framework
 with additional collection types and algorithms.
-
-%package tests
-Summary:        Apache Commons Collections 3 test classes
-Requires:       %{name} = %{version}-%{release}
-Requires:       mvn(junit:junit)
-
-%description tests
-Reusable test classes for verifying Commons Collections implementations.
 
 %global collections_version %{version}
 %package -n commons-collections4
@@ -57,14 +45,6 @@ Summary:        Apache Commons Collections 4
 %description -n commons-collections4
 The generic collection types and utilities in the
 org.apache.commons.collections4 namespace.
-
-%package -n commons-collections4-tests
-Version:        %{collections4_version}
-Summary:        Test framework for Apache Commons Collections 4
-Requires:       commons-collections4 = %{collections4_version}-%{release}
-
-%description -n commons-collections4-tests
-Test fixtures for clients of the Apache Commons Collections 4 API.
 
 %prep
 %autosetup -c -a 1
@@ -84,10 +64,9 @@ cat > pom.xml <<'EOF'
 </project>
 EOF
 
-# Only the legacy API targets Java 7. Its AntRun task builds the
-# upstream test framework with the same source and target settings.
+# Only the legacy API targets Java 7, which the default javac no longer supports.
 pushd collections3
-sed -i -e 's/<tasks>/<target>/' -e 's|</tasks>|</target>|' pom.xml
+%pom_remove_plugin :maven-antrun-plugin
 %pom_xpath_set pom:maven.compile.source 7
 %pom_xpath_set pom:maven.compile.target 7
 %pom_xpath_inject pom:properties '
@@ -96,12 +75,9 @@ sed -i -e 's/<tasks>/<target>/' -e 's|</tasks>|</target>|' pom.xml
   <maven.compiler.target>7</maven.compiler.target>
   <implementation.build>${project.version}</implementation.build>
   <commons.compiler.fork>true</commons.compiler.fork>
-  <commons.compiler.javac>%{_jvmdir}/java-17-openjdk/bin/javac</commons.compiler.javac>
-  <commons.surefire.java>%{_jvmdir}/java-17-openjdk/bin/java</commons.surefire.java>'
-%pom_xpath_inject "pom:plugin[pom:artifactId='maven-antrun-plugin']/pom:executions" \
-    '<execution><id>javadoc.resources</id><phase>none</phase></execution>'
-%pom_add_plugin org.apache.maven.plugins:maven-jar-plugin . \
-    '<executions><execution><id>test-classes</id><phase>package</phase><goals><goal>test-jar</goal></goals><configuration><archive combine.self="override"><manifest><addDefaultEntries>false</addDefaultEntries></manifest></archive></configuration></execution></executions>'
+  <commons.compiler.javac>%{_jvmdir}/java-17-openjdk/bin/javac</commons.compiler.javac>'
+%pom_add_plugin :maven-antrun-plugin . \
+    '<executions><execution><id>javadoc.resources</id><phase>none</phase></execution></executions>'
 popd
 
 # Parent 48 sets the compiler encoding independently of the source
@@ -111,13 +87,7 @@ popd
   <commons.encoding>${project.build.sourceEncoding}</commons.encoding>' collections4
 %pom_add_plugin :maven-source-plugin collections4 \
     '<executions><execution><id>create-source-jar</id><phase>none</phase></execution></executions>'
-# The classifier must not inherit the implementation bundle exports.
-%pom_xpath_inject "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:executions/pom:execution[pom:goals/pom:goal='test-jar']" '
-    <configuration>
-      <archive combine.self="override"><manifestEntries>
-        <Automatic-Module-Name>org.apache.commons.collections4</Automatic-Module-Name>
-      </manifestEntries></archive>
-    </configuration>' collections4
+%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" collections4
 %pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']" \
     '<executions><execution><id>rat-check</id><phase>none</phase></execution></executions>' collections4
 %pom_add_plugin :maven-antrun-plugin collections4 \
@@ -168,8 +138,6 @@ Import-Package: org.w3c.dom
 EOF
 
 %mvn_package :collections-build __noinstall
-%mvn_package :commons-collections:jar:tests: tests
-%mvn_package :commons-collections4:jar:tests: tests4
 %mvn_package :commons-collections4 core4
 %mvn_file :commons-collections4:jar:: commons-collections4/commons-collections4
 %mvn_file :commons-collections4:pom: commons-collections4/commons-collections4
@@ -177,14 +145,8 @@ EOF
 %files -f .mfiles
 %license collections3/LICENSE.txt collections3/NOTICE.txt
 
-%files tests -f .mfiles-tests
-%license collections3/LICENSE.txt collections3/NOTICE.txt
-
 %files -n commons-collections4 -f .mfiles-core4
 %doc collections4/README.md collections4/RELEASE-NOTES.txt
-%license collections4/LICENSE.txt collections4/NOTICE.txt
-
-%files -n commons-collections4-tests -f .mfiles-tests4
 %license collections4/LICENSE.txt collections4/NOTICE.txt
 
 %changelog

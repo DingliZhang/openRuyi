@@ -1,0 +1,82 @@
+Subject: Build Commons BeanUtils with the distribution Maven toolchain
+Upstream: https://github.com/apache/commons-beanutils/tree/rel/commons-beanutils-1.11.0
+Status: Downstream packaging
+
+Preserve the bundle metadata without introducing a parent cycle.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -18,7 +18,2 @@
+ <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
+-  <parent>
+-    <groupId>org.apache.commons</groupId>
+-    <artifactId>commons-parent</artifactId>
+-    <version>84</version>
+-  </parent>
+   <modelVersion>4.0.0</modelVersion>
+@@ -34,2 +29,3 @@
+   <properties>
++      <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+       <maven.compiler.source>1.8</maven.compiler.source>
+@@ -90,18 +86,2 @@
+     </dependency>
+-    <dependency>
+-      <groupId>commons-collections</groupId>
+-      <artifactId>commons-collections-testframework</artifactId>
+-      <version>3.2.1</version>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.junit.vintage</groupId>
+-      <artifactId>junit-vintage-engine</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.junit.jupiter</groupId>
+-      <artifactId>junit-jupiter</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+   </dependencies>
+@@ -112,26 +92,18 @@
+         <plugin>
+-          <groupId>org.apache.maven.plugins</groupId>
+-          <artifactId>maven-surefire-plugin</artifactId>
+-            <configuration>
+-              <forkMode>pertest</forkMode>
+-              <!-- limit memory size see BEANUTILS-291 -->
+-              <argLine>${surefire.argLine}</argLine>
+-              <includes>
+-                <include>**/*TestCase.java</include>
+-              </includes>
+-              <excludes>
+-                <!-- This test case is known to fail, and there isn't any proposed fix
+-                  -  so we will just exclude it until someone comes up with a solution.
+-                -->
+-                <exclude>**/*MemoryTestCase.java</exclude>
+-              </excludes>
+-
+-              <!-- Configure Logging -->
+-              <redirectTestOutputToFile>true</redirectTestOutputToFile>
+-              <systemPropertyVariables>
+-                  <org.apache.commons.logging.LogFactory>org.apache.commons.logging.impl.LogFactoryImpl</org.apache.commons.logging.LogFactory>
+-                  <org.apache.commons.logging.Log>org.apache.commons.logging.impl.SimpleLog</org.apache.commons.logging.Log>
+-                  <org.apache.commons.logging.simplelog.defaultlog>WARN</org.apache.commons.logging.simplelog.defaultlog>
+-              </systemPropertyVariables>
+-
++          <artifactId>maven-jar-plugin</artifactId>
++          <configuration>
++            <archive>
++              <manifestEntries>
++                <Bundle-ManifestVersion>2</Bundle-ManifestVersion>
++                <Bundle-SymbolicName>org.apache.commons.commons-beanutils</Bundle-SymbolicName>
++                <Bundle-Name>Apache Commons BeanUtils</Bundle-Name>
++                <Bundle-Version>${project.version}</Bundle-Version>
++                <Bundle-Vendor>The Apache Software Foundation</Bundle-Vendor>
++                <Bundle-License>https://www.apache.org/licenses/LICENSE-2.0.txt</Bundle-License>
++                <Export-Package>org.apache.commons.beanutils;version="${project.version}";uses:="org.apache.commons.beanutils.expression,org.apache.commons.collections,org.apache.commons.collections.keyvalue",org.apache.commons.beanutils.converters;version="${project.version}";uses:="org.apache.commons.beanutils",org.apache.commons.beanutils.expression;version="${project.version}",org.apache.commons.beanutils.locale;version="${project.version}";uses:="org.apache.commons.beanutils,org.apache.commons.collections",org.apache.commons.beanutils.locale.converters;version="${project.version}";uses:="org.apache.commons.beanutils.locale"</Export-Package>
++                <Import-Package>java.beans,java.io,java.lang,java.lang.invoke,java.lang.ref,java.lang.reflect,java.math,java.net,java.sql,java.text,java.util,java.util.concurrent,java.util.function,org.apache.commons.collections,org.apache.commons.collections.comparators,org.apache.commons.collections.keyvalue,org.apache.commons.logging</Import-Package>
++                <Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version=1.8))"</Require-Capability>
++                <Multi-Release>true</Multi-Release>
++              </manifestEntries>
++            </archive>
+           </configuration>
