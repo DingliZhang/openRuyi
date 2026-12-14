@@ -1,0 +1,89 @@
+Delegate Servlet 3.1 and Servlet 4.0 operations to the current request or response
+
+Status: downstream compatibility with the system Servlet API
+Upstream: https://codeberg.org/Shibboleth/java-support/src/tag/7.5.2
+
+The proxies implement the older interfaces directly. Forward both the
+new abstract methods and the default methods to the container objects.
+
+--- a/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletRequestProxy.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletRequestProxy.java
+@@ -36,8 +36,11 @@
+ import javax.servlet.ServletResponse;
+ import javax.servlet.http.Cookie;
++import javax.servlet.http.HttpServletMapping;
+ import javax.servlet.http.HttpServletRequest;
+ import javax.servlet.http.HttpServletResponse;
+ import javax.servlet.http.HttpSession;
++import javax.servlet.http.HttpUpgradeHandler;
+ import javax.servlet.http.Part;
++import javax.servlet.http.PushBuilder;
+
+ import net.shibboleth.utilities.java.support.logic.Constraint;
+@@ -48,4 +51,40 @@
+  */
+ public class ThreadLocalHttpServletRequestProxy implements HttpServletRequest {
++
++    /** {@inheritDoc} */
++    @Override
++    public long getContentLengthLong() {
++        return getCurrent().getContentLengthLong();
++    }
++
++    @Override
++    public String changeSessionId() {
++        return getCurrent().changeSessionId();
++    }
++
++    @Override
++    public <T extends HttpUpgradeHandler> T upgrade(final Class<T> handler) throws IOException, ServletException {
++        return getCurrent().upgrade(handler);
++    }
++
++    @Override
++    public HttpServletMapping getHttpServletMapping() {
++        return getCurrent().getHttpServletMapping();
++    }
++
++    @Override
++    public PushBuilder newPushBuilder() {
++        return getCurrent().newPushBuilder();
++    }
++
++    @Override
++    public Map<String, String> getTrailerFields() {
++        return getCurrent().getTrailerFields();
++    }
++
++    @Override
++    public boolean isTrailerFieldsReady() {
++        return getCurrent().isTrailerFieldsReady();
++    }
+
+     /** {@inheritDoc} */
+--- a/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletResponseProxy.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletResponseProxy.java
+@@ -23,2 +23,4 @@
+ import java.util.Locale;
++import java.util.Map;
++import java.util.function.Supplier;
+
+@@ -39,2 +41,18 @@
+         return getCurrent().getCharacterEncoding();
++    }
++
++    /** {@inheritDoc} */
++    @Override
++    public void setContentLengthLong(final long length) {
++        getCurrent().setContentLengthLong(length);
++    }
++
++    @Override
++    public Supplier<Map<String, String>> getTrailerFields() {
++        return getCurrent().getTrailerFields();
++    }
++
++    @Override
++    public void setTrailerFields(final Supplier<Map<String, String>> fields) {
++        getCurrent().setTrailerFields(fields);
+     }
