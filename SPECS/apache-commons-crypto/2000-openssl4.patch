@@ -1,0 +1,268 @@
+Subject: Support the OpenSSL 4 provider API in the JNI and JNA backends
+Upstream: https://github.com/apache/commons-crypto/tree/rel/commons-crypto-1.2.0
+Status: Downstream adaptation for OpenSSL 4
+
+Resolve the renamed EVP accessors before trying the old symbols. Keep
+RAND_bytes and its existing error handling, but avoid looking up ENGINE
+symbols on OpenSSL 4. Load the old JNA engine bindings only on demand.
+
+--- a/src/main/native/org/apache/commons/crypto/cipher/OpenSslNative.c
++++ b/src/main/native/org/apache/commons/crypto/cipher/OpenSslNative.c
+@@ -174,9 +174,9 @@
+   LOAD_DYNAMIC_SYMBOL(dlsym_EVP_CIPHER_CTX_free, env, openssl, "EVP_CIPHER_CTX_free");
+   LOAD_DYNAMIC_SYMBOL(dlsym_EVP_CIPHER_CTX_set_padding, env, openssl, "EVP_CIPHER_CTX_set_padding");
+   LOAD_DYNAMIC_SYMBOL(dlsym_EVP_CIPHER_CTX_ctrl, env, openssl, "EVP_CIPHER_CTX_ctrl");
+-  LOAD_DYNAMIC_SYMBOL(dlsym_EVP_CIPHER_CTX_block_size, env, openssl, "EVP_CIPHER_CTX_block_size");
++  LOAD_DYNAMIC_SYMBOL_FALLBACK(dlsym_EVP_CIPHER_CTX_block_size, env, openssl, "EVP_CIPHER_CTX_get_block_size", "EVP_CIPHER_CTX_block_size");
+   LOAD_DYNAMIC_SYMBOL(dlsym_EVP_CIPHER_CTX_cipher, env, openssl, "EVP_CIPHER_CTX_cipher");
+-  LOAD_DYNAMIC_SYMBOL(dlsym_EVP_CIPHER_flags, env, openssl, "EVP_CIPHER_flags");
++  LOAD_DYNAMIC_SYMBOL_FALLBACK(dlsym_EVP_CIPHER_flags, env, openssl, "EVP_CIPHER_get_flags", "EVP_CIPHER_flags");
+   LOAD_DYNAMIC_SYMBOL(dlsym_EVP_CIPHER_CTX_test_flags, env, openssl, "EVP_CIPHER_CTX_test_flags");
+   LOAD_DYNAMIC_SYMBOL(dlsym_EVP_CipherInit_ex, env, openssl, "EVP_CipherInit_ex");
+   LOAD_DYNAMIC_SYMBOL(dlsym_EVP_CipherUpdate, env, openssl, "EVP_CipherUpdate");
+--- a/src/main/native/org/apache/commons/crypto/random/OpenSslCryptoRandomNative.c
++++ b/src/main/native/org/apache/commons/crypto/random/OpenSslCryptoRandomNative.c
+@@ -40,6 +40,11 @@
+ #define JNIEXPORT __attribute__((__visibility__("default")))
+ #include "org_apache_commons_crypto_random_OpenSslCryptoRandomNative.h"
+
++#if defined(UNIX) && OPENSSL_VERSION_MAJOR >= 4
++/* OpenSSL 4 uses providers for RAND_bytes and has removed ENGINE. */
++#define USE_PROVIDER_RAND
++static int (*dlsym_RAND_bytes) (unsigned char *, int);
++#else
+ #ifdef UNIX
+ static void * (*dlsym_CRYPTO_malloc) (int, const char *, int);
+ static void (*dlsym_CRYPTO_free) (void *);
+@@ -96,6 +101,7 @@
+
+ static ENGINE * openssl_rand_init(void);
+ static void openssl_rand_clean(ENGINE *eng, int clean_locks);
++#endif
+ static int openssl_rand_bytes(unsigned char *buf, int num);
+
+ JNIEXPORT void JNICALL Java_org_apache_commons_crypto_random_OpenSslCryptoRandomNative_initSR (JNIEnv *env, jclass clazz)
+@@ -119,6 +125,9 @@
+     THROW(env, "java/lang/UnsatisfiedLinkError", msg);
+     return;
+   }
++#ifdef USE_PROVIDER_RAND
++  LOAD_DYNAMIC_SYMBOL(dlsym_RAND_bytes, env, openssl, "RAND_bytes");
++#else
+ #ifdef UNIX
+   LOAD_DYNAMIC_SYMBOL_FALLBACK(dlsym_OpenSSL_version_num, env, openssl, "OpenSSL_version_num", "SSLeay");
+   dlerror();  // Clear any existing error
+@@ -160,6 +169,7 @@
+ #endif
+
+   openssl_rand_init();
++#endif
+ }
+
+ JNIEXPORT jboolean JNICALL Java_org_apache_commons_crypto_random_OpenSslCryptoRandomNative_nextRandBytes___3B
+@@ -196,6 +206,7 @@
+   return JNI_TRUE;
+ }
+
++#ifndef USE_PROVIDER_RAND
+ /**
+  * To ensure thread safety for random number generators, we need to call
+  * CRYPTO_set_locking_callback.
+@@ -345,6 +356,8 @@
+   }
+ }
+
++#endif
++
+ static int openssl_rand_bytes(unsigned char *buf, int num)
+ {
+   return dlsym_RAND_bytes(buf, num);
+--- a/src/main/java/org/apache/commons/crypto/jna/OpenSslNativeJna.java
++++ b/src/main/java/org/apache/commons/crypto/jna/OpenSslNativeJna.java
+@@ -40,6 +40,7 @@
+
+     /** Full version from JNA call. */
+     static final long VERSION;
++    static final boolean OPENSSL_4;
+
+     /** Major Minor version from JNA call, without the maintenance level. */
+     static final long VERSION_X_Y;
+@@ -69,11 +70,12 @@
+         VERSION = versionFunction.invokeLong(new Object[]{});
+         OpenSslJna.debug(String.format("OpenSslNativeJna detected version 0x%x", VERSION));
+
++        OPENSSL_4 = (VERSION >>> 28) == 4;
+         VERSION_X_Y = VERSION & 0xffff0000; // keep only major.minor
+         if (VERSION_X_Y == VERSION_1_0_X) {
+             OpenSslJna.debug("Creating OpenSsl10XNativeJna");
+             JnaImplementation = new OpenSsl10XNativeJna();
+-        } else if (VERSION_X_Y == VERSION_1_1_X) {
++        } else if (VERSION_X_Y == VERSION_1_1_X || OPENSSL_4) {
+             OpenSslJna.debug("Creating OpenSsl11XNativeJna");
+             JnaImplementation = new OpenSsl11XNativeJna();
+         } else if (VERSION_X_Y == VERSION_2_0_X) {
+--- a/src/main/java/org/apache/commons/crypto/jna/OpenSsl11XNativeJna.java
++++ b/src/main/java/org/apache/commons/crypto/jna/OpenSsl11XNativeJna.java
+@@ -50,53 +50,60 @@
+
+     // Try to keep methods aligned across versions
+
+-    /**
+-     * Gets engine by id
+-     *
+-     * @param id
+-     *            engine id
+-     * @return engine instance
+-     */
+-    public static native PointerByReference ENGINE_by_id(String id);
+-
+-    /**
+-     * Releases all functional references.
+-     *
+-     * @param e
+-     *            engine reference.
+-     * @return 0 on success, 1 otherwise.
+-     */
+-    public static native int ENGINE_finish(PointerByReference e);
+-
+-    /**
+-     * Frees the structural reference
+-     *
+-     * @param e
+-     *            engine reference.
+-     * @return 0 on success, 1 otherwise.
+-     */
+-    public static native int ENGINE_free(PointerByReference e);
+-
+-    /**
+-     * Obtains a functional reference from an existing structural reference.
+-     *
+-     * @param e
+-     *            engine reference
+-     * @return zero if the ENGINE was not already operational and couldn't be successfully
+-     *         initialized
+-     */
+-    public static native int ENGINE_init(PointerByReference e);
+-
+-    /**
+-     * Sets the engine as the default for random number generation.
+-     *
+-     * @param e
+-     *            engine reference
+-     * @param flags
+-     *            ENGINE_METHOD_RAND
+-     * @return zero if failed.
+-     */
+-    public static native int ENGINE_set_default(PointerByReference e, int flags);
++    // Keep legacy engine symbols out of the native registration on OpenSSL 4.
++    private static final class LegacyEngine {
++        static {
++            Native.register(System.getProperty(Crypto.CONF_PREFIX + OpenSslNativeJna.class.getSimpleName(), "crypto"));
++        }
++
++        /**
++         * Gets engine by id
++         *
++         * @param id
++         *            engine id
++         * @return engine instance
++         */
++        public static native PointerByReference ENGINE_by_id(String id);
++
++        /**
++         * Releases all functional references.
++         *
++         * @param e
++         *            engine reference.
++         * @return 0 on success, 1 otherwise.
++         */
++        public static native int ENGINE_finish(PointerByReference e);
++
++        /**
++         * Frees the structural reference
++         *
++         * @param e
++         *            engine reference.
++         * @return 0 on success, 1 otherwise.
++         */
++        public static native int ENGINE_free(PointerByReference e);
++
++        /**
++         * Obtains a functional reference from an existing structural reference.
++         *
++         * @param e
++         *            engine reference
++         * @return zero if the ENGINE was not already operational and couldn't be successfully
++         *         initialized
++         */
++        public static native int ENGINE_init(PointerByReference e);
++
++        /**
++         * Sets the engine as the default for random number generation.
++         *
++         * @param e
++         *            engine reference
++         * @param flags
++         *            ENGINE_METHOD_RAND
++         * @return zero if failed.
++         */
++        public static native int ENGINE_set_default(PointerByReference e, int flags);
++    }
+
+     /**
+      * Generates a human-readable string representing the error code e.
+@@ -270,7 +277,7 @@
+
+     @Override
+     public PointerByReference _ENGINE_by_id(final String string) {
+-        return ENGINE_by_id(string);
++        return LegacyEngine.ENGINE_by_id(string);
+     }
+
+     @Override
+@@ -280,17 +287,17 @@
+
+     @Override
+     public int _ENGINE_finish(final PointerByReference rdrandEngine) {
+-        return ENGINE_finish(rdrandEngine);
++        return LegacyEngine.ENGINE_finish(rdrandEngine);
+     }
+
+     @Override
+     public int _ENGINE_free(final PointerByReference rdrandEngine) {
+-        return ENGINE_free(rdrandEngine);
++        return LegacyEngine.ENGINE_free(rdrandEngine);
+     }
+
+     @Override
+     public int _ENGINE_init(final PointerByReference rdrandEngine) {
+-        return ENGINE_init(rdrandEngine);
++        return LegacyEngine.ENGINE_init(rdrandEngine);
+     }
+
+     @Override
+@@ -300,7 +307,7 @@
+
+     @Override
+     public int _ENGINE_set_default(final PointerByReference rdrandEngine, final int flags) {
+-        return ENGINE_set_default(rdrandEngine, flags);
++        return LegacyEngine.ENGINE_set_default(rdrandEngine, flags);
+     }
+
+     @Override
+--- a/src/main/java/org/apache/commons/crypto/jna/OpenSslJnaCryptoRandom.java
++++ b/src/main/java/org/apache/commons/crypto/jna/OpenSslJnaCryptoRandom.java
+@@ -61,6 +61,13 @@
+             throws GeneralSecurityException {
+         if (!OpenSslJna.isEnabled()) {
+             throw new GeneralSecurityException("Could not enable JNA access", OpenSslJna.initialisationError());
++        }
++
++        if (OpenSslNativeJna.OPENSSL_4) {
++            // RAND_bytes uses the configured OpenSSL provider.
++            rdrandEnabled = false;
++            rdrandEngine = null;
++            return;
+         }
+
+         boolean rdrandLoaded = false;
