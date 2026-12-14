@@ -71,6 +71,9 @@ mv glassfish-hk2-%{jakarta_version}-RELEASE jakarta
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='hk2-utils' or .='hk2-api' or .='hk2-locator')]" jakarta
 %pom_xpath_inject pom:project/pom:modules '<module>jakarta</module>'
 %pom_remove_plugin :maven-enforcer-plugin . jakarta
+
+# HK2 2.6.1 manages the exact same plugin twice.
+%pom_xpath_remove "pom:pluginManagement/pom:plugins/pom:plugin[pom:artifactId='depends-maven-plugin'][2]"
 # Build the OSGi version plugin once and use it in both parts of the reactor.
 %pom_xpath_set "pom:plugin[pom:artifactId='osgiversion-maven-plugin']/pom:version" %{javax_version} jakarta
 %pom_change_dep jakarta.annotation:jakarta.annotation-api ::3 jakarta/hk2-utils jakarta/hk2-locator
