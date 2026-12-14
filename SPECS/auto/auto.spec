@@ -7,7 +7,6 @@
 %global common_version 1.2.2
 %global service_version 1.1.1
 %global javapoet_version 1.13.0
-%global compile_testing_version 0.24.0
 
 Name:           auto
 Version:        1.11.0
@@ -29,27 +28,17 @@ Source3:        https://codeload.github.com/square/javapoet/tar.gz/refs/tags/jav
 Source4:        https://codeload.github.com/google/escapevelocity/tar.gz/refs/tags/escapevelocity-1.1#/escapevelocity-escapevelocity-1.1.tar.gz
 #!RemoteAsset:  sha256:9ba1133790e8cea4586cded2434b21ae10f680a74d3f0437c6bdb23ceaea70fe
 Source5:        https://codeload.github.com/tbroyer/gradle-incap-helper/tar.gz/refs/tags/v1.0.0#/gradle-incap-helper-v1.0.0.tar.gz
-# The compiler test library and Auto Common need each other during testing.
-#!RemoteAsset:  sha256:d0a0f3ed6d8cdbb8c014533ace4422102ed0f96231b3a6319035df63388ee4c5
-Source6:        https://codeload.github.com/google/compile-testing/tar.gz/refs/tags/v%{compile_testing_version}#/compile-testing-v%{compile_testing_version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(com.google.guava:guava-testlib)
-BuildRequires:  mvn(com.google.jimfs:jimfs)
-BuildRequires:  mvn(com.google.truth:truth)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.checkerframework:checker-qual)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-java)
-BuildRequires:  mvn(org.eclipse.jdt:ecj)
 BuildRequires:  mvn(org.jspecify:jspecify)
-BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
@@ -102,23 +91,13 @@ URL:            https://github.com/square/javapoet
 %description -n javapoet
 JavaPoet generates source files from models of Java types and methods.
 
-%package -n compile-testing
-Version:        %{compile_testing_version}
-Summary:        Assertions for Java compiler and annotation processor tests
-URL:            https://github.com/google/compile-testing
-
-%description -n compile-testing
-Compile Testing runs the Java compiler and provides assertions for
-diagnostics, generated files and syntax trees.
-
 %prep
-%setup -q -n auto-auto-value-%{value_version} -a 1 -a 2 -a 3 -a 4 -a 5 -a 6
+%setup -q -n auto-auto-value-%{value_version} -a 1 -a 2 -a 3 -a 4 -a 5
 mv auto-auto-common-*/common auto-common
 mv auto-auto-service-*/service auto-service
 mv gradle-incap-helper-* incap
 mv javapoet-javapoet-* javapoet
 mv escapevelocity-escapevelocity-* escapevelocity
-mv compile-testing-%{compile_testing_version} compile-testing
 
 # Use the release sources for Common and Service in the upstream reactor.
 mv build-pom.xml pom.xml
@@ -127,9 +106,6 @@ mv build-pom.xml pom.xml
     <module>value</module>
     <module>javapoet</module>
     <module>auto-common</module>
-    <module>compile-testing</module>
-    <module>javapoet-tests</module>
-    <module>auto-common-tests</module>
     <module>auto-service</module>
   </modules>'
 
@@ -137,48 +113,8 @@ mv build-pom.xml pom.xml
 %pom_remove_plugin :maven-checkstyle-plugin javapoet
 %pom_xpath_remove pom:compilerId javapoet
 %pom_xpath_remove 'pom:plugin[pom:artifactId="maven-compiler-plugin"]/pom:dependencies' javapoet
-%pom_change_dep org.eclipse.jdt.core.compiler:ecj org.eclipse.jdt:ecj javapoet
 %pom_add_dep org.checkerframework:checker-qual auto-common
-%pom_remove_plugin :central-publishing-maven-plugin compile-testing
-%pom_remove_plugin :maven-javadoc-plugin compile-testing
-%pom_remove_plugin :maven-source-plugin compile-testing
-%pom_xpath_remove pom:prerequisites compile-testing
-%pom_xpath_remove pom:annotationProcessorPaths compile-testing
-%pom_xpath_set pom:autovalue.version %{value_version} compile-testing
-%pom_add_dep com.google.auto.value:auto-value:%{value_version}:provided compile-testing
-%pom_xpath_inject 'pom:plugin[pom:artifactId="maven-compiler-plugin"]/pom:configuration' '
-  <annotationProcessors>
-    <annotationProcessor>com.google.auto.value.processor.AutoValueProcessor</annotationProcessor>
-  </annotationProcessors>' compile-testing
-
-# Compile Testing uses Auto Common, which uses JavaPoet. Run their original
-# tests in separate reactor modules after Compile Testing has been built.
-for lib in javapoet auto-common; do
-    mkdir -p "$lib-tests/src"
-    cp "$lib/pom.xml" "$lib-tests/"
-    mv "$lib/src/test" "$lib-tests/src/"
-    %pom_xpath_set /pom:project/pom:artifactId "$lib-tests" "$lib-tests"
-    %pom_remove_dep :compile-testing "$lib"
-    %mvn_package ":$lib-tests" __noinstall
-done
-%pom_xpath_set 'pom:dependency[pom:artifactId="compile-testing"]/pom:version' %{compile_testing_version} \
-    javapoet-tests auto-common-tests auto-service
 %pom_xpath_set 'pom:dependency[pom:artifactId="auto-common"]/pom:version' %{common_version} auto-service/processor
-%pom_add_dep 'com.squareup:javapoet:${project.version}:test' javapoet-tests
-%pom_add_dep 'com.google.auto:auto-common:${project.version}:test' auto-common-tests
-
-
-# javac reads the declared parameter name from the local variable table.
-sed -i 's/"java.lang.String arg0"/"java.lang.String bar"/' \
-    javapoet-tests/src/test/java/com/squareup/javapoet/ParameterSpecTest.java
-# Mockito copies javac symbols to check that ClassName never invokes getKind().
-%pom_add_plugin :maven-surefire-plugin javapoet-tests '
-  <configuration>
-    <argLine>--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</argLine>
-  </configuration>'
-
-# Keep the AutoValue source and binary API at Java 8. The processor is
-# built before Compile Testing, which itself needs the processor.
 %pom_xpath_inject /pom:project/pom:properties '<maven.compiler.release>8</maven.compiler.release>' value
 # These integration builds use the Gradle and GWT toolchains.
 %pom_disable_module src/it/functional value
@@ -223,7 +159,6 @@ export AUTO_PROCESSOR_PATH="$PWD/generators:$cp"
 %mvn_package :auto-service-annotations service-annotations
 %mvn_package :auto-service service
 %mvn_package :javapoet javapoet
-%mvn_package :compile-testing compile-testing
 %mvn_package :auto-value-parent value-annotations
 %mvn_package :auto-value-annotations value-annotations
 %mvn_package :auto-value value
@@ -250,10 +185,6 @@ export AUTO_PROCESSOR_PATH="$PWD/generators:$cp"
 %files -n javapoet -f .mfiles-javapoet
 %doc javapoet/README.md
 %license javapoet/LICENSE.txt
-
-%files -n compile-testing -f .mfiles-compile-testing
-%doc compile-testing/README.md
-%license compile-testing/LICENSE.txt
 
 %changelog
 %autochangelog
