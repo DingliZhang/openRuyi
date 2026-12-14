@@ -1,0 +1,23 @@
+Subject: Look up the persistence manager factory without RMI-IIOP
+Upstream: https://github.com/datanucleus/javax.jdo/tree/javax.jdo-3.2.1
+Status: Distribution-specific
+
+JDK 11 removed the CORBA modules including PortableRemoteObject.
+The Java Data Objects API defines PersistenceManagerFactory as a
+Serializable interface. Cast the object returned by JNDI directly.
+
+--- a/src/main/java/javax/jdo/JDOHelper.java
++++ b/src/main/java/javax/jdo/JDOHelper.java
+@@ -56,5 +56,4 @@
+ import javax.naming.InitialContext;
+ import javax.naming.NamingException;
+-import javax.rmi.PortableRemoteObject;
+ import javax.xml.parsers.DocumentBuilder;
+ import javax.xml.parsers.DocumentBuilderFactory;
+@@ -1789,5 +1788,3 @@
+-            Object o = context.lookup (jndiLocation);
+-            return (PersistenceManagerFactory) PortableRemoteObject.narrow
+-                (o, PersistenceManagerFactory.class);
++            return (PersistenceManagerFactory) context.lookup (jndiLocation);
+         } catch (NamingException ne) {
+             throw new JDOFatalUserException (msg.msg (
