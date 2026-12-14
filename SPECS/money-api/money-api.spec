@@ -29,6 +29,8 @@ and formatting services for Java applications.
 %prep
 %autosetup -n jsr354-api-%{version}
 %pom_xpath_remove pom:build/pom:extensions
+# Let the system Bnd plugin use its own logging dependencies.
+%pom_xpath_remove "pom:plugin[pom:artifactId='bnd-maven-plugin']/pom:dependencies"
 %pom_remove_plugin :maven-install-plugin
 %pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
