@@ -4,7 +4,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define tag GROOVY_%{gsub %{version} [.] _}
+%global tag GROOVY_2_4_21
 
 Name:           groovy
 Version:        2.4.21
