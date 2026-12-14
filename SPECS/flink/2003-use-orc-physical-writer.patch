@@ -1,0 +1,103 @@
+--- a/flink-formats/flink-orc/src/main/java/org/apache/flink/orc/writer/OrcBulkWriterFactory.java
++++ b/flink-formats/flink-orc/src/main/java/org/apache/flink/orc/writer/OrcBulkWriterFactory.java
+@@ -96,14 +96,13 @@
+     @Override
+     public BulkWriter<T> create(FSDataOutputStream out) throws IOException {
+         OrcFile.WriterOptions opts = getWriterOptions();
+-        opts.physicalWriter(new PhysicalWriterImpl(out, opts));
+
+         // The path of the Writer is not used to indicate the destination file
+-        // in this case since we have used a dedicated physical writer to write
+-        // to the give output stream directly. However, the path would be used as
++        // because OrcOutputFile redirects ORC's own physical writer
++        // to the given stream. However, the path would be used as
+         // the key of writer in the ORC memory manager, thus we need to make it unique.
+         Path unusedPath = new Path(UUID.randomUUID().toString());
+-        return new OrcBulkWriter<>(vectorizer, new WriterImpl(null, unusedPath, opts));
++        return new OrcBulkWriter<>(vectorizer, new WriterImpl(new OrcOutputFile(out), unusedPath, opts));
+     }
+
+     @VisibleForTesting
+--- /dev/null
++++ b/flink-formats/flink-orc/src/main/java/org/apache/flink/orc/writer/OrcOutputFile.java
+@@ -0,0 +1,59 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one
++ * or more contributor license agreements.  See the NOTICE file
++ * distributed with this work for additional information
++ * regarding copyright ownership.  The ASF licenses this file
++ * to you under the Apache License, Version 2.0 (the
++ * "License"); you may not use this file except in compliance
++ * with the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.flink.orc.writer;
++
++import org.apache.flink.annotation.Internal;
++import org.apache.flink.core.fs.FSDataOutputStream;
++
++import org.apache.hadoop.fs.FilterFileSystem;
++import org.apache.hadoop.fs.Path;
++
++import java.io.IOException;
++
++/**
++ * Direct ORC's physical writer to a stream already opened by the Flink sink.
++ * ORC manages its codecs, encryption and Protobuf serialization in both variants.
++ */
++@Internal
++public final class OrcOutputFile extends FilterFileSystem {
++    private final FSDataOutputStream stream;
++
++    public OrcOutputFile(FSDataOutputStream stream) {
++        this.stream = stream;
++    }
++
++    @Override
++    public short getDefaultReplication(Path path) {
++        // Replication was selected when the sink opened the stream.
++        return 1;
++    }
++
++    @Override
++    public org.apache.hadoop.fs.FSDataOutputStream create(
++            Path path, boolean overwrite, int bufferSize, short replication, long blockSize)
++            throws IOException {
++        return new org.apache.hadoop.fs.FSDataOutputStream(stream, null, stream.getPos()) {
++            @Override
++            public void close() throws IOException {
++                // Flink must still be able to persist and commit the file after finish().
++                flush();
++            }
++        };
++    }
++}
+--- a/flink-formats/flink-orc-nohive/src/main/java/org/apache/flink/orc/nohive/OrcNoHiveBulkWriterFactory.java
++++ b/flink-formats/flink-orc-nohive/src/main/java/org/apache/flink/orc/nohive/OrcNoHiveBulkWriterFactory.java
+@@ -20,7 +20,7 @@
+
+ import org.apache.flink.api.common.serialization.BulkWriter;
+ import org.apache.flink.core.fs.FSDataOutputStream;
+-import org.apache.flink.orc.nohive.writer.NoHivePhysicalWriterImpl;
++import org.apache.flink.orc.writer.OrcOutputFile;
+ import org.apache.flink.table.data.RowData;
+ import org.apache.flink.table.types.logical.DecimalType;
+ import org.apache.flink.table.types.logical.LocalZonedTimestampType;
+@@ -65,8 +65,7 @@
+         OrcFile.WriterOptions opts = OrcFile.writerOptions(new Properties(), conf);
+         TypeDescription description = TypeDescription.fromString(schema);
+         opts.setSchema(description);
+-        opts.physicalWriter(new NoHivePhysicalWriterImpl(out, opts));
+-        WriterImpl writer = new WriterImpl(null, new Path("."), opts);
++        WriterImpl writer = new WriterImpl(new OrcOutputFile(out), new Path(java.util.UUID.randomUUID().toString()), opts);
+
+         VectorizedRowBatch rowBatch = description.createRowBatch();
+         return new BulkWriter<RowData>() {
