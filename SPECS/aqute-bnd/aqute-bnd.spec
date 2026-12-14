@@ -50,7 +50,7 @@ Source25:       bnd-maven-plugin.mf
 BuildArch:      noarch
 BuildSystem:    maven
 
-BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.resolver)
@@ -217,7 +217,7 @@ for module in %{bndlib} %{repository} %{resolver} %{mavenlib}; do
     %pom_add_dep biz.aQute.bnd:%{libg}:%{version}:provided "$module"
 done
 %pom_add_dep org.osgi:org.osgi.service.serviceloader::provided %{bndlib}
-%pom_change_dep org.eclipse.aether:aether-api org.apache.maven.resolver:maven-resolver-api:1.9.22:compile %{mavenlib}
+%pom_change_dep org.eclipse.aether:aether-api org.apache.maven.resolver:maven-resolver-api:any:compile %{mavenlib}
 
 # Keep the lifecycle participant registered for <extensions>true</extensions>.
 cp -pr upstream/maven/bnd-maven-plugin/src/main/resources/. bnd-maven-plugin/src/main/resources/
