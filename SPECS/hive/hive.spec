@@ -8,7 +8,6 @@
 %global hadoop_version 3.5.0
 %global hbase_version 2.6.7
 %global java_home %{_libdir}/jvm/java-25-openjdk
-%global protobuf_home %{_libdir}/protobuf25
 
 Name:           hive
 Version:        4.2.1
@@ -25,6 +24,7 @@ BuildSystem:    maven
 
 BuildOption(build):  -j -- -Pdist -Dhadoop.version=%{hadoop_version} -Dhbase.version=%{hbase_version}
 
+BuildRequires:  grpc-java-compiler
 BuildRequires:  java-25-openjdk-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf25-compiler
@@ -343,11 +343,12 @@ antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4
 
 # Use the installed compiler with the Protobuf generator on both architectures.
 %pom_xpath_remove -rf pom:protocArtifact
+%pom_xpath_replace 'pom:outputTarget[pom:type="grpc-java"]/pom:pluginArtifact' '<pluginPath>%{_bindir}/protoc-gen-grpc-java</pluginPath>' standalone-metastore/metastore-common
 %mvn_package org.apache.hive:hive-jdbc::standalone:%{version} __default
 
 %build -p
 export JAVA_HOME=%{java_home}
-export PROTOC_PATH=%{protobuf_home}/bin/protoc
+export PROTOC_PATH=%{_libexecdir}/protobuf25/protoc
 
 %install -a
 install -d %{buildroot}%{hive_home} %{buildroot}%{_sysconfdir} %{buildroot}%{_bindir}
