@@ -7,13 +7,13 @@
 %global parent_url https://archive.apache.org/dist/maven/pom
 
 Name:           maven-parent
-Version:        47
+Version:        50
 Release:        %autorelease
 Summary:        Apache Maven project parent POMs
 License:        Apache-2.0
 URL:            https://maven.apache.org/pom/maven/
 VCS:            git:https://github.com/apache/maven-parent.git
-#!RemoteAsset:  sha256:6a625c84c439a834d1e6cf4a1c69edc1e8d32bfae96236542a931fc73e03fa02
+#!RemoteAsset:  sha256:6cc249df513c6751b13274470023294b4f5a3e330d39ba6e314d06a6a1d455a7
 Source0:        %{parent_url}/maven-parent-%{version}-source-release.zip
 #!RemoteAsset:  sha256:e54ff364745e6934fd5e2b7ec4fa392281e7cdea8b80075f55e29dd2e02c5fd6
 Source24:       %{parent_url}/maven-parent-24-source-release.zip
@@ -29,6 +29,8 @@ Source40:       %{parent_url}/maven-parent-40-source-release.zip
 Source41:       %{parent_url}/maven-parent-41-source-release.zip
 #!RemoteAsset:  sha256:71839a357c1f972012821d9fc6590cc2b1caf44b3dcda99da1e042934633f7cf
 Source45:       %{parent_url}/maven-parent-45-source-release.zip
+#!RemoteAsset:  sha256:6a625c84c439a834d1e6cf4a1c69edc1e8d32bfae96236542a931fc73e03fa02
+Source47:       %{parent_url}/maven-parent-47-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -46,8 +48,10 @@ BuildRequires:  mvn(org.apache:apache:pom:30)
 BuildRequires:  mvn(org.apache:apache:pom:31)
 BuildRequires:  mvn(org.apache:apache:pom:35)
 BuildRequires:  mvn(org.apache:apache:pom:37)
+BuildRequires:  mvn(org.apache:apache:pom:40)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.1)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.2)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.4)
 BuildRequires:  unzip
 Requires:       javapackages-filesystem
 Requires:       mvn(org.apache:apache:pom:14)
@@ -58,8 +62,10 @@ Requires:       mvn(org.apache:apache:pom:30)
 Requires:       mvn(org.apache:apache:pom:31)
 Requires:       mvn(org.apache:apache:pom:35)
 Requires:       mvn(org.apache:apache:pom:37)
+Requires:       mvn(org.apache:apache:pom:40)
 Requires:       mvn(org.junit:junit-bom:pom:5.13.1)
 Requires:       mvn(org.junit:junit-bom:pom:5.14.2)
+Requires:       mvn(org.junit:junit-bom:pom:5.14.4)
 
 Obsoletes:      maven-parent-24 < 25
 Obsoletes:      maven-parent-34 < 35
@@ -74,16 +80,16 @@ Apache Maven parent POMs for plugins, shared components, extensions,
 skins, resource bundles, Doxia tools and documentation.
 
 %prep
-%setup -q -c -a 24 -a 34 -a 37 -a 39 -a 40 -a 41 -a 45
+%setup -q -c -a 24 -a 34 -a 37 -a 39 -a 40 -a 41 -a 45 -a 47
 %pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-enforcer-plugin']" maven-parent-24
-for v in 34 37 39 40 41 45 %{version}; do
+for v in 34 37 39 40 41 45 47 %{version}; do
     pushd "maven-parent-$v"
     # Keep pluginManagement and the descriptor goal for downstream projects.
     plugins='maven-checkstyle-plugin maven-enforcer-plugin apache-rat-plugin'
     case $v in
         34) plugins="$plugins plexus-component-metadata" ;;
         39) plugins="$plugins spotless-maven-plugin" ;;
-        45|47) plugins="$plugins maven-site-plugin maven-dependency-plugin" ;;
+        45|47|50) plugins="$plugins maven-site-plugin maven-dependency-plugin" ;;
     esac
     for plugin in $plugins; do
         %pom_xpath_remove -rf "pom:build/pom:plugins/pom:plugin[pom:artifactId='$plugin']"
