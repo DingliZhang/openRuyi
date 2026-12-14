@@ -1,0 +1,126 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+# Hive and Spark require the javax.servlet and HttpClient 4 transport APIs.
+Name:           thrift-java
+Version:        0.16.0
+Release:        %autorelease
+Summary:        Apache Thrift Java runtime and service bindings
+License:        Apache-2.0
+URL:            https://thrift.apache.org/
+VCS:            git:https://github.com/apache/thrift.git
+#!RemoteAsset:  sha256:df2931de646a366c2e5962af679018bca2395d586e00ba82d09c0379f14f8e7b
+Source0:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{version}#/thrift-v%{version}.tar.gz
+#!RemoteAsset:  sha256:aed2e3b5ec143d05c39653febec4828309be3a7011d99086b2e352621b5d08b9
+Source1:        https://maven.aliyun.com/repository/central/org/apache/thrift/libthrift/%{version}/libthrift-%{version}.pom
+BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
+
+BuildRequires:  bison
+BuildRequires:  cmake
+BuildRequires:  flex
+BuildRequires:  gcc-c++
+BuildRequires:  java-devel
+BuildRequires:  make
+BuildRequires:  maven-local
+BuildRequires:  mvn(javax.annotation:javax.annotation-api)
+BuildRequires:  mvn(javax.servlet:javax.servlet-api)
+BuildRequires:  mvn(org.apache.commons:commons-lang3)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
+BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
+
+%description
+The Thrift Java library provides protocols, transports, client and server
+implementations for applications using the Apache Thrift interface
+definition language.
+
+%package fb303
+Summary:        Java service interfaces for Facebook's Thrift monitoring API
+
+%description fb303
+The FB303 service defines status queries, counters and common operations
+for Thrift services. This package includes the Java client, processor and
+base implementation.
+
+%prep
+%autosetup -n thrift-%{version}
+cat > pom.xml <<'POM'
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.apache.thrift</groupId>
+  <artifactId>thrift-java-reactor</artifactId>
+  <version>%{version}</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>lib/java</module>
+    <module>contrib/fb303/java</module>
+  </modules>
+</project>
+POM
+%mvn_package :thrift-java-reactor __noinstall
+
+# The release POM contains the dependencies of the Gradle Java project.
+cp -p %{SOURCE1} lib/java/pom.xml
+%pom_xpath_inject pom:project '<build><sourceDirectory>src</sourceDirectory></build>' lib/java
+%pom_add_plugin org.apache.felix:maven-bundle-plugin lib/java '
+  <executions><execution><phase>process-classes</phase><goals><goal>manifest</goal></goals></execution></executions>
+  <configuration><instructions>
+    <Automatic-Module-Name>org.apache.thrift</Automatic-Module-Name>
+    <Bundle-SymbolicName>org.apache.thrift</Bundle-SymbolicName>
+    <Bundle-ActivationPolicy>lazy</Bundle-ActivationPolicy>
+    <Export-Package>org.apache.thrift.*;version="%{version}"</Export-Package>
+    <_noextraheaders>true</_noextraheaders>
+  </instructions></configuration>'
+%pom_add_plugin :maven-jar-plugin lib/java '
+  <configuration><archive>
+    <manifestFile>${project.build.outputDirectory}/META-INF/MANIFEST.MF</manifestFile>
+  </archive></configuration>'
+
+# Build both parts of the upstream FB303 Ant target from the same release.
+fb=contrib/fb303/java
+cat > "$fb/pom.xml" <<'POM'
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.apache.thrift</groupId>
+  <artifactId>libfb303</artifactId>
+  <version>%{version}</version>
+</project>
+POM
+%pom_add_dep org.apache.thrift:libthrift:%{version} "$fb"
+%mvn_package :libfb303 fb303
+
+%build -p
+# Newer Thrift compilers emit ProcessFunction with three type parameters.
+# Generate FB303 with the matching compiler, enabling only the Java backend.
+options=()
+for lang in $(sed -n 's/^THRIFT_ADD_COMPILER(\([a-z0-9_]*\) .*/\1/p' compiler/cpp/CMakeLists.txt); do
+    if [ "$lang" != java ]; then
+        options+=("-DTHRIFT_COMPILER_${lang^^}=OFF")
+    fi
+done
+cmake -S . -B native -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_LIBRARIES=OFF -DBUILD_TESTING=OFF -DBUILD_TUTORIALS=OFF \
+    -DWITH_CPP=OFF -DWITH_C_GLIB=OFF -DWITH_JAVA=OFF -DWITH_PYTHON=OFF \
+    -DWITH_AS3=OFF -DWITH_NODEJS=OFF -DWITH_JAVASCRIPT=OFF "${options[@]}"
+cmake --build native --parallel %{_smp_build_ncpus} --target thrift-compiler
+src=contrib/fb303/java/src/main/java
+mkdir -p "$src"
+native/compiler/cpp/bin/thrift --gen java:generated_annotations=suppress -out "$src" contrib/fb303/if/fb303.thrift
+mv contrib/fb303/java/src/FacebookBase.java "$src/com/facebook/fb303/"
+
+%files -f .mfiles
+%doc lib/java/README.md
+%license LICENSE NOTICE
+
+%files fb303 -f .mfiles-fb303
+%doc contrib/fb303/README.md
+%license contrib/fb303/LICENSE NOTICE
+
+%changelog
+%autochangelog
