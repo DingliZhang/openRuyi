@@ -14,7 +14,7 @@ VCS:            git:https://github.com/scopt/scopt.git
 #!RemoteAsset:  sha256:4c82ccd6c1576afd4bb7d815b6364759a9fc3deff9cba703cb2543711ad12fcf
 Source0:        https://codeload.github.com/scopt/scopt/tar.gz/refs/tags/v%{version}#/scopt-%{version}.tar.gz
 #!RemoteAsset:  sha256:268da01073bb047fe0533ce158b2fb599050fddce2a8374c26ede3477d615825
-Source1:        https://repo.maven.apache.org/maven2/com/github/scopt/scopt_2.13/%{version}/scopt_2.13-%{version}.pom
+Source1:        https://maven.aliyun.com/repository/central/com/github/scopt/scopt_2.13/%{version}/scopt_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j -f
