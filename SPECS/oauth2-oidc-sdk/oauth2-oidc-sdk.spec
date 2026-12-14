@@ -23,17 +23,24 @@ BuildOption(build):  -j -f -- -Dmaven.compiler.release=8
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
+BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
 BuildRequires:  mvn(com.github.stephenc.jcip:jcip-annotations)
 BuildRequires:  mvn(com.google.crypto.tink:tink)
+BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.nimbusds:content-type)
 BuildRequires:  mvn(com.nimbusds:lang-tag)
 BuildRequires:  mvn(com.nimbusds:nimbus-jose-jwt)
+BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(net.minidev:json-smart)
+BuildRequires:  mvn(org.apache.santuario:xmlsec)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.cryptomator:siv-mode)
+BuildRequires:  mvn(org.opensaml:opensaml-core)
+BuildRequires:  mvn(org.opensaml:opensaml-saml-api)
+BuildRequires:  mvn(org.opensaml:opensaml-saml-impl)
 
 Recommends:     mvn(org.bouncycastle:bcpkix-jdk18on)
 Recommends:     mvn(org.cryptomator:siv-mode)
@@ -41,8 +48,8 @@ Recommends:     mvn(org.cryptomator:siv-mode)
 %description
 This SDK provides OAuth and OpenID Connect request, response and token
 types, authorization server discovery and token introspection. It includes
-both Java EE and Jakarta servlet integrations. The optional OpenSAML
-assertion helpers are omitted.
+both Java EE and Jakarta servlet integrations and the OpenSAML assertion
+helpers.
 
 %prep
 %autosetup -n connect2id-%{upstream}-%{revision}
@@ -63,15 +70,6 @@ assertion helpers are omitted.
 # builds compile the same Java source tree for other target releases.
 %pom_xpath_remove "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:dependencies"
 %pom_xpath_remove "pom:execution[starts-with(pom:id,'jdk')]"
-
-# Only this optional extension requires OpenSAML. The other four
-# dependencies are version overrides for its transitive dependencies.
-rm -r src/main/java/com/nimbusds/oauth2/sdk/assertions/saml2
-%pom_xpath_remove "pom:dependency[pom:groupId='org.opensaml']"
-%pom_remove_dep org.apache.santuario:xmlsec
-%pom_remove_dep com.fasterxml.woodstox:woodstox-core
-%pom_remove_dep com.google.guava:guava
-%pom_remove_dep commons-codec:commons-codec
 
 %files -f .mfiles
 %doc README.md
