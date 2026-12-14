@@ -18,7 +18,7 @@ Source0:        https://codeload.github.com/kevinbirch/string-template-maven-plu
 Source1:        https://raw.githubusercontent.com/kevinbirch/string-template-maven-plugin/1070f90dbc755e9c1e54039bd461776be9ed7931/LICENSE
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.antlr:ST4)
@@ -41,7 +41,7 @@ either properties declared in the project or a Java controller.
 cp -p %{SOURCE1} LICENSE
 # The release uses the ST4 API with a pre-release artifact name.
 %pom_change_dep org.antlr:stringtemplate org.antlr:ST4:4.3.4
-%pom_change_dep org.sonatype.aether:aether-util org.apache.maven.resolver:maven-resolver-util:1.9.22
+%pom_change_dep org.sonatype.aether:aether-util org.apache.maven.resolver:maven-resolver-util:any
 %pom_remove_plugin :versions-maven-plugin
 %pom_remove_plugin :maven-gpg-plugin
 %pom_remove_plugin :maven-javadoc-plugin
