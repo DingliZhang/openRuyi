@@ -1,0 +1,23 @@
+--- a/leveldbjni/src/main/java/org/fusesource/leveldbjni/internal/NativeSlice.java
++++ b/leveldbjni/src/main/java/org/fusesource/leveldbjni/internal/NativeSlice.java
+@@ -83 +83 @@
+-    @JniField(cast="const char*")
++    @JniField(cast="const char*", getter="data()", setter="setSliceData()", flags={FieldFlag.SETTER_NONMEMBER})
+@@ -85 +85 @@
+-    @JniField(cast="size_t")
++    @JniField(cast="size_t", getter="size()", setter="setSliceSize()", flags={FieldFlag.SETTER_NONMEMBER})
+--- a/leveldbjni/src/main/native-package/src/leveldbjni.h
++++ b/leveldbjni/src/main/native-package/src/leveldbjni.h
+@@ -77,4 +77,12 @@
+ #include "leveldb/slice.h"
+
++static inline void setSliceData(leveldb::Slice *slice, const char *data) {
++  *slice = leveldb::Slice(data, slice->size());
++}
++
++static inline void setSliceSize(leveldb::Slice *slice, size_t size) {
++  *slice = leveldb::Slice(slice->data(), size);
++}
++
+ struct JNIComparator : public leveldb::Comparator {
+   jobject target;

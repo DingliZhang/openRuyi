@@ -1,0 +1,184 @@
+--- a/leveldbjni/src/main/java/org/fusesource/leveldbjni/internal/NativeDB.java
++++ b/leveldbjni/src/main/java/org/fusesource/leveldbjni/internal/NativeDB.java
+@@ -80,10 +80,4 @@
+                 );
+
+-        @JniMethod(copy="leveldb::Status", accessor = "leveldb::DB::Open")
+-        static final native long Open(
+-                @JniArg(flags={BY_VALUE, NO_OUT}) NativeOptions options,
+-                @JniArg(cast="const char*") String path,
+-                @JniArg(cast="leveldb::DB**") long[] self);
+-
+         @JniMethod(copy="leveldb::Status", flags={CPP_METHOD})
+         static final native long Put(
+@@ -164,4 +158,25 @@
+                 );
+
++    }
++
++    @JniClass(name="JniLevelDBEnv", flags={CPP})
++    static class DbEnvJNI {
++        static {
++            NativeDB.LIBRARY.load();
++        }
++
++        @JniMethod(flags={CPP_NEW})
++        static final native long create();
++        @JniMethod(flags={CPP_DELETE})
++        static final native void delete(long env);
++        @JniMethod(flags={CPP_METHOD})
++        static final native void ReleaseAll(long env);
++
++        @JniMethod(copy="leveldb::Status", flags={CPP_METHOD})
++        static final native long Open(long env,
++                @JniArg(flags={BY_VALUE, NO_OUT}) NativeOptions options,
++                @JniArg(cast="const char*") String path,
++                @JniArg(cast="leveldb::DB**") long[] self);
++
+         @JniMethod(flags={CPP_METHOD})
+         static final native void SuspendCompactions(long self);
+@@ -171,12 +186,17 @@
+     }
+
+-    public void delete() {
+-        assertAllocated();
++    private final long env;
++
++    public synchronized void delete() {
++        assertAllocated();
++        DbEnvJNI.ReleaseAll(env);
+         DBJNI.delete(self);
++        DbEnvJNI.delete(env);
+         self = 0;
+     }
+
+-    private NativeDB(long self) {
++    private NativeDB(long self, long env) {
+         super(self);
++        this.env = env;
+     }
+
+@@ -215,21 +235,25 @@
+         checkArgNotNull(path, "path");
+         long rc[] = new long[1];
+-        try {
+-            checkStatus(DBJNI.Open(options, path.getCanonicalPath(), rc));
+-        } catch (IOException e) {
+-            if( rc[0]!=0 ) {
++        long env = DbEnvJNI.create();
++        try {
++            checkStatus(DbEnvJNI.Open(env, options, path.getCanonicalPath(), rc));
++            return new NativeDB(rc[0], env);
++        } catch (IOException | RuntimeException | Error e) {
++            if (rc[0] != 0) {
+                 DBJNI.delete(rc[0]);
+             }
++            DbEnvJNI.delete(env);
+             throw e;
+         }
+-        return new NativeDB(rc[0]);
+-    }
+-
+-    public void suspendCompactions() {
+-        DBJNI.SuspendCompactions(self);
+-    }
+-
+-    public void resumeCompactions() {
+-        DBJNI.ResumeCompactions(self);
++    }
++
++    public synchronized void suspendCompactions() {
++        if (!isAllocated()) throw new IllegalStateException("Closed");
++        DbEnvJNI.SuspendCompactions(env);
++    }
++
++    public synchronized void resumeCompactions() {
++        if (!isAllocated()) throw new IllegalStateException("Closed");
++        DbEnvJNI.ResumeCompactions(env);
+     }
+
+--- a/leveldbjni/src/main/native-package/src/leveldbjni.h
++++ b/leveldbjni/src/main/native-package/src/leveldbjni.h
+@@ -78,2 +78,82 @@
+
++#include <condition_variable>
++#include <memory>
++#include <mutex>
++#include <vector>
++
++// Stock LevelDB exposes background jobs through Env::Schedule. Keep a
++// separate queue for each DB so a suspended DB cannot block the shared
++// worker or delay work for other databases.
++class JniLevelDBEnv final : public leveldb::EnvWrapper {
++  struct Job {
++    JniLevelDBEnv* env;
++    void (*run)(void*);
++    void* arg;
++  };
++
++  std::mutex mutex_;
++  std::condition_variable idle_;
++  unsigned active_ = 0;
++  unsigned holds_ = 0;
++  std::vector<Job> pending_;
++
++  static void Run(void* p) {
++    std::unique_ptr<Job> job(static_cast<Job*>(p));
++    job->run(job->arg);
++    std::lock_guard<std::mutex> lock(job->env->mutex_);
++    if (--job->env->active_ == 0) job->env->idle_.notify_all();
++  }
++
++ public:
++  JniLevelDBEnv() : EnvWrapper(leveldb::Env::Default()) {}
++
++  ~JniLevelDBEnv() override {
++    std::unique_lock<std::mutex> lock(mutex_);
++    idle_.wait(lock, [this] { return active_ == 0; });
++  }
++
++  leveldb::Status Open(leveldb::Options options, const char* path, leveldb::DB** db) {
++    options.env = this;
++    return leveldb::DB::Open(options, path, db);
++  }
++
++  void Schedule(void (*fn)(void*), void* arg) override {
++    {
++      std::lock_guard<std::mutex> lock(mutex_);
++      if (holds_ != 0) {
++        pending_.push_back({this, fn, arg});
++        return;
++      }
++      ++active_;
++    }
++    target()->Schedule(Run, new Job{this, fn, arg});
++  }
++
++  void SuspendCompactions() {
++    std::unique_lock<std::mutex> lock(mutex_);
++    ++holds_;
++    idle_.wait(lock, [this] { return active_ == 0; });
++  }
++
++  void ResumeCompactions() {
++    std::vector<Job> ready;
++    {
++      std::lock_guard<std::mutex> lock(mutex_);
++      if (holds_ == 0 || --holds_ != 0) return;
++      ready.swap(pending_);
++    }
++    for (const Job& job : ready) Schedule(job.run, job.arg);
++  }
++
++  // A DB being closed waits for already scheduled work to finish.
++  void ReleaseAll() {
++    {
++      std::lock_guard<std::mutex> lock(mutex_);
++      if (holds_ == 0) return;
++      holds_ = 1;
++    }
++    ResumeCompactions();
++  }
++};
++
+ struct JNIComparator : public leveldb::Comparator {
