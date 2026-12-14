@@ -37,23 +37,38 @@ Source10:       https://maven.aliyun.com/repository/central/io/opentelemetry/ope
 Source11:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-exporter-logging/%{version}/opentelemetry-exporter-logging-%{version}.pom
 #!RemoteAsset:  sha256:44fcba73912b950d3ec88129e38e03c181b975f5b5ee73d7bab7866a4b376c50
 Source12:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-bom/%{version}/opentelemetry-bom-%{version}.pom
+#!RemoteAsset:  sha256:61a7d361dfb070639986cdafed84b614e4944cc877499118da56d2e55ca73247
+Source13:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-exporter-common/%{version}/opentelemetry-exporter-common-%{version}.pom
+#!RemoteAsset:  sha256:1f4c23b2d635d30f4ef4d9e66a017c1e992d054dc342f7584abbc703d464b0f8
+Source14:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-exporter-otlp-common/%{version}/opentelemetry-exporter-otlp-common-%{version}.pom
+#!RemoteAsset:  sha256:d798365e5ae2d1bec87d0caf4ea8e4ba1bef5248f9968f0b1cf50938f52a96dd
+Source15:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-exporter-sender-grpc-managed-channel/%{version}/opentelemetry-exporter-sender-grpc-managed-channel-%{version}.pom
+#!RemoteAsset:  sha256:3027f7cb309b0f10966968de0f4973f4df693944eed1ca2b6e784568ad908d5a
+Source16:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-exporter-sender-jdk/%{version}/opentelemetry-exporter-sender-jdk-%{version}.pom
+#!RemoteAsset:  sha256:106abbd584fcd268211894987bc5a2a4405f626c833a6335a4598492c44695d1
+Source17:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-exporter-otlp/%{version}/opentelemetry-exporter-otlp-%{version}.pom
+Source18:       GenerateOtlpFields.java
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.google.auto.value:auto-value)
 BuildRequires:  mvn(com.google.auto.value:auto-value-annotations)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
+BuildRequires:  mvn(io.grpc:grpc-stub)
+BuildRequires:  mvn(io.opentelemetry.proto:opentelemetry-proto)
 BuildRequires:  mvn(org.codehaus.mojo:animal-sniffer-annotations)
 BuildRequires:  mvn(org.jctools:jctools-core)
 
 %description
 OpenTelemetry provides Java APIs and an SDK to collect application traces,
 metrics and logs. It includes context propagation, automatic configuration
-and logging exporters.
+and logging and OTLP exporters.
 
 %prep
 %autosetup -n %{name}-%{version}
@@ -72,6 +87,11 @@ cp -p %{SOURCE8} sdk/all/pom.xml
 cp -p %{SOURCE9} sdk-extensions/autoconfigure-spi/pom.xml
 cp -p %{SOURCE10} sdk-extensions/autoconfigure/pom.xml
 cp -p %{SOURCE11} exporters/logging/pom.xml
+cp -p %{SOURCE13} exporters/common/pom.xml
+cp -p %{SOURCE14} exporters/otlp/common/pom.xml
+cp -p %{SOURCE15} exporters/sender/grpc-managed-channel/pom.xml
+cp -p %{SOURCE16} exporters/sender/jdk/pom.xml
+cp -p %{SOURCE17} exporters/otlp/all/pom.xml
 
 cat > pom.xml <<'EOF'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
@@ -93,6 +113,11 @@ cat > pom.xml <<'EOF'
     <module>sdk-extensions/autoconfigure-spi</module>
     <module>sdk-extensions/autoconfigure</module>
     <module>exporters/logging</module>
+    <module>exporters/common</module>
+    <module>exporters/otlp/common</module>
+    <module>exporters/sender/grpc-managed-channel</module>
+    <module>exporters/sender/jdk</module>
+    <module>exporters/otlp/all</module>
   </modules>
 </project>
 EOF
@@ -100,7 +125,8 @@ EOF
 
 # Restore Gradle compile-only dependencies and automatic module names.
 for part in context api/all api/incubator sdk/{common,trace,logs,metrics,all} \
-            sdk-extensions/autoconfigure{,-spi} exporters/logging; do
+            sdk-extensions/autoconfigure{,-spi} exporters/{logging,common,otlp/{common,all}} \
+            exporters/sender/{jdk,grpc-managed-channel}; do
     %pom_add_dep com.google.code.findbugs:jsr305:any:provided "$part"
     module=$(sed -n 's/^otelJava.moduleName.set("\([^"]*\)").*/\1/p' "$part/build.gradle.kts")
     test -n "$module"
@@ -116,10 +142,12 @@ done
 %pom_add_dep com.google.errorprone:error_prone_annotations:any:provided context
 %pom_add_dep org.codehaus.mojo:animal-sniffer-annotations:any:provided sdk/metrics
 %pom_xpath_set "pom:dependency/pom:scope[.='runtime']" compile exporters/logging
-for part in sdk/{trace,metrics,logs} sdk-extensions/autoconfigure{,-spi} exporters/logging; do
+for part in sdk/{trace,metrics,logs} sdk-extensions/autoconfigure{,-spi} \
+            exporters/{logging,common,otlp/all}; do
     %pom_add_dep io.opentelemetry:opentelemetry-api-incubator:%{version}-alpha:provided "$part"
 done
-for part in api/all sdk/{common,trace,metrics,logs,all} sdk-extensions/autoconfigure; do
+for part in api/all sdk/{common,trace,metrics,logs,all} sdk-extensions/autoconfigure \
+            exporters/{common,otlp/common}; do
     %pom_add_dep com.google.auto.value:auto-value-annotations:any:provided "$part"
     %pom_add_dep com.google.auto.value:auto-value:any:provided "$part"
     %pom_add_plugin :maven-compiler-plugin "$part" '
@@ -129,6 +157,25 @@ for part in api/all sdk/{common,trace,metrics,logs,all} sdk-extensions/autoconfi
         </annotationProcessors>
       </configuration>'
 done
+
+# Use the upstream Java HTTP client and gRPC channel providers.
+%pom_remove_dep :opentelemetry-exporter-sender-okhttp exporters/otlp/all
+%pom_xpath_set "pom:dependency/pom:scope[.='runtime']" compile \
+    exporters/sender/{jdk,grpc-managed-channel} exporters/otlp/all
+for sender in jdk grpc-managed-channel; do
+    %pom_add_dep io.opentelemetry:opentelemetry-exporter-sender-$sender:%{version}:runtime exporters/otlp/all
+done
+%pom_add_dep org.codehaus.mojo:animal-sniffer-annotations:any:provided exporters/common
+%pom_add_dep com.fasterxml.jackson.core:jackson-core:any:provided exporters/{common,sender/jdk}
+%pom_add_dep io.grpc:grpc-stub:any:provided exporters/{common,otlp/all}
+%pom_add_dep io.opentelemetry:opentelemetry-sdk-common:%{version}:provided exporters/common
+for sdk in metrics trace logs; do
+    %pom_add_dep io.opentelemetry:opentelemetry-sdk-$sdk:%{version}:provided exporters/otlp/common
+done
+# Java 11 exposes the HTTP client and jdk.unsupported through --release.
+%pom_add_plugin :maven-compiler-plugin exporters/sender/jdk '<configuration><release>11</release></configuration>'
+%pom_xpath_inject "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" \
+    '<release>11</release>' exporters/common
 
 # Use the upstream version class template without running Gradle.
 mkdir -p sdk/common/src/main/java/io/opentelemetry/sdk/common/internal
@@ -162,6 +209,11 @@ cp -a sdk/trace-shaded-deps/src/main/. sdk/trace/src/main/
 sed -i 's/io.opentelemetry.internal.shaded.jctools/org.jctools/g' \
     sdk/trace/src/main/resources/META-INF/native-image/*/*/reflect-config.json
 %pom_add_dep org.jctools:jctools-core sdk/trace
+
+%build -p
+# Generate the SDK's compact field tables from the system OTLP protocol.
+java -cp "$(build-classpath opentelemetry-proto/opentelemetry-proto protobuf-java/protobuf-java)" \
+    %{SOURCE18} exporters/otlp/common/src/main/java
 
 %files -f .mfiles
 %doc README.md
