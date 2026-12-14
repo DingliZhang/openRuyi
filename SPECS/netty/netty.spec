@@ -19,6 +19,8 @@ VCS:            git:https://github.com/netty/netty.git
 Source0:        https://codeload.github.com/netty/netty/tar.gz/refs/tags/netty-%{version}#/netty-%{version}.tar.gz
 #!RemoteAsset:  sha256:7805070f55dabf008215352a1479aed7ea2b944288858c2bdee4f16e9ea4974d
 Source1:        https://codeload.github.com/hyperxpro/Brotli4j/tar.gz/refs/tags/v%{brotli_version}#/Brotli4j-v%{brotli_version}.tar.gz
+# https://github.com/hyperxpro/Brotli4j/pull/145
+Patch1000:      1000-brotli4j-expose-encoder-operation.patch
 ExclusiveArch:  x86_64 riscv64
 BuildSystem:    maven
 BuildOption(build):  -j -f
@@ -92,7 +94,7 @@ Brotli4j provides Java compression and decompression streams and the
 corresponding Linux JNI implementation backed by the system Brotli library.
 
 %prep
-%autosetup -n netty-netty-%{netty_version} -a 1
+%autosetup -p1 -n netty-netty-%{netty_version} -a 1
 
 # The Unix transport archive is linked into both epoll and io_uring.
 # Start it with the packaged JNI objects and ship the matching public header.
