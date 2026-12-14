@@ -40,6 +40,7 @@ sed -i 's/requires commons.beanutils;.*/requires org.apache.commons.beanutils;/'
 %pom_xpath_remove "pom:profile[pom:id!='jpms']"
 %pom_xpath_remove pom:build/pom:extensions
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']"
+%pom_remove_plugin :maven-surefire-plugin
 %pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin :gmavenplus-plugin
 %pom_remove_plugin :maven-source-plugin
