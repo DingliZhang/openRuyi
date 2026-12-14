@@ -22,15 +22,21 @@ BuildOption(build):  -j -f -- -Pci
 BuildRequires:  maven-local
 # Jetty 9 implements Servlet 3.1. Servlet 4 adds abstract methods to ServletContext.
 BuildRequires:  mvn(com.sun.mail:javax.mail)
+BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api:3.1.0)
+BuildRequires:  mvn(javax.transaction:javax.transaction-api)
+BuildRequires:  mvn(javax.websocket:javax.websocket-api)
+BuildRequires:  mvn(javax.websocket:javax.websocket-client-api)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.ow2.asm:asm)
+BuildRequires:  mvn(org.ow2.asm:asm-commons)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
 Jetty provides an embeddable HTTP server for Java applications. The
 libraries include HTTP parsing, network I/O, security, JMX management,
-continuations, JSON utilities and XML configuration.
+servlets, web applications, client connections, URL rewriting and proxies.
 
 %package jndi
 Summary:        Jetty JNDI naming service
@@ -40,9 +46,31 @@ Requires:       %{name} = %{version}-%{release}
 Jetty naming contexts and JNDI support for Java components. The provider
 is packaged separately because it registers a default initial context.
 
+%package plus
+Summary:        Jetty annotations and Java EE resource integration
+Requires:       mvn(javax.transaction:javax.transaction-api)
+
+%description plus
+Resource injection, annotation scanning and transaction integration for
+web applications deployed to Jetty.
+
+%package websocket
+Summary:        Jetty WebSocket client and server
+
+%description websocket
+WebSocket clients, servlet integration and server implementations for
+Jetty and the javax.websocket API.
+
 %prep
 %autosetup -n jetty.project-jetty-%{version}
-%pom_xpath_remove 'pom:project/pom:modules/pom:module[not(.="jetty-util" or .="jetty-util-ajax" or .="jetty-io" or .="jetty-http" or .="jetty-xml" or .="jetty-jmx" or .="jetty-server" or .="jetty-security" or .="jetty-continuation" or .="jetty-jndi")]'
+modules=(
+    jetty-util jetty-util-ajax jetty-io jetty-http jetty-xml jetty-jmx jetty-server
+    jetty-security jetty-continuation jetty-servlet jetty-webapp jetty-servlets
+    jetty-rewrite jetty-client jetty-proxy jetty-jndi jetty-plus jetty-annotations
+    jetty-websocket
+)
+%pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${modules[*]} ',concat(' ',.,' ')))]"
+%pom_disable_module jetty-websocket-tests jetty-websocket
 %pom_xpath_remove 'pom:profile[pom:id="ci"]/pom:modules'
 %pom_xpath_remove pom:build/pom:extensions
 
@@ -61,31 +89,42 @@ is packaged separately because it registers a default initial context.
 %pom_xpath_inject pom:project/pom:properties '<buildNumber>8f1440587e9e4ae7db3d74cf205643f3d707148d</buildNumber>'
 # Assembly packages the standalone distribution configuration ZIPs.
 %pom_remove_plugin :maven-assembly-plugin
-%pom_remove_plugin :maven-assembly-plugin jetty-jndi
-# The naming classes use ContextHandler from jetty-server and the servlet
-# API. No web application deployment classes are needed.
-%pom_change_dep :jetty-webapp org.eclipse.jetty:jetty-server jetty-jndi
-%pom_add_dep javax.servlet:javax.servlet-api:3.1.0:provided jetty-jndi
+%pom_remove_plugin :maven-assembly-plugin jetty-jndi jetty-plus jetty-websocket/javax-websocket-server-impl
 %pom_change_dep :javax.mail.glassfish com.sun.mail:javax.mail jetty-jndi
-# The shaded HTTP artifact is a JMH benchmark runner.
-%pom_remove_plugin :maven-shade-plugin jetty-http
+# Keep the normal client libraries and omit benchmark and standalone bundles.
+%pom_remove_plugin :maven-shade-plugin jetty-http jetty-client jetty-websocket/websocket-client
+%pom_remove_plugin :maven-dependency-plugin jetty-client
+%pom_remove_dep org.awaitility:awaitility jetty-client
+%pom_remove_plugin :maven-source-plugin jetty-plus
+%pom_remove_plugin -r :maven-enforcer-plugin jetty-websocket
+%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" jetty-servlet jetty-websocket/websocket-{common,server,client}
 # Remote Resources depends on Modello, which uses the Dependency Plugin.
 # Copy the license bundle from the exact toolchain tag used by Jetty.
 %pom_remove_plugin :maven-remote-resources-plugin
 resources=jetty-toolchain-jetty-artifact-remote-resources-1.2/jetty-artifact-remote-resources/src/main/resources
 tar -xf %{SOURCE1} "$resources"
-for module in util util-ajax io http xml jmx server security continuation jndi; do
-    dir="jetty-$module/src/main/resources"
+for module in "${modules[@]}" \
+    jetty-websocket/{websocket-{api,common,client,server,servlet},javax-websocket-{client,server}-impl}; do
+    dir="$module/src/main/resources"
     mkdir -p "$dir"
     cp -pr "$resources"/. "$dir/"
 done
 %mvn_package :jetty-jndi jndi
+%mvn_package :jetty-plus plus
+%mvn_package :jetty-annotations plus
+%mvn_package 'org.eclipse.jetty.websocket:*' websocket
 
 %files -f .mfiles
 %doc README.md VERSION.txt
 %license LICENSE NOTICE.txt
 
 %files jndi -f .mfiles-jndi
+%license LICENSE NOTICE.txt
+
+%files plus -f .mfiles-plus
+%license LICENSE NOTICE.txt
+
+%files websocket -f .mfiles-websocket
 %license LICENSE NOTICE.txt
 
 %changelog
