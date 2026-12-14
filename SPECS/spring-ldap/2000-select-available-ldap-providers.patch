@@ -1,0 +1,95 @@
+--- a/core/src/main/java/org/springframework/ldap/config/ContextSourceParser.java
++++ b/core/src/main/java/org/springframework/ldap/config/ContextSourceParser.java
+@@ -25,7 +25,4 @@
+ import org.springframework.ldap.CommunicationException;
+ import org.springframework.ldap.core.support.LdapContextSource;
+-import org.springframework.ldap.pool.PoolExhaustedAction;
+-import org.springframework.ldap.pool.factory.PoolingContextSource;
+-import org.springframework.ldap.pool.validation.DefaultDirContextValidator;
+ import org.springframework.ldap.pool2.factory.PoolConfig;
+ import org.springframework.ldap.pool2.factory.PooledContextSource;
+@@ -211,65 +208,7 @@
+             return builder.getBeanDefinition();
+         } else {
+-            BeanDefinitionBuilder builder = BeanDefinitionBuilder.rootBeanDefinition(PoolingContextSource.class);
+-            builder.addPropertyValue("contextSource", targetContextSourceDefinition);
+-
+-            builder.addPropertyValue("maxActive", getString(poolingElement, ATT_MAX_ACTIVE, String.valueOf(DEFAULT_MAX_ACTIVE)));
+-            builder.addPropertyValue("maxTotal", getString(poolingElement, ATT_MAX_TOTAL, String.valueOf(DEFAULT_MAX_TOTAL)));
+-            builder.addPropertyValue("maxIdle", getString(poolingElement, ATT_MAX_IDLE, String.valueOf(DEFAULT_MAX_IDLE)));
+-            builder.addPropertyValue("minIdle", getString(poolingElement, ATT_MIN_IDLE, String.valueOf(DEFAULT_MIN_IDLE)));
+-            builder.addPropertyValue("maxWait", getString(poolingElement, ATT_MAX_WAIT, String.valueOf(DEFAULT_MAX_WAIT)));
+-            String whenExhausted = getString(poolingElement, ATT_WHEN_EXHAUSTED, PoolExhaustedAction.BLOCK.name());
+-            builder.addPropertyValue("whenExhaustedAction", PoolExhaustedAction.valueOf(whenExhausted).getValue());
+-            builder.addPropertyValue("timeBetweenEvictionRunsMillis", getString(poolingElement, ATT_EVICTION_RUN_MILLIS, String.valueOf(DEFAULT_EVICTION_RUN_MILLIS)));
+-            builder.addPropertyValue("minEvictableIdleTimeMillis", getString(poolingElement, ATT_EVICTABLE_TIME_MILLIS, String.valueOf(DEFAULT_EVICTABLE_MILLIS)));
+-            builder.addPropertyValue("numTestsPerEvictionRun", getString(poolingElement, ATT_TESTS_PER_EVICTION_RUN, String.valueOf(DEFAULT_TESTS_PER_EVICTION_RUN)));
+-
+-            boolean testOnBorrow = getBoolean(poolingElement, ATT_TEST_ON_BORROW, false);
+-            boolean testOnReturn = getBoolean(poolingElement, ATT_TEST_ON_RETURN, false);
+-            boolean testWhileIdle = getBoolean(poolingElement, ATT_TEST_WHILE_IDLE, false);
+-
+-            if (testOnBorrow || testOnReturn || testWhileIdle) {
+-                populatePoolValidationProperties(builder, poolingElement, testOnBorrow, testOnReturn, testWhileIdle);
+-            }
+-
+-            return builder.getBeanDefinition();
+-        }
+-    }
+-
+-    private void populatePoolValidationProperties(BeanDefinitionBuilder builder, Element element,
+-                                                  boolean testOnBorrow, boolean testOnReturn, boolean testWhileIdle) {
+-
+-        builder.addPropertyValue("testOnBorrow", testOnBorrow);
+-        builder.addPropertyValue("testOnReturn", testOnReturn);
+-        builder.addPropertyValue("testWhileIdle", testWhileIdle);
+-
+-        BeanDefinitionBuilder validatorBuilder = BeanDefinitionBuilder.rootBeanDefinition(DefaultDirContextValidator.class);
+-        validatorBuilder.addPropertyValue("base", getString(element, ATT_VALIDATION_QUERY_BASE, ""));
+-        validatorBuilder.addPropertyValue("filter",
+-                getString(element, ATT_VALIDATION_QUERY_FILTER, DefaultDirContextValidator.DEFAULT_FILTER));
+-        String searchControlsRef = element.getAttribute(ATT_VALIDATION_QUERY_SEARCH_CONTROLS_REF);
+-        if(StringUtils.hasText(searchControlsRef)) {
+-            validatorBuilder.addPropertyReference("searchControls", searchControlsRef);
+-        }
+-        builder.addPropertyValue("dirContextValidator", validatorBuilder.getBeanDefinition());
+-
+-        builder.addPropertyValue("timeBetweenEvictionRunsMillis", getString(element, ATT_EVICTION_RUN_MILLIS, String.valueOf(DEFAULT_EVICTION_RUN_MILLIS)));
+-        builder.addPropertyValue("numTestsPerEvictionRun", getInt(element, ATT_TESTS_PER_EVICTION_RUN, DEFAULT_TESTS_PER_EVICTION_RUN));
+-        builder.addPropertyValue("minEvictableIdleTimeMillis", getString(element, ATT_EVICTABLE_TIME_MILLIS, String.valueOf(DEFAULT_EVICTABLE_MILLIS)));
+-
+-        String nonTransientExceptions = getString(element, ATT_NON_TRANSIENT_EXCEPTIONS, CommunicationException.class.getName());
+-        String[] strings = StringUtils.commaDelimitedListToStringArray(nonTransientExceptions);
+-        Set<Class<?>> nonTransientExceptionClasses = new HashSet<Class<?>>();
+-        for (String className : strings) {
+-            try {
+-                nonTransientExceptionClasses.add(ClassUtils.getDefaultClassLoader().loadClass(className));
+-            } catch (ClassNotFoundException e) {
+-                throw new IllegalArgumentException(String.format("%s is not a valid class name", className), e);
+-            }
+-        }
+-
+-        builder.addPropertyValue("nonTransientExceptions", nonTransientExceptionClasses);
+-    }
+-
++            throw new IllegalArgumentException("Use pooling2 for Commons Pool 2 support");
++        }
++    }
+
+     private void populatePoolValidationProperties(BeanDefinitionBuilder builder, Element element) {
+--- a/core/src/main/java/org/springframework/ldap/config/TransactionManagerParser.java
++++ b/core/src/main/java/org/springframework/ldap/config/TransactionManagerParser.java
+@@ -24,5 +24,4 @@
+ import org.springframework.beans.factory.xml.ParserContext;
+ import org.springframework.ldap.transaction.compensating.manager.ContextSourceAndDataSourceTransactionManager;
+-import org.springframework.ldap.transaction.compensating.manager.ContextSourceAndHibernateTransactionManager;
+ import org.springframework.ldap.transaction.compensating.manager.ContextSourceTransactionManager;
+ import org.springframework.ldap.transaction.compensating.support.DefaultTempEntryRenamingStrategy;
+@@ -66,6 +65,5 @@
+             builder.addPropertyReference("dataSource", dataSourceRef);
+         } else if(StringUtils.hasText(sessionFactoryRef)) {
+-            builder = BeanDefinitionBuilder.rootBeanDefinition(ContextSourceAndHibernateTransactionManager.class);
+-            builder.addPropertyReference("sessionFactory", sessionFactoryRef);
++            throw new IllegalArgumentException("The Hibernate session factory adapter is unavailable");
+         } else {
+             // Standard transaction manager
