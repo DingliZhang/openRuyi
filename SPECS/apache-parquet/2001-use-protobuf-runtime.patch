@@ -116,8 +116,7 @@ reflection helpers.
  import java.util.List;
  import javax.annotation.Nullable;
  import org.apache.hadoop.conf.Configuration;
-@@ -193,6 +193,6 @@
-    */
+@@ -194,5 +194,5 @@
    public MessageType convert(Class<? extends Message> protobufClass) {
      LOG.debug("Converting protocol buffer class \"{}\" to parquet schema", protobufClass);
 -    Descriptors.Descriptor descriptor = Protobufs.getMessageDescriptor(protobufClass);
