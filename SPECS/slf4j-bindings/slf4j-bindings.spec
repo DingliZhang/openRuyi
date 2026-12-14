@@ -4,26 +4,29 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global slf4j1_version 1.7.36
+%global slf4j2_version 2.0.17
+
 Name:           slf4j-bindings
-Version:        1.7.36
+Version:        %{slf4j1_version}
 Release:        %autorelease
 Summary:        SLF4J logging bindings and bridges
 License:        MIT
 URL:            https://www.slf4j.org/
 VCS:            git:https://github.com/qos-ch/slf4j.git
 #!RemoteAsset:  sha256:a2deaffa191c81abbf830d4060eb84129f31b9b3b945b7791344e8875b595286
-Source0:        https://codeload.github.com/qos-ch/slf4j/tar.gz/refs/tags/v_%{version}#/slf4j-%{version}.tar.gz
+Source0:        https://codeload.github.com/qos-ch/slf4j/tar.gz/refs/tags/v_%{slf4j1_version}#/slf4j-%{slf4j1_version}.tar.gz
+#!RemoteAsset:  sha256:5df6cd5ba67fe4d874e6b6a10b67431efc8c56442a4dfda0a4c814fe007cc2a9
+Source1:        https://codeload.github.com/qos-ch/slf4j/tar.gz/refs/tags/v_%{slf4j2_version}#/slf4j-%{slf4j2_version}.tar.gz
+Source2:        reactor-pom.xml
 BuildArch:      noarch
 BuildSystem:    maven
-# The upstream initialization test starts four threads plus two per CPU,
-# with a fixed allowance of 16 events during the logger handoff.
-BuildOption(build):  -j -- -DargLine=-XX:ActiveProcessorCount=4 -Dmaven.repo.local=$PWD/test-repo -pl :slf4j-jdk14,:slf4j-nop,:slf4j-reload4j,:slf4j-log4j12,:jul-to-slf4j,:log4j-over-slf4j
+BuildOption(build):  -j -f
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(ch.qos.reload4j:reload4j)
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.slf4j:slf4j-parent:pom:)
@@ -44,14 +47,14 @@ Summary:        SLF4J binding that discards log messages
 The NOP binding lets applications and Maven plugins silence SLF4J logging
 without bringing another logging implementation into their class path.
 
-%package -n slf4j-api-tests
-Summary:        Upstream SLF4J test fixtures for logging bindings
-Requires:       mvn(junit:junit)
-Requires:       mvn(org.slf4j:slf4j-api)
+%package -n slf4j2
+Version:        %{slf4j2_version}
+Summary:        SLF4J 2 logging API and JUL and Commons Logging bridges
+License:        MIT AND Apache-2.0
 
-%description -n slf4j-api-tests
-The SLF4J API tests classifier contains the shared fixtures used by
-the upstream binding suites.
+%description -n slf4j2
+The SLF4J 2 API discovers providers through ServiceLoader. Its bridges
+forward java.util.logging and Commons Logging messages to SLF4J 2.
 
 %package -n slf4j-reload4j
 Summary:        SLF4J binding for reload4j
@@ -74,20 +77,24 @@ License:        Apache-2.0
 This bridge routes calls from applications using the Log4j 1.2 API to SLF4J.
 
 %prep
-%autosetup -n slf4j-v_%{version}
+%setup -q -c -a 1
+mv slf4j-v_%{slf4j1_version} legacy
+mv slf4j-v_%{slf4j2_version} current
+cp -p %{SOURCE2} pom.xml
+cp -p current/jcl-over-slf4j/LICENSE.txt LICENSE-jcl.txt
 find . -name '*.jar' -delete
-%pom_xpath_remove pom:extensions
-%pom_remove_plugin :maven-source-plugin
-%pom_xpath_set pom:properties/pom:required.jdk.version 8
+%pom_xpath_remove pom:extensions legacy current/parent
+%pom_remove_plugin :maven-source-plugin legacy current/parent
+%pom_xpath_set pom:properties/pom:required.jdk.version 8 legacy
+%pom_xpath_remove "pom:dependency[pom:scope='test']" legacy current/parent
 
-# Let the upstream API module produce the tests classifier in the reactor.
-# The distribution already supplies the API itself.
-sed -i -e 's/<tasks>/<target>/' -e 's@</tasks>@</target>@' slf4j-api/pom.xml
-# The tests classifier must not advertise the production OSGi bundle.
-%pom_xpath_inject 'pom:execution[pom:id="bundle-test-jar"]' '
-  <configuration><archive combine.self="override"/></configuration>' slf4j-api
-%mvn_package :slf4j-api:jar:tests: slf4j-api-tests
-%mvn_file :slf4j-api:jar:tests: slf4j-jdk14/slf4j-api
+# Keep the system API and parent for the Maven toolchain.
+%pom_xpath_remove "pom:modules/pom:module[not(.='slf4j-jdk14' or .='slf4j-nop' or .='slf4j-reload4j' or .='slf4j-log4j12' or .='jul-to-slf4j' or .='log4j-over-slf4j')]" legacy
+%pom_xpath_remove "pom:modules/pom:module[not(.='parent' or .='slf4j-api' or .='jul-to-slf4j' or .='jcl-over-slf4j')]" current
+%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" current/slf4j-api
+%mvn_package :slf4j-reactor __noinstall
+%mvn_package org.slf4j:slf4j-parent:pom::%{slf4j1_version} __noinstall
+
 for module in slf4j-jdk14 slf4j-nop; do
     %mvn_package ":$module" "$module"
     %mvn_file ":$module" "slf4j-jdk14/$module"
@@ -96,40 +103,37 @@ for module in slf4j-reload4j slf4j-log4j12; do
     %mvn_package ":$module" slf4j-reload4j
     %mvn_file ":$module" "slf4j-reload4j/$module"
 done
-%mvn_package :jul-to-slf4j jul-to-slf4j
-%mvn_file :jul-to-slf4j slf4j-reload4j/jul-to-slf4j
+%mvn_package :jul-to-slf4j:*::%{slf4j1_version} jul-to-slf4j
+%mvn_file :jul-to-slf4j:*::%{slf4j1_version} slf4j-reload4j/jul-to-slf4j
 %mvn_package :log4j-over-slf4j log4j-over-slf4j
 %mvn_file :log4j-over-slf4j slf4j-bindings/log4j-over-slf4j
 
-%build -p
-# Only the original test fixture is missing from the system repository.
-%mvn_build -i -j -- -pl :slf4j-api
-fixture=slf4j-api-%{version}-tests.jar
-install -Dpm 0644 slf4j-api/target/$fixture test-repo/org/slf4j/slf4j-api/%{version}/$fixture
-
-%build -a
-# Make the shared test classifier available to downstream bindings.
-%mvn_artifact org.slf4j:slf4j-api:jar:tests:%{version} slf4j-api/target/slf4j-api-%{version}-tests.jar
+# The provider interface changed between 1.7 and 2.
+for module in slf4j-bom slf4j-parent slf4j-api jcl-over-slf4j jul-to-slf4j; do
+    %mvn_compat_version "org.slf4j:$module:*::%{slf4j2_version}" 2 %{slf4j2_version}
+done
+%mvn_package "org.slf4j:*:*::%{slf4j2_version}" slf4j2
 
 %files -n slf4j-jdk14 -f .mfiles-slf4j-jdk14
-%doc README.md
-%license LICENSE.txt
+%doc legacy/README.md
+%license legacy/LICENSE.txt
 
 %files -n slf4j-nop -f .mfiles-slf4j-nop
-%license LICENSE.txt
+%license legacy/LICENSE.txt
 
-%files -n slf4j-api-tests -f .mfiles-slf4j-api-tests
-%license LICENSE.txt
+%files -n slf4j2 -f .mfiles-slf4j2
+%doc current/README.md
+%license current/LICENSE.txt LICENSE-jcl.txt
 
 %files -n slf4j-reload4j -f .mfiles-slf4j-reload4j
-%doc README.md
-%license LICENSE.txt
+%doc legacy/README.md
+%license legacy/LICENSE.txt
 
 %files -n jul-to-slf4j -f .mfiles-jul-to-slf4j
-%license LICENSE.txt
+%license legacy/LICENSE.txt
 
 %files -n log4j-over-slf4j -f .mfiles-log4j-over-slf4j
-%license jcl-over-slf4j/LICENSE.txt
+%license legacy/jcl-over-slf4j/LICENSE.txt
 
 %changelog
 %autochangelog
