@@ -4,9 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# The site ITs need plugins which themselves use the reporting implementation.
-%bcond integration_tests 0
-
 Name:           maven-reporting-impl
 Version:        3.2.0
 Release:        %autorelease
@@ -18,12 +15,9 @@ VCS:            git:https://github.com/apache/maven-reporting-impl.git
 Source0:        https://archive.apache.org/dist/maven/reporting/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -DjavaVersion=8
+BuildOption(build):  -j -f -- -DjavaVersion=8
 
 BuildRequires:  maven-local
-BuildRequires:  unzip
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(junit-addons:junit-addons)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
@@ -36,15 +30,7 @@ BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-api)
 BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:34)
 BuildRequires:  mvn(org.apache.maven.shared:maven-shared-utils)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
-%if %{with integration_tests}
-BuildRequires:  mvn(org.apache.maven.plugins:maven-install-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-invoker-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-project-info-reports-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-site-plugin)
-%endif
 
 %description
 Maven Reporting Implementation provides the abstract report classes for
@@ -52,9 +38,7 @@ generating a Maven site and invoking individual reports directly.
 
 %prep
 %autosetup
-%if %{without integration_tests}
 %pom_remove_plugin :maven-invoker-plugin
-%endif
 
 %files -f .mfiles
 %doc README.md

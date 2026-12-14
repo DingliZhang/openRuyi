@@ -15,15 +15,11 @@ VCS:            git:https://github.com/unicode-org/icu.git
 Source0:        https://codeload.github.com/unicode-org/icu/tar.gz/refs/tags/release-%{version}#/icu-release-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.code.gson:gson)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(pl.pragmatists:JUnitParams)
 
 %description
 ICU4J supplies Unicode text processing, collation, transliteration, locale

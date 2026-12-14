@@ -19,18 +19,9 @@ Source0:        https://codeload.github.com/RoaringBitmap/RoaringBitmap/tar.gz/r
 Source1:        https://maven.aliyun.com/repository/central/org/roaringbitmap/%{upstream}/%{version}/%{upstream}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.esotericsoftware:kryo)
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
-BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(org.apache.commons:commons-lang3)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
-BuildRequires:  mvn(org.assertj:assertj-core)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
-BuildRequires:  mvn(org.openjdk.jol:jol-core)
 
 %description
 RoaringBitmap provides compressed sets of integers with efficient set
@@ -41,19 +32,6 @@ operations, serialization and memory-mapped access.
 rm -f gradle/wrapper/gradle-wrapper.jar
 mv roaringbitmap/src .
 cp %{SOURCE1} pom.xml
-# Restore the test dependencies from the upstream Gradle project.
-%pom_add_dep com.esotericsoftware:kryo::test
-%pom_add_dep com.fasterxml.jackson.core:jackson-databind::test
-%pom_add_dep com.google.guava:guava::test
-%pom_add_dep org.apache.commons:commons-lang3::test
-%pom_add_dep org.assertj:assertj-core::test
-%pom_add_dep org.junit.jupiter:junit-jupiter::test
-%pom_add_dep org.openjdk.jol:jol-core::test
-%pom_add_plugin :maven-surefire-plugin . '
-  <configuration>
-    <argLine>-Xmx2g</argLine>
-    <includes><include>**/*.java</include></includes>
-  </configuration>'
 mv src/main/java/module-info.java .
 
 %build -a

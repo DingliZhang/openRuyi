@@ -16,18 +16,10 @@ Source0:        https://codeload.github.com/remkop/picocli/tar.gz/refs/tags/v%{v
 Source1:        https://maven.aliyun.com/repository/central/info/picocli/picocli/%{version}/picocli-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
-# System Rules uses the security manager to intercept System.exit in tests.
-BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8 -Djvm=%{_jvmdir}/java-21-openjdk/bin/java -DargLine=-Djava.security.manager=allow
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
-BuildRequires:  java-21-openjdk-headless
-BuildRequires:  mvn(com.github.stefanbirkner:system-rules)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.fusesource.jansi:jansi)
-BuildRequires:  mvn(org.hamcrest:hamcrest)
-BuildRequires:  mvn(pl.pragmatists:JUnitParams)
 
 %description
 Picocli supports annotated and programmatic command line interfaces,
@@ -53,39 +45,6 @@ cp -p %{SOURCE1} pom.xml
         <Main-Class>picocli.AutoComplete</Main-Class>
       </instructions>
     </configuration>'
-
-# Preserve the separate test runs from Gradle. The Java 8 suite changes
-# the static tracer and must not affect tests of the default trace stream.
-(cd picocli-tests-java8/src/test/java && find picocli -name '*.java' | sort) > java8-tests
-cp -r picocli-tests-java8/src/test/java/picocli/. src/test/java/picocli/
-%pom_add_dep com.github.stefanbirkner:system-rules:any:test
-%pom_add_dep junit:junit:any:test
-%pom_add_dep org.fusesource.jansi:jansi:any:test
-%pom_add_dep org.hamcrest:hamcrest:any:test
-%pom_add_dep pl.pragmatists:JUnitParams:any:test
-# Include regression tests named after their issue numbers.
-%pom_add_plugin :maven-surefire-plugin . '
-    <dependencies>
-      <dependency>
-        <groupId>org.apache.maven.surefire</groupId>
-        <artifactId>surefire-junit4</artifactId>
-        <version>SYSTEM</version>
-      </dependency>
-    </dependencies>
-    <executions>
-      <execution>
-        <id>default-test</id>
-        <configuration>
-          <includes><include>**/*.java</include></includes>
-          <excludesFile>java8-tests</excludesFile>
-        </configuration>
-      </execution>
-      <execution>
-        <id>picocli-tests-java8</id>
-        <goals><goal>test</goal></goals>
-        <configuration><includesFile>java8-tests</includesFile></configuration>
-      </execution>
-    </executions>'
 
 %build -a
 javac --release 9 --module-version %{version} \

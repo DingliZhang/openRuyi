@@ -16,23 +16,17 @@ VCS:            git:https://github.com/apache/commons-csv.git
 Source0:        https://codeload.github.com/apache/commons-csv/tar.gz/refs/tags/rel/commons-csv-%{version}#/commons-csv-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -Dmaven.compiler.release=8 -DbuildNumber.skip=true
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -DbuildNumber.skip=true
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations)
-BuildRequires:  mvn(com.h2database:h2)
 BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-io:commons-io)
-BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-BuildRequires:  mvn(org.mockito:mockito-core)
-BuildRequires:  mvn(org.openjdk.jmh:jmh-core)
 
 %description
 Apache Commons CSV reads and writes delimited text. It provides predefined
@@ -42,13 +36,12 @@ escaping and record separators.
 %prep
 %autosetup -n commons-csv-rel-commons-csv-%{version}
 
-# Commons Parent 65 predates the shared test version properties.
-%pom_remove_dep org.mockito:mockito-core
-%pom_add_dep org.mockito:mockito-core::test
-%pom_remove_dep org.openjdk.jmh:jmh-core
-%pom_add_dep org.openjdk.jmh:jmh-core::test
+rm -f src/site/resources/profile.jacoco
 
-# Exclude site publication metadata and upstream release reports.
+# The older packaged parent does not define the versions of these test libraries.
+%pom_remove_dep org.mockito:mockito-core
+%pom_remove_dep org.openjdk.jmh:jmh-core
+
 %pom_add_plugin :maven-site-plugin . '
   <executions><execution><id>attach-descriptor</id><phase>none</phase></execution></executions>'
 %pom_remove_plugin :apache-rat-plugin

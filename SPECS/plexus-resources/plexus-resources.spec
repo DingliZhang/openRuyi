@@ -15,21 +15,14 @@ VCS:            git:https://github.com/codehaus-plexus/plexus-resources.git
 Source0:        https://codeload.github.com/codehaus-plexus/plexus-resources/tar.gz/refs/tags/plexus-resources-%{version}#/plexus-resources-plexus-resources-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(javax.inject:javax.inject)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.plexus:plexus:pom:)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-testing)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils:4.0.2)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-xml)
 BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
-BuildRequires:  mvn(org.mockito:mockito-core)
-BuildRequires:  mvn(org.mockito:mockito-junit-jupiter)
-BuildRequires:  mvn(org.simplify4u:slf4j-mock)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description

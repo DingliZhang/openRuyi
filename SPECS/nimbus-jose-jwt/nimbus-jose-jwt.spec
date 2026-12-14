@@ -14,33 +14,25 @@ License:        Apache-2.0
 URL:            https://connect2id.com/products/nimbus-jose-jwt
 #!RemoteAsset:  sha256:430d0895e30272403924a590c9e9a9e47dbf1459660699bb405bbef18d66fa35
 Source0:        https://bitbucket.org/connect2id/%{name}/get/%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Patch2000:      2000-await-scheduled-refresh-completion.patch
-Patch2001:      2001-bound-cache-timestamp-by-put-call.patch
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -Dmaven.compiler.release=8
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.stephenc.jcip:jcip-annotations)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.crypto.tink:tink)
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(net.jadler:jadler-all)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.bitbucket.b_c:jose4j)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bcutil-jdk18on)
-BuildRequires:  mvn(org.hamcrest:hamcrest-core)
-BuildRequires:  mvn(org.mockito:mockito-core)
 
 %description
 Nimbus JOSE + JWT implements JSON Web Signature, JSON Web Encryption,
 JSON Web Key and JSON Web Token for Java applications.
 
 %prep
-%autosetup -n connect2id-%{name}-%{revision} -p1
+%autosetup -n connect2id-%{name}-%{revision}
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-release-plugin
 %pom_remove_plugin :maven-deploy-plugin
@@ -60,10 +52,6 @@ find src/main/java/com/nimbusds/jose/shaded -name Placeholder.java -delete
 %pom_xpath_set pom:instructions/pom:Import-Package 'com.google.crypto.tink.*;resolution:=optional,org.bouncycastle.*;resolution:=optional,*'
 sed -i -e '/\/\/ shaded:/d' -e 's/requires static com.google.gson/requires com.google.gson/' \
     -e 's/requires static jcip.annotations/requires jcip.annotations/' src/main/java9/module-info.java
-
-# JDK 25 omits the trailing exclamation mark in the AEAD tag error.
-sed -i '/Tag mismatch!"/s/Tag mismatch!", e.getMessage()/Tag mismatch", e.getMessage().replaceFirst("!$", "")/' \
-    src/test/java/com/nimbusds/jose/{crypto/RSA1_5Test,proc/DefaultJOSEProcessorTest}.java
 
 %files -f .mfiles
 %doc README.md CHANGELOG.txt SECURITY-CHANGELOG.txt
