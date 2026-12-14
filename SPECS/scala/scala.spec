@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 %global xml_version 2.5.0
 %global maven_repo https://maven.aliyun.com/repository/central/org/scala-lang
 
@@ -19,6 +21,11 @@ Source0:        https://codeload.github.com/scala/scala/tar.gz/refs/tags/v%{vers
 #!RemoteAsset:  sha256:9d7f38f03592b42cec5cafa037808b67114a16ebc92ecebff1f34fe3f6eaae13
 Source1:        https://codeload.github.com/scala/scala-xml/tar.gz/refs/tags/v%{xml_version}#/scala-xml-v%{xml_version}.tar.gz
 Source2:        build-scala.sh
+%if %{with bootstrap}
+# Use only the release compiler, library and reflect JARs as build tools.
+#!RemoteAsset:  sha256:1834d09fd5c78ec77e9a933ab76c724280a8ec9595a332a6112823787a9ac3e6
+Source3:        https://github.com/scala/scala/releases/download/v%{version}/scala-%{version}.tgz
+%endif
 # Use the Maven metadata published by the upstream sbt build.
 #!RemoteAsset:  sha256:c3fb118214e12399857f4aeaa3033ab8b06f6edbeec9bfe4cb5f0101c034c21d
 Source10:       %{maven_repo}/scala-library/%{version}/scala-library-%{version}.pom
@@ -35,7 +42,11 @@ BuildSystem:    maven
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  scala213-bootstrap
+%if %{without bootstrap}
+BuildRequires:  %{name}
+BuildRequires:  %{name}-library
+BuildRequires:  %{name}-reflect
+%endif
 BuildRequires:  mvn(io.github.java-diff-utils:java-diff-utils)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
@@ -80,6 +91,11 @@ XML literals, parsers, serializers and an XML document model.
 # The sbt test fixtures include prebuilt JARs.
 find scala-* -name '*.jar' -delete
 mkdir target
+%if %{with bootstrap}
+mkdir bootstrap
+tar -xzf %{SOURCE3} -C bootstrap --strip-components=2 \
+    scala-%{scala_version}/lib/scala-{compiler,library,reflect}.jar
+%endif
 cp -p %{SOURCE10} target/scala-library.pom
 cp -p %{SOURCE11} target/scala-reflect.pom
 cp -p %{SOURCE12} target/scala-compiler.pom
@@ -98,9 +114,14 @@ cp -p %{SOURCE14} target/scala-xml.pom
 %mvn_package :scala-xml_2.13 xml
 
 %build
-bash %{SOURCE2} %{scala_version} %{xml_version}
+%if %{with bootstrap}
+compiler=$PWD/bootstrap
+%else
+compiler=%{_libexecdir}/scala/2.13/lib
+%endif
+bash %{SOURCE2} %{scala_version} %{xml_version} "$compiler"
 for module in scala-library scala-reflect scala-compiler scalap scala-xml; do
-    %mvn_artifact "target/$module.pom" "target/final/$module.jar"
+    %mvn_artifact "target/$module.pom" "target/$module.jar"
 done
 
 %install -a
@@ -121,7 +142,7 @@ done
 %check
 top=$PWD
 cd scala-xml-%{xml_version}
-out="$top/target/final"
+out="$top/target"
 compilerCp="$out/*:$(cat "$top/target/deps")"
 testcp=$(xmvn-resolve -c junit:junit org.hamcrest:hamcrest xerces:xercesImpl org.apache.commons:commons-lang3)
 mkdir -p "$out/test-classes"

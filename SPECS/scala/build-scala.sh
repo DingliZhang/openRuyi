@@ -1,13 +1,12 @@
 #!/bin/bash
 # SPDX-License-Identifier: MulanPSL-2.0
-# Build both stages with the same source selection and Java target.
 set -euo pipefail
 
 version=$1
 root="$PWD/scala-$version"
 xml="$PWD/scala-xml-$2"
 target="$PWD/target"
-seed="/usr/libexec/scala213-bootstrap"
+seed=$3
 
 deps=$(xmvn-resolve -c org.scala-lang.modules:scala-asm io.github.java-diff-utils:java-diff-utils \
     org.jline:jline-reader org.jline:jline-builtins org.jline:jline-terminal org.jline:jline-terminal-jni)
@@ -63,37 +62,28 @@ pack_module() {
     jar --create --file "$out/$artifact.jar" --manifest "$out/$module.mf" -C "$classes" .
 }
 
-# STARR is used only for the initial compiler. The final compiler, library,
-# reflection and XML artifacts are rebuilt by that compiler from source.
-for stage in first final; do
-    out="$target/$stage"
-    compiler="$seed/*"
-    if [[ $stage == final ]]; then
-        compiler="$seed/*:$deps"
-    fi
-    echo "Building Scala $version ($stage) with $seed"
-    cd "$root"
-    compile_module library "$seed/scala-library.jar" src/library
-    pack_module library scala-library scala.library "$version"
-    compile_module reflect "$out/scala-library.jar" src/reflect
-    pack_module reflect scala-reflect scala.reflect "$version"
-    cd "$xml"
-    compile_module xml "$out/scala-library.jar" shared/src/main/{scala,scala-2,"$xml_sources"}
-    pack_module xml scala-xml scala.xml "$2"
-    cd "$root"
-    cp="$out/scala-library.jar:$out/scala-reflect.jar:$deps"
-    projects=(src/compiler src/interactive src/scaladoc src/repl "$frontend")
-    compile_module compiler "$cp" "${projects[@]}"
-    for project in "${projects[@]}"; do
-        (cd "$project" && find . -type f ! -name '*.java' ! -name '*.scala' \
-            -exec cp --parents {} "$out/compiler/" \;)
-    done
-    pack_module compiler scala-compiler scala.tools.nsc "$version"
-    seed="$out"
+out="$target"
+compiler="$seed/scala-compiler.jar:$seed/scala-library.jar:$seed/scala-reflect.jar:$deps"
+echo "Building Scala $version with $seed"
+cd "$root"
+compile_module library "$seed/scala-library.jar" src/library
+pack_module library scala-library scala.library "$version"
+compile_module reflect "$out/scala-library.jar" src/reflect
+pack_module reflect scala-reflect scala.reflect "$version"
+cd "$xml"
+compile_module xml "$out/scala-library.jar" shared/src/main/{scala,scala-2,"$xml_sources"}
+pack_module xml scala-xml scala.xml "$2"
+cd "$root"
+cp="$out/scala-library.jar:$out/scala-reflect.jar:$deps"
+projects=(src/compiler src/interactive src/scaladoc src/repl "$frontend")
+compile_module compiler "$cp" "${projects[@]}"
+for project in "${projects[@]}"; do
+    (cd "$project" && find . -type f ! -name '*.java' ! -name '*.scala' \
+        -exec cp --parents {} "$out/compiler/" \;)
 done
+pack_module compiler scala-compiler scala.tools.nsc "$version"
 
-compiler="$out/*:$deps"
-compile_module scalap "$compiler" src/scalap
+compile_module scalap "$out/*:$deps" src/scalap
 cp -p src/scalap/decoder.properties "$out/scalap/"
 pack_module scalap scalap scala.tools.scalap "$version"
 printf '%s\n' "$deps" > "$target/deps"
