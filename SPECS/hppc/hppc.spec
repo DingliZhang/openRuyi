@@ -39,6 +39,8 @@ boxing primitive values.
 %autosetup
 %pom_disable_module hppc-benchmarks
 %pom_disable_module hppc-examples
+# The generator has no JUnit imports in its main sources.
+%pom_remove_dep junit:junit hppc-template-processor
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :junit4-maven-plugin hppc
 %pom_remove_plugin :maven-assembly-plugin hppc
