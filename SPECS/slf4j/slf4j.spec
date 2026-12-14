@@ -6,17 +6,21 @@
 
 # This library is required to bring up the regular Maven build environment.
 %bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
+%global slf4j1_version 1.7.36
+%global slf4j2_version 2.0.17
 
 Name:           slf4j
-Version:        1.7.36
+Version:        %{slf4j1_version}
 Release:        %autorelease
 Summary:        Logging facade and bridges for Java
 License:        MIT AND Apache-2.0
 URL:            https://www.slf4j.org/
-# Use the same source archive and version as the bootstrap toolchain.
-#!RemoteAsset:  sha256:a4781add6eb50aa084e0345fc89c56a169b600347dab9d761c19faa4ccf20910
-Source0:        %{fedora_source}/slf4j.tar.zst/sha512/1af50e5ccab91200f3d48b1e69a6408bfcdf9d8c26baa4490533b8031c70977c11e0025eb3e4158102af699610a5e4c3ecdc87894c04a3a4c8a6b787e16ea213/slf4j.tar.zst
+VCS:            git:https://github.com/qos-ch/slf4j.git
+#!RemoteAsset:  sha256:a2deaffa191c81abbf830d4060eb84129f31b9b3b945b7791344e8875b595286
+Source0:        https://codeload.github.com/qos-ch/slf4j/tar.gz/refs/tags/v_%{slf4j1_version}#/slf4j-%{slf4j1_version}.tar.gz
+#!RemoteAsset:  sha256:5df6cd5ba67fe4d874e6b6a10b67431efc8c56442a4dfda0a4c814fe007cc2a9
+Source1:        https://codeload.github.com/qos-ch/slf4j/tar.gz/refs/tags/v_%{slf4j2_version}#/slf4j-%{slf4j2_version}.tar.gz
+Source2:        reactor-pom.xml
 BuildArch:      noarch
 
 %if %{with bootstrap}
@@ -24,51 +28,60 @@ BuildRequires:  javapackages-bootstrap
 %else
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-logging:commons-logging)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 %endif
 
 %description
-Logging facade and bridges for Java.
+SLF4J provides the logging API, simple logger and Commons Logging bridge.
+
+%package -n slf4j2
+Version:        %{slf4j2_version}
+Summary:        SLF4J 2 logging API and JUL and Commons Logging bridges
+License:        MIT AND Apache-2.0
+
+%description -n slf4j2
+The SLF4J 2 API discovers providers through ServiceLoader. Its bridges
+forward java.util.logging and Commons Logging messages to SLF4J 2.
 
 %prep
-%autosetup -n downstream/slf4j -p1
+%setup -q -c -a 1
+mv slf4j-v_%{slf4j1_version} legacy
+mv slf4j-v_%{slf4j2_version} current
+cp -p %{SOURCE2} pom.xml
+cp -p current/jcl-over-slf4j/LICENSE.txt LICENSE-jcl.txt
+find . -name '*.jar' -delete
+%pom_xpath_remove pom:extensions legacy current/parent
+%pom_remove_plugin :maven-source-plugin legacy current/parent
+%pom_xpath_set pom:properties/pom:required.jdk.version 8 legacy
+%pom_xpath_remove "pom:dependency[pom:scope='test']" legacy current/parent
 
-# Keep the API, simple logger and Commons Logging bridge used by Maven.
-%pom_disable_module integration
-%pom_disable_module slf4j-site
-%pom_disable_module slf4j-migrator
-%pom_disable_module slf4j-ext
-%pom_disable_module slf4j-android
-%pom_disable_module slf4j-log4j12
-%pom_disable_module slf4j-reload4j
-%pom_disable_module slf4j-jcl
-%pom_disable_module slf4j-nop
-%pom_disable_module log4j-over-slf4j
-%pom_disable_module jul-to-slf4j
-%pom_disable_module osgi-over-slf4j
-%pom_xpath_remove pom:extensions
-%pom_disable_module slf4j-jdk14
-%pom_remove_dep :slf4j-jdk14 jcl-over-slf4j
+# Maven 3.10 discovers providers through SLF4J 2. Keep the 1.7 API for
+# libraries that use StaticLoggerBinder and build both without maven-local.
+%pom_xpath_remove "pom:modules/pom:module[not(.='slf4j-api' or .='slf4j-simple' or .='jcl-over-slf4j')]" legacy
+%pom_xpath_remove "pom:modules/pom:module[not(.='parent' or .='slf4j-api' or .='slf4j-simple' or .='jul-to-slf4j' or .='jcl-over-slf4j')]" current
+%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" current/slf4j-api
+%pom_xpath_remove -rf "pom:dependency[pom:scope='test']"
 %pom_remove_plugin -r :maven-javadoc-plugin
-
-%pom_xpath_set pom:properties/pom:required.jdk.version 8
-sed -i -e 's/<tasks>/<target>/' -e 's@</tasks>@</target>@' slf4j-api/pom.xml
+sed -i -e 's/<tasks>/<target>/' -e 's@</tasks>@</target>@' legacy/slf4j-api/pom.xml
+%mvn_package :slf4j-reactor __noinstall
+%mvn_compat_version "org.slf4j:*:*::%{slf4j2_version}" 2 %{slf4j2_version}
+%mvn_package "org.slf4j:*:*::%{slf4j2_version}" slf4j2
 
 %build
-%if %{with bootstrap}
-# The bootstrap Maven runner supplies its own binding to the logging tests.
 %mvn_build -j -f
-%else
-%mvn_build -j
-%endif
 
 %install
 %mvn_install
 
 %files -f .mfiles
-%license LICENSE.txt
+%doc legacy/README.md
+%license legacy/LICENSE.txt
+
+%files -n slf4j2 -f .mfiles-slf4j2
+%doc current/README.md
+%license current/LICENSE.txt LICENSE-jcl.txt
 
 %changelog
 %autochangelog
