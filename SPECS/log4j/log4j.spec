@@ -57,6 +57,7 @@ BuildRequires:  mvn(org.mockito:mockito-bom:pom:)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.osgi:osgi.annotation)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.slf4j:slf4j-api:2)
 BuildRequires:  mvn(org.zeromq:jeromq)
 
 %description
@@ -75,6 +76,12 @@ Summary:        Log4j binding for SLF4J 1.7
 %description slf4j-impl
 This binding routes logging events from SLF4J 1.7 to Log4j 2.
 
+%package slf4j2-impl
+Summary:        Log4j binding for SLF4J 2
+
+%description slf4j2-impl
+This binding routes logging events from SLF4J 2 to Log4j 2.
+
 %package web
 Summary:        Log4j integration for Java servlet applications
 
@@ -83,7 +90,7 @@ This module manages Log4j initialization and shutdown in servlet containers.
 
 %prep
 %autosetup -n logging-log4j2-rel-%{version}
-%pom_xpath_remove "pom:modules/pom:module[not(.='log4j-parent' or .='log4j-api-java9' or .='log4j-api' or .='log4j-core-java9' or .='log4j-core' or .='log4j-layout-template-json' or .='log4j-1.2-api' or .='log4j-slf4j-impl' or .='log4j-web')]"
+%pom_xpath_remove "pom:modules/pom:module[not(.='log4j-parent' or .='log4j-api-java9' or .='log4j-api' or .='log4j-core-java9' or .='log4j-core' or .='log4j-layout-template-json' or .='log4j-1.2-api' or .='log4j-slf4j-impl' or .='log4j-slf4j2-impl' or .='log4j-web')]"
 
 # Omit site generation, Gradle metadata and release-time source analysis.
 %pom_remove_plugin :apache-rat-plugin
@@ -116,11 +123,14 @@ sed -i 's/org.jspecify;transitive=false/org.jspecify;substitute="jspecify";trans
 %pom_xpath_remove "pom:annotationProcessors/pom:processor[contains(., '.docgen.')]" log4j-parent
 %pom_xpath_remove "pom:compilerArgs/pom:arg[starts-with(., '-Alog4j.docgen.')]" log4j-parent
 
+%pom_xpath_set pom:properties/pom:slf4j2.version 2 log4j-slf4j2-impl
+
 # Both Java 9 class sets ship in the corresponding multi-release JARs.
 %mvn_package :log4j-api-java9 __noinstall
 %mvn_package :log4j-core-java9 __noinstall
 %mvn_package :log4j-1.2-api 1.2-api
 %mvn_package :log4j-slf4j-impl slf4j-impl
+%mvn_package :log4j-slf4j2-impl slf4j2-impl
 %mvn_package :log4j-web web
 
 %files -f .mfiles
@@ -131,6 +141,9 @@ sed -i 's/org.jspecify;transitive=false/org.jspecify;substitute="jspecify";trans
 %license LICENSE.txt NOTICE.txt
 
 %files slf4j-impl -f .mfiles-slf4j-impl
+%license LICENSE.txt NOTICE.txt
+
+%files slf4j2-impl -f .mfiles-slf4j2-impl
 %license LICENSE.txt NOTICE.txt
 
 %files web -f .mfiles-web
