@@ -1,0 +1,45 @@
+Use the system OpenCSV reader builder and writer API
+
+Status: downstream compatibility for OpenCSV 5
+Upstream: https://github.com/scalanlp/breeze/blob/releases/v2.1.0/math/src/main/scala/breeze/io/CSVReader.scala
+
+Keep the separator, quoting, escape, line separator and initial line
+count options available on Breeze's reader and writer.
+
+--- a/math/src/main/scala/breeze/io/CSVReader.scala
++++ b/math/src/main/scala/breeze/io/CSVReader.scala
+@@ -1,7 +1,7 @@
+ package breeze.io
+
+ import java.io._
+-import au.com.bytecode.opencsv.{CSVReader => OpenCSVReader, CSVWriter => OpenCSVWriter}
++import com.opencsv.{CSVParserBuilder, CSVReaderBuilder, CSVWriter => OpenCSVWriter, ICSVWriter}
+
+ import scala.collection.compat.immutable.ArraySeq
+ import scala.collection.compat._
+@@ -31,7 +31,15 @@
+   }
+
+   def iterator(input: Reader, separator: Char = ',', quote: Char = '"', escape: Char = '\\', skipLines: Int = 0): Iterator[IndexedSeq[String]] = {
+-    val rdr = new OpenCSVReader(input, separator, quote, escape, skipLines)
++    val parser = new CSVParserBuilder()
++      .withSeparator(separator)
++      .withQuoteChar(quote)
++      .withEscapeChar(escape)
++      .build()
++    val rdr = new CSVReaderBuilder(input)
++      .withCSVParser(parser)
++      .withSkipLines(skipLines)
++      .build()
+     new Iterator[IndexedSeq[String]] {
+       var _next = rdr.readNext()
+       def hasNext: Boolean = _next ne null
+@@ -64,7 +72,7 @@
+       separator: Char = ',',
+       quote: Char = '"',
+       escape: Char = '\\'): Unit = {
+-    val writer = new OpenCSVWriter(output, separator, quote, escape)
++    val writer = new OpenCSVWriter(output, separator, quote, escape, ICSVWriter.DEFAULT_LINE_END)
+     import scala.collection.JavaConverters._
+     mat match {
+       case x: Seq[Seq[String]] => writer.writeAll(x.map(_.toArray).asJava)

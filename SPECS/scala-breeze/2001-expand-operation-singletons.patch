@@ -1,0 +1,154 @@
+Resolve Breeze operation singletons during template expansion
+
+Status: downstream adaptation to Breeze 2.1 operation objects
+Upstream: https://github.com/scalanlp/breeze/blob/releases/v2.1.0/math/src/main/codegen/breeze/linalg/operators/OpType.scala
+
+Breeze now defines each operation as an object without a companion
+class. Apply the name substitution used by upstream CodegenExpand
+to argument and exclusion lists before Scala resolves these types.
+
+--- a/macros/src/main/scala/breeze/macros/expand.scala
++++ b/macros/src/main/scala/breeze/macros/expand.scala
+@@ -52,6 +52,10 @@
+   def macroTransform(annottees: Any*): Any = macro expand.expandImpl
+ }
+
++class expandOperations extends StaticAnnotation {
++  def macroTransform(annottees: Any*): Any = macro expand.operationsImpl
++}
++
+ object expand {
+
+   /** Args are put on type arguments, and the cross product of all types that are so annotated
+@@ -70,10 +74,34 @@
+   /** \@sequence[T](args) associates the term parameter's values with the type argument indicated. */
+   class sequence[T](args: Any*) extends Annotation with StaticAnnotation
+
++  // Scala 2 resolves implicit method signatures before their annotation
++  // macros run. Expand the enclosing trait first, just as SBT expands its
++  // entire source file before compilation.
++  def operationsImpl(c: Context)(annottees: c.Expr[Any]*): c.Expr[Any] = {
++    import c.mirror.universe._
++    val out = annottees.map(_.tree).map {
++      case cls @ ClassDef(mods, name, params, impl) =>
++        val body = impl.body.flatMap {
++          case d: DefDef if d.mods.annotations.exists {
++            case q"new expand()" => true
++            case _ => false
++          } =>
++            val Block(expanded, _) = expandImpl(c)(c.Expr[Any](d)).tree
++            expanded
++          case other => List(other)
++        }
++        val newImpl = treeCopy.Template(impl, impl.parents, impl.self, body)
++        treeCopy.ClassDef(cls, mods, name, params, newImpl)
++      case other => other
++    }
++    c.Expr[Any](q"..$out")
++  }
++
+   def stripOurAnnotations(c: Context)(mods: c.Modifiers): c.Modifiers = {
+     import c.mirror.universe._
+
+     mods.mapAnnotations(_.filter {
++      case q"new expand()" => false
+       case q"new expand.args(...$args)" => false
+       case q"new expand.$x[..$targs](...$args)" => false
+       case q"new expand.$x(...$args)" => false
+@@ -102,7 +130,7 @@
+         val configurations = makeTypeMaps(c)(typesToUnrollAs).filterNot(exclusions.toSet)
+         val valExpansions = valsToExpand2.map { v =>
+           v.name -> solveSequence(c)(v, typesToUnrollAs)
+-        }.asInstanceOf[List[(c.Name, (c.Name, Map[c.Type, c.Tree]))]].toMap
++        }.asInstanceOf[List[(c.Name, (c.Name, Map[c.TypeName, c.Tree]))]].toMap
+
+         val newDefs = configurations.map { typeMap =>
+           val grounded = substitute(c)(typeMap, valExpansions, rhs)
+@@ -138,8 +166,8 @@
+
+   // valExpansions is a [value identifier -> (
+   def substitute(c: Context)(
+-      typeMap: Map[c.Name, c.Type],
+-      valExpansions: Map[c.Name, (c.Name, Map[c.Type, c.Tree])],
++      typeMap: Map[c.Name, c.TypeName],
++      valExpansions: Map[c.Name, (c.Name, Map[c.TypeName, c.Tree])],
+       rhs: c.mirror.universe.Tree): c.mirror.universe.Tree = {
+     import c.mirror.universe._
+
+@@ -151,13 +179,13 @@
+     }
+
+     val termTypeMap = typeMap.map {
+-      case (name, tpe) => (name.toTermName: c.Name) -> Ident(tpe.typeSymbol.name.toTermName)
++      case (name, tpe) => (name.toTermName: c.Name) -> Ident(tpe.toTermName)
+     }
+
+     new Transformer() {
+       override def transform(tree: Tree): Tree = tree match {
+         case Ident(x) if typeMap.contains(x) =>
+-          TypeTree(typeMap(x))
++          Ident(typeMap(x))
+         case Ident(x) if termTypeMap.contains(x) =>
+           termTypeMap(x)
+         case Apply(aa @ Ident(x), args) if valExpansions.contains(x) =>
+@@ -183,7 +211,7 @@
+   /** for a valdef with a [[breeze.macros.expand.sequence]] annotation, converts the sequence of associations to a Map */
+   private def solveSequence(context: Context)(
+       v: context.mirror.universe.ValDef,
+-      typeMappings: Map[context.Name, List[context.Type]]): (context.Name, Map[context.Type, context.Tree]) = {
++      typeMappings: Map[context.Name, List[context.TypeName]]): (context.Name, Map[context.TypeName, context.Tree]) = {
+     import context.mirror.universe._
+     val x = v.mods.annotations.collectFirst {
+       case x @ q"new expand.sequence[${Ident(nme2)}](...$args)" =>
+@@ -203,37 +231,39 @@
+    * @param td
+    * @return
+    */
+-  private def typeMappings(c: Context)(td: c.mirror.universe.TypeDef): List[c.mirror.universe.Type] = {
++  private def argumentName(c: Context)(arg: c.Tree): c.TypeName = {
++    import c.mirror.universe._
++    arg match {
++      case Ident(name) => name.toTypeName
++      case _ => c.abort(arg.pos, "Expected an unqualified template argument")
++    }
++  }
++
++  private def typeMappings(c: Context)(td: c.mirror.universe.TypeDef): List[c.TypeName] = {
+     import c.mirror.universe._
+
+     val mods = td.mods.annotations.collect {
+       case tree @ q"new expand.args(...$args)" =>
+         val flatArgs: Seq[Tree] = args.flatten
+-        flatArgs.map(c.typeCheck(_)).map { tree =>
+-          try {
+-            tree.symbol.asModule.companionSymbol.asType.toType
+-          } catch {
+-            case ex: Exception => c.abort(tree.pos, s"${tree.symbol} does not have a companion. Is it maybe an alias?")
+-          }
+-        }
++        flatArgs.map(argumentName(c)(_))
+     }.flatten
+     mods
+   }
+
+-  private def makeTypeMaps(c: Context)(types: ListMap[c.Name, Seq[c.Type]]): Seq[Map[c.Name, c.Type]] = {
+-    types.foldLeft(Seq(Map.empty[c.Name, c.Type])) { (acc, pair) =>
++  private def makeTypeMaps(c: Context)(types: ListMap[c.Name, Seq[c.TypeName]]): Seq[Map[c.Name, c.TypeName]] = {
++    types.foldLeft(Seq(Map.empty[c.Name, c.TypeName])) { (acc, pair) =>
+       val (nme, types) = pair
+       for (t <- types; map <- acc) yield map + (nme -> t)
+     }
+   }
+
+-  private def getExclusions(c: Context)(mods: c.Modifiers, targs: Seq[c.Name]): Seq[Map[c.Name, c.Type]] = {
++  private def getExclusions(c: Context)(mods: c.Modifiers, targs: Seq[c.Name]): Seq[Map[c.Name, c.TypeName]] = {
+     import c.mirror.universe._
+     mods.annotations.collect {
+       case t @ q"new expand.exclude(...$args)" =>
+         for (aa <- args)
+           if (aa.length != targs.length)
+             c.error(t.pos, "arguments to @exclude does not have the same arity as the type symbols!")
+-        args.map(aa => targs.zip(aa.map(c.typeCheck(_)).map(_.symbol.asModule.companionSymbol.asType.toType)).toMap)
++        args.map(aa => targs.zip(aa.map(argumentName(c)(_))).toMap)
+     }.flatten.toSeq
+   }
