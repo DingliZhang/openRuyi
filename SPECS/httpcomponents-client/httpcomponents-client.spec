@@ -4,10 +4,13 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Required by the initial Maven toolchain.
+%bcond bootstrap 1
+
 Name:           httpcomponents-client
 Version:        4.5.14
 Release:        %autorelease
-Summary:        Apache HttpClient extensions for Java
+Summary:        HTTP client implementation for Java
 License:        Apache-2.0
 URL:            https://hc.apache.org/httpcomponents-client-4.5.x/
 VCS:            git:https://github.com/apache/httpcomponents-client.git
@@ -16,21 +19,21 @@ Source0:        https://codeload.github.com/apache/httpcomponents-client/tar.gz/
 #!RemoteAsset:  sha256:a901f87b115c55070c7ee43efff63e20e7b02d30af2443ae292bf1f4e532d3aa
 Source1:        https://maven.aliyun.com/repository/central/org/apache/httpcomponents/httpcomponents-parent/11/httpcomponents-parent-11.pom
 BuildArch:      noarch
-BuildSystem:    maven
-# Use javac release 8 instead of downloading the Java 7 signature at build time.
-BuildOption(build):  -j -- -P=-animal-sniffer -Dmaven.compiler.release=8
 
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
+BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-logging:commons-logging)
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache:apache:pom:21)
-BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
 BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.mockito:mockito-core)
+%endif
+BuildRequires:  mvn(org.apache:apache:pom:21)
+Requires:       mvn(org.apache:apache:pom:21)
 
 %description
-Additional HTTP client modules for Java applications.
+Apache HttpClient provides HTTP transport for Java applications.
 
 %package extras
 Summary:        Fluent requests and multipart entities for Apache HttpClient
@@ -47,13 +50,9 @@ cp -p %{SOURCE1} parent/pom.xml
 %pom_xpath_inject pom:project/pom:parent '<relativePath>parent/pom.xml</relativePath>'
 %pom_xpath_inject pom:project/pom:modules '<module>parent</module>'
 
-# Maven's stage2 transport already provides httpclient and the reactor POM.
-%pom_disable_module httpclient
 %pom_disable_module httpclient-cache
 %pom_disable_module httpclient-win
 %pom_disable_module httpclient-osgi
-%mvn_package :httpcomponents-client __noinstall
-%mvn_package :httpcomponents-parent extras
 %mvn_package :httpmime extras
 %mvn_package :fluent-hc extras
 
@@ -64,12 +63,18 @@ cp -p %{SOURCE1} parent/pom.xml
 %pom_remove_plugin :apache-rat-plugin .
 %pom_remove_plugin :apache-rat-plugin parent
 %pom_remove_plugin :maven-site-plugin parent
+%pom_remove_plugin -r :download-maven-plugin
 
-# Use the upstream test server fixtures directly with the packaged client.
-%pom_xpath_remove "pom:dependency[pom:artifactId='httpclient' and pom:classifier='tests']" fluent-hc
-cp -a httpclient/src/test/java/org/apache/http/localserver fluent-hc/src/test/java/org/apache/http/
-mkdir -p fluent-hc/src/test/resources
-cp -p httpclient/src/test/resources/test.keystore fluent-hc/src/test/resources/
+%build
+# Use javac release 8 instead of downloading the Java 7 signature at build time.
+%mvn_build -j -f -- -P=-animal-sniffer -Dmaven.compiler.release=8
+
+%install
+%mvn_install
+
+%files -f .mfiles
+%doc README.txt
+%license LICENSE.txt NOTICE.txt
 
 %files extras -f .mfiles-extras
 %doc README.txt
