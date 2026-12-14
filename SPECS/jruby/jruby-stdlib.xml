@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors -->
+<!-- SPDX-License-Identifier: MulanPSL-2.0 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.jruby</groupId>
+    <artifactId>jruby-parent</artifactId>
+    <version>@VERSION@</version>
+  </parent>
+  <artifactId>jruby-stdlib</artifactId>
+  <name>JRuby Standard Library</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.jruby</groupId>
+      <artifactId>jruby-base</artifactId>
+      <version>${project.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>java-extensions</id>
+            <phase>process-classes</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <target>
+                <property name="jruby.home" value="${project.build.outputDirectory}/META-INF/jruby.home"/>
+                <property name="stdlib" value="${jruby.home}/lib/ruby/stdlib"/>
+                <property name="classes" value="${project.build.directory}/extensions"/>
+                <mkdir dir="${classes}"/>
+                <javac destdir="${classes}" encoding="UTF-8" release="8"
+                       includeantruntime="false" classpathref="maven.compile.classpath">
+                  <src path="../gems/jruby-readline/src/main/java"/>
+                  <src path="../gems/jruby-openssl/src/main/java"/>
+                  <src path="../gems/json/java/src"/>
+                  <src path="../gems/psych/ext/java"/>
+                  <src path="../gems/racc/ext/racc"/>
+                </javac>
+                <jar destfile="${stdlib}/readline.jar" basedir="${classes}" includes="org/jruby/ext/readline/**,org/jruby/demo/readline/**"/>
+                <jar destfile="${stdlib}/jopenssl.jar" basedir="${classes}" includes="org/jruby/ext/openssl/**"/>
+                <jar destfile="${stdlib}/psych.jar" basedir="${classes}" includes="org/jruby/ext/psych/**"/>
+                <jar destfile="${stdlib}/racc/cparse-jruby.jar" basedir="${classes}" includes="com/headius/racc/**"/>
+                <!-- Follow the two Java class lists from json's Rakefile. -->
+                <jar destfile="${stdlib}/json/ext/parser.jar" basedir="${classes}">
+                  <include name="json/ext/ByteListTranscoder*.class"/>
+                  <include name="json/ext/OptionsReader*.class"/>
+                  <include name="json/ext/Parser*.class"/>
+                  <include name="json/ext/RuntimeInfo*.class"/>
+                  <include name="json/ext/StringDecoder*.class"/>
+                  <include name="json/ext/Utils*.class"/>
+                </jar>
+                <jar destfile="${stdlib}/json/ext/generator.jar" basedir="${classes}">
+                  <include name="json/ext/ByteListTranscoder*.class"/>
+                  <include name="json/ext/Generator*.class"/>
+                  <include name="json/ext/OptionsReader*.class"/>
+                  <include name="json/ext/RuntimeInfo*.class"/>
+                  <include name="json/ext/StringEncoder*.class"/>
+                  <include name="json/ext/Utils*.class"/>
+                </jar>
+                <java classname="org.jruby.Main" fork="true" failonerror="true" classpathref="maven.compile.classpath">
+                  <jvmarg value="-Djruby.home=${jruby.home}"/>
+                  <arg value="--disable-gems"/>
+                  <arg file="prepare-stdlib.rb"/>
+                  <arg file="${jruby.home}"/>
+                  <arg file="../gems"/>
+                </java>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
