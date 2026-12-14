@@ -15,14 +15,11 @@ VCS:            git:https://github.com/ongres/scram.git
 Source0:        https://codeload.github.com/ongres/scram/tar.gz/refs/tags/%{version}#/scram-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.ongres.stringprep:saslprep)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.jetbrains:annotations)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 
 %description
 The SCRAM library implements shared message formats and authentication
@@ -37,7 +34,7 @@ A Java client for SCRAM authentication used by the PostgreSQL JDBC driver.
 %prep
 %autosetup -n scram-%{version}
 %pom_remove_dep org.junit:junit-bom scram-parent
-%pom_change_dep org.junit.jupiter:junit-jupiter org.junit.jupiter:junit-jupiter:any scram-parent
+%pom_remove_dep org.junit.jupiter:junit-jupiter scram-parent
 %pom_remove_plugin :maven-enforcer-plugin scram-parent
 %pom_xpath_inject 'pom:plugin[pom:artifactId="maven-jar-plugin"]/pom:configuration/pom:archive' '
   <manifestEntries>
