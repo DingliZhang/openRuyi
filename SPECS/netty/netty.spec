@@ -4,6 +4,10 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# All JNI objects are packaged as resources inside their classifier JARs.
+%global debug_package %{nil}
+%global brotli_version 1.16.0
+
 Name:           netty
 Version:        4.2.7.Final
 Release:        %autorelease
@@ -13,6 +17,8 @@ URL:            https://netty.io/
 VCS:            git:https://github.com/netty/netty.git
 #!RemoteAsset:  sha256:f0715ab2ad127bba2e7ebc1b8402979241e5c607f5d7df0bec549224f3df5951
 Source0:        https://codeload.github.com/netty/netty/tar.gz/refs/tags/netty-%{version}#/netty-%{version}.tar.gz
+#!RemoteAsset:  sha256:7805070f55dabf008215352a1479aed7ea2b944288858c2bdee4f16e9ea4974d
+Source1:        https://codeload.github.com/hyperxpro/Brotli4j/tar.gz/refs/tags/v%{brotli_version}#/Brotli4j-v%{brotli_version}.tar.gz
 ExclusiveArch:  x86_64 riscv64
 BuildSystem:    maven
 BuildOption(build):  -j -f
@@ -20,14 +26,14 @@ BuildOption(build):  -- -Plinux-native-dependencies -DskipITs=true
 
 BuildRequires:  autoconf
 BuildRequires:  automake
-BuildRequires:  gcc
+BuildRequires:  brotli-devel
+BuildRequires:  gcc-c++
+BuildRequires:  pkg-config
 BuildRequires:  java-devel
 BuildRequires:  libtool
 BuildRequires:  make
 BuildRequires:  maven-local
 BuildRequires:  mvn(ant-contrib:ant-contrib)
-BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
-BuildRequires:  mvn(com.aayushatharva.brotli4j:native-linux-%{_target_cpu})
 BuildRequires:  mvn(com.barchart.udt:barchart-udt-bundle)
 BuildRequires:  mvn(com.fasterxml:aalto-xml)
 BuildRequires:  mvn(com.github.jponge:lzma-java)
@@ -50,16 +56,15 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
 BuildRequires:  mvn(org.basepom.maven:duplicate-finder-maven-plugin)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
+BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bctls-jdk18on)
-BuildRequires:  mvn(org.codehaus.gmaven:groovy-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
 BuildRequires:  mvn(org.conscrypt:conscrypt-openjdk)
 BuildRequires:  mvn(org.fusesource.hawtjni:hawtjni-maven-plugin)
-BuildRequires:  mvn(org.graalvm.nativeimage:svm)
+BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
 BuildRequires:  mvn(org.jboss.marshalling:jboss-marshalling)
 BuildRequires:  mvn(org.jboss:jdk-misc)
 BuildRequires:  mvn(org.jctools:jctools-core)
@@ -75,8 +80,19 @@ Netty provides asynchronous transports, buffers and protocol implementations
 for network applications. This package includes the Linux epoll
 and io_uring classifiers for the host architecture alongside the Java modules.
 
+%global netty_version %{version}
+%package -n brotli4j
+Version:        %{brotli_version}
+Summary:        Java bindings for the Brotli compression library
+Requires:       brotli%{?_isa}
+Requires:       libstdc++%{?_isa}
+
+%description -n brotli4j
+Brotli4j provides Java compression and decompression streams and the
+corresponding Linux JNI implementation backed by the system Brotli library.
+
 %prep
-%autosetup -n netty-netty-%{version}
+%autosetup -n netty-netty-%{netty_version} -a 1
 
 # The Unix transport archive is linked into both epoll and io_uring.
 # Start it with the packaged JNI objects and ship the matching public header.
@@ -123,13 +139,111 @@ done
 %pom_remove_plugin :netty-incubator-h3spec-maven-plugin codec-http3
 
 # Exclude the test harnesses, examples and benchmarks from the reactor.
-for module in testsuite testsuite-common transport-native-unix-common-tests pkitesting \
+for module in testsuite testsuite-common transport-native-unix-common-tests \
     testsuite-autobahn testsuite-http2 testsuite-jpms testsuite-karaf \
     testsuite-osgi testsuite-shading testsuite-native testsuite-native-image \
     testsuite-native-image-client testsuite-native-image-client-runtime-init \
     transport-blockhound-tests microbench example; do
     %pom_disable_module "$module"
 done
+
+# Brotli4j uses netty-buffer, and netty-codec-compression uses Brotli4j.
+# Build these modules in a single reactor so Maven orders both edges.
+mv Brotli4j-%{brotli_version} brotli
+%pom_xpath_inject pom:project/pom:modules '<module>brotli</module>'
+%pom_disable_module all brotli
+%pom_xpath_remove pom:project/pom:profiles brotli/natives brotli/brotli4j brotli/natives/linux-%{_target_cpu}
+%pom_xpath_remove "//pom:modules/pom:module[.!='linux-%{_target_cpu}']" brotli/natives
+%pom_add_dep com.aayushatharva.brotli4j:native-linux-%{_target_cpu}:%{brotli_version} brotli/brotli4j
+%pom_remove_dep io.netty:netty-buffer brotli
+%pom_add_dep io.netty:netty-buffer:%{netty_version} brotli/brotli4j '<optional>true</optional>'
+%pom_remove_plugin :nexus-staging-maven-plugin brotli
+%pom_remove_plugin :maven-gpg-plugin brotli
+%pom_remove_plugin :maven-source-plugin brotli
+%pom_remove_plugin :maven-javadoc-plugin brotli
+
+# Use the same JPMS descriptor generator as Netty.
+native=brotli/natives/linux-%{_target_cpu}
+for module in brotli/brotli4j brotli/service "$native"; do
+    %pom_remove_plugin :moditect-maven-plugin "$module"
+    %pom_add_plugin io.github.dmlloyd.module-info:module-info "$module" '
+        <executions><execution>
+          <phase>process-classes</phase><goals><goal>generate</goal></goals>
+          <configuration>
+            <moduleName>${javaModuleName}</moduleName>
+            <outputDirectory>${project.build.outputDirectory}/META-INF/versions/9</outputDirectory>
+          </configuration>
+        </execution></executions>'
+done
+cat > brotli/service/module-info.yml <<'YAML'
+exports:
+  - package: com.aayushatharva.brotli4j.service
+YAML
+cat > brotli/brotli4j/module-info.yml <<'YAML'
+requires:
+  - module: com.aayushatharva.brotli4j.service
+  - module: io.netty.buffer
+    static: true
+exports:
+  - package: com.aayushatharva.brotli4j
+  - package: com.aayushatharva.brotli4j.common
+  - package: com.aayushatharva.brotli4j.decoder
+  - package: com.aayushatharva.brotli4j.encoder
+uses:
+  - com.aayushatharva.brotli4j.service.BrotliNativeProvider
+YAML
+cat > "$native/module-info.yml" <<'YAML'
+requires:
+  - module: com.aayushatharva.brotli4j.service
+exports:
+  - package: com.aayushatharva.brotli4j.linux.%{_target_cpu}
+    to:
+      - com.aayushatharva.brotli4j
+provides:
+  - serviceType: com.aayushatharva.brotli4j.service.BrotliNativeProvider
+    with:
+      - com.aayushatharva.brotli4j.linux.%{_target_cpu}.NativeLoader
+YAML
+%mvn_package 'com.aayushatharva.brotli4j:*' brotli4j
+
+# The source archive carries the revision in its PAX header. Keep Netty's
+# version metadata without invoking git in every module.
+rev=511cbacea64c3348078948e8cb424749afeaeefc
+commit_date=$(date -u -r LICENSE.txt '+%%Y-%%m-%%d %%H:%%M:%%S +0000')
+%pom_xpath_replace "pom:exec[@outputproperty='gitOutput.lastCommit']" \
+    "<property name='gitOutput.lastCommit' value='${rev:0:8} $rev $commit_date'/>"
+%pom_xpath_remove "pom:exec[@outputproperty='gitOutput.repoStatus']"
+%pom_remove_plugin :maven-source-plugin
+%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']"
+
+# The substitution annotations ship in the GraalVM SDK.
+%pom_change_dep org.graalvm.nativeimage:svm org.graalvm.sdk:nativeimage . common buffer
+
+# Apply the production templates from common/src/main/script/codegen.groovy.
+%pom_remove_plugin :groovy-maven-plugin common
+src=common/src/main/templates/io/netty/util/collection
+out=common/target/generated-sources/collections/java/io/netty/util/collection
+mkdir -p "$out"
+for key in byte char short int long; do
+    name=${key^}
+    object=$name
+    hash='(int) key'
+    case $key in
+        char) object=Character ;;
+        int)  object=Integer ;;
+        long) hash='(int) (key ^ (key >>> 32))' ;;
+    esac
+    for input in "$src"/K*.template; do
+        suffix=${input##*/K}
+        sed -e "s/@K@/$name/g" -e "s/@k@/$key/g" -e "s/@O@/$object/g" \
+            -e "s/@KEY_NUMBER_METHOD@/${key}Value/g" -e "s/@HASH_CODE@/$hash/g" \
+            "$input" > "$out/$name${suffix%.template}.java"
+    done
+done
+
+# These two upstream modules are compiler inputs for the Java 8 API.
+%mvn_package :netty-jfr-stub __noinstall
+%mvn_package :netty-varhandle-stub __noinstall
 
 # XMvn otherwise drops the attached Linux artifacts at installation.
 %mvn_package :netty-transport-native-unix-common:jar:linux-%{_target_cpu}: __default
@@ -138,10 +252,22 @@ done
 
 %build -p
 export JAVA_HOME=%{java_home}
+# The public codec API comes from brotli-devel. The JNI bridge also
+# includes the upstream dictionary layout header.
+native=brotli/natives/linux-%{_target_cpu}/src/main/resources/lib/linux-%{_target_cpu}
+mkdir -p "$native"
+%{__cxx} %{build_cxxflags} -std=c++17 -fPIC -shared %{build_ldflags} \
+    -Wl,-z,defs,-S -I%{java_home}/include -I%{java_home}/include/linux \
+    -Ibrotli/brotli/common brotli/natives/src/main/cpp/*.cc -o "$native/libbrotli.so" \
+    $(pkg-config --cflags --libs libbrotlicommon libbrotlienc libbrotlidec)
 
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt NOTICE.txt NOTICE.jni-util
+
+%files -n brotli4j -f .mfiles-brotli4j
+%doc brotli/README.md
+%license brotli/LICENSE brotli/NOTICE.txt brotli/LICENSES/*.txt
 
 %changelog
 %autochangelog
