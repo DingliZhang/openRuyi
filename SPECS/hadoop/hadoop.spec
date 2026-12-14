@@ -115,6 +115,7 @@ BuildRequires:  mvn(org.apache.avro:avro:%{avro_version})
 BuildRequires:  mvn(org.apache.avro:avro-maven-plugin:%{avro_version})
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
+BuildRequires:  mvn(org.apache.commons:commons-csv)
 BuildRequires:  mvn(org.apache.commons:commons-configuration2)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-math3)
@@ -179,6 +180,7 @@ BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(org.mockito:mockito-inline)
 BuildRequires:  mvn(org.mockito:mockito-junit-jupiter)
 BuildRequires:  mvn(org.ojalgo:ojalgo)
+BuildRequires:  mvn(org.slf4j:jul-to-slf4j)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.slf4j:slf4j-reload4j)
 BuildRequires:  mvn(org.wildfly.openssl:wildfly-openssl-java)
@@ -246,6 +248,9 @@ sed -i 's/find_package(JNI REQUIRED)/find_package(JNI REQUIRED COMPONENTS JVM)/'
 # C++ examples, tools and tests are not part of the Hadoop distribution.
 %pom_xpath_inject "pom:execution[pom:id='cmake-compile']/pom:configuration/pom:vars" '<BUILD_TESTING>OFF</BUILD_TESTING><HDFSPP_LIBRARY_ONLY>ON</HDFSPP_LIBRARY_ONLY>' hadoop-hdfs-project/hadoop-hdfs-native-client
 
+# Resolve the unshaded library through the system default.
+%pom_xpath_set pom:properties/pom:guava.version any hadoop-project
+
 # Hive and the Hadoop client consume the MiniCluster fixtures. Compile
 # those entry points and their helpers without the ZooKeeper integration
 # suites or their external test harnesses. Keep the ZooKeeper runtime.
@@ -253,6 +258,7 @@ sed -i 's/find_package(JNI REQUIRED)/find_package(JNI REQUIRED COMPONENTS JVM)/'
 # Embedded SSH, FTP and HTTP servers and the native TLS test provider
 # are not used by the MiniCluster entry points.
 %pom_xpath_remove -r "pom:dependency[pom:scope='test' and (pom:groupId='org.apache.sshd' or pom:groupId='org.apache.ftpserver' or pom:groupId='org.mock-server' or pom:artifactId='wildfly-openssl' or pom:artifactId='mockwebserver3-junit5' or pom:artifactId='kotlin-stdlib-jdk8' or pom:artifactId='derby' or pom:artifactId='jsonassert')]"
+%pom_xpath_remove -r "pom:dependency[pom:scope='test' and pom:artifactId='system-rules']"
 %pom_remove_dep -r :jersey-test-framework-core
 %pom_remove_dep -r :jersey-test-framework-provider-jetty
 # Spark uses the shaded MiniCluster only in its YARN test suite.
