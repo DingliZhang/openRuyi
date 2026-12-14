@@ -1,0 +1,63 @@
+Use JDK file operations in the Cats tuple generators
+
+Status: downstream support for the Maven build
+Upstream: https://github.com/typelevel/cats/tree/v2.8.0/project
+
+Retain the upstream templates, arity and generated Scala code while
+removing the generators' dependency on sbt for writing files.
+
+--- a/project/KernelBoiler.scala
++++ b/project/KernelBoiler.scala
+@@ -1,5 +1,5 @@
+ import KernelBoiler.TemplateVals
+-import sbt._
++import java.nio.file.{Files, Path => File}
+
+ /**
+  * Generate a range of boilerplate classes that would be tedious to write and maintain by hand.
+@@ -35,7 +35,8 @@
+   def gen(dir: File): Seq[File] =
+     templates.map { template =>
+       val tgtFile = template.filename(dir)
+-      IO.write(tgtFile, template.body)
++      Files.createDirectories(tgtFile.getParent)
++      Files.writeString(tgtFile, template.body)
+       tgtFile
+     }
+
+@@ -125,7 +126,7 @@
+   object GenTupleInstances extends Template {
+     override def range: IndexedSeq[Int] = 1 to maxArity
+
+-    def filename(root: File): File = root / "cats" / "kernel" / "instances" / "TupleInstances.scala"
++    def filename(root: File): File = root.resolve("cats/kernel/instances/TupleInstances.scala")
+
+     val preBody: String =
+       block"""
+--- a/project/AlgebraBoilerplate.scala
++++ b/project/AlgebraBoilerplate.scala
+@@ -1,4 +1,4 @@
+-import sbt._
++import java.nio.file.{Files, Path => File}
+
+ /**
+  * Generate a range of boilerplate classes that would be tedious to write and maintain by hand.
+@@ -35,7 +35,8 @@
+    */
+   def gen(dir: File): Seq[File] = templates.map { template =>
+     val tgtFile = template.filename(dir)
+-    IO.write(tgtFile, template.body)
++    Files.createDirectories(tgtFile.getParent)
++    Files.writeString(tgtFile, template.body)
+     tgtFile
+   }
+
+@@ -80,7 +81,7 @@
+   object GenTupleInstances extends Template {
+     override def range: IndexedSeq[Int] = 1 to maxArity
+
+-    def filename(root: File): File = root / "algebra" / "instances" / "TupleAlgebra.scala"
++    def filename(root: File): File = root.resolve("algebra/instances/TupleAlgebra.scala")
+
+     def content(tv: TemplateVals): String = {
+       import tv._
