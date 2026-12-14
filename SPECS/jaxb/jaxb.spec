@@ -142,6 +142,7 @@ for dir in javax jakarta; do
     cp $dir/{LICENSE,NOTICE}.md $dir/jaxb-ri/common-resources/legal/
     cp -a $dir/jaxb-ri/tools/config $dir/jaxb-ri/common-resources/
     %pom_xpath_set pom:project.build.commonResourcesDirectory "\${maven.multiModuleProjectDirectory}/$dir/jaxb-ri/common-resources" $dir/jaxb-ri
+    %pom_xpath_remove "pom:plugin/pom:dependencies/pom:dependency[pom:artifactId='ant-junit']" $dir/jaxb-ri
     %pom_remove_plugin :maven-assembly-plugin $dir/jaxb-ri
     %pom_remove_plugin :maven-dependency-plugin $dir/jaxb-ri
     %pom_remove_plugin :maven-enforcer-plugin $dir/jaxb-ri
@@ -150,6 +151,9 @@ for dir in javax jakarta; do
     %pom_xpath_remove pom:Implementation-Build-Id $dir/jaxb-ri/runtime/impl
 done
 %pom_xpath_remove pom:Git-Revision javax/jaxb-ri
+
+# Maven resolves lifecycle plugins before applying the test skip flag.
+%pom_remove_plugin :maven-failsafe-plugin $legacy/runtime
 
 for dir in $legacy $istack; do
     %pom_remove_plugin :maven-enforcer-plugin $dir
