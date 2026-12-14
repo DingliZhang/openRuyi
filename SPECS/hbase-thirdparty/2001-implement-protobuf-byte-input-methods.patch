@@ -1,0 +1,54 @@
+Implement the Protobuf ByteString slicing and CodedInputStream read APIs
+
+HBase's ByteInput can expose a slice without copying its backing store.
+Follow the range and read contracts of the Protobuf array implementation,
+including a slice ending at the buffer limit and a zero-length read.
+
+--- a/hbase-shaded-protobuf/src/main/java/com/google/protobuf/ByteInputByteString.java
++++ b/hbase-shaded-protobuf/src/main/java/com/google/protobuf/ByteInputByteString.java
+@@ -97,11 +97,15 @@
+
+   @Override
+   public ByteString substring(int beginIndex, int endIndex) {
+-    if (beginIndex < 0 || beginIndex >= size() || endIndex < beginIndex || endIndex >= size()) {
+-      throw new IllegalArgumentException(
+-          String.format("Invalid indices [%d, %d]", beginIndex, endIndex));
+-    }
+-    return new ByteInputByteString(this.buffer, getAbsoluteOffset(beginIndex), endIndex - beginIndex);
++    return substringNoCopy(beginIndex, endIndex);
++  }
++
++  @Override
++  public ByteString substringNoCopy(int beginIndex, int endIndex) {
++    int size = checkRange(beginIndex, endIndex, size());
++    return size == 0
++        ? ByteString.EMPTY
++        : new ByteInputByteString(buffer, getAbsoluteOffset(beginIndex), size);
+   }
+
+   @Override
+--- a/hbase-shaded-protobuf/src/main/java/com/google/protobuf/CodedInputStream.java
++++ b/hbase-shaded-protobuf/src/main/java/com/google/protobuf/CodedInputStream.java
+@@ -3331,6 +3331,22 @@
+     }
+
+     @Override
++    public int streamRawBytes(byte[] bytes, int offset, int length) throws IOException {
++      checkStreamingReadArgs(bytes, offset, length);
++      if (length == 0) {
++        return 0;
++      }
++      if (pos == limit) {
++        return -1;
++      }
++      int count = buffer.read(pos, bytes, offset, Math.min(length, limit - pos));
++      if (count > 0) {
++        pos += count;
++      }
++      return count;
++    }
++
++    @Override
+     public byte[] readRawBytes(int length) throws IOException {
+       if (length > 0 && length <= (limit - pos)) {
+         byte[] bytes = copyToArray(pos, length);

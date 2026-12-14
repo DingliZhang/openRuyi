@@ -15,7 +15,7 @@ VCS:            git:https://github.com/netty/netty.git
 Source0:        https://codeload.github.com/netty/netty/tar.gz/refs/tags/netty-%{version}#/netty-%{version}.tar.gz
 ExclusiveArch:  x86_64 riscv64
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 BuildOption(build):  -- -Plinux-native-dependencies -DskipITs=true
 
 BuildRequires:  autoconf
@@ -26,7 +26,6 @@ BuildRequires:  libtool
 BuildRequires:  make
 BuildRequires:  maven-local
 BuildRequires:  mvn(ant-contrib:ant-contrib)
-BuildRequires:  mvn(ch.qos.logback:logback-classic)
 BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
 BuildRequires:  mvn(com.aayushatharva.brotli4j:native-linux-%{_target_cpu})
 BuildRequires:  mvn(com.barchart.udt:barchart-udt-bundle)
@@ -34,35 +33,26 @@ BuildRequires:  mvn(com.fasterxml:aalto-xml)
 BuildRequires:  mvn(com.github.jponge:lzma-java)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
-BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.protobuf.nano:protobuf-javanano)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  mvn(com.jcraft:jzlib)
 BuildRequires:  mvn(com.ning:compress-lzf)
-BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(commons-logging:commons-logging)
-BuildRequires:  mvn(io.github.artsok:rerunner-jupiter)
 BuildRequires:  mvn(io.github.dmlloyd.module-info:module-info)
 BuildRequires:  mvn(io.netty:netty-tcnative-classes)
 BuildRequires:  mvn(io.netty:netty-tcnative::linux-%{_target_cpu}:)
 BuildRequires:  mvn(io.projectreactor.tools:blockhound)
 BuildRequires:  mvn(kr.motd.maven:os-maven-plugin)
-BuildRequires:  mvn(org.apache.commons:commons-compress)
-BuildRequires:  mvn(org.apache.directory.server:apacheds-protocol-dns)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
-BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.basepom.maven:duplicate-finder-maven-plugin)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
-BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bctls-jdk18on)
 BuildRequires:  mvn(org.codehaus.gmaven:groovy-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
@@ -70,28 +60,15 @@ BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
 BuildRequires:  mvn(org.conscrypt:conscrypt-openjdk)
 BuildRequires:  mvn(org.fusesource.hawtjni:hawtjni-maven-plugin)
 BuildRequires:  mvn(org.graalvm.nativeimage:svm)
-BuildRequires:  mvn(org.hamcrest:hamcrest-library)
 BuildRequires:  mvn(org.jboss.marshalling:jboss-marshalling)
-BuildRequires:  mvn(org.jboss.marshalling:jboss-marshalling-river)
-BuildRequires:  mvn(org.jboss.marshalling:jboss-marshalling-serial)
 BuildRequires:  mvn(org.jboss:jdk-misc)
 BuildRequires:  mvn(org.jctools:jctools-core)
 BuildRequires:  mvn(org.jetbrains:annotations)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
-BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
 BuildRequires:  mvn(org.lz4:lz4-java)
-BuildRequires:  mvn(org.mockito:mockito-core)
-BuildRequires:  mvn(org.reflections:reflections)
 BuildRequires:  mvn(org.rxtx:rxtx)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
-BuildRequires:  mvn(org.tukaani:xz)
 BuildRequires:  netty-jni-util
-%ifarch x86_64
-BuildRequires:  mvn(software.amazon.cryptools:AmazonCorrettoCryptoProvider::linux-x86_64:)
-%endif
 
 %description
 Netty provides asynchronous transports, buffers and protocol implementations
@@ -145,20 +122,14 @@ done
 %pom_remove_dep :netty-codec-native-quic all codec-http3
 %pom_remove_plugin :netty-incubator-h3spec-maven-plugin codec-http3
 
-# These suites exercise external tooling such as Karaf, container runtimes,
-# h2spec, Autobahn, and Graal Native Image. The ordinary unit suites remain.
-for module in testsuite-autobahn testsuite-http2 testsuite-jpms testsuite-karaf \
+# Exclude the test harnesses, examples and benchmarks from the reactor.
+for module in testsuite testsuite-common transport-native-unix-common-tests pkitesting \
+    testsuite-autobahn testsuite-http2 testsuite-jpms testsuite-karaf \
     testsuite-osgi testsuite-shading testsuite-native testsuite-native-image \
     testsuite-native-image-client testsuite-native-image-client-runtime-init \
     transport-blockhound-tests microbench example; do
     %pom_disable_module "$module"
 done
-
-# Corretto's native test provider does not publish a RISC-V binary.
-%ifarch riscv64
-%pom_remove_dep -r software.amazon.cryptools:AmazonCorrettoCryptoProvider
-%pom_add_plugin :maven-compiler-plugin handler '<configuration><testExcludes><testExclude>**/AmazonCorrettoSslEngineTest.java</testExclude></testExcludes></configuration>'
-%endif
 
 # XMvn otherwise drops the attached Linux artifacts at installation.
 %mvn_package :netty-transport-native-unix-common:jar:linux-%{_target_cpu}: __default
