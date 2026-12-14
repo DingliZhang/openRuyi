@@ -4,34 +4,19 @@
 set -euo pipefail
 
 version=$1
-line=${version%.*}
 root="$PWD/scala-$version"
 xml="$PWD/scala-xml-$2"
-target="$PWD/target/$line"
-seed="/usr/libexec/scala${line/./}-bootstrap"
+target="$PWD/target"
+seed="/usr/libexec/scala213-bootstrap"
 
-case $line in
-    2.12)
-        deps=$(xmvn-resolve -c org.scala-lang.modules:scala-asm org.apache.ant:ant jline:jline)
-        frontend=src/repl-jline
-        xml_sources=scala-2.12
-        engine='scala.tools.nsc.interpreter.Scripted$Factory'
-        fsc=scala.tools.nsc.CompileClient
-        launcher=src/compiler/scala/tools/ant/templates/tool-unix.tmpl
-        banner=shell.welcome
-        ;;
-    2.13)
-        deps=$(xmvn-resolve -c org.scala-lang.modules:scala-asm io.github.java-diff-utils:java-diff-utils \
-            org.jline:jline-reader org.jline:jline-builtins org.jline:jline-terminal org.jline:jline-terminal-jni)
-        frontend=src/repl-frontend
-        xml_sources=scala-2.13+
-        engine='scala.tools.nsc.interpreter.shell.Scripted$Factory'
-        fsc=scala.tools.nsc.fsc.CompileClient
-        launcher=src/compiler/templates/tool-unix.tmpl
-        banner=shell.banner
-        ;;
-    *) exit 1 ;;
-esac
+deps=$(xmvn-resolve -c org.scala-lang.modules:scala-asm io.github.java-diff-utils:java-diff-utils \
+    org.jline:jline-reader org.jline:jline-builtins org.jline:jline-terminal org.jline:jline-terminal-jni)
+frontend=src/repl-frontend
+xml_sources=scala-2.13+
+engine='scala.tools.nsc.interpreter.shell.Scripted$Factory'
+fsc=scala.tools.nsc.fsc.CompileClient
+launcher=src/compiler/templates/tool-unix.tmpl
+banner=shell.banner
 
 compile_module() {
     local module=$1 cp=$2
@@ -97,9 +82,6 @@ for stage in first final; do
     pack_module xml scala-xml scala.xml "$2"
     cd "$root"
     cp="$out/scala-library.jar:$out/scala-reflect.jar:$deps"
-    if [[ $line == 2.12 ]]; then
-        cp="$cp:$out/scala-xml.jar"
-    fi
     projects=(src/compiler src/interactive src/scaladoc src/repl "$frontend")
     compile_module compiler "$cp" "${projects[@]}"
     for project in "${projects[@]}"; do
