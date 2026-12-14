@@ -9,10 +9,10 @@
 %global maven_home %{_datadir}/maven
 %global slf4j_version 1.7.36
 
-Name:           maven-lib
+Name:           maven
 Version:        3.9.11
 Release:        %autorelease
-Summary:        Apache Maven core libraries
+Summary:        Apache Maven command-line build tool
 License:        Apache-2.0 AND MIT
 URL:            https://maven.apache.org/
 #!RemoteAsset:  sha256:f312bb9db25937f1fd7ca1d53a086a3cdde596086147a42a75af027058810b9e
@@ -62,18 +62,9 @@ BuildRequires:  mvn(org.fusesource.jansi:jansi)
 BuildRequires:  mvn(org.slf4j:jcl-over-slf4j)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 %endif
-
-Provides:       bundled(slf4j) = %{slf4j_version}
-
-%description
-The core libraries of Apache Maven provide project models, plugin execution,
-and dependency management for Java build tools.
-
-%package -n maven
-Summary:        Apache Maven command-line build tool
 Requires:       coreutils
 Requires:       java-devel
-Requires:       %{name} = %{version}-%{release}
+Requires:       %{name}-lib = %{version}-%{release}
 Requires:       mvn(aopalliance:aopalliance)
 Requires:       mvn(com.google.code.findbugs:jsr305)
 Requires:       mvn(org.apache.maven.resolver:maven-resolver-connector-basic)
@@ -84,10 +75,18 @@ Requires:       mvn(org.apache.maven.wagon:wagon-file)
 Requires:       mvn(org.apache.maven.wagon:wagon-http)
 Requires:       mvn(org.slf4j:jcl-over-slf4j)
 
-%description -n maven
+%description
 Apache Maven builds Java projects and resolves their dependencies from
 the repositories configured in the project and user settings. This package
 provides the mvn and mvnDebug commands and the system-wide settings.
+
+%package lib
+Summary:        Apache Maven core libraries
+Provides:       bundled(slf4j) = %{slf4j_version}
+
+%description lib
+The core libraries of Apache Maven provide project models, plugin execution,
+and dependency management for Java build tools.
 
 %prep
 %autosetup -n apache-maven-%{version} -p1 -a1
@@ -120,6 +119,10 @@ cp -p "$slf4j/LICENSE.txt" LICENSE.slf4j
 %pom_remove_plugin -r :maven-site-plugin
 %pom_remove_plugin -r :buildnumber-maven-plugin
 
+# Preserve the shared Maven API and the existing XMvn class path.
+%mvn_package :::consumer: __noinstall
+%mvn_package : lib
+%mvn_file :{*} %{name}-lib/@1
 %mvn_alias :maven-resolver-provider :maven-aether-provider
 
 %build
@@ -147,8 +150,8 @@ ln -s ../../java/plexus-classworlds/plexus-classworlds.jar "$home/boot/plexus-cl
 
 # Only link the runtime artifacts. In particular Guice needs the classes
 # classifier and the only SLF4J binding must be Maven's own provider.
-for jar in %{buildroot}%{_javadir}/%{name}/*.jar; do
-    ln -s ../../java/%{name}/"${jar##*/}" "$home/lib/"
+for jar in %{buildroot}%{_javadir}/%{name}-lib/*.jar; do
+    ln -s ../../java/%{name}-lib/"${jar##*/}" "$home/lib/"
 done
 for jar in aopalliance/aopalliance apache-commons-cli/commons-cli \
            apache-commons-codec/commons-codec google-guice/guice-classes \
@@ -167,11 +170,9 @@ done
 # The stage2 Jansi RPM places its Java fallback in the same directory used by XMvn.
 ln -sr %{buildroot}%{_prefix}/lib/java/jansi/jansi.jar "$home/lib/"
 
-%files -f .mfiles
+%files
 %doc README.md
-%license LICENSE NOTICE LICENSE.slf4j
-
-%files -n maven
+%license LICENSE NOTICE
 %{_bindir}/mvn
 %{_bindir}/mvnDebug
 %{maven_home}
@@ -180,6 +181,10 @@ ln -sr %{buildroot}%{_prefix}/lib/java/jansi/jansi.jar "$home/lib/"
 %config(noreplace) %{_sysconfdir}/maven/settings.xml
 %config(noreplace) %{_sysconfdir}/maven/toolchains.xml
 %config(noreplace) %{_sysconfdir}/maven/logging/simplelogger.properties
+
+%files lib -f .mfiles-lib
+%doc README.md
+%license LICENSE NOTICE LICENSE.slf4j
 
 %changelog
 %autochangelog
