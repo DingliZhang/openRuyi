@@ -36,6 +36,11 @@ and the Tomcat libraries used to scan and parse web descriptors.
 cp -p %{SOURCE1} .
 mv java all-sources
 
+# The Java EE 8 ExpressionFactory finder reads only the first line.
+# Keep the license comments after the provider declaration.
+provider=res/META-INF/jasper-el.jar/services/javax.el.ExpressionFactory
+sed -n -i -e '/^#/H' -e '/^org[.]/ { G; p; }' "$provider"
+
 # Use the system Java EE APIs in place of Tomcat's copies.
 cd res/maven
 sed -i 's/@MAVEN.DEPLOY.VERSION@/%{version}/g' tomcat-*.pom
