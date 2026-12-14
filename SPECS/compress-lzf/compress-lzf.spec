@@ -4,9 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# Jazzer's native test engine is not packaged in openRuyi.
-%bcond jazzer 0
-
 Name:           compress-lzf
 Version:        1.2.1
 Release:        %autorelease
@@ -18,18 +15,13 @@ VCS:            git:https://github.com/ning/compress.git
 Source0:        https://codeload.github.com/ning/compress/tar.gz/refs/tags/%{name}-%{version}#/compress-%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml:oss-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  junit-bom
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-%if %{with jazzer}
-BuildRequires:  mvn(com.code-intelligence:jazzer-junit)
-%endif
 
 %description
 This library implements the LZF compression format, parallel LZF output
@@ -39,15 +31,11 @@ streams and GZIP input and output streams for Java.
 %autosetup -n compress-%{name}-%{version}
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
-%if %{without jazzer}
 %pom_remove_dep com.code-intelligence:jazzer-junit
-%pom_xpath_inject 'pom:plugin[pom:artifactId="maven-compiler-plugin"]/pom:configuration' \
-    '<testExcludes><testExclude>**/TestFuzzUnsafeLZF.java</testExclude></testExcludes>'
-%endif
 
 # Compile the supplied descriptor directly with the modular JDK.
 %pom_remove_plugin :moditect-maven-plugin
-%pom_add_plugin :maven-compiler-plugin . '
+%pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']" '
   <executions>
     <execution>
       <id>module-info</id>
