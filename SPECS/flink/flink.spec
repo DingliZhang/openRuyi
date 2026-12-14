@@ -140,6 +140,7 @@ BuildRequires:  mvn(org.scala-lang:scala-library:2.12)
 BuildRequires:  mvn(org.scala-lang:scala-reflect:2.12)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.snakeyaml:snakeyaml-engine)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(tools.profiler:async-profiler)
 
