@@ -30,6 +30,7 @@ BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
+BuildRequires:  mvn(org.codehaus.jettison:jettison)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:)
 BuildRequires:  mvn(org.glassfish.hk2:hk2-locator)
@@ -40,7 +41,7 @@ BuildRequires:  mvn(xerces:xercesImpl)
 
 %description
 Jersey implements the JAX-RS client and server APIs. Its servlet
-containers, HK2 injection support and JAXB providers integrate REST
+containers, HK2 injection support, JAXB and Jettison providers integrate REST
 resources with Java applications.
 
 %package wadl-doclet
@@ -53,7 +54,7 @@ Javadoc doclet that extracts resource documentation for WADL.
 %autosetup
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='bom' or .='core-common' or .='core-server' or .='core-client' or .='containers' or .='inject' or .='media' or .='ext')]"
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='jersey-servlet' or .='jersey-servlet-core')]" containers
-%pom_xpath_remove "pom:project/pom:modules/pom:module[.!='jaxb']" media
+%pom_xpath_remove "pom:project/pom:modules/pom:module[.!='jaxb' and .!='json-jettison']" media
 %pom_xpath_remove "pom:project/pom:modules/pom:module[.!='hk2']" inject
 %pom_xpath_remove "pom:project/pom:modules/pom:module[.!='wadl-doclet']" ext
 %pom_xpath_remove "pom:profiles/pom:profile[pom:modules]"
