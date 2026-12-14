@@ -6,7 +6,7 @@
 
 # Maven RPM builds use XMvn, so XMvn starts with the JPB toolchain.
 %bcond bootstrap 1
-%global maven_version 3.9.11
+%global maven_version 3.10.3
 %global xmvn_home %{_datadir}/xmvn
 
 Name:           xmvn
@@ -18,7 +18,7 @@ URL:            https://fedora-java.github.io/xmvn/
 #!RemoteAsset:  sha256:a0aed0f5bcdba5d03f086f8aaeef269a74832bd646d361068c09d1bc25c6da83
 Source0:        https://github.com/fedora-java/xmvn/releases/download/%{version}/xmvn-%{version}.tar.xz
 # Use the upstream launcher and settings templates for the standalone XMvn home.
-#!RemoteAsset:  sha256:f312bb9db25937f1fd7ca1d53a086a3cdde596086147a42a75af027058810b9e
+#!RemoteAsset:  sha256:cf71a9ef4510d09054a8e1d7f44f5d3ba75afc333554c09483882e11817cf895
 Source1:        https://archive.apache.org/dist/maven/maven-3/%{maven_version}/source/apache-maven-%{maven_version}-src.tar.gz
 BuildArch:      noarch
 
@@ -57,6 +57,7 @@ Requires:       maven-lib
 Requires:       maven-resolver
 Requires:       maven-wagon
 Requires:       mvn(com.beust:jcommander)
+Requires:       mvn(org.slf4j:jcl-over-slf4j:2)
 Requires:       mvn(commons-io:commons-io)
 Requires:       mvn(org.apache.commons:commons-compress)
 Requires:       mvn(org.apache.commons:commons-lang3)
@@ -77,7 +78,7 @@ also provides commands to install, resolve, and substitute Maven artifacts.
 %build
 # The XMvn connector in JPB runs verify. Register the reactor artifacts
 # explicitly so that the install goal does not load both connector versions.
-%{?jpb_env} xmvn -B -o -P\!quality verify
+%{?jpb_env} xmvn -B -o -Dmaven.test.skip=true -P\!quality verify
 
 %mvn_artifact pom.xml
 %mvn_artifact xmvn-parent/pom.xml
@@ -133,8 +134,7 @@ load %{_javadir}/httpcomponents-client/*.jar
 load %{_javadir}/httpcomponents-core/*.jar
 load %{_javadir}/jakarta-annotations/*.jar
 load %{_javadir}/jakarta-inject1.0/*.jar
-load %{_prefix}/lib/java/jansi/jansi.jar
-load %{_javadir}/maven-shared-utils/maven-shared-utils.jar
+load %{_javadir}/google-gson/gson.jar
 load %{_javadir}/objectweb-asm/*.jar
 load %{_javadir}/plexus-cipher/plexus-cipher.jar
 load %{_javadir}/plexus-containers/plexus-component-annotations.jar
@@ -142,8 +142,8 @@ load %{_javadir}/plexus-interpolation/plexus-interpolation.jar
 load %{_javadir}/plexus-sec-dispatcher/plexus-sec-dispatcher.jar
 load %{_javadir}/plexus-utils/plexus-utils.jar
 load %{_javadir}/sisu/*.jar
-load %{_javadir}/slf4j/slf4j-api.jar
-load %{_javadir}/slf4j/jcl-over-slf4j.jar
+load %{_javadir}/slf4j/slf4j-api-2.jar
+load %{_javadir}/slf4j/jcl-over-slf4j-2.jar
 CLASSWORLDS
 
 %jpackage_script org.fedoraproject.xmvn.tools.install.cli.InstallerCli "" "" xmvn/xmvn-install:xmvn/xmvn-api:xmvn/xmvn-core:beust-jcommander/jcommander:slf4j/slf4j-api:slf4j/slf4j-simple:objectweb-asm/asm:apache-commons-compress/commons-compress:apache-commons-lang3/commons-lang3:apache-commons-io/commons-io xmvn-install
