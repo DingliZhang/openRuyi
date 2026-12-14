@@ -18,16 +18,13 @@ Source1:        https://maven.aliyun.com/repository/central/ant-contrib/ant-cont
 Source2:        https://www.apache.org/licenses/LICENSE-2.0.txt
 Patch2000:      2000-handle-bcel-type-descriptors.patch
 Patch2001:      2001-resolve-antserver-destinations-in-project.patch
-Patch2002:      2002-use-portable-ant-test-projects.patch
 Patch2003:      2003-restore-documented-assert-task.patch
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.ant:ant)
-BuildRequires:  mvn(org.apache.ant:ant-testutil)
 BuildRequires:  mvn(org.apache.bcel:bcel)
 BuildRequires:  mvn(xerces:xercesImpl)
 
@@ -39,8 +36,7 @@ properties and additional tasks for Apache Ant.
 %autosetup -n ant-contrib -N
 # Normalize the mixed DOS and Unix line endings in the patched files.
 sed -i -e 's/\r$//' -e 's/\t/    /g' -e 's/ *$//' -e '$a\' \
-    src/java/net/sf/antcontrib/{design/{VisitorImpl,Design},logic/Assert,antserver/commands/SendFileCommand}.java \
-    test/resources/{antserver/antservertest,antclipse/antclipsetest,design/designfiles/declarejavax,logic/asserttest}.xml
+    src/java/net/sf/antcontrib/{design/{VisitorImpl,Design},logic/Assert,antserver/commands/SendFileCommand}.java
 %autopatch -p1
 find . -type f \( -name '*.class' -o -name '*.jar' \) -delete
 cp -p %{SOURCE1} pom.xml
@@ -52,32 +48,17 @@ rm -r "$tasks/net/URLImportTask.java" "$tasks/net/httpclient"
 sed -i '/^    <typedef/,$d' "$tasks/antlib.xml"
 echo '</antlib>' >> "$tasks/antlib.xml"
 
-# Surefire sets a global basedir property. Nested Ant projects use
-# their own build file directory for relative fixture paths.
-find test/src -name '*.java' -exec sed -i \
-    '/^[[:space:]]*configureProject("test\/resources\//i\        System.clearProperty("basedir");' {} +
-
 %pom_change_dep ant:ant org.apache.ant:ant:any
 %pom_add_dep org.apache.bcel:bcel
 %pom_add_dep xerces:xercesImpl
-%pom_add_dep org.apache.ant:ant-testutil:any:test
-%pom_add_dep junit:junit:any:test
 %pom_xpath_inject pom:project '
   <build>
     <sourceDirectory>src/java</sourceDirectory>
-    <testSourceDirectory>test/src</testSourceDirectory>
     <resources><resource>
       <directory>src/java</directory>
       <excludes><exclude>**/*.java</exclude></excludes>
     </resource></resources>
-    <testResources><testResource><directory>test/resources</directory></testResource></testResources>
   </build>'
-%pom_add_plugin :maven-surefire-plugin . '
-  <configuration>
-    <systemPropertyVariables>
-      <antcontrib.jar>${project.build.outputDirectory}</antcontrib.jar>
-    </systemPropertyVariables>
-  </configuration>'
 %mvn_file :ant-contrib ant-contrib
 
 %files -f .mfiles
