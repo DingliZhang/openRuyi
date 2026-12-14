@@ -1,0 +1,254 @@
+Subject: Use installed protobuf compilers and their standard includes
+
+Keep explicit command and Maven artifact selections. Resolve bare version
+requests against installed compilers without extracting or fetching native
+code, and report a missing version instead of silently changing it.
+
+--- a/protoc-jar/src/main/java/com/github/os72/protocjar/Protoc.java
++++ b/protoc-jar/src/main/java/com/github/os72/protocjar/Protoc.java
+@@ -50,0 +51 @@
++			System.exit(1);
+@@ -60 +60,0 @@
+-		boolean includeStdTypes = false;
+@@ -64,16 +64,3 @@
+-			if (arg.equals("--include_std_types")) includeStdTypes = true;
+-		}
+-
+-		try {
+-			File protocTemp = extractProtoc(protocVersion, includeStdTypes, null);
+-			return runProtoc(protocTemp.getAbsolutePath(), Arrays.asList(args), out, err);
+-		}
+-		catch (FileNotFoundException e) {
+-			throw e;
+-		}
+-		catch (Exception e) {
+-			// some linuxes don't allow exec in /tmp, try user home
+-			String homeDir = System.getProperty("user.home");
+-			File protocTemp = extractProtoc(protocVersion, includeStdTypes, new File(homeDir));
+-			return runProtoc(protocTemp.getAbsolutePath(), Arrays.asList(args), out, err);
+-		}
++		}
++		File compiler = extractProtoc(protocVersion, false);
++		return runProtoc(compiler.getAbsolutePath(), Arrays.asList(args), out, err);
+@@ -102 +89 @@
+-				File stdTypeDir = new File(new File(cmd).getParentFile().getParentFile(), "include");
++				File stdTypeDir = new File(new File(cmd).getCanonicalFile().getParentFile().getParentFile(), "include");
+@@ -184,46 +171,26 @@
+-		File protocTemp = extractProtoc(protocVersion, dir);
+-		if (includeStdTypes) extractStdTypes(protocVersion, protocTemp.getParentFile().getParentFile());
+-		return protocTemp;
+-	}
+-
+-	public static File extractProtoc(ProtocVersion protocVersion, File dir) throws IOException {
+-		log("protoc version: " + protocVersion + ", detected platform: " + getPlatformVerbose());
+-
+-		File tmpDir = File.createTempFile("protocjar", "", dir);
+-		tmpDir.delete(); tmpDir.mkdirs();
+-		tmpDir.deleteOnExit();
+-		File binDir = new File(tmpDir, "bin");
+-		binDir.mkdirs();
+-		binDir.deleteOnExit();
+-
+-		File exeFile = null;
+-		if (protocVersion.mArtifact == null) { // look for embedded protoc and on web (maven central)
+-			// look for embedded version
+-			String srcFilePath = "bin/" + protocVersion.mVersion + "/" + getProtocExeName(protocVersion);
+-			try {
+-				File protocTemp = new File(binDir, "protoc.exe");
+-				populateFile(srcFilePath, protocTemp);
+-				log("embedded: " + srcFilePath);
+-				protocTemp.setExecutable(true);
+-				protocTemp.deleteOnExit();
+-				return protocTemp;
+-			}
+-			catch (FileNotFoundException e) {
+-				//log(e);
+-			}
+-
+-			// look in cache and maven central
+-			exeFile = findDownloadProtoc(protocVersion);
+-		}
+-		else { // download by artifact id from maven central
+-			String downloadPath = protocVersion.mGroup.replace(".", "/") + "/" + protocVersion.mArtifact + "/";
+-			exeFile = downloadProtoc(protocVersion, downloadPath, true);
+-		}
+-
+-		if (exeFile == null) throw new FileNotFoundException("Unsupported platform: " + getProtocExeName(protocVersion));
+-
+-		File protocTemp = new File(binDir, "protoc.exe");
+-		populateFile(exeFile.getAbsolutePath(), protocTemp);
+-		protocTemp.setExecutable(true);
+-		protocTemp.deleteOnExit();
+-		return protocTemp;
++		// The system compiler already has its standard types in ../include.
++		return extractProtoc(protocVersion, dir);
++	}
++
++	public static File extractProtoc(ProtocVersion version, File dir) throws IOException {
++		File system = new File("/usr/bin/protoc");
++		if (version == ProtocVersion.PROTOC_VERSION && system.canExecute()) return system;
++		if (version.mArtifact == null || ("protoc".equals(version.mArtifact)
++				&& ("com.google.protobuf".equals(version.mGroup) || "com.github.os72".equals(version.mGroup)))) {
++			for (File candidate : new File[] { system, new File("/usr/libexec/protobuf25/protoc"),
++					new File("/usr/libexec/protobuf2/protoc") }) {
++				if (!candidate.canExecute()) continue;
++				Process process = new ProcessBuilder(candidate.getPath(), "--version").start();
++				try (BufferedReader reader = new BufferedReader(new java.io.InputStreamReader(
++						process.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
++					String line = reader.readLine();
++					if (process.waitFor() == 0 && ("libprotoc " + version.mVersion).equals(line))
++						return candidate.getCanonicalFile();
++				}
++				catch (InterruptedException e) {
++					Thread.currentThread().interrupt();
++					throw new IOException("Interrupted checking " + candidate, e);
++				}
++			}
++		}
++		throw new FileNotFoundException("No installed compiler for " + version);
+--- a/plugin/src/main/java/com/github/os72/protocjar/maven/ProtocJarMojo.java
++++ b/plugin/src/main/java/com/github/os72/protocjar/maven/ProtocJarMojo.java
+@@ -58 +58 @@
+- * Compiles .proto files using protoc-jar embedded protoc compiler. Also supports pre-installed protoc binary, and downloading binaries (protoc and protoc plugins) from maven repo
++ * Compiles .proto files with an installed protoc compiler or a configured Maven artifact.
+@@ -69 +69 @@
+-	 * Specifies the protoc version (default: latest version).
++	 * Selects an installed protoc version. The default is /usr/bin/protoc.
+@@ -98 +98 @@
+-	 * If "true", extract the included google.protobuf standard types and add them to protoc import path.
++	 * If "true", add the installed google.protobuf standard types to the protoc import path.
+@@ -134 +134 @@
+-	 * Ignored when {@code <outputTargets>} is given
++	 * Ignored when <code>outputTargets</code> is given
+@@ -144 +144 @@
+-	 * Ignored when {@code <outputTargets>} is given
++	 * Ignored when <code>outputTargets</code> is given
+@@ -154 +154 @@
+-	 * Ignored when the {@code type} of {@code <outputTarget>} is not {@code descriptor}
++	 * Ignored when the {@code type} of <code>outputTarget</code> is not {@code descriptor}
+@@ -167 +167 @@
+-	 * Ignored when {@code <outputTargets>} is given
++	 * Ignored when <code>outputTargets</code> is given
+@@ -176 +176 @@
+-	 * Ignored when {@code <outputTargets>} is given
++	 * Ignored when <code>outputTargets</code> is given
+@@ -186 +186 @@
+-	 * Ignored when {@code <outputTargets>} is given
++	 * Ignored when <code>outputTargets</code> is given
+@@ -198 +198 @@
+-	 * Ignored when {@code <outputTargets>} is given
++	 * Ignored when <code>outputTargets</code> is given
+@@ -210 +210 @@
+-	 * Ignored when {@code <outputTargets>} is given
++	 * Ignored when <code>outputTargets</code> is given
+@@ -219 +219 @@
+-	 * Ignored when {@code <outputTargets>} is given
++	 * Ignored when <code>outputTargets</code> is given
+@@ -230,29 +230 @@
+-	 * <pre>
+-	 * {@code
+-	 * <outputTargets>
+-	 * 	<outputTarget>
+-	 * 		<type>java</type>
+-	 * 		<addSources>none</addSources>
+-	 * 		<outputDirectory>src/main/java</outputDirectory>
+-	 * 	</outputTarget>
+-	 * 	<outputTarget>
+-	 * 		<type>grpc-java</type>
+-	 * 		<addSources>none</addSources>
+-	 * 		<outputDirectory>src/main/java</outputDirectory>
+-	 * 		<pluginArtifact>io.grpc:protoc-gen-grpc-java:1.0.1</pluginArtifact>
+-	 * 	</outputTarget>
+-	 * 	<outputTarget>
+-	 * 		<type>python</type>
+-	 * 		<addSources>none</addSources>
+-	 * 		<outputDirectory>src/main/python</outputDirectory>
+-	 * 	</outputTarget>
+-	 * 	<outputTarget>
+-	 * 		<type>dart</type>
+-	 * 		<addSources>none</addSources>
+-	 * 		<outputDirectory>lib/protobuf</outputDirectory>
+-	 * 		<pluginPath>protoc-gen-dart.exe</pluginPath>
+-	 * 	</outputTarget>
+-	 * <outputTargets>
+-	 * }
+-	 * </pre>
+-	 *
++	 * See the README for multi-target examples.
+@@ -271 +243 @@
+-	 * This parameter allows to use a protoc binary instead of the protoc-jar bundle
++	 * Path to the protoc binary. Takes precedence over version and artifact settings.
+@@ -288 +260 @@
+-	 * @parameter property="project"
++	 * @parameter default-value="${project}"
+@@ -294,0 +267 @@
++	 * Local Maven repository.
+@@ -301,0 +275 @@
++	 * Remote repositories of the current project.
+@@ -308 +282,3 @@
+-	/** @component */
++	/** Incremental build context.
++	 * @component
++	 */
+@@ -310 +286,3 @@
+-	/** @component */
++	/** Factory for Maven artifacts.
++	 * @component
++	 */
+@@ -312 +290,3 @@
+-	/** @component */
++	/** Resolver for explicit compiler and plugin artifacts.
++	 * @component
++	 */
+@@ -314 +294,3 @@
+-	/** @component */
++	/** Helper for attaching generated artifacts.
++	 * @component
++	 */
+@@ -384 +366 @@
+-		if (doCodegen) prepareProtoc();
++		if (doCodegen || includeStdTypes) prepareProtoc();
+@@ -397 +379,4 @@
+-				if (includeStdTypes) Protoc.extractStdTypes(ProtocVersion.getVersion("-v"+protocVersion), tmpDir); // yes, tmpDir
++				if (includeStdTypes) {
++					File bin = new File(protocCommand).getCanonicalFile().getParentFile();
++					addIncludeDir(new File(bin.getParentFile(), "include"));
++				}
+@@ -457 +442,3 @@
+-		if (protocCommand != null) {
++		if (protocCommand == null && protocArtifact == null) {
++			ProtocVersion version = isEmpty(protocVersion) ? ProtocVersion.PROTOC_VERSION
++				: ProtocVersion.getVersion("-v" + protocVersion);
+@@ -459,26 +446 @@
+-				Protoc.runProtoc(protocCommand, new String[]{"--version"});
+-			}
+-			catch (Exception e) {
+-				protocCommand = null;
+-			}
+-		}
+-
+-		if (protocCommand == null && protocArtifact == null) {
+-			if (isEmpty(protocVersion)) protocVersion = ProtocVersion.PROTOC_VERSION.mVersion;
+-			getLog().info("Protoc version: " + protocVersion);
+-
+-			try {
+-				// option (1) - extract embedded protoc
+-				if (protocCommand == null && protocArtifact == null) {
+-					File protocFile = Protoc.extractProtoc(ProtocVersion.getVersion("-v"+protocVersion), false);
+-					protocCommand = protocFile.getAbsolutePath();
+-					try {
+-						// some linuxes don't allow exec in /tmp, try one dummy execution, switch to user home if it fails
+-						Protoc.runProtoc(protocCommand, new String[]{"--version"});
+-					}
+-					catch (Exception e) {
+-						tempRoot = new File(System.getProperty("user.home"));
+-						protocFile = Protoc.extractProtoc(ProtocVersion.getVersion("-v"+protocVersion), false, tempRoot);
+-						protocCommand = protocFile.getAbsolutePath();
+-					}
+-				}
++				protocCommand = Protoc.extractProtoc(version, false).getAbsolutePath();
+@@ -487 +449 @@
+-				throw new MojoExecutionException("Error extracting protoc for version " + protocVersion, e);
++				throw new MojoExecutionException("Cannot locate protoc", e);
+@@ -635,0 +598 @@
++			if (isEmpty(protocVersion)) protocVersion = ProtocVersion.PROTOC_VERSION.mVersion;
