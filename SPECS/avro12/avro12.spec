@@ -4,9 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global hadoop_version 3.5.0
-%global jetty_version  9.4.58.v20250814
-
 Name:           avro12
 Version:        1.12.1
 Release:        %autorelease
@@ -20,6 +17,7 @@ BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j -f
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(ch.qos.reload4j:reload4j)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
@@ -89,6 +87,8 @@ Integration with Hadoop MapReduce and Trevni, and the Avro command-line tools.
 # Avoid build cache, release, formatting, and audit plugins in the RPM build.
 rm -f .mvn/extensions.xml
 %pom_remove_plugin :maven-enforcer-plugin
+# The project already targets Java 11 with --release. Use the distribution compiler.
+%pom_remove_plugin :maven-toolchains-plugin
 %pom_remove_plugin :maven-gpg-plugin
 %pom_remove_plugin :apache-rat-plugin
 %pom_remove_plugin :maven-checkstyle-plugin lang/java
@@ -101,16 +101,13 @@ rm -f .mvn/extensions.xml
 %pom_disable_module interop-data-test lang/java
 %pom_disable_module integration-test lang/java
 %pom_disable_module java17-test lang/java
+%pom_remove_plugin :maven-invoker-plugin lang/java/avro
 # The tools use Trevni classes from the two main artifacts.
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:classifier='tests' and starts-with(pom:artifactId, 'trevni-')]" lang/java/tools
-%pom_xpath_set pom:properties/pom:jetty.version %{jetty_version} lang/java
 %pom_remove_plugin :maven-enforcer-plugin lang/java/grpc lang/java/thrift
-protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
-%pom_xpath_set pom:properties/pom:protobuf.version "$protobuf_version" lang/java
 %pom_disable_module doc lang/java/trevni
 %pom_remove_plugin :maven-enforcer-plugin lang/java/mapred lang/java/tools
-%pom_xpath_set pom:properties/pom:hadoop.version %{hadoop_version} lang/java
-%pom_change_dep :slf4j-log4j12 org.slf4j:slf4j-reload4j:2.0.17 lang/java/tools
+%pom_change_dep :slf4j-log4j12 org.slf4j:slf4j-reload4j lang/java/tools
 
 # Generate the same IDL parser with the JavaCC release installed by RPM.
 %pom_remove_plugin org.javacc.plugin:javacc-maven-plugin lang/java/compiler
