@@ -1,0 +1,49 @@
+Compile the Java SE templates with modern javac
+
+Status: downstream compatibility patch for Javolution 5.5.1
+Upstream: https://github.com/hoijui/Javolution/tree/34069d32ff74a5e62125e5617726e43ff54d8f06/src/main/java/_templates/javolution
+
+Access private Struct fields through the declaring type without adding
+public methods. Resolve the competing List and Set default methods on
+the read-only collection view and give getInstance a target type for
+the generated XML binding.
+
+--- a/src/main/java/_templates/javolution/io/Struct.java
++++ b/src/main/java/_templates/javolution/io/Struct.java
+@@ -515,10 +515,11 @@
+      */
+     protected/* <S extends Struct> S*/ Struct inner(/*S*/Struct struct) {
+-        if (struct._outer != null)
++        Struct nested = struct;
++        if (nested._outer != null)
+             throw new IllegalArgumentException(
+                     "struct: Already an inner struct");
+-        Member inner = new Member(struct.size() << 3, struct._alignment); // Update indexes.
+-        struct._outer = this;
+-        struct._outerOffset = inner.offset();
++        Member inner = new Member(struct.size() << 3, nested._alignment); // Update indexes.
++        nested._outer = this;
++        nested._outerOffset = inner.offset();
+         return (/*S*/Struct) struct;
+     }
+--- a/src/main/java/_templates/javolution/util/FastCollection.java
++++ b/src/main/java/_templates/javolution/util/FastCollection.java
+@@ -506,4 +506,8 @@
+     class Unmodifiable  extends FastCollection implements List, Set {
+
++        public java.util.Spliterator spliterator() {
++            return FastCollection.this.spliterator();
++        }
++
+         // Implements abstract method.
+         public int size() {
+--- a/src/main/java/_templates/javolution/xml/XMLBinding.java
++++ b/src/main/java/_templates/javolution/xml/XMLBinding.java
+@@ -339,5 +339,6 @@
+             TextBuilder tmp = TextBuilder.newInstance();
+             try {
+-                TextFormat.getInstance(obj.getClass()).format(obj, tmp);
++                TextFormat/*<Object>*/ format = TextFormat.getInstance(obj.getClass());
++                format.format(obj, tmp);
+                 xml.setAttribute("value", tmp);
+             } finally {
