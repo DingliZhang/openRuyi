@@ -1,0 +1,22 @@
+Subject: Preserve Maven classpath order when converting paths to files
+Upstream: https://github.com/davidB/scala-maven-plugin/tree/4.9.5
+Status: Distribution-specific
+
+The full scalac build passes the resulting set to the compiler in iteration
+order. An unordered set can place transitive dependencies before direct
+dependencies when the absolute build path changes. This breaks Flink's
+overrides of Calcite classes, including SqlTypeName.VARIANT.
+
+Keep the first occurrence of each entry, matching the Java compiler.
+
+--- a/src/main/java/util/FileUtils.java
++++ b/src/main/java/util/FileUtils.java
+@@ -36,7 +36,7 @@
+   }
+
+   public static Set<File> fromStrings(Collection<String> s) {
+-    return s.stream().map(File::new).collect(Collectors.toSet());
++    return s.stream().map(File::new).collect(Collectors.toCollection(LinkedHashSet::new));
+   }
+
+   public static String toMultiPath(Collection<File> paths) {

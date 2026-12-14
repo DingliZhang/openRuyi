@@ -15,6 +15,7 @@ VCS:            git:https://github.com/davidB/scala-maven-plugin.git
 Source0:        https://codeload.github.com/davidB/%{name}/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 Patch0:         2000-compile-all-with-scalac.patch
 Patch1:         2001-use-maven-3-apis.patch
+Patch2:         2002-preserve-maven-classpath-order.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j -f
