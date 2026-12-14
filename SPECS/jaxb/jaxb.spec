@@ -25,7 +25,14 @@ Source2:        https://codeload.github.com/eclipse-ee4j/jaxb-istack-commons/tar
 Source3:        https://codeload.github.com/eclipse-ee4j/jaxb-istack-commons/tar.gz/refs/tags/%{jakarta_istack_version}#/jaxb-istack-commons-%{jakarta_istack_version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -f -- -DskipSBOM -Dproject.build.sourceEncoding=UTF-8 -pl javax/jaxb-ri/runtime/impl,jakarta/jaxb-ri/runtime/impl,jakarta/jaxb-ri/xjc -am
+BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -DskipSBOM
+BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
+BuildOption(build):  -pl
+BuildOption(build):  javax/jaxb-ri/runtime/impl,jakarta/jaxb-ri/runtime/impl,jakarta/jaxb-ri/xjc
+BuildOption(build):  -am
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -190,10 +197,6 @@ done
 %pom_xpath_set pom:activation-api.version 2 $ri/boms/bom
 %pom_xpath_set pom:xml.bind-api.version 4 $ri/boms/bom
 %pom_xpath_set pom:stax-ex.version 2 $ri/boms/bom
-
-# Maven Resolver 1.9 exposes the underlying file directly.
-sed -i 's/zipFile = new ZipFile(artifact.getPath().toFile())/zipFile = new ZipFile(artifact.getFile())/' \
-    $istack/maven-plugin/src/main/java/com/sun/istack/maven/MetainfServicesCompilerMojo.java
 
 # XJC's Ant tests copy a private set of libraries into the build tree.
 %pom_remove_plugin :maven-dependency-plugin $ri/xjc
