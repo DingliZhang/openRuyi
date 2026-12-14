@@ -10,13 +10,13 @@
 %global parent_url https://archive.apache.org/dist/maven/pom
 
 Name:           apache-parent
-Version:        37
+Version:        40
 Release:        %autorelease
 Summary:        Apache Software Foundation parent POMs
 License:        Apache-2.0
 URL:            https://maven.apache.org/pom/asf/
 VCS:            git:https://github.com/apache/maven-apache-parent.git
-#!RemoteAsset:  sha256:b764d1ee2ad137f729c95a01e8e3202a25eeb3ea650eda42143864454efd43a2
+#!RemoteAsset:  sha256:182ad0954e4a60bc73cafcaab595d39d65b8156f7085f0b87505907eb03fe608
 Source0:        %{parent_url}/apache-%{version}-source-release.zip
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
@@ -46,6 +46,8 @@ Source33:       https://codeload.github.com/apache/maven-apache-parent/tar.gz/re
 Source34:       %{parent_url}/apache-34-source-release.zip
 #!RemoteAsset:  sha256:60b2fc5dea92375de13b8cbe08d5fa0553a6585bcd136bb4b1efa5872ca4ea88
 Source35:       %{parent_url}/apache-35-source-release.zip
+#!RemoteAsset:  sha256:b764d1ee2ad137f729c95a01e8e3202a25eeb3ea650eda42143864454efd43a2
+Source37:       %{parent_url}/apache-37-source-release.zip
 # Preserve the offline build configuration used by Velocity Master 7.
 Patch2000:      2000-keep-offline-build-independent-of-staging-plugins.patch
 BuildArch:      noarch
@@ -81,7 +83,7 @@ Apache projects inherit Maven build settings from these parent POMs.
 Each project selects the parent version specified in its own POM.
 
 %prep
-%setup -q -c -a 14 -a 18 -a 21 -a 23 -a 27 -a 29 -a 30 -a 31 -a 33 -a 34 -a 35
+%setup -q -c -a 14 -a 18 -a 21 -a 23 -a 27 -a 29 -a 30 -a 31 -a 33 -a 34 -a 35 -a 37
 install -Dpm 0644 %{SOURCE7} apache-7/pom.xml
 install -Dpm 0644 %{SOURCE16} apache-16/pom.xml
 cp -p %{SOURCE1} LICENSE-2.0.txt
@@ -91,7 +93,7 @@ pushd apache-33
 popd
 
 # Retain pluginManagement. Offline builds install their own license resources.
-for v in 14 18 21 23 27 29 30 31 34 35 %{version}; do
+for v in 14 18 21 23 27 29 30 31 34 35 37 %{version}; do
     for plugin in maven-remote-resources-plugin maven-enforcer-plugin maven-site-plugin; do
         %pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='$plugin']" "apache-$v"
     done
