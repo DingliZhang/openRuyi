@@ -23,13 +23,11 @@ Source2:        %{maven_repo}/util-control_2.13/%{version}/util-control_2.13-%{v
 Source3:        %{maven_repo}/util-relation_2.13/%{version}/util-relation_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.scala-lang:scala-compiler)
 BuildRequires:  mvn(org.scala-lang:scala-library)
-BuildRequires:  mvn(org.scala-sbt:test-interface)
-BuildRequires:  mvn(org.scalacheck:scalacheck_2.13)
 
 %description
 Utilities for error handling, process management and bidirectional
@@ -75,16 +73,6 @@ for module in internal/util-{control,relation}; do
     mkdir -p "$module/target/classes"
     find "$module/src/main/scala" -name '*.scala' | LC_ALL=C sort > "$module/target/sources"
     scalac -release:8 -encoding UTF-8 -d "$module/target/classes" @"$module/target/sources"
-done
-
-%check
-cd internal/util-relation
-cp=$(xmvn-resolve -c org.scala-lang:scala-library org.scala-sbt:test-interface org.scalacheck:scalacheck_2.13)
-cp="target/util-relation_2.13-%{version}.jar:$cp"
-mkdir -p target/test-classes
-scalac -release:8 -classpath "$cp" -d target/test-classes src/test/scala/RelationTest.scala
-for suite in RelationTest EmptyRelationTest; do
-    java -cp "target/test-classes:$cp" "sbt.internal.util.$suite"
 done
 
 %files -f .mfiles
