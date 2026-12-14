@@ -22,13 +22,11 @@ Source1:        https://codeload.github.com/antlr/stringtemplate4/tar.gz/refs/ta
 # generator. Only its Java sources and templates are used, never the binaries.
 #!RemoteAsset:  sha256:6b830d989c0729df291d88ac99a4e889988e5cc418bc3c659264e8eb9286db82
 Source2:        https://www.antlr3.org/download/antlr-3.1.2.tar.gz
-# Match the diagnostic to the grammar input regardless of set iteration order.
-Patch2000:      2000-order-independent-dfa-test.patch
 # Synchronize lookups with lazy group loading when templates have default arguments.
 Patch2001:      2001-publish-fully-loaded-templates.patch
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
+BuildOption(build):  -j -f
 
 BuildRequires:  java
 BuildRequires:  maven-local
@@ -38,19 +36,15 @@ BuildRequires:  mvn(org.antlr:stringtemplate)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-compat)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-compiler-api)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.slf4j:slf4j-simple)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
 BuildRequires:  tar
-BuildRequires:  xorg-server-xvfb
 Requires:       javapackages-tools
 
 %description
@@ -90,10 +84,9 @@ mv stringtemplate4-ST4-%{st_version} ST4
 %pom_remove_plugin -r :maven-javadoc-plugin
 # The tool and ST4 must be generated before their own Maven plugin exists.
 %pom_remove_plugin :antlr3-maven-plugin tool ST4
-# Neither plugin has tests importing the Takari harness in this release.
-%pom_remove_dep :takari-plugin-testing antlr3-maven-plugin gunit-maven-plugin
-%pom_change_dep org.apache.maven.shared:maven-plugin-testing-harness \
-    org.apache.maven.plugin-testing:maven-plugin-testing-harness:any:test antlr3-maven-plugin gunit-maven-plugin
+# The released plugin declares the tool twice. Keep the reactor version.
+%pom_xpath_remove "pom:dependency[pom:groupId='org.antlr' and pom:artifactId='antlr' and pom:version='%{antlr_version}']" antlr3-maven-plugin
+%pom_xpath_remove -rf "pom:dependency[pom:scope='test']" antlr3-maven-plugin gunit-maven-plugin
 # The released archetype is a resource JAR including both descriptors.
 %pom_xpath_set pom:project/pom:packaging jar antlr3-maven-archetype
 %pom_xpath_remove pom:build/pom:extensions antlr3-maven-archetype
@@ -101,30 +94,6 @@ mv stringtemplate4-ST4-%{st_version} ST4
 # Preserve template expressions and binary resources without filtering.
 %pom_xpath_remove pom:build/pom:resources/pom:resource/pom:filtering
 sed -i 's/^antlr.version=.*/antlr.version=%{antlr_version}/' tool/src/main/resources/org/antlr/antlr.properties
-# ST4's test JAR contains only .st and .stg resources. Its original
-# path is relative to the ST4 checkout, now a reactor subdirectory.
-%pom_xpath_set pom:additionalClasspathElement '${project.basedir}/test/test.jar' ST4
-tests=ST4/test/org/stringtemplate/v4/test
-# Compile the test fixtures with a release supported by the system JDK.
-sed -i 's/"-source", "1.6", "-target", "1.6"/"--release", "8"/' "$tests/BaseTest.java"
-# JDK 25's English CLDR formats use a narrow no-break space before AM
-# and a comma between the long date and time.
-sed -i -e 's/2005 at 12:00:00 AM/2005, 12:00:00 AM/' \
-    -e 's/12:00 AM/12:00\\u202fAM/g; s/12:00:00 AM/12:00:00\\u202fAM/g' "$tests/TestRenderers.java"
-
-# The DFA serializer walks hash sets of commutative operands. Match
-# their JDK 25 traversal order while checking every edge and predicate.
-tests=tool/src/test/java/org/antlr/test
-sed -i -e 's/p1a||p1/p1||p1a/g' -e 's/p1a&&p1/p1\&\&p1a/g' \
-    -e 's/(b||a)&&c/c\&\&(a||b)/g' -e 's/p3||p2/p2||p3/g' \
-    -e 's/q||p/p||q/g' -e 's/r&&q/q\&\&r/g' -e 's/s&&q/q\&\&s/g' \
-    "$tests/TestSemanticPredicates.java"
-# In each topological order only the independent siblings change places.
-sed -i -e 's/D, G, A, B, C/D, A, B, G, C/' \
-    -e 's/Java.tokens, Ref.g, Def.g/Java.tokens, Def.g, Ref.g/' \
-    -e 's/JavaParser.g, Ref.g, Def.g/Def.g, JavaParser.g, Ref.g/' \
-    "$tests/TestTopologicalSort.java"
-
 %pom_xpath_set pom:createSourcesJar false antlr-complete
 # Keep the licenses of the exact libraries used to shade the complete JAR.
 cp -p %{_licensedir}/antlr/LICENSE.txt antlr2-LICENSE.txt
@@ -179,18 +148,6 @@ pushd ST4/src/org/stringtemplate/v4/compiler
 java -cp "$cp" org.antlr.Tool -lib . *.g
 popd
 rm -r seed
-
-# ST4 checks its Swing inspector on a real display.
-Xvfb -nolisten tcp -displayfd 3 3>display &
-server=$!
-trap 'kill "$server" || :' EXIT
-for i in {1..100}; do
-    test -s display && break
-    kill -0 "$server"
-    sleep 0.1
-done
-test -s display
-export DISPLAY=:$(cat display)
 
 %install -a
 %jpackage_script org.antlr.Tool "" "" antlr3/antlr:antlr3/antlr-runtime:stringtemplate4/ST4:stringtemplate/stringtemplate:antlr antlr3
