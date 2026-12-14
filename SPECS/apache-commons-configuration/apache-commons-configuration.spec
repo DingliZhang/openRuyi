@@ -15,7 +15,12 @@ VCS:            git:https://github.com/apache/commons-configuration.git
 Source0:        https://codeload.github.com/apache/commons-configuration/tar.gz/refs/tags/rel/commons-configuration-%{version}#/commons-configuration-rel-commons-configuration-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -f -- -Pmodule-name,!jacoco -Dmaven.compiler.release=8 -DbuildNumber.skip=true
+BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -Pmodule-name,!jacoco
+BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -DbuildNumber.skip=true
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -75,7 +80,7 @@ rm src/main/java/org/apache/commons/configuration2/io/VFSFileSystem.java \
 # Exclude site publication metadata and upstream release reports.
 %pom_add_plugin :maven-site-plugin . '
   <executions><execution><id>attach-descriptor</id><phase>none</phase></execution></executions>'
-%pom_add_plugin org.apache.rat:apache-rat-plugin . '
+%pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']" '
   <executions><execution><id>rat-check</id><phase>none</phase></execution></executions>'
 
 %pom_add_plugin org.cyclonedx:cyclonedx-maven-plugin . '
