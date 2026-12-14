@@ -1,0 +1,54 @@
+Subject: Keep the available JDBC connection pool factories
+Upstream: https://github.com/datanucleus/datanucleus-rdbms/tree/datanucleus-rdbms-6.0.11
+Status: Distribution-specific
+
+Use the existing extension lookup for pools outside this build.
+Remove the unused OSGi imports for those optional adapters.
+
+--- a/src/main/java/org/datanucleus/store/rdbms/ConnectionFactoryImpl.java
++++ b/src/main/java/org/datanucleus/store/rdbms/ConnectionFactoryImpl.java
+@@ -47,6 +47,4 @@
+ import org.datanucleus.store.connection.ManagedConnection;
+ import org.datanucleus.store.rdbms.adapter.DatastoreAdapter;
+-import org.datanucleus.store.rdbms.connectionpool.BoneCPConnectionPoolFactory;
+-import org.datanucleus.store.rdbms.connectionpool.C3P0ConnectionPoolFactory;
+ import org.datanucleus.store.rdbms.connectionpool.ConnectionPool;
+ import org.datanucleus.store.rdbms.connectionpool.ConnectionPoolFactory;
+@@ -55,5 +53,4 @@
+ import org.datanucleus.store.rdbms.connectionpool.DefaultConnectionPoolFactory;
+ import org.datanucleus.store.rdbms.connectionpool.HikariCPConnectionPoolFactory;
+-import org.datanucleus.store.rdbms.connectionpool.TomcatConnectionPoolFactory;
+ import org.datanucleus.transaction.Transaction;
+ import org.datanucleus.transaction.TransactionIsolation;
+@@ -219,16 +216,4 @@
+                     connPoolFactory = new HikariCPConnectionPoolFactory();
+                 }
+-                else if (poolingType.equalsIgnoreCase("BoneCP"))
+-                {
+-                    connPoolFactory = new BoneCPConnectionPoolFactory();
+-                }
+-                else if (poolingType.equalsIgnoreCase("C3P0"))
+-                {
+-                    connPoolFactory = new C3P0ConnectionPoolFactory();
+-                }
+-                else if (poolingType.equalsIgnoreCase("Tomcat"))
+-                {
+-                    connPoolFactory = new TomcatConnectionPoolFactory();
+-                }
+                 else if (poolingType.equalsIgnoreCase("DBCP2"))
+                 {
+--- a/pom.xml
++++ b/pom.xml
+@@ -55,6 +55,4 @@
+                             com.ibm.db2.jcc;resolution:=optional,
+                             com.informix.jdbc;resolution:=optional,
+-                            com.jolbox.bonecp;resolution:=optional,
+-                            com.mchange.v2.c3p0;resolution:=optional,
+                             com.microsoft.sqlserver.jdbc;resolution:=optional,
+                             com.mysql.jdbc;resolution:=optional,
+@@ -72,5 +70,4 @@
+                             org.hsqldb.jdbc;resolution:=optional,
+                             org.postgresql;resolution:=optional,
+-                            org.apache.tomcat.jdbc.pool;version="7.0.0";resolution:=optional,
+                             *
+                         </Import-Package>
