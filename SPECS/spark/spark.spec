@@ -217,9 +217,9 @@ BuildRequires:  mvn(org.rocksdb:rocksdbjni)
 BuildRequires:  mvn(org.scala-lang.modules:scala-parallel-collections_2.13)
 BuildRequires:  mvn(org.scala-lang.modules:scala-parser-combinators_2.13)
 BuildRequires:  mvn(org.scala-lang.modules:scala-xml_2.13)
-BuildRequires:  mvn(org.scala-lang:scala-compiler:2.13.18)
-BuildRequires:  mvn(org.scala-lang:scala-library:2.13.18)
-BuildRequires:  mvn(org.scala-lang:scala-reflect:2.13.18)
+BuildRequires:  mvn(org.scala-lang:scala-compiler)
+BuildRequires:  mvn(org.scala-lang:scala-library)
+BuildRequires:  mvn(org.scala-lang:scala-reflect)
 BuildRequires:  mvn(org.scalacheck:scalacheck_2.13)
 BuildRequires:  mvn(org.scalameta:semanticdb-shared_2.13)
 BuildRequires:  mvn(org.scalanlp:breeze_2.13)
@@ -251,7 +251,8 @@ the example programs, and the Hive SQL and YARN integrations.
 %autosetup -n spark-%{version}
 antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4-runtime)')"
 %pom_xpath_set 'pom:properties/pom:antlr4.version' "$antlr4_version"
-%pom_xpath_set 'pom:properties/pom:scala.version' 2.13.18
+scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:scala-compiler)')"
+%pom_xpath_set 'pom:properties/pom:scala.version' "$scala_version"
 %pom_xpath_set 'pom:properties/pom:hadoop.version' %{hadoop_version}
 protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
 %pom_xpath_set 'pom:properties/pom:protobuf.version' "$protobuf_version"
