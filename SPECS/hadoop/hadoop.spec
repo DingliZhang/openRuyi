@@ -30,7 +30,11 @@ Patch2:         2002-update-libhdfspp-for-boost-asio.patch
 BuildSystem:    maven
 %if "%{flavor}" == "timeline-hbase"
 BuildArch:      noarch
-BuildOption(build):  -j -f -- -pl :hadoop-yarn-server-timelineservice-hbase,:hadoop-yarn-server-timelineservice-hbase-common,:hadoop-yarn-server-timelineservice-hbase-client,:hadoop-yarn-server-timelineservice-hbase-server,:hadoop-yarn-server-timelineservice-hbase-server-2
+BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -pl
+BuildOption(build):  :hadoop-yarn-server-timelineservice-hbase,:hadoop-yarn-server-timelineservice-hbase-common,:hadoop-yarn-server-timelineservice-hbase-client,:hadoop-yarn-server-timelineservice-hbase-server,:hadoop-yarn-server-timelineservice-hbase-server-2
 
 BuildRequires:  hadoop = %{version}
 BuildRequires:  java-devel
@@ -51,7 +55,16 @@ BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 # Hadoop's non-x86_64 profile selects the tagged legacy Protobuf 2.5 Java
 # sources on every architecture. Native code still uses the target CPU.
 # Compile and package the upstream test fixtures used by downstream projects.
-BuildOption(build):  -j -- -Pdist,native,non-x86_64,!x86_64 -Dtar -DskipTests -Dprotobuf.compiler.version=PATH -Drequire.openssl -Drequire.snappy -Drequire.zstd -Dos.detected.classifier=linux-%{_target_cpu}
+BuildOption(build):  -j
+BuildOption(build):  --
+BuildOption(build):  -Pdist,native,non-x86_64,!x86_64
+BuildOption(build):  -Dtar
+BuildOption(build):  -DskipTests
+BuildOption(build):  -Dprotobuf.compiler.version=PATH
+BuildOption(build):  -Drequire.openssl
+BuildOption(build):  -Drequire.snappy
+BuildOption(build):  -Drequire.zstd
+BuildOption(build):  -Dos.detected.classifier=linux-%{_target_cpu}
 
 BuildRequires:  boost-devel
 BuildRequires:  cmake
@@ -239,6 +252,10 @@ The shaded runtime isolates implementation dependencies from client applications
 %pom_change_dep jakarta.servlet:jakarta.servlet-api javax.servlet:javax.servlet-api:any hadoop-project
 %pom_xpath_set -r "pom:dependency[pom:artifactId='jakarta.servlet-api']/pom:groupId" javax.servlet
 %pom_xpath_set -r "pom:dependency[pom:groupId='javax.servlet']/pom:artifactId[text()='jakarta.servlet-api']" javax.servlet-api
+
+# NodeManager declares the same test dependency twice in Hadoop 3.5.0.
+%pom_xpath_remove "pom:project/pom:dependencies/pom:dependency[pom:groupId='org.mockito' and pom:artifactId='mockito-junit-jupiter'][2]" \
+    hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager
 
 # The upstream client POM declares a prefix but uses unprefixed elements.
 sed -i 's|<project xmlns:pom=|<project xmlns=|' hadoop-yarn-project/hadoop-yarn/hadoop-yarn-client/pom.xml
