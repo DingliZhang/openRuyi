@@ -44,7 +44,7 @@ relocated Protobuf variant used by Spark.
 
 # Use the system compiler matching the 3.x runtime used by Hive.
 mkdir -p src/main/java
-%{_libdir}/protobuf25/bin/protoc -I src/main/proto --java_out=src/main/java src/main/proto/orc/proto/orc_proto.proto
+%{_libexecdir}/protobuf25/protoc -I src/main/proto --java_out=src/main/java src/main/proto/orc/proto/orc_proto.proto
 cp %{_licensedir}/protobuf25-java/LICENSE LICENSE-protobuf
 
 %files -f .mfiles
