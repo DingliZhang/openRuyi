@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global flink_home %{_libexecdir}/flink
-%global java_home %{_libdir}/jvm/java-25-openjdk
 
 Name:           flink
 Version:        2.3.1
@@ -26,7 +25,7 @@ Patch1:         2001-use-user-state-for-logs.patch
 # Build the distribution with the upstream offline web profile.
 BuildOption(build):  -j -f
 BuildOption(build):  -- -Pskip-webui-build -DskipITs=true
-BuildRequires:  java-25-openjdk-devel
+BuildRequires:  java-devel
 BuildRequires:  protobuf-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(at.yawk.lz4:lz4-java)
@@ -184,7 +183,7 @@ BuildRequires:  mvn(software.amazon.awssdk:sts)
 BuildRequires:  mvn(tools.profiler:async-profiler)
 Requires:       /usr/bin/rev
 Requires:       bash
-Requires:       java-25-openjdk-headless
+Requires:       java-headless
 
 %description
 Apache Flink runs stateful computations on unbounded and bounded data

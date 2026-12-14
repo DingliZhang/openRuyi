@@ -7,7 +7,6 @@
 %global hive_home %{_libexecdir}/hive
 %global hadoop_version 3.5.0
 %global hbase_version 2.6.7
-%global java_home %{_libdir}/jvm/java-25-openjdk
 
 Name:           hive
 Version:        4.2.1
@@ -25,7 +24,7 @@ BuildSystem:    maven
 BuildOption(build):  -j -f -- -Pdist -Dhadoop.version=%{hadoop_version} -Dhbase.version=%{hbase_version}
 
 BuildRequires:  grpc-java-compiler
-BuildRequires:  java-25-openjdk-devel
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf25-compiler
 BuildRequires:  mvn(com.amazonaws.secretsmanager:aws-secretsmanager-caching-java)
@@ -122,7 +121,7 @@ BuildRequires:  mvn(org.apache.commons:commons-jexl3)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-math3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
-BuildRequires:  mvn(org.apache.curator:apache-curator:pom:5.7.1)
+BuildRequires:  mvn(org.apache.curator:apache-curator:pom:)
 BuildRequires:  mvn(org.apache.curator:curator-client)
 BuildRequires:  mvn(org.apache.curator:curator-framework)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
@@ -265,7 +264,7 @@ BuildRequires:  mvn(sqlline:sqlline)
 BuildRequires:  mvn(stax:stax-api)
 
 Requires:       hadoop
-Requires:       java-25-openjdk-headless
+Requires:       java-headless
 Requires:       tez
 
 %description

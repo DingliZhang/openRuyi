@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global spark_home %{_libexecdir}/spark
-%global java_home %{_libdir}/jvm/java-25-openjdk
 %global hadoop_version 3.5.0
 %global scala_binary_version 2.13
 %global jetty_version 11.0.26
@@ -25,7 +24,7 @@ BuildSystem:    maven
 
 BuildOption(build):  -j -f
 BuildOption(build):  -- -Phive,hive-thriftserver,yarn,hadoop-provided,user-defined-protoc -DskipDefaultProtoc=true -Dspark.protoc.executable.path=%{_bindir}/protoc -Dconnect.plugin.executable.path=%{_bindir}/protoc-gen-grpc-java -DskipITs=true
-BuildRequires:  java-25-openjdk-devel
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 # Spark Connect consumes these native tools directly.
 BuildRequires:  protobuf-devel
@@ -196,7 +195,7 @@ BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 BuildRequires:  mvn(oro:oro)
 Requires:       bash
-Requires:       java-25-openjdk-headless
+Requires:       java-headless
 Requires:       mvn(org.apache.hadoop:hadoop-client-api)
 Requires:       mvn(org.apache.hadoop:hadoop-client-runtime)
 
