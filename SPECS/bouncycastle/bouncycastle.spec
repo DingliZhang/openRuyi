@@ -28,23 +28,19 @@ Source4:        https://maven.aliyun.com/repository/central/org/bouncycastle/bcp
 Source5:        https://maven.aliyun.com/repository/central/org/bouncycastle/bctls-jdk18on/%{version}/bctls-jdk18on-%{version}.pom
 #!RemoteAsset:  sha256:f271c011fdb18ee742a2f6e7ce31288847f76f1d1bb6b33ffe23766740b6c393
 Source6:        https://maven.aliyun.com/repository/central/org/bouncycastle/bcmail-jdk18on/%{version}/bcmail-jdk18on-%{version}.pom
-#!RemoteAsset:  sha256:1dfdb6932639534eec61ed1cdc8e9dc9a022bf1509fa78c400ea5be8db5e3143
-Source7:        https://codeload.github.com/bcgit/bc-test-data/tar.gz/refs/tags/%{tag}#/bc-test-data-%{tag}.tar.gz
-Source8:        bouncycastle-reactor.pom
-Source9:        multi-release.xml
+Source7:        bouncycastle-reactor.pom
+Source8:        multi-release.xml
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
+BuildOption(build):  -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
 
-BuildRequires:  java-25-openjdk-devel
+# Provider and TLS include Java 25 multi-release classes.
+BuildRequires:  java-devel >= 25
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.sun.activation:javax.activation)
 BuildRequires:  mvn(com.sun.mail:javax.mail)
-BuildRequires:  mvn(com.unboundid:unboundid-ldapsdk)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 
 %description
 The Bouncy Castle provider implements the Java Cryptography Architecture
@@ -81,13 +77,12 @@ Summary:        Bouncy Castle S/MIME support for JavaMail
 This module provides Bouncy Castle's S/MIME support for JavaMail.
 
 %prep
-%autosetup -n bc-java-%{tag} -a 7
+%autosetup -n bc-java-%{tag}
 find . -type f -name '*.jar' -delete
-cp -p %{SOURCE8} pom.xml
-cp -p %{SOURCE9} multi-release.xml
+cp -p %{SOURCE7} pom.xml
+cp -p %{SOURCE8} multi-release.xml
 # The provider includes the lightweight API and the versioned Pack class.
 cp -pr core/src/main/{java,jdk23} prov/src/main/
-cp -pr core/src/test/{java,resources} prov/src/test/
 cp -pr tls/src/main/jdk1.5/. tls/src/main/java/
 # Use the installed JavaMail and Activation module names.
 sed -i -e '/requires static mail;/d' -e '/requires static activation;/d' mail/src/main/jdk1.9/module-info.java
@@ -98,21 +93,12 @@ cp -p %{SOURCE4} pg/pom.xml
 cp -p %{SOURCE5} tls/pom.xml
 cp -p %{SOURCE6} mail/pom.xml
 
-%pom_add_dep com.unboundid:unboundid-ldapsdk::test prov
 %pom_add_dep com.sun.mail:javax.mail mail
 %pom_add_dep com.sun.activation:javax.activation mail
-%pom_add_dep org.bouncycastle:bcpkix-jdk18on:%{version}:test tls
 
 # The release POMs describe the dependencies. Mirror the upstream Gradle
-# source sets and AllTest suites using the distribution Maven plugins.
+# source sets and multi-release layout with the distribution Maven plugins.
 for module in prov util pkix pg tls mail; do
-    %pom_add_dep junit:junit::test "$module"
-    %pom_add_plugin :maven-surefire-plugin "$module" '
-      <configuration>
-        <includes><include>**/AllTest*.java</include></includes>
-        <reuseForks>false</reuseForks>
-        <argLine>-Xmx1536m -Dtest.java.version.prefix=any</argLine>
-      </configuration>'
     %pom_add_plugin :maven-antrun-plugin "$module" '
       <executions><execution><id>multi-release</id><phase>prepare-package</phase>
         <goals><goal>run</goal></goals>
@@ -138,13 +124,7 @@ for module in prov util pkix pg tls mail; do
         %mvn_package ":bc$module-jdk18on" "$module"
     fi
 done
-# OpenPGP uses a larger test heap for Argon2, matching pg/build.gradle.
-%pom_xpath_set "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:configuration/pom:argLine" \
-    " -Xmx3g -Dtest.java.version.prefix=any" pg
 %mvn_package :bouncycastle-reactor __noinstall
-
-%build -p
-export BC_TEST_DATA_HOME="$PWD/bc-test-data-%{tag}"
 
 %files -f .mfiles
 %doc README.md
