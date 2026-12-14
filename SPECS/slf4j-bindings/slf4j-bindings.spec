@@ -56,6 +56,14 @@ License:        MIT AND Apache-2.0
 The SLF4J 2 API discovers providers through ServiceLoader. Its bridges
 forward java.util.logging and Commons Logging messages to SLF4J 2.
 
+%package -n slf4j2-reload4j
+Version:        %{slf4j2_version}
+Summary:        SLF4J 2 provider for reload4j
+
+%description -n slf4j2-reload4j
+This provider routes SLF4J 2 log messages to reload4j through the SLF4J
+service provider interface.
+
 %package -n slf4j-reload4j
 Summary:        SLF4J binding for reload4j
 
@@ -90,7 +98,8 @@ find . -name '*.jar' -delete
 
 # Keep the system API and parent for the Maven toolchain.
 %pom_xpath_remove "pom:modules/pom:module[not(.='slf4j-jdk14' or .='slf4j-nop' or .='slf4j-reload4j' or .='slf4j-log4j12' or .='jul-to-slf4j' or .='log4j-over-slf4j')]" legacy
-%pom_xpath_remove "pom:modules/pom:module[not(.='parent' or .='slf4j-api' or .='jul-to-slf4j' or .='jcl-over-slf4j')]" current
+%pom_xpath_remove "pom:modules/pom:module[not(.='parent' or .='slf4j-api' or .='jul-to-slf4j' or .='jcl-over-slf4j' or .='slf4j-reload4j')]" current
+%pom_xpath_remove "pom:dependency[pom:scope='test']" current/slf4j-reload4j
 %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" current/slf4j-api
 %mvn_package :slf4j-reactor __noinstall
 %mvn_package org.slf4j:slf4j-parent:pom::%{slf4j1_version} __noinstall
@@ -100,8 +109,8 @@ for module in slf4j-jdk14 slf4j-nop; do
     %mvn_file ":$module" "slf4j-jdk14/$module"
 done
 for module in slf4j-reload4j slf4j-log4j12; do
-    %mvn_package ":$module" slf4j-reload4j
-    %mvn_file ":$module" "slf4j-reload4j/$module"
+    %mvn_package ":$module:*::%{slf4j1_version}" slf4j-reload4j
+    %mvn_file ":$module:*::%{slf4j1_version}" "slf4j-reload4j/$module"
 done
 %mvn_package :jul-to-slf4j:*::%{slf4j1_version} jul-to-slf4j
 %mvn_file :jul-to-slf4j:*::%{slf4j1_version} slf4j-reload4j/jul-to-slf4j
@@ -109,9 +118,10 @@ done
 %mvn_file :log4j-over-slf4j slf4j-bindings/log4j-over-slf4j
 
 # The provider interface changed between 1.7 and 2.
-for module in slf4j-bom slf4j-parent slf4j-api jcl-over-slf4j jul-to-slf4j; do
+for module in slf4j-bom slf4j-parent slf4j-api jcl-over-slf4j jul-to-slf4j slf4j-reload4j; do
     %mvn_compat_version "org.slf4j:$module:*::%{slf4j2_version}" 2 %{slf4j2_version}
 done
+%mvn_package org.slf4j:slf4j-reload4j:*::%{slf4j2_version} slf4j2-reload4j
 %mvn_package "org.slf4j:*:*::%{slf4j2_version}" slf4j2
 
 %files -n slf4j-jdk14 -f .mfiles-slf4j-jdk14
@@ -124,6 +134,9 @@ done
 %files -n slf4j2 -f .mfiles-slf4j2
 %doc current/README.md
 %license current/LICENSE.txt LICENSE-jcl.txt
+
+%files -n slf4j2-reload4j -f .mfiles-slf4j2-reload4j
+%license current/LICENSE.txt
 
 %files -n slf4j-reload4j -f .mfiles-slf4j-reload4j
 %doc legacy/README.md
