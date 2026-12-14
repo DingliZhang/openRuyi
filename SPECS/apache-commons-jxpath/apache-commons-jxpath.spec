@@ -41,7 +41,7 @@ maps, collections and XML documents.
 # Exclude site publication metadata and upstream release reports.
 %pom_add_plugin :maven-site-plugin . '
   <executions><execution><id>attach-descriptor</id><phase>none</phase></execution></executions>'
-%pom_add_plugin org.apache.rat:apache-rat-plugin . '
+%pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']" '
   <executions><execution><id>rat-check</id><phase>none</phase></execution></executions>'
 
 %pom_add_plugin org.cyclonedx:cyclonedx-maven-plugin . '
