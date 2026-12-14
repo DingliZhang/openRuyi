@@ -29,6 +29,7 @@ BuildRequires:  mvn(ch.qos.reload4j:reload4j)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.slf4j:slf4j-api:2)
 BuildRequires:  mvn(org.slf4j:slf4j-parent:pom:)
 
 %description
@@ -46,15 +47,6 @@ Summary:        SLF4J binding that discards log messages
 %description -n slf4j-nop
 The NOP binding lets applications and Maven plugins silence SLF4J logging
 without bringing another logging implementation into their class path.
-
-%package -n slf4j2
-Version:        %{slf4j2_version}
-Summary:        SLF4J 2 logging API and JUL and Commons Logging bridges
-License:        MIT AND Apache-2.0
-
-%description -n slf4j2
-The SLF4J 2 API discovers providers through ServiceLoader. Its bridges
-forward java.util.logging and Commons Logging messages to SLF4J 2.
 
 %package -n slf4j2-reload4j
 Version:        %{slf4j2_version}
@@ -89,7 +81,6 @@ This bridge routes calls from applications using the Log4j 1.2 API to SLF4J.
 mv slf4j-v_%{slf4j1_version} legacy
 mv slf4j-v_%{slf4j2_version} current
 cp -p %{SOURCE2} pom.xml
-cp -p current/jcl-over-slf4j/LICENSE.txt LICENSE-jcl.txt
 find . -name '*.jar' -delete
 %pom_xpath_remove pom:extensions legacy current/parent
 %pom_remove_plugin :maven-source-plugin legacy current/parent
@@ -98,9 +89,9 @@ find . -name '*.jar' -delete
 
 # Keep the system API and parent for the Maven toolchain.
 %pom_xpath_remove "pom:modules/pom:module[not(.='slf4j-jdk14' or .='slf4j-nop' or .='slf4j-reload4j' or .='slf4j-log4j12' or .='jul-to-slf4j' or .='log4j-over-slf4j')]" legacy
-%pom_xpath_remove "pom:modules/pom:module[not(.='parent' or .='slf4j-api' or .='jul-to-slf4j' or .='jcl-over-slf4j' or .='slf4j-reload4j')]" current
+%pom_xpath_remove "pom:modules/pom:module[.!='slf4j-reload4j']" current
 %pom_xpath_remove "pom:dependency[pom:scope='test']" current/slf4j-reload4j
-%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" current/slf4j-api
+%mvn_package org.slf4j:slf4j-bom __noinstall
 %mvn_package :slf4j-reactor __noinstall
 %mvn_package org.slf4j:slf4j-parent:pom::%{slf4j1_version} __noinstall
 
@@ -117,12 +108,9 @@ done
 %mvn_package :log4j-over-slf4j log4j-over-slf4j
 %mvn_file :log4j-over-slf4j slf4j-bindings/log4j-over-slf4j
 
-# The provider interface changed between 1.7 and 2.
-for module in slf4j-bom slf4j-parent slf4j-api jcl-over-slf4j jul-to-slf4j slf4j-reload4j; do
-    %mvn_compat_version "org.slf4j:$module:*::%{slf4j2_version}" 2 %{slf4j2_version}
-done
+# The SLF4J 2 API and bridges are already built by the bootstrap package.
+%mvn_compat_version "org.slf4j:slf4j-reload4j:*::%{slf4j2_version}" 2 %{slf4j2_version}
 %mvn_package org.slf4j:slf4j-reload4j:*::%{slf4j2_version} slf4j2-reload4j
-%mvn_package "org.slf4j:*:*::%{slf4j2_version}" slf4j2
 
 %files -n slf4j-jdk14 -f .mfiles-slf4j-jdk14
 %doc legacy/README.md
@@ -130,10 +118,6 @@ done
 
 %files -n slf4j-nop -f .mfiles-slf4j-nop
 %license legacy/LICENSE.txt
-
-%files -n slf4j2 -f .mfiles-slf4j2
-%doc current/README.md
-%license current/LICENSE.txt LICENSE-jcl.txt
 
 %files -n slf4j2-reload4j -f .mfiles-slf4j2-reload4j
 %license current/LICENSE.txt
