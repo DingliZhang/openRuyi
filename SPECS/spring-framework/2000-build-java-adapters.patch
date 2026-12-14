@@ -1,0 +1,577 @@
+--- a/spring-core/src/main/java/org/springframework/core/MethodParameter.java
++++ b/spring-core/src/main/java/org/springframework/core/MethodParameter.java
+@@ -33,4 +32,0 @@
+-import kotlin.Unit;
+-import kotlin.reflect.KFunction;
+-import kotlin.reflect.KParameter;
+-import kotlin.reflect.jvm.ReflectJvmMapping;
+@@ -404,4 +400 @@
+-		return (getParameterType() == Optional.class || hasNullableAnnotation() ||
+-				(KotlinDetector.isKotlinReflectPresent() &&
+-						KotlinDetector.isKotlinType(getContainingClass()) &&
+-						KotlinDelegate.isOptional(this)));
++		return (getParameterType() == Optional.class || hasNullableAnnotation());
+@@ -509,2 +502 @@
+-						(KotlinDetector.isKotlinReflectPresent() && KotlinDetector.isKotlinType(getContainingClass()) ?
+-						KotlinDelegate.getGenericReturnType(method) : method.getGenericReturnType()) : void.class);
++						method.getGenericReturnType() : void.class);
+@@ -537,3 +528,0 @@
+-			if (KotlinDetector.isKotlinReflectPresent() && KotlinDetector.isKotlinType(getContainingClass())) {
+-				return KotlinDelegate.getReturnType(method);
+-			}
+@@ -863,86 +851,0 @@
+-
+-	/**
+-	 * Inner class to avoid a hard dependency on Kotlin at runtime.
+-	 */
+-	private static class KotlinDelegate {
+-
+-		/**
+-		 * Check whether the specified {@link MethodParameter} represents a nullable Kotlin type,
+-		 * an optional parameter (with a default value in the Kotlin declaration) or a
+-		 * {@code Continuation} parameter used in suspending functions.
+-		 */
+-		public static boolean isOptional(MethodParameter param) {
+-			Method method = param.getMethod();
+-			int index = param.getParameterIndex();
+-			if (method != null && index == -1) {
+-				KFunction<?> function = ReflectJvmMapping.getKotlinFunction(method);
+-				return (function != null && function.getReturnType().isMarkedNullable());
+-			}
+-			KFunction<?> function;
+-			Predicate<KParameter> predicate;
+-			if (method != null) {
+-				if (param.getParameterType().getName().equals("kotlin.coroutines.Continuation")) {
+-					return true;
+-				}
+-				function = ReflectJvmMapping.getKotlinFunction(method);
+-				predicate = p -> KParameter.Kind.VALUE.equals(p.getKind());
+-			}
+-			else {
+-				Constructor<?> ctor = param.getConstructor();
+-				Assert.state(ctor != null, "Neither method nor constructor found");
+-				function = ReflectJvmMapping.getKotlinFunction(ctor);
+-				predicate = p -> (KParameter.Kind.VALUE.equals(p.getKind()) ||
+-						KParameter.Kind.INSTANCE.equals(p.getKind()));
+-			}
+-			if (function != null) {
+-				int i = 0;
+-				for (KParameter kParameter : function.getParameters()) {
+-					if (predicate.test(kParameter)) {
+-						if (index == i++) {
+-							return (kParameter.getType().isMarkedNullable() || kParameter.isOptional());
+-						}
+-					}
+-				}
+-			}
+-			return false;
+-		}
+-
+-		/**
+-		 * Return the generic return type of the method, with support of suspending
+-		 * functions via Kotlin reflection.
+-		 */
+-		private static Type getGenericReturnType(Method method) {
+-			try {
+-				KFunction<?> function = ReflectJvmMapping.getKotlinFunction(method);
+-				if (function != null && function.isSuspend()) {
+-					return ReflectJvmMapping.getJavaType(function.getReturnType());
+-				}
+-			}
+-			catch (UnsupportedOperationException ex) {
+-				// probably a synthetic class - let's use java reflection instead
+-			}
+-			return method.getGenericReturnType();
+-		}
+-
+-		/**
+-		 * Return the return type of the method, with support of suspending
+-		 * functions via Kotlin reflection.
+-		 */
+-		private static Class<?> getReturnType(Method method) {
+-			try {
+-				KFunction<?> function = ReflectJvmMapping.getKotlinFunction(method);
+-				if (function != null && function.isSuspend()) {
+-					Type paramType = ReflectJvmMapping.getJavaType(function.getReturnType());
+-					if (paramType == Unit.class) {
+-						paramType = void.class;
+-					}
+-					return ResolvableType.forType(paramType).resolve(method.getReturnType());
+-				}
+-			}
+-			catch (UnsupportedOperationException ex) {
+-				// probably a synthetic class - let's use java reflection instead
+-			}
+-			return method.getReturnType();
+-		}
+-	}
+-
+--- a/spring-core/src/main/java/org/springframework/core/DefaultParameterNameDiscoverer.java
++++ b/spring-core/src/main/java/org/springframework/core/DefaultParameterNameDiscoverer.java
+@@ -25,4 +24,0 @@
+- * <p>If a Kotlin reflection implementation is present,
+- * {@link KotlinReflectionParameterNameDiscoverer} is added first in the list and
+- * used for Kotlin classes and interfaces. When compiling or running as a GraalVM
+- * native image, the {@code KotlinReflectionParameterNameDiscoverer} is not used.
+@@ -38 +33,0 @@
+- * @see KotlinReflectionParameterNameDiscoverer
+@@ -43,4 +37,0 @@
+-		// TODO Remove this conditional inclusion when upgrading to Kotlin 1.5, see https://youtrack.jetbrains.com/issue/KT-44594
+-		if (KotlinDetector.isKotlinReflectPresent() && !NativeDetector.inNativeImage()) {
+-			addDiscoverer(new KotlinReflectionParameterNameDiscoverer());
+-		}
+--- a/spring-core/src/main/java/org/springframework/core/ReactiveAdapterRegistry.java
++++ b/spring-core/src/main/java/org/springframework/core/ReactiveAdapterRegistry.java
+@@ -32 +31,0 @@
+-import rx.RxReactiveStreams;
+@@ -63,6 +61,0 @@
+-	private static final boolean rxjava1Present;
+-
+-	private static final boolean rxjava2Present;
+-
+-	private static final boolean rxjava3Present;
+-
+@@ -70,4 +62,0 @@
+-
+-	private static final boolean kotlinCoroutinesPresent;
+-
+-	private static final boolean mutinyPresent;
+@@ -79,6 +67,0 @@
+-		rxjava1Present = ClassUtils.isPresent("rx.Observable", classLoader) &&
+-				ClassUtils.isPresent("rx.RxReactiveStreams", classLoader);
+-		rxjava2Present = ClassUtils.isPresent("io.reactivex.Flowable", classLoader);
+-		rxjava3Present = ClassUtils.isPresent("io.reactivex.rxjava3.core.Flowable", classLoader);
+-		kotlinCoroutinesPresent = ClassUtils.isPresent("kotlinx.coroutines.reactor.MonoKt", classLoader);
+-		mutinyPresent = ClassUtils.isPresent("io.smallrye.mutiny.Multi", classLoader);
+@@ -102,21 +84,0 @@
+-		}
+-
+-		// RxJava
+-		if (rxjava1Present) {
+-			new RxJava1Registrar().registerAdapters(this);
+-		}
+-		if (rxjava2Present) {
+-			new RxJava2Registrar().registerAdapters(this);
+-		}
+-		if (rxjava3Present) {
+-			new RxJava3Registrar().registerAdapters(this);
+-		}
+-
+-		// Kotlin Coroutines
+-		if (reactorPresent && kotlinCoroutinesPresent) {
+-			new CoroutinesRegistrar().registerAdapters(this);
+-		}
+-
+-		// SmallRye Mutiny
+-		if (mutinyPresent) {
+-			new MutinyRegistrar().registerAdapters(this);
+@@ -333,132 +294,0 @@
+-
+-	private static class RxJava1Registrar {
+-
+-		void registerAdapters(ReactiveAdapterRegistry registry) {
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.multiValue(rx.Observable.class, rx.Observable::empty),
+-					source -> RxReactiveStreams.toPublisher((rx.Observable<?>) source),
+-					RxReactiveStreams::toObservable);
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.singleRequiredValue(rx.Single.class),
+-					source -> RxReactiveStreams.toPublisher((rx.Single<?>) source),
+-					RxReactiveStreams::toSingle);
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.noValue(rx.Completable.class, rx.Completable::complete),
+-					source -> RxReactiveStreams.toPublisher((rx.Completable) source),
+-					RxReactiveStreams::toCompletable);
+-		}
+-	}
+-
+-
+-	private static class RxJava2Registrar {
+-
+-		void registerAdapters(ReactiveAdapterRegistry registry) {
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.multiValue(io.reactivex.Flowable.class, io.reactivex.Flowable::empty),
+-					source -> (io.reactivex.Flowable<?>) source,
+-					io.reactivex.Flowable::fromPublisher);
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.multiValue(io.reactivex.Observable.class, io.reactivex.Observable::empty),
+-					source -> ((io.reactivex.Observable<?>) source).toFlowable(io.reactivex.BackpressureStrategy.BUFFER),
+-					io.reactivex.Observable::fromPublisher);
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.singleRequiredValue(io.reactivex.Single.class),
+-					source -> ((io.reactivex.Single<?>) source).toFlowable(),
+-					io.reactivex.Single::fromPublisher);
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.singleOptionalValue(io.reactivex.Maybe.class, io.reactivex.Maybe::empty),
+-					source -> ((io.reactivex.Maybe<?>) source).toFlowable(),
+-					source -> io.reactivex.Flowable.fromPublisher(source)
+-							.toObservable().singleElement());
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.noValue(io.reactivex.Completable.class, io.reactivex.Completable::complete),
+-					source -> ((io.reactivex.Completable) source).toFlowable(),
+-					io.reactivex.Completable::fromPublisher);
+-		}
+-	}
+-
+-
+-	private static class RxJava3Registrar {
+-
+-		void registerAdapters(ReactiveAdapterRegistry registry) {
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.multiValue(
+-							io.reactivex.rxjava3.core.Flowable.class,
+-							io.reactivex.rxjava3.core.Flowable::empty),
+-					source -> (io.reactivex.rxjava3.core.Flowable<?>) source,
+-					io.reactivex.rxjava3.core.Flowable::fromPublisher);
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.multiValue(
+-							io.reactivex.rxjava3.core.Observable.class,
+-							io.reactivex.rxjava3.core.Observable::empty),
+-					source -> ((io.reactivex.rxjava3.core.Observable<?>) source).toFlowable(
+-							io.reactivex.rxjava3.core.BackpressureStrategy.BUFFER),
+-					io.reactivex.rxjava3.core.Observable::fromPublisher);
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.singleRequiredValue(io.reactivex.rxjava3.core.Single.class),
+-					source -> ((io.reactivex.rxjava3.core.Single<?>) source).toFlowable(),
+-					io.reactivex.rxjava3.core.Single::fromPublisher);
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.singleOptionalValue(
+-							io.reactivex.rxjava3.core.Maybe.class,
+-							io.reactivex.rxjava3.core.Maybe::empty),
+-					source -> ((io.reactivex.rxjava3.core.Maybe<?>) source).toFlowable(),
+-					io.reactivex.rxjava3.core.Maybe::fromPublisher);
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.noValue(
+-							io.reactivex.rxjava3.core.Completable.class,
+-							io.reactivex.rxjava3.core.Completable::complete),
+-					source -> ((io.reactivex.rxjava3.core.Completable) source).toFlowable(),
+-					io.reactivex.rxjava3.core.Completable::fromPublisher);
+-		}
+-	}
+-
+-
+-	private static class CoroutinesRegistrar {
+-
+-		@SuppressWarnings("KotlinInternalInJava")
+-		void registerAdapters(ReactiveAdapterRegistry registry) {
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.singleOptionalValue(kotlinx.coroutines.Deferred.class,
+-							() -> kotlinx.coroutines.CompletableDeferredKt.CompletableDeferred(null)),
+-					source -> CoroutinesUtils.deferredToMono((kotlinx.coroutines.Deferred<?>) source),
+-					source -> CoroutinesUtils.monoToDeferred(Mono.from(source)));
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.multiValue(kotlinx.coroutines.flow.Flow.class, kotlinx.coroutines.flow.FlowKt::emptyFlow),
+-					source -> kotlinx.coroutines.reactor.ReactorFlowKt.asFlux((kotlinx.coroutines.flow.Flow<?>) source),
+-					kotlinx.coroutines.reactive.ReactiveFlowKt::asFlow);
+-		}
+-	}
+-
+-
+-	private static class MutinyRegistrar {
+-
+-		void registerAdapters(ReactiveAdapterRegistry registry) {
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.singleOptionalValue(
+-							io.smallrye.mutiny.Uni.class,
+-							() -> io.smallrye.mutiny.Uni.createFrom().nothing()),
+-					uni -> ((io.smallrye.mutiny.Uni<?>) uni).convert().toPublisher(),
+-					publisher -> io.smallrye.mutiny.Uni.createFrom().publisher(publisher));
+-
+-			registry.registerReactiveType(
+-					ReactiveTypeDescriptor.multiValue(
+-							io.smallrye.mutiny.Multi.class,
+-							() -> io.smallrye.mutiny.Multi.createFrom().empty()),
+-					multi -> (io.smallrye.mutiny.Multi<?>) multi,
+-					publisher -> io.smallrye.mutiny.Multi.createFrom().publisher(publisher));
+-		}
+-	}
+-
+-
+--- a/spring-beans/src/main/java/org/springframework/beans/BeanUtils.java
++++ b/spring-beans/src/main/java/org/springframework/beans/BeanUtils.java
+@@ -40,6 +39,0 @@
+-import kotlin.jvm.JvmClassMappingKt;
+-import kotlin.reflect.KFunction;
+-import kotlin.reflect.KParameter;
+-import kotlin.reflect.full.KClasses;
+-import kotlin.reflect.jvm.KCallablesJvm;
+-import kotlin.reflect.jvm.ReflectJvmMapping;
+@@ -48 +41,0 @@
+-import org.springframework.core.KotlinDetector;
+@@ -197,4 +190 @@
+-			if (KotlinDetector.isKotlinReflectPresent() && KotlinDetector.isKotlinType(ctor.getDeclaringClass())) {
+-				return KotlinDelegate.instantiateClass(ctor, args);
+-			}
+-			else {
++			{
+@@ -285,3 +274,0 @@
+-		if (KotlinDetector.isKotlinReflectPresent() && KotlinDetector.isKotlinType(clazz)) {
+-			return KotlinDelegate.findPrimaryConstructor(clazz);
+-		}
+@@ -845,62 +831,0 @@
+-
+-	/**
+-	 * Inner class to avoid a hard dependency on Kotlin at runtime.
+-	 */
+-	private static class KotlinDelegate {
+-
+-		/**
+-		 * Retrieve the Java constructor corresponding to the Kotlin primary constructor, if any.
+-		 * @param clazz the {@link Class} of the Kotlin class
+-		 * @see <a href="https://kotlinlang.org/docs/reference/classes.html#constructors">
+-		 * https://kotlinlang.org/docs/reference/classes.html#constructors</a>
+-		 */
+-		@Nullable
+-		public static <T> Constructor<T> findPrimaryConstructor(Class<T> clazz) {
+-			try {
+-				KFunction<T> primaryCtor = KClasses.getPrimaryConstructor(JvmClassMappingKt.getKotlinClass(clazz));
+-				if (primaryCtor == null) {
+-					return null;
+-				}
+-				Constructor<T> constructor = ReflectJvmMapping.getJavaConstructor(primaryCtor);
+-				if (constructor == null) {
+-					throw new IllegalStateException(
+-							"Failed to find Java constructor for Kotlin primary constructor: " + clazz.getName());
+-				}
+-				return constructor;
+-			}
+-			catch (UnsupportedOperationException ex) {
+-				return null;
+-			}
+-		}
+-
+-		/**
+-		 * Instantiate a Kotlin class using the provided constructor.
+-		 * @param ctor the constructor of the Kotlin class to instantiate
+-		 * @param args the constructor arguments to apply
+-		 * (use {@code null} for unspecified parameter if needed)
+-		 */
+-		public static <T> T instantiateClass(Constructor<T> ctor, Object... args)
+-				throws IllegalAccessException, InvocationTargetException, InstantiationException {
+-
+-			KFunction<T> kotlinConstructor = ReflectJvmMapping.getKotlinFunction(ctor);
+-			if (kotlinConstructor == null) {
+-				return ctor.newInstance(args);
+-			}
+-
+-			if ((!Modifier.isPublic(ctor.getModifiers()) || !Modifier.isPublic(ctor.getDeclaringClass().getModifiers()))) {
+-				KCallablesJvm.setAccessible(kotlinConstructor, true);
+-			}
+-
+-			List<KParameter> parameters = kotlinConstructor.getParameters();
+-			Map<KParameter, Object> argParameters = CollectionUtils.newHashMap(parameters.size());
+-			Assert.isTrue(args.length <= parameters.size(),
+-					"Number of provided arguments should be less of equals than number of constructor parameters");
+-			for (int i = 0 ; i < args.length ; i++) {
+-				if (!(parameters.get(i).isOptional() && args[i] == null)) {
+-					argParameters.put(parameters.get(i), args[i]);
+-				}
+-			}
+-			return kotlinConstructor.callBy(argParameters);
+-		}
+-	}
+-
+--- a/spring-beans/src/main/java/org/springframework/beans/factory/config/DependencyDescriptor.java
++++ b/spring-beans/src/main/java/org/springframework/beans/factory/config/DependencyDescriptor.java
+@@ -29,2 +28,0 @@
+-import kotlin.reflect.KProperty;
+-import kotlin.reflect.jvm.ReflectJvmMapping;
+@@ -36 +33,0 @@
+-import org.springframework.core.KotlinDetector;
+@@ -173,4 +170 @@
+-			return !(this.field.getType() == Optional.class || hasNullableAnnotation() ||
+-					(KotlinDetector.isKotlinReflectPresent() &&
+-							KotlinDetector.isKotlinType(this.field.getDeclaringClass()) &&
+-							KotlinDelegate.isNullable(this.field)));
++			return !(this.field.getType() == Optional.class || hasNullableAnnotation());
+@@ -467,15 +460,0 @@
+-
+-	/**
+-	 * Inner class to avoid a hard dependency on Kotlin at runtime.
+-	 */
+-	private static class KotlinDelegate {
+-
+-		/**
+-		 * Check whether the specified {@link Field} represents a nullable Kotlin type or not.
+-		 */
+-		public static boolean isNullable(Field field) {
+-			KProperty<?> property = ReflectJvmMapping.getKotlinProperty(field);
+-			return (property != null && property.getReturnType().isMarkedNullable());
+-		}
+-	}
+-
+--- a/spring-tx/src/main/java/org/springframework/transaction/interceptor/TransactionAspectSupport.java
++++ b/spring-tx/src/main/java/org/springframework/transaction/interceptor/TransactionAspectSupport.java
+@@ -23,4 +22,0 @@
+-import io.vavr.control.Try;
+-import kotlin.coroutines.Continuation;
+-import kotlinx.coroutines.reactive.AwaitKt;
+-import kotlinx.coroutines.reactive.ReactiveFlowKt;
+@@ -37,2 +32,0 @@
+-import org.springframework.core.CoroutinesUtils;
+-import org.springframework.core.KotlinDetector;
+@@ -103,8 +96,0 @@
+-	private static final String COROUTINES_FLOW_CLASS_NAME = "kotlinx.coroutines.flow.Flow";
+-
+-	/**
+-	 * Vavr library present on the classpath?
+-	 */
+-	private static final boolean vavrPresent = ClassUtils.isPresent(
+-			"io.vavr.control.Try", TransactionAspectSupport.class.getClassLoader());
+-
+@@ -345,8 +330,0 @@
+-			boolean isSuspendingFunction = KotlinDetector.isSuspendingFunction(method);
+-			boolean hasSuspendingFlowReturnType = isSuspendingFunction &&
+-					COROUTINES_FLOW_CLASS_NAME.equals(new MethodParameter(method, -1).getParameterType().getName());
+-			if (isSuspendingFunction && !(invocation instanceof CoroutinesInvocationCallback)) {
+-				throw new IllegalStateException("Coroutines invocation not supported: " + method);
+-			}
+-			CoroutinesInvocationCallback corInv = (isSuspendingFunction ? (CoroutinesInvocationCallback) invocation : null);
+-
+@@ -354,2 +332 @@
+-				Class<?> reactiveType =
+-						(isSuspendingFunction ? (hasSuspendingFlowReturnType ? Flux.class : Mono.class) : method.getReturnType());
++				Class<?> reactiveType = method.getReturnType();
+@@ -364,11 +341 @@
+-			InvocationCallback callback = invocation;
+-			if (corInv != null) {
+-				callback = () -> CoroutinesUtils.invokeSuspendingFunction(method, corInv.getTarget(), corInv.getArguments());
+-			}
+-			Object result = txSupport.invokeWithinTransaction(method, targetClass, callback, txAttr, (ReactiveTransactionManager) tm);
+-			if (corInv != null) {
+-				Publisher<?> pr = (Publisher<?>) result;
+-				return (hasSuspendingFlowReturnType ? KotlinDelegate.asFlow(pr) :
+-						KotlinDelegate.awaitSingleOrNull(pr, corInv.getContinuation()));
+-			}
+-			return result;
++			return txSupport.invokeWithinTransaction(method, targetClass, invocation, txAttr, (ReactiveTransactionManager) tm);
+@@ -397,8 +363,0 @@
+-			}
+-
+-			if (retVal != null && vavrPresent && VavrDelegate.isVavrTry(retVal)) {
+-				// Set rollback-only in case of Vavr failure matching our rollback rules...
+-				TransactionStatus status = txInfo.getTransactionStatus();
+-				if (status != null && txAttr != null) {
+-					retVal = VavrDelegate.evaluateTryFailure(retVal, txAttr, status);
+-				}
+@@ -421,4 +379,0 @@
+-						if (retVal != null && vavrPresent && VavrDelegate.isVavrTry(retVal)) {
+-							// Set rollback-only in case of Vavr failure matching our rollback rules...
+-							retVal = VavrDelegate.evaluateTryFailure(retVal, txAttr, status);
+-						}
+@@ -855,35 +809,0 @@
+-	 * Inner class to avoid a hard dependency on the Vavr library at runtime.
+-	 */
+-	private static class VavrDelegate {
+-
+-		public static boolean isVavrTry(Object retVal) {
+-			return (retVal instanceof Try);
+-		}
+-
+-		public static Object evaluateTryFailure(Object retVal, TransactionAttribute txAttr, TransactionStatus status) {
+-			return ((Try<?>) retVal).onFailure(ex -> {
+-				if (txAttr.rollbackOn(ex)) {
+-					status.setRollbackOnly();
+-				}
+-			});
+-		}
+-	}
+-
+-	/**
+-	 * Inner class to avoid a hard dependency on Kotlin at runtime.
+-	 */
+-	private static class KotlinDelegate {
+-
+-		private static Object asFlow(Publisher<?> publisher) {
+-			return ReactiveFlowKt.asFlow(publisher);
+-		}
+-
+-		@SuppressWarnings({"unchecked", "deprecation"})
+-		@Nullable
+-		private static Object awaitSingleOrNull(Publisher<?> publisher, Object continuation) {
+-			return AwaitKt.awaitSingleOrNull(publisher, (Continuation<Object>) continuation);
+-		}
+-	}
+-
+-
+-	/**
+@@ -907,2 +827 @@
+-			if (Mono.class.isAssignableFrom(method.getReturnType()) || (KotlinDetector.isSuspendingFunction(method) &&
+-					!COROUTINES_FLOW_CLASS_NAME.equals(new MethodParameter(method, -1).getParameterType().getName()))) {
++			if (Mono.class.isAssignableFrom(method.getReturnType())) {
+--- a/spring-context/src/main/java/org/springframework/validation/beanvalidation/LocalValidatorFactoryBean.java
++++ b/spring-context/src/main/java/org/springframework/validation/beanvalidation/LocalValidatorFactoryBean.java
+@@ -45 +44,0 @@
+-import org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator;
+@@ -51 +49,0 @@
+-import org.springframework.context.MessageSource;
+@@ -153,23 +150,0 @@
+-	}
+-
+-	/**
+-	 * Specify a custom Spring MessageSource for resolving validation messages,
+-	 * instead of relying on JSR-303's default "ValidationMessages.properties" bundle
+-	 * in the classpath. This may refer to a Spring context's shared "messageSource" bean,
+-	 * or to some special MessageSource setup for validation purposes only.
+-	 * <p><b>NOTE:</b> This feature requires Hibernate Validator 4.3 or higher on the classpath.
+-	 * You may nevertheless use a different validation provider but Hibernate Validator's
+-	 * {@link ResourceBundleMessageInterpolator} class must be accessible during configuration.
+-	 * <p>Specify either this property or {@link #setMessageInterpolator "messageInterpolator"},
+-	 * not both. If you would like to build a custom MessageInterpolator, consider deriving from
+-	 * Hibernate Validator's {@link ResourceBundleMessageInterpolator} and passing in a
+-	 * Spring-based {@code ResourceBundleLocator} when constructing your interpolator.
+-	 * <p>In order for Hibernate's default validation messages to be resolved still, your
+-	 * {@link MessageSource} must be configured for optional resolution (usually the default).
+-	 * In particular, the {@code MessageSource} instance specified here should not apply
+-	 * {@link org.springframework.context.support.AbstractMessageSource#setUseCodeAsDefaultMessage
+-	 * "useCodeAsDefaultMessage"} behavior. Please double-check your setup accordingly.
+-	 * @see ResourceBundleMessageInterpolator
+-	 */
+-	public void setValidationMessageSource(MessageSource messageSource) {
+-		this.messageInterpolator = HibernateValidatorDelegate.buildMessageInterpolator(messageSource);
+@@ -422,6 +396,0 @@
+-	// Bean Validation 2.0: currently not implemented here since it would imply
+-	// a hard dependency on the new javax.validation.ClockProvider interface.
+-	// To be resolved once Spring Framework requires Bean Validation 2.0+.
+-	// Obtain the native ValidatorFactory through unwrap(ValidatorFactory.class)
+-	// instead which will fully support a getClockProvider() call as well.
+-	/*
+@@ -433 +401,0 @@
+-	*/
+@@ -473,11 +440,0 @@
+-
+-	/**
+-	 * Inner class to avoid a hard-coded Hibernate Validator dependency.
+-	 */
+-	private static class HibernateValidatorDelegate {
+-
+-		public static MessageInterpolator buildMessageInterpolator(MessageSource messageSource) {
+-			return new ResourceBundleMessageInterpolator(new MessageSourceResourceBundleLocator(messageSource));
+-		}
+-	}
+-
+--- a/spring-tx/src/main/java/org/springframework/transaction/config/JtaTransactionManagerFactoryBean.java
++++ b/spring-tx/src/main/java/org/springframework/transaction/config/JtaTransactionManagerFactoryBean.java
+@@ -56 +56,2 @@
+-		webspherePresent = ClassUtils.isPresent("com.ibm.wsspi.uow.UOWManager", classLoader);
++		webspherePresent = ClassUtils.isPresent(WEBSPHERE_TRANSACTION_MANAGER_CLASS_NAME, classLoader) &&
++				ClassUtils.isPresent("com.ibm.wsspi.uow.UOWManager", classLoader);
+--- a/spring-context/src/main/java/org/springframework/scripting/groovy/GroovyScriptFactory.java
++++ b/spring-context/src/main/java/org/springframework/scripting/groovy/GroovyScriptFactory.java
+@@ -161,3 +161,2 @@
+-		if (classLoader instanceof GroovyClassLoader &&
+-				(this.compilerConfiguration == null ||
+-						((GroovyClassLoader) classLoader).hasCompatibleConfiguration(this.compilerConfiguration))) {
++		// Groovy 2.4 cannot compare configurations. Use a new loader for explicit settings.
++		if (classLoader instanceof GroovyClassLoader && this.compilerConfiguration == null) {
