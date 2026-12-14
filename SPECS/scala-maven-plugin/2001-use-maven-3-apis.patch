@@ -1,0 +1,33 @@
+Subject: Use the system Maven Reporting and Invoker APIs
+Upstream: https://github.com/davidB/scala-maven-plugin/tree/4.9.5
+Status: Distribution-specific
+
+Maven Reporting 3 uses the original Doxia Sink type. Request batch mode
+through the Maven Invoker 2 interactive flag and pass on the offline
+setting when invoking Maven from continuous compilation.
+
+--- a/src/main/java/scala_maven/ScalaDocMojo.java
++++ b/src/main/java/scala_maven/ScalaDocMojo.java
+@@ -7,5 +7,5 @@
+ import java.io.File;
+ import java.util.*;
+-import org.apache.maven.doxia.sink.Sink;
++import org.codehaus.doxia.sink.Sink;
+ import org.apache.maven.plugins.annotations.Execute;
+ import org.apache.maven.plugins.annotations.LifecyclePhase;
+--- a/src/main/java/scala_maven/ScalaContinuousTestMojo.java
++++ b/src/main/java/scala_maven/ScalaContinuousTestMojo.java
+@@ -94,5 +94,5 @@
+     final InvocationRequest request = new DefaultInvocationRequest();
+     request.setLocalRepositoryDirectory(localRepositoryPath);
+-    request.setBatchMode(true);
++    request.setInteractive(false);
+     request.setErrorHandler(new SystemOutHandler(true));
+     request.setOutputHandler(new SystemOutHandler(true));
+@@ -101,5 +101,5 @@
+
+     request.setGoals(getMavenGoals());
+-    request.setOffline(false);
++    request.setOffline(session.isOffline());
+
+     if (test != null) {
