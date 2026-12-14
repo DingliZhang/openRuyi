@@ -20,6 +20,7 @@ Source0:        https://github.com/fedora-java/xmvn/releases/download/%{version}
 # Use the upstream launcher and settings templates for the standalone XMvn home.
 #!RemoteAsset:  sha256:cf71a9ef4510d09054a8e1d7f44f5d3ba75afc333554c09483882e11817cf895
 Source1:        https://archive.apache.org/dist/maven/maven-3/%{maven_version}/source/apache-maven-%{maven_version}-src.tar.gz
+Patch0:         0001-Look-up-lifecycles-in-the-project-realm.patch
 BuildArch:      noarch
 
 %if %{with bootstrap}
