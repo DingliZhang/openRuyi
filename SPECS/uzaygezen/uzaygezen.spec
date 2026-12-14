@@ -11,10 +11,13 @@ Summary:        Multidimensional indexing based on space-filling curves
 License:        Apache-2.0
 URL:            https://code.google.com/archive/p/uzaygezen/
 #!RemoteAsset:  sha256:69cc5203fc5c39a54255668309f46445fcafdcd6d83869472644c49166b60656
-Source0:        https://storage.googleapis.com/google-code-archive-source/v2/code.google.com/%{name}/source-archive.zip#/%{name}-archive.zip
+Source0:        https://google-code-archive-source.storage.googleapis.com/v2/code.google.com/%{name}/source-archive.zip#/%{name}-archive.zip
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j -f -- -Dmaven.compiler.release=8
+BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
