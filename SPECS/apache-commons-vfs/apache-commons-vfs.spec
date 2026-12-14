@@ -55,6 +55,10 @@ Ant tasks and types for working with files through Apache Commons VFS.
 %pom_disable_module commons-vfs2-examples
 %pom_disable_module commons-vfs2-distribution
 
+# The imported JUnit and Log4j BOMs only manage the test dependencies.
+%pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" commons-vfs2 commons-vfs2-ant
+%pom_xpath_remove "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:scope='import']"
+
 # Omit the obsolete HttpClient 3 providers. Keep the URL parser using the
 # VFS URI encoder shared with GenericURLFileName.
 %pom_remove_dep commons-httpclient:commons-httpclient commons-vfs2
