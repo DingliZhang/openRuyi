@@ -75,11 +75,15 @@ javac --release 11 -cp asm/target/classes -d retrofitter \
 for module in asm asm-tree asm-analysis asm-commons asm-util; do
     java -cp retrofitter:asm/target/classes org.objectweb.asm.tools.Retrofitter \
         "$module/target/classes" %{version}
-    jar --update --file "$module/target/$module-%{version}.jar" -C "$module/target/classes" .
 done
 
 %install
 %mvn_install
+# The bootstrap XMvn saves its own copy of each JAR during the build.
+# Apply the upstream class files and module descriptors to the installed JARs.
+for module in asm asm-tree asm-analysis asm-commons asm-util; do
+    jar --update --file "%{buildroot}%{_javadir}/%{name}/$module.jar" -C "$module/target/classes" .
+done
 
 %files -f .mfiles
 %license LICENSE.txt
