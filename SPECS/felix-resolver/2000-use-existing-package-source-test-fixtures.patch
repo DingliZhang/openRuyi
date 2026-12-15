@@ -1,0 +1,48 @@
+Subject: Use the existing resource and capability fixtures in testPackageSources
+Upstream: https://archive.apache.org/dist/felix/org.apache.felix.resolver-2.0.0-source-release.zip
+Status: Downstream
+
+The fixture classes allow all package-source assertions to run without
+the Mockito aggregate dependency.
+
+--- a/src/test/java/org/apache/felix/resolver/test/ResolverTest.java
++++ b/src/test/java/org/apache/felix/resolver/test/ResolverTest.java
+@@ -44,7 +44,6 @@
+ import org.apache.felix.resolver.test.util.ResolveContextImpl;
+ import org.apache.felix.resolver.test.util.ResourceImpl;
+ import org.junit.Test;
+-import org.mockito.Mockito;
+ import org.osgi.framework.Constants;
+ import org.osgi.framework.Version;
+ import org.osgi.framework.namespace.BundleNamespace;
+@@ -832,23 +831,22 @@
+                 Capability.class, Map.class);
+         m.setAccessible(true);
+
+-        Capability cap = Mockito.mock(Capability.class);
++        Capability cap = new GenericCapability(null, PackageNamespace.PACKAGE_NAMESPACE);
+         assertEquals(Collections.emptySet(),
+                 m.invoke(null, cap, new HashMap<Resource, ResolverImpl.Packages>()));
+
+-        Capability cap2 = Mockito.mock(Capability.class);
+-        Resource res2 = Mockito.mock(Resource.class);
+-        Mockito.when(cap2.getResource()).thenReturn(res2);
++        Resource res2 = new ResourceImpl("source2");
++        Capability cap2 = new GenericCapability(res2, PackageNamespace.PACKAGE_NAMESPACE);
+         Map<Resource, ResolverImpl.Packages> map2 = new HashMap<Resource, ResolverImpl.Packages>();
+         map2.put(res2, new ResolverImpl.Packages(res2));
+         assertEquals(Collections.emptySet(), m.invoke(null, cap2, map2));
+
+-        Capability cap3 = Mockito.mock(Capability.class);
+-        Resource res3 = Mockito.mock(Resource.class);
+-        Mockito.when(cap3.getResource()).thenReturn(res3);
++        Resource res3 = new ResourceImpl("source3");
++        Capability cap3 = new GenericCapability(res3, PackageNamespace.PACKAGE_NAMESPACE);
+         Map<Resource, ResolverImpl.Packages> map3 = new HashMap<Resource, ResolverImpl.Packages>();
+         ResolverImpl.Packages pkgs3 = new ResolverImpl.Packages(res3);
+-        Set<Capability> srcCaps3 = Collections.singleton(Mockito.mock(Capability.class));
++        Set<Capability> srcCaps3 = Collections.<Capability>singleton(
++                new GenericCapability(res3, PackageNamespace.PACKAGE_NAMESPACE));
+         Map<Capability, Set<Capability>> srcMap3 = Collections.singletonMap(
+                 cap3, srcCaps3);
+         pkgs3.m_sources.putAll(srcMap3);
