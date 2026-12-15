@@ -1,0 +1,42 @@
+Subject: Synchronize workspace resolution records
+Upstream: https://github.com/fedora-java/xmvn/blob/4.3.0/xmvn-connector/src/main/java/org/fedoraproject/xmvn/connector/maven/XMvnMojoExecutionListener.java
+Status: Downstream compatibility fix for the XMvn 4 builddep goal.
+Reference: https://github.com/fedora-java/xmvn/commit/935b037a080e39986b99552c24bd179a226aa146
+
+Maven can query the workspace reader from several dependency collector
+threads. Protect writes to the shared resolution list and the snapshot
+taken for the builddep goal with the same lock. The version report
+receives the same callbacks. Synchronize its insertion-ordered map as
+well. The later removal of the listener depends on dropping builddep,
+which is still used by the XMvn 4 packaging tools.
+
+--- a/xmvn-connector/src/main/java/org/fedoraproject/xmvn/connector/maven/XMvnMojoExecutionListener.java
++++ b/xmvn-connector/src/main/java/org/fedoraproject/xmvn/connector/maven/XMvnMojoExecutionListener.java
+@@ -140,7 +140,7 @@
+         trySetBeanProperty( buildPluginManager, "mavenPluginManager", proxy );
+     }
+ 
+-    private final List<String[]> resolutions = new ArrayList<>();
++    private final List<String[]> resolutions = Collections.synchronizedList( new ArrayList<>() );
+ 
+     private static String getBeanProperty( Object bean, String... getterNames )
+     {
+--- a/xmvn-connector/src/main/java/org/fedoraproject/xmvn/connector/maven/DependencyVersionReportGenerator.java
++++ b/xmvn-connector/src/main/java/org/fedoraproject/xmvn/connector/maven/DependencyVersionReportGenerator.java
+@@ -15,6 +15,7 @@
+  */
+ package org.fedoraproject.xmvn.connector.maven;
+ 
++import java.util.Collections;
+ import java.util.LinkedHashMap;
+ import java.util.Map;
+ import java.util.Set;
+@@ -41,7 +42,7 @@
+ {
+     private final Logger logger;
+ 
+-    private final Map<Artifact, ResolutionResult> data = new LinkedHashMap<>();
++    private final Map<Artifact, ResolutionResult> data = Collections.synchronizedMap( new LinkedHashMap<>() );
+ 
+     public DependencyVersionReportGenerator( Logger logger )
+     {
