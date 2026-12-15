@@ -1,0 +1,13 @@
+Subject: Resolve the Atom test DTD from the upstream sources
+Upstream: https://github.com/apache/commons-digester/tree/DIGESTER3_3_2
+Status: Downstream test configuration
+
+--- a/src/test/java/org/apache/commons/digester3/xmlrules/SetNamespaceURITestCase.java
++++ b/src/test/java/org/apache/commons/digester3/xmlrules/SetNamespaceURITestCase.java
+@@ -57,4 +57,6 @@
+         } )
+         .setNamespaceAware( true )
++        .register( "-//Apache Commons //DTD digester-rules XML V1.0//EN",
++                   getClass().getResource( "digester-rules-3.0.dtd" ) )
+         .newDigester();
+         Feed feed = digester.parse( input.openStream() );
