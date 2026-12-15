@@ -1,0 +1,38 @@
+Subject: Use system DBCP2 and Pool2 for the default pool
+Upstream: https://github.com/datanucleus/datanucleus-rdbms/tree/datanucleus-rdbms-6.0.11
+Status: Distribution-specific
+
+Keep the default pool's initialization and connection lifetime settings
+while using the same system libraries as the optional DBCP2 factory.
+
+--- a/src/main/java/org/datanucleus/store/rdbms/connectionpool/DBCP2BuiltinConnectionPoolFactory.java
++++ b/src/main/java/org/datanucleus/store/rdbms/connectionpool/DBCP2BuiltinConnectionPoolFactory.java
+@@ -24,14 +24,14 @@
+ import org.datanucleus.store.StoreManager;
+ import org.datanucleus.store.rdbms.RDBMSPropertyNames;
+-import org.datanucleus.store.rdbms.datasource.dbcp2.ConnectionFactory;
+-import org.datanucleus.store.rdbms.datasource.dbcp2.DriverManagerConnectionFactory;
+-import org.datanucleus.store.rdbms.datasource.dbcp2.PoolableConnection;
+-import org.datanucleus.store.rdbms.datasource.dbcp2.PoolableConnectionFactory;
+-import org.datanucleus.store.rdbms.datasource.dbcp2.PoolingDataSource;
+-import org.datanucleus.store.rdbms.datasource.dbcp2.pool2.impl.GenericObjectPool;
++import org.apache.commons.dbcp2.ConnectionFactory;
++import org.apache.commons.dbcp2.DriverManagerConnectionFactory;
++import org.apache.commons.dbcp2.PoolableConnection;
++import org.apache.commons.dbcp2.PoolableConnectionFactory;
++import org.apache.commons.dbcp2.PoolingDataSource;
++import org.apache.commons.pool2.impl.GenericObjectPool;
+ import org.datanucleus.util.StringUtils;
+
+ /**
+- * Plugin for the creation of a DBCP2 connection pool, using repackaged DBCP2 classes.
++ * Plugin for the creation of a DBCP2 connection pool, using the system DBCP2 classes.
+  * See http://jakarta.apache.org/commons/dbcp/apidocs/org/apache/commons/dbcp/package-summary.html#package_description
+  * for javadocs that give pretty much the only useful description of DBCP2.
+@@ -161,5 +161,5 @@
+
+             // Create the datasource
+-            ds = new org.datanucleus.store.rdbms.datasource.dbcp2.PoolingDataSource(connectionPool);
++            ds = new org.apache.commons.dbcp2.PoolingDataSource(connectionPool);
+         }
+         catch (Exception e)
