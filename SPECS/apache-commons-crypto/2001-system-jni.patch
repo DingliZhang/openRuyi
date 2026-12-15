@@ -1,0 +1,20 @@
+Subject: Allow loading the preinstalled JNI library
+Upstream: https://github.com/apache/commons-crypto/tree/rel/commons-crypto-1.2.0
+Status: Downstream packaging
+
+When no embedded copy is present, let loadLibrary use the JVM library
+search path. Keep support for an explicitly configured library directory.
+
+--- a/src/main/java/org/apache/commons/crypto/NativeCodeLoader.java
++++ b/src/main/java/org/apache/commons/crypto/NativeCodeLoader.java
+@@ -240,8 +240,8 @@
+
+         if (!hasNativeLib) {
+-            final String errorMessage = String.format("No native library is found for os.name=%s and os.arch=%s", OsInfo.getOSName(), OsInfo.getArchName());
+-            throw new IllegalStateException(errorMessage);
++            // Use the preinstalled library through System.loadLibrary.
++            return null;
+         }
+
+         // Temporary folder for the native lib. Use the value of
+         // Crypto.LIB_TEMPDIR_KEY or java.io.tmpdir
