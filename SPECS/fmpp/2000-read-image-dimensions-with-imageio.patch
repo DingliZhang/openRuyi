@@ -1,0 +1,75 @@
+Read image dimensions using JDK ImageIO.
+
+Status: downstream adaptation to distribution libraries
+Upstream: https://github.com/freemarker/fmpp/blob/v0.9.16/src/main/java/fmpp/dataloaders/HtmlUtilsDataLoader.java
+
+The HTML utility loader only asks ImageInfo for the first image's size.
+Use an ImageReader to read the header without the bundled imageinfo.jar.
+The supported formats are determined by the installed ImageIO readers.
+
+--- a/src/main/java/fmpp/dataloaders/HtmlUtilsDataLoader.java
++++ b/src/main/java/fmpp/dataloaders/HtmlUtilsDataLoader.java
+@@ -18,7 +18,5 @@
+
+ import java.io.File;
+-import java.io.FileNotFoundException;
+ import java.io.IOException;
+-import java.io.RandomAccessFile;
+ import java.io.Writer;
+ import java.util.HashMap;
+@@ -27,5 +25,7 @@
+ import java.util.Map;
+
+-import org.devlib.schmidt.imageinfo.ImageInfo;
++import javax.imageio.ImageIO;
++import javax.imageio.ImageReader;
++import javax.imageio.stream.ImageInputStream;
+
+ import fmpp.Engine;
+@@ -55,5 +55,4 @@
+     private CachedImageInfo first;
+     private CachedImageInfo last;
+-    private ImageInfo imageInfo = new ImageInfo();
+
+     public Object load(Engine e, List args) throws Exception {
+@@ -121,23 +120,23 @@
+         }
+
+-        RandomAccessFile raf;
+-        try {
+-            raf = new RandomAccessFile(f, "r");
+-        } catch (FileNotFoundException e) {
+-            throw new TemplateModelException("Image file not found: " + f.getAbsolutePath(), e);
+-        }
+-        try {
+-            imageInfo.setCollectComments(false);
+-            imageInfo.setInput(raf);
+-            if (!imageInfo.check()) {
++        try (ImageInputStream stream = ImageIO.createImageInputStream(f)) {
++            if (stream == null) {
++                throw new TemplateModelException("Cannot open image file: " + cacheKey);
++            }
++            Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);
++            if (!readers.hasNext()) {
+                 throw new TemplateModelException("Failed to analyse image file: " + cacheKey);
+             }
+-        } finally {
+-            raf.close();
+-        }
+-        inf = new CachedImageInfo();
+-        inf.lmd = f.lastModified();
+-        inf.width = imageInfo.getWidth();
+-        inf.height = imageInfo.getHeight();
++            ImageReader reader = readers.next();
++            try {
++                reader.setInput(stream, true, true);
++                inf = new CachedImageInfo();
++                inf.width = reader.getWidth(0);
++                inf.height = reader.getHeight(0);
++                inf.lmd = f.lastModified();
++            } finally {
++                reader.dispose();
++            }
++        }
+         inf.path = cacheKey;
+         if (last != null) {
