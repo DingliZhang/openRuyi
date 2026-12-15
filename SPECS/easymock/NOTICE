@@ -1,0 +1,9 @@
+EasyMock
+Copyright 2001-2025 EasyMock contributors
+https://easymock.org/contributors.html
+
+EasyMock uses Byte Buddy, Dexmaker, Objenesis and ASM.
+https://bytebuddy.net/
+https://github.com/droidparts/dexmaker
+https://objenesis.org/
+https://asm.ow2.io/
