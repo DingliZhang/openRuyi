@@ -1,0 +1,6 @@
+Manifest-Version: 1.0
+Implementation-Title: Bnd Maven Plugin
+Implementation-Version: 6.4.0
+Implementation-Vendor: Bndtools
+SPDX-License-Identifier: Apache-2.0 OR EPL-2.0
+SPDX-FileCopyrightText: aQute SARL and contributors
