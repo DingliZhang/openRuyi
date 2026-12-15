@@ -1,0 +1,36 @@
+Manifest-Version: 1.0
+Bundle-Description: Rich and fluent assertions for testing for Guava
+Bundle-Developers: joel-costigliola;email="joel.costigliola at gmail.c
+ om";name="Joel Costigliola";roles="Owner,Developer",scordio;name="Ste
+ fano Cordio";roles=Developer,PascalSchumacher;name="Pascal Schumacher
+ ";roles=Developer,epeee;name="Erhard Pointl";roles=Developer,croesch;
+ name="Christian Rösch";roles=Developer,VanRoy;name="Julien Roy";role
+ s=Developer,regis1512;name="Régis Pouiller";roles=Developer,fbiville
+ ;name="Florent Biville";roles=Developer,Patouche;name="Patrick Allain
+ ";roles=Developer
+Bundle-DocURL: https://assertj.github.io/doc/#assertj-guava
+Bundle-License: "Apache License, Version 2.0";link="https://www.apache
+ .org/licenses/LICENSE-2.0.txt"
+Bundle-ManifestVersion: 2
+Bundle-Name: AssertJ Guava
+Bundle-SCM: url="https://github.com/assertj/assertj/assertj-parent/ass
+ ertj-guava",connection="scm:git:https://github.com/assertj/assertj.gi
+ t/assertj-parent/assertj-guava",developer-connection="scm:git:https:/
+ /github.com/assertj/assertj.git/assertj-parent/assertj-guava",tag="as
+ sertj-build-3.24.2"
+Bundle-SymbolicName: assertj-guava
+Bundle-Vendor: AssertJ
+Bundle-Version: 3.24.2
+Export-Package: org.assertj.guava.api;uses:="com.google.common.base,co
+ m.google.common.collect,com.google.common.io,org.assertj.core.api,org
+ .assertj.core.data,org.assertj.guava.data";version="3.24.2",org.asser
+ tj.guava.data;version="3.24.2",org.assertj.guava.error;uses:="com.goo
+ gle.common.base,com.google.common.collect,com.google.common.io,org.as
+ sertj.core.error";version="3.24.2"
+Import-Package: com.google.common.base;version="[31.1,32)",com.google.
+ common.collect;version="[31.1,32)",com.google.common.io;version="[31.
+ 1,32)",org.assertj.core.api;version="[3.24,4)",org.assertj.core.data;
+ version="[3.24,4)",org.assertj.core.error;version="[3.24,4)",org.asse
+ rtj.core.util;version="[3.24,4)",org.assertj.guava.data,org.assertj.g
+ uava.error
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
