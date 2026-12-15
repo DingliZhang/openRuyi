@@ -1,0 +1,75 @@
+Use JavaParser's current token range API for Java source highlighting
+
+Status: openRuyi system library compatibility
+Upstream: https://github.com/com-lihaoyi/Ammonite/tree/3.0.9/amm/compiler
+
+Read the token span from the compilation unit and skip range-less tokens.
+Select default by its symbolic constant because numeric token IDs have
+changed since JavaParser 3.2.
+
+--- a/amm/compiler/src/main/scala-2/ammonite/compiler/tools/HighlightJava.scala
++++ b/amm/compiler/src/main/scala-2/ammonite/compiler/tools/HighlightJava.scala
+@@ -11,18 +11,19 @@
+ object HighlightJava {
+
+   def highlightJavaCode(sourceCode: String, colors: CodeColors) = {
+-    import collection.JavaConverters._
++    import scala.jdk.CollectionConverters._
++    import scala.jdk.OptionConverters._
+     val parsed = new com.github.javaparser.JavaParser().parse(
+       ParseStart.COMPILATION_UNIT,
+       new StringProvider(sourceCode)
+-    ).getTokens
++    ).getResult.toScala.flatMap(_.getTokenRange.toScala)
+
+     val lineCounts = Predef.augmentString(sourceCode).lines.map(_.length).toArray
+
+     def positionToOffset(p: com.github.javaparser.Position) = {
+       lineCounts.iterator.take(p.line - 1).sum + (p.line - 1) + (p.column - 1)
+     }
+-    if (!parsed.isPresent) fansi.Str(sourceCode)
++    if (parsed.isEmpty) fansi.Str(sourceCode)
+     else {
+       val indices = mutable.Buffer[(Int, fansi.Attrs)]((0, fansi.Attr.Reset))
+
+@@ -36,7 +37,7 @@
+
+             // https://en.wikipedia.org/wiki/List_of_Java_keywords
+             case ABSTRACT | ASSERT | BOOLEAN | BREAK | BYTE | CASE |
+-                CATCH | CHAR | CLASS | CONST | CONTINUE | 49 /*_DEFAULT*/ |
++                CATCH | CHAR | CLASS | CONST | CONTINUE | GeneratedJavaParserConstants._DEFAULT |
+                 DO | DOUBLE | ELSE | ENUM | EXTENDS | FINAL | FINALLY |
+                 FLOAT | FOR | GOTO | IF | IMPLEMENTS | IMPORT | INSTANCEOF |
+                 INT | INTERFACE | LONG | NATIVE | NEW | PACKAGE | PRIVATE |
+@@ -44,7 +45,7 @@
+                 SUPER | SWITCH | SYNCHRONIZED | THIS | THROW | THROWS |
+                 TRANSIENT | TRY | VOID | VOLATILE | WHILE => Some(colors.keyword)
+
+-            case SINGLE_LINE_COMMENT | MULTI_LINE_COMMENT | JAVA_DOC_COMMENT =>
++            case SINGLE_LINE_COMMENT | MULTI_LINE_COMMENT | JAVADOC_COMMENT =>
+               Some(colors.comment)
+
+             // We do not make use of colors.`type`.
+@@ -55,16 +56,19 @@
+             case _ => None
+           }
+
+-        for (color <- colorOpt) {
++        for {
++          color <- colorOpt
++          range <- token.getRange.toScala
++        } {
+
+           indices.append((
+-            positionToOffset(token.getRange.begin),
++            positionToOffset(range.begin),
+             color
+           ))
+           indices.append((
+             // End is inclusive, rather than exclusive as most other
+             // range's "ends" are, so add 1 to make it match others
+-            positionToOffset(token.getRange.end) + 1,
++            positionToOffset(range.end) + 1,
+             fansi.Attr.Reset
+           ))
+         }
