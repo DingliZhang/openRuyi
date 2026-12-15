@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+# This library is required to bring up the regular Maven build environment.
+%bcond bootstrap 1
+
+Name:           slf4j-1.7
+Version:        1.7.36
+Release:        %autorelease
+Summary:        Logging facade and bridges for Java
+License:        MIT AND Apache-2.0
+URL:            https://www.slf4j.org/
+VCS:            git:https://github.com/qos-ch/slf4j.git
+#!RemoteAsset:  sha256:a2deaffa191c81abbf830d4060eb84129f31b9b3b945b7791344e8875b595286
+Source0:        https://codeload.github.com/qos-ch/slf4j/tar.gz/refs/tags/v_%{version}#/slf4j-%{version}.tar.gz
+BuildArch:      noarch
+
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
+BuildRequires:  maven-local
+BuildRequires:  mvn(commons-logging:commons-logging)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+%endif
+
+%description
+SLF4J provides the logging API, simple logger and Commons Logging bridge.
+
+%prep
+%autosetup -n slf4j-v_%{version}
+find . -name '*.jar' -delete
+%pom_xpath_remove pom:extensions
+%pom_remove_plugin :maven-source-plugin
+%pom_xpath_set pom:properties/pom:required.jdk.version 8
+%pom_xpath_remove "pom:dependency[pom:scope='test']"
+
+%pom_xpath_remove "pom:modules/pom:module[not(.='slf4j-api' or .='slf4j-simple' or .='jcl-over-slf4j')]"
+%pom_xpath_remove -rf "pom:dependency[pom:scope='test']"
+%pom_remove_plugin -r :maven-javadoc-plugin
+sed -i -e 's/<tasks>/<target>/' -e 's@</tasks>@</target>@' slf4j-api/pom.xml
+
+%build
+%mvn_build -j -f
+
+%install
+%mvn_install
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE.txt
+
+%changelog
+%autochangelog
