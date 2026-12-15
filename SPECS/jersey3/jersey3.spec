@@ -69,6 +69,7 @@ integrates with Jakarta Servlet 5 and HK2 3.
 %pom_xpath_set pom:properties/pom:jakarta.annotation.version 3
 # Match the annotation packages exported by the Jakarta 3 bundle.
 %pom_xpath_set pom:properties/pom:jakarta.annotation.osgi.version 'jakarta.annotation.*;version="[3.0,4)"'
+%pom_xpath_set pom:properties/pom:jakarta.activation-api.version 2
 %pom_xpath_set pom:properties/pom:jakarta.persistence.version 3
 %pom_xpath_set pom:properties/pom:jakarta.validation.api.version 3
 %pom_xpath_set pom:properties/pom:jakarta.jaxb.api.version 4
