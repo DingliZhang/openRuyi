@@ -1,0 +1,262 @@
+Keep PAM conversation data local and omit credentials from diagnostics
+
+Status: downstream fix for JPam 1.1
+Upstream: https://github.com/gregrluck/jpam/blob/b0d45aec8ac4c231aa35c1ea51955270824c4278/src/main/c/Pam.c
+
+The upstream changelog documents the invalid response pointer in issue
+1381572. Zero-initialize the response array, limit password replies to
+hidden prompts, and clean up allocations on failure. Keep JNI strings
+local to the PAM transaction and release them when it completes.
+
+Restrict native debug output to the numeric status. Do not log arbitrary
+messages from JAAS callbacks, PAM challenges, or their responses.
+
+--- a/src/main/c/Pam.c
++++ b/src/main/c/Pam.c
+@@ -95,23 +95,6 @@
+ #define CS_BAD_DATA  		-2
+ #define CS_BAD_USAGE 		-1
+ #define CS_SUCCESS    		0
+-#define COPY_STRING(s) (s) ? strdup(s) : NULL
+-
+-/* DEFINE STATIC EXTERNAL STRUCTURES AND VARIABLES SO THAT
+-   THEY ONLY HAVE SCOPE WITHIN THE METHODS AND FUNCTIONS OF
+-   THIS SOURCE FILE */
+-static const char*  service_name;
+-static const char*  username;
+-static const char*  password;
+-static jboolean     debug;
+-static int PAM_conv (int, const struct pam_message**,
+-                     struct pam_response**, void*);
+-static struct pam_conv PAM_converse = {
+-//	misc_conv,
+- 	PAM_conv,
+-	NULL
+-};
+-
+ // We use these to hold handles to the libs we
+ // dlopen in JNI_OnLoad
+ static void* libpam;
+@@ -123,49 +106,30 @@
+
+ static int PAM_conv (int num_msg, const struct pam_message **msg,
+                      struct pam_response **resp, void *appdata_ptr) {
+-   int replies = 0;
+-   struct pam_response *reply = NULL;
+-
+-   reply = (struct pam_response *) malloc(sizeof(struct pam_response) * num_msg);
+-   if (!reply) return PAM_CONV_ERR;
+-
+-   for (replies = 0; replies < num_msg; replies++) {
+-    if (debug) {
+-          printf("***Message from PAM is: |%s|\n", msg[replies]->msg);
+-          printf("***Msg_style to PAM is: |%d|\n", msg[replies]->msg_style);
+-      }
+-
+-      //SecurId requires this syntax.
+-      if (! strcmp(msg[replies]->msg,"Enter PASSCODE: ")) {
+-        if (debug)
+-            printf("***Sending password\n");
+-         reply[replies].resp = COPY_STRING(password);
+-      }
+-
+-      if (! strcmp(msg[replies]->msg,"Password: ")) {
+-        if (debug)
+-            printf("***Sending password\n");
+-         reply[replies].resp = COPY_STRING(password);
+-      }
+-
+-      //Mac OS X
+-      if (! strcmp(msg[replies]->msg,"Password:")) {
+-        if (debug)
+-            printf("***Sending password\n");
+-         reply[replies].resp = COPY_STRING(password);
+-      }
+-
+-      // HP-UX
+-      if (! strcmp(msg[replies]->msg,"System Password:")) {
+-        if (debug)
+-            printf("***Sending password\n");
+-         reply[replies].resp = COPY_STRING(password);
+-      }
+-
+-      // If none of the above matches, make sure the printf() does not
+-      // crash because reply[replies].resp is NULL
+-      if (debug && (reply[replies].resp != NULL)) {
+-        printf("***Response to PAM is: |%s|\n", reply[replies].resp);
++   const char *password = appdata_ptr;
++   if (num_msg <= 0)
++      return PAM_CONV_ERR;
++
++   /* Informational messages have no response. Initialize their pointers
++      and the reserved resp_retcode member of every entry to zero. */
++   struct pam_response *reply = calloc(num_msg, sizeof(*reply));
++   if (!reply)
++      return PAM_CONV_ERR;
++
++   for (int i = 0; i < num_msg; i++) {
++      const char *prompt = msg[i]->msg;
++      if (msg[i]->msg_style != PAM_PROMPT_ECHO_OFF || !prompt)
++         continue;
++
++      if (!strcmp(prompt, "Enter PASSCODE: ") || !strcmp(prompt, "Password: ") ||
++          !strcmp(prompt, "Password:") || !strcmp(prompt, "System Password:")) {
++         reply[i].resp = strdup(password);
++         if (!reply[i].resp) {
++            for (int j = 0; j < i; j++)
++               free(reply[j].resp);
++            free(reply);
++            return PAM_BUF_ERR;
++         }
+       }
+    }
+    *resp = reply;
+@@ -210,13 +174,6 @@
+     return JNI_TRUE;
+ }
+
+-/* Prints the meaning of the retval message */
+-void printreturnmeaning(int retval, pam_handle_t *pamh) {
+-    const char * pamerror = pam_strerror(pamh, retval);
+-    printf("PAM Response: %s\n", pamerror);
+-}
+-
+-
+ /*
+  * Class:     net_sf_jpam_Pam
+  * Method:    authenticate
+@@ -225,78 +182,39 @@
+ JNIEXPORT jint JNICALL Java_net_sf_jpam_Pam_authenticate
+   (JNIEnv *pEnv, jobject pObj, jstring pServiceName, jstring pUsername, jstring pPassword, jboolean debug) {
+
+-     /* DEFINITIONS */
+-       pam_handle_t*    pamh = NULL;
+-       int              retval;
+-
+-    service_name = (*pEnv)->GetStringUTFChars(pEnv, pServiceName,0);
+-    username = (*pEnv)->GetStringUTFChars(pEnv, pUsername,0);
+-    password = (*pEnv)->GetStringUTFChars(pEnv, pPassword,0);
+-
+-    if (debug) {
+-        printf("service_name is %s\n", service_name);
+-        printf("password is %s\n", password);
+-        printf("username is %s\n", username);
++    pam_handle_t *pamh = NULL;
++    int retval = PAM_BUF_ERR;
++    const char *service = NULL, *username = NULL, *password = NULL;
++    struct pam_conv conv = { PAM_conv, NULL };
++
++    service = (*pEnv)->GetStringUTFChars(pEnv, pServiceName, NULL);
++    if (!service)
++        goto out;
++    username = (*pEnv)->GetStringUTFChars(pEnv, pUsername, NULL);
++    if (!username)
++        goto out;
++    password = (*pEnv)->GetStringUTFChars(pEnv, pPassword, NULL);
++    if (!password)
++        goto out;
++
++    conv.appdata_ptr = (void *)password;
++    retval = pam_start(service, username, &conv, &pamh);
++    if (retval == PAM_SUCCESS) {
++        pam_set_item(pamh, PAM_AUTHTOK, password);
++        retval = pam_authenticate(pamh, 0);
++        if (retval == PAM_SUCCESS)
++            retval = pam_acct_mgmt(pamh, 0);
++        pam_end(pamh, retval);
+     }
+
+-
+-        /* GET A HANDLE TO A PAM INSTANCE */
+-	   if (debug) {
+-		   printf("Trying to get a handle to the PAM service...\n");
+-	    }
+-       retval = pam_start(service_name, username, &PAM_converse, &pamh);
+-
+-        /* IS THE USER REALLY A USER? */
+-       if (retval == PAM_SUCCESS) {
+-		  if (debug) {
+-	          printf("...Service handle was created.\n");
+-	          printf("Trying to see if the user is a valid system user...\n");
+-		  }
+-	  pam_set_item(pamh, PAM_AUTHTOK, password);
+-          retval = pam_authenticate(pamh, 0);
+-       }
+-       else {
+-       		if (debug) {
+-          		printf("...Call to create service handle failed with error: %d\n",retval);
+-       		}
+-       }
+-
+-        /* IS USER PERMITTED ACCESS? */
+-       if (retval == PAM_SUCCESS) {
+-       		if (debug) {
+-		          printf("...User %s is a real user.\n",username);
+-		          printf("Trying to pass info to the pam_acct_mgmt function...\n");
+-       		}
+-          retval = pam_acct_mgmt(pamh, 0);
+-       }
+-       else {
+-       	if (debug){
+-          if (retval == PAM_USER_UNKNOWN)
+-             printf("...Failed to find user %s with error: %d\n",username,retval);
+-          else
+-          	printf("...Failed to authenticate for an unknown error: %d\n",retval);
+-        }
+-       }
+-
+-		if (debug) {
+-	       if (retval == PAM_SUCCESS) {
+-	          printf("...User %s is permitted access.\n",username);
+-	       }
+-	       else {
+-	          printf("...cs_password error: User %s is not authenticated\n",username);
+-	          printf("...Call returned with error: %d\n",retval);
+-	       }
+-		}
+-
+-        /* CLEAN UP OUR HANDLES AND VARIABLES */
+-       if (pam_end(pamh, retval) != PAM_SUCCESS) {
+-          pamh = NULL;
+-          if (debug) {
+-          	fprintf(stderr, "cs_password error: Failed to release authenticator\n");
+-          }
+-       }
+-
+-       return retval;
+-
+-
+-}
++out:
++    if (password)
++        (*pEnv)->ReleaseStringUTFChars(pEnv, pPassword, password);
++    if (username)
++        (*pEnv)->ReleaseStringUTFChars(pEnv, pUsername, username);
++    if (service)
++        (*pEnv)->ReleaseStringUTFChars(pEnv, pServiceName, service);
++    if (debug)
++        printf("JPam status: %d\n", retval);
++    return retval;
++}
+--- a/src/main/java/net/sf/jpam/jaas/JpamLoginModule.java
++++ b/src/main/java/net/sf/jpam/jaas/JpamLoginModule.java
+@@ -137,9 +137,7 @@
+             callbackHandler.handle(callbacks);
+         } catch (IOException e) {
+-            LOG.error("IOException handling login: " + e.getMessage(), e);
+-            throw new LoginException(e.getMessage());
++            throw new LoginException("IOException handling login callback");
+         } catch (UnsupportedCallbackException e) {
+-            LOG.error("UnsupportedCallbackException handling login: " + e.getMessage(), e);
+-            throw new LoginException(e.getMessage());
++            throw new LoginException("UnsupportedCallbackException handling login callback");
+         }
+         username = nameCallback.getName();
+@@ -166,6 +164,5 @@
+             serviceName = Pam.DEFAULT_SERVICE_NAME;
+         } else {
+-            LOG.debug("Using service name of "
+-            + serviceName + " from JAAS configuration file");
++            LOG.debug("Using the configured PAM service.");
+         }
+         Pam pam = new Pam(serviceName);
