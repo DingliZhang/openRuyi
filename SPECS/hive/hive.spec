@@ -41,7 +41,7 @@ BuildOption(build):  -Pdist
 BuildRequires:  grpc-java-compiler
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  protobuf25-compiler
+BuildRequires:  protobuf-25-compiler
 BuildRequires:  mvn(ant-contrib:ant-contrib)
 BuildRequires:  mvn(com.carrotsearch:hppc)
 BuildRequires:  mvn(com.cronutils:cron-utils)
@@ -438,7 +438,7 @@ sed -i 's/io\.jsonwebtoken\.io\.JacksonSerializer/io.jsonwebtoken.jackson.io.Jac
 
 %build -p
 export JAVA_HOME=%{java_home}
-export PROTOC_PATH=%{_libexecdir}/protobuf25/protoc
+export PROTOC_PATH=%{_libexecdir}/protobuf-25/protoc
 
 %install -a
 hive_root=%{buildroot}%{hive_home}
@@ -503,7 +503,9 @@ find "$hive_root" -type l -name '*.jar' | while read -r jar; do
 done
 
 install -pm 0755 %{SOURCE1} %{buildroot}%{_bindir}/hive
-for command in beeline hiveserver2 schematool hplsql metatool; do
+# PySpark also provides /usr/bin/beeline.
+ln -s hive %{buildroot}%{_bindir}/hive-beeline
+for command in hiveserver2 schematool hplsql metatool; do
     ln -s hive "%{buildroot}%{_bindir}/$command"
 done
 
@@ -513,7 +515,7 @@ done
 %license LICENSE-datasketches NOTICE-datasketches
 %dir %{_sysconfdir}/hive
 %config(noreplace) %{_sysconfdir}/hive/*
-%{_bindir}/beeline
+%{_bindir}/hive-beeline
 %{_bindir}/hive
 %{_bindir}/hiveserver2
 %{_bindir}/hplsql

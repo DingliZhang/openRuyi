@@ -134,24 +134,24 @@ load %{_javadir}/apache-commons-cli/commons-cli.jar
 load %{_javadir}/apache-commons-codec/commons-codec.jar
 load %{_javadir}/apache-commons-io/commons-io.jar
 load %{_javadir}/google-guice/guice-classes.jar
-load %{_javadir}/guava/*.jar
-load %{_javadir}/httpcomponents-client/*.jar
-load %{_javadir}/httpcomponents-core/*.jar
-load %{_javadir}/jakarta-annotations/*.jar
-load %{_javadir}/jakarta-inject1.0/*.jar
+load %{_javadir}/guava-32/*.jar
+load %{_javadir}/httpcomponents-client-4/*.jar
+load %{_javadir}/httpcomponents-core-4/*.jar
+load %{_javadir}/jakarta-annotations-api-1/*.jar
+load %{_javadir}/jakarta-inject-1/*.jar
 load %{_javadir}/google-gson/gson.jar
 load %{_javadir}/objectweb-asm/*.jar
 load %{_javadir}/plexus-cipher/plexus-cipher.jar
 load %{_javadir}/plexus-containers/plexus-component-annotations.jar
 load %{_javadir}/plexus-interpolation/plexus-interpolation.jar
 load %{_javadir}/plexus-sec-dispatcher/plexus-sec-dispatcher.jar
-load %{_javadir}/plexus-utils/plexus-utils.jar
+load %{_javadir}/plexus-utils-3/plexus-utils.jar
 load %{_javadir}/sisu/*.jar
 load %{_javadir}/slf4j/slf4j-api-2.jar
 load %{_javadir}/slf4j/jcl-over-slf4j-2.jar
 CLASSWORLDS
 
-%jpackage_script org.fedoraproject.xmvn.tools.install.cli.InstallerCli "" "" xmvn/xmvn-install:xmvn/xmvn-api:xmvn/xmvn-core:beust-jcommander/jcommander:slf4j/slf4j-api:slf4j/slf4j-simple:objectweb-asm/asm:apache-commons-compress/commons-compress:apache-commons-lang3/commons-lang3:apache-commons-io/commons-io xmvn-install
+%jpackage_script org.fedoraproject.xmvn.tools.install.cli.InstallerCli "" "" xmvn/xmvn-install:xmvn/xmvn-api:xmvn/xmvn-core:beust-jcommander/jcommander:slf4j-1.7/slf4j-api:slf4j-1.7/slf4j-simple:objectweb-asm/asm:apache-commons-compress/commons-compress:apache-commons-lang/commons-lang3:apache-commons-io/commons-io xmvn-install
 %jpackage_script org.fedoraproject.xmvn.tools.resolve.ResolverCli "" "" xmvn/xmvn-resolve:xmvn/xmvn-api:xmvn/xmvn-core:beust-jcommander/jcommander xmvn-resolve
 %jpackage_script org.fedoraproject.xmvn.tools.subst.SubstCli "" "" xmvn/xmvn-subst:xmvn/xmvn-api:xmvn/xmvn-core:beust-jcommander/jcommander xmvn-subst
 

@@ -30,7 +30,7 @@ BuildOption(build):  -Dit-plugin.version=%{version}
 BuildRequires:  grpc-java-compiler
 BuildRequires:  maven-local
 BuildRequires:  protobuf-devel
-BuildRequires:  protobuf2-compiler
+BuildRequires:  protobuf-2-compiler
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.google.protobuf:protobuf-javalite)
 BuildRequires:  mvn(commons-io:commons-io)

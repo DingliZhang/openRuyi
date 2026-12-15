@@ -4,48 +4,58 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-
 Name:           apache-commons-digester
-Version:        2.1
+Version:        3.2
 Release:        %autorelease
-Summary:        Rules-based XML object mapper for Java
-License:        Apache-2.0
+Summary:        Map XML structures to Java objects
+License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://commons.apache.org/proper/commons-digester/
 VCS:            git:https://github.com/apache/commons-digester.git
-#!RemoteAsset:  sha256:c19ddc8c5a5d315bc1a78815f36581cdc45c4b81a627af0a61ca54f12ff7837b
-Source0:        https://codeload.github.com/apache/commons-digester/tar.gz/refs/tags/DIGESTER_2_1#/commons-digester-%{version}.tar.gz
+#!RemoteAsset:  sha256:73fa7a8d3f0e39fbffae46cbd47cbf788c0a573e510a601928aa16ea1a0a6c0e
+Source0:        https://archive.apache.org/dist/commons/digester/source/commons-digester3-%{version}-src.tar.gz
+# Keep the upstream with-deps classifier with the installed Maven Shade Plugin.
+Patch2000:      2000-use-distribution-shade-plugin.patch
+# Resolve the Atom test DTD from the upstream sources.
+Patch2001:      2001-resolve-atom-test-dtd-offline.patch
 BuildArch:      noarch
 BuildSystem:    maven
-BuildOption(build):  -j
-BuildOption(build):  -f
 
-BuildRequires:  java-devel
+BuildOption(build):  -j
+BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=8
 BuildRequires:  maven-local
+BuildRequires:  mvn(cglib:cglib)
 BuildRequires:  mvn(commons-beanutils:commons-beanutils)
 BuildRequires:  mvn(commons-logging:commons-logging)
-BuildRequires:  mvn(org.apache.commons:commons-parent:pom:17)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(junit:junit)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
+BuildRequires:  mvn(org.ow2.asm:asm)
 
 %description
-Apache Commons Digester creates Java objects from XML using rules that
-match elements, set bean properties and call methods as documents are
-parsed. Rules may be declared in XML or configured in Java.
+Commons Digester creates Java objects from XML by applying rules to matched
+elements. It provides binding through Java code, annotations, and XML rules.
 
 %prep
-%autosetup -n commons-digester-DIGESTER_2_1
-%pom_xpath_set pom:properties/pom:maven.compile.source 8
-%pom_xpath_set pom:properties/pom:maven.compile.target 8
+%autosetup -N -n commons-digester3-%{version}-src
+sed -i 's/\r$//' pom.xml
+%autopatch -p1
+%mvn_package :commons-digester3:jar:with-deps:
+# Use the upstream 3.0 DTD for the Atom namespace test.
+install -Dpm 0644 src/site/resources/dtds/digester-rules-3.0.dtd \
+    src/test/resources/org/apache/commons/digester3/xmlrules/digester-rules-3.0.dtd
 
-# The release already carries LICENSE and NOTICE in META-INF. Omit
-# the inherited remote copy and the Javadoc-only Ant task.
-%pom_add_plugin org.apache.maven.plugins:maven-remote-resources-plugin . '
-    <executions><execution><id>default</id><phase>none</phase></execution></executions>'
-%pom_add_plugin org.apache.maven.plugins:maven-antrun-plugin . '
-    <executions><execution><id>javadoc.resources</id><phase>none</phase></execution></executions>'
+%build -a
+install -Dpm 0644 src/main/assembly/LICENSE-with-deps.txt target/shaded/META-INF/LICENSE.txt
+install -Dpm 0644 src/main/assembly/NOTICE-with-deps.txt target/shaded/META-INF/NOTICE.txt
+install -pm 0644 %{_licensedir}/objectweb-asm/LICENSE.txt target/shaded/META-INF/LICENSE-ASM.txt
+install -pm 0644 %{_licensedir}/commons-beanutils/NOTICE.txt target/shaded/META-INF/NOTICE-BeanUtils.txt
+install -pm 0644 %{_licensedir}/apache-commons-logging/NOTICE.txt target/shaded/META-INF/NOTICE-Logging.txt
+jar --update --file target/commons-digester3-%{version}-with-deps.jar -C target/shaded META-INF
 
 %files -f .mfiles
 %doc RELEASE-NOTES.txt
-%license LICENSE.txt NOTICE.txt
+%license LICENSE.txt NOTICE.txt target/shaded/META-INF/{LICENSE-ASM.txt,NOTICE-BeanUtils.txt,NOTICE-Logging.txt}
 
 %changelog
 %autochangelog

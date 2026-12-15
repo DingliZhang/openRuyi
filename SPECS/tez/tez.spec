@@ -22,7 +22,7 @@ BuildOption(build):  -f
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  protobuf25-compiler
+BuildRequires:  protobuf-25-compiler
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
@@ -135,7 +135,7 @@ rm tez-common/src/main/java/org/apache/tez/common/Preconditions.java
 # Generate the protocol bindings using the same compiler as Hive.
 for module in tez-api tez-runtime-internals tez-runtime-library tez-mapreduce \
               tez-dag tez-plugins/tez-protobuf-history-plugin; do
-    %{_libexecdir}/protobuf25/protoc -I "$module/src/main/proto" \
+    %{_libexecdir}/protobuf-25/protoc -I "$module/src/main/proto" \
         -I tez-api/src/main/proto -I tez-runtime-internals/src/main/proto \
         --java_out="$module/src/main/java" "$module"/src/main/proto/*.proto
 done

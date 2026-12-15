@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global hadoop_home     %{_libexecdir}/hadoop
-%global protobuf_home   %{_libdir}/protobuf25
+%global protobuf_home   %{_libdir}/protobuf-25
 %global avro_version    1.11.5
 %global hbase_version   2.6.7
 %global flavor          @BUILD_FLAVOR@%{nil}
@@ -75,7 +75,7 @@ BuildRequires:  java-devel
 BuildRequires:  libxml2
 BuildRequires:  maven-local
 BuildRequires:  make
-BuildRequires:  protobuf25-devel
+BuildRequires:  protobuf-25-devel
 BuildRequires:  pkgconfig(bzip2)
 BuildRequires:  pkgconfig(libtirpc)
 BuildRequires:  pkgconfig(libzstd)
@@ -446,7 +446,7 @@ done
 %set_build_flags
 export JAVA_HOME=%{java_home}
 export PROTOBUF_HOME=%{protobuf_home}
-export HADOOP_PROTOC_PATH=%{_libexecdir}/protobuf25/protoc
+export HADOOP_PROTOC_PATH=%{_libexecdir}/protobuf-25/protoc
 export PATH=%{protobuf_home}/bin:$PATH
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 

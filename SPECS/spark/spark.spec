@@ -389,8 +389,9 @@ done
 sed -e 's|@JAVA_HOME@|%{java_home}|g' -e 's|@SPARK_HOME@|%{spark_home}|g' \
     %{SOURCE1} > "$spark_root/openruyi-launcher"
 chmod 0755 "$spark_root/openruyi-launcher"
+# PySpark ships its own launchers under the upstream names in /usr/bin.
 for command in spark-class spark-shell spark-sql spark-submit spark-example; do
-    ln -rs "$spark_root/openruyi-launcher" "%{buildroot}%{_bindir}/$command"
+    ln -rs "$spark_root/openruyi-launcher" "%{buildroot}%{_bindir}/apache-$command"
 done
 install -pm 0644 RELEASE "$spark_root/"
 
@@ -398,11 +399,11 @@ install -pm 0644 RELEASE "$spark_root/"
 %doc README.md
 %license LICENSE NOTICE licenses/
 %config(noreplace) %{_sysconfdir}/spark/
-%{_bindir}/spark-class
-%{_bindir}/spark-example
-%{_bindir}/spark-shell
-%{_bindir}/spark-sql
-%{_bindir}/spark-submit
+%{_bindir}/apache-spark-class
+%{_bindir}/apache-spark-example
+%{_bindir}/apache-spark-shell
+%{_bindir}/apache-spark-sql
+%{_bindir}/apache-spark-submit
 %{spark_home}/
 
 %changelog

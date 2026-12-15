@@ -57,11 +57,11 @@ and the typed XML writer for the jakarta.xml.bind namespace.
 
 %global jaxb_version %{version}
 
-%package -n jakarta-istack-commons
+%package -n istack-commons
 Version:        %{istack_version}
 Summary:        Common runtime utilities for Jakarta XML Binding
 
-%description -n jakarta-istack-commons
+%description -n istack-commons
 Shared annotations, localization, logging and XML utilities for JAXB 4.
 
 %package -n istack-commons-maven-plugin
@@ -184,7 +184,7 @@ done
 %doc jakarta/README.md
 %license jakarta/LICENSE.md jakarta/NOTICE.md
 
-%files -n jakarta-istack-commons -f .mfiles-jakarta-istack
+%files -n istack-commons -f .mfiles-jakarta-istack
 %doc current/README.md
 %license current/LICENSE.md current/NOTICE.md
 

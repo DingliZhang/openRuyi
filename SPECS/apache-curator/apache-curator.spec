@@ -48,7 +48,7 @@ rm -f .mvn/extensions.xml .mvn/wrapper/maven-wrapper.jar
 # attached for publication with the osgi classifier.
 %pom_remove_plugin :maven-antrun-plugin
 %pom_remove_plugin :build-helper-maven-plugin
-cp -p %{_licensedir}/guava/LICENSE LICENSE.guava
+cp -p %{_licensedir}/guava-32/LICENSE LICENSE.guava
 
 %files -f .mfiles
 %doc README.md

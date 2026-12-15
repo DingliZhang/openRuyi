@@ -45,7 +45,7 @@ BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=11
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
-BuildRequires:  antlr4
+BuildRequires:  antlr
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.carrotsearch.randomizedtesting:randomizedtesting-runner)
 BuildRequires:  mvn(junit:junit)

@@ -5,14 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jakarta-persistence-api
-Version:        2.2.3
+Version:        3.2.0
 Release:        %autorelease
-Summary:        Jakarta Persistence API for the javax.persistence namespace
+Summary:        Jakarta Persistence API for the jakarta.persistence namespace
 License:        EPL-2.0 OR BSD-3-Clause
 URL:            https://jakarta.ee/specifications/persistence/
 VCS:            git:https://github.com/jakartaee/persistence.git
-#!RemoteAsset:  sha256:52acb90ba08da87264dccac55bde62fb55f020eeab99200379b42d345a904f9a
-Source0:        https://codeload.github.com/jakartaee/persistence/tar.gz/refs/tags/2.2-%{version}-RELEASE#/persistence-2.2-%{version}-RELEASE.tar.gz
+#!RemoteAsset:  sha256:ddb5459be0368d132add899d044fccf9da7802f2dbb54354c5f4a77ee6cfa2fd
+Source0:        https://codeload.github.com/jakartaee/persistence/tar.gz/refs/tags/3.2-%{version}-RELEASE#/persistence-3.2-%{version}-RELEASE.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -29,15 +29,15 @@ BuildRequires:  mvn(org.eclipse.ee4j:project:pom:)
 BuildRequires:  mvn(org.glassfish.build:spec-version-maven-plugin)
 
 %description
-Jakarta Persistence 2.2 provides the javax.persistence annotations and
-interfaces for mapping Java objects to a relational database.
+Jakarta Persistence 3 provides mapping annotations, entity management
+and query APIs in the jakarta.persistence namespace.
 
 %prep
-%autosetup -n persistence-2.2-%{version}-RELEASE
+%autosetup -n persistence-3.2-%{version}-RELEASE
 %pom_remove_plugin :maven-enforcer-plugin api
 %pom_remove_plugin :maven-javadoc-plugin api
-# The tag stores the legal files at the root of the repository.
-%pom_xpath_set pom:legal.doc.source '${project.basedir}/..' api
+
+%mvn_compat_version jakarta.persistence:jakarta.persistence-api 3 %{version}
 
 %files -f .mfiles
 %doc README.md

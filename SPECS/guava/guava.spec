@@ -4,71 +4,99 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# This library is required to bring up the regular Maven build environment.
-%bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
+%global failureaccess_version 1.0.3
 
 Name:           guava
-Version:        32.1.3
+Version:        33.4.8
 Release:        %autorelease
-Summary:        Google core libraries for Java
+Summary:        Google core Java libraries, version 33
 License:        Apache-2.0 AND CC0-1.0
 URL:            https://github.com/google/guava
-# Use the same source archive and version as the bootstrap toolchain.
-#!RemoteAsset:  sha256:ed4bfcb56bfccaa75210ae59c0e06611e197d1c217b6530ed11774db5b2fb347
-Source0:        %{fedora_source}/guava.tar.zst/sha512/f83283935692d24ee33778faed7d43f1327d3b7229fbbf36d60318b578364d60949b76f366722235320510db5b4774ee14aeb620e18d0d578683ca98b9057de1/guava.tar.zst
+VCS:            git:https://github.com/google/guava.git
+#!RemoteAsset:  sha256:9f0e1452af74b3d48c9b08b1ad963e7340dc40c12de6655ead17c031719329c7
+Source0:        https://codeload.github.com/google/guava/tar.gz/refs/tags/v%{version}#/guava-%{version}.tar.gz
 BuildArch:      noarch
+BuildSystem:    maven
+# Guava's full upstream test suite requires Truth, Jimfs, and Caliper.
+BuildOption(build):  -j
+BuildOption(build):  -f
 
-BuildRequires:  jurand
-
-%if %{with bootstrap}
-BuildRequires:  javapackages-bootstrap
-%else
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.code.findbugs:jsr305)
+BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
+BuildRequires:  mvn(com.google.j2objc:j2objc-annotations)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-%endif
+BuildRequires:  mvn(org.jspecify:jspecify)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
-Google core libraries for Java.
+Guava provides immutable collections, caching, concurrency utilities,
+graphs, hashing, and input/output utilities for Java.
+
+# The failureaccess subpackage has its own upstream version.
+%global guava_version %{version}
+
+%package        failureaccess
+Version:        %{failureaccess_version}
+Summary:        Internal future failure access for Guava 33
+
+%description    failureaccess
+The support classes for accessing failures in Guava's future implementations.
+
+%package        testlib
+Summary:        Collection and concurrency test utilities for Guava 33
+
+%description    testlib
+Guava's test library for applications that implement or extend its collection
+and concurrency interfaces.
 
 %prep
-%autosetup -n downstream/guava -p1
+%autosetup -n guava-%{guava_version}
 
+# Build the JRE artifacts and generate the same multi-release JAR layouts.
 %pom_disable_module guava-gwt
 %pom_disable_module guava-tests
-%pom_disable_module guava-testlib
-%pom_disable_module guava-bom
-%pom_xpath_inject pom:modules "<module>futures/failureaccess</module>"
-%pom_xpath_inject pom:parent "<relativePath>../..</relativePath>" futures/failureaccess
-%pom_xpath_set pom:parent/pom:version %{version}-jre futures/failureaccess
+%pom_xpath_inject pom:modules '<module>futures/failureaccess</module>'
+%pom_xpath_inject pom:parent '<relativePath>../..</relativePath>' futures/failureaccess
+%pom_xpath_set pom:parent/pom:version %{guava_version}-jre futures/failureaccess
 
-# Avoid networked release plugins and bundle the runtime artifacts only.
-%pom_remove_plugin -r :animal-sniffer-maven-plugin
+# Use the installed build JDK rather than the downloaded JDK toolchains.
+%pom_remove_plugin -r org.mvnsearch:toolchains-maven-plugin
+%pom_remove_plugin -r :maven-toolchains-plugin
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:configuration/pom:jdkToolchain"
+%pom_remove_plugin -r :javahome-resolver-maven-plugin
 %pom_remove_plugin -r :maven-enforcer-plugin
+%pom_remove_plugin -r :animal-sniffer-maven-plugin
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_xpath_remove pom:annotationProcessorPaths
-%pom_xpath_remove "pom:profile[starts-with(pom:id, 'srczip-')]" guava
-%pom_xpath_remove "pom:execution[pom:id='unpack-jdk-sources' or pom:id='gradle-module-metadata' or pom:id='attach-gradle-module-metadata']" guava
-sed -i /Xplugin:ErrorProne/d pom.xml
-%pom_remove_dep -r :listenablefuture
-%pom_remove_dep -r :checker-qual
-%pom_remove_dep -r :error_prone_annotations
-%pom_remove_dep -r :j2objc-annotations
-jurand -i -s -a guava guava-testlib \
-    -p 'org[.]checkerframework[.]' \
-    -p 'com[.]google[.]errorprone[.]annotations[.]' \
-    -p 'com[.]google[.]j2objc[.]annotations[.]'
+sed -i '/<arg>-Xplugin:ErrorProne /d' pom.xml
 
-%build
-%mvn_build -j
+# The empty Maven Central placeholder is only needed in repositories that
+# allow a second JAR containing ListenableFuture to be pulled in.
+%pom_remove_dep com.google.guava:listenablefuture guava
 
-%install
-%mvn_install
+# Maven RPMs carry JAR and POM metadata through XMvn.
+%pom_remove_plugin :build-helper-maven-plugin guava
+%pom_xpath_remove "pom:execution[pom:id='gradle-module-metadata']" guava
+
+%build -p
+%mvn_compat_version :guava %{guava_version}-jre
+%mvn_compat_version :guava-bom %{guava_version}-jre
+%mvn_compat_version :guava-parent %{guava_version}-jre
+%mvn_compat_version :guava-testlib "" %{guava_version}-jre
+%mvn_compat_version :failureaccess %{failureaccess_version}
+%mvn_package :failureaccess failureaccess
+%mvn_package :guava-testlib testlib
 
 %files -f .mfiles
+%doc README.md
+%license LICENSE
+
+%files failureaccess -f .mfiles-failureaccess
+%license LICENSE
+
+%files testlib -f .mfiles-testlib
 %license LICENSE
 
 %changelog

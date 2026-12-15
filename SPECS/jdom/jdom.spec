@@ -5,17 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jdom
-Version:        1.1.3
+Version:        2.0.6.1
 Release:        %autorelease
-Summary:        JDOM 1 Java XML document model
+Summary:        Java object model for XML documents
 License:        Saxpath
 URL:            https://www.jdom.org/
 VCS:            git:https://github.com/hunterhacker/jdom.git
-#!RemoteAsset:  sha256:d03b383d96e8c3a0a3857f023683e413a4b1702a40fb1ef679d21d71e60d004b
-Source0:        https://codeload.github.com/hunterhacker/jdom/tar.gz/refs/tags/jdom-%{version}#/jdom-jdom-%{version}.tar.gz
-# Backport JDOM's SAX configuration handling from openSUSE.
-# https://github.com/hunterhacker/jdom/pull/188
-Patch1000:      1000-use-upstream-sax-feature-mapping.patch
+#!RemoteAsset:  sha256:18639399104d5c57b92fd6791823a74393651e80499b67ae3067294d62df083e
+Source0:        https://github.com/hunterhacker/jdom/archive/refs/tags/JDOM-%{version}.tar.gz#/jdom2-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -29,26 +26,35 @@ BuildRequires:  mvn(xerces:xercesImpl)
 Requires:       mvn(jaxen:jaxen)
 
 %description
-JDOM 1 supplies an in-memory Java XML model, SAX and DOM conversion,
-XML writing, and XPath queries.
+JDOM 2 provides the org.jdom2 API for reading, editing, and writing XML
+with SAX, DOM, StAX, and Jaxen XPath support.
 
 %prep
-%autosetup -n jdom-jdom-%{version} -p1
+%autosetup -n jdom-JDOM-%{version}
 find . -name '*.jar' -delete
 
-# Expand the same POM template as the upstream release build.
-sed -e 's/@artifactID@/jdom/' -e 's/@version@/%{version}/' -e 's/@jdk@/1.2/' \
-    maven.pom > pom.xml
-%pom_xpath_inject pom:properties '<project.build.sourceEncoding>ISO-8859-1</project.build.sourceEncoding>'
+sed -i 's/\r$//' LICENSE.txt CHANGES.txt
+
+# Expand the POM template used by the upstream Ant Maven publication target.
+sed -e 's/@artifactID@/jdom2/g' -e 's/@version@/%{version}/g' -e 's/@jdk@/8/g' \
+    -e '/^@license@$/r LICENSE.txt' -e '/^@license@$/d' maven/maven.pom > pom.xml
+
 %pom_xpath_inject pom:project '<build>
   <sourceDirectory>core/src/java</sourceDirectory>
 </build>'
-install -Dpm 0644 core/LICENSE.txt src/main/resources/META-INF/LICENSE.txt
-%mvn_alias org.jdom:jdom jdom:jdom org.jdom:jdom-legacy
+%pom_remove_dep xalan:xalan
+%pom_add_plugin :maven-jar-plugin . '
+  <configuration><archive><manifestEntries>
+    <Automatic-Module-Name>org.jdom2</Automatic-Module-Name>
+    <Implementation-Version>${project.version}</Implementation-Version>
+  </manifestEntries></archive></configuration>'
+
+install -Dpm 0644 LICENSE.txt src/main/resources/META-INF/LICENSE.txt
+sed -i 's/\r$//' README.md
 
 %files -f .mfiles
-%doc core/CHANGES.txt core/README.txt
-%license core/LICENSE.txt
+%doc CHANGES.txt README.md
+%license LICENSE.txt
 
 %changelog
 %autochangelog

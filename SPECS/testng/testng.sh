@@ -8,6 +8,6 @@
 set -e
 
 testng_classpath=$(build-classpath testng beust-jcommander/jcommander \
-    slf4j/slf4j-api slf4j/slf4j-simple snakeyaml/snakeyaml google-guice/guice \
-    guava/guava guava/failureaccess jakarta-inject1.0/javax.inject aopalliance/aopalliance)
+    slf4j-1.7/slf4j-api slf4j-1.7/slf4j-simple snakeyaml/snakeyaml google-guice/guice \
+    guava-32/guava guava-32/failureaccess jakarta-inject-1/javax.inject aopalliance/aopalliance)
 exec java -cp "$testng_classpath:${CLASSPATH:-.}" org.testng.TestNG "$@"

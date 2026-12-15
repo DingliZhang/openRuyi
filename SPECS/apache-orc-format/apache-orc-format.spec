@@ -23,7 +23,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache:apache:pom:29)
-BuildRequires:  protobuf25-compiler
+BuildRequires:  protobuf-25-compiler
 
 %description
 Apache ORC defines a columnar storage format for Hadoop workloads. This
@@ -45,8 +45,8 @@ relocated Protobuf variant used by Spark.
 
 # Use the system compiler matching the 3.x runtime used by Hive.
 mkdir -p src/main/java
-%{_libexecdir}/protobuf25/protoc -I src/main/proto --java_out=src/main/java src/main/proto/orc/proto/orc_proto.proto
-cp %{_licensedir}/protobuf25-java/LICENSE LICENSE-protobuf
+%{_libexecdir}/protobuf-25/protoc -I src/main/proto --java_out=src/main/java src/main/proto/orc/proto/orc_proto.proto
+cp %{_licensedir}/protobuf-25-java/LICENSE LICENSE-protobuf
 
 %files -f .mfiles
 %doc README.md

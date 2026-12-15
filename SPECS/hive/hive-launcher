@@ -7,4 +7,5 @@ HIVE_CONF_DIR=${HIVE_CONF_DIR:-/etc/hive}
 HADOOP_HOME=${HADOOP_HOME:-/usr/libexec/hadoop}
 export HIVE_HOME HIVE_CONF_DIR HADOOP_HOME
 
-exec "$HIVE_HOME/bin/${0##*/}" "$@"
+command=${0##*/}
+exec "$HIVE_HOME/bin/${command#hive-}" "$@"

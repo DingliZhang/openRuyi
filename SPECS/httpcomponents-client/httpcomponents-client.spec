@@ -4,80 +4,61 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# Required by the initial Maven toolchain.
-%bcond bootstrap 1
-
 Name:           httpcomponents-client
-Version:        4.5.14
+Version:        5.6.6
 Release:        %autorelease
-Summary:        HTTP client implementation for Java
-License:        Apache-2.0
-URL:            https://hc.apache.org/httpcomponents-client-4.5.x/
+Summary:        Apache HTTP client library for Java
+License:        Apache-2.0 AND MPL-2.0
+URL:            https://hc.apache.org/httpcomponents-client-5.6.x/
 VCS:            git:https://github.com/apache/httpcomponents-client.git
-#!RemoteAsset:  sha256:d88ebf3cff8f370f317ccc3b7ef7571550952a8b8b7cfcc3145e62ed067335ad
-Source0:        https://codeload.github.com/apache/httpcomponents-client/tar.gz/refs/tags/rel/v%{version}#/httpcomponents-client-%{version}.tar.gz
-#!RemoteAsset:  sha256:a901f87b115c55070c7ee43efff63e20e7b02d30af2443ae292bf1f4e532d3aa
-Source1:        https://maven.aliyun.com/repository/central/org/apache/httpcomponents/httpcomponents-parent/11/httpcomponents-parent-11.pom
+#!RemoteAsset:  sha256:1ee9dfef1efc053fedc6b9c393aa7148370ea275ddd24769e67abc1668c40c34
+Source0:        https://archive.apache.org/dist/httpcomponents/httpclient/source/httpcomponents-client-%{version}-src.tar.gz
 BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -P=-animal-sniffer
+BuildOption(build):  -Dmaven.compiler.release=11
 
-%if %{with bootstrap}
-BuildRequires:  javapackages-bootstrap
-%else
+BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(commons-codec:commons-codec)
-BuildRequires:  mvn(commons-logging:commons-logging)
-BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
+BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
+BuildRequires:  mvn(com.github.luben:zstd-jni)
+BuildRequires:  mvn(org.apache:apache:pom:27)
+BuildRequires:  mvn(org.apache.commons:commons-compress)
+BuildRequires:  mvn(org.apache.httpcomponents:httpcomponents-parent:pom:14)
+BuildRequires:  mvn(org.apache.httpcomponents.core5:httpcore5)
+BuildRequires:  mvn(org.apache.httpcomponents.core5:httpcore5-h2)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-%endif
-BuildRequires:  mvn(org.apache:apache:pom:21)
-Requires:       mvn(org.apache:apache:pom:21)
+BuildRequires:  mvn(org.conscrypt:conscrypt-openjdk)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
-Apache HttpClient provides HTTP transport for Java applications.
-
-%package extras
-Summary:        Fluent requests and multipart entities for Apache HttpClient
-
-%description extras
-The Fluent API simplifies HTTP requests. The MIME module builds multipart
-request bodies from files, streams and text.
+Apache HttpClient 5 provides classic and asynchronous clients for HTTP
+requests. It supports connection pooling, authentication, cookie storage,
+content compression and HTTP/2.
 
 %prep
-%autosetup -n httpcomponents-client-rel-v%{version}
-mkdir parent
-cp -p %{SOURCE1} parent/pom.xml
-%pom_xpath_inject pom:project/pom:parent '<relativePath/>' parent
-%pom_xpath_inject pom:project/pom:parent '<relativePath>parent/pom.xml</relativePath>'
-%pom_xpath_inject pom:project/pom:modules '<module>parent</module>'
-
-%pom_disable_module httpclient-cache
-%pom_disable_module httpclient-win
-%pom_disable_module httpclient-osgi
-%mvn_package :httpmime extras
-%mvn_package :fluent-hc extras
-
-# Skip publishing, site generation and release audits.
-%pom_remove_plugin -r :maven-javadoc-plugin
-%pom_remove_plugin :maven-source-plugin
+%autosetup -c
+%pom_disable_module httpclient5-cache
+%pom_disable_module httpclient5-fluent
+%pom_disable_module httpclient5-observation
+%pom_disable_module httpclient5-testing
+%pom_remove_dep :opentelemetry-bom
+%pom_remove_dep :junit-bom
+%pom_xpath_remove "pom:dependency[pom:scope='test']" httpclient5
+%pom_change_dep :conscrypt-openjdk-uber org.conscrypt:conscrypt-openjdk:any httpclient5
+%pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-checkstyle-plugin
-%pom_remove_plugin :apache-rat-plugin .
-%pom_remove_plugin :apache-rat-plugin parent
-%pom_remove_plugin :maven-site-plugin parent
-%pom_remove_plugin -r :download-maven-plugin
-
-%build
-# Use javac release 8 instead of downloading the Java 7 signature at build time.
-%mvn_build -j -f -- -P=-animal-sniffer -Dmaven.compiler.release=8
-
-%install
-%mvn_install
+%pom_remove_plugin :japicmp-maven-plugin
+%pom_remove_plugin :apache-rat-plugin
+%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" httpclient5
+# The official source archive includes the public suffix list for this release.
+%pom_remove_plugin :download-maven-plugin httpclient5
 
 %files -f .mfiles
-%doc README.txt
-%license LICENSE.txt NOTICE.txt
-
-%files extras -f .mfiles-extras
-%doc README.txt
+%doc README.md RELEASE_NOTES.txt
 %license LICENSE.txt NOTICE.txt
 
 %changelog

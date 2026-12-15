@@ -73,9 +73,9 @@ lifecycle to select, execute, and report tests.
 
 %package plugin
 Summary:        Maven plugin for running unit tests
-Requires:       (%{name}-provider-junit = %{version}-%{release} if junit)
+Requires:       (%{name}-provider-junit = %{version}-%{release} if junit-4)
 %if %{without bootstrap}
-Requires:       (%{name}-provider-junit5 = %{version}-%{release} if junit5)
+Requires:       (%{name}-provider-junit5 = %{version}-%{release} if junit)
 Requires:       (%{name}-provider-testng = %{version}-%{release} if testng)
 %endif
 

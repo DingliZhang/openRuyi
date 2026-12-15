@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jakarta-validation-api
-Version:        2.0.2
+Version:        3.1.1
 Release:        %autorelease
-Summary:        Bean Validation API for Java applications
+Summary:        Jakarta Validation API for the jakarta.validation namespace
 License:        Apache-2.0
 URL:            https://github.com/jakartaee/validation
 VCS:            git:https://github.com/jakartaee/validation.git
-#!RemoteAsset:  sha256:e30dffe7af09f17b581bbee6de408ab5a61f95456f022bb8e85f58de57799463
+#!RemoteAsset:  sha256:d695faad2efaf7c9b42addefc1953cae6d752e71973efe66d790bf8d33693103
 Source0:        https://codeload.github.com/jakartaee/validation/tar.gz/refs/tags/%{version}#/validation-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -26,17 +26,15 @@ BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:)
 
 %description
-Bean Validation defines constraints for Java objects, method parameters
-and return values. This API provides the javax.validation interfaces
-and annotations used by Jakarta Bean Validation 2 applications.
+Jakarta Validation 3 provides the jakarta.validation interfaces and
+annotations for declaring constraints on Java objects and methods.
 
 %prep
 %autosetup -n validation-%{version}
 %pom_remove_plugin :license-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-source-plugin
-# Keep the javax API at the default coordinates for Jersey 2 and Hive.
-%mvn_alias jakarta.validation:jakarta.validation-api javax.validation:validation-api
+%mvn_compat_version jakarta.validation:jakarta.validation-api 3 %{version}
 
 %files -f .mfiles
 %doc README.md

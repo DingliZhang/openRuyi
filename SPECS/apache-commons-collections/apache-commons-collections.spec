@@ -4,20 +4,17 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global srcname commons-collections
+%global srcname commons-collections4
 
 Name:           apache-commons-collections
-Version:        3.2.2
+Version:        4.4
 Release:        %autorelease
-Summary:        Apache Commons Collections 3
+Summary:        Apache Commons Collections 4
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-collections/
 VCS:            git:https://github.com/apache/commons-collections.git
-#!RemoteAsset:  sha256:070d94fe77969d8949bd129a618e6a7bee6b83b5b5db3ef3f983395a5428b914
+#!RemoteAsset:  sha256:2af935fa71a47c3bcd43ae8fb49526ca2035ae027bfeb758d16fee2d8b010a60
 Source0:        https://archive.apache.org/dist/commons/collections/source/%{srcname}-%{version}-src.tar.gz
-# Adapt two-argument remove methods to Java 8's Map interface.
-# https://src.fedoraproject.org/rpms/apache-commons-collections/blob/rawhide/f/0001-Port-to-Java-8.patch
-Patch0:         2000-port-commons-collections-to-java-8.patch
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -30,26 +27,27 @@ BuildOption(build):  -DbuildNumber.skip=true
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
-BuildRequires:  mvn(org.apache.commons:commons-parent:pom:39)
+BuildRequires:  mvn(org.apache.commons:commons-parent:pom:48)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 
 %description
-Apache Commons Collections 3 extends the Java Collections Framework
-with additional collection types and algorithms.
+The generic collection types and utilities in the
+org.apache.commons.collections4 namespace.
 
 %prep
-%autosetup -n %{srcname}-%{version}-src -p1
-%pom_remove_plugin :maven-antrun-plugin
-# Compile the legacy API for Java 8 with the system JDK.
-%pom_xpath_set pom:maven.compile.source 8
-%pom_xpath_set pom:maven.compile.target 8
+%autosetup -n %{srcname}-%{version}-src
+# Parent 48 sets the compiler encoding independently of the source
+# encoding declared by Collections 4. Honor the module's UTF-8 sources.
 %pom_xpath_inject pom:properties '
   <maven.compiler.release>8</maven.compiler.release>
-  <maven.compiler.source>8</maven.compiler.source>
-  <maven.compiler.target>8</maven.compiler.target>
-  <implementation.build>${project.version}</implementation.build>'
+  <commons.encoding>${project.build.sourceEncoding}</commons.encoding>'
+%pom_add_plugin :maven-source-plugin . \
+    '<executions><execution><id>create-source-jar</id><phase>none</phase></execution></executions>'
+%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']"
+%pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']" \
+    '<executions><execution><id>rat-check</id><phase>none</phase></execution></executions>'
 %pom_add_plugin :maven-antrun-plugin . \
     '<executions><execution><id>javadoc.resources</id><phase>none</phase></execution></executions>'
 
@@ -71,19 +69,25 @@ install -Dpm 0644 NOTICE.txt src/main/resources/META-INF/NOTICE.txt
   <configuration><manifestPath>${commons.manifestfile}</manifestPath></configuration>'
 
 cat > bnd.bnd <<'EOF'
-Bundle-SymbolicName: org.apache.commons.collections
+Bundle-SymbolicName: org.apache.commons.commons-collections4
 Bundle-Name: Apache Commons Collections
-Bundle-Version: %{version}
+Bundle-Version: %{version}.0
+Bundle-Vendor: The Apache Software Foundation
 Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
-Export-Package: org.apache.commons.collections.*;version="%{version}";-noimport:=true
+Bundle-DocURL: https://commons.apache.org/proper/commons-collections/
+Export-Package: org.apache.commons.collections4.*;version="%{version}"
+Import-Package: org.w3c.dom
 -nouses: true
 -reproducible: true
 EOF
 
-%mvn_file :commons-collections:jar:: commons-collections/commons-collections
-%mvn_file :commons-collections:pom: commons-collections/commons-collections
+%mvn_file :commons-collections4:jar:: commons-collections4/commons-collections4
+%mvn_file :commons-collections4:pom: commons-collections4/commons-collections4
+
+sed -i 's/\r$//' RELEASE-NOTES.txt
 
 %files -f .mfiles
+%doc README.md RELEASE-NOTES.txt
 %license LICENSE.txt NOTICE.txt
 
 %changelog

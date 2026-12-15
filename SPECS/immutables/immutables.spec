@@ -99,7 +99,7 @@ seed=%{SOURCE1}
 %else
 seed=$(build-classpath immutables/value)
 %endif
-tools=$(build-classpath guava jsr305 objectweb-asm parboiled)
+tools=$(build-classpath guava-32 jsr305 objectweb-asm parboiled)
 processors=$seed:$tools
 for module in generator generator-processor metainf mirror trees value-annotations; do
     processors=$processors:$PWD/$module/target/classes

@@ -173,11 +173,11 @@ done
 # its Maven container. Loading every installed JAR can select a stale plugin.
 installed_jars=$(build-classpath \
     maven-lib maven-resolver maven-wagon maven-reporting-api maven-shared-utils \
-    sisu google-guice guava aopalliance jakarta-inject1.0 jakarta-annotations \
-    plexus-classworlds plexus-utils plexus-containers plexus-interpolation \
+    sisu google-guice guava-32 aopalliance jakarta-inject-1 jakarta-annotations-api-1 \
+    plexus-classworlds plexus-utils-3 plexus-containers plexus-interpolation \
     plexus-archiver plexus-io plexus-languages plexus-velocity plexus-xml \
-    objectweb-asm qdox jsoup jtidy velocity-engine slf4j/slf4j-api \
-    apache-commons-io apache-commons-lang3 httpcomponents-client httpcomponents-core)
+    objectweb-asm qdox jsoup jtidy velocity-engine slf4j-1.7/slf4j-api \
+    apache-commons-io apache-commons-lang httpcomponents-client-4 httpcomponents-core-4)
 java --class-path "$modules:$installed_jars" %{SOURCE1} maven-plugin-plugin %{version}
 jar --update --file maven-plugin-plugin/target/maven-plugin-plugin-%{version}.jar \
     -C maven-plugin-plugin/target/classes META-INF/maven

@@ -45,7 +45,7 @@ BuildOption(build):  -am
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  protobuf2-compiler
+BuildRequires:  protobuf-2-compiler
 BuildRequires:  protobuf-devel
 BuildRequires:  mvn(at.yawk.lz4:lz4-java)
 BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
@@ -227,7 +227,7 @@ tar -xOf %{SOURCE7} package/LICENSE > web-licenses/vega-lite
 # Use the installed compilers for both protobuf API generations.
 %pom_xpath_remove "pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']"
 %pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']//pom:protocArtifact" \
-    '<protocExecutable>%{_libexecdir}/protobuf2/protoc</protocExecutable>'
+    '<protocExecutable>%{_libexecdir}/protobuf-2/protoc</protocExecutable>'
 %pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']//pom:protocArtifact" \
     '<protocExecutable>%{_bindir}/protoc</protocExecutable>' hbase-protocol-shaded
 
