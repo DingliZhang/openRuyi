@@ -1,0 +1,19 @@
+From: Joakim Erdfelt <joakim.erdfelt@gmail.com>
+Date: Thu, 4 Jul 2024 02:50:03 -0500
+Subject: [PATCH] Expose EncoderJNI.Operation for streaming Brotli encoders
+Upstream: https://github.com/hyperxpro/Brotli4j/commit/de072a25b04c6c36449514e8f594cb0699c34ab1
+Status: Partial backport
+
+HttpClient 5 calls EncoderJNI.Wrapper.push from another package. Expose
+its argument type and leave the unrelated Encoder constructor unchanged.
+
+diff --git a/Brotli4j-1.16.0/brotli4j/src/main/java/com/aayushatharva/brotli4j/encoder/EncoderJNI.java b/Brotli4j-1.16.0/brotli4j/src/main/java/com/aayushatharva/brotli4j/encoder/EncoderJNI.java
+index 175e67df..0ccc98ed 100644
+--- a/Brotli4j-1.16.0/brotli4j/src/main/java/com/aayushatharva/brotli4j/encoder/EncoderJNI.java
++++ b/Brotli4j-1.16.0/brotli4j/src/main/java/com/aayushatharva/brotli4j/encoder/EncoderJNI.java
+@@ -26,4 +26,4 @@ public class EncoderJNI {
+-    enum Operation {
++    public enum Operation {
+         PROCESS,
+         FLUSH,
+         FINISH
