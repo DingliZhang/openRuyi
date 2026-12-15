@@ -1,0 +1,11 @@
+Manifest-Version: 1.0
+Bundle-Description: OSGi Companion Code for org.osgi.service.jdbc Version 1.1.0
+Bundle-License: https://opensource.org/licenses/Apache-2.0
+Bundle-ManifestVersion: 2
+Bundle-Name: org.osgi:org.osgi.service.jdbc
+Bundle-SymbolicName: org.osgi.service.jdbc
+Bundle-Vendor: Eclipse Foundation
+Bundle-Version: 1.1.0
+Export-Package: org.osgi.service.jdbc;version="1.1";uses:="javax.sql"
+Import-Package: javax.sql
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
