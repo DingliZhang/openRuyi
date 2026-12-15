@@ -1,0 +1,31 @@
+Manifest-Version: 1.0
+Bundle-Description: RabbitMQ Java client library
+Bundle-DocURL: http://www.rabbitmq.com
+Bundle-License: http://www.apache.org/licenses/LICENSE-2.0.html,
+ http://www.gnu.org/licenses/gpl-2.0.txt,http://www.mozilla.org/MPL/MPL-1.1.txt
+Bundle-ManifestVersion: 2
+Bundle-Name: RabbitMQ Java Client
+Bundle-SymbolicName: com.rabbitmq.client
+Bundle-Vendor: Pivotal Software, Inc.
+Bundle-Version: 3.6.6
+Export-Package: com.rabbitmq.tools;uses:="com.rabbitmq.client.impl,
+ com.rabbitmq.client,com.rabbitmq.utility";version="3.6.6.SNAPSHOT",
+ com.rabbitmq.tools.json;version="3.6.6.SNAPSHOT",
+ com.rabbitmq.client.impl;uses:="com.rabbitmq.client,com.rabbitmq.utility,
+ javax.net";version="3.6.6.SNAPSHOT",com.rabbitmq.tools.jsonrpc;
+ uses:="com.rabbitmq.tools.json,com.rabbitmq.client";version="3.6.6.SNAPSHOT",
+ com.rabbitmq.client;uses:="com.rabbitmq.client.impl,javax.net,javax.net.ssl,
+ com.rabbitmq.client.impl.recovery,com.rabbitmq.utility,javax.naming.directory,
+ javax.naming,javax.security.sasl,javax.security.auth.callback";
+ version="3.6.6.SNAPSHOT",com.rabbitmq.client.impl.recovery;
+ uses:="com.rabbitmq.client.impl,com.rabbitmq.client,com.rabbitmq.utility";
+ version="3.6.6.SNAPSHOT",com.rabbitmq.utility;version="3.6.6.SNAPSHOT"
+Implementation-Title: RabbitMQ Java Client
+Implementation-URL: http://www.rabbitmq.com
+Implementation-Vendor: Pivotal Software, Inc.
+Implementation-Version: 3.6.6
+Import-Package: javax.naming,javax.naming.directory,javax.net,javax.net.ssl,
+ javax.security.auth.callback,javax.security.sasl
+Specification-Title: AMQP
+Specification-Vendor: AMQP Working Group (www.amqp.org)
+Specification-Version: 0.9.1
