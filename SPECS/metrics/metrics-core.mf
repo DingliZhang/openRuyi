@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: com.codahale.metrics
+Bundle-Description: Counters, gauges, histograms, meters, and timers
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.html
+Bundle-ManifestVersion: 2
+Bundle-Name: Metrics Core
+Bundle-SymbolicName: io.dropwizard.metrics.core
+Bundle-Version: 4.2.37
+Export-Package: com.codahale.metrics;uses:="org.slf4j";version="4.2.37"
+Implementation-Title: Metrics Core
+Implementation-Version: 4.2.37
+Import-Package: org.slf4j;version="[1.6.0,2.0.0)"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
