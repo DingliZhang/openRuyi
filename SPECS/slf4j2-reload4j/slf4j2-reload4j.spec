@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           slf4j2-reload4j
+Version:        2.0.17
+Release:        %autorelease
+Summary:        SLF4J 2 provider for reload4j
+License:        MIT
+URL:            https://www.slf4j.org/
+VCS:            git:https://github.com/qos-ch/slf4j.git
+#!RemoteAsset:  sha256:5df6cd5ba67fe4d874e6b6a10b67431efc8c56442a4dfda0a4c814fe007cc2a9
+Source0:        https://codeload.github.com/qos-ch/slf4j/tar.gz/refs/tags/v_%{version}#/slf4j-%{version}.tar.gz
+BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j
+BuildOption(build):  -f
+
+BuildRequires:  java-devel
+BuildRequires:  maven-local
+BuildRequires:  mvn(ch.qos.reload4j:reload4j)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.slf4j:slf4j-api:2)
+
+%description
+This provider routes SLF4J 2 log messages to reload4j through the SLF4J
+service provider interface.
+
+%prep
+%autosetup -n slf4j-v_%{version}
+find . -name '*.jar' -delete
+%pom_xpath_remove pom:extensions parent
+%pom_remove_plugin :maven-source-plugin parent
+%pom_xpath_remove "pom:dependency[pom:scope='test']" parent
+%pom_xpath_remove "pom:modules/pom:module[.!='slf4j-reload4j']"
+%pom_xpath_remove "pom:dependency[pom:scope='test']" slf4j-reload4j
+%mvn_package org.slf4j:slf4j-bom __noinstall
+# The SLF4J 2 API and bridges are already built by the bootstrap package.
+%mvn_compat_version "org.slf4j:slf4j-reload4j" 2 %{version}
+
+%files -f .mfiles
+%license LICENSE.txt
+
+%changelog
+%autochangelog
