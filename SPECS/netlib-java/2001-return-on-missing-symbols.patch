@@ -1,0 +1,35 @@
+Return from JNI when a numerical routine is unavailable
+
+Status: downstream
+Upstream: https://github.com/luhenry/netlib/blob/v3.0.4/generator.py
+
+Recent LAPACK installations omit deprecated routines. ThrowNew leaves
+the exception pending and returns to C. Exit the JNI method immediately
+so the caller receives UnsupportedOperationException as intended.
+
+--- a/generator.py
++++ b/generator.py
+@@ -221,7 +221,10 @@
+     print()
+     # Print JNI function implementation
+     print("{ret} Java_dev_ludovic_netlib_{pkg}_JNI{pkgupper}_{name}K(JNIEnv *env, UNUSED jobject obj{args}) {{".format(ret=self.ret.java_type, pkg=pkg, pkgupper=pkg.upper(), name=self.name, args="".join([", " + a for arg in self.args for a in arg.java_type_and_name])))
+-    print("  if (!{name}_) (*env)->ThrowNew(env, (*env)->FindClass(env, \"java/lang/UnsupportedOperationException\"), \"symbol isn't available in native library\");".format(name=self.name))
++    print("  if (!{name}_) {{".format(name=self.name))
++    print("    (*env)->ThrowNew(env, (*env)->FindClass(env, \"java/lang/UnsupportedOperationException\"), \"symbol isn't available in native library\");")
++    print("    return 0;")
++    print("  }")
+     print("  {rettype} __ret = 0;".format(rettype=self.ret.java_type))
+     print("  jboolean __failed = FALSE;")
+     if any(len(arg.native_local) > 0 for arg in sorted(self.args, key=lambda a: a.idx)):
+@@ -271,7 +274,10 @@
+     print()
+     # Print JNI function implementation
+     print("void Java_dev_ludovic_netlib_{pkg}_JNI{pkgupper}_{name}K(JNIEnv *env, UNUSED jobject obj{args}) {{".format(pkg=pkg, pkgupper=pkg.upper(), name=self.name, args="".join([", " + a for arg in self.args for a in arg.java_type_and_name])))
+-    print("  if (!{name}_) (*env)->ThrowNew(env, (*env)->FindClass(env, \"java/lang/UnsupportedOperationException\"), \"symbol isn't available in native library\");".format(name=self.name))
++    print("  if (!{name}_) {{".format(name=self.name))
++    print("    (*env)->ThrowNew(env, (*env)->FindClass(env, \"java/lang/UnsupportedOperationException\"), \"symbol isn't available in native library\");")
++    print("    return;")
++    print("  }")
+     print("  jboolean __failed = FALSE;")
+     if any(len(arg.native_local) > 0 for arg in sorted(self.args, key=lambda a: a.idx)):
+       print("\n".join(["  " + a for a in [arg.native_local for arg in sorted(self.args, key=lambda a: a.idx)] if len(a) > 0]))
