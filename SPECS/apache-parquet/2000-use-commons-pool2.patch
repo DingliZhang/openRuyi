@@ -1,0 +1,161 @@
+Use Apache Commons Pool 2 for direct Hadoop codec pools
+
+Status: downstream adaptation to the distribution Commons Pool API
+Upstream: https://github.com/apache/parquet-java/blob/apache-parquet-1.17.1/parquet-hadoop/src/main/java/org/apache/parquet/hadoop/DirectCodecFactory.java
+
+Keep the Hadoop null result for unsupported codecs outside Pool 2, whose
+factories require non-null objects. Preserve the existing active object
+limit and keep private codec pools out of the JMX registry.
+
+--- a/parquet-hadoop/src/main/java/org/apache/parquet/hadoop/DirectCodecFactory.java
++++ b/parquet-hadoop/src/main/java/org/apache/parquet/hadoop/DirectCodecFactory.java
+@@ -28,8 +28,13 @@
+ import java.util.HashMap;
+ import java.util.Map;
+ import java.util.Objects;
+-import org.apache.commons.pool.BasePoolableObjectFactory;
+-import org.apache.commons.pool.impl.GenericObjectPool;
++import java.util.concurrent.Callable;
++import java.util.concurrent.atomic.AtomicReference;
++import org.apache.commons.pool2.BasePooledObjectFactory;
++import org.apache.commons.pool2.PooledObject;
++import org.apache.commons.pool2.impl.DefaultPooledObject;
++import org.apache.commons.pool2.impl.GenericObjectPool;
++import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
+ import org.apache.hadoop.conf.Configuration;
+ import org.apache.hadoop.io.compress.CompressionCodec;
+ import org.apache.hadoop.io.compress.Compressor;
+@@ -467,19 +472,43 @@
+
+     private final Map<CompressionCodec, CodecPool> codecs =
+         Collections.synchronizedMap(new HashMap<CompressionCodec, CodecPool>());
+-    private final Map<Class<?>, GenericObjectPool> directDePools =
+-        Collections.synchronizedMap(new HashMap<Class<?>, GenericObjectPool>());
+-    private final Map<Class<?>, GenericObjectPool> dePools =
+-        Collections.synchronizedMap(new HashMap<Class<?>, GenericObjectPool>());
+-    private final Map<Class<?>, GenericObjectPool> cPools =
+-        Collections.synchronizedMap(new HashMap<Class<?>, GenericObjectPool>());
++    private final Map<Class<?>, GenericObjectPool<Object>> directDePools =
++        Collections.synchronizedMap(new HashMap<Class<?>, GenericObjectPool<Object>>());
++    private final Map<Class<?>, GenericObjectPool<Object>> dePools =
++        Collections.synchronizedMap(new HashMap<Class<?>, GenericObjectPool<Object>>());
++    private final Map<Class<?>, GenericObjectPool<Object>> cPools =
++        Collections.synchronizedMap(new HashMap<Class<?>, GenericObjectPool<Object>>());
+
+     private DirectCodecPool() {}
+
++    private static GenericObjectPool<Object> createPool(Callable<Object> supplier) throws Exception {
++      // Hadoop codecs can signal an unsupported operation by returning null.
++      // Probe once and use the result as the first instance in the pool.
++      AtomicReference<Object> first = new AtomicReference<>(supplier.call());
++      if (first.get() == null) {
++        return null;
++      }
++      GenericObjectPoolConfig<Object> config = new GenericObjectPoolConfig<>();
++      config.setMaxTotal(Integer.MAX_VALUE);
++      config.setJmxEnabled(false);
++      return new GenericObjectPool<>(new BasePooledObjectFactory<Object>() {
++        @Override
++        public Object create() throws Exception {
++          Object instance = first.getAndSet(null);
++          return instance == null ? supplier.call() : instance;
++        }
++
++        @Override
++        public PooledObject<Object> wrap(Object instance) {
++          return new DefaultPooledObject<>(instance);
++        }
++      }, config);
++    }
++
+     public class CodecPool {
+-      private final GenericObjectPool compressorPool;
+-      private final GenericObjectPool decompressorPool;
+-      private final GenericObjectPool directDecompressorPool;
++      private final GenericObjectPool<Object> compressorPool;
++      private final GenericObjectPool<Object> decompressorPool;
++      private final GenericObjectPool<Object> directDecompressorPool;
+       private final boolean supportDirectDecompressor;
+       private static final String BYTE_BUF_IMPL_NOT_FOUND_MSG =
+           "Unable to find ByteBuffer based %s for codec %s, will use a byte array based implementation instead.";
+@@ -488,15 +517,9 @@
+         try {
+           boolean supportDirectDecompressor = DIRECT_DECOMPRESSION_CODEC_CLASS != null
+               && DIRECT_DECOMPRESSION_CODEC_CLASS.isAssignableFrom(codec.getClass());
+-          compressorPool = new GenericObjectPool(
+-              new BasePoolableObjectFactory() {
+-                public Object makeObject() throws Exception {
+-                  return codec.createCompressor();
+-                }
+-              },
+-              Integer.MAX_VALUE);
+-
+-          Object com = compressorPool.borrowObject();
++          compressorPool = createPool(codec::createCompressor);
++
++          Object com = compressorPool == null ? null : compressorPool.borrowObject();
+           if (com != null) {
+             cPools.put(com.getClass(), compressorPool);
+             compressorPool.returnObject(com);
+@@ -509,15 +532,9 @@
+             }
+           }
+
+-          decompressorPool = new GenericObjectPool(
+-              new BasePoolableObjectFactory() {
+-                public Object makeObject() throws Exception {
+-                  return codec.createDecompressor();
+-                }
+-              },
+-              Integer.MAX_VALUE);
+-
+-          Object decom = decompressorPool.borrowObject();
++          decompressorPool = createPool(codec::createDecompressor);
++
++          Object decom = decompressorPool == null ? null : decompressorPool.borrowObject();
+           if (decom != null) {
+             dePools.put(decom.getClass(), decompressorPool);
+             decompressorPool.returnObject(decom);
+@@ -531,15 +548,9 @@
+           }
+
+           if (supportDirectDecompressor) {
+-            directDecompressorPool = new GenericObjectPool(
+-                new BasePoolableObjectFactory() {
+-                  public Object makeObject() throws Exception {
+-                    return CREATE_DIRECT_DECOMPRESSOR_METHOD.invoke(codec);
+-                  }
+-                },
+-                Integer.MAX_VALUE);
+-
+-            Object ddecom = directDecompressorPool.borrowObject();
++            directDecompressorPool = createPool(() -> CREATE_DIRECT_DECOMPRESSOR_METHOD.invoke(codec));
++
++            Object ddecom = directDecompressorPool == null ? null : directDecompressorPool.borrowObject();
+             if (ddecom != null) {
+               directDePools.put(ddecom.getClass(), directDecompressorPool);
+               directDecompressorPool.returnObject(ddecom);
+@@ -599,9 +610,9 @@
+       return pools;
+     }
+
+-    private void returnToPool(Object obj, Map<Class<?>, GenericObjectPool> pools) {
++    private void returnToPool(Object obj, Map<Class<?>, GenericObjectPool<Object>> pools) {
+       try {
+-        GenericObjectPool pool = pools.get(obj.getClass());
++        GenericObjectPool<Object> pool = pools.get(obj.getClass());
+         if (pool == null) {
+           throw new IllegalStateException("Received unexpected compressor or decompressor, "
+               + "cannot be returned to any available pool: "
+@@ -620,9 +631,9 @@
+      * @return - an object from the pool
+      */
+     @SuppressWarnings("unchecked")
+-    public <T> T borrow(GenericObjectPool pool) {
++    public <T> T borrow(GenericObjectPool<Object> pool) {
+       try {
+-        return (T) pool.borrowObject();
++        return pool == null ? null : (T) pool.borrowObject();
+       } catch (Exception e) {
+         throw new ParquetCompressionCodecException(e);
+       }
