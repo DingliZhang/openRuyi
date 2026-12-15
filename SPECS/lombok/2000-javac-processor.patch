@@ -1,0 +1,187 @@
+Subject: Build the javac processor offline on current JDKs
+Upstream: https://github.com/rzwitserloot/lombok/tree/v1.18.48
+Status: Distribution-specific
+
+Use the javac APIs and compiler flags available since JDK 9 instead of
+the removed fields from JDK 6 and 7. Keep the compiler-side configuration
+diagnostics on the console. Compare SPI type mirrors via Types, and use a
+valid Filer package and relative resource path to discover services.
+Reuse the upstream Ant layout without Ivy dependency downloads, timestamps
+or the Eclipse agent manifest entries.
+
+--- a/src/core/lombok/javac/JavacAST.java
++++ b/src/core/lombok/javac/JavacAST.java
+@@ -681,7 +680,0 @@
+-			boolean hasMultipleErrors = false;
+-			for (Field field : log.getClass().getFields()) {
+-				if (field.getName().equals("multipleErrors")) {
+-					hasMultipleErrors = true;
+-				}
+-			}
+-			if (hasMultipleErrors) return new JdkBefore9(log, messager, errorCount);
+--- a/src/utils/lombok/javac/Javac.java
++++ b/src/utils/lombok/javac/Javac.java
+@@ -36,3 +35,0 @@
+-import javax.lang.model.type.NoType;
+-import javax.lang.model.type.TypeKind;
+-import javax.lang.model.type.TypeVisitor;
+@@ -469,3 +466 @@
+-		if (Javac.getJavaCompilerVersion() < 8) {
+-			return new JCNoType(((Integer) tag.value).intValue());
+-		} else {
++		{
+--- a/src/core/lombok/core/configuration/ConfigurationProblemReporter.java
++++ b/src/core/lombok/core/configuration/ConfigurationProblemReporter.java
+@@ -24 +23,0 @@
+-import lombok.eclipse.handlers.EclipseHandlerUtil;
+@@ -31,7 +29,0 @@
+-			try {
+-				// The console (System.err) is non-existent in eclipse environments, so we should try to
+-				// log into at least the error log. This isn't really the appropriate place (should go in the
+-				// relevant file instead, most people never see anything in the error log either!), but at least
+-				// there is a way to see it, vs. System.err, which is completely invisible.
+-				EclipseHandlerUtil.warning(String.format("%s (%s:%d)", problem, sourceDescription, lineNumber), null);
+-			} catch (Throwable ignore) {}
+--- a/src/delombok/lombok/delombok/PrettyPrinter.java
++++ b/src/delombok/lombok/delombok/PrettyPrinter.java
+@@ -526 +526 @@
+-		if ((tree.mods.flags & IMPLICIT_CLASS) != 0) {
++		if ((tree.mods.flags & Javac.IMPLICIT_CLASS) != 0) {
+@@ -540 +540 @@
+-		boolean isRecord = (tree.mods.flags & RECORD) != 0;
++		boolean isRecord = (tree.mods.flags & Javac.RECORD) != 0;
+@@ -592 +592 @@
+-				if ((variableDecl.mods.flags & GENERATED_MEMBER) != 0) {
++				if ((variableDecl.mods.flags & Javac.GENERATED_MEMBER) != 0) {
+@@ -632 +632 @@
+-				if ((((JCVariableDecl) member).mods.flags & GENERATED_MEMBER) != 0) continue;
++				if ((((JCVariableDecl) member).mods.flags & Javac.GENERATED_MEMBER) != 0) continue;
+@@ -848 +848 @@
+-		if (isConstructor && (tree.mods.flags & COMPACT_RECORD_CONSTRUCTOR) != 0) {
++		if (isConstructor && (tree.mods.flags & Javac.COMPACT_RECORD_CONSTRUCTOR) != 0) {
+@@ -1050,2 +1050,2 @@
+-		if ((v & SEALED) != 0) print("sealed ");
+-		if ((v & NON_SEALED) != 0) print("non-sealed "); // Yes, this is a real keyword.
++		if ((v & Javac.SEALED) != 0) print("sealed ");
++		if ((v & Javac.NON_SEALED) != 0) print("non-sealed "); // Yes, this is a real keyword.
+--- a/src/spiProcessor/lombok/spi/SpiProcessorPersistence.java
++++ b/src/spiProcessor/lombok/spi/SpiProcessorPersistence.java
+@@ -31 +30,0 @@
+-import java.text.SimpleDateFormat;
+@@ -35 +33,0 @@
+-import java.util.Date;
+@@ -37 +34,0 @@
+-import java.util.Locale;
+@@ -62 +59 @@
+-		} catch (FileNotFoundException e) {
++		} catch (FileNotFoundException | java.nio.file.NoSuchFileException e) {
+@@ -79 +76 @@
+-			} catch (FileNotFoundException e) {
++			} catch (FileNotFoundException | java.nio.file.NoSuchFileException e) {
+@@ -114,2 +111,2 @@
+-			resource = filer.createResource(StandardLocation.CLASS_OUTPUT, "META-INF", "locator.tmp");
+-		} catch (FileNotFoundException e) {
++			resource = filer.createResource(StandardLocation.CLASS_OUTPUT, "", "META-INF/locator.tmp");
++		} catch (FileNotFoundException | java.nio.file.NoSuchFileException e) {
+@@ -144 +141 @@
+-		writer.write("# " + new SimpleDateFormat("EEE, d MMM yyyy HH:mm:ss Z", Locale.US).format(new Date()) + "\n");
++
+--- a/src/spiProcessor/lombok/spi/SpiProcessor.java
++++ b/src/spiProcessor/lombok/spi/SpiProcessor.java
+@@ -215 +215 @@
+-				needed.remove(parent);
++				needed.removeIf(type -> processingEnv.getTypeUtils().isSameType(type, parent));
+--- a/src/utils/lombok/javac/PackageName.java
++++ b/src/utils/lombok/javac/PackageName.java
+@@ -24 +23,0 @@
+-import java.lang.reflect.Method;
+@@ -31,3 +29,0 @@
+-import lombok.permit.Permit;
+-
+-// Supports JDK6-9
+@@ -35 +30,0 @@
+-	private static final Method packageNameMethod = getPackageNameMethod();
+@@ -37,7 +31,0 @@
+-	private static Method getPackageNameMethod() {
+-		try {
+-			return Permit.getMethod(JCCompilationUnit.class, "getPackageName");
+-		} catch (Exception e) {
+-			return null;
+-		}
+-	}
+@@ -51,5 +39,2 @@
+-		if (packageNameMethod != null) try {
+-			Object pkg = packageNameMethod.invoke(cu);
+-			return (pkg instanceof JCFieldAccess || pkg instanceof JCIdent) ? (JCTree) pkg : null;
+-		} catch (Exception e) {}
+-		return cu.pid instanceof JCFieldAccess || cu.pid instanceof JCIdent ? cu.pid : null;
++		Object pkg = cu.getPackageName();
++		return (pkg instanceof JCFieldAccess || pkg instanceof JCIdent) ? (JCTree) pkg : null;
+--- a/src/utils/lombok/permit/Permit.java
++++ b/src/utils/lombok/permit/Permit.java
+@@ -33,3 +32,0 @@
+-import org.eclipse.jdt.internal.compiler.CompilationResult;
+-import org.eclipse.jdt.internal.compiler.ast.Annotation;
+-import org.eclipse.jdt.internal.compiler.ast.TypeReference;
+--- a/src/core/lombok/core/debug/ProblemReporter.java
++++ b/src/core/lombok/core/debug/ProblemReporter.java
+@@ -24,2 +23,0 @@
+-import java.util.concurrent.TimeUnit;
+-import java.util.concurrent.atomic.AtomicInteger;
+@@ -27,5 +24,0 @@
+-import org.eclipse.core.runtime.ILog;
+-import org.eclipse.core.runtime.IStatus;
+-import org.eclipse.core.runtime.Platform;
+-import org.eclipse.core.runtime.Status;
+-import org.osgi.framework.Bundle;
+@@ -66,5 +59 @@
+-		try {
+-			logger = new EclipseWorkspaceLogger();
+-		} catch (Throwable t) {
+-			logger = new TerminalLogger();
+-		}
++		logger = new TerminalLogger();
+--- a/buildScripts/compile.ant.xml
++++ b/buildScripts/compile.ant.xml
+@@ -30 +30 @@
+-	<target name="version" depends="ipp.setup, deps.jdk-runtime, -setup.build" description="Shows the version number" unless="lombok.version">
++	<target name="version" description="Shows the version number" unless="lombok.version">
+@@ -65 +65 @@
+-	<target name="create.spiProcessor" depends="version, -setup.build" description="Compiles the services file generating processor">
++	<target name="create.spiProcessor" description="Compiles the services file generating processor">
+@@ -77 +77 @@
+-	<target name="create.mavenEcjBootstrapAgent" depends="-setup.build" description="Compiles the Maven ECJ bootstrap agent">
++	<target name="create.mavenEcjBootstrapAgent" description="Compiles the Maven ECJ bootstrap agent">
+@@ -85,2 +84,0 @@
+-				<attribute name="Premain-Class" value="lombok.launch.MavenEcjBootstrapAgent" />
+-				<attribute name="Can-Redefine-Classes" value="true" />
+@@ -91 +89 @@
+-	<target name="compile" depends="version, deps, -setup.build, create.spiProcessor, create.mavenEcjBootstrapAgent" description="Compiles the code">
++	<target name="compile" description="Compiles the code">
+@@ -222,0 +221,2 @@
++	</target>
++	<target name="spi-metadata">
+@@ -232 +232 @@
+-	<target name="mapstruct.compile" depends="-setup.build">
++	<target name="mapstruct.compile">
+@@ -239 +239 @@
+-	<target name="-deps.unpack" depends="deps">
++	<target name="-deps.unpack">
+@@ -245 +245 @@
+-	<target name="dist" depends="version, compile, latest-changes.build, mapstruct.compile, -deps.unpack" description="Builds the 'everything' lombok.jar">
++	<target name="dist" depends="spi-metadata" description="Builds the 'everything' lombok.jar">
+@@ -248,2 +247,0 @@
+-		<tstamp><format property="release.timestamp" pattern="yyyy-MM-dd" /></tstamp>
+-		<echo file="release-timestamp.txt">${release.timestamp}</echo>
+@@ -254 +252 @@
+-			<fileset dir="." includes="README.md, LICENSE, AUTHORS, release-timestamp.txt" />
++			<fileset dir="." includes="README.md, LICENSE, AUTHORS" />
+@@ -294,3 +291,0 @@
+-				<attribute name="Premain-Class" value="lombok.launch.Agent" />
+-				<attribute name="Agent-Class" value="lombok.launch.Agent" />
+-				<attribute name="Can-Redefine-Classes" value="true" />
+@@ -302 +296,0 @@
+-		<delete file="release-timestamp.txt" />
+@@ -307 +301 @@
+-	<target name="compile.support" depends="ipp.setup, deps, -setup.build" description="Compiles code that is used solely by the build, such as website and IDE project creation">
++	<target name="compile.support" description="Compiles code that is used solely by the build, such as website and IDE project creation">
