@@ -1,0 +1,43 @@
+Subject: Support typed Version comparisons and OSGi R6 filters
+Upstream: https://github.com/apache/felix-dev/blob/org.apache.felix.utils-1.11.8/utils/src/main/java/org/apache/felix/utils/filter/FilterImpl.java
+Status: OSGi API adaptation for 1.6.0 based on Felix Utils 1.11.8.
+
+Use a typed Version comparison and provide Filter.matches as in the
+later Felix Utils implementation.
+
+--- a/src/main/java/org/apache/felix/utils/filter/FilterImpl.java
++++ b/src/main/java/org/apache/felix/utils/filter/FilterImpl.java
+@@ -178,6 +178,10 @@
+         return match0(map);
+     }
+
++    public boolean matches(Map<String, ?> map) {
++        return matchCase(map);
++    }
++
+     /**
+      * Returns this <code>Filter</code>'s filter string.
+      * <p>
+@@ -571,17 +575,18 @@
+             return compare_ObjectArray(operation, (Object[]) value1, value2);
+         }
+         if (value1 instanceof Version) {
+-            if (converted != null) {
++            if (converted instanceof Version) {
++                Version target = (Version) converted;
+                 switch (operation) {
+                     case APPROX :
+                     case EQUAL : {
+-                        return ((Version) value1).compareTo(converted) == 0;
++                        return ((Version) value1).compareTo(target) == 0;
+                     }
+                     case GREATER: {
+-                        return ((Version) value1).compareTo(converted) >= 0;
++                        return ((Version) value1).compareTo(target) >= 0;
+                     }
+                     case LESS: {
+-                        return ((Version) value1).compareTo(converted) <= 0;
++                        return ((Version) value1).compareTo(target) <= 0;
+                     }
+                 }
+             } else {
