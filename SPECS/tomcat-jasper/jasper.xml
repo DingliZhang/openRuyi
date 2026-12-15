@@ -1,0 +1,43 @@
+<!--
+  SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+  SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+  SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+
+  SPDX-License-Identifier: MulanPSL-2.0
+-->
+<project name="jasper" default="jasper">
+  <import file="build.xml"/>
+  <path id="compile.classpath" path="${jasper.classpath}"/>
+
+  <!-- DigesterFactory looks for these descriptors alongside the Servlet and JSP APIs. -->
+  <patternset id="jasper.scan">
+    <patternset refid="files.tomcat-util-scan"/>
+    <include name="javax/servlet/resources/**"/>
+    <include name="javax/servlet/jsp/resources/**"/>
+  </patternset>
+
+  <!-- Select Jasper's source closure in place of downloading server dependencies. -->
+  <target name="download-compile">
+    <copy todir="java">
+      <!-- TLS inlines protocol names from Coyote at compile time. -->
+      <fileset dir="all-sources" includes="org/apache/tomcat/util/net/Constants.java"/>
+      <fileset dir="all-sources"><patternset refid="files.tomcat-juli"/></fileset>
+      <fileset dir="all-sources"><patternset refid="files.tomcat-util"/></fileset>
+      <fileset dir="all-sources"><patternset refid="files.tomcat-api"/></fileset>
+      <fileset dir="all-sources"><patternset refid="jasper.scan"/></fileset>
+      <fileset dir="all-sources"><patternset refid="files.jasper-el"/></fileset>
+      <fileset dir="all-sources"><patternset refid="files.jasper"/></fileset>
+    </copy>
+  </target>
+
+  <target name="jasper" depends="compile,build-manifests">
+    <jarIt jarfile="${tomcat-juli.jar}" filesDir="${tomcat.classes}" filesId="files.tomcat-juli"/>
+    <jarIt jarfile="${tomcat-util.jar}" filesDir="${tomcat.classes}" filesId="files.tomcat-util"/>
+    <jarIt jarfile="${tomcat-api.jar}" filesDir="${tomcat.classes}" filesId="files.tomcat-api"/>
+    <jarIt jarfile="${tomcat-util-scan.jar}" filesDir="${tomcat.classes}" filesId="jasper.scan"/>
+    <jarIt jarfile="${jasper-el.jar}" filesDir="${tomcat.classes}" filesId="files.jasper-el"
+           meta-inf="${tomcat.manifests}/jasper-el.jar"/>
+    <jarIt jarfile="${jasper.jar}" filesDir="${tomcat.classes}" filesId="files.jasper"
+           meta-inf="${tomcat.manifests}/jasper.jar"/>
+  </target>
+</project>
