@@ -1,0 +1,89 @@
+Subject: Make the optional Aeron UDP transport unavailable without Aeron
+Upstream: https://github.com/apache/pekko/tree/v1.4.0/remote
+Status: Distribution-specific
+
+The Aeron client and driver are optional. Reject explicit UDP selection
+when the provider is omitted and keep the TCP and TLS transports intact.
+Only the Aeron sink could raise GaveUpMessageException.
+
+--- a/remote/src/main/scala/org/apache/pekko/remote/RemoteActorRefProvider.scala
++++ b/remote/src/main/scala/org/apache/pekko/remote/RemoteActorRefProvider.scala
+@@ -37,11 +37,9 @@
+ import pekko.event.LoggingAdapter
+ import pekko.pattern.pipe
+ import pekko.remote.artery.ArterySettings
+-import pekko.remote.artery.ArterySettings.AeronUpd
+ import pekko.remote.artery.ArteryTransport
+ import pekko.remote.artery.OutboundEnvelope
+ import pekko.remote.artery.SystemMessageDelivery.SystemMessageEnvelope
+-import pekko.remote.artery.aeron.ArteryAeronUdpTransport
+ import pekko.remote.artery.tcp.ArteryTcpTransport
+ import pekko.remote.serialization.ActorRefResolveThreadLocalCache
+ import pekko.serialization.Serialization
+@@ -238,9 +236,7 @@
+       remoteSettings.configureDispatcher(Props(classOf[RemotingTerminator], local.systemGuardian)),
+       "remoting-terminator")
+
+-    if (remoteSettings.Artery.Enabled && remoteSettings.Artery.Transport == AeronUpd) {
+-      checkAeronOnClassPath(system)
+-    } else if (!remoteSettings.Artery.Enabled) {
++    if (!remoteSettings.Artery.Enabled) {
+       checkNettyOnClassPath(system)
+     } // artery tcp has no dependencies
+
+@@ -257,7 +253,8 @@
+         d
+       },
+       transport = if (remoteSettings.Artery.Enabled) remoteSettings.Artery.Transport match {
+-        case ArterySettings.AeronUpd => new ArteryAeronUdpTransport(system, this)
++        case ArterySettings.AeronUpd =>
++          throw new ConfigurationException("This build of Pekko does not include the optional Aeron UDP transport")
+         case ArterySettings.Tcp      => new ArteryTcpTransport(system, this, tlsEnabled = false)
+         case ArterySettings.TlsTcp   => new ArteryTcpTransport(system, this, tlsEnabled = true)
+       }
+@@ -285,13 +282,6 @@
+       "Classic",
+       "Netty",
+       "https://pekko.apache.org/docs/pekko/current/remoting.html")
+-  }
+-
+-  private def checkAeronOnClassPath(system: ActorSystemImpl): Unit = {
+-    val arteryLink = "https://pekko.apache.org/docs/pekko/current/remoting-artery.html"
+-    // using classes that are used so will fail to compile if they get removed from Aeron
+-    checkClassOrThrow(system, "io.aeron.driver.MediaDriver", "Artery", "Aeron driver", arteryLink)
+-    checkClassOrThrow(system, "io.aeron.Aeron", "Artery", "Aeron client", arteryLink)
+   }
+
+   private def checkClassOrThrow(
+--- a/remote/src/main/scala/org/apache/pekko/remote/artery/Association.scala
++++ b/remote/src/main/scala/org/apache/pekko/remote/artery/Association.scala
+@@ -55,7 +55,6 @@
+ import pekko.remote.artery.OutboundControlJunction.OutboundControlIngress
+ import pekko.remote.artery.OutboundHandshake.HandshakeTimeoutException
+ import pekko.remote.artery.SystemMessageDelivery.ClearSystemMessageDelivery
+-import pekko.remote.artery.aeron.AeronSink.GaveUpMessageException
+ import pekko.remote.artery.compress.CompressionTable
+ import pekko.stream.AbruptTerminationException
+ import pekko.stream.KillSwitches
+@@ -1012,12 +1011,6 @@
+         val stoppedQuarantined = cause == OutboundStreamStopQuarantinedSignal ||
+           getStopReason(queueIndex).contains(OutboundStreamStopQuarantinedSignal)
+
+-        // for some cases restart unconditionally, without counting restarts
+-        val bypassRestartCounter = cause match {
+-          case _: GaveUpMessageException => true
+-          case _                         => stoppedIdle || stoppedQuarantined
+-        }
+-
+         if (queueIndex == ControlQueueIndex && !stoppedQuarantined) {
+           cause match {
+             case _: HandshakeTimeoutException => // ok, quarantine not possible without UID
+@@ -1041,7 +1034,7 @@
+             streamName,
+             remoteAddress)
+           lazyRestart()
+-        } else if (bypassRestartCounter || restartCounter.restart()) {
++        } else if (restartCounter.restart()) {
+           // ConnectException may happen repeatedly and are already logged in connectionFlowWithRestart
+           if (isConnectException)
+             log.debug("{} to [{}] failed. Restarting it. {}", streamName, remoteAddress, cause)
