@@ -89,7 +89,8 @@ sh ./build.sh -Doffline=true jars test-jar
 %mvn_install
 install -d %{buildroot}%{ant_home}/bin %{buildroot}%{ant_home}/lib %{buildroot}%{_bindir}
 install -pm 0755 src/script/ant src/script/antRun %{buildroot}%{ant_home}/bin/
-ln -rs %{buildroot}%{ant_home}/bin/ant %{buildroot}%{_bindir}/ant
+# Ant resolves relative links using the path from the caller, including /bin/ant.
+ln -s %{ant_home}/bin/ant %{buildroot}%{_bindir}/ant
 for artifact in ant ant-launcher ant-junit ant-junit4; do
     ln -rs %{buildroot}%{_javadir}/ant/"$artifact.jar" "%{buildroot}%{ant_home}/lib/$artifact.jar"
 done
