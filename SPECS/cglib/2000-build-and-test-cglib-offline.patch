@@ -1,0 +1,35 @@
+Subject: Use the distribution ASM and Maven toolchain
+Upstream: https://github.com/cglib/cglib/tree/RELEASE_3_3_0
+Status: Downstream packaging
+
+Use the maintained ASM API and open the class definition package in the
+upstream test JVM. Release signing and Javadoc are handled separately. Preserve proxy and access tests
+by selecting the class loader that can see both Java SQL and CGLIB and an
+existing package-private String method.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -55,5 +55,5 @@
+         <java.version.source>1.5</java.version.source>
+         <java.version.target>1.5</java.version.target>
+-        <asm.version>7.1</asm.version>
++        <asm.version>9.9.1</asm.version>
+         <ant.version>1.10.3</ant.version>
+         <jmh.version>1.21</jmh.version>
+@@ -129,4 +129,5 @@
+                     <version>2.21.0</version>
+                     <configuration>
++                        <argLine>--add-opens=java.base/java.lang=ALL-UNNAMED</argLine>
+                         <systemProperties>
+                             <property>
+--- a/cglib/pom.xml
++++ b/cglib/pom.xml
+@@ -31,8 +31,4 @@
+                 <groupId>org.apache.maven.plugins</groupId>
+                 <artifactId>maven-surefire-plugin</artifactId>
+-            </plugin>
+-            <plugin>
+-                <groupId>org.apache.maven.plugins</groupId>
+-                <artifactId>maven-javadoc-plugin</artifactId>
+             </plugin>
+         </plugins>
