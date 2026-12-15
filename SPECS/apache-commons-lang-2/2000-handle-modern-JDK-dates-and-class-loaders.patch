@@ -1,0 +1,56 @@
+Subject: Handle current year patterns and isolate enum loading on modular JDKs
+Upstream: https://github.com/apache/commons-lang/tree/LANG_2_6
+Status: Downstream compatibility fix
+
+SimpleDateFormat abbreviates the year only for yy. In particular, the
+Swedish short date pattern can use a single y for the full year.
+
+The application class loader no longer extends URLClassLoader. Construct
+the second loader from the enum implementation and its test fixture.
+Keep the parent null to ensure the two loaders define distinct classes.
+
+--- a/src/main/java/org/apache/commons/lang/time/FastDateFormat.java
++++ b/src/main/java/org/apache/commons/lang/time/FastDateFormat.java
+@@ -606,7 +606,7 @@
+                 rule = new TextField(Calendar.ERA, ERAs);
+                 break;
+             case 'y': // year (number)
+-                if (tokenLen >= 4) {
++                if (tokenLen != 2) {
+                     rule = selectNumberRule(Calendar.YEAR, tokenLen);
+                 } else {
+                     rule = TwoDigitYearField.INSTANCE;
+--- a/src/test/java/org/apache/commons/lang/enum/EnumTest.java
++++ b/src/test/java/org/apache/commons/lang/enum/EnumTest.java
+@@ -447,11 +447,9 @@
+         assertTrue(colorEnum.equals(colorEnum));
+         assertNotNull(ColorEnum.class.getClassLoader());
+         // set up:
+-        ClassLoader myClassLoader = EnumTest.class.getClassLoader();
+-        if (!(myClassLoader instanceof URLClassLoader)) {
+-            fail("EnumTest ClassLoader = " + (myClassLoader == null ? null : myClassLoader.getClass().getName()));
+-        }
+-        ClassLoader classLoader = URLClassLoader.newInstance( ((URLClassLoader)myClassLoader).getURLs(), null);
++        URL[] paths = { ColorEnum.class.getProtectionDomain().getCodeSource().getLocation(),
++                        Enum.class.getProtectionDomain().getCodeSource().getLocation() };
++        ClassLoader classLoader = URLClassLoader.newInstance(paths, null);
+         Object enumObjectFromOtherClassLoader = this.getColorEnum(classLoader, colorEnum.getName());
+
+         // the real test, part 1.
+--- a/src/test/java/org/apache/commons/lang/enums/EnumTest.java
++++ b/src/test/java/org/apache/commons/lang/enums/EnumTest.java
+@@ -446,11 +446,9 @@
+         assertTrue(colorEnum.equals(colorEnum));
+         assertNotNull(ColorEnum.class.getClassLoader());
+         // set up:
+-        ClassLoader myClassLoader = EnumTest.class.getClassLoader();
+-        if (!(myClassLoader instanceof URLClassLoader)) {
+-            fail("EnumTest ClassLoader = " + (myClassLoader == null ? null : myClassLoader.getClass().getName()));
+-        }
+-        ClassLoader classLoader = URLClassLoader.newInstance( ((URLClassLoader)myClassLoader).getURLs(), null);
++        URL[] paths = { ColorEnum.class.getProtectionDomain().getCodeSource().getLocation(),
++                        Enum.class.getProtectionDomain().getCodeSource().getLocation() };
++        ClassLoader classLoader = URLClassLoader.newInstance(paths, null);
+         Object enumObjectFromOtherClassLoader = this.getColorEnum(classLoader, colorEnum.getName());
+
+         // the real test, part 1.
