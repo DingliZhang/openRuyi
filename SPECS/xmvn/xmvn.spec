@@ -23,6 +23,8 @@ Source0:        https://github.com/fedora-java/xmvn/releases/download/%{version}
 Source1:        https://archive.apache.org/dist/maven/maven-3/%{maven_version}/source/apache-maven-%{maven_version}-src.tar.gz
 # Resolve extension lifecycles in each Maven project realm.
 Patch0:         2000-Look-up-lifecycles-in-the-project-realm.patch
+# Maven Resolver 2 can deliver workspace results from parallel collector threads.
+Patch1:         2001-synchronize-workspace-resolutions.patch
 BuildArch:      noarch
 
 %if %{with bootstrap}
