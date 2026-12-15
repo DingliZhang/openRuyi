@@ -1,0 +1,29 @@
+Subject: Use the JDK 9+ cleaner and support the 64-bit buffer size on recent JDKs
+Upstream: https://github.com/EsotericSoftware/kryo/tree/kryo-parent-4.0.3
+Status: Compatibility changes for Kryo 4.0.3 on recent JDKs.
+
+--- a/src/com/esotericsoftware/kryo/util/UnsafeUtil.java
++++ b/src/com/esotericsoftware/kryo/util/UnsafeUtil.java
+@@ -31 +30,0 @@
+-import sun.misc.Cleaner;
+@@ -33 +31,0 @@
+-import sun.nio.ch.DirectBuffer;
+@@ -98 +96,5 @@
+-			directByteBufferConstr = buf.getClass().getDeclaredConstructor(long.class, int.class, Object.class);
++			try {
++				directByteBufferConstr = buf.getClass().getDeclaredConstructor(long.class, long.class);
++			} catch (NoSuchMethodException oldJdk) {
++				directByteBufferConstr = buf.getClass().getDeclaredConstructor(long.class, int.class);
++			}
+@@ -147 +149 @@
+-			return directByteBufferConstr.newInstance(address, size, null);
++			return directByteBufferConstr.newInstance(address, size);
+@@ -159,3 +161,5 @@
+-			Object cleaner = ((DirectBuffer)niobuffer).cleaner();
+-			if (cleaner != null) ((Cleaner)cleaner).clean();
+-			niobuffer = null;
++			try {
++				_unsafe.invokeCleaner(niobuffer);
++			} catch (IllegalArgumentException view) {
++				// Slices and duplicates do not own the backing memory.
++			}
