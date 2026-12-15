@@ -1,0 +1,76 @@
+Subject: Use the system JLine and Jansi 2 APIs
+Upstream: https://github.com/apache/groovy/tree/GROOVY_2_4_21
+Status: Distribution-specific
+
+Jansi 2 no longer provides AnsiRenderWriter. Use the PrintWriter fallback
+from Groovy 3 and delegate ANSI stripping to JLine as in the original
+ConsoleReader implementation. Call the static renderer directly since its
+constructor is private in Jansi 2.
+
+--- a/src/main/org/codehaus/groovy/tools/shell/IO.java
++++ b/src/main/org/codehaus/groovy/tools/shell/IO.java
+@@ -19,7 +19,6 @@
+ package org.codehaus.groovy.tools.shell;
+
+ import org.codehaus.groovy.tools.shell.util.Preferences;
+-import org.fusesource.jansi.AnsiRenderWriter;
+
+ import java.io.Closeable;
+ import java.io.IOException;
+@@ -67,8 +66,8 @@
+         this.errorStream = errorStream;
+
+         this.in = new InputStreamReader(inputStream);
+-        this.out = new AnsiRenderWriter(outputStream, true);
+-        this.err = new AnsiRenderWriter(errorStream, true);
++        this.out = new PrintWriter(outputStream, true);
++        this.err = new PrintWriter(errorStream, true);
+     }
+
+     /**
+--- a/subprojects/groovy-groovysh/src/main/groovy/org/codehaus/groovy/tools/shell/util/JAnsiHelper.groovy
++++ b/subprojects/groovy-groovysh/src/main/groovy/org/codehaus/groovy/tools/shell/util/JAnsiHelper.groovy
+@@ -19,7 +19,6 @@
+ package org.codehaus.groovy.tools.shell.util
+
+ import groovy.transform.CompileStatic
+-import org.fusesource.jansi.AnsiOutputStream
+
+ @CompileStatic
+ class JAnsiHelper {
+@@ -29,14 +28,6 @@
+      */
+     static CharSequence stripAnsi(final CharSequence str) {
+         if (str == null) return ''
+-        try {
+-            ByteArrayOutputStream baos = new ByteArrayOutputStream()
+-            AnsiOutputStream aos = new AnsiOutputStream(baos)
+-            aos.write(str.toString().bytes)
+-            aos.flush()
+-            return baos.toString()
+-        } catch (IOException e) {
+-            return str
+-        }
++        return jline.internal.Ansi.stripAnsi(str.toString())
+     }
+ }
+--- a/subprojects/groovy-groovysh/src/main/groovy/org/codehaus/groovy/tools/shell/Groovysh.groovy
++++ b/subprojects/groovy-groovysh/src/main/groovy/org/codehaus/groovy/tools/shell/Groovysh.groovy
+@@ -294,8 +294,6 @@
+     // Prompt
+     //
+
+-    private final AnsiRenderer prompt = new AnsiRenderer()
+-
+     /*
+         Builds the command prompt name in 1 of 3 ways:
+            1.  Checks the groovysh.prompt property passed into groovysh script.   -Dgroovysh.prompt="hello"
+@@ -351,7 +349,7 @@
+     }
+
+     public String renderPrompt() {
+-        return prompt.render( buildPrompt() )
++        return AnsiRenderer.render(buildPrompt())
+     }
+
+     /**
