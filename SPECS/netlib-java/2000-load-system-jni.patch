@@ -1,0 +1,142 @@
+Load the distribution Netlib JNI libraries
+
+Status: downstream packaging
+Upstream: https://github.com/luhenry/netlib/tree/v3.0.4
+
+The package installs one set of JNI bridges in the system library path.
+Avoid extracting executables from a multi-architecture JAR at runtime.
+The native backend search and Java fallback are unchanged.
+
+--- a/blas/src/main/java/dev/ludovic/netlib/blas/JNIBLAS.java
++++ b/blas/src/main/java/dev/ludovic/netlib/blas/JNIBLAS.java
+@@ -25,40 +25,12 @@
+
+ package dev.ludovic.netlib.blas;
+
+-import java.io.InputStream;
+-import java.io.IOException;
+-import java.nio.file.Files;
+-import java.nio.file.Path;
+-import java.nio.file.StandardCopyOption;
+-import java.nio.file.attribute.PosixFilePermissions;
+-
+ final class JNIBLAS extends AbstractBLAS implements NativeBLAS {
+
+   private static final JNIBLAS instance = new JNIBLAS();
+
+   protected JNIBLAS() {
+-    String osName = System.getProperty("os.name");
+-    if (osName == null || osName.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-    String osArch = System.getProperty("os.arch");
+-    if (osArch == null || osArch.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-
+-    Path temp;
+-    try (InputStream resource = this.getClass().getClassLoader().getResourceAsStream(
+-            String.format("resources/native/%s-%s/libnetlibblasjni.so", osName, osArch))) {
+-      assert resource != null;
+-      Files.copy(resource, temp = Files.createTempFile("libnetlibblasjni.so", "",
+-                                    PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwxr-x---"))),
+-                  StandardCopyOption.REPLACE_EXISTING);
+-      temp.toFile().deleteOnExit();
+-    } catch (IOException e) {
+-      throw new RuntimeException("Unable to load native implementation", e);
+-    }
+-
+-    System.load(temp.toString());
++    System.loadLibrary("netlibblasjni");
+   }
+
+   public static NativeBLAS getInstance() {
+--- a/lapack/src/main/java/dev/ludovic/netlib/lapack/JNILAPACK.java
++++ b/lapack/src/main/java/dev/ludovic/netlib/lapack/JNILAPACK.java
+@@ -25,40 +25,13 @@
+
+ package dev.ludovic.netlib.lapack;
+
+-import java.io.InputStream;
+-import java.io.IOException;
+-import java.nio.file.Files;
+-import java.nio.file.Path;
+-import java.nio.file.StandardCopyOption;
+-import java.nio.file.attribute.PosixFilePermissions;
+-
+ final class JNILAPACK extends AbstractLAPACK implements NativeLAPACK {
+
+   private static final JNILAPACK instance = new JNILAPACK();
+
+   protected JNILAPACK() {
+-    String osName = System.getProperty("os.name");
+-    if (osName == null || osName.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-    String osArch = System.getProperty("os.arch");
+-    if (osArch == null || osArch.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-
+-    Path temp;
+-    try (InputStream resource = this.getClass().getClassLoader().getResourceAsStream(
+-            String.format("resources/native/%s-%s/libnetliblapackjni.so", osName, osArch))) {
+-      assert resource != null;
+-      Files.copy(resource, temp = Files.createTempFile("libnetliblapackjni.so", "",
+-                                    PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwxr-x---"))),
+-                  StandardCopyOption.REPLACE_EXISTING);
+-      temp.toFile().deleteOnExit();
+-    } catch (IOException e) {
+-      throw new RuntimeException("Unable to load native implementation", e);
+-    }
+-
+-    System.load(temp.toString());}
++    System.loadLibrary("netliblapackjni");
++  }
+
+   public static NativeLAPACK getInstance() {
+     return instance;
+--- a/arpack/src/main/java/dev/ludovic/netlib/arpack/JNIARPACK.java
++++ b/arpack/src/main/java/dev/ludovic/netlib/arpack/JNIARPACK.java
+@@ -25,40 +25,12 @@
+
+ package dev.ludovic.netlib.arpack;
+
+-import java.io.InputStream;
+-import java.io.IOException;
+-import java.nio.file.Files;
+-import java.nio.file.Path;
+-import java.nio.file.StandardCopyOption;
+-import java.nio.file.attribute.PosixFilePermissions;
+-
+ final class JNIARPACK extends AbstractARPACK implements NativeARPACK {
+
+   private static final JNIARPACK instance = new JNIARPACK();
+
+   protected JNIARPACK() {
+-    String osName = System.getProperty("os.name");
+-    if (osName == null || osName.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-    String osArch = System.getProperty("os.arch");
+-    if (osArch == null || osArch.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-
+-    Path temp;
+-    try (InputStream resource = this.getClass().getClassLoader().getResourceAsStream(
+-            String.format("resources/native/%s-%s/libnetlibarpackjni.so", osName, osArch))) {
+-      assert resource != null;
+-      Files.copy(resource, temp = Files.createTempFile("libnetlibarpackjni.so", "",
+-                                    PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwxr-x---"))),
+-                  StandardCopyOption.REPLACE_EXISTING);
+-      temp.toFile().deleteOnExit();
+-    } catch (IOException e) {
+-      throw new RuntimeException("Unable to load native implementation", e);
+-    }
+-
+-    System.load(temp.toString());
++    System.loadLibrary("netlibarpackjni");
+   }
+
+   public static NativeARPACK getInstance() {
