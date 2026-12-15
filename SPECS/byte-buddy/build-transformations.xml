@@ -1,0 +1,33 @@
+<!--
+  SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+  SPDX-License-Identifier: MulanPSL-2.0
+-->
+<executions>
+  <execution>
+    <id>apply-byte-buddy-release-transformations</id>
+    <phase>process-classes</phase>
+    <goals><goal>run</goal></goals>
+    <configuration>
+      <target>
+        <mkdir dir="${project.build.directory}/release-transformers"/>
+        <javac srcdir="${project.basedir}/release-tools"
+               destdir="${project.build.directory}/release-transformers"
+               release="8" includeantruntime="false">
+          <classpath>
+            <pathelement location="${project.build.outputDirectory}"/>
+            <path refid="maven.compile.classpath"/>
+          </classpath>
+        </javac>
+        <java classname="org.openruyi.bytebuddy.BuildTransformations"
+              fork="true" failonerror="true">
+          <arg value="${project.build.outputDirectory}"/>
+          <classpath>
+            <pathelement location="${project.build.directory}/release-transformers"/>
+            <pathelement location="${project.build.outputDirectory}"/>
+            <path refid="maven.compile.classpath"/>
+          </classpath>
+        </java>
+      </target>
+    </configuration>
+  </execution>
+</executions>
