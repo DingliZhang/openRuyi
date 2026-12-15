@@ -3,6 +3,9 @@ From: Dingli Zhang <dingli@iscas.ac.cn>
 Date: Wed, 2 Dec 2026 09:40:06 +0800
 Subject: [PATCH] Fall back to dynamic symbols for unusable ELF symbol tables
 
+Upstream: https://github.com/async-profiler/async-profiler/tree/v4.6
+Status: ELF symbol lookup fix carried by openRuyi for async-profiler 4.6.
+
 ---
  Makefile                    |  3 +++
  src/symbols_linux.cpp       | 19 ++++++++++++-------
