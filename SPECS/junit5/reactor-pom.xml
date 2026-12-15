@@ -1,0 +1,24 @@
+<!-- SPDX-License-Identifier: MulanPSL-2.0 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.openruyi.build</groupId>
+  <artifactId>junit5-reactor</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>junit-platform-commons</module>
+    <module>junit-platform-engine</module>
+    <module>junit-platform-launcher</module>
+    <module>junit-platform-suite-api</module>
+    <module>junit-platform-suite-commons</module>
+    <module>junit-platform-suite-engine</module>
+    <module>junit-platform-suite</module>
+    <module>junit-platform-runner</module>
+    <module>junit-jupiter-api</module>
+    <module>junit-jupiter-engine</module>
+    <module>junit-jupiter-params</module>
+    <module>junit-jupiter-migrationsupport</module>
+    <module>junit-vintage-engine</module>
+    <module>junit-jupiter</module>
+  </modules>
+</project>
