@@ -12,9 +12,10 @@
 Name:           rpm-config-openruyi
 Version:        20251216
 Release:        %autorelease
-Summary:        specific RPM configuration files
+Summary:        RPM configuration files and build macros for openRuyi
 License:        GPL-2.0-or-later
 URL:            https://git.openruyi.cn/openruyi/openruyi-repo
+VCS:            git:https://github.com/openRuyi-Project/openRuyi.git
 BuildArch:      noarch
 
 #!BuildIgnore:  rpm-config-openruyi
@@ -25,6 +26,7 @@ Provides:       rpm-config
 Requires:       rpm
 
 %sourcelist
+COPYING
 brp-openruyi
 firmware.attr
 firmware.prov
@@ -41,6 +43,7 @@ macros.buildsystem
 macros.buildsystem.waf
 macros.completions
 macros.ldconfig
+macros.maven
 macros.sbat
 macros.vendor
 macros.vpath
@@ -67,6 +70,7 @@ install -p -m 755 -t %{buildroot}%{_rpmconfigdir}/ *.prov
 install -p -m 644 -t %{buildroot}%{_rpmconfigdir}/macros.d macros.*
 
 %files
+%license COPYING
 %dir %{_rpmconfigdir}/openruyi/
 %{_rpmconfigdir}/openruyi/macros
 %{_rpmconfigdir}/openruyi/rpmrc
