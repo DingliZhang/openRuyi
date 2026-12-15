@@ -1,0 +1,22 @@
+<!--
+SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+
+SPDX-License-Identifier: MulanPSL-2.0
+-->
+<executions>
+  <execution>
+    <id>copy-mock-method-dispatcher</id>
+    <phase>process-classes</phase>
+    <goals>
+      <goal>run</goal>
+    </goals>
+    <configuration>
+      <target>
+        <copy file="${project.build.outputDirectory}/org/mockito/internal/creation/bytebuddy/inject/MockMethodDispatcher.class"
+              tofile="${project.build.outputDirectory}/org/mockito/internal/creation/bytebuddy/inject/MockMethodDispatcher.raw" />
+      </target>
+    </configuration>
+  </execution>
+</executions>
