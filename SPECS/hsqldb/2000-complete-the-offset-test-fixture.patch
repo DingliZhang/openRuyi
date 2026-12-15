@@ -1,0 +1,31 @@
+Subject: Supply the missing time table for the OFFSET regression test
+Upstream: https://github.com/ryenus/hsqldb/commit/602f27d303d848765d33ca5ffe324c2870d704d9
+Status: Local fixture completion for the query added by the referenced commit.
+
+Commit 602f27d303d848765d33ca5ffe324c2870d704d9 added the SELECT without
+creating TEST_DATE_TABLE. Give the test a row before and after the expected
+range. Enable the harness's existing fail-fast mode so a query failure reaches
+JUnit instead of only being printed to standard output.
+
+--- a/test-src/org/hsqldb/jdbc/scripted/TestSelfScriptsTest.java
++++ b/test-src/org/hsqldb/jdbc/scripted/TestSelfScriptsTest.java
+@@ -81,4 +81,5 @@
+     @Override
+     public void run(final TestResult result) {
++        TestUtil.setAbortOnErr(true);
+         testResult = result;
+         super.run(result);
+--- a/testrun/hsqldb/TestSelfCreate.txt
++++ b/testrun/hsqldb/TestSelfCreate.txt
+@@ -167,7 +167,11 @@
+ -- SHUTDOWN is necessary for test1
+
++CREATE MEMORY TABLE TEST_DATE_TABLE (TEST_TIME TIME PRIMARY KEY);
++INSERT INTO TEST_DATE_TABLE VALUES
++ (TIME '17:00:00'), (TIME '17:10:00'), (TIME '17:20:00'), (TIME '17:30:00');
+ /*r
+  17:20:00
+ */SELECT TEST_TIME FROM TEST_DATE_TABLE LIMIT 1 OFFSET 2
++DROP TABLE TEST_DATE_TABLE;
+
+ SHUTDOWN IMMEDIATELY;
