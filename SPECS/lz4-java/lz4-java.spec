@@ -35,7 +35,7 @@ BuildOption(build):  --
 BuildOption(build):  -Darch.id=%{jvm_arch}
 
 BuildRequires:  gcc
-BuildRequires:  java-17-openjdk-devel
+BuildRequires:  java-devel
 BuildRequires:  lz4
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
@@ -66,11 +66,10 @@ find .mvn -maxdepth 1 -name extensions.xml -delete
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 
-# Compile the Java 7 library with javac 17 and use the default JDK for JNI.
-compiler="//pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:executions/pom:execution"
-%pom_xpath_remove "$compiler[pom:id='default-compile']/pom:configuration/pom:jdkToolchain"
-%pom_xpath_inject "$compiler[pom:id='default-compile']/pom:configuration" \
-    '<executable>%{_libdir}/jvm/java-17-openjdk/bin/javac</executable>'
+# The Unsafe implementation needs the system JDK's internal API.
+%pom_xpath_set pom:properties/pom:maven.compiler.source 8
+%pom_xpath_set pom:properties/pom:maven.compiler.target 8
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:executions/pom:execution[pom:id='default-compile']/pom:configuration/pom:jdkToolchain"
 
 cp -p %{SOURCE2} bundle.mf
 %pom_xpath_set "//pom:plugin[pom:artifactId='maven-jar-plugin']/pom:configuration/pom:archive/pom:manifestFile" bundle.mf
