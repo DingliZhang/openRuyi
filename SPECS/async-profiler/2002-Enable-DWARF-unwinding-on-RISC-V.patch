@@ -3,6 +3,9 @@ From: Dingli Zhang <dingli@iscas.ac.cn>
 Date: Wed, 2 Sep 2026 11:13:04 +0800
 Subject: [PATCH] Enable DWARF unwinding on RISC-V
 
+Upstream: https://github.com/async-profiler/async-profiler/tree/v4.6
+Status: RISC-V DWARF unwinding support carried by openRuyi for 4.6.
+
 ---
  src/dwarf.cpp |  2 +-
  src/dwarf.h   | 20 +++++++++++++++++++-

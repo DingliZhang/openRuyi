@@ -3,6 +3,9 @@ From: Dingli Zhang <dingli@iscas.ac.cn>
 Date: Tue, 1 Sep 2026 19:50:08 +0800
 Subject: [PATCH] Fix VMStructs stack walking on RISC-V
 
+Upstream: https://github.com/async-profiler/async-profiler/tree/v4.6
+Status: RISC-V HotSpot stack walking support carried by openRuyi for 4.6.
+
 ---
  src/arch.h                 |  20 ++++-
  src/dwarf.cpp              |   2 +-
