@@ -1,9 +1,9 @@
 Subject: Use the JDK 9+ cleaner and support the 64-bit buffer size on recent JDKs
 Upstream: https://github.com/EsotericSoftware/kryo/tree/kryo-parent-4.0.3
-Status: Compatibility changes for the bundled Kryo 4.0.3 sources on recent JDKs.
+Status: Compatibility changes for Kryo 4.0.3 on recent JDKs.
 
---- a/compat/src/com/esotericsoftware/kryo/util/UnsafeUtil.java
-+++ b/compat/src/com/esotericsoftware/kryo/util/UnsafeUtil.java
+--- a/src/com/esotericsoftware/kryo/util/UnsafeUtil.java
++++ b/src/com/esotericsoftware/kryo/util/UnsafeUtil.java
 @@ -31 +30,0 @@
 -import sun.misc.Cleaner;
 @@ -33 +31,0 @@
