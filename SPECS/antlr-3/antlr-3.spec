@@ -76,7 +76,7 @@ License:        BSD-3-Clause AND ANTLR-PD
 Self-contained ANTLR tool archives with the upstream shaded classifiers.
 
 %prep
-%autosetup -n antlr3-%{version} -a 1 -p1
+%autosetup -n antlr3-%{antlr_version} -a 1 -p1
 mv stringtemplate4-ST4-%{st_version} ST4
 %pom_xpath_inject pom:project/pom:modules '<module>ST4</module>'
 %pom_xpath_set pom:properties/pom:st4.version %{st_version}
