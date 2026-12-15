@@ -1,0 +1,17 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: org.mockito.junit.jupiter
+Bundle-ManifestVersion: 2
+Bundle-Name: Mockito Extension Library for JUnit 5.
+Bundle-SymbolicName: org.mockito.junit-jupiter
+Bundle-Version: 4.11.0
+Export-Package: org.mockito.junit.jupiter;version="4.11.0";uses:="org.
+ junit.jupiter.api.extension,org.mockito.quality"
+Import-Package: org.junit.jupiter.api.extension;version="[5.9,6)",org.
+ junit.platform.commons.support;version="[1.9,2)",org.mockito;version=
+ "[4.11,5)",org.mockito.internal.configuration;version="[4.11,5)";stat
+ us=INTERNAL,org.mockito.internal.configuration.plugins;version="[4.11
+ ,5)";status=INTERNAL,org.mockito.internal.session;version="[4.11,5)";
+ status=INTERNAL,org.mockito.internal.util;version="[4.11,5)";status=I
+ NTERNAL,org.mockito.plugins;version="[4.11,5)",org.mockito.quality;ve
+ rsion="[4.11,5)",org.mockito.session;version="[4.11,5)"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
