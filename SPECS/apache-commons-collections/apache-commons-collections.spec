@@ -4,9 +4,10 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global srcname commons-collections
 %global collections4_version 4.4
 
-Name:           commons-collections
+Name:           apache-commons-collections
 Version:        3.2.2
 Release:        %autorelease
 Summary:        Apache Commons Collections 3
@@ -14,9 +15,12 @@ License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-collections/
 VCS:            git:https://github.com/apache/commons-collections.git
 #!RemoteAsset:  sha256:070d94fe77969d8949bd129a618e6a7bee6b83b5b5db3ef3f983395a5428b914
-Source0:        https://archive.apache.org/dist/commons/collections/source/%{name}-%{version}-src.tar.gz
+Source0:        https://archive.apache.org/dist/commons/collections/source/%{srcname}-%{version}-src.tar.gz
 #!RemoteAsset:  sha256:2af935fa71a47c3bcd43ae8fb49526ca2035ae027bfeb758d16fee2d8b010a60
-Source1:        https://archive.apache.org/dist/commons/collections/source/%{name}4-%{collections4_version}-src.tar.gz
+Source1:        https://archive.apache.org/dist/commons/collections/source/%{srcname}4-%{collections4_version}-src.tar.gz
+# Adapt two-argument remove methods to Java 8's Map interface.
+# https://src.fedoraproject.org/rpms/apache-commons-collections/blob/rawhide/f/0001-Port-to-Java-8.patch
+Patch0:         2000-port-commons-collections-to-java-8.patch
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -28,7 +32,7 @@ BuildOption(build):  --
 BuildOption(build):  -P-jacoco,-animal-sniffer
 BuildOption(build):  -DbuildNumber.skip=true
 
-BuildRequires:  java-17-openjdk-devel
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
 BuildRequires:  mvn(org.apache.commons:commons-parent:pom:39)
@@ -37,24 +41,29 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 
+Provides:       commons-collections = %{version}-%{release}
+Obsoletes:      commons-collections < 3.2.3
+
 %description
 Apache Commons Collections 3 extends the Java Collections Framework
 with additional collection types and algorithms.
 
 %global collections_version %{version}
 
-%package -n commons-collections4
+%package -n %{name}4
 Version:        %{collections4_version}
 Summary:        Apache Commons Collections 4
+Provides:       commons-collections4 = %{collections4_version}-%{release}
+Obsoletes:      commons-collections4 < 4.5
 
-%description -n commons-collections4
+%description -n %{name}4
 The generic collection types and utilities in the
 org.apache.commons.collections4 namespace.
 
 %prep
-%autosetup -c -a 1
-mv %{name}-%{collections_version}-src collections3
-mv %{name}4-%{collections4_version}-src collections4
+%autosetup -c -a 1 -N
+mv %{srcname}-%{collections_version}-src collections3
+mv %{srcname}4-%{collections4_version}-src collections4
 cat > pom.xml <<'EOF'
 <project>
   <modelVersion>4.0.0</modelVersion>
@@ -69,18 +78,17 @@ cat > pom.xml <<'EOF'
 </project>
 EOF
 
-# Only the legacy API targets Java 7, which the default javac no longer supports.
 pushd collections3
+%autopatch -p1
 %pom_remove_plugin :maven-antrun-plugin
-%pom_xpath_set pom:maven.compile.source 7
-%pom_xpath_set pom:maven.compile.target 7
+# Compile both APIs for Java 8 with the system JDK.
+%pom_xpath_set pom:maven.compile.source 8
+%pom_xpath_set pom:maven.compile.target 8
 %pom_xpath_inject pom:properties '
-  <maven.compiler.release>7</maven.compiler.release>
-  <maven.compiler.source>7</maven.compiler.source>
-  <maven.compiler.target>7</maven.compiler.target>
-  <implementation.build>${project.version}</implementation.build>
-  <commons.compiler.fork>true</commons.compiler.fork>
-  <commons.compiler.javac>%{_jvmdir}/java-17-openjdk/bin/javac</commons.compiler.javac>'
+  <maven.compiler.release>8</maven.compiler.release>
+  <maven.compiler.source>8</maven.compiler.source>
+  <maven.compiler.target>8</maven.compiler.target>
+  <implementation.build>${project.version}</implementation.build>'
 %pom_add_plugin :maven-antrun-plugin . \
     '<executions><execution><id>javadoc.resources</id><phase>none</phase></execution></executions>'
 popd
@@ -143,6 +151,8 @@ Import-Package: org.w3c.dom
 EOF
 
 %mvn_package :collections-build __noinstall
+%mvn_file :commons-collections:jar:: commons-collections/commons-collections
+%mvn_file :commons-collections:pom: commons-collections/commons-collections
 %mvn_package :commons-collections4 core4
 %mvn_file :commons-collections4:jar:: commons-collections4/commons-collections4
 %mvn_file :commons-collections4:pom: commons-collections4/commons-collections4
@@ -152,7 +162,7 @@ sed -i 's/\r$//' collections4/RELEASE-NOTES.txt
 %files -f .mfiles
 %license collections3/LICENSE.txt collections3/NOTICE.txt
 
-%files -n commons-collections4 -f .mfiles-core4
+%files -n %{name}4 -f .mfiles-core4
 %doc collections4/README.md collections4/RELEASE-NOTES.txt
 %license collections4/LICENSE.txt collections4/NOTICE.txt
 
