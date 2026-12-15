@@ -1,0 +1,31 @@
+Subject: Adapt the Maven 3 metadata bridge to Resolver 2
+Upstream: https://github.com/apache/maven-artifact-transfer/tree/maven-artifact-transfer-0.13.1
+Status: Downstream compatibility
+
+Resolver 2 requires Metadata.getPath(). Preserve the absence of a local
+file on unresolved metadata and convert the file when one is available.
+
+--- a/src/main/java/org/apache/maven/shared/transfer/metadata/internal/Maven31MetadataBridge.java
++++ b/src/main/java/org/apache/maven/shared/transfer/metadata/internal/Maven31MetadataBridge.java
+@@ -20,6 +20,7 @@
+  */
+
+ import java.io.File;
++import java.nio.file.Path;
+ import java.util.Map;
+
+ import org.apache.maven.artifact.metadata.ArtifactMetadata;
+@@ -76,6 +77,13 @@
+     }
+     
+     @Override
++    public Path getPath()
++    {
++        File file = getFile();
++        return file == null ? null : file.toPath();
++    }
++
++    @Override
+     public Nature getNature()
+     {
+         if ( metadata instanceof RepositoryMetadata )
