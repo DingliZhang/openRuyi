@@ -30,8 +30,6 @@ BuildRequires:  mvn(org.apache:apache:pom:33)
 Requires:       javapackages-filesystem
 Requires:       mvn(org.apache:apache:pom:23)
 Requires:       mvn(org.apache:apache:pom:33)
-Obsoletes:      velocity-master-4 < 5
-Obsoletes:      velocity-master-7 < 8
 
 %description
 Apache Velocity components inherit these parent POMs. The two releases

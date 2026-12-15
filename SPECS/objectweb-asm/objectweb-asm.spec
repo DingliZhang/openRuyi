@@ -45,7 +45,6 @@ BuildRequires:  maven-local
 %endif
 BuildRequires:  mvn(org.ow2:ow2:pom:)
 Requires:       mvn(org.ow2:ow2:pom:)
-Obsoletes:      objectweb-asm-9.10 < 9.11
 
 %description
 ASM manipulates and analyzes Java class files. This package includes the

@@ -67,14 +67,6 @@ Requires:       mvn(org.junit:junit-bom:pom:5.13.1)
 Requires:       mvn(org.junit:junit-bom:pom:5.14.2)
 Requires:       mvn(org.junit:junit-bom:pom:5.14.4)
 
-Obsoletes:      maven-parent-24 < 25
-Obsoletes:      maven-parent-34 < 35
-Obsoletes:      maven-parent-37 < 38
-Obsoletes:      maven-parent-39 < 40
-Obsoletes:      maven-parent-40 < 41
-Obsoletes:      maven-parent-41 < 42
-Obsoletes:      maven-parent-47 < 48
-
 %description
 Apache Maven parent POMs for plugins, shared components, extensions,
 skins, resource bundles, Doxia tools and documentation.

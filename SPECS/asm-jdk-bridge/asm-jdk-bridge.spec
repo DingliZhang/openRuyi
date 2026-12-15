@@ -24,7 +24,6 @@ BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-util)
-Obsoletes:      asm-jdk-bridge-0.0.13 < 0.0.14
 
 %description
 ASM JDK Bridge implements adapters that translate between ASM visitors and

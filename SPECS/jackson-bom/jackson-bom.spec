@@ -30,7 +30,6 @@ BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.1)
 Requires:       javapackages-filesystem
 Requires:       mvn(com.fasterxml.jackson:jackson-parent:pom:2.16)
 Requires:       mvn(com.fasterxml.jackson:jackson-parent:pom:)
-Obsoletes:      jackson-bom-2.16.1 < 2.17
 
 %description
 The Jackson bill of materials defines compatible versions for FasterXML's
@@ -40,7 +39,6 @@ Jackson components. It can be imported by applications that use Jackson.
 Summary:        Maven base POMs for Jackson components
 Requires:       %{name} = %{version}-%{release}
 Requires:       mvn(org.junit:junit-bom:pom:5.14.1)
-Obsoletes:      jackson-bom-2.16.1-base < 2.17
 
 %description base
 The Jackson base POM supplies common build and dependency configuration for

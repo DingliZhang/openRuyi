@@ -4,7 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-
 Name:           commons-parent
 Version:        65
 Release:        %autorelease
@@ -40,9 +39,6 @@ Requires:       mvn(org.apache:apache:pom:16)
 Requires:       mvn(org.apache:apache:pom:21)
 Requires:       mvn(org.apache:apache:pom:31)
 Requires:       mvn(org.junit:junit-bom:pom:5.10.1)
-
-Obsoletes:      commons-parent-39 < 40
-Obsoletes:      commons-parent-65 < 66
 
 %description
 Apache Commons libraries inherit build settings from these parent POMs.

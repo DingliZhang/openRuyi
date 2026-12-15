@@ -66,18 +66,6 @@ BuildRequires:  unzip
 Requires:       java-headless
 Requires:       javapackages-filesystem
 
-Obsoletes:      apache-parent-14 < 15
-Obsoletes:      apache-parent-16 < 17
-Obsoletes:      apache-parent-21 < 22
-Obsoletes:      apache-parent-23 < 24
-Obsoletes:      apache-parent-27 < 28
-Obsoletes:      apache-parent-29 < 30
-Obsoletes:      apache-parent-30 < 31
-Obsoletes:      apache-parent-31 < 32
-Obsoletes:      apache-parent-33 < 34
-Obsoletes:      apache-parent-35 < 36
-Obsoletes:      apache-parent-37 < 38
-
 %description
 Apache projects inherit Maven build settings from these parent POMs.
 Each project selects the parent version specified in its own POM.

@@ -44,13 +44,6 @@ BuildSystem:    maven
 
 BuildRequires:  maven-local
 
-Obsoletes:      junit-bom-5.9.3 < 5.9.4
-Obsoletes:      junit-bom-5.10.1 < 5.10.2
-Obsoletes:      junit-bom-5.10.2 < 5.10.3
-Obsoletes:      junit-bom-5.13.1 < 5.13.2
-Obsoletes:      junit-bom-5.14.1 < 5.14.2
-Obsoletes:      junit-bom-5.14.2 < 5.14.3
-
 %description
 JUnit bills of materials align the versions of the Jupiter, Platform and
 Vintage modules. Each Maven import selects the original upstream POM.

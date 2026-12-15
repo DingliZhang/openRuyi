@@ -36,8 +36,6 @@ BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.framework)
 %endif
 
-Obsoletes:      objenesis-3.6 < 3.7
-
 %description
 Objenesis creates object instances without invoking their constructors. It
 is used by test mocking and serialization frameworks.

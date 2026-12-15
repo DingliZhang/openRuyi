@@ -29,7 +29,6 @@ BuildRequires:  mvn(com.fasterxml:oss-parent:pom:)
 Requires:       javapackages-filesystem
 Requires:       mvn(com.fasterxml:oss-parent:pom:56)
 Requires:       mvn(com.fasterxml:oss-parent:pom:)
-Obsoletes:      jackson-parent-2.16 < 2.17
 
 %description
 Jackson's Maven parent configures the common build for Jackson modules.

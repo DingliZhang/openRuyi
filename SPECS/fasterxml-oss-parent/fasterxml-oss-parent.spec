@@ -29,8 +29,6 @@ BuildSystem:    maven
 
 BuildRequires:  maven-local
 Requires:       javapackages-filesystem
-Obsoletes:      fasterxml-oss-parent-56 < 57
-Obsoletes:      fasterxml-oss-parent-75 < 76
 
 %description
 The FasterXML parent POMs define shared build settings for Jackson and

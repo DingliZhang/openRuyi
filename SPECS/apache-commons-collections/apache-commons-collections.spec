@@ -41,9 +41,6 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 
-Provides:       commons-collections = %{version}-%{release}
-Obsoletes:      commons-collections < 3.2.3
-
 %description
 Apache Commons Collections 3 extends the Java Collections Framework
 with additional collection types and algorithms.
@@ -53,8 +50,6 @@ with additional collection types and algorithms.
 %package -n %{name}4
 Version:        %{collections4_version}
 Summary:        Apache Commons Collections 4
-Provides:       commons-collections4 = %{collections4_version}-%{release}
-Obsoletes:      commons-collections4 < 4.5
 
 %description -n %{name}4
 The generic collection types and utilities in the

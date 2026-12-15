@@ -54,7 +54,6 @@ BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.scala-lang.modules:scala-asm)
 BuildRequires:  mvn(xerces:xercesImpl)
-Obsoletes:      scala-compat <= %{version}
 
 %description
 Compiler, interpreter, Scaladoc and class file decoder for projects
@@ -64,7 +63,6 @@ targeting the Scala 2.12 binary interface. The commands carry a -2.12 suffix.
 
 %package library
 Summary:        Scala 2.12 standard library
-Obsoletes:      scala-compat-library <= %{scala_version}
 
 %description library
 The Scala 2.12 standard library provides
@@ -72,7 +70,6 @@ the collections, types and runtime support for Scala programs.
 
 %package reflect
 Summary:        Scala 2.12 reflection library
-Obsoletes:      scala-compat-reflect <= %{scala_version}
 
 %description reflect
 The Scala 2.12 reflection library provides
@@ -81,7 +78,6 @@ runtime reflection and access to Scala types and symbols.
 %package xml
 Version:        %{xml_version}
 Summary:        Scala 2.12 XML library
-Obsoletes:      scala-compat-xml <= %{xml_version}
 
 %description xml
 The Scala 2.12 XML library provides

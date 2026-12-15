@@ -60,7 +60,6 @@ recognizers, parse tree listeners and visitors for multiple target languages.
 %package runtime
 Summary:        Java runtime for ANTLR 4 parsers
 BuildArch:      noarch
-Obsoletes:      antlr4-4.13.2 < 4.13.3
 
 %description runtime
 Runtime classes used by parsers generated for Java and the ANTLR parent POM.

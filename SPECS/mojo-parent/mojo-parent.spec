@@ -25,7 +25,6 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.10.2)
 Requires:       javapackages-filesystem
 Requires:       mvn(org.junit:junit-bom:pom:5.10.2)
-Obsoletes:      mojo-parent-80 < 81
 
 %description
 The Maven parent project used by MojoHaus plugins and components.

@@ -21,8 +21,6 @@ BuildArch:      noarch
 BuildSystem:    maven
 
 BuildRequires:  maven-local
-Obsoletes:      sonatype-oss-parent-7 < 8
-Obsoletes:      sonatype-oss-parent-9 < 10
 
 %description
 These parent POMs supply build and release settings inherited by Java
