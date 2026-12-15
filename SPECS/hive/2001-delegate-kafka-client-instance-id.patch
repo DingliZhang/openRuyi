@@ -1,0 +1,53 @@
+Adapt the Hive producer to Kafka 3.9
+
+Status: downstream compatibility with the packaged Kafka client
+Upstream: https://github.com/apache/hive/tree/rel/release-4.2.1/kafka-handler
+Reference: https://github.com/apache/kafka/blob/3.9.1/clients/src/main/java/org/apache/kafka/clients/producer/internals/TransactionManager.java
+
+Forward the instance ID lookup to the wrapped producer. When resuming a
+transaction, reset the current partition map and install a fresh producer
+ID and epoch. Updating the fields in place would modify the shared NONE
+instance used to initialize producers.
+
+--- a/kafka-handler/src/java/org/apache/hadoop/hive/kafka/HiveKafkaProducer.java
++++ b/kafka-handler/src/java/org/apache/hadoop/hive/kafka/HiveKafkaProducer.java
+@@ -32,7 +32,9 @@
+ import org.apache.kafka.common.MetricName;
+ import org.apache.kafka.common.PartitionInfo;
+ import org.apache.kafka.common.TopicPartition;
++import org.apache.kafka.common.Uuid;
+ import org.apache.kafka.common.errors.ProducerFencedException;
++import org.apache.kafka.common.utils.ProducerIdAndEpoch;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+
+@@ -109,6 +111,10 @@
+     return kafkaProducer.metrics();
+   }
+
++  @Override public Uuid clientInstanceId(Duration timeout) {
++    return kafkaProducer.clientInstanceId(timeout);
++  }
++
+   @Override public void close() {
+     kafkaProducer.close();
+   }
+@@ -138,14 +144,13 @@
+
+     Object transactionManager = getValue(kafkaProducer, "transactionManager");
+
+-    Object topicPartitionBookkeeper = getValue(transactionManager, "topicPartitionBookkeeper");
++    Object txnPartitionMap = getValue(transactionManager, "txnPartitionMap");
+     invoke(transactionManager,
+         "transitionTo",
+         getEnum("org.apache.kafka.clients.producer.internals.TransactionManager$State.INITIALIZING"));
+-    invoke(topicPartitionBookkeeper, "reset");
+-    Object producerIdAndEpoch = getValue(transactionManager, "producerIdAndEpoch");
+-    setValue(producerIdAndEpoch, "producerId", producerId);
+-    setValue(producerIdAndEpoch, "epoch", epoch);
++    invoke(txnPartitionMap, "reset");
++    // Kafka initializes new producers with the shared ProducerIdAndEpoch.NONE.
++    invoke(transactionManager, "setProducerIdAndEpoch", new ProducerIdAndEpoch(producerId, epoch));
+
+     invoke(transactionManager,
+         "transitionTo",
