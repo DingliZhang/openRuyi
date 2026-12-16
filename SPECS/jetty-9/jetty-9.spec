@@ -79,10 +79,15 @@ modules=(
     jetty-util jetty-util-ajax jetty-io jetty-http jetty-xml jetty-jmx jetty-server
     jetty-security jetty-continuation jetty-servlet jetty-webapp jetty-servlets
     jetty-rewrite jetty-client jetty-proxy jetty-jndi jetty-plus jetty-annotations
-    jetty-websocket apache-jsp
+    jetty-websocket jetty-alpn jetty-http2 apache-jsp
 )
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${modules[*]} ',concat(' ',.,' ')))]"
 %pom_disable_module jetty-websocket-tests jetty-websocket
+# SolrJ uses the HTTP/2 client transport. Include the JDK ALPN provider.
+%pom_xpath_remove "pom:modules/pom:module[.!='jetty-alpn-client' and .!='jetty-alpn-java-client']" jetty-alpn
+%pom_xpath_remove "pom:modules/pom:module[.='http2-server' or .='http2-alpn-tests']" jetty-http2
+# Only the transport tests import Awaitility.
+%pom_xpath_inject "pom:dependency[pom:artifactId='awaitility']" '<scope>test</scope>' jetty-http2/http2-http-client-transport
 %pom_xpath_remove 'pom:profile[pom:id="ci"]/pom:modules'
 %pom_xpath_remove pom:build/pom:extensions
 
@@ -124,6 +129,8 @@ rm apache-jsp/src/main/resources/META-INF/services/javax.servlet.ServletContaine
 resources=jetty-toolchain-jetty-artifact-remote-resources-1.2/jetty-artifact-remote-resources/src/main/resources
 tar -xf %{SOURCE1} "$resources"
 for module in "${modules[@]}" \
+    jetty-alpn/jetty-alpn-{,java-}client \
+    jetty-http2/http2-{client,common,hpack,http-client-transport} \
     jetty-websocket/{websocket-{api,common,client,server,servlet},javax-websocket-{client,server}-impl}; do
     dir="$module/src/main/resources"
     mkdir -p "$dir"
