@@ -14,6 +14,8 @@ VCS:            git:https://github.com/twitter/elephant-bird.git
 Source0:        https://codeload.github.com/twitter/elephant-bird/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
 # Match the protocol and transport API of the Thrift generator.
 Patch0:         2000-use-thrift-transport-api.patch
+# Adapt the self-referential Thrift metadata bound and UUID fields.
+Patch1:         2001-use-thrift-metadata-api.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j

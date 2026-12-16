@@ -1,0 +1,29 @@
+Use the Thrift 0.18 metadata API and recognize UUID fields
+
+Status: downstream compatibility for Thrift 0.18
+Upstream: https://github.com/twitter/elephant-bird/tree/elephant-bird-4.4/core
+
+The Thrift registry now accepts classes with a self-referential bound.
+Keep the type erasure local to the call and retain the checked map type.
+
+--- a/core/src/main/java/com/twitter/elephantbird/thrift/TStructDescriptor.java
++++ b/core/src/main/java/com/twitter/elephantbird/thrift/TStructDescriptor.java
+@@ -110,7 +110,9 @@
+   }
+ 
+   private void build(Class<? extends TBase<?, ?>> tClass) {
+-    Map<? extends TFieldIdEnum, FieldMetaData> fieldMap = FieldMetaData.getStructMetaDataMap(tClass);
++    // The recursive TBase type parameters are erased by the class registry.
++    @SuppressWarnings({"unchecked", "rawtypes"})
++    Map<? extends TFieldIdEnum, FieldMetaData> fieldMap = FieldMetaData.getStructMetaDataMap((Class) tClass);
+     Field[] arr = new Field[fieldMap.size()];
+ 
+     isUnion = TUnion.class.isAssignableFrom(tClass);
+@@ -338,6 +340,7 @@
+     if (jType == Double.TYPE  || jType == Double.class)    return TType.DOUBLE;
+     if (jType == String.class)                             return TType.STRING;
+     if (jType == byte[].class)                             return TType.STRING; // buffer
++    if (jType == java.util.UUID.class)                     return TType.UUID;
+     if (jType == Void.class)                               return TType.VOID;
+ 
+     // non-generic simple classes
