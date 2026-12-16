@@ -335,10 +335,9 @@ BuildRequires:  mvn(software.amazon.encryption.s3:amazon-s3-encryption-client-ja
 BuildRequires:  mvn(software.amazon.s3.accessgrants:aws-s3-accessgrants-java-plugin)
 BuildRequires:  mvn(software.amazon.s3.analyticsaccelerator:analyticsaccelerator-s3)
 
-# The JDK filters its private SONAMEs. Both native HDFS clients use
-# the server JVM in this exact RUNPATH, supplied by the headless JDK.
+# The headless JDK supplies the private libjvm.so via the default-java
+# alternative. Its unversioned symlink is not an RPM file provide.
 %global __requires_exclude ^libjvm[.]so[(]
-Requires:       %{java_home}/lib/server/libjvm.so
 Requires:       gawk
 Requires:       hostname
 Requires:       java-headless
