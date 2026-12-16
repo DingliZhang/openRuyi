@@ -13,7 +13,7 @@ VCS:            git:https://github.com/bmc/grizzled-scala.git
 #!RemoteAsset:  sha256:6c74577b43dc3bc06ad5773a4b9e5ca7be22fe2a1d7325dc8181ca5438a46dc9
 Source0:        https://codeload.github.com/bmc/grizzled-scala/tar.gz/refs/tags/release-%{version}#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:b38738025cf247af58699d60725f1959d8983bc90801ea95618e2a2f7df4dd12
-Source1:        https://repo.maven.apache.org/maven2/org/clapper/grizzled-scala_2.13/%{version}/grizzled-scala_2.13-%{version}.pom
+Source1:        https://maven.aliyun.com/repository/central/org/clapper/grizzled-scala_2.13/%{version}/grizzled-scala_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
