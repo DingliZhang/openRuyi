@@ -1,0 +1,29 @@
+Handle transport initialization errors when decoding tuples
+
+Status: downstream compatibility for the distribution Thrift runtime
+Upstream: https://github.com/twitter/elephant-bird/tree/elephant-bird-4.4/pig
+
+Thrift 0.16 reports initialization errors as checked exceptions. Initialize
+the reusable deserializer on first use inside the existing exception handler.
+
+--- a/pig/src/main/java/com/twitter/elephantbird/pig/piggybank/BytesToThriftTuple.java
++++ b/pig/src/main/java/com/twitter/elephantbird/pig/piggybank/BytesToThriftTuple.java
+@@ -30,7 +30,7 @@
+  */
+ public abstract class BytesToThriftTuple<T extends TBase<?, ?>> extends EvalFunc<Tuple> {
+ 
+-  private final TDeserializer deserializer_ = new ThriftBinaryDeserializer();
++  private TDeserializer deserializer_;
+   private ThriftToPig<T> thriftToTuple_;
+   private TypeRef<T> typeRef_;
+ 
+@@ -51,6 +51,9 @@
+       return null;
+     }
+     try {
++      if (deserializer_ == null) {
++        deserializer_ = new ThriftBinaryDeserializer();
++      }
+       T tObj = typeRef_.safeNewInstance();
+       DataByteArray dbarr = (DataByteArray) input.get(0);
+       deserializer_.deserialize(tObj, dbarr.get());

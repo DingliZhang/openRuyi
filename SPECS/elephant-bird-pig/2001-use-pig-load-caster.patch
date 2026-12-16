@@ -1,0 +1,89 @@
+Implement the Pig 0.16 LoadStoreCaster interface
+
+Status: downstream compatibility for the distribution Pig runtime
+Upstream: https://github.com/twitter/elephant-bird/tree/elephant-bird-4.4/pig
+
+Delegate numeric conversion to Pig after decoding the Writable value.
+Preserve precision via the Writable string conversion on output. Keep
+the legacy map overload alongside the schema-aware interface.
+
+--- a/pig/src/main/java/com/twitter/elephantbird/pig/util/WritableLoadCaster.java
++++ b/pig/src/main/java/com/twitter/elephantbird/pig/util/WritableLoadCaster.java
+@@ -1,6 +1,8 @@
+ package com.twitter.elephantbird.pig.util;
+ 
+ import java.io.IOException;
++import java.math.BigDecimal;
++import java.math.BigInteger;
+ import java.util.Map;
+ 
+ import com.google.common.base.Preconditions;
+@@ -10,6 +12,7 @@
+ import org.apache.pig.LoadCaster;
+ import org.apache.pig.ResourceSchema.ResourceFieldSchema;
+ import org.apache.pig.data.DataBag;
++import org.apache.pig.data.DataType;
+ import org.apache.pig.data.Tuple;
+ import org.joda.time.DateTime;
+ 
+@@ -80,10 +83,20 @@
+   }
+ 
+   @Override
++  public BigInteger bytesToBigInteger(byte[] bytes) throws IOException {
++    return DataType.toBigInteger(bytesToCharArray(bytes));
++  }
++
++  @Override
++  public BigDecimal bytesToBigDecimal(byte[] bytes) throws IOException {
++    return DataType.toBigDecimal(bytesToCharArray(bytes));
++  }
++
+   public Map<String, Object> bytesToMap(byte[] bytes) throws IOException {
+     return toMap(writable = readFields(bytes, writable));
+   }
+   
++  @Override
+   public Map<String, Object> bytesToMap(byte[] bytes, ResourceFieldSchema schema) throws IOException {
+     return toMap(writable = readFields(bytes, writable), schema);
+   }
+--- a/pig/src/main/java/com/twitter/elephantbird/pig/util/WritableStoreCaster.java
++++ b/pig/src/main/java/com/twitter/elephantbird/pig/util/WritableStoreCaster.java
+@@ -1,6 +1,8 @@
+ package com.twitter.elephantbird.pig.util;
+ 
+ import java.io.IOException;
++import java.math.BigDecimal;
++import java.math.BigInteger;
+ import java.util.Map;
+ 
+ import com.google.common.base.Preconditions;
+@@ -73,6 +75,16 @@
+   }
+ 
+   @Override
++  public byte[] toBytes(BigInteger value) throws IOException {
++    return toBytes(value.toString());
++  }
++
++  @Override
++  public byte[] toBytes(BigDecimal value) throws IOException {
++    return toBytes(value.toString());
++  }
++
++  @Override
+   public byte[] toBytes(Map<String, Object> value) throws IOException {
+     return write(toWritable(value));
+   }
+--- a/pig/src/main/java/com/twitter/elephantbird/pig/util/AbstractWritableConverter.java
++++ b/pig/src/main/java/com/twitter/elephantbird/pig/util/AbstractWritableConverter.java
+@@ -131,6 +131,9 @@
+         return toWritable((Float) value);
+       case DataType.DOUBLE:
+         return toWritable((Double) value);
++      case DataType.BIGINTEGER:
++      case DataType.BIGDECIMAL:
++        return toWritable(value.toString());
+       case DataType.MAP:
+         return toWritable((Map<String, Object>) value);
+       case DataType.TUPLE:
