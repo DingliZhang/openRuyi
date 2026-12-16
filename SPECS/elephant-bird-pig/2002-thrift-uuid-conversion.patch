@@ -1,0 +1,55 @@
+Map Thrift UUID fields and map keys to Pig strings
+
+Status: downstream support for the Thrift UUID wire type
+Upstream: https://github.com/twitter/elephant-bird/tree/elephant-bird-4.4/pig
+
+Pig has no native UUID. Use the canonical text form in Pig tuples and
+parse it back when constructing a Thrift record.
+
+--- a/pig/src/main/java/com/twitter/elephantbird/pig/util/ThriftToPig.java
++++ b/pig/src/main/java/com/twitter/elephantbird/pig/util/ThriftToPig.java
+@@ -124,6 +124,8 @@
+       return Integer.valueOf((Byte)value);
+     case TType.I16 :
+       return Integer.valueOf((Short)value);
++    case TType.UUID:
++      return value.toString();
+     case TType.STRING:
+       return stringTypeToPig(value);
+     case TType.STRUCT:
+@@ -284,6 +286,7 @@
+         return new FieldSchema(fieldName, singleFieldToTupleSchema(fieldName + "_tuple", field.getSetElemField()), DataType.BAG);
+       case TType.MAP:
+         if (field.getMapKeyField().getType() != TType.STRING
++            && field.getMapKeyField().getType() != TType.UUID
+             && field.getMapKeyField().getType() != TType.ENUM) {
+           LOG.warn("Using a map with non-string key for field " + field.getName()
+               + ". while converting to PIG Tuple, toString() is used for the key."
+@@ -339,6 +342,8 @@
+         return DataType.LONG;
+       case TType.DOUBLE:
+         return DataType.DOUBLE;
++      case TType.UUID:
++        return DataType.CHARARRAY;
+       case TType.STRING:
+         return field.isBuffer() ? DataType.BYTEARRAY : DataType.CHARARRAY;
+       default:
+--- a/pig/src/main/java/com/twitter/elephantbird/pig/util/PigToThrift.java
++++ b/pig/src/main/java/com/twitter/elephantbird/pig/util/PigToThrift.java
+@@ -124,6 +124,8 @@
+         return ((Integer)pigValue).byteValue();
+       case TType.I16 :
+         return Short.valueOf(((Integer)pigValue).shortValue());
++      case TType.UUID:
++        return java.util.UUID.fromString(pigValue.toString());
+       case TType.STRING:
+         return toStringType(pigValue);
+       case TType.STRUCT:
+@@ -170,6 +172,7 @@
+       String s = e.getKey();
+       Object key;
+       switch (keyField.getType()) {
++        case TType.UUID: key = java.util.UUID.fromString(s); break;
+         case TType.STRING: key = s; break;
+         case TType.BOOL: key = Boolean.parseBoolean(s); break;
+         case TType.BYTE: key = Byte.parseByte(s); break;
