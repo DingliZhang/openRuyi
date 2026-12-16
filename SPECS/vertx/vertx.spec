@@ -22,6 +22,8 @@ BuildOption(build):  -Dmaven.compiler.release=11
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
+BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.netty:netty-buffer)
 BuildRequires:  mvn(io.netty:netty-codec-haproxy)
 BuildRequires:  mvn(io.netty:netty-codec-http)
