@@ -35,6 +35,7 @@ BuildRequires:  mvn(io.vertx:vertx-docgen)
 BuildRequires:  mvn(io.vertx:vertx-ext-parent:pom:)
 BuildRequires:  mvn(io.vertx:vertx-uri-template)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
 Vert.x Web Client provides asynchronous HTTP requests, authentication,
