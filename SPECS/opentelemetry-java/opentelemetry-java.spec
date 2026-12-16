@@ -48,6 +48,8 @@ Source16:       https://maven.aliyun.com/repository/central/io/opentelemetry/ope
 #!RemoteAsset:  sha256:106abbd584fcd268211894987bc5a2a4405f626c833a6335a4598492c44695d1
 Source17:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-exporter-otlp/%{version}/opentelemetry-exporter-otlp-%{version}.pom
 Source18:       GenerateOtlpFields.java
+#!RemoteAsset:  sha256:c15457e271d576977ea91ba31617cbaa343bffaa0b588a71de2f9723f6f5c46f
+Source19:       https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-sdk-testing/%{version}/opentelemetry-sdk-testing-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -66,8 +68,11 @@ BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(io.grpc:grpc-stub)
 BuildRequires:  mvn(io.opentelemetry.proto:opentelemetry-proto)
+BuildRequires:  mvn(junit:junit)
+BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.codehaus.mojo:animal-sniffer-annotations)
 BuildRequires:  mvn(org.jctools:jctools-core)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 
 %description
 OpenTelemetry provides Java APIs and an SDK to collect application traces,
@@ -88,6 +93,7 @@ cp -p %{SOURCE5} sdk/trace/pom.xml
 cp -p %{SOURCE6} sdk/metrics/pom.xml
 cp -p %{SOURCE7} sdk/logs/pom.xml
 cp -p %{SOURCE8} sdk/all/pom.xml
+cp -p %{SOURCE19} sdk/testing/pom.xml
 cp -p %{SOURCE9} sdk-extensions/autoconfigure-spi/pom.xml
 cp -p %{SOURCE10} sdk-extensions/autoconfigure/pom.xml
 cp -p %{SOURCE11} exporters/logging/pom.xml
@@ -114,6 +120,7 @@ cat > pom.xml <<'EOF'
     <module>sdk/metrics</module>
     <module>sdk/logs</module>
     <module>sdk/all</module>
+    <module>sdk/testing</module>
     <module>sdk-extensions/autoconfigure-spi</module>
     <module>sdk-extensions/autoconfigure</module>
     <module>exporters/logging</module>
@@ -128,7 +135,7 @@ EOF
 %mvn_package :opentelemetry-reactor __noinstall
 
 # Restore Gradle compile-only dependencies and automatic module names.
-for part in context api/all api/incubator sdk/{common,trace,logs,metrics,all} \
+for part in context api/all api/incubator sdk/{common,trace,logs,metrics,all,testing} \
             sdk-extensions/autoconfigure{,-spi} exporters/{logging,common,otlp/{common,all}} \
             exporters/sender/{jdk,grpc-managed-channel}; do
     %pom_add_dep com.google.code.findbugs:jsr305:any:provided "$part"
@@ -143,6 +150,10 @@ for part in context api/all api/incubator sdk/{common,trace,logs,metrics,all} \
         </archive>
       </configuration>"
 done
+# The testing module declares these as compileOnly in the Gradle build.
+%pom_add_dep junit:junit:any:provided sdk/testing
+%pom_add_dep org.assertj:assertj-core:any:provided sdk/testing
+%pom_add_dep org.junit.jupiter:junit-jupiter-api:any:provided sdk/testing
 %pom_add_dep com.google.errorprone:error_prone_annotations:any:provided context
 %pom_add_dep org.codehaus.mojo:animal-sniffer-annotations:any:provided sdk/metrics
 %pom_xpath_set "pom:dependency/pom:scope[.='runtime']" compile exporters/logging
@@ -150,7 +161,7 @@ for part in sdk/{trace,metrics,logs} sdk-extensions/autoconfigure{,-spi} \
             exporters/{logging,common,otlp/all}; do
     %pom_add_dep io.opentelemetry:opentelemetry-api-incubator:%{version}-alpha:provided "$part"
 done
-for part in api/all sdk/{common,trace,metrics,logs,all} sdk-extensions/autoconfigure \
+for part in api/all sdk/{common,trace,metrics,logs,all,testing} sdk-extensions/autoconfigure \
             exporters/{common,otlp/common}; do
     %pom_add_dep com.google.auto.value:auto-value-annotations:any:provided "$part"
     %pom_add_dep com.google.auto.value:auto-value:any:provided "$part"
