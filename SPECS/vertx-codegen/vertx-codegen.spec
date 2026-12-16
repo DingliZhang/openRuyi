@@ -21,6 +21,8 @@ BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
+BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.vertx:vertx-dependencies:pom:)
 BuildRequires:  mvn(io.vertx:vertx-docgen)
 BuildRequires:  mvn(io.vertx:vertx-parent:pom:)
