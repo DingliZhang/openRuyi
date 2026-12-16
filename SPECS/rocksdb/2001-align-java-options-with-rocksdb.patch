@@ -1,0 +1,108 @@
+Keep the Java options API consistent with mandatory OPTIONS errors
+
+Status: downstream
+Upstream: https://github.com/facebook/rocksdb/blob/v10.5.1/HISTORY.md
+
+The C++ engine removed fail_if_options_file_error and always reports
+failures. Preserve both Java accessors and reject attempts to disable
+the check instead of calling the removed JNI functions.
+
+--- a/java/src/main/java/org/rocksdb/DBOptionsInterface.java
++++ b/java/src/main/java/org/rocksdb/DBOptionsInterface.java
+@@ -1328,28 +1328,15 @@
+   WalFilter walFilter();
+
+   /**
+-   * If true, then DB::Open / CreateColumnFamily / DropColumnFamily
+-   * / SetOptions will fail if options file is not detected or properly
+-   * persisted.
+-   *
+-   * DEFAULT: false
+-   *
+-   * @param failIfOptionsFileError true if we should fail if there is an error
+-   *     in the options file
+-   *
+-   * @return the reference to the current options.
++   * RocksDB always reports errors persisting the OPTIONS file.
++   *
++   * @param failIfOptionsFileError must be true
++   * @return the current options
++   * @throws IllegalArgumentException if disabling this check is requested
+    */
+   T setFailIfOptionsFileError(boolean failIfOptionsFileError);
+
+-  /**
+-   * If true, then DB::Open / CreateColumnFamily / DropColumnFamily
+-   * / SetOptions will fail if options file is not detected or properly
+-   * persisted.
+-   *
+-   * DEFAULT: false
+-   *
+-   * @return true if we should fail if there is an error in the options file
+-   */
++  /** @return true because OPTIONS persistence errors are always reported */
+   boolean failIfOptionsFileError();
+
+   /**
+--- a/java/src/main/java/org/rocksdb/Options.java
++++ b/java/src/main/java/org/rocksdb/Options.java
+@@ -1115,14 +1115,16 @@
+   @Override
+   public Options setFailIfOptionsFileError(final boolean failIfOptionsFileError) {
+     assert(isOwningHandle());
+-    setFailIfOptionsFileError(nativeHandle_, failIfOptionsFileError);
++    if (!failIfOptionsFileError) {
++      throw new IllegalArgumentException("RocksDB always reports OPTIONS file errors");
++    }
+     return this;
+   }
+
+   @Override
+   public boolean failIfOptionsFileError() {
+     assert(isOwningHandle());
+-    return failIfOptionsFileError(nativeHandle_);
++    return true;
+   }
+
+   @Override
+@@ -2292,9 +2294,6 @@
+   private static native boolean allow2pc(final long handle);
+   private static native void setRowCache(final long handle, final long rowCacheHandle);
+   private static native void setWalFilter(final long handle, final long walFilterHandle);
+-  private static native void setFailIfOptionsFileError(
+-      final long handle, final boolean failIfOptionsFileError);
+-  private static native boolean failIfOptionsFileError(final long handle);
+   private static native void setDumpMallocStats(final long handle, final boolean dumpMallocStats);
+   private static native boolean dumpMallocStats(final long handle);
+   private static native void setAvoidFlushDuringRecovery(
+--- a/java/src/main/java/org/rocksdb/DBOptions.java
++++ b/java/src/main/java/org/rocksdb/DBOptions.java
+@@ -1032,14 +1032,16 @@
+   @Override
+   public DBOptions setFailIfOptionsFileError(final boolean failIfOptionsFileError) {
+     assert(isOwningHandle());
+-    setFailIfOptionsFileError(nativeHandle_, failIfOptionsFileError);
++    if (!failIfOptionsFileError) {
++      throw new IllegalArgumentException("RocksDB always reports OPTIONS file errors");
++    }
+     return this;
+   }
+
+   @Override
+   public boolean failIfOptionsFileError() {
+     assert(isOwningHandle());
+-    return failIfOptionsFileError(nativeHandle_);
++    return true;
+   }
+
+   @Override
+@@ -1398,9 +1400,6 @@
+   private static native boolean allow2pc(final long handle);
+   private static native void setRowCache(final long handle, final long rowCacheHandle);
+   private static native void setWalFilter(final long handle, final long walFilterHandle);
+-  private static native void setFailIfOptionsFileError(
+-      final long handle, final boolean failIfOptionsFileError);
+-  private static native boolean failIfOptionsFileError(final long handle);
+   private static native void setDumpMallocStats(final long handle, final boolean dumpMallocStats);
+   private static native boolean dumpMallocStats(final long handle);
+   private static native void setAvoidFlushDuringRecovery(
