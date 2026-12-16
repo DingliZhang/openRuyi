@@ -4,15 +4,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           parquet-format
-Version:        2.10.0
+Version:        2.12.0
 Release:        %autorelease
 Summary:        Apache Parquet file format metadata for Java
 License:        Apache-2.0
 URL:            https://github.com/apache/parquet-format
 VCS:            git:https://github.com/apache/parquet-format.git
-#!RemoteAsset:  sha256:2a61d5e05cefd940c3ff98b5479cce66adb3d124eaa197595ff4af1949afa9b8
+#!RemoteAsset:  sha256:184bc4aaa61935ed8c5d571044347610fe5f9028c842f87dd2a0953c51e0ea84
 Source0:        https://codeload.github.com/apache/parquet-format/tar.gz/refs/tags/apache-parquet-format-%{version}#/%{name}-%{version}.tar.gz
-Patch0:         2000-use-system-thrift-protocol.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -20,7 +19,7 @@ BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  thrift-java
-BuildRequires:  mvn(org.apache:apache:pom:29)
+BuildRequires:  mvn(org.apache:apache:pom:35)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
@@ -31,7 +30,7 @@ in columnar files. This package provides Java bindings generated from
 the canonical Thrift schema independently of Hadoop.
 
 %prep
-%autosetup -p1 -n parquet-format-apache-parquet-format-%{version}
+%autosetup -n parquet-format-apache-parquet-format-%{version}
 # Use the compiler built with the same Thrift Java runtime.
 %pom_xpath_set pom:properties/pom:thrift.executable %{_libexecdir}/thrift-java/thrift
 thrift_version="$(rpm -q --qf '%%{VERSION}' thrift-java)"
