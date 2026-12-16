@@ -19,6 +19,7 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -Dmaven.javadoc.skip=true
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
