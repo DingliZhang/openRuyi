@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+%global suite_version 1.45.0
+
+Name:           google-cloud-monitoring
+Version:        3.52.0
+Release:        %autorelease
+Summary:        Google Cloud Monitoring client for Java
+License:        Apache-2.0
+URL:            https://github.com/googleapis/google-cloud-java
+VCS:            git:https://github.com/googleapis/google-cloud-java.git
+#!RemoteAsset:  sha256:4c6e2dc6941fb75779568c000eae1f6c34ceb819324d0243d17e52aca556c365
+Source0:        https://codeload.github.com/googleapis/google-cloud-java/tar.gz/refs/tags/v%{suite_version}#/%{name}-%{version}.tar.gz
+BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=8
+
+BuildRequires:  java-devel
+BuildRequires:  maven-local
+BuildRequires:  mvn(com.google.api.grpc:proto-google-common-protos)
+BuildRequires:  mvn(com.google.api:api-common)
+BuildRequires:  mvn(com.google.api:gax)
+BuildRequires:  mvn(com.google.api:gax-grpc)
+BuildRequires:  mvn(com.google.auth:google-auth-library-oauth2-http)
+BuildRequires:  mvn(com.google.guava:guava)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
+BuildRequires:  mvn(io.grpc:grpc-api)
+BuildRequires:  mvn(io.grpc:grpc-protobuf)
+BuildRequires:  mvn(io.grpc:grpc-stub)
+BuildRequires:  mvn(org.threeten:threetenbp)
+
+%description
+Google Cloud Monitoring provides access to metric descriptors, time series,
+alert policies and service monitoring over the Java gRPC transport.
+
+%prep
+%autosetup -c -T
+archive=google-cloud-java-%{suite_version}
+tar -xf %{SOURCE0} --strip-components=1 "$archive"/{LICENSE,java-monitoring}
+
+# Keep the upstream component POMs, including their dependency scopes
+# and versioned reactor coordinates, without the release-tool parent.
+cat > pom.xml <<'EOF'
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.google.cloud</groupId>
+  <artifactId>google-cloud-monitoring-reactor</artifactId>
+  <version>%{version}</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>java-monitoring/proto-google-cloud-monitoring-v3</module>
+    <module>java-monitoring/grpc-google-cloud-monitoring-v3</module>
+    <module>java-monitoring/google-cloud-monitoring</module>
+    <module>java-monitoring/google-cloud-monitoring-bom</module>
+  </modules>
+</project>
+EOF
+%mvn_package :google-cloud-monitoring-reactor __noinstall
+%pom_xpath_remove -r -f pom:parent
+%pom_xpath_remove -r -f pom:build/pom:plugins
+%pom_xpath_remove -r -f pom:build/pom:pluginManagement
+%pom_xpath_set -r -f 'pom:dependencies/pom:dependency/pom:version[starts-with(., "$")]' any
+%pom_xpath_inject 'pom:dependencies/pom:dependency[not(pom:version)]' '<version>any</version>' java-monitoring/proto-google-cloud-monitoring-v3 java-monitoring/grpc-google-cloud-monitoring-v3 java-monitoring/google-cloud-monitoring
+%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='proto-google-cloud-monitoring-v3']/pom:version" 3.52.0
+
+cp -a java-monitoring/proto-google-cloud-monitoring-v3/src/main/proto \
+    java-monitoring/proto-google-cloud-monitoring-v3/src/main/resources
+
+%files -f .mfiles
+%doc java-monitoring/README.md
+%license LICENSE
+
+%changelog
+%autochangelog
