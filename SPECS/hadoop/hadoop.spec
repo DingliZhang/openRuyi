@@ -41,9 +41,13 @@ BuildOption(build):  :hadoop-yarn-server-timelineservice-hbase,:hadoop-yarn-serv
 
 BuildRequires:  hadoop = %{version}
 BuildRequires:  java-devel
+BuildRequires:  javapackages-tools
 BuildRequires:  libxml2
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
+BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-context)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.hbase:hbase-client)
 BuildRequires:  mvn(org.apache.hbase:hbase-common)
@@ -53,6 +57,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
+BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 %else
 # Hadoop's non-x86_64 profile selects the tagged legacy Protobuf 2.5 Java
@@ -227,9 +232,14 @@ manager, and MapReduce. This package contains the services, command-line tools,
 and native libraries.
 
 %if "%{flavor}" == "timeline-hbase"
+%global timeline_dir %{hadoop_home}/share/hadoop/yarn/timelineservice
+
 %package        timeline-hbase
 Summary:        HBase storage for the YARN Timeline Service
 Requires:       %{name} = %{version}
+Requires:       mvn(io.opentelemetry.semconv:opentelemetry-semconv)
+Requires:       mvn(io.opentelemetry:opentelemetry-api)
+Requires:       mvn(io.opentelemetry:opentelemetry-context)
 
 %description    timeline-hbase
 HBase client and server integrations and coprocessor artifacts for the YARN
@@ -437,9 +447,31 @@ sed -i -e '/<module>hadoop-build-tools<\/module>/d' \
 %mvn_package :hadoop-yarn-server-timelineservice-hbase-server-2:jar:coprocessor: timeline-hbase
 %mvn_package ':hadoop-yarn-server-timelineservice-hbase*' timeline-hbase
 
+%install -a
+# Match hadoop-yarn-dist.xml so bin/yarn locates the backend and coprocessor.
+timeline=%{buildroot}%{timeline_dir}
+module=hadoop-yarn-server-timelineservice-hbase
+artifacts=%{buildroot}%{_javadir}/%{name}
+install -d "$timeline"/lib
+for part in client common; do
+    ln -sr "$artifacts/$module-$part.jar" "$timeline/$module-$part-%{version}.jar"
+done
+ln -sr "$artifacts/$module-server-2-coprocessor.jar" "$timeline/$module-coprocessor-%{version}.jar"
+
+# Common and YARN already supply the shared libraries. Use HBase's shaded
+# client here to keep the unshaded server dependencies off the YARN path.
+for coordinate in org.apache.hbase:hbase-shaded-client-byo-hadoop org.jruby.jcodings:jcodings \
+                  io.opentelemetry:opentelemetry-api io.opentelemetry:opentelemetry-context \
+                  io.opentelemetry.semconv:opentelemetry-semconv; do
+    jar=$(find-jar "$coordinate")
+    ln -sr "%{buildroot}$jar" "$timeline/lib/${jar##*/}"
+done
+
 %files timeline-hbase -f .mfiles-timeline-hbase
 %doc README.txt
 %license LICENSE.txt NOTICE.txt LICENSE-binary NOTICE-binary licenses-binary/
+%{timeline_dir}/*-hbase-*.jar
+%{timeline_dir}/lib/
 %else
 # Package just the four JARs referenced by hadoop-minicluster.
 for module in hadoop-common hadoop-hdfs hadoop-yarn-server-tests hadoop-mapreduce-client-jobclient; do
