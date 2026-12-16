@@ -1,0 +1,57 @@
+Use Hive's Hadoop shim selection for Pig UDFs and ORC storage
+
+Status: downstream integration of Pig 0.16.0 with Hive 4.2.1 on Hadoop 3
+Upstream: https://github.com/apache/pig/blob/release-0.16.0/src/org/apache/pig/builtin/HiveUDFBase.java#L182-L197
+Upstream: https://github.com/apache/pig/blob/release-0.16.0/src/org/apache/pig/builtin/OrcStorage.java#L391-L407
+Reference: https://github.com/apache/hive/blob/rel/release-4.2.1/shims/common/src/main/java/org/apache/hadoop/hive/shims/ShimLoader.java#L117-L133
+
+Pig selects Hadoop23Shims only for Hadoop 0.23 and 2.x. On Hadoop 3
+it tries to ship Hadoop20SShims, which Hive 4 no longer provides.
+Ask Hive for the active shim so Pig ships the same implementation
+that Hive uses for the running Hadoop version.
+
+--- a/pig-release-0.16.0/src/org/apache/pig/builtin/HiveUDFBase.java
++++ b/pig-release-0.16.0/src/org/apache/pig/builtin/HiveUDFBase.java
+@@ -182,13 +182,3 @@
+     public List<String> getShipFiles() {
+-        String hadoopVersion = "20S";
+-        if (Utils.isHadoop23() || Utils.isHadoop2()) {
+-            hadoopVersion = "23";
+-        }
+-        Class hadoopVersionShimsClass;
+-        try {
+-            hadoopVersionShimsClass = Class.forName("org.apache.hadoop.hive.shims.Hadoop" +
+-                    hadoopVersion + "Shims");
+-        } catch (ClassNotFoundException e) {
+-            throw new RuntimeException("Cannot find Hadoop" + hadoopVersion + "ShimsClass in classpath");
+-        }
++        Class<?> hadoopVersionShimsClass = ShimLoader.getHadoopShims().getClass();
+         List<String> files = FuncUtils.getShipFiles(new Class[] {GenericUDF.class,
+--- a/pig-release-0.16.0/src/org/apache/pig/builtin/OrcStorage.java
++++ b/pig-release-0.16.0/src/org/apache/pig/builtin/OrcStorage.java
+@@ -60,6 +60,7 @@
+ import org.apache.hadoop.hive.serde2.typeinfo.TypeInfo;
+ import org.apache.hadoop.hive.serde2.typeinfo.TypeInfoUtils;
+ import org.apache.hadoop.hive.shims.HadoopShimsSecure;
++import org.apache.hadoop.hive.shims.ShimLoader;
+ import org.apache.hadoop.mapreduce.InputFormat;
+ import org.apache.hadoop.mapreduce.Job;
+ import org.apache.hadoop.mapreduce.OutputFormat;
+@@ -393,16 +394,5 @@
+     @Override
+     public List<String> getShipFiles() {
+-        List<String> cacheFiles = new ArrayList<String>();
+-        String hadoopVersion = "20S";
+-        if (Utils.isHadoop23() || Utils.isHadoop2()) {
+-            hadoopVersion = "23";
+-        }
+-        Class hadoopVersionShimsClass;
+-        try {
+-            hadoopVersionShimsClass = Class.forName("org.apache.hadoop.hive.shims.Hadoop" +
+-                    hadoopVersion + "Shims");
+-        } catch (ClassNotFoundException e) {
+-            throw new RuntimeException("Cannot find Hadoop" + hadoopVersion + "ShimsClass in classpath");
+-        }
++        Class<?> hadoopVersionShimsClass = ShimLoader.getHadoopShims().getClass();
+         Class[] classList = new Class[] {OrcFile.class, HiveConf.class, AbstractSerDe.class,
+                 org.apache.hadoop.hive.shims.HadoopShims.class, HadoopShimsSecure.class, hadoopVersionShimsClass,
