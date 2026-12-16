@@ -33,6 +33,7 @@ BuildRequires:  mvn(com.google.http-client:google-http-client-gson)
 BuildRequires:  mvn(com.google.oauth-client:google-oauth-client)
 BuildRequires:  mvn(com.google.oauth-client:google-oauth-client-bom:pom:)
 BuildRequires:  mvn(commons-codec:commons-codec)
+BuildRequires:  mvn(kr.motd.maven:os-maven-plugin)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
 BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
 
