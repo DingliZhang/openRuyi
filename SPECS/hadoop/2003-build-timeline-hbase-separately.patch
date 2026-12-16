@@ -1,0 +1,126 @@
+Subject: Build the YARN HBase integration after Hadoop and HBase
+Upstream: https://downloads.apache.org/hadoop/common/hadoop-3.5.0/hadoop-3.5.0-src.tar.gz
+Status: Downstream build ordering for the Hadoop and HBase source packages.
+
+HBase needs Hadoop to compile. Keep the upstream module list and the
+distribution dependencies active by default. The first build of Hadoop
+defers these modules, which are built by the timeline-hbase flavor once
+the HBase RPMs are available.
+
+--- a/hadoop-yarn-project/pom.xml
++++ b/hadoop-yarn-project/pom.xml
+@@ -110,22 +110,6 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+-      <artifactId>hadoop-yarn-server-timelineservice-hbase-client</artifactId>
+-      <version>${project.version}</version>
+-      <scope>provided</scope>
+-      <exclusions>
+-        <exclusion>
+-          <groupId>com.google.errorprone</groupId>
+-          <artifactId>error_prone_annotations</artifactId>
+-        </exclusion>
+-        <exclusion>
+-          <groupId>org.codehaus.mojo</groupId>
+-          <artifactId>animal-sniffer-annotations</artifactId>
+-        </exclusion>
+-      </exclusions>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-yarn-csi</artifactId>
+       <version>${project.version}</version>
+       <scope>provided</scope>
+@@ -144,12 +128,6 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.hadoop</groupId>
+-      <artifactId>hadoop-yarn-server-timelineservice-hbase-tests</artifactId>
+-      <version>${project.version}</version>
+-      <scope>provided</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hadoop</groupId>
+       <artifactId>hadoop-yarn-ui</artifactId>
+       <version>${project.version}</version>
+       <type>${yarn.ui.packaging}</type>
+@@ -161,11 +139,6 @@
+       <version>${project.version}</version>
+       <type>${yarn.ui.packaging}</type>
+       <scope>provided</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.apache.hadoop</groupId>
+-      <artifactId>hadoop-yarn-server-timelineservice-hbase-server-2</artifactId>
+-      <version>${project.version}</version>
+     </dependency>
+   </dependencies>
+ 
+@@ -200,6 +173,41 @@
+   </build>
+ 
+   <profiles>
++    <profile>
++      <id>timeline-hbase</id>
++      <activation>
++        <property><name>!hadoop.bootstrap</name></property>
++      </activation>
++      <dependencies>
++        <dependency>
++          <groupId>org.apache.hadoop</groupId>
++          <artifactId>hadoop-yarn-server-timelineservice-hbase-client</artifactId>
++          <version>${project.version}</version>
++          <scope>provided</scope>
++          <exclusions>
++            <exclusion>
++              <groupId>com.google.errorprone</groupId>
++              <artifactId>error_prone_annotations</artifactId>
++            </exclusion>
++            <exclusion>
++              <groupId>org.codehaus.mojo</groupId>
++              <artifactId>animal-sniffer-annotations</artifactId>
++            </exclusion>
++          </exclusions>
++        </dependency>
++        <dependency>
++          <groupId>org.apache.hadoop</groupId>
++          <artifactId>hadoop-yarn-server-timelineservice-hbase-tests</artifactId>
++          <version>${project.version}</version>
++          <scope>provided</scope>
++        </dependency>
++        <dependency>
++          <groupId>org.apache.hadoop</groupId>
++          <artifactId>hadoop-yarn-server-timelineservice-hbase-server-2</artifactId>
++          <version>${project.version}</version>
++        </dependency>
++      </dependencies>
++    </profile>
+     <profile>
+       <id>yarn-ui</id>
+       <properties>
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/pom.xml
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/pom.xml
+@@ -43,10 +43,20 @@
+     <module>hadoop-yarn-server-applicationhistoryservice</module>
+     <module>hadoop-yarn-server-timeline-pluginstorage</module>
+     <module>hadoop-yarn-server-timelineservice</module>
+-    <module>hadoop-yarn-server-timelineservice-hbase</module>
+-    <module>hadoop-yarn-server-timelineservice-hbase-tests</module>
+     <module>hadoop-yarn-server-router</module>
+     <module>hadoop-yarn-server-timelineservice-documentstore</module>
+     <module>hadoop-yarn-server-globalpolicygenerator</module>
+   </modules>
++  <profiles>
++    <profile>
++      <id>timeline-hbase</id>
++      <activation>
++        <property><name>!hadoop.bootstrap</name></property>
++      </activation>
++      <modules>
++        <module>hadoop-yarn-server-timelineservice-hbase</module>
++        <module>hadoop-yarn-server-timelineservice-hbase-tests</module>
++      </modules>
++    </profile>
++  </profiles>
+ </project>
