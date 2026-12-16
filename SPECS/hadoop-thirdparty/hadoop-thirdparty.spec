@@ -13,7 +13,7 @@ Name:           hadoop-thirdparty
 Version:        1.5.0
 Release:        %autorelease
 Summary:        Relocated Java libraries for Apache Hadoop
-License:        Apache-2.0 AND BSD-3-Clause AND CC0-1.0
+License:        Apache-2.0 AND BSD-3-Clause AND CC0-1.0 AND MIT
 URL:            https://hadoop.apache.org/
 VCS:            git:https://github.com/apache/hadoop-thirdparty.git
 #!RemoteAsset:  sha256:b9495bc00e17bcc4faabc77b040be81c7cd55a50c8d0eed333655e52710b19b9
@@ -24,6 +24,7 @@ BuildOption(build):  -j
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
@@ -40,6 +41,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache:apache-jar-resource-bundle)
 BuildRequires:  mvn(org.apache:apache:pom:21)
+BuildRequires:  mvn(org.checkerframework:checker-qual)
 BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.tukaani:xz)
@@ -60,17 +62,14 @@ Buffers to isolate their classes from applications that use the same libraries.
 # Use the same Avro 1.11 patch release as Hadoop 3.5.0.
 %pom_xpath_set pom:properties/pom:avro.version %{avro_version}
 
-# The three inputs are relocated into the JARs. XMvn reads the original
-# dependency graph before Shade writes the reduced POMs.
-for module in hadoop-shaded-*; do
-    %pom_xpath_inject 'pom:dependencies/pom:dependency' '<optional>true</optional>' "$module"
-done
-
-# Only relocate Guava and failureaccess. The annotations are system libraries.
+# Both the HDFS router and the cloud connectors use the upstream relocated
+# Checker qualifiers. The other Guava annotations remain system libraries.
+%pom_add_dep org.checkerframework:checker-qual hadoop-shaded-guava
 %pom_xpath_inject '//pom:artifactSet' '
     <includes>
       <include>com.google.guava:guava</include>
       <include>com.google.guava:failureaccess</include>
+      <include>org.checkerframework:checker-qual</include>
     </includes>' hadoop-shaded-guava
 %pom_xpath_inject '//pom:relocation[pom:pattern="com/google/"]' '
     <excludes>
@@ -98,9 +97,10 @@ done
 %pom_add_dep org.xerial.snappy:snappy-java::runtime hadoop-shaded-avro_1_11
 
 # Keep the binary distribution inventory in sync with the bundled classes.
+checker_version=$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.checkerframework:checker-qual)')
 sed -i -e 's/org.apache.avro:avro:1.11.4/org.apache.avro:avro:%{avro_version}/' \
     -e '/^org.jspecify:/d; /^com.google.errorprone:/d; /^com.google.j2objc:/d' \
-    -e '/^MIT License$/,/^org.checkerframework:checker-qual:jar:/d' LICENSE-binary
+    -e "s/org.checkerframework:checker-qual:jar:3.8.0/org.checkerframework:checker-qual:jar:$checker_version/" LICENSE-binary
 
 # These modules produce shaded JARs. The other plugins here serve upstream
 # release validation, reporting, or OSGi packaging for other project types.
