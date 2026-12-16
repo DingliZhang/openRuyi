@@ -38,7 +38,7 @@ Patch2003:      2003-spark-yarn-native.patch
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -Phive,hive-thriftserver,yarn,user-defined-protoc
+BuildOption(build):  -Phive,hive-thriftserver,yarn,user-defined-protoc,spark-ganglia-lgpl,kinesis-asl,kubernetes,hadoop-cloud,jvm-profiler
 BuildOption(build):  -DskipDefaultProtoc=true
 BuildOption(build):  -Dspark.protoc.executable.path=%{_bindir}/protoc
 BuildOption(build):  -Dconnect.plugin.executable.path=%{_bindir}/protoc-gen-grpc-java
@@ -67,8 +67,15 @@ BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
 BuildRequires:  mvn(com.ibm.icu:icu4j)
 # Ammonite's compiler bridge uses the full Scala version in its artifact ID.
+BuildRequires:  mvn(com.amazonaws:amazon-kinesis-client)
+BuildRequires:  mvn(com.amazonaws:aws-java-sdk-sts)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-cbor)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-yaml)
+BuildRequires:  mvn(com.google.cloud.bigdataoss:gcs-connector::shaded:)
 BuildRequires:  mvn(com.lihaoyi:ammonite_%{scala_compiler_version})
 BuildRequires:  mvn(com.ning:compress-lzf)
+BuildRequires:  mvn(com.squareup.okhttp3:okhttp)
+BuildRequires:  mvn(com.squareup.okio:okio)
 BuildRequires:  mvn(com.twitter:chill-java)
 BuildRequires:  mvn(com.twitter:chill_2.13)
 BuildRequires:  mvn(com.univocity:univocity-parsers)
@@ -79,11 +86,13 @@ BuildRequires:  mvn(commons-lang:commons-lang)
 BuildRequires:  mvn(dev.ludovic.netlib:arpack)
 BuildRequires:  mvn(dev.ludovic.netlib:blas)
 BuildRequires:  mvn(dev.ludovic.netlib:lapack)
+BuildRequires:  mvn(info.ganglia.gmetric4j:gmetric4j)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-graphite)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jmx)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-json)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm)
+BuildRequires:  mvn(io.fabric8:kubernetes-client)
 BuildRequires:  mvn(io.grpc:grpc-inprocess)
 BuildRequires:  mvn(io.grpc:grpc-netty)
 BuildRequires:  mvn(io.grpc:grpc-protobuf)
@@ -104,6 +113,7 @@ BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(jline:jline)
 BuildRequires:  mvn(joda-time:joda-time)
+BuildRequires:  mvn(me.bechberger:ap-loader-all)
 BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
 BuildRequires:  mvn(net.razorvine:pickle)
 BuildRequires:  mvn(net.sf.jpam:jpam)
@@ -128,8 +138,12 @@ BuildRequires:  mvn(org.apache.datasketches:datasketches-java)
 BuildRequires:  mvn(org.apache.derby:derby)
 BuildRequires:  mvn(org.apache.derby:derbytools)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-aws)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-azure)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-runtime)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-cloud-storage)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-huaweicloud)
 BuildRequires:  mvn(org.apache.hive:hive-beeline)
 BuildRequires:  mvn(org.apache.hive:hive-cli)
 BuildRequires:  mvn(org.apache.hive:hive-common)
@@ -166,6 +180,7 @@ BuildRequires:  mvn(org.apache.ws.xmlschema:xmlschema-core)
 BuildRequires:  mvn(org.apache.xbean:xbean-asm9-shaded)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache:apache:pom:34)
+BuildRequires:  mvn(org.clapper:classutil_2.13)
 BuildRequires:  mvn(org.codehaus.janino:commons-compiler)
 BuildRequires:  mvn(org.codehaus.janino:janino)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
@@ -183,8 +198,8 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-servlets:%{jetty_version})
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util:%{jetty_version})
 BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime:4)
-BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet:3)
 BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core:3)
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet:3)
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client:3)
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common:3)
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server:3)
@@ -204,14 +219,23 @@ BuildRequires:  mvn(org.scala-lang.modules:scala-xml_2.13)
 BuildRequires:  mvn(org.scala-lang:scala-compiler)
 BuildRequires:  mvn(org.scala-lang:scala-library)
 BuildRequires:  mvn(org.scala-lang:scala-reflect)
+BuildRequires:  mvn(org.scalameta:semanticdb-shared_2.13)
 BuildRequires:  mvn(org.scalanlp:breeze_2.13)
 BuildRequires:  mvn(org.slf4j:jcl-over-slf4j:2)
 BuildRequires:  mvn(org.slf4j:jul-to-slf4j:2)
 BuildRequires:  mvn(org.slf4j:slf4j-api:2)
+BuildRequires:  mvn(org.spark-project.spark:unused)
 BuildRequires:  mvn(org.tukaani:xz)
+BuildRequires:  mvn(org.wildfly.openssl:wildfly-openssl-java)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 BuildRequires:  mvn(oro:oro)
+BuildRequires:  mvn(software.amazon.awssdk:apache-client)
+BuildRequires:  mvn(software.amazon.awssdk:netty-nio-client)
+BuildRequires:  mvn(software.amazon.awssdk:s3)
+BuildRequires:  mvn(software.amazon.awssdk:s3-transfer-manager)
+BuildRequires:  mvn(software.amazon.awssdk:sts)
+BuildRequires:  mvn(software.amazon.s3.analyticsaccelerator:analyticsaccelerator-s3)
 Requires:       bash
 Requires:       hostname
 Requires:       java-headless
@@ -224,10 +248,17 @@ Requires:       mvn(org.apache.hadoop:hadoop-client-runtime)
 %description
 Apache Spark provides distributed SQL, streaming, machine learning and
 general data processing. The package includes the Spark submission client,
-the example programs, and the Hive SQL and YARN integrations.
+examples, Hive SQL, YARN, Kubernetes, JVM profiling, Ganglia metrics,
+Kinesis streaming and Hadoop cloud storage integrations.
 
 %prep
 %autosetup -p1 -n spark-%{version}
+
+# The release archive has no Git metadata. Use the upstream release tag.
+sed -i -e 's|^  echo revision=.*|  echo revision=45b9b176e6e27f530a86ac5421b03865b7ea6287|' \
+       -e 's|^  echo branch=.*|  echo branch=v%{version}|' \
+       -e 's#^  echo url=.*#  echo url=https://github.com/apache/spark.git#' \
+       build/spark-build-info
 
 # The user-defined-protoc profile uses the native tools from the build root.
 # Only the default download profile needs the OS detection extension.
@@ -244,8 +275,6 @@ scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:sc
 %pom_xpath_set 'pom:properties/pom:scala.version' "$scala_version"
 ammonite_version="$(rpm -q --qf '%%{VERSION}' --whatprovides "mvn(com.lihaoyi:ammonite_$scala_version)")"
 %pom_xpath_set 'pom:properties/pom:ammonite.version' "$ammonite_version"
-# Only Ammonite's optional BSP server needs the SemanticDB processor.
-%pom_xpath_remove "pom:dependency[pom:groupId='org.scalameta' and starts-with(pom:artifactId,'semanticdb-shared_')]" sql/connect/client/jvm
 
 # Keep the upstream Hadoop client assembly and its Guava and SLF4J dependencies.
 # Hive and ORC also need the unrelocated Protobuf API at runtime.
@@ -315,14 +344,8 @@ protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.pro
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :cyclonedx-maven-plugin
 
-# The tools module only generates exclusions for upstream MiMa checks.
-%pom_disable_module tools
-# Both LLAP dependencies use the hive.llap.scope property, set to test.
-%pom_remove_dep :hive-llap-client sql/hive
-%pom_remove_dep :hive-llap-common sql/hive
-
 # The Scala plugin binds test compilation independently of Surefire.
-%pom_remove_plugin -r :scalatest-maven-plugin
+%pom_remove_plugin -r :scalatest-maven-plugin . hadoop-cloud
 # Streaming otherwise shades an empty tests archive even with test compilation disabled.
 %pom_xpath_set "pom:configuration/pom:shadeTestJar" false streaming
 # List profile modules explicitly for the recursive POM editor.
@@ -330,8 +353,14 @@ protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.pro
     . common/network-yarn resource-managers/yarn sql/hive-thriftserver
 %pom_xpath_remove "//pom:execution[pom:id='scala-test-compile-first' or pom:id='generate-test-classpath']"
 
-# Maven can resolve the ordinary Hadoop client packages directly.
-%pom_remove_dep -r org.spark-project.spark:unused
+# Use the distribution's OpenSSL JNI binding and individual AWS SDK
+# components instead of a second, shaded copy of the S3 stack.
+%pom_change_dep org.wildfly.openssl:wildfly-openssl :wildfly-openssl-java hadoop-cloud
+%pom_change_dep software.amazon.awssdk:bundle :s3 hadoop-cloud
+%pom_add_dep software.amazon.awssdk:sts hadoop-cloud
+%pom_add_dep software.amazon.awssdk:s3-transfer-manager hadoop-cloud
+%pom_add_dep software.amazon.awssdk:apache-client hadoop-cloud
+%pom_add_dep software.amazon.awssdk:netty-nio-client hadoop-cloud
 
 # Install the native transports and SSL library built for this Linux architecture.
 for pom in . common/network-common core; do
