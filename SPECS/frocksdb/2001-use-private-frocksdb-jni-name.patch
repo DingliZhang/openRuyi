@@ -1,0 +1,39 @@
+Subject: Keep FRocksDB JNI distinct from the system RocksDB library
+Upstream: https://github.com/ververica/frocksdb/tree/7a76723056dd9092b88032526b8bfa16058e0315
+Status: Downstream, co-installable JNI libraries.
+
+The system librocksdbjni.so does not export FlinkCompactionFilter.
+Use the fork's name for native lookup and JAR extraction, including
+the overload that accepts an explicit search path.
+
+--- a/java/src/main/java/org/rocksdb/NativeLibraryLoader.java
++++ b/java/src/main/java/org/rocksdb/NativeLibraryLoader.java
+@@ -16,7 +16,7 @@
+   private static final NativeLibraryLoader instance = new NativeLibraryLoader();
+   private static boolean initialized = false;
+ 
+-  private static final String ROCKSDB_LIBRARY_NAME = "rocksdb";
++  static final String ROCKSDB_LIBRARY_NAME = "frocksdb";
+ 
+   private static final String sharedLibraryName =
+       Environment.getSharedLibraryName(ROCKSDB_LIBRARY_NAME);
+@@ -27,7 +27,7 @@
+       Environment.getJniLibraryFileName(ROCKSDB_LIBRARY_NAME);
+   private static final /* @Nullable */ String fallbackJniLibraryFileName =
+       Environment.getFallbackJniLibraryFileName(ROCKSDB_LIBRARY_NAME);
+-  private static final String tempFilePrefix = "librocksdbjni";
++  private static final String tempFilePrefix = "lib" + sharedLibraryName;
+   private static final String tempFileSuffix = Environment.getJniLibraryExtension();
+ 
+   /**
+--- a/java/src/main/java/org/rocksdb/RocksDB.java
++++ b/java/src/main/java/org/rocksdb/RocksDB.java
+@@ -127,7 +127,7 @@
+       for (final String path : paths) {
+         try {
+           System.load(path + "/" +
+-              Environment.getJniLibraryFileName("rocksdbjni"));
++              Environment.getJniLibraryFileName(NativeLibraryLoader.ROCKSDB_LIBRARY_NAME));
+           success = true;
+           break;
+         } catch (final UnsatisfiedLinkError e) {

@@ -17,6 +17,7 @@ URL:            https://github.com/ververica/frocksdb
 VCS:            git:https://github.com/ververica/frocksdb.git
 #!RemoteAsset:  sha256:5323d6005d0d81699bd68cd2856a9a08b7d17bb5413ce0529e68460df706fb76
 Source0:        https://codeload.github.com/ververica/frocksdb/tar.gz/%{commit}#/%{name}-%{version}.tar.gz
+Patch2001:      2001-use-private-frocksdb-jni-name.patch
 
 BuildRequires:  cmake
 BuildRequires:  cmake(Snappy)
@@ -36,7 +37,7 @@ Java bindings load the matching native implementation from the JAR
 for each Flink class loader.
 
 %prep
-%autosetup -n frocksdb-%{commit}
+%autosetup -p1 -n frocksdb-%{commit}
 sed 's/[$]{FROCKSDB_JAVA_VERSION}/%{version}-ververica-1.0/g' java/pom.xml.template > pom.xml
 
 # Use the upstream JNI source list and the system compression libraries.
@@ -73,7 +74,7 @@ platform=linux64
 %else
 platform=linux-%{_target_cpu}
 %endif
-cp -p %{__cmake_builddir}/libnativejni.so "classes/librocksdbjni-$platform.so"
+cp -p %{__cmake_builddir}/libnativejni.so "classes/libfrocksdbjni-$platform.so"
 jar --create --file %{name}jni.jar -C classes .
 %mvn_artifact pom.xml %{name}jni.jar
 
