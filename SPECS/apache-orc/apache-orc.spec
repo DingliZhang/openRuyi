@@ -66,6 +66,7 @@ Version:        %{hive_version}
 Summary:        Column vector and predicate interfaces for Apache Hive
 License:        Apache-2.0
 URL:            https://hive.apache.org/
+Requires:       mvn(org.apache.hadoop:hadoop-common)
 
 %description -n hive-storage-api
 Hive Storage API supplies shared column vectors, decimal types and
