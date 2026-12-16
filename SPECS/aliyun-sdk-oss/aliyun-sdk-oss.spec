@@ -42,6 +42,8 @@ transfer operations for the Hadoop Alibaba Cloud filesystem.
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-gpg-plugin
+# The Failsafe executions run integration tests against the OSS service.
+%pom_remove_plugin :maven-failsafe-plugin
 
 %files -f .mfiles
 %doc README.md
