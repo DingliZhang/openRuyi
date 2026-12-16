@@ -83,6 +83,12 @@ Summary:        Log4j binding for SLF4J 2
 %description slf4j2-impl
 This binding routes logging events from SLF4J 2 to Log4j 2.
 
+%package jul
+Summary:        Log4j bridge for java.util.logging
+
+%description jul
+This bridge routes messages from the Java Util Logging API to Log4j.
+
 %package web
 Summary:        Log4j integration for Java servlet applications
 
@@ -91,7 +97,7 @@ This module manages Log4j initialization and shutdown in servlet containers.
 
 %prep
 %autosetup -n logging-log4j2-rel-%{version}
-%pom_xpath_remove "pom:modules/pom:module[not(.='log4j-parent' or .='log4j-api-java9' or .='log4j-api' or .='log4j-core-java9' or .='log4j-core' or .='log4j-layout-template-json' or .='log4j-1.2-api' or .='log4j-slf4j-impl' or .='log4j-slf4j2-impl' or .='log4j-web')]"
+%pom_xpath_remove "pom:modules/pom:module[not(.='log4j-parent' or .='log4j-api-java9' or .='log4j-api' or .='log4j-core-java9' or .='log4j-core' or .='log4j-layout-template-json' or .='log4j-1.2-api' or .='log4j-slf4j-impl' or .='log4j-slf4j2-impl' or .='log4j-web' or .='log4j-jul')]"
 
 # Omit site generation, Gradle metadata and release-time source analysis.
 %pom_remove_plugin :apache-rat-plugin
@@ -132,6 +138,7 @@ sed -i 's/org.jspecify;transitive=false/org.jspecify;substitute="jspecify";trans
 %mvn_package :log4j-1.2-api 1.2-api
 %mvn_package :log4j-slf4j-impl slf4j-impl
 %mvn_package :log4j-slf4j2-impl slf4j2-impl
+%mvn_package :log4j-jul jul
 %mvn_package :log4j-web web
 
 %files -f .mfiles
@@ -145,6 +152,9 @@ sed -i 's/org.jspecify;transitive=false/org.jspecify;substitute="jspecify";trans
 %license LICENSE.txt NOTICE.txt
 
 %files slf4j2-impl -f .mfiles-slf4j2-impl
+%license LICENSE.txt NOTICE.txt
+
+%files jul -f .mfiles-jul
 %license LICENSE.txt NOTICE.txt
 
 %files web -f .mfiles-web
