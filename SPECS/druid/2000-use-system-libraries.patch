@@ -1,0 +1,935 @@
+Use the distribution Java APIs in Druid's backend libraries
+
+Status: downstream compatibility with the openRuyi Java stack
+Upstream: https://github.com/apache/druid/tree/druid-0.17.1
+
+Update the SQL adapter for Calcite, preserve Jackson/Guice injection
+types and use the existing Curator, JDBC and compression libraries.
+
+--- a/core/src/main/antlr4/org/apache/druid/math/expr/antlr/Expr.g4
++++ b/core/src/main/antlr4/org/apache/druid/math/expr/antlr/Expr.g4
+@@ -41,13 +41,13 @@
+ fnArgs : expr (',' expr)*                             # functionArgs
+        ;
+ 
+-IDENTIFIER : [_$a-zA-Z][_$a-zA-Z0-9]* | '"' (ESC | ~ [\"\\])* '"';
++IDENTIFIER : [_$a-zA-Z][_$a-zA-Z0-9]* | '"' (ESC | ~ ["\\])* '"';
+ LONG : [0-9]+ ;
+ DOUBLE : [0-9]+ '.' [0-9]* ;
+ WS : [ \t\r\n]+ -> skip ;
+ 
+-STRING : '\'' (ESC | ~ [\'\\])* '\'';
+-fragment ESC : '\\' ([\'\"\\/bfnrt] | UNICODE) ;
++STRING : '\'' (ESC | ~ ['\\])* '\'';
++fragment ESC : '\\' (['"\\/bfnrt] | UNICODE) ;
+ fragment UNICODE : 'u' HEX HEX HEX HEX ;
+ fragment HEX : [0-9a-fA-F] ;
+ 
+--- a/core/src/main/java/org/apache/druid/guice/GuiceAnnotationIntrospector.java
++++ b/core/src/main/java/org/apache/druid/guice/GuiceAnnotationIntrospector.java
+@@ -22,6 +22,11 @@
+ import com.fasterxml.jackson.annotation.JacksonInject;
+ import com.fasterxml.jackson.databind.introspect.AnnotatedMember;
+ import com.fasterxml.jackson.databind.introspect.AnnotatedMethod;
++import com.fasterxml.jackson.databind.introspect.AnnotatedParameter;
++import java.lang.reflect.Executable;
++import java.lang.reflect.Field;
++import java.lang.reflect.Method;
++import java.lang.reflect.Type;
+ import com.fasterxml.jackson.databind.introspect.NopAnnotationIntrospector;
+ import com.google.inject.BindingAnnotation;
+ import com.google.inject.Key;
+@@ -33,6 +38,18 @@
+  */
+ public class GuiceAnnotationIntrospector extends NopAnnotationIntrospector
+ {
++  private static Type injectionType(AnnotatedMember member)
++  {
++    if (member instanceof AnnotatedParameter) {
++      int index = ((AnnotatedParameter) member).getIndex();
++      return ((Executable) member.getMember()).getGenericParameterTypes()[index];
++    }
++    if (member instanceof AnnotatedMethod) {
++      return ((Method) member.getMember()).getGenericReturnType();
++    }
++    return ((Field) member.getMember()).getGenericType();
++  }
++
+   @Override
+   public Object findInjectableValueId(AnnotatedMember m)
+   {
+@@ -52,8 +69,8 @@
+       if (m instanceof AnnotatedMethod) {
+         throw new IAE("Annotated methods don't work very well yet...");
+       }
+-      return Key.get(m.getGenericType());
++      return Key.get(injectionType(m));
+     }
+-    return Key.get(m.getGenericType(), guiceAnnotation);
++    return Key.get(injectionType(m), guiceAnnotation);
+   }
+ }
+--- a/core/src/main/java/org/apache/druid/indexer/TaskStatus.java
++++ b/core/src/main/java/org/apache/druid/indexer/TaskStatus.java
+@@ -206,7 +206,7 @@
+   @Override
+   public String toString()
+   {
+-    return Objects.toStringHelper(this)
++    return com.google.common.base.MoreObjects.toStringHelper(this)
+                   .add("id", id)
+                   .add("status", status)
+                   .add("duration", duration)
+--- a/core/src/main/java/org/apache/druid/java/util/common/concurrent/ListenableFutures.java
++++ b/core/src/main/java/org/apache/druid/java/util/common/concurrent/ListenableFutures.java
+@@ -61,7 +61,7 @@
+           {
+             finalFuture.setException(t);
+           }
+-        });
++        }, com.google.common.util.concurrent.MoreExecutors.directExecutor());
+       }
+ 
+       @Override
+@@ -69,7 +69,7 @@
+       {
+         finalFuture.setException(t);
+       }
+-    });
++    }, com.google.common.util.concurrent.MoreExecutors.directExecutor());
+     return finalFuture;
+   }
+ }
+--- a/core/src/main/java/org/apache/druid/utils/CompressionUtils.java
++++ b/core/src/main/java/org/apache/druid/utils/CompressionUtils.java
+@@ -29,7 +29,7 @@
+ import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream;
+ import org.apache.commons.compress.compressors.snappy.FramedSnappyCompressorInputStream;
+ import org.apache.commons.compress.compressors.xz.XZCompressorInputStream;
+-import org.apache.commons.compress.compressors.zstandard.ZstdCompressorInputStream;
++import com.github.luben.zstd.ZstdInputStream;
+ import org.apache.druid.guice.annotations.PublicApi;
+ import org.apache.druid.java.util.common.FileUtils;
+ import org.apache.druid.java.util.common.IAE;
+@@ -583,7 +583,7 @@
+     } else if (fileName.endsWith(SNAPPY_SUFFIX)) {
+       return new FramedSnappyCompressorInputStream(in);
+     } else if (fileName.endsWith(ZSTD_SUFFIX)) {
+-      return new ZstdCompressorInputStream(in);
++      return new ZstdInputStream(in);
+     } else if (fileName.endsWith(ZIP_SUFFIX)) {
+       // This reads the first file in the archive.
+       final ZipInputStream zipIn = new ZipInputStream(in, StandardCharsets.UTF_8);
+--- a/extensions-core/mysql-metadata-storage/src/main/java/org/apache/druid/metadata/storage/mysql/MySQLConnector.java
++++ b/extensions-core/mysql-metadata-storage/src/main/java/org/apache/druid/metadata/storage/mysql/MySQLConnector.java
+@@ -23,7 +23,7 @@
+ import com.google.common.base.Supplier;
+ import com.google.common.collect.ImmutableList;
+ import com.google.inject.Inject;
+-import com.mysql.jdbc.exceptions.MySQLTransientException;
++import java.sql.SQLTransientException;
+ import org.apache.commons.dbcp2.BasicDataSource;
+ import org.apache.druid.java.util.common.ISE;
+ import org.apache.druid.java.util.common.StringUtils;
+@@ -46,7 +46,7 @@
+   private static final String SERIAL_TYPE = "BIGINT(20) AUTO_INCREMENT";
+   private static final String QUOTE_STRING = "`";
+   private static final String COLLATION = "CHARACTER SET utf8mb4 COLLATE utf8mb4_bin";
+-  private static final String MYSQL_JDBC_DRIVER_CLASS_NAME = "com.mysql.jdbc.Driver";
++  private static final String MYSQL_JDBC_DRIVER_CLASS_NAME = "com.mysql.cj.jdbc.Driver";
+ 
+   private final DBI dbi;
+ 
+@@ -206,7 +206,7 @@
+   @Override
+   protected boolean connectorIsTransientException(Throwable e)
+   {
+-    return e instanceof MySQLTransientException
++    return e instanceof SQLTransientException
+            || (e instanceof SQLException && ((SQLException) e).getErrorCode() == 1317 /* ER_QUERY_INTERRUPTED */);
+   }
+ 
+--- a/processing/src/main/java/org/apache/druid/collections/bitmap/BatchIteratorAdapter.java
++++ b/processing/src/main/java/org/apache/druid/collections/bitmap/BatchIteratorAdapter.java
+@@ -26,6 +26,8 @@
+ public final class BatchIteratorAdapter implements BatchIterator
+ {
+   private final IntIterator iterator;
++  private int pending;
++  private boolean hasPending;
+ 
+   public BatchIteratorAdapter(IntIterator iterator)
+   {
+@@ -35,8 +37,12 @@
+   @Override
+   public int nextBatch(int[] buffer)
+   {
+-    int i;
+-    for (i = 0; i < buffer.length && iterator.hasNext(); i++) {
++    int i = 0;
++    if (hasPending && buffer.length > 0) {
++      buffer[i++] = pending;
++      hasPending = false;
++    }
++    for (; i < buffer.length && iterator.hasNext(); i++) {
+       buffer[i] = iterator.next();
+     }
+ 
+@@ -46,13 +52,33 @@
+   @Override
+   public boolean hasNext()
+   {
+-    return iterator.hasNext();
++    return hasPending || iterator.hasNext();
++  }
++
++  @Override
++  public void advanceIfNeeded(int minValue)
++  {
++    // A plain IntIterator has no peek operation. Buffer the first matching value.
++    if (hasPending && Integer.compareUnsigned(pending, minValue) >= 0) {
++      return;
++    }
++    hasPending = false;
++    while (iterator.hasNext()) {
++      pending = iterator.next();
++      if (Integer.compareUnsigned(pending, minValue) >= 0) {
++        hasPending = true;
++        return;
++      }
++    }
+   }
+ 
+   @Override
+   public BatchIterator clone()
+   {
+     // It's okay to make a "new BatchIteratorAdapter" instead of calling super.clone(), since this class is final.
+-    return new BatchIteratorAdapter(iterator.clone());
++    BatchIteratorAdapter copy = new BatchIteratorAdapter(iterator.clone());
++    copy.pending = pending;
++    copy.hasPending = hasPending;
++    return copy;
+   }
+ }
+--- a/processing/src/main/java/org/apache/druid/jackson/JodaStuff.java
++++ b/processing/src/main/java/org/apache/druid/jackson/JodaStuff.java
+@@ -117,7 +117,9 @@
+         // make sure to preserve time zone information when parsing timestamps
+         return DateTimes.ISO_DATE_OR_TIME_WITH_OFFSET.parse(str);
+       }
+-      throw ctxt.mappingException(getValueClass());
++      throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
++          jp, getValueClass(), "Expected a date-time value"
++      );
+     }
+   }
+ }
+--- a/server/src/main/java/org/apache/druid/client/HttpServerInventoryView.java
++++ b/server/src/main/java/org/apache/druid/client/HttpServerInventoryView.java
+@@ -501,7 +501,7 @@
+             smileMapper,
+             httpClient,
+             executor,
+-            new URL(druidServer.getScheme(), hostAndPort.getHostText(), hostAndPort.getPort(), "/"),
++            new URL(druidServer.getScheme(), hostAndPort.getHost(), hostAndPort.getPort(), "/"),
+             "/druid-internal/v1/segments",
+             SEGMENT_LIST_RESP_TYPE_REF,
+             config.getServerTimeout(),
+--- a/server/src/main/java/org/apache/druid/client/indexing/QueryStatus.java
++++ b/server/src/main/java/org/apache/druid/client/indexing/QueryStatus.java
+@@ -80,7 +80,7 @@
+   @Override
+   public String toString()
+   {
+-    return Objects.toStringHelper(this)
++    return com.google.common.base.MoreObjects.toStringHelper(this)
+                   .add("id", id)
+                   .add("status", status)
+                   .add("duration", duration)
+--- a/server/src/main/java/org/apache/druid/client/indexing/TaskStatus.java
++++ b/server/src/main/java/org/apache/druid/client/indexing/TaskStatus.java
+@@ -92,7 +92,7 @@
+   @Override
+   public String toString()
+   {
+-    return Objects.toStringHelper(this)
++    return com.google.common.base.MoreObjects.toStringHelper(this)
+                   .add("id", id)
+                   .add("status", status)
+                   .add("duration", duration)
+--- a/server/src/main/java/org/apache/druid/curator/CuratorModule.java
++++ b/server/src/main/java/org/apache/druid/curator/CuratorModule.java
+@@ -25,9 +25,9 @@
+ import io.netty.util.SuppressForbidden;
+ import org.apache.curator.RetryPolicy;
+ import org.apache.curator.ensemble.EnsembleProvider;
+-import org.apache.curator.ensemble.exhibitor.DefaultExhibitorRestClient;
+-import org.apache.curator.ensemble.exhibitor.ExhibitorEnsembleProvider;
+-import org.apache.curator.ensemble.exhibitor.Exhibitors;
++import org.apache.druid.curator.exhibitor.DefaultExhibitorRestClient;
++import org.apache.druid.curator.exhibitor.ExhibitorEnsembleProvider;
++import org.apache.druid.curator.exhibitor.Exhibitors;
+ import org.apache.curator.ensemble.fixed.FixedEnsembleProvider;
+ import org.apache.curator.framework.CuratorFramework;
+ import org.apache.curator.framework.CuratorFrameworkFactory;
+--- a/server/src/main/java/org/apache/druid/curator/discovery/DiscoveryModule.java
++++ b/server/src/main/java/org/apache/druid/curator/discovery/DiscoveryModule.java
+@@ -31,7 +31,6 @@
+ import com.google.inject.name.Named;
+ import com.google.inject.name.Names;
+ import org.apache.curator.framework.CuratorFramework;
+-import org.apache.curator.utils.CloseableExecutorService;
+ import org.apache.curator.utils.ZKPaths;
+ import org.apache.curator.x.discovery.DownInstancePolicy;
+ import org.apache.curator.x.discovery.InstanceFilter;
+@@ -399,15 +398,15 @@
+       return this;
+     }
+ 
+-    @Override
+-    public ServiceCacheBuilder<T> executorService(CloseableExecutorService closeableExecutorService)
+-    {
+-      return this;
+-    }
+-
+     private static class NoopServiceCache<T> implements ServiceCache<T>
+     {
+       @Override
++      public java.util.concurrent.CountDownLatch startImmediate()
++      {
++        return new java.util.concurrent.CountDownLatch(0);
++      }
++
++      @Override
+       public List<ServiceInstance<T>> getInstances()
+       {
+         return ImmutableList.of();
+@@ -467,6 +466,12 @@
+ 
+     @Override
+     public ServiceProviderBuilder<T> threadFactory(ThreadFactory threadFactory)
++    {
++      return this;
++    }
++
++    @Override
++    public ServiceProviderBuilder<T> executorService(ExecutorService executorService)
+     {
+       return this;
+     }
+--- a/server/src/main/java/org/apache/druid/curator/inventory/CuratorInventoryManager.java
++++ b/server/src/main/java/org/apache/druid/curator/inventory/CuratorInventoryManager.java
+@@ -197,13 +197,16 @@
+   {
+     private final AtomicReference<ContainerClass> container;
+     private final PathChildrenCache cache;
++    private final PathChildrenCacheListener listener;
+     private boolean initialized = false;
+ 
+     ContainerHolder(
+         ContainerClass container,
+-        PathChildrenCache cache
++        PathChildrenCache cache,
++        PathChildrenCacheListener listener
+     )
+     {
++      this.listener = listener;
+       this.container = new AtomicReference<>(container);
+       this.cache = cache;
+     }
+@@ -258,9 +261,10 @@
+             } else {
+               final String inventoryPath = StringUtils.format("%s/%s", config.getInventoryPath(), containerKey);
+               PathChildrenCache inventoryCache = cacheFactory.make(curatorFramework, inventoryPath);
+-              inventoryCache.getListenable().addListener(new InventoryCacheListener(containerKey, inventoryPath));
+-
+-              containers.put(containerKey, new ContainerHolder(container, inventoryCache));
++              InventoryCacheListener listener = new InventoryCacheListener(containerKey, inventoryPath);
++              inventoryCache.getListenable().addListener(listener);
++
++              containers.put(containerKey, new ContainerHolder(container, inventoryCache, listener));
+ 
+               log.debug("Starting inventory cache for %s, inventoryPath %s", containerKey, inventoryPath);
+               inventoryCache.start(PathChildrenCache.StartMode.POST_INITIALIZED_EVENT);
+@@ -282,7 +286,7 @@
+             // This close() call actually calls shutdownNow() on the executor registered with the Cache object, it
+             // better have its own executor or ignore shutdownNow() calls...
+             log.debug("Closing inventory cache for %s. Also removing listeners.", containerKey);
+-            removed.getCache().getListenable().clear();
++            removed.getCache().getListenable().removeListener(removed.listener);
+             removed.getCache().close();
+             strategy.deadContainer(removed.getContainer());
+ 
+--- a/server/src/main/java/org/apache/druid/segment/realtime/appenderator/AppenderatorImpl.java
++++ b/server/src/main/java/org/apache/druid/segment/realtime/appenderator/AppenderatorImpl.java
+@@ -328,7 +328,7 @@
+               {
+                 persistError = t;
+               }
+-            }
++            }, com.google.common.util.concurrent.MoreExecutors.directExecutor()
+         );
+       } else {
+         isPersistRequired = true;
+--- a/server/src/main/java/org/apache/druid/segment/realtime/appenderator/AppenderatorPlumber.java
++++ b/server/src/main/java/org/apache/druid/segment/realtime/appenderator/AppenderatorPlumber.java
+@@ -330,7 +330,7 @@
+             // TODO: Retry?
+             log.warn(e, "Failed to drop segment: %s", identifier);
+           }
+-        }
++        }, com.google.common.util.concurrent.MoreExecutors.directExecutor()
+     );
+   }
+ 
+@@ -483,7 +483,7 @@
+             log.warn(e, "Failed to push [%,d] segments.", segmentsToPush.size());
+             errorHandler.apply(e);
+           }
+-        }
++        }, com.google.common.util.concurrent.MoreExecutors.directExecutor()
+     );
+   }
+ }
+--- a/server/src/main/java/org/apache/druid/segment/realtime/appenderator/BaseAppenderatorDriver.java
++++ b/server/src/main/java/org/apache/druid/segment/realtime/appenderator/BaseAppenderatorDriver.java
+@@ -531,7 +531,7 @@
+               segmentsAndMetadata.getSegments(),
+               metadata == null ? null : ((AppenderatorDriverMetadata) metadata).getCallerMetadata()
+           );
+-        }
++        }, com.google.common.util.concurrent.MoreExecutors.directExecutor()
+     );
+   }
+ 
+--- a/server/src/main/java/org/apache/druid/segment/realtime/appenderator/StreamAppenderatorDriver.java
++++ b/server/src/main/java/org/apache/druid/segment/realtime/appenderator/StreamAppenderatorDriver.java
+@@ -291,7 +291,7 @@
+             sequenceNames.forEach(segments::remove);
+           }
+           return sam;
+-        }
++        }, com.google.common.util.concurrent.MoreExecutors.directExecutor()
+     );
+   }
+ 
+@@ -370,7 +370,7 @@
+                       numRemainingHandoffSegments.decrementAndGet();
+                       resultFuture.setException(e);
+                     }
+-                  }
++                  }, com.google.common.util.concurrent.MoreExecutors.directExecutor()
+               );
+             }
+         );
+--- a/server/src/main/java/org/apache/druid/server/DruidNode.java
++++ b/server/src/main/java/org/apache/druid/server/DruidNode.java
+@@ -156,7 +156,7 @@
+     Integer portFromHostConfig;
+     if (host != null) {
+       hostAndPort = HostAndPort.fromString(host);
+-      host = hostAndPort.getHostText();
++      host = hostAndPort.getHost();
+       portFromHostConfig = hostAndPort.hasPort() ? hostAndPort.getPort() : null;
+       if (plainTextPort != null && portFromHostConfig != null && !plainTextPort.equals(portFromHostConfig)) {
+         throw new IAE("Conflicting host:port [%s] and port [%d] settings", host, plainTextPort);
+--- a/server/src/main/java/org/apache/druid/server/http/HostAndPortWithScheme.java
++++ b/server/src/main/java/org/apache/druid/server/http/HostAndPortWithScheme.java
+@@ -74,7 +74,7 @@
+ 
+   public String getHostText()
+   {
+-    return hostAndPort.getHostText();
++    return hostAndPort.getHost();
+   }
+ 
+   public int getPort()
+--- a/server/src/main/java/org/apache/druid/server/http/SegmentListerResource.java
++++ b/server/src/main/java/org/apache/druid/server/http/SegmentListerResource.java
+@@ -205,7 +205,7 @@
+               log.debug(ex, "Request timed out or closed already.");
+             }
+           }
+-        }
++        }, com.google.common.util.concurrent.MoreExecutors.directExecutor()
+     );
+ 
+     asyncContext.setTimeout(timeout);
+@@ -317,7 +317,7 @@
+               log.debug(ex, "Request timed out or closed already.");
+             }
+           }
+-        }
++        }, com.google.common.util.concurrent.MoreExecutors.directExecutor()
+     );
+ 
+     asyncContext.setTimeout(timeout);
+--- a/server/src/main/java/org/apache/druid/server/lookup/cache/LookupCoordinatorManager.java
++++ b/server/src/main/java/org/apache/druid/server/lookup/cache/LookupCoordinatorManager.java
+@@ -435,7 +435,7 @@
+                   LOG.makeAlert(t, "Background lookup manager exited with error!").emit();
+                 }
+               }
+-            }
++            }, com.google.common.util.concurrent.MoreExecutors.directExecutor()
+         );
+ 
+         LOG.debug("Started");
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/expression/Expressions.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/expression/Expressions.java
+@@ -96,7 +96,7 @@
+       // I don't think the factory impl matters here.
+       return RexInputRef.of(fieldNumber, rowSignature.getRelDataType(new JavaTypeFactoryImpl()));
+     } else {
+-      return project.getChildExps().get(fieldNumber);
++      return project.getProjects().get(fieldNumber);
+     }
+   }
+ 
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/planner/PlannerFactory.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/planner/PlannerFactory.java
+@@ -108,12 +108,11 @@
+     );
+     final QueryMaker queryMaker = new QueryMaker(queryLifecycleFactory, plannerContext, jsonMapper);
+     final SqlToRelConverter.Config sqlToRelConverterConfig = SqlToRelConverter
+-        .configBuilder()
++        .config()
+         .withExpand(false)
+         .withDecorrelationEnabled(false)
+         .withTrimUnusedFields(false)
+-        .withInSubQueryThreshold(Integer.MAX_VALUE)
+-        .build();
++        .withInSubQueryThreshold(Integer.MAX_VALUE);
+     final FrameworkConfig frameworkConfig = Frameworks
+         .newConfigBuilder()
+         .parserConfig(PARSER_CONFIG)
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/planner/Rules.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/planner/Rules.java
+@@ -25,46 +25,17 @@
+ import org.apache.calcite.plan.RelOptMaterialization;
+ import org.apache.calcite.plan.RelOptPlanner;
+ import org.apache.calcite.plan.RelOptRule;
++import org.apache.calcite.rel.rules.CoreRules;
+ import org.apache.calcite.plan.RelTraitSet;
+ import org.apache.calcite.plan.volcano.AbstractConverter;
+ import org.apache.calcite.rel.RelNode;
+ import org.apache.calcite.rel.core.RelFactories;
+ import org.apache.calcite.rel.metadata.DefaultRelMetadataProvider;
+ import org.apache.calcite.rel.rules.AggregateExpandDistinctAggregatesRule;
+-import org.apache.calcite.rel.rules.AggregateJoinTransposeRule;
+-import org.apache.calcite.rel.rules.AggregateProjectMergeRule;
+-import org.apache.calcite.rel.rules.AggregateProjectPullUpConstantsRule;
+ import org.apache.calcite.rel.rules.AggregateReduceFunctionsRule;
+-import org.apache.calcite.rel.rules.AggregateRemoveRule;
+-import org.apache.calcite.rel.rules.AggregateStarTableRule;
+-import org.apache.calcite.rel.rules.AggregateValuesRule;
+-import org.apache.calcite.rel.rules.CalcRemoveRule;
+-import org.apache.calcite.rel.rules.FilterAggregateTransposeRule;
+-import org.apache.calcite.rel.rules.FilterJoinRule;
+-import org.apache.calcite.rel.rules.FilterMergeRule;
+-import org.apache.calcite.rel.rules.FilterProjectTransposeRule;
+-import org.apache.calcite.rel.rules.FilterTableScanRule;
+-import org.apache.calcite.rel.rules.JoinCommuteRule;
+-import org.apache.calcite.rel.rules.JoinPushExpressionsRule;
+ import org.apache.calcite.rel.rules.JoinPushThroughJoinRule;
+-import org.apache.calcite.rel.rules.ProjectFilterTransposeRule;
+-import org.apache.calcite.rel.rules.ProjectMergeRule;
+-import org.apache.calcite.rel.rules.ProjectRemoveRule;
+-import org.apache.calcite.rel.rules.ProjectTableScanRule;
+-import org.apache.calcite.rel.rules.ProjectToWindowRule;
+-import org.apache.calcite.rel.rules.ProjectWindowTransposeRule;
+ import org.apache.calcite.rel.rules.PruneEmptyRules;
+-import org.apache.calcite.rel.rules.ReduceExpressionsRule;
+-import org.apache.calcite.rel.rules.SortJoinTransposeRule;
+-import org.apache.calcite.rel.rules.SortProjectTransposeRule;
+-import org.apache.calcite.rel.rules.SortRemoveRule;
+-import org.apache.calcite.rel.rules.SortUnionTransposeRule;
+-import org.apache.calcite.rel.rules.SubQueryRemoveRule;
+ import org.apache.calcite.rel.rules.TableScanRule;
+-import org.apache.calcite.rel.rules.UnionMergeRule;
+-import org.apache.calcite.rel.rules.UnionPullUpConstantsRule;
+-import org.apache.calcite.rel.rules.UnionToDistinctRule;
+-import org.apache.calcite.rel.rules.ValuesReduceRule;
+ import org.apache.calcite.sql2rel.RelDecorrelator;
+ import org.apache.calcite.sql2rel.RelFieldTrimmer;
+ import org.apache.calcite.tools.Program;
+@@ -90,68 +61,68 @@
+   // and AggregateReduceFunctionsRule.
+   private static final List<RelOptRule> DEFAULT_RULES =
+       ImmutableList.of(
+-          AggregateStarTableRule.INSTANCE,
+-          AggregateStarTableRule.INSTANCE2,
++          CoreRules.AGGREGATE_STAR_TABLE,
++          CoreRules.AGGREGATE_PROJECT_STAR_TABLE,
+           TableScanRule.INSTANCE,
+-          ProjectMergeRule.INSTANCE,
+-          FilterTableScanRule.INSTANCE,
+-          ProjectFilterTransposeRule.INSTANCE,
+-          FilterProjectTransposeRule.INSTANCE,
+-          FilterJoinRule.FILTER_ON_JOIN,
+-          JoinPushExpressionsRule.INSTANCE,
+-          FilterAggregateTransposeRule.INSTANCE,
+-          ProjectWindowTransposeRule.INSTANCE,
+-          JoinCommuteRule.INSTANCE,
++          CoreRules.PROJECT_MERGE,
++          CoreRules.FILTER_SCAN,
++          CoreRules.PROJECT_FILTER_TRANSPOSE,
++          CoreRules.FILTER_PROJECT_TRANSPOSE,
++          CoreRules.FILTER_INTO_JOIN,
++          CoreRules.JOIN_PUSH_EXPRESSIONS,
++          CoreRules.FILTER_AGGREGATE_TRANSPOSE,
++          CoreRules.PROJECT_WINDOW_TRANSPOSE,
++          CoreRules.JOIN_COMMUTE,
+           JoinPushThroughJoinRule.RIGHT,
+           JoinPushThroughJoinRule.LEFT,
+-          SortProjectTransposeRule.INSTANCE,
+-          SortJoinTransposeRule.INSTANCE,
+-          SortUnionTransposeRule.INSTANCE
++          CoreRules.SORT_PROJECT_TRANSPOSE,
++          CoreRules.SORT_JOIN_TRANSPOSE,
++          CoreRules.SORT_UNION_TRANSPOSE
+       );
+ 
+   // Rules from CalcitePrepareImpl's createPlanner.
+   private static final List<RelOptRule> MISCELLANEOUS_RULES =
+       ImmutableList.of(
+           Bindables.BINDABLE_TABLE_SCAN_RULE,
+-          ProjectTableScanRule.INSTANCE,
+-          ProjectTableScanRule.INTERPRETER
++          CoreRules.PROJECT_TABLE_SCAN,
++          CoreRules.PROJECT_INTERPRETER_TABLE_SCAN
+       );
+ 
+   // Rules from CalcitePrepareImpl's CONSTANT_REDUCTION_RULES.
+   private static final List<RelOptRule> CONSTANT_REDUCTION_RULES =
+       ImmutableList.of(
+-          ReduceExpressionsRule.PROJECT_INSTANCE,
+-          ReduceExpressionsRule.CALC_INSTANCE,
+-          ReduceExpressionsRule.JOIN_INSTANCE,
+-          ReduceExpressionsRule.FILTER_INSTANCE,
+-          ValuesReduceRule.FILTER_INSTANCE,
+-          ValuesReduceRule.PROJECT_FILTER_INSTANCE,
+-          ValuesReduceRule.PROJECT_INSTANCE,
+-          AggregateValuesRule.INSTANCE
++          CoreRules.PROJECT_REDUCE_EXPRESSIONS,
++          CoreRules.CALC_REDUCE_EXPRESSIONS,
++          CoreRules.JOIN_REDUCE_EXPRESSIONS,
++          CoreRules.FILTER_REDUCE_EXPRESSIONS,
++          CoreRules.FILTER_VALUES_MERGE,
++          CoreRules.PROJECT_FILTER_VALUES_MERGE,
++          CoreRules.PROJECT_VALUES_MERGE,
++          CoreRules.AGGREGATE_VALUES
+       );
+ 
+   // Rules from VolcanoPlanner's registerAbstractRelationalRules.
+   private static final List<RelOptRule> VOLCANO_ABSTRACT_RULES =
+       ImmutableList.of(
+-          FilterJoinRule.FILTER_ON_JOIN,
+-          FilterJoinRule.JOIN,
++          CoreRules.FILTER_INTO_JOIN,
++          CoreRules.JOIN_CONDITION_PUSH,
+           AbstractConverter.ExpandConversionRule.INSTANCE,
+-          JoinCommuteRule.INSTANCE,
+-          AggregateRemoveRule.INSTANCE,
+-          UnionToDistinctRule.INSTANCE,
+-          ProjectRemoveRule.INSTANCE,
+-          AggregateJoinTransposeRule.INSTANCE,
+-          AggregateProjectMergeRule.INSTANCE,
+-          CalcRemoveRule.INSTANCE,
+-          SortRemoveRule.INSTANCE
++          CoreRules.JOIN_COMMUTE,
++          CoreRules.AGGREGATE_REMOVE,
++          CoreRules.UNION_TO_DISTINCT,
++          CoreRules.PROJECT_REMOVE,
++          CoreRules.AGGREGATE_JOIN_TRANSPOSE,
++          CoreRules.AGGREGATE_PROJECT_MERGE,
++          CoreRules.CALC_REMOVE,
++          CoreRules.SORT_REMOVE
+       );
+ 
+   // Rules from RelOptUtil's registerAbstractRels.
+   // Omit DateRangeRules due to https://issues.apache.org/jira/browse/CALCITE-1601
+   private static final List<RelOptRule> RELOPTUTIL_ABSTRACT_RULES =
+       ImmutableList.of(
+-          AggregateProjectPullUpConstantsRule.INSTANCE2,
+-          UnionPullUpConstantsRule.INSTANCE,
++          CoreRules.AGGREGATE_ANY_PULL_UP_CONSTANTS,
++          CoreRules.UNION_PULL_UP_CONSTANTS,
+           PruneEmptyRules.UNION_INSTANCE,
+           PruneEmptyRules.PROJECT_INSTANCE,
+           PruneEmptyRules.FILTER_INSTANCE,
+@@ -160,16 +131,16 @@
+           PruneEmptyRules.JOIN_LEFT_INSTANCE,
+           PruneEmptyRules.JOIN_RIGHT_INSTANCE,
+           PruneEmptyRules.SORT_FETCH_ZERO_INSTANCE,
+-          UnionMergeRule.INSTANCE,
+-          ProjectToWindowRule.PROJECT,
+-          FilterMergeRule.INSTANCE
++          CoreRules.UNION_MERGE,
++          CoreRules.PROJECT_TO_LOGICAL_PROJECT_AND_WINDOW,
++          CoreRules.FILTER_MERGE
+       );
+ 
+   private static final List<RelOptRule> SUB_QUERY_REMOVE_RULES =
+       ImmutableList.of(
+-          SubQueryRemoveRule.PROJECT,
+-          SubQueryRemoveRule.FILTER,
+-          SubQueryRemoveRule.JOIN
++          CoreRules.PROJECT_SUB_QUERY_TO_CORRELATE,
++          CoreRules.FILTER_SUB_QUERY_TO_CORRELATE,
++          CoreRules.JOIN_SUB_QUERY_TO_CORRELATE
+       );
+ 
+   private Rules()
+@@ -213,7 +184,7 @@
+     return ImmutableList.<RelOptRule>builder()
+         .addAll(baseRuleSet(plannerContext))
+         .addAll(Bindables.RULES)
+-        .add(AggregateReduceFunctionsRule.INSTANCE)
++        .add(CoreRules.AGGREGATE_REDUCE_FUNCTIONS)
+         .build();
+   }
+ 
+@@ -233,7 +204,7 @@
+     if (!plannerConfig.isUseApproximateCountDistinct()) {
+       // We'll need this to expand COUNT DISTINCTs.
+       // Avoid AggregateExpandDistinctAggregatesRule.INSTANCE; it uses grouping sets and we don't support those.
+-      rules.add(AggregateExpandDistinctAggregatesRule.JOIN);
++      rules.add(CoreRules.AGGREGATE_EXPAND_DISTINCT_AGGREGATES_TO_JOIN);
+     }
+ 
+     rules.add(SortCollapseRule.instance());
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/rel/DruidQuery.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/rel/DruidQuery.java
+@@ -323,7 +323,7 @@
+       // Remove literal dimensions that did not appear in the projection. This is useful for queries
+       // like "SELECT COUNT(*) FROM tbl GROUP BY 'dummy'" which some tools can generate, and for which we don't
+       // actually want to include a dimension 'dummy'.
+-      final ImmutableBitSet aggregateProjectBits = RelOptUtil.InputFinder.bits(aggregateProject.getChildExps(), null);
++      final ImmutableBitSet aggregateProjectBits = RelOptUtil.InputFinder.bits(aggregateProject.getProjects(), null);
+       for (int i = dimensions.size() - 1; i >= 0; i--) {
+         final DimensionExpression dimension = dimensions.get(i);
+         if (Parser.parse(dimension.getDruidExpression().getExpression(), plannerContext.getExprMacroTable())
+@@ -466,7 +466,7 @@
+ 
+     // Extract limit.
+     final Long limit = sort.fetch != null ? ((Number) RexLiteral.value(sort.fetch)).longValue() : null;
+-    final List<OrderByColumnSpec> orderBys = new ArrayList<>(sort.getChildExps().size());
++    final List<OrderByColumnSpec> orderBys = new ArrayList<>(sort.getSortExps().size());
+ 
+     if (sort.offset != null) {
+       // Druid cannot currently handle LIMIT with OFFSET.
+@@ -474,8 +474,8 @@
+     }
+ 
+     // Extract orderBy column specs.
+-    for (int sortKey = 0; sortKey < sort.getChildExps().size(); sortKey++) {
+-      final RexNode sortExpression = sort.getChildExps().get(sortKey);
++    for (int sortKey = 0; sortKey < sort.getSortExps().size(); sortKey++) {
++      final RexNode sortExpression = sort.getSortExps().get(sortKey);
+       final RelFieldCollation collation = sort.getCollation().getFieldCollations().get(sortKey);
+       final OrderByColumnSpec.Direction direction;
+       final StringComparator comparator;
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/rel/DruidQueryRel.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/rel/DruidQueryRel.java
+@@ -198,7 +198,7 @@
+     double cost = COST_BASE;
+ 
+     if (partialQuery.getSelectProject() != null) {
+-      cost += COST_PER_COLUMN * partialQuery.getSelectProject().getChildExps().size();
++      cost += COST_PER_COLUMN * partialQuery.getSelectProject().getProjects().size();
+     }
+ 
+     if (partialQuery.getWhereFilter() != null) {
+@@ -212,7 +212,7 @@
+     }
+ 
+     if (partialQuery.getAggregateProject() != null) {
+-      cost += COST_PER_COLUMN * partialQuery.getAggregateProject().getChildExps().size();
++      cost += COST_PER_COLUMN * partialQuery.getAggregateProject().getProjects().size();
+     }
+ 
+     if (partialQuery.getSort() != null && partialQuery.getSort().fetch != null) {
+@@ -220,7 +220,7 @@
+     }
+ 
+     if (partialQuery.getSortProject() != null) {
+-      cost += COST_PER_COLUMN * partialQuery.getSortProject().getChildExps().size();
++      cost += COST_PER_COLUMN * partialQuery.getSortProject().getProjects().size();
+     }
+ 
+     if (partialQuery.getHavingFilter() != null) {
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/rel/DruidSemiJoin.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/rel/DruidSemiJoin.java
+@@ -100,7 +100,7 @@
+ 
+     if (leftPartialQuery.getSelectProject() != null) {
+       for (int key : leftKeys) {
+-        listBuilder.add(leftPartialQuery.getSelectProject().getChildExps().get(key));
++        listBuilder.add(leftPartialQuery.getSelectProject().getProjects().get(key));
+       }
+     } else {
+       for (int key : leftKeys) {
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/rel/Projection.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/rel/Projection.java
+@@ -203,7 +203,7 @@
+     );
+     final PostAggregatorVisitor postAggVisitor = new PostAggregatorVisitor(outputNamePrefix);
+ 
+-    for (final RexNode postAggregatorRexNode : project.getChildExps()) {
++    for (final RexNode postAggregatorRexNode : project.getProjects()) {
+       if (postAggregatorRexNode.getKind() == SqlKind.INPUT_REF || postAggregatorRexNode.getKind() == SqlKind.LITERAL) {
+         postAggregationHandleInputRefOrLiteral(
+             project,
+@@ -237,7 +237,7 @@
+   {
+     final List<DruidExpression> expressions = new ArrayList<>();
+ 
+-    for (final RexNode rexNode : project.getChildExps()) {
++    for (final RexNode rexNode : project.getProjects()) {
+       final DruidExpression expression = Expressions.toDruidExpression(
+           plannerContext,
+           inputRowSignature,
+@@ -262,7 +262,7 @@
+         final VirtualColumn virtualColumn = virtualColumnRegistry.getOrCreateVirtualColumnForExpression(
+             plannerContext,
+             expression,
+-            project.getChildExps().get(i).getType().getSqlTypeName()
++            project.getProjects().get(i).getType().getSqlTypeName()
+         );
+         virtualColumns.add(virtualColumn);
+         rowOrder.add(virtualColumn.getOutputName());
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/rule/CaseFilteredAggregatorRule.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/rule/CaseFilteredAggregatorRule.java
+@@ -71,7 +71,7 @@
+ 
+     for (AggregateCall aggregateCall : aggregate.getAggCallList()) {
+       if (isOneArgAggregateCall(aggregateCall)
+-          && isThreeArgCase(project.getChildExps().get(Iterables.getOnlyElement(aggregateCall.getArgList())))) {
++          && isThreeArgCase(project.getProjects().get(Iterables.getOnlyElement(aggregateCall.getArgList())))) {
+         return true;
+       }
+     }
+@@ -86,19 +86,19 @@
+     final Project project = call.rel(1);
+     final RexBuilder rexBuilder = aggregate.getCluster().getRexBuilder();
+     final List<AggregateCall> newCalls = new ArrayList<>(aggregate.getAggCallList().size());
+-    final List<RexNode> newProjects = new ArrayList<>(project.getChildExps());
++    final List<RexNode> newProjects = new ArrayList<>(project.getProjects());
+     final List<RexNode> newCasts = new ArrayList<>(aggregate.getGroupCount() + aggregate.getAggCallList().size());
+     final RelDataTypeFactory typeFactory = aggregate.getCluster().getTypeFactory();
+ 
+     for (int fieldNumber : aggregate.getGroupSet()) {
+-      newCasts.add(rexBuilder.makeInputRef(project.getChildExps().get(fieldNumber).getType(), fieldNumber));
++      newCasts.add(rexBuilder.makeInputRef(project.getProjects().get(fieldNumber).getType(), fieldNumber));
+     }
+ 
+     for (AggregateCall aggregateCall : aggregate.getAggCallList()) {
+       AggregateCall newCall = null;
+ 
+       if (isOneArgAggregateCall(aggregateCall)) {
+-        final RexNode rexNode = project.getChildExps().get(Iterables.getOnlyElement(aggregateCall.getArgList()));
++        final RexNode rexNode = project.getProjects().get(Iterables.getOnlyElement(aggregateCall.getArgList()));
+ 
+         if (isThreeArgCase(rexNode)) {
+           final RexCall caseCall = (RexCall) rexNode;
+@@ -225,7 +225,7 @@
+       final RelNode newAggregate = relBuilder.aggregate(groupKey, newCalls).project(newCasts).build();
+ 
+       call.transformTo(newAggregate);
+-      call.getPlanner().setImportance(aggregate, 0.0);
++      call.getPlanner().prune(aggregate);
+     }
+   }
+ 
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/rule/DruidSemiJoinRule.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/rule/DruidSemiJoinRule.java
+@@ -132,7 +132,7 @@
+       if (rightProject == null) {
+         aggregateRef = joinRef;
+       } else {
+-        final RexNode projectExp = rightProject.getChildExps().get(joinRef);
++        final RexNode projectExp = rightProject.getProjects().get(joinRef);
+         if (projectExp.isA(SqlKind.INPUT_REF)) {
+           aggregateRef = ((RexInputRef) projectExp).getIndex();
+         } else {
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/rule/GroupByRules.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/rule/GroupByRules.java
+@@ -72,7 +72,7 @@
+         return null;
+       }
+ 
+-      final RexNode expression = project.getChildExps().get(call.filterArg);
++      final RexNode expression = project.getProjects().get(call.filterArg);
+       final DimFilter nonOptimizedFilter = Expressions.toFilter(
+           plannerContext,
+           rowSignature,
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/rule/ProjectAggregatePruneUnusedCallRule.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/rule/ProjectAggregatePruneUnusedCallRule.java
+@@ -63,7 +63,7 @@
+     final Project project = call.rel(0);
+     final Aggregate aggregate = call.rel(1);
+ 
+-    final ImmutableBitSet projectBits = RelOptUtil.InputFinder.bits(project.getChildExps(), null);
++    final ImmutableBitSet projectBits = RelOptUtil.InputFinder.bits(project.getProjects(), null);
+ 
+     final int fieldCount = aggregate.getGroupCount() + aggregate.getAggCallList().size();
+     if (fieldCount != aggregate.getRowType().getFieldCount()) {
+@@ -119,11 +119,11 @@
+           call.builder()
+               .push(newAggregate)
+               .project(fixUpProjects)
+-              .project(project.getChildExps())
++              .project(project.getProjects())
+               .build()
+       );
+ 
+-      call.getPlanner().setImportance(project, 0.0);
++      call.getPlanner().prune(project);
+     }
+   }
+ }
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/rule/SortCollapseRule.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/rule/SortCollapseRule.java
+@@ -68,7 +68,7 @@
+       );
+ 
+       call.transformTo(combined);
+-      call.getPlanner().setImportance(outerSort, 0.0);
++      call.getPlanner().prune(outerSort);
+     }
+   }
+ }
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/schema/SystemSchema.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/schema/SystemSchema.java
+@@ -974,7 +974,7 @@
+       return null;
+     }
+ 
+-    return HostAndPort.fromString(hostAndPort).getHostText();
++    return HostAndPort.fromString(hostAndPort).getHost();
+   }
+ 
+   private static int extractPort(@Nullable final String hostAndPort)
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/table/DruidTable.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/table/DruidTable.java
+@@ -96,7 +96,7 @@
+   @Override
+   public RelNode toRel(final RelOptTable.ToRelContext context, final RelOptTable table)
+   {
+-    return LogicalTableScan.create(context.getCluster(), table);
++    return LogicalTableScan.create(context.getCluster(), table, java.util.Collections.emptyList());
+   }
+ 
+   @Override
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/view/DruidViewMacro.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/view/DruidViewMacro.java
+@@ -48,7 +48,7 @@
+   }
+ 
+   @Override
+-  public TranslatableTable apply(final List<Object> arguments)
++  public TranslatableTable apply(final List<?> arguments)
+   {
+     final RelDataType rowType;
+     // Using an escalator here is a hack, but it's currently needed to get the row type. Ideally, some
