@@ -25,6 +25,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml:oss-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 
 %description
 Java UUID Generator creates time-based, name-based and random identifiers
