@@ -6,16 +6,17 @@
 
 # Hive and Spark require the javax.servlet and HttpClient 4 transport APIs.
 Name:           thrift-java
-Version:        0.16.0
+Version:        0.18.1
 Release:        %autorelease
 Summary:        Apache Thrift Java runtime and matching code generator
 License:        Apache-2.0
 URL:            https://thrift.apache.org/
 VCS:            git:https://github.com/apache/thrift.git
-#!RemoteAsset:  sha256:df2931de646a366c2e5962af679018bca2395d586e00ba82d09c0379f14f8e7b
+#!RemoteAsset:  sha256:9cea30b9700153329ae1926cc05a20bbe3e8451ae270b0c8c5c5fe9929924cb3
 Source0:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{version}#/thrift-v%{version}.tar.gz
-#!RemoteAsset:  sha256:aed2e3b5ec143d05c39653febec4828309be3a7011d99086b2e352621b5d08b9
-Source1:        https://maven.aliyun.com/repository/central/org/apache/thrift/libthrift/%{version}/libthrift-%{version}.pom
+# Backport the upstream Java UUID type ID and network byte order fixes.
+Patch0:         0001-THRIFT-5653-java-uuid-tag.patch
+Patch1:         0002-THRIFT-5925-java-uuid-data.patch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
@@ -54,7 +55,7 @@ for Thrift services. This package includes the Java client, processor and
 base implementation.
 
 %prep
-%autosetup -n thrift-%{version}
+%autosetup -p1 -n thrift-%{version}
 cat > pom.xml <<'POM'
 <project>
   <modelVersion>4.0.0</modelVersion>
@@ -70,9 +71,23 @@ cat > pom.xml <<'POM'
 POM
 %mvn_package :thrift-java-reactor __noinstall
 
-# The release POM contains the dependencies of the Gradle Java project.
-cp -p %{SOURCE1} lib/java/pom.xml
-%pom_xpath_inject pom:project '<build><sourceDirectory>src</sourceDirectory></build>' lib/java
+# The published 0.18.1 POM has no dependencies. Use the six production
+# dependencies defined by upstream in lib/java/gradle/environment.gradle.
+cat > lib/java/pom.xml <<'POM'
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.apache.thrift</groupId>
+  <artifactId>libthrift</artifactId>
+  <version>%{version}</version>
+</project>
+POM
+%pom_add_dep org.slf4j:slf4j-api lib/java
+%pom_add_dep org.apache.httpcomponents:httpclient lib/java
+%pom_add_dep org.apache.httpcomponents:httpcore lib/java
+%pom_add_dep javax.servlet:javax.servlet-api lib/java
+%pom_add_dep javax.annotation:javax.annotation-api lib/java
+%pom_add_dep org.apache.commons:commons-lang3 lib/java
+%pom_xpath_inject pom:project '<build/>' lib/java
 %pom_add_plugin org.apache.felix:maven-bundle-plugin lib/java '
   <executions><execution><phase>process-classes</phase><goals><goal>manifest</goal></goals></execution></executions>
   <configuration><instructions>

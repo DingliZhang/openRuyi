@@ -1,0 +1,111 @@
+From acdbe21dd760769ff8b3e8105f8ec67a70fbd6bb Mon Sep 17 00:00:00 2001
+From: CJCombrink <carel.combrink@gmail.com>
+Date: Tue, 10 Mar 2026 06:32:03 +0000
+Subject: [PATCH 1/3] Fix UUID implementation in Java to be according to the
+ Thrift UUID specification
+
+- Don't do byte swapping when writing to and reading from the wire.
+- This is a breaking change for anyone using UUID between Java servers
+- For users that depends on this behaviour a TProtocolDecorator can be used to get back the old behaviour
+
+Upstream: https://github.com/apache/thrift/pull/3334
+---
+ .../thrift/protocol/TBinaryProtocol.java      | 48 +++----------------
+ .../thrift/protocol/TCompactProtocol.java     | 10 ++--
+ 2 files changed, 12 insertions(+), 46 deletions(-)
+
+diff --git a/lib/java/src/main/java/org/apache/thrift/protocol/TBinaryProtocol.java b/lib/java/src/main/java/org/apache/thrift/protocol/TBinaryProtocol.java
+index 64d62b15a3f..6b016b89591 100644
+--- a/lib/java/src/main/java/org/apache/thrift/protocol/TBinaryProtocol.java
++++ b/lib/java/src/main/java/org/apache/thrift/protocol/TBinaryProtocol.java
+@@ -221,28 +221,9 @@ public void writeI64(long i64) throws TException {
+ 
+   @Override
+   public void writeUuid(UUID uuid) throws TException {
+-    {
+-      long lsb = uuid.getLeastSignificantBits();
+-      inoutTemp[0] = (byte) (0xff & (lsb >> 56));
+-      inoutTemp[1] = (byte) (0xff & (lsb >> 48));
+-      inoutTemp[2] = (byte) (0xff & (lsb >> 40));
+-      inoutTemp[3] = (byte) (0xff & (lsb >> 32));
+-      inoutTemp[4] = (byte) (0xff & (lsb >> 24));
+-      inoutTemp[5] = (byte) (0xff & (lsb >> 16));
+-      inoutTemp[6] = (byte) (0xff & (lsb >> 8));
+-      inoutTemp[7] = (byte) (0xff & (lsb));
+-    }
+-    {
+-      long msb = uuid.getMostSignificantBits();
+-      inoutTemp[8] = (byte) (0xff & (msb >> 56));
+-      inoutTemp[1 + 8] = (byte) (0xff & (msb >> 48));
+-      inoutTemp[2 + 8] = (byte) (0xff & (msb >> 40));
+-      inoutTemp[3 + 8] = (byte) (0xff & (msb >> 32));
+-      inoutTemp[4 + 8] = (byte) (0xff & (msb >> 24));
+-      inoutTemp[5 + 8] = (byte) (0xff & (msb >> 16));
+-      inoutTemp[6 + 8] = (byte) (0xff & (msb >> 8));
+-      inoutTemp[7 + 8] = (byte) (0xff & (msb));
+-    }
++    ByteBuffer bb = ByteBuffer.wrap(inoutTemp);
++    bb.putLong(uuid.getMostSignificantBits());
++    bb.putLong(uuid.getLeastSignificantBits());
+     trans_.write(inoutTemp, 0, 16);
+   }
+ 
+@@ -427,25 +408,10 @@ public UUID readUuid() throws TException {
+     } else {
+       readAll(inoutTemp, 0, 16);
+     }
+-    long lsb =
+-        ((long) (buf[off] & 0xff) << 56)
+-            | ((long) (buf[off + 1] & 0xff) << 48)
+-            | ((long) (buf[off + 2] & 0xff) << 40)
+-            | ((long) (buf[off + 3] & 0xff) << 32)
+-            | ((long) (buf[off + 4] & 0xff) << 24)
+-            | ((long) (buf[off + 5] & 0xff) << 16)
+-            | ((long) (buf[off + 6] & 0xff) << 8)
+-            | ((long) (buf[off + 7] & 0xff));
+-
+-    long msb =
+-        ((long) (buf[off + 8] & 0xff) << 56)
+-            | ((long) (buf[off + 8 + 1] & 0xff) << 48)
+-            | ((long) (buf[off + 8 + 2] & 0xff) << 40)
+-            | ((long) (buf[off + 8 + 3] & 0xff) << 32)
+-            | ((long) (buf[off + 8 + 4] & 0xff) << 24)
+-            | ((long) (buf[off + 8 + 5] & 0xff) << 16)
+-            | ((long) (buf[off + 8 + 6] & 0xff) << 8)
+-            | ((long) (buf[off + 8 + 7] & 0xff));
++
++    ByteBuffer bb = ByteBuffer.wrap(buf, off, 16);
++    long msb = bb.getLong();
++    long lsb = bb.getLong();
+     return new UUID(msb, lsb);
+   }
+ 
+diff --git a/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java b/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java
+index bd36b6bf6da..1976c00970f 100644
+--- a/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java
++++ b/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java
+@@ -344,8 +344,9 @@ public void writeDouble(double dub) throws TException {
+ 
+   @Override
+   public void writeUuid(UUID uuid) throws TException {
+-    fixedLongToBytes(uuid.getLeastSignificantBits(), temp, 0);
+-    fixedLongToBytes(uuid.getMostSignificantBits(), temp, 8);
++    ByteBuffer bb = ByteBuffer.wrap(temp);
++    bb.putLong(uuid.getMostSignificantBits());
++    bb.putLong(uuid.getLeastSignificantBits());
+     trans_.write(temp, 0, 16);
+   }
+ 
+@@ -642,9 +643,8 @@ public double readDouble() throws TException {
+   @Override
+   public UUID readUuid() throws TException {
+     trans_.readAll(temp, 0, 16);
+-    long mostSigBits = bytesToLong(temp, 8);
+-    long leastSigBits = bytesToLong(temp, 0);
+-    return new UUID(mostSigBits, leastSigBits);
++    ByteBuffer bb = ByteBuffer.wrap(temp, 0, 16);
++    return new UUID(bb.getLong(), bb.getLong());
+   }
+ 
+   /** Reads a byte[] (via readBinary), and then UTF-8 decodes it. */
+
