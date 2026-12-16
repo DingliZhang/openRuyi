@@ -1,0 +1,27 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Export-Package: org.easymock;version="5.7.0",org.easymock.internal;versi
+ on="5.7.0";uses:="net.bytebuddy.implementation.bind.annotation,org.easy
+ mock,org.easymock.internal.classinfoprovider,org.easymock.internal.matc
+ hers",org.easymock.internal.classinfoprovider;version="5.7.0",org.easym
+ ock.internal.matchers;version="5.7.0";uses:="org.easymock",org.easymock
+ .mocks;version="5.7.0"
+Import-Package: org.easymock;version="[5.7,6)",org.easymock.internal;ver
+ sion="[5.7,6)",org.easymock.internal.classinfoprovider;version="[5.7,6)
+ ",org.easymock.internal.matchers;version="[5.7,6)",org.easymock.mocks;v
+ ersion="[5.7,6)",net.bytebuddy;resolution:=optional;version="[1.18,2)",
+ net.bytebuddy.description.modifier;resolution:=optional;version="[1.18,
+ 2)",net.bytebuddy.dynamic;resolution:=optional;version="[1.18,2)",net.b
+ ytebuddy.dynamic.loading;resolution:=optional;version="[1.18,2)",net.by
+ tebuddy.implementation;resolution:=optional;version="[1.18,2)",net.byte
+ buddy.implementation.bind.annotation;resolution:=optional;version="[1.1
+ 8,2)",net.bytebuddy.matcher;resolution:=optional;version="[1.18,2)",org
+ .objenesis;resolution:=optional;version="[3.6,4)"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+Bundle-Vendor: EasyMock contributors
+Bundle-Description: EasyMock provides an easy way to create Mock Objects
+  for interfaces and classes generating them on the fly
+Bundle-Name: EasyMock
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-Version: 5.7.0
+Bundle-SymbolicName: org.easymock
