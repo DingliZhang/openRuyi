@@ -28,14 +28,16 @@ BuildRequires:  protobuf-25-compiler
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
+BuildRequires:  mvn(com.sun.jersey:jersey-client)
+BuildRequires:  mvn(com.sun.jersey:jersey-json)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(commons-lang:commons-lang)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(io.netty:netty-all)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(javax.ws.rs:javax.ws.rs-api)
-BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-annotations)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-auth)
@@ -50,7 +52,11 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-client)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-server-nodemanager)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-server-tests::tests:)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-server-timeline-pluginstorage)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-server-web-proxy)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(org.asynchttpclient:async-http-client)
 BuildRequires:  mvn(org.codehaus.jettison:jettison)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
@@ -64,7 +70,8 @@ BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 %description
 Tez executes directed acyclic graphs on Hadoop YARN. These libraries
 provide the client API, application master, runtime, MapReduce adapter
-and protocol buffer history logging plugin.
+and history plugins. It also includes the YARN timeline services,
+history parser, job analyzer and examples.
 
 %prep
 %autosetup -n apache-tez-%{version}-src -p1
@@ -72,11 +79,14 @@ and protocol buffer history logging plugin.
 %pom_remove_plugin :buildnumber-maven-plugin
 %pom_xpath_inject pom:properties '<buildNumber>60f3a013e904de3049e22b1a6784a51e5339bfcd</buildNumber>'
 %pom_xpath_remove pom:manifestEntries/pom:Build-Path
-%pom_xpath_remove "pom:modules/pom:module[.='tez-build-tools' or .='tez-examples' or .='tez-ext-service-tests' or .='tez-ui' or .='tez-tools' or .='tez-dist' or .='docs']"
-%pom_xpath_remove pom:profiles hadoop-shim-impls tez-plugins
+# The dashboard needs npm. Skip its build, documentation and external tests.
+%pom_xpath_remove "pom:modules/pom:module[.='tez-ext-service-tests' or .='tez-ui' or .='docs']"
+%pom_xpath_remove pom:profiles hadoop-shim-impls tez-plugins tez-tools/analyzers
 %pom_xpath_inject pom:project '<modules><module>hadoop-shim-2.8</module></modules>' hadoop-shim-impls
-%pom_xpath_inject pom:project '<modules><module>tez-protobuf-history-plugin</module></modules>' tez-plugins
+%pom_xpath_inject pom:project '<modules><module>tez-protobuf-history-plugin</module><module>tez-yarn-timeline-history</module><module>tez-yarn-timeline-history-with-acls</module><module>tez-yarn-timeline-cache-plugin</module><module>tez-yarn-timeline-history-with-fs</module><module>tez-history-parser</module><module>tez-aux-services</module></modules>' tez-plugins
 
+%pom_xpath_inject pom:project '<modules><module>job-analyzer</module></modules>' tez-tools/analyzers
+%pom_disable_module tez-javadoc-tools tez-tools
 %pom_change_dep javax.servlet:javax.servlet-api ::any tez-dag
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :maven-checkstyle-plugin
@@ -87,19 +97,20 @@ and protocol buffer history logging plugin.
 %pom_xpath_remove "pom:dependency[pom:artifactId='tez-dag']/pom:scope" tez-tests
 %pom_xpath_remove -r "pom:dependency[pom:scope='test' or pom:type='test-jar' or pom:groupId='junit']"
 
+# ATSImportTool uses the Jersey 1 client API directly.
+%pom_add_dep com.sun.jersey:jersey-client tez-plugins/tez-history-parser
+
 # Both modules contain the same class. The common module depends on the API.
 rm tez-common/src/main/java/org/apache/tez/common/Preconditions.java
 
 # The timeline reader uses JAX-RS to read JSON strings and Jettison to
 # parse them. Jersey's HK2 injection provider is required at runtime.
 %pom_change_dep com.sun.jersey:jersey-client org.glassfish.jersey.core:jersey-client:any tez-api
-%pom_remove_dep com.sun.jersey:jersey-json tez-api
 %pom_add_dep javax.ws.rs:javax.ws.rs-api tez-api
 %pom_add_dep org.glassfish.jersey.inject:jersey-hk2::runtime tez-api
 
 # Hive's Hadoop23Shims imports MiniTezCluster in its main sources.
 # Compile that helper alone and attach it under the upstream classifier.
-%pom_remove_dep :tez-examples tez-tests
 %pom_change_dep :hadoop-mapreduce-client-shuffle :::compile tez-tests
 %pom_add_dep org.apache.hadoop:hadoop-common:any tez-tests '<classifier>tests</classifier>'
 %pom_add_dep org.apache.hadoop:hadoop-yarn-server-tests:any tez-tests '<classifier>tests</classifier>'
