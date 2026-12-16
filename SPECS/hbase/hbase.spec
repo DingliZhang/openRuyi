@@ -31,6 +31,7 @@ Source5:        https://registry.npmjs.org/vega/-/vega-5.32.0.tgz
 Source6:        https://registry.npmjs.org/vega-embed/-/vega-embed-6.29.0.tgz
 #!RemoteAsset:  sha256:e4cbfdd8f6f1abe381c59cd558fd6a559c12b1496bfdf2e0c3295263a40fe4da
 Source7:        https://registry.npmjs.org/vega-lite/-/vega-lite-5.23.0.tgz
+Patch2001:      2001-hbase-netty-direct-buffers.patch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
@@ -155,7 +156,7 @@ The Apache HBase client and the client built for applications that supply
 their own Hadoop libraries.
 
 %prep
-%autosetup -n hbase-%{version}
+%autosetup -p1 -n hbase-%{version}
 
 hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoop:hadoop-common)')"
 %pom_xpath_set 'pom:properties/pom:hadoop-three.version' "$hadoop_version"
