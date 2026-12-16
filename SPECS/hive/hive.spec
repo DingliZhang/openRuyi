@@ -37,6 +37,8 @@ Patch0:         2000-metastore-optional-oracle-jdbc.patch
 Patch1:         2001-delegate-kafka-client-instance-id.patch
 # Adapt Pig to the packaged Java APIs and backport its JLine 2 input reader.
 Patch2:         2002-pig-system-libraries.patch
+# Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
+Patch1000:      1000-support-thrift-uuid.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
@@ -397,8 +399,12 @@ antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4
 # Use the distribution versions for the release filenames and selected APIs.
 hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoop:hadoop-common)')"
 hbase_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hbase:hbase-client)')"
+libthrift_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.thrift:libthrift)')"
+libfb303_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.thrift:libfb303)')"
 %pom_xpath_set 'pom:properties/pom:hadoop.version' "$hadoop_version" . standalone-metastore
 %pom_xpath_set 'pom:properties/pom:hbase.version' "$hbase_version"
+%pom_xpath_set 'pom:properties/pom:libthrift.version' "$libthrift_version" . standalone-metastore
+%pom_xpath_set 'pom:properties/pom:libfb303.version' "$libfb303_version" . standalone-metastore
 kafka_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.kafka:kafka-clients)')"
 %pom_xpath_set 'pom:properties/pom:kafka.version' "$kafka_version"
 
