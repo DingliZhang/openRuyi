@@ -43,6 +43,7 @@ BuildRequires:  mvn(io.vertx:vertx-parent:pom:)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
 Vert.x Core provides the event loop, asynchronous networking,
