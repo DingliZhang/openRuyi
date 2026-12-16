@@ -8,7 +8,7 @@
 Name:           thrift-java
 Version:        0.16.0
 Release:        %autorelease
-Summary:        Apache Thrift Java runtime and service bindings
+Summary:        Apache Thrift Java runtime and matching code generator
 License:        Apache-2.0
 URL:            https://thrift.apache.org/
 VCS:            git:https://github.com/apache/thrift.git
@@ -16,7 +16,6 @@ VCS:            git:https://github.com/apache/thrift.git
 Source0:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{version}#/thrift-v%{version}.tar.gz
 #!RemoteAsset:  sha256:aed2e3b5ec143d05c39653febec4828309be3a7011d99086b2e352621b5d08b9
 Source1:        https://maven.aliyun.com/repository/central/org/apache/thrift/libthrift/%{version}/libthrift-%{version}.pom
-BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
@@ -42,9 +41,11 @@ BuildRequires:  mvn(org.slf4j:slf4j-api)
 %description
 The Thrift Java library provides protocols, transports, client and server
 implementations for applications using the Apache Thrift interface
-definition language.
+definition language. The Java-only compiler is installed privately
+so that generated service classes match this runtime.
 
 %package fb303
+BuildArch:      noarch
 Summary:        Java service interfaces for Facebook's Thrift monitoring API
 
 %description fb303
@@ -108,7 +109,7 @@ for lang in $(sed -n 's/^THRIFT_ADD_COMPILER(\([a-z0-9_]*\) .*/\1/p' compiler/cp
         options+=("-DTHRIFT_COMPILER_${lang^^}=OFF")
     fi
 done
-cmake -S . -B native -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+cmake -S . -B native -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DBUILD_LIBRARIES=OFF -DBUILD_TESTING=OFF -DBUILD_TUTORIALS=OFF \
     -DWITH_CPP=OFF -DWITH_C_GLIB=OFF -DWITH_JAVA=OFF -DWITH_PYTHON=OFF \
     -DWITH_AS3=OFF -DWITH_NODEJS=OFF -DWITH_JAVASCRIPT=OFF "${options[@]}"
@@ -118,9 +119,13 @@ mkdir -p "$src"
 native/compiler/cpp/bin/thrift --gen java:generated_annotations=suppress -out "$src" contrib/fb303/if/fb303.thrift
 mv contrib/fb303/java/src/FacebookBase.java "$src/com/facebook/fb303/"
 
+%install -a
+install -Dpm 0755 native/compiler/cpp/bin/thrift %{buildroot}%{_libexecdir}/thrift-java/thrift
+
 %files -f .mfiles
 %doc lib/java/README.md
 %license LICENSE NOTICE
+%{_libexecdir}/thrift-java/
 
 %files fb303 -f .mfiles-fb303
 %doc contrib/fb303/README.md
