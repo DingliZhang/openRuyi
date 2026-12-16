@@ -1,0 +1,59 @@
+Use the system libcrypto for the TLS transport
+
+Upstream: https://github.com/awslabs/aws-crt-java/tree/v0.38.9
+Status: downstream build integration
+
+The source release normally prebuilds an embedded AWS-LC. Link the
+non-FIPS build with the distribution OpenSSL instead.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -30,47 +30,7 @@
+     set(BUILD_TESTING OFF)
+     add_subdirectory(crt/aws-c-common)
+     if (UNIX AND NOT APPLE)
+-        include(AwsPrebuildDependency)
+-
+-        set(AWSLC_CMAKE_ARGUMENTS
+-            -DBUILD_LIBSSL=OFF
+-            -DBUILD_TESTING=OFF
+-        )
+-
+-        message("Build with FIPS: " ${CRT_FIPS})
+-        if (CRT_FIPS)
+-            list(APPEND AWSLC_CMAKE_ARGUMENTS -DFIPS=ON)
+-            list(APPEND AWSLC_CMAKE_ARGUMENTS -DDISABLE_PERL=OFF)
+-
+-            # Pick up GO_PATH env-var, set by aws-crt-builder when cross-compiling, see:
+-            # https://github.com/awslabs/aws-crt-builder/blob/31307c808ed9f2ea1eb16503b25a9b582f886481/builder/imports/golang.py#L84
+-            # https://github.com/awslabs/aws-crt-builder/blob/31307c808ed9f2ea1eb16503b25a9b582f886481/builder/actions/cmake.py#L110
+-            if (DEFINED ENV{GO_PATH})
+-                list(APPEND AWSLC_CMAKE_ARGUMENTS -DGO_EXECUTABLE=$ENV{GO_PATH}/go)
+-                message(STATUS "Overriding GO_EXECUTABLE to ${GO_EXECUTABLE}")
+-            endif()
+-        else()
+-            list(APPEND AWSLC_CMAKE_ARGUMENTS -DDISABLE_PERL=ON)  # Disable codegen
+-            list(APPEND AWSLC_CMAKE_ARGUMENTS -DDISABLE_GO=ON)  # Disable codegen
+-        endif()
+-
+-        if(CMAKE_C_COMPILER_ID MATCHES "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_LESS "5.0")
+-            # Disable AVX512 on old GCC that not supports it
+-            list(APPEND AWSLC_CMAKE_ARGUMENTS -DMY_ASSEMBLER_IS_TOO_OLD_FOR_512AVX=ON)
+-        endif()
+-
+-        if (ANDROID)
+-            list(APPEND AWSLC_CMAKE_ARGUMENTS -DANDROID_DEPS_DIR=${ANDROID_DEPS_DIR})
+-            list(APPEND AWSLC_CMAKE_ARGUMENTS -DAWS_LIBRARY_OUTPUT_DIR="${AWS_LIBRARY_OUTPUT_DIR}")
+-        endif()
+-
+-        # s2n-tls uses libcrypto during its configuration, so we need to prebuild aws-lc.
+-        aws_prebuild_dependency(
+-            DEPENDENCY_NAME AWSLC
+-            SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/crt/aws-lc
+-            CMAKE_ARGUMENTS ${AWSLC_CMAKE_ARGUMENTS}
+-        )
+-
++        find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+         set(UNSAFE_TREAT_WARNINGS_AS_ERRORS OFF CACHE BOOL "Disable warnings-as-errors when building S2N")
+         add_subdirectory(crt/s2n)
+     endif()
