@@ -1,0 +1,24 @@
+Subject: Check snapshot lookup against the classifiers in the test metadata
+Upstream: https://github.com/os72/protoc-jar/tree/v3.11.4
+Status: Downstream test fix
+
+The bundled snapshot metadata lists seven executables. Check the actual
+classifier for those entries and the absence of a match on
+other platforms, including Linux on RISC-V.
+
+--- a/protoc-jar/src/test/java/com/github/os72/protocjar/MavenUtilTest.java
++++ b/protoc-jar/src/test/java/com/github/os72/protocjar/MavenUtilTest.java
+@@ -21,0 +22 @@
++import java.util.Arrays;
+@@ -60 +61 @@
+-		String osName = props.getProperty(PlatformDetector.DETECTED_NAME);
++		String classifier = props.getProperty(PlatformDetector.DETECTED_CLASSIFIER);
+@@ -62 +63,7 @@
+-		assertEquals(String.format("protoc-2.4.1-20180823.052533-7-%s-x86_64.exe", osName), name);
++		// Only classifiers in maven-metadata-snapshot.xml have an executable.
++		if (Arrays.asList("osx-x86_64", "windows-x86_64", "linux-ppcle_64",
++				"linux-x86_64", "freebsd-x86_64", "linux-aarch_64", "sunos-x86_64").contains(classifier)) {
++			assertEquals("protoc-2.4.1-20180823.052533-7-" + classifier + ".exe", name);
++		} else {
++			assertNull(name);
++		}
