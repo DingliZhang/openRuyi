@@ -1,0 +1,95 @@
+Subject: Handle variable-length port names and create lock probes atomically
+Upstream: https://github.com/rxtx/rxtx/tree/v2.2.0
+Status: Serial port and Linux lock handling fixes carried for RXTX 2.2.0.
+
+Keep the list head valid when a pre-opened port is removed. Bound the
+process name read to COMM_LEN bytes in the Linux owner lookup.
+
+--- a/src/SerialImp.h
++++ b/src/SerialImp.h
+@@ -111 +110,0 @@
+-	char filename[40];
+@@ -114,0 +114 @@
++	char filename[];
+--- a/src/SerialImp.c
++++ b/src/SerialImp.c
+@@ -379,0 +380 @@
++				preopened_port = p->next;
+@@ -2022 +2023,5 @@
+-	newp = malloc( sizeof( struct preopened ) );
++	newp = malloc(sizeof(*newp) + strlen(filename) + 1);
++	if (!newp) {
++		close(fd);
++		return;
++	}
+@@ -2037,0 +2043 @@
++			free(newp);
+@@ -2050 +2055,0 @@
+-			preopened_port = p;
+@@ -5347 +5352,2 @@
+-	sprintf( file, "%s/LCK..%s", LOCKDIR, p );
++	if (snprintf(file, sizeof(file), "%s/LCK..%s", LOCKDIR, p) >= (int)sizeof(file))
++		return 1;
+@@ -5365 +5371,5 @@
+-	write( fd, lockinfo, 11 );
++	if (write(fd, lockinfo, 11) != 11) {
++		close(fd);
++		unlink(file);
++		return 1;
++	}
+@@ -5463 +5473,5 @@
+-	write( fd, lockinfo,11 );
++	if (write(fd, lockinfo, 11) != 11) {
++		close(fd);
++		unlink(lockfilename);
++		return 1;
++	}
+@@ -5527 +5541,2 @@
+-	sprintf( file, "%s/LCK..%s", LOCKDIR, p );
++	if (snprintf(file, sizeof(file), "%s/LCK..%s", LOCKDIR, p) >= (int)sizeof(file))
++		return;
+@@ -5660 +5675 @@
+-	FILE *testLockFile ;
++	int testLockFile;
+@@ -5675,10 +5690,2 @@
+-	if ( NULL == mktemp(testLockAbsFileName) )
+-	{
+-		free(testLockAbsFileName);
+-		report_error("check_group_uucp(): mktemp malformed string - \
+-			should not happen");
+-
+-		return 1;
+-	}
+-	testLockFile = fopen (testLockAbsFileName, "w+");
+-	if (NULL == testLockFile)
++	testLockFile = mkstemp(testLockAbsFileName);
++	if (testLockFile < 0)
+@@ -5693 +5700 @@
+-	fclose (testLockFile);
++	close(testLockFile);
+@@ -5900 +5907,2 @@
+-	sprintf( file, "%s/%s%s", LOCKDIR, LOCKFILEPREFIX, p );
++	if (snprintf(file, sizeof(file), "%s/%s%s", LOCKDIR, LOCKFILEPREFIX, p) >= (int)sizeof(file))
++		return 1;
+@@ -5921,5 +5929,10 @@
+-		fd=open( file, O_RDONLY );
+-		read( fd, pid_buffer, 11 );
+-		/* FIXME null terminiate pid_buffer? need to check in Solaris */
+-		close( fd );
+-		sscanf( pid_buffer, "%d", &pid );
++		fd = open(file, O_RDONLY);
++		if (fd < 0)
++			return 1;
++		ssize_t count = read(fd, pid_buffer, sizeof(pid_buffer) - 1);
++		close(fd);
++		if (count <= 0)
++			return 1;
++		pid_buffer[count] = 0;
++		if (sscanf(pid_buffer, "%d", &pid) != 1 || pid <= 0)
++			return 1;
+--- a/src/fuserImp.c
++++ b/src/fuserImp.c
+@@ -206 +206,2 @@
+-	(void) fscanf(f,"%d (%[^)]",&dummy,comm);
++	if (fscanf(f,"%d (%16[^)]",&dummy,comm) != 2)
++	    strcpy(comm,"???");
