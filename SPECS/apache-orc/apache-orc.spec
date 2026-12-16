@@ -39,6 +39,7 @@ BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-runtime)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.orc:orc-format)
 BuildRequires:  mvn(org.apache:apache:pom:23)
@@ -47,6 +48,7 @@ BuildRequires:  mvn(org.jetbrains:annotations)
 BuildRequires:  mvn(org.locationtech.jts:jts-core)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.slf4j:slf4j-api:2)
+BuildRequires:  mvn(org.slf4j:slf4j-simple:2)
 BuildRequires:  mvn(org.threeten:threeten-extra)
 BuildRequires:  tar
 
@@ -55,7 +57,7 @@ Requires:       mvn(org.apache.orc:orc-format::shaded-protobuf:)
 %description
 Apache ORC provides columnar file readers, writers, predicate pushdown
 and compression for data processing. This package includes the Java core,
-Hadoop shims, MapReduce integration and Java tools.
+Hadoop shims, MapReduce integration, Java tools and examples.
 
 %global orc_version %{version}
 
@@ -85,7 +87,6 @@ tar -xf %{SOURCE1} --strip-components=1 apache-hive-%{hive_version}-src/storage-
 %pom_remove_plugin :maven-surefire-plugin storage-api
 %mvn_package org.apache.hive:hive-storage-api storage-api
 
-%pom_disable_module examples
 %pom_xpath_remove pom:repositories
 %pom_xpath_remove pom:profiles . shims core mapreduce tools storage-api
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" shims core mapreduce tools storage-api
@@ -98,17 +99,14 @@ tar -xf %{SOURCE1} --strip-components=1 apache-hive-%{hive_version}-src/storage-
 %pom_remove_plugin :maven-project-info-reports-plugin
 %pom_remove_plugin :reproducible-build-maven-plugin
 %pom_remove_plugin :cyclonedx-maven-plugin
-%pom_remove_plugin :maven-dependency-plugin shims core mapreduce tools
-%pom_remove_plugin :build-helper-maven-plugin shims core tools
+%pom_remove_plugin :maven-dependency-plugin shims core mapreduce tools examples
+%pom_remove_plugin :build-helper-maven-plugin shims core tools examples
 
 # Hadoop Common is a provided dependency. Make the storage API imports
 # explicit for both the standalone library and the relocated Flink classes.
 %pom_add_dep com.fasterxml.jackson.core:jackson-core:any:compile storage-api core
 %pom_add_dep com.fasterxml.jackson.core:jackson-databind:any:compile storage-api core
 %pom_add_dep org.apache.commons:commons-lang3:any:compile storage-api core
-
-# The embedding application supplies the SLF4J backend.
-%pom_remove_dep org.slf4j:slf4j-simple tools
 
 # MapReduce has no Protobuf references. Use the regular tools and MapReduce
 # JARs, and link both Core variants to the relocated runtime in orc-format.
