@@ -1,0 +1,109 @@
+Subject: Adapt the Jackson test class path and compiler options for offline builds
+Upstream: https://github.com/FasterXML/jackson-databind/tree/jackson-databind-2.21.2
+Status: openRuyi offline test configuration.
+
+Exclude tests that require external test libraries missing from the build root.
+Keep all production sources and runtime dependencies.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -126,41 +126,6 @@
+     </dependency>
+-    <dependency> <!-- added in 2.16 -->
+-      <groupId>org.assertj</groupId>
+-      <artifactId>assertj-core</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>com.google.guava</groupId>
+-      <artifactId>guava-testlib</artifactId>
+-      <version>32.0.1-jre</version>
+-      <scope>test</scope>
+-    </dependency>
+     <!-- For testing TestNoClassDefFoundDeserializer -->
+-    <dependency>
+-      <groupId>javax.measure</groupId>
+-      <artifactId>jsr-275</artifactId>
+-      <version>0.9.1</version>
+-      <scope>test</scope>
+-    </dependency>
+     <!-- For heap usage testing see https://github.com/FasterXML/jackson-databind/pull/3675 -->
+-    <dependency>
+-      <groupId>org.openjdk.jol</groupId>
+-      <artifactId>jol-core</artifactId>
+-      <version>0.16</version>
+-      <scope>test</scope>
+-    </dependency>
+     <!-- Since 2.17, started using Mockito instead of Powermock -->
+     <!-- For testing with static methods -->
+-    <dependency>
+-      <groupId>org.mockito</groupId>
+-      <artifactId>mockito-core</artifactId>
+-      <version>${version.mockito}</version>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.mockito</groupId>
+-      <artifactId>mockito-inline</artifactId>
+-      <version>${version.mockito}</version>
+-      <scope>test</scope>
+-    </dependency>
+
+@@ -172,8 +137,2 @@
+       <artifactId>junit-platform-suite-engine</artifactId>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>io.micronaut.test</groupId>
+-      <artifactId>micronaut-test-type-pollution</artifactId>
+-      <version>4.8.1</version>
+       <scope>test</scope>
+@@ -334,3 +293,29 @@
+
+-     </plugins>
++       <plugin>
++        <groupId>org.apache.maven.plugins</groupId>
++        <artifactId>maven-compiler-plugin</artifactId>
++        <configuration>
++          <testExcludes>
++            <testExclude>**/AnyGetterNameConflictSerialization5342Test.java</testExclude>
++            <testExclude>**/CLHMTestlibTests.java</testExclude>
++            <testExclude>**/CustomDeserializers4225NullCacheTest.java</testExclude>
++            <testExclude>**/DelegatingCreatorImplicitNamesTest.java</testExclude>
++            <testExclude>**/ExistingPropertyTest.java</testExclude>
++            <testExclude>**/JacksonInject3072Test.java</testExclude>
++            <testExclude>**/Java8Datetime4533Test.java</testExclude>
++            <testExclude>**/LazyIgnoralForNumbers3730Test.java</testExclude>
++            <testExclude>**/MapTestFactory.java</testExclude>
++            <testExclude>**/MapperFootprintTest.java</testExclude>
++            <testExclude>**/NoClassDefFoundWorkaroundTest.java</testExclude>
++            <testExclude>**/OptionalJava8Fallbacks4082Test.java</testExclude>
++            <testExclude>**/ReaderForUpdating5281Test.java</testExclude>
++            <testExclude>**/RecordWithJsonIgnoredMethod5184Test.java</testExclude>
++            <testExclude>**/TwoCreators4602Test.java</testExclude>
++            <testExclude>**/TypeFactoryWithClassLoaderTest.java</testExclude>
++            <testExclude>**/TypePollutionTest.java</testExclude>
++            <testExclude>**/typepollution/*.java</testExclude>
++          </testExcludes>
++        </configuration>
++      </plugin>
++    </plugins>
+   </build>
+@@ -377,4 +362,3 @@
+               <!-- Enable Java 11+ for all sources so that Intellij picks the right language level -->
+-              <source>11</source>
+-              <release>11</release>
++              <testRelease>11</testRelease>
+               <compilerArgs>
+@@ -427,4 +411,3 @@
+               <!-- Enable Java 17 for all sources so that Intellij picks the right language level -->
+-              <source>17</source>
+-              <release>17</release>
++              <testRelease>17</testRelease>
+               <compilerArgs>
+@@ -493,4 +476,3 @@
+               <!-- Enable Java 21 for all sources so that Intellij picks the right language level -->
+-              <source>21</source>
+-              <release>21</release>
++              <testRelease>21</testRelease>
+               <compilerArgs>
