@@ -21,6 +21,9 @@ BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
+# Downstream: read Parquet 2.12 metadata with the system Thrift library.
+Patch0:         2000-use-system-thrift-for-parquet-footers.patch
+
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
 BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations)
@@ -38,16 +41,13 @@ metadata-aware caching for analytics workloads on Amazon S3. It
 includes the common, object client and input stream components.
 
 %prep
-%autosetup -n analytics-accelerator-s3-%{version}
+%autosetup -p1 -n analytics-accelerator-s3-%{version}
 # Build the three Java source sets against system libraries.
 cp -p %{SOURCE1} pom.xml
 mkdir -p src/main/java
 for module in common object-client input-stream; do
     cp -a "$module/src/main/java/." src/main/java/
 done
-# Distribution Parquet bindings use the original Thrift namespace.
-sed -i 's/import shaded.parquet.org.apache.thrift/import org.apache.thrift/' \
-    $(find src/main/java -name ParquetParser.java)
 %pom_add_dep software.amazon.awssdk:s3
 %pom_add_dep org.apache.parquet:parquet-format
 %pom_add_dep org.apache.thrift:libthrift

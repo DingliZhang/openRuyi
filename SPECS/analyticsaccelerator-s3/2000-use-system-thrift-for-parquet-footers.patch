@@ -1,0 +1,47 @@
+Subject: Parse Parquet footers with system Thrift
+Upstream: https://github.com/awslabs/analytics-accelerator-s3/blob/v1.3.1/input-stream/src/main/java/software/amazon/s3/analyticsaccelerator/io/logical/parquet/ParquetParser.java
+Status: Downstream adaptation to the system Parquet format bindings.
+
+Parquet Format 2.12 supplies the Thrift schema. InterningProtocol is
+now in parquet-java, which depends on Hadoop. Keep string interning
+on compact protocol reads without introducing a build cycle.
+
+--- a/input-stream/src/main/java/software/amazon/s3/analyticsaccelerator/io/logical/parquet/ParquetParser.java
++++ b/input-stream/src/main/java/software/amazon/s3/analyticsaccelerator/io/logical/parquet/ParquetParser.java
+@@ -23,13 +23,14 @@
+ import java.io.InputStream;
+ import java.nio.ByteBuffer;
+ import org.apache.parquet.format.FileMetaData;
++import org.apache.thrift.TException;
++import org.apache.thrift.protocol.TCompactProtocol;
++import org.apache.thrift.protocol.TProtocol;
++import org.apache.thrift.protocol.TProtocolDecorator;
++import org.apache.thrift.transport.TIOStreamTransport;
++import org.apache.thrift.transport.TTransportException;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+-import shaded.parquet.org.apache.thrift.TException;
+-import shaded.parquet.org.apache.thrift.protocol.TCompactProtocol;
+-import shaded.parquet.org.apache.thrift.protocol.TProtocol;
+-import shaded.parquet.org.apache.thrift.transport.TIOStreamTransport;
+-import shaded.parquet.org.apache.thrift.transport.TTransportException;
+ import software.amazon.s3.analyticsaccelerator.common.Preconditions;
+ import software.amazon.s3.analyticsaccelerator.util.S3URI;
+ 
+@@ -97,9 +98,13 @@
+     return protocol(new TIOStreamTransport(from));
+   }
+ 
+-  @SuppressWarnings("deprecation")
+-  private static org.apache.parquet.format.InterningProtocol protocol(TIOStreamTransport t) {
+-    return new org.apache.parquet.format.InterningProtocol(new TCompactProtocol(t));
++  private static TProtocol protocol(TIOStreamTransport t) {
++    return new TProtocolDecorator(new TCompactProtocol(t)) {
++      @Override
++      public String readString() throws TException {
++        return super.readString().intern();
++      }
++    };
+   }
+ 
+   private static int readIntLittleEndian(InputStream in) throws IOException {
