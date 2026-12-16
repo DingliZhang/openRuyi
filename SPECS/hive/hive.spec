@@ -37,6 +37,8 @@ Patch0:         2000-metastore-optional-oracle-jdbc.patch
 Patch1:         2001-delegate-kafka-client-instance-id.patch
 # Adapt Pig to the packaged Java APIs and backport its JLine 2 input reader.
 Patch2:         2002-pig-system-libraries.patch
+# Use Hive's shim selection for Pig UDFs and ORC storage on Hadoop 3.
+Patch3:         2003-pig-use-hive-shim-loader.patch
 # Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
 Patch1000:      1000-support-thrift-uuid.patch
 # Backport the Calcite planner fix from HIVE-29641.
@@ -246,7 +248,8 @@ BuildRequires:  mvn(org.apache.tez:tez-runtime-internals)
 BuildRequires:  mvn(org.apache.tez:tez-runtime-library)
 BuildRequires:  mvn(org.apache.tez:tez-tests::tests:)
 BuildRequires:  mvn(org.apache.thrift:libfb303)
-BuildRequires:  mvn(org.apache.thrift:libthrift)
+# The Hive SerDe protocols override the Thrift UUID methods.
+BuildRequires:  mvn(org.apache.thrift:libthrift) >= 0.18.1
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache:apache-jar-resource-bundle)
 BuildRequires:  mvn(org.apache:apache:pom:23)
