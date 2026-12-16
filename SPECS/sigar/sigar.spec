@@ -14,6 +14,7 @@ URL:            https://github.com/hyperic/sigar
 VCS:            git:https://github.com/hyperic/sigar.git
 #!RemoteAsset:  sha256:179b04c1eb7e10e50632e1f8c8d25c1bc4d35259f2976bc72686ecfa79a0052e
 Source0:        https://codeload.github.com/hyperic/sigar/tar.gz/refs/tags/sigar-%{version}#/sigar-%{version}.tar.gz
+Patch2001:      2001-linux-cpuinfo-riscv.patch
 
 BuildRequires:  gcc
 BuildRequires:  java-devel
@@ -29,7 +30,7 @@ The Hyperic SIGAR Java API and Linux native library provide access to
 process, network, CPU and system resource statistics.
 
 %prep
-%autosetup -n sigar-sigar-%{version}
+%autosetup -p1 -n sigar-sigar-%{version}
 
 # Fill in the upstream templates without running the Ant SCM tasks.
 build_date=$(date -ud "@${SOURCE_DATE_EPOCH:-0}" +%%F)

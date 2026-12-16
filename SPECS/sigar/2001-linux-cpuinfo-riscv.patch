@@ -1,0 +1,71 @@
+Subject: Handle RISC-V CPU descriptions in the Linux SIGAR backend
+Upstream: https://github.com/hyperic/sigar/blob/sigar-1.6.4/src/os/linux/linux_sigar.c
+Status: Downstream fix for Linux CPU records with optional fields.
+
+Initialize each record, including the vendor and model strings. Use
+uarch and mvendorid as fallbacks when Linux omits the customary fields.
+Keep the terminator inside the destination so a later vendor field
+cannot overwrite the first byte of a previously read model.
+
+--- a/src/os/linux/linux_sigar.c
++++ b/src/os/linux/linux_sigar.c
+@@ -1483,19 +1483,19 @@
+     return NULL;
+ }
+ 
+-static SIGAR_INLINE void cpu_info_strcpy(char *ptr, char *buf, int len)
+-{
+-    int slen;
++static SIGAR_INLINE void cpu_info_strcpy(char *ptr, char *buf, size_t len)
++{
++    size_t slen;
+     ptr = cpu_info_strval(ptr);
+-    if (!ptr) {
++    if (!ptr || !len) {
+         return;
+     }
+-    slen = strlen(ptr);
+-    strncpy(buf, ptr, len);
+-    buf[len] = '\0';
+-    if (slen < len) {
+-        buf[slen-1] = '\0'; /* rid \n */
+-    }
++    slen = strcspn(ptr, "\r\n");
++    if (slen >= len) {
++        slen = len - 1;
++    }
++    memcpy(buf, ptr, slen);
++    buf[slen] = '\0';
+ }
+ 
+ static int get_cpu_info(sigar_t *sigar, sigar_cpu_info_t *info,
+@@ -1505,9 +1505,8 @@
+ 
+     int found = 0;
+ 
+-    /* UML vm wont have "cpu MHz" or "cache size" fields */
+-    info->mhz        = 0;
+-    info->cache_size = 0;
++    /* Linux does not report every field on all architectures. */
++    memset(info, 0, sizeof(*info));
+ 
+ #ifdef __powerpc64__
+     SIGAR_SSTRCPY(info->vendor, "IBM");
+@@ -1539,8 +1538,16 @@
+                 sigar_cpu_model_adjust(sigar, info);
+             }
+             break;
++          case 'u':
++            if (!info->model[0] && strnEQ(ptr, "uarch", 5)) {
++                cpu_info_strcpy(ptr, info->model, sizeof(info->model));
++            }
++            break;
+           case 'm':
+-            if (strnEQ(ptr, "model name", 10)) {
++            if (!info->vendor[0] && strnEQ(ptr, "mvendorid", 9)) {
++                cpu_info_strcpy(ptr, info->vendor, sizeof(info->vendor));
++            }
++            else if (strnEQ(ptr, "model name", 10)) {
+                 cpu_info_strcpy(ptr, info->model, sizeof(info->model));
+                 sigar_cpu_model_adjust(sigar, info);
+             }
