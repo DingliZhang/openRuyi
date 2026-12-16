@@ -65,6 +65,9 @@ Summary:        Column vector and predicate interfaces for Apache Hive
 License:        Apache-2.0
 URL:            https://hive.apache.org/
 
+# VectorizedRowBatch implements Hadoop Writable, marked provided upstream.
+Requires:       mvn(org.apache.hadoop:hadoop-common)
+
 %description -n hive-storage-api
 Hive Storage API supplies shared column vectors, decimal types and
 search arguments for Hive and ORC readers and writers.
