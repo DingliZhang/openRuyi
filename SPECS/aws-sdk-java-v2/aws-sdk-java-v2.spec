@@ -119,6 +119,8 @@ sed -i 's/import io.reactivex.rxjava3.core.Flowable;/import software.amazon.awss
 %pom_remove_plugin :versions-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin . third-party/third-party-jackson-core third-party/third-party-jackson-dataformat-cbor services-custom/s3-transfer-manager
 %pom_remove_plugin :maven-checkstyle-plugin
+# Skip the test provider attached to the parent build.
+%pom_remove_plugin :maven-surefire-plugin
 %pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :spotbugs-maven-plugin
 %pom_remove_plugin :japicmp-maven-plugin
