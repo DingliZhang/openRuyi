@@ -29,6 +29,7 @@ BuildRequires:  mvn(io.vertx:vertx-dependencies:pom:)
 BuildRequires:  mvn(io.vertx:vertx-docgen)
 BuildRequires:  mvn(io.vertx:vertx-ext-parent:pom:)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
 Vert.x URI Template expands URI templates with variables according to
