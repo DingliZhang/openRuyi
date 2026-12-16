@@ -13,6 +13,8 @@ URL:            https://github.com/jnr/jnr-posix
 VCS:            git:https://github.com/jnr/jnr-posix.git
 #!RemoteAsset:  sha256:eef3aa5688fcae7af9021799dd320786955dc8eba61dde4fe4fbf848d5f50803
 Source0:        https://codeload.github.com/jnr/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
+# Backport the Linux RISC-V stat layout and I/O priority syscalls.
+Patch1000:      1000-support-linux-riscv64.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -30,7 +32,7 @@ JNR POSIX provides Java bindings to operating system functions for files,
 processes, signals, users, and groups. It uses JNR FFI for native calls.
 
 %prep
-%autosetup -n %{name}-%{name}-%{version}
+%autosetup -n %{name}-%{name}-%{version} -p1
 # The WebDAV extension is only used to deploy releases.
 %pom_xpath_remove pom:build/pom:extensions
 %pom_remove_plugin :maven-source-plugin
