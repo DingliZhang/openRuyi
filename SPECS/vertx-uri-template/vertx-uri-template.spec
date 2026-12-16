@@ -21,6 +21,8 @@ BuildOption(build):  -DskipPkg
 BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
+BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.vertx:vertx-codegen)
 BuildRequires:  mvn(io.vertx:vertx-core)
 BuildRequires:  mvn(io.vertx:vertx-dependencies:pom:)
