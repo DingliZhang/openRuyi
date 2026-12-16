@@ -7,7 +7,7 @@
 Name:           jackson-modules-base
 Version:        2.21.2
 Release:        %autorelease
-Summary:        Jackson annotation modules for XML Binding
+Summary:        Jackson modules for XML Binding and Guice
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-modules-base
 VCS:            git:https://github.com/FasterXML/jackson-modules-base.git
@@ -19,7 +19,7 @@ BuildOption(build):  -j
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildOption(build):  -pl
-BuildOption(build):  jaxb,jakarta-xmlbind
+BuildOption(build):  jaxb,jakarta-xmlbind,guice
 BuildOption(build):  -am
 
 BuildRequires:  java-devel
@@ -29,6 +29,7 @@ BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
+BuildRequires:  mvn(com.google.inject:guice)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api:2)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
@@ -40,7 +41,7 @@ BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime:4)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 
 %description
-Jackson base module metadata for the XML Binding annotation processors.
+Jackson base module metadata for the XML Binding annotation processors and Guice.
 
 %package -n jackson-module-jaxb-annotations
 Summary:        Jackson support for javax.xml.bind annotations
@@ -56,6 +57,12 @@ Summary:        Jackson support for jakarta.xml.bind annotations
 The Jakarta annotation introspector lets Jackson use Jakarta XML Binding
 annotations on classes when reading and writing JSON.
 
+%package -n jackson-module-guice
+Summary:        Jackson module for Guice injection
+
+%description -n jackson-module-guice
+This module lets Guice inject dependencies into Jackson deserializers.
+
 %prep
 %autosetup -n %{name}-%{name}-%{version}
 %pom_remove_plugin -r :cyclonedx-maven-plugin
@@ -66,6 +73,7 @@ annotations on classes when reading and writing JSON.
 # Jakarta Activation 1.2 still exposes javax.activation, but uses the
 # jakarta.activation module name.
 sed -i 's/requires static java.activation;/requires static jakarta.activation;/' jaxb/src/moditect/module-info.java
+%mvn_package :jackson-module-guice guice
 %mvn_package :jackson-module-jaxb-annotations jaxb
 %mvn_package :jackson-module-jakarta-xmlbind-annotations jakarta
 
@@ -96,6 +104,9 @@ done
 %license LICENSE jaxb/src/main/resources/META-INF/NOTICE
 
 %files -n jackson-module-jakarta-xmlbind-annotations -f .mfiles-jakarta
+%license LICENSE
+
+%files -n jackson-module-guice -f .mfiles-guice
 %license LICENSE
 
 %changelog
