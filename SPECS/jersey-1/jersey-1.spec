@@ -24,6 +24,8 @@ BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider)
 BuildRequires:  mvn(com.fasterxml.jackson.module:jackson-module-jaxb-annotations)
+BuildRequires:  mvn(com.google.inject.extensions:guice-servlet)
+BuildRequires:  mvn(com.google.inject:guice)
 BuildRequires:  mvn(com.sun.istack:istack-commons-maven-plugin)
 BuildRequires:  mvn(com.sun.istack:istack-commons-runtime)
 BuildRequires:  mvn(com.sun.istack:istack-commons-runtime:4)
@@ -91,7 +93,7 @@ sed -i 's/\r$//;s/[ \t]*$//' \
 rm legal/maintenance/lib/*.jar
 %pom_xpath_remove pom:project/pom:profiles
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='contribs' or .='jersey-core' or .='jersey-client' or .='jersey-server' or .='jersey-servlet' or .='jersey-json')]"
-%pom_xpath_remove "pom:project/pom:modules/pom:module[.!='jersey-multipart']" contribs
+%pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='jersey-multipart' or .='jersey-guice')]" contribs
 %pom_remove_plugin :buildnumber-maven-plugin
 %pom_remove_plugin :cobertura-maven-plugin
 %pom_remove_plugin :glassfish-copyright-maven-plugin
@@ -104,14 +106,16 @@ rm legal/maintenance/lib/*.jar
 %pom_xpath_set "pom:execution[pom:id='osgi-bundle']/pom:goals/pom:goal" manifest
 %pom_xpath_inject pom:configuration/pom:archive '<manifestFile>${project.build.outputDirectory}/META-INF/MANIFEST.MF</manifestFile>'
 
-modules=(jersey-{core,client,server,servlet,json} contribs/jersey-multipart)
+modules=(jersey-{core,client,server,servlet,json} contribs/jersey-{multipart,guice})
 %pom_xpath_remove "pom:profiles/pom:profile[pom:id!='default']" "${modules[@]}"
 %pom_remove_plugin :maven-source-plugin "${modules[@]}"
 for mod in "${modules[@]}"; do
+    mkdir -p "$mod/src/main/java/META-INF"
     echo '%{version}' > "$mod/src/main/java/META-INF/jersey-module-version"
 done
 
 # Standalone applications need the APIs used by the installed providers.
+%pom_change_dep javax.servlet:servlet-api javax.servlet:javax.servlet-api:any contribs/jersey-guice
 %pom_change_dep :mail javax.mail:javax.mail-api:any:compile jersey-core
 %pom_remove_dep :mail jersey-server
 %pom_add_dep javax.activation:javax.activation-api:any jersey-core
