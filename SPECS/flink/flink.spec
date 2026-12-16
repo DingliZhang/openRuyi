@@ -4,14 +4,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# These integrations have additional SDK, driver or native library requirements.
-%bcond cloud 0
-%bcond python 0
-%bcond kubernetes 0
-%bcond native_backends 0
-%bcond external_services 0
-%bcond examples 0
-
+%global kafka_connector_version 4.0.1
 # Shaded JNI libraries are architecture specific and already stripped.
 %global debug_package %{nil}
 %global flink_home %{_libexecdir}/flink
@@ -26,9 +19,14 @@ VCS:            git:https://github.com/apache/flink.git
 #!RemoteAsset:  sha256:1b0218f25ac8b0c5789cd6955140e5557201980899f977ba14b695e27edba214
 Source0:        https://archive.apache.org/dist/flink/flink-%{version}/flink-%{version}-src.tgz
 Source1:        flink-launcher.sh
+# Build the connector against the reactor's Flink API and Kafka 3.9.
+#!RemoteAsset:  sha256:036eeb15d14ee3ae992c22ea00e716060273e68a1acca2d12ce070cfc334b0c1
+Source2:        https://codeload.github.com/apache/flink-connector-kafka/tar.gz/refs/tags/v%{kafka_connector_version}#/flink-connector-kafka-%{kafka_connector_version}.tar.gz
+# Use the connector's replacement for the Flink 2.2 row prefix API.
+#!RemoteAsset:  sha256:ff4270aa3d753313d2c2ccc45e10bb86dccf7d4a94db7af5f8533accfe418103
+Source3:        https://raw.githubusercontent.com/apache/flink-connector-kafka/v5.1.0/flink-connector-kafka/src/main/java/org/apache/flink/streaming/connectors/kafka/table/TableDataTypeUtils.java
 BuildSystem:    maven
 
-# Build the distribution with the upstream offline web profile.
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
@@ -36,26 +34,54 @@ BuildOption(build):  -Pskip-webui-build
 BuildOption(build):  -DskipITs=true
 BuildOption(build):  -DrecompileMode=all
 
+BuildRequires:  coreutils
 BuildRequires:  fmpp
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(at.yawk.lz4:lz4-java)
+BuildRequires:  mvn(com.alibaba:pemja)
+BuildRequires:  mvn(com.aliyun.oss:aliyun-sdk-oss)
+BuildRequires:  mvn(com.amazonaws:aws-java-sdk-core)
+BuildRequires:  mvn(com.amazonaws:aws-java-sdk-dynamodb)
+BuildRequires:  mvn(com.amazonaws:aws-java-sdk-kms)
+BuildRequires:  mvn(com.amazonaws:aws-java-sdk-s3)
+BuildRequires:  mvn(com.amazonaws:aws-java-sdk-sts)
 BuildRequires:  mvn(com.esotericsoftware:kryo)
+BuildRequires:  mvn(com.facebook.presto.hadoop:hadoop-apache2)
+BuildRequires:  mvn(com.facebook.presto:presto-hive)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jdk8)
+BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jsr310)
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
+BuildRequires:  mvn(com.github.os72:protoc-jar-maven-plugin)
 BuildRequires:  mvn(com.github.oshi:oshi-core)
+BuildRequires:  mvn(com.google.cloud.bigdataoss:gcs-connector)
+BuildRequires:  mvn(com.google.cloud:google-cloud-storage)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
+BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.ibm.icu:icu4j)
 BuildRequires:  mvn(com.jayway.jsonpath:json-path)
+BuildRequires:  mvn(com.knuddels:jtokkit)
+BuildRequires:  mvn(com.openai:openai-java)
+BuildRequires:  mvn(com.squareup.okhttp3:okhttp)
+BuildRequires:  mvn(com.ververica:forstjni)
+BuildRequires:  mvn(com.ververica:frocksdbjni)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-collections:commons-collections)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(io.airlift:aircompressor)
+BuildRequires:  mvn(io.confluent:kafka-schema-registry-client)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-graphite)
+BuildRequires:  mvn(io.fabric8:kubernetes-client)
+BuildRequires:  mvn(io.fabric8:kubernetes-httpclient-okhttp)
+BuildRequires:  mvn(io.grpc:grpc-bom:pom:)
 BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.netty:netty-handler)
 BuildRequires:  mvn(io.netty:netty-transport)
@@ -74,35 +100,49 @@ BuildRequires:  mvn(joda-time:joda-time)
 BuildRequires:  mvn(kr.motd.maven:os-maven-plugin)
 BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
 BuildRequires:  mvn(net.java.dev.javacc:javacc)
+BuildRequires:  mvn(net.razorvine:pyrolite)
+BuildRequires:  mvn(net.sf.py4j:py4j)
 BuildRequires:  mvn(org.antlr:antlr4-maven-plugin)
 BuildRequires:  mvn(org.antlr:antlr4-runtime)
+BuildRequires:  mvn(org.apache.arrow:arrow-memory-netty)
+BuildRequires:  mvn(org.apache.arrow:arrow-vector)
 BuildRequires:  mvn(org.apache.avro:avro)
+BuildRequires:  mvn(org.apache.beam:beam-runners-core-java)
+BuildRequires:  mvn(org.apache.beam:beam-runners-java-fn-execution)
 BuildRequires:  mvn(org.apache.calcite:calcite-core)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-math3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.flink:flink-connector-parent:pom:)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-asm-9)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-force-shading)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-guava)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-jackson)
+BuildRequires:  mvn(org.apache.flink:flink-shaded-jackson-module-jsonSchema)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-jsonpath)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-netty)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-netty-tcnative-dynamic)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-swagger)
-BuildRequires:  mvn(org.apache.flink:flink-shaded-zookeeper-3)
+BuildRequires:  mvn(org.apache.flink:flink-shaded-zookeeper-3:3.7.2-21.0)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-aliyun)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-aws)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-azure)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-client)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-common)
+BuildRequires:  mvn(org.apache.kafka:kafka-clients)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-layout-template-json)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j-impl)
+BuildRequires:  mvn(org.apache.maven.archetype:archetype-packaging)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-archetype-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
@@ -122,14 +162,19 @@ BuildRequires:  mvn(org.apache.pekko:pekko-remote_2.12)
 BuildRequires:  mvn(org.apache.pekko:pekko-slf4j_2.12)
 BuildRequires:  mvn(org.apache:apache:pom:35)
 BuildRequires:  mvn(org.checkerframework:checker-qual)
+BuildRequires:  mvn(org.codehaus.jackson:jackson-mapper-asl)
 BuildRequires:  mvn(org.codehaus.janino:commons-compiler)
 BuildRequires:  mvn(org.codehaus.janino:janino)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.immutables:value)
 BuildRequires:  mvn(org.immutables:value-annotations)
+BuildRequires:  mvn(org.influxdb:influxdb-java)
 BuildRequires:  mvn(org.javassist:javassist)
+BuildRequires:  mvn(org.jcuda:jcublas)
+BuildRequires:  mvn(org.jcuda:jcuda)
 BuildRequires:  mvn(org.jline:jline-reader)
 BuildRequires:  mvn(org.jline:jline-terminal)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.11.4)
 BuildRequires:  mvn(org.quartz-scheduler:quartz)
 BuildRequires:  mvn(org.roaringbitmap:RoaringBitmap)
 BuildRequires:  mvn(org.scala-lang.modules:scala-asm)
@@ -140,63 +185,13 @@ BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.snakeyaml:snakeyaml-engine)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
-BuildRequires:  mvn(tools.profiler:async-profiler)
-
-%if %{with cloud}
-BuildRequires:  mvn(com.aliyun.oss:aliyun-sdk-oss)
-BuildRequires:  mvn(com.amazonaws:aws-java-sdk-core)
-BuildRequires:  mvn(com.amazonaws:aws-java-sdk-dynamodb)
-BuildRequires:  mvn(com.amazonaws:aws-java-sdk-kms)
-BuildRequires:  mvn(com.amazonaws:aws-java-sdk-s3)
-BuildRequires:  mvn(com.amazonaws:aws-java-sdk-sts)
-BuildRequires:  mvn(com.facebook.presto.hadoop:hadoop-apache2)
-BuildRequires:  mvn(com.facebook.presto:presto-hive)
-BuildRequires:  mvn(com.google.cloud.bigdataoss:gcs-connector)
-BuildRequires:  mvn(com.google.cloud:google-cloud-storage)
-BuildRequires:  mvn(com.google.code.gson:gson)
-BuildRequires:  mvn(io.grpc:grpc-bom:pom:)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-aliyun)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-aws)
-BuildRequires:  mvn(org.apache.hadoop:hadoop-azure)
 BuildRequires:  mvn(software.amazon.awssdk:apache-client)
 BuildRequires:  mvn(software.amazon.awssdk:netty-nio-client)
 BuildRequires:  mvn(software.amazon.awssdk:s3)
 BuildRequires:  mvn(software.amazon.awssdk:s3-transfer-manager)
 BuildRequires:  mvn(software.amazon.awssdk:sts)
-%endif
-%if %{with python}
-BuildRequires:  mvn(org.apache.arrow:arrow-memory-netty)
-BuildRequires:  mvn(org.apache.arrow:arrow-vector)
+BuildRequires:  mvn(tools.profiler:async-profiler)
 BuildRequires:  protobuf-devel
-BuildRequires:  mvn(com.alibaba:pemja)
-BuildRequires:  mvn(com.github.os72:protoc-jar-maven-plugin)
-BuildRequires:  mvn(net.razorvine:pyrolite)
-BuildRequires:  mvn(net.sf.py4j:py4j)
-BuildRequires:  mvn(org.apache.beam:beam-runners-core-java)
-BuildRequires:  mvn(org.apache.beam:beam-runners-java-fn-execution)
-%endif
-%if %{with kubernetes}
-BuildRequires:  mvn(io.fabric8:kubernetes-client)
-BuildRequires:  mvn(io.fabric8:kubernetes-httpclient-okhttp)
-%endif
-%if %{with native_backends}
-BuildRequires:  mvn(com.ververica:forstjni)
-BuildRequires:  mvn(com.ververica:frocksdbjni)
-%endif
-%if %{with external_services}
-BuildRequires:  mvn(com.knuddels:jtokkit)
-BuildRequires:  mvn(com.openai:openai-java)
-BuildRequires:  mvn(com.squareup.okhttp3:okhttp)
-BuildRequires:  mvn(io.confluent:kafka-schema-registry-client)
-BuildRequires:  mvn(org.influxdb:influxdb-java)
-%endif
-%if %{with examples}
-BuildRequires:  mvn(org.apache.flink:flink-connector-kafka)
-BuildRequires:  mvn(org.apache.maven.archetype:archetype-packaging)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-archetype-plugin)
-BuildRequires:  mvn(org.jcuda:jcublas)
-BuildRequires:  mvn(org.jcuda:jcuda)
-%endif
 
 Requires:       bash
 Requires:       hostname
@@ -214,15 +209,29 @@ Requires:       java-headless
 2003-use-orc-physical-writer.patch
 
 %description
-Apache Flink runs stateful computations on unbounded and bounded data
-streams. The package provides the local cluster and submission commands,
-the SQL client, YARN support and runtime libraries for local and Hadoop
-file systems. The default build omits the web dashboard, cloud storage
-connectors, Kubernetes, Python, native state backends, optional external
-services and examples.
+Apache Flink runs stateful computations on bounded and unbounded data
+streams. The distribution includes the local cluster, YARN, Kubernetes,
+SQL and Python support, cloud file systems, native state backends,
+metrics reporters, model integrations, the REST API and examples.
+The browser dashboard is omitted.
 
 %prep
-%autosetup -n flink-%{version} -p1
+%autosetup -n flink-%{version} -p1 -a 2
+# Flink examples use KafkaSource and the connector uses Flink's runtime.
+# Build both in the same reactor to avoid a dependency on an older Flink.
+kafka=flink-connector-kafka-%{kafka_connector_version}
+table="$kafka/flink-connector-kafka/src/main/java/org/apache/flink/streaming/connectors/kafka/table"
+cp -p %{SOURCE3} "$table/"
+sed -i 's/DataTypeUtils.stripRowPrefix/TableDataTypeUtils.stripRowPrefix/' "$table"/KafkaDynamic{Sink,Source}.java
+%pom_xpath_inject /pom:project/pom:modules "<module>$kafka</module>"
+%pom_xpath_set pom:properties/pom:flink.version %{version} "$kafka"
+# The connector and Flink share the same JUnit BOM in this reactor.
+%pom_xpath_set pom:properties/pom:junit5.version 5.11.4 "$kafka"
+%pom_xpath_set "pom:dependency[pom:artifactId='flink-connector-kafka']/pom:version" \
+    %{kafka_connector_version} flink-examples/flink-examples-streaming
+%pom_xpath_set pom:properties/pom:jcuda.version \
+    "$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.jcuda:jcuda)')" \
+    flink-examples/flink-examples-streaming
 scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:scala-compiler:2.12)')"
 %pom_xpath_set 'pom:properties/pom:scala.version' "$scala_version"
 antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4-runtime)')"
@@ -257,20 +266,35 @@ sed -i -e 's/import com.twitter.elephantbird.util.Protobufs;/import com.google.p
     -e 's/Protobufs.getMessageDescriptor(protoMessage)/Internal.getDefaultInstance(protoMessage).getDescriptorForType()/' \
     flink-formats/flink-parquet/src/main/java/org/apache/flink/formats/parquet/protobuf/PatchedProtoWriteSupport.java
 
-# Only tests and the documentation generator consume the test classifiers.
+# Hadoop 3.5 exposes the key provider API under Azure Blob File System.
+sed -i -e 's/fs\.azure\.KeyProviderException/fs.azurebfs.contracts.exceptions.KeyProviderException/g' \
+    -e 's/fs\.azure\.KeyProvider/fs.azurebfs.services.KeyProvider/g' \
+    flink-filesystems/flink-azure-fs-hadoop/src/main/java/org/apache/flink/fs/azurefs/EnvironmentVariableKeyProvider.java
+
+# These modules are dedicated to unit and integration tests.
 for module in flink-architecture-tests flink-tests flink-end-to-end-tests \
-    flink-test-utils-parent flink-yarn-tests flink-fs-tests flink-docs tools/ci/flink-ci-tools; do
+    flink-test-utils-parent flink-yarn-tests flink-fs-tests; do
     %pom_disable_module "$module"
 done
 %pom_xpath_remove "//pom:module[text()='flink-tests-java17']"
 %pom_disable_module flink-connector-datagen-test flink-connectors
 %pom_disable_module flink-table-test-utils flink-table
+%pom_disable_module flink-connector-kafka-e2e-tests "$kafka"
 %pom_remove_dep -r org.apache.flink:flink-test-utils-junit
 %pom_xpath_remove -r "pom:dependencies/pom:dependency[pom:scope='test']"
-%pom_remove_dep org.testcontainers:testcontainers-bom
+%pom_remove_dep org.testcontainers:testcontainers-bom . "$kafka"
 # Only PojoTypeExtractionTest and InitOutputPathTest use Lombok.
 %pom_xpath_remove "pom:annotationProcessorPaths[pom:path/pom:artifactId='lombok']" flink-core
-%pom_remove_dep org.junit:junit-bom
+# Documentation uses four endpoint helpers from the skipped test JARs.
+# Compile the original helpers as part of the documentation generator.
+docs=flink-docs/src/main/java/org/apache/flink
+for helper in \
+    flink-runtime/src/test/java/org/apache/flink/runtime/blob/NoOpTransientBlobService.java \
+    flink-runtime/src/test/java/org/apache/flink/runtime/rest/util/Documenting*Endpoint.java \
+    flink-table/flink-sql-gateway/src/test/java/org/apache/flink/table/gateway/rest/util/DocumentingSqlGatewayRestEndpoint.java; do
+    install -Dpm 0644 "$helper" "$docs/${helper#*/org/apache/flink/}"
+done
+%pom_xpath_remove "pom:dependency[pom:type='test-jar']" flink-docs
 
 # These supplemental programs are consumed only by the Web, Avro and
 # client test suites. Their jar goals otherwise run with no test classes.
@@ -283,61 +307,22 @@ done
 %pom_remove_plugin :protoc-jar-maven-plugin flink-formats/flink-protobuf
 %pom_xpath_remove -f "pom:dependency[pom:scope='test']" flink-formats/flink-sql-*
 
-# Keep the reactor, the dist dependencies and the assembly descriptors in sync.
-assembly=flink-dist/src/main/assemblies
-%if %{without cloud}
-for fs in flink-s3-fs-{base,hadoop,presto,native} flink-{oss,azure,gs}-fs-hadoop; do
-    %pom_disable_module "$fs" flink-filesystems
-    if [ "$fs" != flink-s3-fs-base ]; then
-        %pom_remove_dep ":$fs" flink-dist
-    fi
-done
-%pom_xpath_remove "//*[local-name()='file'][contains(.,'flink-filesystems/flink-s3-') or contains(.,'flink-oss-fs') or contains(.,'flink-azure-fs') or contains(.,'flink-gs-fs')]" "$assembly/opt.xml"
-%endif
-%if %{with python}
+# Use the distribution compiler for the Python bridge's Protobuf messages.
 protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
 %pom_xpath_set pom:properties/pom:protoc.version "$protobuf_version"
 %pom_xpath_replace "pom:plugin[pom:artifactId='protoc-jar-maven-plugin']//pom:protocArtifact" \
     '<protocCommand>%{_bindir}/protoc</protocCommand>' flink-python
-%else
-%pom_disable_module flink-python
-%pom_remove_dep :flink-python flink-dist
-%pom_xpath_remove "//*[local-name()='file' or local-name()='fileSet'][contains(.,'flink-python')]" \
-    "$assembly/bin.xml" "$assembly/opt.xml"
-%endif
-%if %{without kubernetes}
-%pom_disable_module flink-kubernetes
-%pom_remove_dep :flink-kubernetes flink-dist
-%pom_xpath_remove "//*[local-name()='fileSet'][contains(.,'kubernetes-bin')]" "$assembly/bin.xml"
-%endif
-%if %{without native_backends}
-# Both native backends require Flink-specific extensions to the upstream JNI.
-for backend in flink-statebackend-{rocksdb,forst}; do
-    %pom_disable_module "$backend" flink-state-backends
-    %pom_remove_dep ":$backend" flink-dist
-%if %{with examples}
-    # StateMachineExample selects the backend by configuration name.
-    %pom_remove_dep ":$backend" flink-examples/flink-examples-streaming
-%endif
-done
-%endif
-%if %{without external_services}
-%pom_disable_module flink-models
-%pom_disable_module flink-avro-confluent-registry flink-formats
-%pom_xpath_remove "pom:module[.='flink-sql-avro-confluent-registry']" flink-formats
-for metric in flink-metrics-{influxdb,datadog}; do
-    %pom_disable_module "$metric" flink-metrics
-    %pom_remove_dep ":$metric" flink-dist
-done
-%pom_xpath_remove "//*[local-name()='file'][contains(.,'flink-metrics-influxdb') or contains(.,'flink-metrics-datadog')]" "$assembly/plugins.xml"
-%endif
-%if %{without examples}
-for module in flink-examples flink-walkthroughs flink-quickstart; do
-    %pom_disable_module "$module"
-done
-%pom_xpath_remove "pom:dependency[starts-with(pom:artifactId,'flink-examples-')]" flink-dist
-%pom_xpath_remove "//*[local-name()='fileSet'][contains(.,'flink-examples/')]" "$assembly/bin.xml"
-%endif
+
+# These package-phase executions only stage the Python integration tests.
+%pom_xpath_remove "pom:execution[pom:id='build-test-jars']" flink-python
+%pom_xpath_remove "pom:execution[pom:configuration/pom:outputDirectory[contains(.,'test-dependencies')]]" \
+    flink-python "$kafka/flink-python"
+# Both dependency plugin blocks staged only the test archives.
+%pom_remove_plugin :maven-dependency-plugin flink-python "$kafka/flink-python"
+%pom_remove_plugin :maven-source-plugin "$kafka/flink-connector-kafka"
+%pom_remove_plugin :exec-maven-plugin "$kafka"
+# CI downloads Python lint and test scripts from GitHub in the validate phase.
+%pom_remove_plugin :wagon-maven-plugin "$kafka/flink-python"
 
 # The RPM uses the distribution directory directly. Skip the build-tree
 # symlink, source reporting and upstream release checks.
@@ -352,12 +337,11 @@ done
 # use its upstream defaults and keep the filtered project version.
 %pom_remove_plugin :git-commit-id-plugin flink-runtime
 sed -i '/^git\./d' flink-runtime/src/main/resources-filtered/.flink-runtime.version.properties
-%pom_remove_plugin :directory-maven-plugin
+%pom_remove_plugin :directory-maven-plugin . "$kafka"
 %pom_xpath_inject pom:project/pom:properties '<rootDir>${maven.multiModuleProjectDirectory}</rootDir>'
-# The skip-webui-build profile still requires the frontend plugin to load.
+# The skip-webui-build profile still resolves the frontend plugin offline.
+# Keep the REST backend and omit only the browser dashboard.
 %pom_remove_plugin :frontend-maven-plugin flink-runtime-web
-# FLINK-37078 applied to older Hadoop releases using Jackson 1.
-%pom_remove_dep org.codehaus.jackson:jackson-mapper-asl . flink-filesystems/flink-hadoop-fs
 
 # Service attributes moved into the stable semantic conventions artifact.
 otel=flink-metrics/flink-metrics-otel
@@ -394,6 +378,15 @@ sql=flink-table/flink-sql-parser
 %pom_xpath_remove -r "pom:execution[pom:id='scala-test-compile']" flink-table
 %pom_remove_plugin :maven-source-plugin flink-table/flink-table-planner
 
+# Use the public API of the target platform for the table examples.
+# Keep the deprecation check without inheriting the internal JDK exports.
+%pom_xpath_inject "pom:execution[pom:id='compile']/pom:configuration" \
+    '<release>${target.java.version}</release><compilerArgs combine.self="override"/>' flink-examples/flink-examples-table
+
+# OkHttp 3 accepts the media type before the request body.
+sed -i -E 's/RequestBody.create\((compressedData|requestBody), JSON_MEDIA_TYPE\)/RequestBody.create(JSON_MEDIA_TYPE, \1)/' \
+    flink-models/flink-model-triton/src/main/java/org/apache/flink/model/triton/TritonInferenceModelFunction.java
+
 # The system Scala compiler keeps its ASM backend in a separate artifact.
 %pom_xpath_inject "pom:artifactSet/pom:includes[pom:include='org.scala-lang:*']" \
     '<include>org.scala-lang.modules:scala-asm</include>' \
@@ -419,10 +412,7 @@ distribution=flink-dist/target/flink-%{version}-bin/flink-%{version}
 flink_root="%{buildroot}%{flink_home}"
 install -d "$flink_root" "%{buildroot}%{_sysconfdir}/flink" "%{buildroot}%{_bindir}"
 cp -a "$distribution/bin" "$distribution/lib" "$distribution/opt" \
-    "$distribution/plugins" "$flink_root/"
-if [ -d "$distribution/examples" ]; then
-    cp -a "$distribution/examples" "$flink_root/"
-fi
+    "$distribution/plugins" "$distribution/examples" "$flink_root/"
 cp -a "$distribution/conf/." "%{buildroot}%{_sysconfdir}/flink/"
 ln -rs "%{buildroot}%{_sysconfdir}/flink" "$flink_root/conf"
 find "$flink_root" "%{buildroot}%{_sysconfdir}/flink" -type f -name '*.cmd' -delete
@@ -437,10 +427,7 @@ find "$flink_root/bin" "$flink_root/plugins" -type f -perm /111 -name '*.sh' \
     -exec sed -i '1s|^#!/usr/bin/env bash$|#!/bin/bash|' {} +
 sed -i '1s|^#!/usr/bin/env bash$|#!/bin/bash|' "$flink_root/bin/flink"
 
-%mvn_subst "$flink_root/lib" "$flink_root/opt" "$flink_root/plugins"
-if [ -d "$flink_root/examples" ]; then
-    %mvn_subst "$flink_root/examples"
-fi
+%mvn_subst "$flink_root/lib" "$flink_root/opt" "$flink_root/plugins" "$flink_root/examples"
 find "$flink_root" -type l -name '*.jar' | while read -r jar; do
     target=$(readlink "$jar")
     case "$target" in
@@ -459,6 +446,7 @@ done
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE licenses/
+%license flink-connector-kafka-%{kafka_connector_version}/LICENSE flink-connector-kafka-%{kafka_connector_version}/NOTICE
 %config(noreplace) %{_sysconfdir}/flink/
 %{_bindir}/flink
 %{_bindir}/flink-start-cluster
