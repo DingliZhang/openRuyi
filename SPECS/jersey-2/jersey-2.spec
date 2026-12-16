@@ -31,15 +31,22 @@ BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
 BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
+BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.codehaus.jettison:jettison)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.9)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-continuation)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
 BuildRequires:  mvn(org.glassfish.hk2:hk2-locator)
 BuildRequires:  mvn(org.glassfish.hk2:osgi-resource-locator)
+BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.javassist:javassist)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
+BuildRequires:  mvn(org.testng:testng)
 BuildRequires:  mvn(xerces:xercesImpl)
 
 %description
@@ -58,9 +65,12 @@ Javadoc doclet that extracts resource documentation for WADL.
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='bom' or .='core-common' or .='core-server' or .='core-client' or .='containers' or .='inject' or .='media' or .='ext')]"
 %pom_xpath_remove "pom:project/pom:modules/pom:module[.!='jaxb' and .!='json-jettison']" media
 %pom_xpath_remove "pom:project/pom:modules/pom:module[.!='wadl-doclet']" ext
-%pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='jersey-servlet' or .='jersey-servlet-core')]" containers
+%pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='jersey-servlet' or .='jersey-servlet-core' or .='jetty-http')]" containers
 %pom_xpath_remove "pom:project/pom:modules/pom:module[.!='hk2']" inject
-%pom_xpath_remove "pom:profiles/pom:profile[pom:modules]"
+%pom_xpath_remove "pom:profiles/pom:profile[pom:modules and pom:id!='testFrameworkIncluded']"
+# Hadoop exposes the Jersey test container from its mini-cluster library.
+%pom_xpath_remove "pom:modules/pom:module[not(.='core' or .='providers')]" test-framework
+%pom_xpath_remove "pom:modules/pom:module[.!='jetty']" test-framework/providers
 %pom_remove_dep :junit-bom
 %pom_xpath_remove "pom:build/pom:extensions/pom:extension[pom:artifactId='findbugs']"
 %pom_remove_plugin :maven-enforcer-plugin
@@ -77,11 +87,11 @@ Javadoc doclet that extracts resource documentation for WADL.
   <buildNumber>${maven.build.timestamp}</buildNumber>'
 
 # Jersey 2 uses the javax interfaces, including in the servlet containers.
-%pom_change_dep org.glassfish.hk2.external:jakarta.inject javax.inject:javax.inject:any core-common core-client core-server containers/jersey-servlet-core media/jaxb
-%pom_change_dep jakarta.servlet:jakarta.servlet-api javax.servlet:javax.servlet-api:any:provided containers/jersey-servlet containers/jersey-servlet-core
+%pom_change_dep org.glassfish.hk2.external:jakarta.inject javax.inject:javax.inject:any core-common core-client core-server containers/jersey-servlet-core media/jaxb containers/jetty-http
+%pom_change_dep jakarta.servlet:jakarta.servlet-api javax.servlet:javax.servlet-api:any:provided containers/jersey-servlet containers/jersey-servlet-core test-framework/core
 
 # Each family uses "project" as its parent artifact ID.
-for family in containers ext inject media; do
+for family in containers ext inject media test-framework test-framework.providers; do
     %mvn_file "org.glassfish.jersey.$family:project" "%{name}/$family-project"
 done
 %mvn_package :jersey-wadl-doclet wadl-doclet
