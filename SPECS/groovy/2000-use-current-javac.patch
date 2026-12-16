@@ -1,0 +1,57 @@
+Subject: Disambiguate array overloads and use the AWT clipboard permission
+Upstream: https://github.com/apache/groovy/tree/GROOVY_2_4_21
+Status: Distribution-specific
+
+Specify the element type in array concatenation calls so javac can select
+the same List overloads. Check the standard clipboard permission directly
+when a legacy Security Manager is available.
+
+--- a/src/main/org/codehaus/groovy/runtime/DefaultGroovyMethods.java
++++ b/src/main/org/codehaus/groovy/runtime/DefaultGroovyMethods.java
+@@ -11061,7 +11061,7 @@
+      */
+     @SuppressWarnings("unchecked")
+     public static <T> T[] plus(T[] left, T[] right) {
+-        return (T[]) plus(toList(left), toList(right)).toArray();
++        return (T[]) DefaultGroovyMethods.<T>plus(toList(left), toList(right)).toArray();
+     }
+
+     /**
+@@ -11079,7 +11079,7 @@
+      */
+     @SuppressWarnings("unchecked")
+     public static <T> T[] plus(T[] left, T right) {
+-        return (T[]) plus(toList(left), right).toArray();
++        return (T[]) DefaultGroovyMethods.<T>plus(toList(left), right).toArray();
+     }
+
+     /**
+@@ -11097,7 +11097,7 @@
+      */
+     @SuppressWarnings("unchecked")
+     public static <T> T[] plus(T[] left, Collection<T> right) {
+-        return (T[]) plus(toList(left), right).toArray();
++        return (T[]) DefaultGroovyMethods.<T>plus(toList(left), right).toArray();
+     }
+
+     /**
+@@ -11119,7 +11119,7 @@
+      */
+     @SuppressWarnings("unchecked")
+     public static <T> T[] plus(T[] left, Iterable<T> right) {
+-        return (T[]) plus(toList(left), toList(right)).toArray();
++        return (T[]) DefaultGroovyMethods.<T>plus(toList(left), toList(right)).toArray();
+     }
+
+     /**
+--- a/subprojects/groovy-console/src/main/groovy/groovy/ui/text/StructuredSyntaxResources.java
++++ b/subprojects/groovy-console/src/main/groovy/groovy/ui/text/StructuredSyntaxResources.java
+@@ -41,7 +41,7 @@
+             // a security exception
+             SecurityManager mgr = System.getSecurityManager();
+             if (mgr != null) {
+-                mgr.checkSystemClipboardAccess();
++                mgr.checkPermission(new java.awt.AWTPermission("accessClipboard"));
+             }
+             systemClipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
+         }
