@@ -1,0 +1,45 @@
+Support the Arrow 18 schema visitor interface
+
+Status: downstream compatibility for Apache Arrow 18
+Upstream: https://github.com/apache/parquet-java/blob/apache-parquet-1.17.1/parquet-arrow/src/main/java/org/apache/parquet/arrow/schema/SchemaConverter.java
+
+Treat LargeListView like ListView in both directions. The converter targets
+Arrow 17, which does not have RunEndEncoded. Reject that physical layout
+explicitly instead of converting the runs and values into a Parquet struct.
+
+--- a/parquet-arrow/src/main/java/org/apache/parquet/arrow/schema/SchemaConverter.java
++++ b/parquet-arrow/src/main/java/org/apache/parquet/arrow/schema/SchemaConverter.java
+@@ -179,6 +179,16 @@
+         return createListTypeMapping();
+       }
+ 
++      @Override
++      public TypeMapping visit(ArrowType.LargeListView type) {
++        return createListTypeMapping();
++      }
++
++      @Override
++      public TypeMapping visit(ArrowType.RunEndEncoded type) {
++        throw new UnsupportedOperationException("Unsupported type " + type);
++      }
++
+       private ListTypeMapping createListTypeMapping() {
+         if (children.size() != 1) {
+           throw new IllegalArgumentException("list fields must have exactly one child: " + field);
+@@ -769,6 +779,16 @@
+         return createListTypeMapping(type);
+       }
+ 
++      @Override
++      public TypeMapping visit(ArrowType.LargeListView type) {
++        return createListTypeMapping(type);
++      }
++
++      @Override
++      public TypeMapping visit(ArrowType.RunEndEncoded type) {
++        throw new UnsupportedOperationException("Unsupported type " + type);
++      }
++
+       private TypeMapping createListTypeMapping(ArrowType.ComplexType type) {
+         if (arrowField.getChildren().size() != 1) {
+           throw new IllegalArgumentException("Invalid list type: " + type);
