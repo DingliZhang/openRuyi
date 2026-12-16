@@ -29,12 +29,12 @@ It supplies the lightweight object mapper used by code generators.
 
 %prep
 %autosetup -n jackson-jr-jackson-jr-parent-%{version}
-%pom_xpath_remove "pom:modules/pom:module[.!='jr-objects']"
+%pom_xpath_remove "pom:modules/pom:module[.!='jr-objects' and .!='jr-stree']"
 %pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin jr-objects
-%pom_remove_plugin :cyclonedx-maven-plugin jr-objects
-%pom_remove_plugin :moditect-maven-plugin jr-objects
-%pom_remove_plugin :gradle-module-metadata-maven-plugin jr-objects
+%pom_remove_plugin :cyclonedx-maven-plugin jr-objects jr-stree
+%pom_remove_plugin :moditect-maven-plugin jr-objects jr-stree
+%pom_remove_plugin :gradle-module-metadata-maven-plugin jr-objects jr-stree
 
 %files -f .mfiles
 %doc README.md
