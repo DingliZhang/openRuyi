@@ -66,6 +66,7 @@ BuildRequires:  mvn(com.sun.xml.ws:jaxws-rt)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(dnsjava:dnsjava)
 BuildRequires:  mvn(io.airlift:aircompressor)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core:3.2.6)
 BuildRequires:  mvn(io.netty:netty-bom:pom:)
@@ -162,6 +163,7 @@ BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 
 Requires:       hostname
 Requires:       java-headless
+Requires:       mvn(dnsjava:dnsjava)
 Requires:       mvn(jakarta.el:jakarta.el-api:3)
 
 %description
@@ -248,6 +250,12 @@ for package in com.sun.activation com.sun.msv com.sun.research.ws \
       </relocation>" hbase-shaded
 done
 
+# Shade rewrites the DNS provider name but not its multi-release class path.
+# Use the system dnsjava provider on JDK 18+ and keep the shaded DNS API.
+%pom_xpath_inject "pom:filter[pom:artifact='dnsjava:dnsjava']/pom:excludes" \
+    '<exclude>META-INF/services/java.net.spi.InetAddressResolverProvider</exclude>
+     <exclude>META-INF/versions/*/org/xbill/DNS/**</exclude>' hbase-shaded
+
 # The shaded client integration tests use exec:exec. Honor skipTests there
 # while keeping the upstream validation of the two test scripts.
 %pom_xpath_inject "pom:execution[pom:phase='integration-test' and starts-with(pom:id, 'check-jar-contents')]/pom:configuration" \
@@ -319,6 +327,8 @@ find %{buildroot}%{hbase_home}/lib -name 'hbase-*-%{version}-tests.jar' | while 
     test -f "$fixture"
     ln -srf "$fixture" "$jar"
 done
+# The shaded launcher only loads external libraries from this subdirectory.
+ln -s "$(find-jar dnsjava:dnsjava)" %{buildroot}%{hbase_home}/lib/client-facing-thirdparty/dnsjava.jar
 # Jasper uses javax.el. The unversioned Jakarta EL JAR exports jakarta.el.
 ln -sfn %{_javadir}/jakarta-el/jakarta.el-api-3.jar %{buildroot}%{hbase_home}/lib/jakarta.el-api-3.jar
 find %{buildroot}%{hbase_home}/lib -type l -name '*.jar' | while read -r jar; do
