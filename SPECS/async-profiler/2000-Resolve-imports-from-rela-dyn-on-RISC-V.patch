@@ -3,6 +3,9 @@ From: Dingli Zhang <dingli@iscas.ac.cn>
 Date: Wed, 2 Sep 2026 10:23:39 +0800
 Subject: [PATCH] Resolve imports from .rela.dyn on RISC-V
 
+Upstream: https://github.com/async-profiler/async-profiler/tree/v4.6
+Status: RISC-V relocation handling carried by openRuyi for async-profiler 4.6.
+
 ---
  src/symbols_linux.cpp | 5 +++--
  1 file changed, 3 insertions(+), 2 deletions(-)
