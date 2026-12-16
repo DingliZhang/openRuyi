@@ -13,7 +13,7 @@ VCS:            git:https://github.com/ReactiveX/RxJava.git
 #!RemoteAsset:  sha256:7737f75ee0df9e150c6fe1cf68d669ad25e4217811f3c065632599096e7d5506
 Source0:        https://codeload.github.com/ReactiveX/RxJava/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:96fdaec881d636743b667d1974ad3fddd384137b3c7038f28f9720c16216002e
-Source1:        https://repo.maven.apache.org/maven2/io/reactivex/rxjava/%{version}/rxjava-%{version}.pom
+Source1:        https://maven.aliyun.com/repository/central/io/reactivex/rxjava/%{version}/rxjava-%{version}.pom
 BuildArch:      noarch
 
 BuildRequires:  java-devel
