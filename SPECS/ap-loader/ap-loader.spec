@@ -13,7 +13,7 @@ VCS:            git:https://github.com/jvm-profiling-tools/ap-loader.git
 #!RemoteAsset:  sha256:d72a60aaf3aa62feee056a328a5e56308032e6ca0a2f280a919949cad6529a6e
 Source0:        https://codeload.github.com/jvm-profiling-tools/ap-loader/tar.gz/refs/tags/4.0-10#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:7d08cd1ea885ee2d67134cdf539d08efc960015bafb94653f7e33f165e95cc0e
-Source1:        https://repo.maven.apache.org/maven2/me/bechberger/ap-loader-all/4.0-10/ap-loader-all-4.0-10.pom
+Source1:        https://maven.aliyun.com/repository/central/me/bechberger/ap-loader-all/4.0-10/ap-loader-all-4.0-10.pom
 # Resolve the native profiler and launcher installed by the system package.
 Patch2000:      2000-system-async-profiler.patch
 BuildArch:      noarch
