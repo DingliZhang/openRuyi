@@ -28,6 +28,7 @@ BuildRequires:  mvn(io.vertx:vertx-docgen)
 BuildRequires:  mvn(io.vertx:vertx-parent:pom:)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
 Vert.x Codegen uses annotation processing to create language bindings,
