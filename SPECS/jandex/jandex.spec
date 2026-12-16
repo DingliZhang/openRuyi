@@ -31,6 +31,7 @@ BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.jboss.bridger:bridger)
+BuildRequires:  mvn(org.jboss.logging:jboss-logging-processor)
 
 %description
 Jandex creates compact indexes of Java classes, methods and annotations.
