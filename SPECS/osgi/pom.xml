@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MulanPSL-2.0 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.openruyi</groupId>
+  <artifactId>osgi-apis</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>osgi.annotation</module>
+    <module>org.osgi.core</module>
+    <module>org.osgi.service.jdbc</module>
+    <module>org.osgi.dto</module>
+    <module>org.osgi.framework</module>
+    <module>org.osgi.namespace.contract</module>
+    <module>org.osgi.namespace.extender</module>
+    <module>org.osgi.namespace.implementation</module>
+    <module>org.osgi.namespace.service</module>
+    <module>org.osgi.resource</module>
+    <module>org.osgi.service.cm</module>
+    <module>org.osgi.service.component.annotations</module>
+    <module>org.osgi.service.coordinator</module>
+    <module>org.osgi.service.log</module>
+    <module>org.osgi.service.metatype</module>
+    <module>org.osgi.service.metatype.annotations</module>
+    <module>org.osgi.service.repository</module>
+    <module>org.osgi.service.resolver</module>
+    <module>org.osgi.service.serviceloader</module>
+    <module>org.osgi.util.function</module>
+    <module>org.osgi.util.promise</module>
+    <module>org.osgi.util.tracker</module>
+  </modules>
+</project>

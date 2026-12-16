@@ -1,0 +1,25 @@
+Manifest-Version: 1.0
+Bundle-Copyright: Copyright (c) OSGi Alliance (2000, 2015). All Rights
+  Reserved.
+Bundle-Description: OSGi Companion Code for org.osgi.service.coordinat
+ or Version 1.0.2.
+Bundle-Developers: osgi; email=info@osgi.org; name="OSGi Alliance"; or
+ ganization="OSGi Alliance"
+Bundle-DocURL: http://www.osgi.org/
+Bundle-License: http://opensource.org/licenses/apache2.0.php; link="ht
+ tp://www.apache.org/licenses/LICENSE-2.0"; description="Apache Licens
+ e, Version 2.0"
+Bundle-ManifestVersion: 2
+Bundle-Name: org.osgi:org.osgi.service.coordinator
+Bundle-SCM: url=https://osgi.org/git/build.git, connection=scm:git:htt
+ ps://osgi.org/git/build.git, developerConnection=scm:git:https://osgi
+ .org/git/build.git
+Bundle-SymbolicName: org.osgi.service.coordinator
+Bundle-Vendor: OSGi Alliance http://www.osgi.org/
+Bundle-Version: 1.0.2.201505202024
+Export-Package: org.osgi.service.coordinator;version="1.0.2";uses:="or
+ g.osgi.framework"
+Import-Package: org.osgi.framework;version="[1.6,2)"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: OSGi Alliance
