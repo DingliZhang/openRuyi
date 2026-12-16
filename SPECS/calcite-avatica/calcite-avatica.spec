@@ -17,6 +17,8 @@ Source0:        https://codeload.github.com/apache/calcite-avatica/tar.gz/refs/t
 Source1:        https://maven.aliyun.com/repository/central/org/apache/calcite/avatica/avatica-metrics/%{version}/avatica-metrics-%{version}.pom
 #!RemoteAsset:  sha256:2b59174946587d18ddddb01c4d7a148d52a7e3eca67e3fcba44bf5ede2e869ce
 Source2:        https://maven.aliyun.com/repository/central/org/apache/calcite/avatica/avatica-core/%{version}/avatica-core-%{version}.pom
+#!RemoteAsset:  sha256:1af7749bf92eef52b6e9a4358cf24a2ca53d38b1dee8646ab4139070e6100f07
+Source3:        https://maven.aliyun.com/repository/central/org/apache/calcite/avatica/avatica-server/%{version}/avatica-server-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -31,20 +33,27 @@ BuildRequires:  protobuf-devel
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
+BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(org.apache.httpcomponents.client5:httpclient5)
 BuildRequires:  mvn(org.apache.httpcomponents.core5:httpcore5)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-security)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
 Avatica provides a framework for JDBC drivers, a remote client, the
-wire protocol and the metrics interfaces used by Apache Calcite.
+wire protocol and the server and metrics interfaces used by Apache Calcite.
 
 %prep
 %autosetup -n %{name}-rel-avatica-%{version}
 rm gradle/wrapper/gradle-wrapper.jar
 cp -p %{SOURCE1} metrics/pom.xml
 cp -p %{SOURCE2} core/pom.xml
+cp -p %{SOURCE3} server/pom.xml
 cat > pom.xml <<'EOF'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
@@ -55,12 +64,13 @@ cat > pom.xml <<'EOF'
   <modules>
     <module>metrics</module>
     <module>core</module>
+    <module>server</module>
   </modules>
 </project>
 EOF
 %mvn_package :avatica-reactor __noinstall
 # The Gradle implementation dependencies are needed to compile the client.
-%pom_xpath_set "pom:dependency/pom:scope[.='runtime']" compile metrics core
+%pom_xpath_set "pom:dependency/pom:scope[.='runtime']" compile metrics core server
 cp -a core/src/main/java-filtered/. core/src/main/java/
 sed -i 's/[$]{avatica.release.version}/%{version}/g' \
     core/src/main/java/org/apache/calcite/avatica/util/FilteredConstants.java
