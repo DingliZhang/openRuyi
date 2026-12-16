@@ -4,13 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%bcond accumulo 0
-%bcond aws_secrets 0
-%bcond druid 0
-%bcond kudu 0
-%bcond pig 0
-
 %global sketches_version 2.0.0
+%global pig_version 0.16.0
+%global parquet_pig_version 1.15.2
 %global hive_home %{_libexecdir}/hive
 # The shaded query engine embeds the target architecture's zstd JNI library.
 %global debug_package %{nil}
@@ -27,26 +23,39 @@ Source0:        https://archive.apache.org/dist/hive/hive-%{version}/apache-hive
 Source1:        hive-launcher
 #!RemoteAsset:  sha256:49aa13e886e9f07b8dab9ea93209fe051d7f5f2d2890e5c535a413d926d0a8e1
 Source2:        https://codeload.github.com/apache/datasketches-hive/tar.gz/refs/tags/%{sketches_version}#/datasketches-hive-%{sketches_version}.tar.gz
+#!RemoteAsset:  sha256:ee01f779ad22f68304b4ea9223f8d394e3393398612768ba743add4ee63988d6
+Source3:        https://codeload.github.com/apache/pig/tar.gz/refs/tags/release-%{pig_version}#/pig-%{pig_version}.tar.gz
+# The Parquet project removed the Pig storage adapter after this release.
+#!RemoteAsset:  sha256:2880d7f532bd53d6780ec82e9df8f34edc9acfd95eb725747bd8205909517641
+Source4:        https://codeload.github.com/apache/parquet-java/tar.gz/refs/tags/apache-parquet-%{parquet_pig_version}#/apache-parquet-%{parquet_pig_version}.tar.gz
+Source5:        pig-pom.xml
 BuildSystem:    maven
 
-# Use the distribution Nashorn engine for partition expressions.
-Patch0:         2000-nashorn-partition-filter.patch
+# Oracle users supply the optional JDBC driver at runtime.
+Patch0:         2000-metastore-optional-oracle-jdbc.patch
 # Adapt the Hive producer to Kafka 3.9.
 Patch1:         2001-delegate-kafka-client-instance-id.patch
+# Adapt Pig to the packaged Java APIs and backport its JLine 2 input reader.
+Patch2:         2002-pig-system-libraries.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Pdist
+BuildOption(build):  -DskipTests
+BuildOption(build):  -Dmaven.test.skip=true
 
 BuildRequires:  grpc-java-compiler
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  protobuf-25-compiler
 BuildRequires:  mvn(ant-contrib:ant-contrib)
+BuildRequires:  mvn(ch.qos.reload4j:reload4j)
+BuildRequires:  mvn(com.amazonaws.secretsmanager:aws-secretsmanager-caching-java)
 BuildRequires:  mvn(com.carrotsearch:hppc)
 BuildRequires:  mvn(com.cronutils:cron-utils)
 BuildRequires:  mvn(com.esotericsoftware.kryo:kryo5)
+BuildRequires:  mvn(com.esotericsoftware:kryo)
 BuildRequires:  mvn(com.esri.geometry:esri-geometry-api)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
@@ -61,11 +70,13 @@ BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.flatbuffers:flatbuffers-java)
 BuildRequires:  mvn(com.google.guava:guava)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  mvn(com.google.re2j:re2j)
 BuildRequires:  mvn(com.jayway.jsonpath:json-path)
 BuildRequires:  mvn(com.lmax:disruptor)
 BuildRequires:  mvn(com.microsoft.sqlserver:mssql-jdbc)
+BuildRequires:  mvn(com.mysql:mysql-connector-j)
 BuildRequires:  mvn(com.nimbusds:nimbus-jose-jwt)
 BuildRequires:  mvn(com.nimbusds:oauth2-oidc-sdk)
 BuildRequires:  mvn(com.opencsv:opencsv)
@@ -83,6 +94,10 @@ BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-collections:commons-collections)
 BuildRequires:  mvn(commons-configuration:commons-configuration)
 BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(commons-lang:commons-lang)
+BuildRequires:  mvn(commons-logging:commons-logging)
+BuildRequires:  mvn(dk.brics:automaton)
+BuildRequires:  mvn(info.picocli:picocli)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core:3.1.0)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-json:3.1.0)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-jvm:3.1.0)
@@ -92,6 +107,7 @@ BuildRequires:  mvn(io.grpc:grpc-stub)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-api)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-impl)
 BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson)
+BuildRequires:  mvn(io.netty:netty)
 BuildRequires:  mvn(io.netty:netty-all)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-exporter-logging)
@@ -105,14 +121,22 @@ BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(javax.validation:validation-api)
 BuildRequires:  mvn(javax.ws.rs:javax.ws.rs-api)
 BuildRequires:  mvn(javolution:javolution)
+BuildRequires:  mvn(jline:jline)
 BuildRequires:  mvn(joda-time:joda-time)
+BuildRequires:  mvn(junit:junit)
+BuildRequires:  mvn(net.java.dev.javacc:javacc)
 BuildRequires:  mvn(net.sf.jpam:jpam)
 BuildRequires:  mvn(net.sf.supercsv:super-csv)
 BuildRequires:  mvn(org.antlr:ST4)
+BuildRequires:  mvn(org.antlr:antlr-complete)
 BuildRequires:  mvn(org.antlr:antlr-runtime)
 BuildRequires:  mvn(org.antlr:antlr3-maven-plugin)
 BuildRequires:  mvn(org.antlr:antlr4-maven-plugin)
 BuildRequires:  mvn(org.antlr:antlr4-runtime)
+BuildRequires:  mvn(org.apache.accumulo:accumulo-core)
+BuildRequires:  mvn(org.apache.accumulo:accumulo-fate)
+BuildRequires:  mvn(org.apache.accumulo:accumulo-start)
+BuildRequires:  mvn(org.apache.accumulo:accumulo-trace)
 BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.apache.atlas:atlas-client-common)
 BuildRequires:  mvn(org.apache.atlas:atlas-client-v2)
@@ -120,6 +144,8 @@ BuildRequires:  mvn(org.apache.atlas:atlas-intg)
 BuildRequires:  mvn(org.apache.avro:avro)
 BuildRequires:  mvn(org.apache.avro:avro-mapred)
 BuildRequires:  mvn(org.apache.avro:avro-maven-plugin)
+BuildRequires:  mvn(org.apache.avro:trevni-avro)
+BuildRequires:  mvn(org.apache.avro:trevni-core)
 BuildRequires:  mvn(org.apache.calcite:calcite-core)
 BuildRequires:  mvn(org.apache.calcite:calcite-druid)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
@@ -136,6 +162,12 @@ BuildRequires:  mvn(org.apache.curator:curator-framework)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
 BuildRequires:  mvn(org.apache.datasketches:datasketches-java)
 BuildRequires:  mvn(org.apache.derby:derby)
+BuildRequires:  mvn(org.apache.druid.extensions:druid-bloom-filter)
+BuildRequires:  mvn(org.apache.druid.extensions:druid-hdfs-storage)
+BuildRequires:  mvn(org.apache.druid.extensions:mysql-metadata-storage)
+BuildRequires:  mvn(org.apache.druid.extensions:postgresql-metadata-storage)
+BuildRequires:  mvn(org.apache.druid:druid-processing)
+BuildRequires:  mvn(org.apache.druid:druid-server)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-annotations)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-archives)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-auth)
@@ -144,7 +176,6 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-distcp)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
-# Hadoop23Shims imports the Hadoop and Tez mini clusters in its main code.
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs::tests:)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
@@ -178,6 +209,7 @@ BuildRequires:  mvn(org.apache.iceberg:iceberg-orc)
 BuildRequires:  mvn(org.apache.iceberg:iceberg-parquet)
 BuildRequires:  mvn(org.apache.ivy:ivy)
 BuildRequires:  mvn(org.apache.kafka:kafka-clients)
+BuildRequires:  mvn(org.apache.kudu:kudu-client)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
@@ -189,10 +221,15 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-jxr-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.orc:orc-core)
+BuildRequires:  mvn(org.apache.orc:orc-mapreduce)
 BuildRequires:  mvn(org.apache.orc:orc-tools)
+BuildRequires:  mvn(org.apache.parquet:parquet-column)
+BuildRequires:  mvn(org.apache.parquet:parquet-common)
+BuildRequires:  mvn(org.apache.parquet:parquet-encoding)
 BuildRequires:  mvn(org.apache.parquet:parquet-hadoop)
 BuildRequires:  mvn(org.apache.santuario:xmlsec)
 BuildRequires:  mvn(org.apache.tez:tez-api)
@@ -210,6 +247,8 @@ BuildRequires:  mvn(org.apache:apache-jar-resource-bundle)
 BuildRequires:  mvn(org.apache:apache:pom:23)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.codehaus.groovy:groovy-all)
+BuildRequires:  mvn(org.codehaus.jackson:jackson-core-asl)
+BuildRequires:  mvn(org.codehaus.jackson:jackson-mapper-asl)
 BuildRequires:  mvn(org.codehaus.janino:commons-compiler)
 BuildRequires:  mvn(org.codehaus.janino:janino)
 BuildRequires:  mvn(org.codehaus.jettison:jettison)
@@ -230,6 +269,8 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-webapp)
 BuildRequires:  mvn(org.fusesource.jansi:jansi)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime)
 BuildRequires:  mvn(org.glassfish.jersey.ext:jersey-wadl-doclet)
+BuildRequires:  mvn(org.graalvm.js:js-language)
+BuildRequires:  mvn(org.graalvm.js:js-scriptengine)
 BuildRequires:  mvn(org.immutables:value)
 BuildRequires:  mvn(org.immutables:value-annotations)
 BuildRequires:  mvn(org.jamon:jamon-maven-plugin)
@@ -240,12 +281,18 @@ BuildRequires:  mvn(org.jline:jline-reader)
 BuildRequires:  mvn(org.jline:jline-terminal)
 BuildRequires:  mvn(org.jline:jline-terminal-jni)
 BuildRequires:  mvn(org.jodd:jodd-util)
+BuildRequires:  mvn(org.jruby:jruby-core)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 BuildRequires:  mvn(org.mariadb.jdbc:mariadb-java-client)
 BuildRequires:  mvn(org.mockito:mockito-core)
-BuildRequires:  mvn(org.openjdk.nashorn:nashorn-core)
+BuildRequires:  mvn(org.mozilla:rhino)
+BuildRequires:  mvn(org.openjdk.jmh:jmh-core)
+BuildRequires:  mvn(org.openjdk.jmh:jmh-generator-annprocess)
+BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.pac4j:pac4j-core)
 BuildRequires:  mvn(org.pac4j:pac4j-saml-opensamlv3)
 BuildRequires:  mvn(org.postgresql:postgresql)
+BuildRequires:  mvn(org.python:jython)
 BuildRequires:  mvn(org.reflections:reflections)
 BuildRequires:  mvn(org.roaringbitmap:RoaringBitmap)
 BuildRequires:  mvn(org.slf4j:jul-to-slf4j)
@@ -255,31 +302,6 @@ BuildRequires:  mvn(org.springframework:spring-core)
 BuildRequires:  mvn(org.springframework:spring-jdbc)
 BuildRequires:  mvn(sqlline:sqlline)
 
-%if %{with accumulo}
-BuildRequires:  mvn(org.apache.accumulo:accumulo-core)
-BuildRequires:  mvn(org.apache.accumulo:accumulo-fate)
-BuildRequires:  mvn(org.apache.accumulo:accumulo-start)
-BuildRequires:  mvn(org.apache.accumulo:accumulo-trace)
-%endif
-%if %{with aws_secrets}
-BuildRequires:  mvn(com.amazonaws.secretsmanager:aws-secretsmanager-caching-java)
-%endif
-%if %{with druid}
-BuildRequires:  mvn(io.netty:netty)
-BuildRequires:  mvn(org.apache.druid.extensions:druid-bloom-filter)
-BuildRequires:  mvn(org.apache.druid.extensions:druid-hdfs-storage)
-BuildRequires:  mvn(org.apache.druid.extensions:mysql-metadata-storage)
-BuildRequires:  mvn(org.apache.druid.extensions:postgresql-metadata-storage)
-BuildRequires:  mvn(org.apache.druid:druid-processing)
-BuildRequires:  mvn(org.apache.druid:druid-server)
-%endif
-%if %{with kudu}
-BuildRequires:  mvn(org.apache.kudu:kudu-client)
-%endif
-%if %{with pig}
-BuildRequires:  mvn(org.apache.pig:pig::h2:)
-%endif
-
 Requires:       gawk
 Requires:       hadoop
 Requires:       java-headless
@@ -287,14 +309,31 @@ Requires:       mvn(jakarta.el:jakarta.el-api:3)
 Requires:       procps
 Requires:       tez
 Requires:       which
+Provides:       bundled(datasketches-hive) = %{sketches_version}
 
 %description
 Apache Hive provides a SQL interface for data stored in distributed
 file systems. It includes HiveServer2, the Metastore, the Beeline
 client, and the standalone Hive JDBC driver.
 
+%global hive_version %{version}
+
+%package -n pig
+Summary:        Apache Pig dataflow language and Hadoop execution libraries
+Version:        %{pig_version}
+BuildArch:      noarch
+URL:            https://pig.apache.org/
+License:        Apache-2.0 AND Apache-1.1
+Provides:       bundled(parquet-pig) = %{parquet_pig_version}
+
+%description -n pig
+Apache Pig provides a high-level dataflow language for analysing large
+data sets. Its library includes Hadoop and Tez execution engines, script
+engines and Hive, Parquet, HBase and Accumulo integration.
+
 %prep
-%autosetup -n apache-hive-%{version}-src -a 2 -p1
+%setup -q -n apache-hive-%{hive_version}-src -a 2 -a 3 -a 4
+%autopatch -p1
 
 # Skip QA, site generation and online license downloads. The packaging
 # modules still assemble the binary license files from the source tree.
@@ -306,37 +345,12 @@ client, and the standalone Hive JDBC driver.
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_remove_plugin -r :maven-jxr-plugin
 %pom_remove_plugin -r :maven-surefire-plugin
-%pom_remove_plugin :license-maven-plugin packaging
+%pom_remove_plugin :license-maven-plugin packaging standalone-metastore/packaging
 
-# The optional JDBC drivers are loaded by name when the metastore starts.
-# A site using MySQL or Oracle supplies its own driver on the class path.
-%pom_remove_dep com.mysql:mysql-connector-j standalone-metastore/metastore-server
-%pom_remove_dep com.oracle.database.jdbc:ojdbc8 standalone-metastore/metastore-server
-
-# Remove each optional handler from both the reactor and the distribution.
-%if %{without accumulo}
-%pom_disable_module accumulo-handler
-%pom_remove_dep :hive-accumulo-handler packaging
-%endif
-%if %{without druid}
-%pom_disable_module druid-handler
-%pom_remove_dep :hive-druid-handler packaging
-%endif
-%if %{without kudu}
-%pom_disable_module kudu-handler
-%pom_remove_dep :hive-kudu-handler packaging
-%endif
-%if %{without pig}
-%pom_disable_module hcatalog-pig-adapter hcatalog
-%pom_remove_dep :hive-hcatalog-pig-adapter packaging
-%pom_xpath_remove "//*[local-name()='include' and .='org.apache.hive.hcatalog:hive-hcatalog-pig-adapter']" packaging/src/main/assembly/bin.xml
-%endif
-%if %{without aws_secrets}
-# Drop only the AWS ServiceLoader provider. Retain the URI secret interface.
-%pom_remove_dep com.amazonaws.secretsmanager:aws-secretsmanager-caching-java ql
-rm ql/src/java/org/apache/hadoop/hive/ql/secrets/AWSSecretsManagerSecretSource.java
-rm ql/src/main/resources/META-INF/services/org.apache.hadoop.hive.ql.secrets.SecretSource
-%endif
+# GraalJS 23.1 publishes the language implementation as js-language.
+%pom_change_dep org.graalvm.js:js :js-language . ql
+graal_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.graalvm.js:js-language)')"
+%pom_xpath_set 'pom:properties/pom:graalvm.version' "$graal_version"
 
 # java.xml includes StAX. Use gRPC's system Netty transport.
 %pom_remove_dep stax:stax-api ql
@@ -359,11 +373,8 @@ sed -i '/^import com\.google\.inject\.internal\.cglib\.core\.\$MethodInfoTransfo
 %pom_xpath_set "pom:transformer/@implementation[.='com.github.edwgiz.mavenShadePlugin.log4j2CacheTransformer.PluginsCacheFileTransformer']" \
     org.apache.logging.log4j.maven.plugins.shade.transformer.Log4j2PluginCacheFileTransformer beeline
 
-# PartitionTree evaluates filters in Nashorn compatibility mode.
-%pom_remove_dep org.graalvm.js:js-scriptengine . ql
-%pom_change_dep org.graalvm.js:js org.openjdk.nashorn:nashorn-core:any . ql
-
-# The ORC build compiles this release's storage API before the Hive engine.
+# apache-orc builds storage-api first from this same Hive source archive.
+# Keep all consumers on that RPM so the API has a single Maven provider.
 %pom_disable_module storage-api
 
 # Hive registers these functions in hive-exec, which also defines their UDF
@@ -399,13 +410,18 @@ kafka_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.kafka:
     </annotationProcessors>
   </configuration>'
 
-# The distribution does not need the test harness or metastore benchmarks.
-%pom_disable_module testutils
-# Only the benchmarks consume metastore-tools-common. The main distribution
-# already includes the standalone metastore client, server and REST catalog.
-%pom_disable_module metastore-tools standalone-metastore
-%pom_disable_module packaging standalone-metastore
-%pom_remove_dep :hive-testutils packaging
+# Error Prone here is a build-time lint pass, independent of the tools.
+# Select JMH's processor explicitly so javac generates a runnable benchmark list.
+%pom_remove_plugin :maven-compiler-plugin standalone-metastore/metastore-tools/{tools-common,metastore-benchmarks}
+%pom_add_plugin :maven-compiler-plugin standalone-metastore/metastore-tools/metastore-benchmarks '
+  <configuration>
+    <annotationProcessors>
+      <annotationProcessor>org.openjdk.jmh.generators.BenchmarkProcessor</annotationProcessor>
+    </annotationProcessors>
+  </configuration>'
+
+# Leave testutils and the metastore tools in the reactor, including JMH.
+# Skip only the test classes and their class paths.
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:artifactId='hive-llap-common' and pom:classifier='tests']" llap-server
 %pom_xpath_remove "pom:project/pom:dependencies/pom:dependency[pom:artifactId='mockito-inline']" iceberg
 %pom_xpath_remove -r "pom:dependencies/pom:dependency[pom:scope='test']"
@@ -427,13 +443,54 @@ sed -i 's/io\.jsonwebtoken\.io\.JacksonSerializer/io.jsonwebtoken.jackson.io.Jac
 # The binary directory contains the Beeline scripts and libraries. Skip the
 # separate Beeline and source archives and use the assembled directory directly.
 %pom_xpath_remove "pom:execution[pom:id='assemble-beeline']" packaging
-%pom_xpath_remove "pom:descriptor[contains(.,'/src.xml')]" packaging
-%pom_xpath_remove "//*[local-name()='format' and .!='dir']" packaging/src/main/assembly/bin.xml
+%pom_xpath_remove "pom:descriptor[contains(.,'/src.xml')]" packaging standalone-metastore/packaging
+%pom_xpath_remove "//*[local-name()='format' and .!='dir']" packaging/src/main/assembly/bin.xml standalone-metastore/packaging/src/assembly/bin.xml
 
 # Use the installed compiler with the Protobuf generator on both architectures.
 %pom_xpath_remove -rf pom:protocArtifact
 %pom_xpath_replace 'pom:outputTarget[pom:type="grpc-java"]/pom:pluginArtifact' '<pluginPath>%{_bindir}/protoc-gen-grpc-java</pluginPath>' standalone-metastore/metastore-common
 # Spark uses the unshaded query engine. The JDBC client also has a standalone JAR.
+# Pig's Hive UDFs and ORC storage depend on the query engine. HCatalog in
+# turn needs Pig. One reactor builds QL, Pig and HCatalog in that order.
+pig=pig-release-%{pig_version}
+parquet=parquet-java-apache-parquet-%{parquet_pig_version}
+cp -p "$parquet/LICENSE" "$pig/LICENSE-parquet"
+cp -p "$parquet/NOTICE" "$pig/NOTICE-parquet"
+cp -a "$parquet/parquet-pig/src/main/java/org/apache/parquet" "$pig/src/org/apache/"
+pushd "$pig"
+# Preserve the original Apache 1.1 notices on the four split-aware bzip2 sources.
+sed -n '/^ \* The Apache Software License, Version 1.1/,/^ \*\//p' \
+    lib-src/bzip2/org/apache/tools/bzip2r/*.java > LICENSE-bzip2r
+# Hadoop 3 reports these statistics through the standard FileSystem API.
+sed -i 's/dfs.getRawCapacity()/dfs.getStatus().getCapacity()/;s/dfs.getRawUsed()/dfs.getStatus().getUsed()/' \
+    src/org/apache/pig/backend/hadoop/datastorage/HDataStorage.java
+# Hive now provides the old object inspector compatibility classes.
+rm -rf src/org/apache/hadoop/hive
+cp -a shims/src/hadoop23/org lib-src/bzip2/org src/
+sed -e 's/@PIG_VERSION@/%{pig_version}/g' -e 's/@HIVE_VERSION@/%{hive_version}/g' \
+    %{SOURCE5} > pom.xml
+generated=$PWD/src/org/apache/pig
+parser=$generated/parser
+antlr=$(xmvn-resolve org.antlr:antlr-complete)
+javacc=$(xmvn-resolve net.java.dev.javacc:javacc)
+(
+    cd "$parser"
+    java -cp "$antlr" org.antlr.Tool -fo "$parser" QueryLexer.g
+    java -cp "$antlr" org.antlr.Tool -fo "$parser" -lib "$parser" QueryParser.g
+    java -cp "$antlr" org.antlr.Tool -fo "$parser" -lib "$parser" \
+        AstPrinter.g AliasMasker.g AstValidator.g LogicalPlanGenerator.g
+)
+for file in tools/pigscript/parser/PigScriptParser tools/parameters/{PigFileParser,ParamLoader}; do
+    java -cp "$javacc" javacc -OUTPUT_DIRECTORY="$(dirname "$generated/$file")" "$generated/$file.jj"
+done
+popd
+%pom_xpath_inject pom:project/pom:modules "<module>$pig</module>"
+# The h2 coordinate refers to this same Hadoop implementation.
+%pom_xpath_remove "pom:dependency[pom:artifactId='pig']/pom:classifier" hcatalog/hcatalog-pig-adapter
+%mvn_alias org.apache.pig:pig :::h2:
+%mvn_file org.apache.pig:pig pig/pig
+%mvn_package org.apache.pig:pig pig
+
 %mvn_package org.apache.hive:hive-exec::core: __default
 %mvn_package org.apache.hive:hive-jdbc::standalone: __default
 
@@ -444,7 +501,7 @@ export PROTOC_PATH=%{_libexecdir}/protobuf-25/protoc
 %install -a
 hive_root=%{buildroot}%{hive_home}
 install -d "$hive_root" %{buildroot}%{_sysconfdir} %{buildroot}%{_bindir}
-cp -a packaging/target/apache-hive-%{version}-bin/apache-hive-%{version}-bin/. "$hive_root/"
+cp -a packaging/target/apache-hive-%{hive_version}-bin/apache-hive-%{hive_version}-bin/. "$hive_root/"
 mv "$hive_root/conf" %{buildroot}%{_sysconfdir}/hive
 ln -rs %{buildroot}%{_sysconfdir}/hive "$hive_root/conf"
 
@@ -492,10 +549,10 @@ find "$hive_root/lib" -name '*.pom' -delete
 
 # Embedded POMs can identify a dependency of a shaded JAR. Explicitly link
 # the handler, standalone driver and the API that still uses javax.el.
-ln -rsfn %{buildroot}%{_javadir}/hive/hive-iceberg-handler.jar "$hive_root/lib/hive-iceberg-handler-%{version}.jar"
+ln -rsfn %{buildroot}%{_javadir}/hive/hive-iceberg-handler.jar "$hive_root/lib/hive-iceberg-handler-%{hive_version}.jar"
 ln -sfn %{_javadir}/jakarta-el/jakarta.el-api-3.jar "$hive_root/lib/jakarta.el-api-3.jar"
-ln -rsfn %{buildroot}%{_javadir}/hive/hive-jdbc-standalone.jar "$hive_root/jdbc/hive-jdbc-%{version}-standalone.jar"
-ln -rsfn %{buildroot}%{_javadir}/hive/hive-contrib.jar "$hive_root/contrib/hive-contrib-%{version}.jar"
+ln -rsfn %{buildroot}%{_javadir}/hive/hive-jdbc-standalone.jar "$hive_root/jdbc/hive-jdbc-%{hive_version}-standalone.jar"
+ln -rsfn %{buildroot}%{_javadir}/hive/hive-contrib.jar "$hive_root/contrib/hive-contrib-%{hive_version}.jar"
 find "$hive_root" -type l -name '*.jar' | while read -r jar; do
     target=$(readlink "$jar")
     case "$target" in
@@ -523,6 +580,12 @@ done
 %{_bindir}/metatool
 %{_bindir}/schematool
 %{hive_home}/
+
+%files -n pig -f .mfiles-pig
+%doc pig-release-%{pig_version}/README.txt
+%license pig-release-%{pig_version}/LICENSE.txt pig-release-%{pig_version}/NOTICE.txt
+%license pig-release-%{pig_version}/LICENSE-parquet pig-release-%{pig_version}/NOTICE-parquet
+%license pig-release-%{pig_version}/LICENSE-bzip2r
 
 %changelog
 %autochangelog
