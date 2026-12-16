@@ -198,6 +198,8 @@ BuildRequires:  protobuf-devel
 Requires:       bash
 Requires:       hostname
 Requires:       java-headless
+Requires:       mvn(org.apache.hadoop:hadoop-client-api)
+Requires:       mvn(org.apache.hadoop:hadoop-client-runtime)
 Requires:       mvn(org.openjdk.jol:jol-core)
 
 %patchlist
@@ -464,6 +466,7 @@ done
 
 sed -e 's|@JAVA_HOME@|%{java_home}|g' -e 's|@FLINK_HOME@|%{flink_home}|g' \
     -e 's|@FLINK_CONF_DIR@|%{_sysconfdir}/flink|g' \
+    -e 's|@HADOOP_CLIENT_CP@|%{_javadir}/hadoop/hadoop-client-api.jar:%{_javadir}/hadoop/hadoop-client-runtime.jar|g' \
     %{SOURCE1} > "$flink_root/openruyi-launcher"
 chmod 0755 "$flink_root/openruyi-launcher"
 for command in flink sql-client.sh flink-start-cluster flink-stop-cluster; do
