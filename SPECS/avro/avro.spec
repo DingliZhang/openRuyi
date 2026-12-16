@@ -4,6 +4,10 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# The tools manifest uses Netty classifiers for this architecture.
+# All native code remains in the distribution JNI packages.
+%global debug_package %{nil}
+
 Name:           avro
 Version:        1.12.1
 Release:        %autorelease
@@ -13,7 +17,6 @@ URL:            https://avro.apache.org/
 VCS:            git:https://github.com/apache/avro.git
 #!RemoteAsset:  sha256:268e47c0850df04f952ea6fdfc3b12a8d0042124354bff6c0239be0b70016d2e
 Source0:        https://archive.apache.org/dist/avro/avro-%{version}/avro-src-%{version}.tar.gz
-BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
@@ -32,6 +35,8 @@ BuildRequires:  mvn(io.grpc:grpc-stub)
 BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.netty:netty-buffer)
 BuildRequires:  mvn(io.netty:netty-handler)
+BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_target_cpu}:)
+BuildRequires:  mvn(io.netty:netty-transport-native-io_uring::linux-%{_target_cpu}:)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(net.java.dev.javacc:javacc)
@@ -44,6 +49,8 @@ BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client)
+BuildRequires:  mvn(org.apache.maven.archetype:archetype-packaging)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-archetype-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.shared:file-management)
@@ -66,14 +73,17 @@ BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 %description
 Apache Avro is a data serialization system with a compact binary data format,
 schema-based code generation, and a remote procedure call protocol.
+The service archetype creates a Maven project for an Avro RPC service.
 
 %package ipc
+BuildArch:      noarch
 Summary:        Apache Avro RPC libraries and transports
 
 %description ipc
 Java RPC support for Avro with Jetty and Netty transports.
 
 %package bindings
+BuildArch:      noarch
 Summary:        Apache Avro bindings for gRPC, Protobuf and Thrift
 
 %description bindings
@@ -81,6 +91,8 @@ Libraries to integrate Avro with gRPC, Protobuf and Thrift.
 
 %package mapred
 Summary:        Apache Avro MapReduce integration and command-line tools
+Requires:       mvn(io.netty:netty-transport-native-epoll::linux-%{_target_cpu}:)
+Requires:       mvn(io.netty:netty-transport-native-io_uring::linux-%{_target_cpu}:)
 
 %description mapred
 Integration with Hadoop MapReduce and Trevni, and the Avro command-line tools.
@@ -101,7 +113,6 @@ rm -f .mvn/extensions.xml
 
 # Build the Java libraries and tools without the test projects.
 %pom_disable_module perf lang/java
-%pom_disable_module archetypes lang/java
 %pom_disable_module interop-data-test lang/java
 %pom_disable_module integration-test lang/java
 %pom_disable_module java17-test lang/java
@@ -114,6 +125,17 @@ rm -f .mvn/extensions.xml
 # Select the ServiceLoader provider that implements the SLF4J 2 API.
 %pom_xpath_set pom:properties/pom:slf4j.version 2 lang/java
 %pom_change_dep :slf4j-log4j12 org.slf4j:slf4j-reload4j:2 lang/java/tools
+
+# The executable JAR needs the system JNI resources on its class path.
+# Avoid copying native binaries from transitive dependencies into the JAR.
+natives=$(xmvn-resolve org.xerial.snappy:snappy-java com.github.luben:zstd-jni \
+    io.netty:netty-transport-native-epoll:jar:linux-%{_target_cpu}: \
+    io.netty:netty-transport-native-io_uring:jar:linux-%{_target_cpu}: \
+    | sed 's|^|file:|' | paste -sd ' ')
+%pom_xpath_inject "pom:filter[pom:artifact='*:*']/pom:excludes" \
+    '<exclude>**/*.so</exclude>' lang/java/tools
+%pom_xpath_inject pom:transformer/pom:manifestEntries \
+    "<Class-Path>$natives</Class-Path>" lang/java/tools
 
 # Generate the same IDL parser with the JavaCC release installed by RPM.
 %pom_remove_plugin org.javacc.plugin:javacc-maven-plugin lang/java/compiler
