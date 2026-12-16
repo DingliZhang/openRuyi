@@ -24,6 +24,8 @@ BuildOption(build):  -pl
 BuildOption(build):  :vertx-web-client
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
+BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.vertx:vertx-auth-common)
 BuildRequires:  mvn(io.vertx:vertx-auth-oauth2)
 BuildRequires:  mvn(io.vertx:vertx-codegen)
