@@ -1,0 +1,79 @@
+Read and write UUID fields in the Parquet Thrift protocols
+
+Status: downstream support for native Thrift UUID values
+Upstream: https://github.com/apache/parquet-java/tree/apache-parquet-1.17.1/parquet-thrift
+
+The schema visitor already maps UUID to a 16-byte annotated column.
+Keep the JSON type descriptor independent of the schema visit and
+pass generated Thrift UUID calls through the protocol event stream.
+The fixed byte array stores the most significant bits first.
+
+--- a/parquet-thrift/src/main/java/org/apache/parquet/thrift/struct/ThriftType.java
++++ b/parquet-thrift/src/main/java/org/apache/parquet/thrift/struct/ThriftType.java
+@@ -672,7 +672,6 @@
+ 
+     @Override
+     public <R, S> R accept(StateVisitor<R, S> visitor, S state) {
+-      this.setLogicalTypeAnnotation(LogicalTypeAnnotation.uuidType());
+       return visitor.visit(this, state);
+     }
+ 
+--- a/parquet-thrift/src/main/java/org/apache/parquet/thrift/ParquetReadProtocol.java
++++ b/parquet-thrift/src/main/java/org/apache/parquet/thrift/ParquetReadProtocol.java
+@@ -153,6 +153,11 @@
+     return next().readString();
+   }
+ 
++  @Override
++  public java.util.UUID readUuid() throws TException {
++    return next().readUuid();
++  }
++
+   public ByteBuffer readBinary() throws TException {
+     LOG.debug("readBinary()");
+     return next().readBinary();
+--- a/parquet-thrift/src/main/java/org/apache/parquet/thrift/ThriftRecordConverter.java
++++ b/parquet-thrift/src/main/java/org/apache/parquet/thrift/ThriftRecordConverter.java
+@@ -422,7 +422,13 @@
+ 
+     @Override
+     public void addBinary(final Binary value) {
+-      events.add(new ParquetProtocol("readBinary() uuid") {
++      events.add(new ParquetProtocol("readUuid()") {
++        @Override
++        public java.util.UUID readUuid() {
++          ByteBuffer bytes = value.toByteBuffer();
++          return new java.util.UUID(bytes.getLong(), bytes.getLong());
++        }
++
+         @Override
+         public ByteBuffer readBinary() throws TException {
+           return ByteBuffer.wrap(value.getBytes());
+--- a/parquet-thrift/src/main/java/org/apache/parquet/thrift/ParquetWriteProtocol.java
++++ b/parquet-thrift/src/main/java/org/apache/parquet/thrift/ParquetWriteProtocol.java
+@@ -746,6 +746,13 @@
+   public void writeBinary(ByteBuffer buf) throws TException {
+     LOG.debug("writeBinary({})", buf);
+     currentProtocol.writeBinary(buf);
++  }
++
++  @Override
++  public void writeUuid(java.util.UUID uuid) throws TException {
++    ByteBuffer bytes = ByteBuffer.allocate(16);
++    bytes.putLong(uuid.getMostSignificantBits()).putLong(uuid.getLeastSignificantBits()).flip();
++    currentProtocol.writeBinary(bytes);
+   }
+ 
+   private void writeBinaryToRecordConsumer(ByteBuffer buf) {
+--- a/parquet-thrift/src/main/java/org/apache/parquet/thrift/ProtocolReadToWrite.java
++++ b/parquet-thrift/src/main/java/org/apache/parquet/thrift/ProtocolReadToWrite.java
+@@ -81,6 +81,9 @@
+       case TType.I64:
+         out.writeI64(in.readI64());
+         break;
++      case TType.UUID:
++        out.writeUuid(in.readUuid());
++        break;
+       case TType.STRING:
+         out.writeBinary(in.readBinary());
+         break;
