@@ -13,7 +13,7 @@ VCS:            git:https://github.com/bmc/classutil.git
 #!RemoteAsset:  sha256:50e82783494a633397ef28c35c6f9c40ef5ffd7d2ec934a3be20c38db257d974
 Source0:        https://codeload.github.com/bmc/classutil/tar.gz/b978cdf1ace744c0c4e7551fac7ce78df966d636#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:7275dd0d13ff6acabb1eb70d3c521176d09ee603f111dde9eb22eb9a50e5cadc
-Source1:        https://repo.maven.apache.org/maven2/org/clapper/classutil_2.13/%{version}/classutil_2.13-%{version}.pom
+Source1:        https://maven.aliyun.com/repository/central/org/clapper/classutil_2.13/%{version}/classutil_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
