@@ -49,7 +49,7 @@ Source16:       https://maven.aliyun.com/repository/central/io/opentelemetry/ope
 Source17:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-exporter-otlp/%{version}/opentelemetry-exporter-otlp-%{version}.pom
 Source18:       GenerateOtlpFields.java
 #!RemoteAsset:  sha256:c15457e271d576977ea91ba31617cbaa343bffaa0b588a71de2f9723f6f5c46f
-Source19:       https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-sdk-testing/%{version}/opentelemetry-sdk-testing-%{version}.pom
+Source19:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-sdk-testing/%{version}/opentelemetry-sdk-testing-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
