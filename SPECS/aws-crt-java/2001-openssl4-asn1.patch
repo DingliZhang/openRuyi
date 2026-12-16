@@ -1,0 +1,81 @@
+Read certificate strings through public OpenSSL accessors
+
+Upstream: https://github.com/aws/s2n-tls
+Status: downstream compatibility with the distribution OpenSSL 4
+
+OpenSSL now hides the ASN1_STRING fields. Keep the data read-only
+and retain the byte lengths and checks used by the upstream parser.
+
+--- a/crt/s2n/crypto/s2n_certificate.c
++++ b/crt/s2n/crypto/s2n_certificate.c
+@@ -227,8 +227,8 @@
+ 
+         if (san_name->type == GEN_DNS) {
+             /* Decoding isn't necessary here since a DNS SAN name is ASCII(type V_ASN1_IA5STRING) */
+-            unsigned char *san_str = san_name->d.dNSName->data;
+-            const size_t san_str_len = san_name->d.dNSName->length;
++            const unsigned char *san_str = ASN1_STRING_get0_data(san_name->d.dNSName);
++            const size_t san_str_len = ASN1_STRING_length(san_name->d.dNSName);
+             struct s2n_blob *san_blob = NULL;
+             POSIX_GUARD_RESULT(s2n_array_pushback(chain_and_key->san_names, (void **) &san_blob));
+             if (!san_blob) {
+@@ -717,11 +717,11 @@
+     int len = ASN1_STRING_length(asn1_str);
+     if (out_data != NULL) {
+         POSIX_ENSURE((int64_t) *out_len >= (int64_t) len, S2N_ERR_INSUFFICIENT_MEM_SIZE);
+-        /* ASN1_STRING_data() returns an internal pointer to the data.
++        /* ASN1_STRING_get0_data() returns an internal pointer to the data.
+         * Since this is an internal pointer it should not be freed or modified in any way.
+         * Ref: https://www.openssl.org/docs/man1.0.2/man3/ASN1_STRING_data.html.
+         */
+-        unsigned char *internal_data = ASN1_STRING_data(asn1_str);
++        const unsigned char *internal_data = ASN1_STRING_get0_data(asn1_str);
+         POSIX_ENSURE_REF(internal_data);
+         POSIX_CHECKED_MEMCPY(out_data, internal_data, len);
+     }
+@@ -823,11 +823,11 @@
+             if (ext_value != NULL) {
+                 POSIX_ENSURE_GTE(len, 0);
+                 POSIX_ENSURE(*ext_value_len >= (uint32_t) len, S2N_ERR_INSUFFICIENT_MEM_SIZE);
+-                /* ASN1_STRING_data() returns an internal pointer to the data.
++                /* ASN1_STRING_get0_data() returns an internal pointer to the data.
+                  * Since this is an internal pointer it should not be freed or modified in any way.
+                  * Ref: https://www.openssl.org/docs/man1.0.2/man3/ASN1_STRING_data.html.
+                  */
+-                unsigned char *internal_data = ASN1_STRING_data(asn1_str);
++                const unsigned char *internal_data = ASN1_STRING_get0_data(asn1_str);
+                 POSIX_ENSURE_REF(internal_data);
+                 POSIX_CHECKED_MEMCPY(ext_value, internal_data, len);
+             }
+--- a/crt/s2n/tls/s2n_x509_validator.c
++++ b/crt/s2n/tls/s2n_x509_validator.c
+@@ -221,7 +221,7 @@
+     if (current_name->type == GEN_DNS || current_name->type == GEN_URI) {
+         *san_found = true;
+ 
+-        const char *name = (const char *) ASN1_STRING_data(current_name->d.ia5);
++        const char *name = (const char *) ASN1_STRING_get0_data(current_name->d.ia5);
+         RESULT_ENSURE_REF(name);
+         int name_len = ASN1_STRING_length(current_name->d.ia5);
+         RESULT_ENSURE_GT(name_len, 0);
+@@ -235,9 +235,9 @@
+         *san_found = true;
+ 
+         /* try to validate an IP address if it's in the subject alt name. */
+-        const unsigned char *ip_addr = current_name->d.iPAddress->data;
++        const unsigned char *ip_addr = ASN1_STRING_get0_data(current_name->d.iPAddress);
+         RESULT_ENSURE_REF(ip_addr);
+-        int ip_addr_len = current_name->d.iPAddress->length;
++        int ip_addr_len = ASN1_STRING_length(current_name->d.iPAddress);
+         RESULT_ENSURE_GT(ip_addr_len, 0);
+ 
+         RESULT_STACK_BLOB(address, INET6_ADDRSTRLEN + 1, INET6_ADDRSTRLEN + 1);
+@@ -336,7 +336,7 @@
+     RESULT_ENSURE_GT(cn_len, 0);
+     uint32_t len = (uint32_t) cn_len;
+     RESULT_ENSURE_LTE(len, s2n_array_len(peer_cn) - 1);
+-    RESULT_CHECKED_MEMCPY(peer_cn, ASN1_STRING_data(common_name), len);
++    RESULT_CHECKED_MEMCPY(peer_cn, ASN1_STRING_get0_data(common_name), len);
+     RESULT_ENSURE(conn->verify_host_fn(peer_cn, len, conn->data_for_verify_host), S2N_ERR_CERT_UNTRUSTED);
+ 
+     return S2N_RESULT_OK;
