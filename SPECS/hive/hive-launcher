@@ -8,4 +8,12 @@ HADOOP_HOME=${HADOOP_HOME:-/usr/libexec/hadoop}
 export HIVE_HOME HIVE_CONF_DIR HADOOP_HOME
 
 command=${0##*/}
+# Beeline requires a system terminal unless JLine detects a dumb terminal.
+case "$command" in
+    hive|hive-beeline)
+        if [ ! -t 0 ] || { [ ! -t 1 ] && [ ! -t 2 ]; }; then
+            export TERM=dumb
+        fi
+        ;;
+esac
 exec "$HIVE_HOME/bin/${command#hive-}" "$@"

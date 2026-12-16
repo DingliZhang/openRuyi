@@ -33,6 +33,8 @@ BuildSystem:    maven
 Patch0:         2000-nashorn-partition-filter.patch
 # Adapt the Hive producer to Kafka 3.9.
 Patch1:         2001-delegate-kafka-client-instance-id.patch
+# Backport the Calcite planner fix from HIVE-29641.
+Patch1001:      1001-strip-hep-vertices.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
@@ -60,7 +62,9 @@ BuildRequires:  mvn(com.github.os72:protoc-jar-maven-plugin)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.flatbuffers:flatbuffers-java)
+BuildRequires:  mvn(com.google.guava:failureaccess)
 BuildRequires:  mvn(com.google.guava:guava)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
 BuildRequires:  mvn(com.google.re2j:re2j)
 BuildRequires:  mvn(com.jayway.jsonpath:json-path)
@@ -383,6 +387,15 @@ antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4
 %pom_xpath_set 'pom:properties/pom:antlr4.version' "$antlr4_version"
 %pom_xpath_set 'pom:properties/pom:antlr.version' "$antlr4_version" standalone-metastore
 
+# Avatica uses the distribution Protobuf runtime. Keep the same version
+# in the query engine bundle and the server class path.
+protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
+%pom_xpath_set 'pom:properties/pom:protobuf.version' "$protobuf_version" . standalone-metastore
+
+# Guava's future implementation calls failureaccess in the relocated package.
+%pom_xpath_inject "pom:execution[pom:id='build-exec-bundle']/pom:configuration/pom:artifactSet/pom:includes" \
+    '<include>com.google.guava:failureaccess</include>' ql
+
 # Use the distribution versions for the release filenames and selected APIs.
 hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoop:hadoop-common)')"
 hbase_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hbase:hbase-client)')"
@@ -489,6 +502,13 @@ find "$pyroot" -type f \( -name '*.py' -o -name '*.c' -o -name FacebookService-r
 
 find "$hive_root/lib" -name '*.pom' -delete
 %mvn_subst "$hive_root/lib" "$hive_root/hcatalog" "$hive_root/examples"
+
+# The upstream distribution expects a separate Tez installation.
+# HiveServer2 loads the Tez DAG classes before it accepts connections.
+for lib in hadoop-shim hadoop-shim-2.8 tez-common tez-dag tez-mapreduce \
+           tez-runtime-internals tez-runtime-library; do
+    ln -s %{_javadir}/tez/$lib.jar "$hive_root/lib/"
+done
 
 # Embedded POMs can identify a dependency of a shaded JAR. Explicitly link
 # the handler, standalone driver and the API that still uses javax.el.
