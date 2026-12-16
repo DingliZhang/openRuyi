@@ -13,7 +13,7 @@ VCS:            git:https://github.com/awslabs/aws-crt-java.git
 #!RemoteAsset:  sha256:209f86b18746715754aba245b3179acabb5cb7cb6c76d837d3320a5136afade6
 Source0:        https://codeload.github.com/awslabs/aws-crt-java/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:38d0faa0fa1dc0165f6011a304d0976b26ce8c57f12cb335a0fbdfc56616d9d9
-Source1:        https://repo.maven.apache.org/maven2/software/amazon/awssdk/crt/aws-crt/%{version}/aws-crt-%{version}.pom
+Source1:        https://maven.aliyun.com/repository/central/software/amazon/awssdk/crt/aws-crt/%{version}/aws-crt-%{version}.pom
 #!RemoteAsset:  sha256:d6971e9790fa4efe24e3a99f4e51c19a84e0778ed6c32c64fb6cd848edd57c5b
 Source2:        https://codeload.github.com/awslabs/aws-c-auth/tar.gz/cd9d6afcd42035d49bb2d0d3bef24b9faed57773#/aws-c-auth-cd9d6afcd420.tar.gz
 #!RemoteAsset:  sha256:42e89b8b4605c1ca61551da2a2e421aef2c8f1a405838413e54eab43d0951130
