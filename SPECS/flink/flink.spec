@@ -69,6 +69,7 @@ BuildRequires:  mvn(com.jayway.jsonpath:json-path)
 BuildRequires:  mvn(com.knuddels:jtokkit)
 BuildRequires:  mvn(com.openai:openai-java)
 BuildRequires:  mvn(com.squareup.okhttp3:okhttp)
+BuildRequires:  mvn(com.twitter.elephantbird:elephant-bird-core)
 BuildRequires:  mvn(com.ververica:forstjni)
 BuildRequires:  mvn(com.ververica:frocksdbjni)
 BuildRequires:  mvn(commons-cli:commons-cli)
@@ -276,11 +277,6 @@ sed -i 's/getOptionValue(addressOption.getOpt(), null)/getOptionValue(addressOpt
     flink-formats/flink-orc-nohive
 %pom_add_dep org.apache.orc:orc-format flink-formats/flink-orc-nohive \
     '<classifier>shaded-protobuf</classifier>'
-
-# Match parquet-protobuf when resolving the descriptor of a generated message.
-sed -i -e 's/import com.twitter.elephantbird.util.Protobufs;/import com.google.protobuf.Internal;/' \
-    -e 's/Protobufs.getMessageDescriptor(protoMessage)/Internal.getDefaultInstance(protoMessage).getDescriptorForType()/' \
-    flink-formats/flink-parquet/src/main/java/org/apache/flink/formats/parquet/protobuf/PatchedProtoWriteSupport.java
 
 # Hadoop 3.5 exposes the key provider API under Azure Blob File System.
 sed -i -e 's/fs\.azure\.KeyProviderException/fs.azurebfs.contracts.exceptions.KeyProviderException/g' \
