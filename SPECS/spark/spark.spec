@@ -249,8 +249,9 @@ Requires:       bash
 Requires:       hostname
 Requires:       java-headless
 Requires:       procps
-# The Connect client copies this provided dependency into connect-repl.
+# The Connect REPL links to Ammonite and the SemanticDB libraries.
 Requires:       mvn(com.lihaoyi:ammonite_%{scala_compiler_version})
+Requires:       mvn(org.scalameta:semanticdb-shared_2.13)
 Requires:       mvn(org.apache.hadoop:hadoop-client-api)
 Requires:       mvn(org.apache.hadoop:hadoop-client-runtime)
 # The embedded Hive catalog uses the unshaded Hive execution library.
