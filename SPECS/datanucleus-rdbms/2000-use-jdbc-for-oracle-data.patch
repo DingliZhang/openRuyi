@@ -1,0 +1,149 @@
+Subject: Use standard JDBC for Oracle large objects and XMLType
+Upstream: https://github.com/datanucleus/datanucleus-rdbms/tree/datanucleus-rdbms-6.0.11
+Status: Distribution-specific
+
+Keep the JDBC LOB path used by Oracle driver 10 and later. The legacy
+path requires proprietary BLOB and CLOB classes for older drivers.
+Read XMLType with ResultSet.getSQLXML and release the SQLXML after use,
+as described in Oracle's migration notes for opaque objects.
+https://docs.oracle.com/middleware/12211/wls/JDBCP/thirdparty.htm
+
+--- a/src/main/java/org/datanucleus/store/rdbms/mapping/column/OracleBlobColumnMapping.java
++++ b/src/main/java/org/datanucleus/store/rdbms/mapping/column/OracleBlobColumnMapping.java
+@@ -24,5 +24,4 @@
+ import java.io.ObjectInputStream;
+ import java.io.StreamCorruptedException;
+-import java.lang.reflect.Method;
+ import java.math.BigDecimal;
+ import java.math.BigInteger;
+@@ -49,6 +48,4 @@
+ import org.datanucleus.store.rdbms.RDBMSStoreManager;
+ import org.datanucleus.store.rdbms.SQLController;
+-import org.datanucleus.store.rdbms.adapter.DatastoreAdapter;
+-import org.datanucleus.store.rdbms.adapter.OracleAdapter;
+ import org.datanucleus.store.rdbms.fieldmanager.ParameterSetter;
+ import org.datanucleus.store.rdbms.sql.SQLStatement;
+@@ -63,9 +60,6 @@
+ import org.datanucleus.store.schema.table.SurrogateColumnType;
+ import org.datanucleus.store.types.converters.ArrayConversionHelper;
+-import org.datanucleus.util.ClassUtils;
+ import org.datanucleus.util.Localiser;
+ import org.datanucleus.util.NucleusLogger;
+-
+-import oracle.sql.BLOB;
+
+ /**
+@@ -412,43 +406,8 @@
+                             }
+
+-                            DatastoreAdapter dba = storeMgr.getDatastoreAdapter();
+-                            int jdbcMajorVersion = dba.getDriverMajorVersion();
+-                            if (dba.getDatastoreDriverName().equalsIgnoreCase(OracleAdapter.OJDBC_DRIVER_NAME) && jdbcMajorVersion < 10)
++                            java.sql.Blob blob = rs.getBlob(1);
++                            if (blob != null)
+                             {
+-                                oracle.sql.BLOB blob = null;
+-                                if (jdbcMajorVersion <= 8)
+-                                {
+-                                    // Oracle JDBC <= v8
+-                                    // We are effectively doing the following line but don't want to impose having Oracle <= v10 in the CLASSPATH, just any Oracle driver
+-                                    //                              blob = ((oracle.jdbc.driver.OracleResultSet)rs).getBLOB(1);
+-                                    Method getBlobMethod = ClassUtils.getMethodForClass(rs.getClass(), "getBLOB", new Class[] {int.class});
+-                                    try
+-                                    {
+-                                        blob = (BLOB) getBlobMethod.invoke(rs, new Object[] {1});
+-                                    }
+-                                    catch (Throwable thr)
+-                                    {
+-                                        throw new NucleusDataStoreException("Error in getting BLOB", thr);
+-                                    }
+-                                }
+-                                else
+-                                {
+-                                    // Oracle JDBC v9
+-                                    blob = (BLOB)rs.getBlob(1);
+-                                }
+-
+-                                if (blob != null)
+-                                {
+-                                    blob.putBytes(1, bytes); // Deprecated but what can you do
+-                                }
+-                            }
+-                            else
+-                            {
+-                                // Oracle JDBC v10+ supposedly use the JDBC standard class for Blobs
+-                                java.sql.Blob blob = rs.getBlob(1);
+-                                if (blob != null)
+-                                {
+-                                    blob.setBytes(1, bytes);
+-                                }
++                                blob.setBytes(1, bytes);
+                             }
+                         }
+--- a/src/main/java/org/datanucleus/store/rdbms/mapping/column/OracleClobColumnMapping.java
++++ b/src/main/java/org/datanucleus/store/rdbms/mapping/column/OracleClobColumnMapping.java
+@@ -43,6 +43,4 @@
+ import org.datanucleus.store.rdbms.RDBMSStoreManager;
+ import org.datanucleus.store.rdbms.SQLController;
+-import org.datanucleus.store.rdbms.adapter.DatastoreAdapter;
+-import org.datanucleus.store.rdbms.adapter.OracleAdapter;
+ import org.datanucleus.store.rdbms.sql.SQLStatement;
+ import org.datanucleus.store.rdbms.sql.SQLStatementHelper;
+@@ -290,23 +288,8 @@
+                             }
+
+-                            DatastoreAdapter dba = storeMgr.getDatastoreAdapter();
+-                            int jdbcMajorVersion = dba.getDriverMajorVersion();
+-                            if (dba.getDatastoreDriverName().equalsIgnoreCase(OracleAdapter.OJDBC_DRIVER_NAME) && jdbcMajorVersion < 10)
++                            java.sql.Clob clob = rs.getClob(1);
++                            if (clob != null)
+                             {
+-                                // Oracle JDBC drivers version 9 and below use some sh*tty Oracle-specific CLOB type
+-                                oracle.sql.CLOB clob = (oracle.sql.CLOB)rs.getClob(1);
+-                                if (clob != null)
+-                                {
+-                                    clob.putString(1, stringValue); // Deprecated but what can you do
+-                                }
+-                            }
+-                            else
+-                            {
+-                                // Oracle JDBC drivers 10 and above supposedly use the JDBC standard class for Clobs
+-                                java.sql.Clob clob = rs.getClob(1);
+-                                if (clob != null)
+-                                {
+-                                    clob.setString(1, stringValue);
+-                                }
++                                clob.setString(1, stringValue);
+                             }
+                         }
+--- a/src/main/java/org/datanucleus/store/rdbms/mapping/column/OracleXMLTypeColumnMapping.java
++++ b/src/main/java/org/datanucleus/store/rdbms/mapping/column/OracleXMLTypeColumnMapping.java
+@@ -20,6 +20,7 @@
+ import java.sql.PreparedStatement;
+ import java.sql.ResultSet;
+ import java.sql.SQLException;
++import java.sql.SQLXML;
+
+ import org.datanucleus.exceptions.NucleusDataStoreException;
+ import org.datanucleus.store.rdbms.RDBMSStoreManager;
+@@ -67,10 +68,17 @@
+
+         try
+         {
+-            oracle.sql.OPAQUE o = (oracle.sql.OPAQUE)rs.getObject(param);
+-            if (o != null)
++            SQLXML xml = rs.getSQLXML(param);
++            if (xml != null)
+             {
+-                value = oracle.xdb.XMLType.createXML(o).getStringVal();
++                try
++                {
++                    value = xml.getString();
++                }
++                finally
++                {
++                    xml.free();
++                }
+             }
+
+             if (getDatastoreAdapter().supportsOption(DatastoreAdapter.NULL_EQUALS_EMPTY_STRING))
