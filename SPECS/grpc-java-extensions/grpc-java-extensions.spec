@@ -103,6 +103,9 @@ EOF
 %mvn_package :grpc-extensions-reactor __noinstall
 # Gradle publishes implementation dependencies with runtime scope.
 %pom_xpath_set -r "pom:dependencies/pom:dependency/pom:scope[.='runtime']" compile
+# Upstream mixes Android and JRE versions of Guava. All modules use
+# the system Guava API already selected by the gRPC core libraries.
+%pom_xpath_set -r "pom:dependency[pom:groupId='com.google.guava' and pom:artifactId='guava']/pom:version" any
 %pom_change_dep :grpc-netty-shaded io.grpc:grpc-netty alts xds
 %pom_change_dep :conscrypt-openjdk-uber org.conscrypt:conscrypt-openjdk alts
 %pom_add_dep javax.annotation:javax.annotation-api:any:provided grpclb alts rls xds
