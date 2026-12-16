@@ -31,17 +31,17 @@ Source5:        https://registry.npmjs.org/vega/-/vega-5.32.0.tgz
 Source6:        https://registry.npmjs.org/vega-embed/-/vega-embed-6.29.0.tgz
 #!RemoteAsset:  sha256:e4cbfdd8f6f1abe381c59cd558fd6a559c12b1496bfdf2e0c3295263a40fe4da
 Source7:        https://registry.npmjs.org/vega-lite/-/vega-lite-5.23.0.tgz
+# Keep test-only LDAP servers out of the load-test and integration tools.
+Patch2001:      2001-hbase-test-fixtures.patch
 BuildSystem:    maven
 BuildOption(build):  -j
-BuildOption(build):  -f
 BuildOption(build):  -G
 BuildOption(build):  assembly:single
 BuildOption(build):  --
 BuildOption(build):  -Dhadoop.profile=3.0
 BuildOption(build):  -Dos.detected.classifier=linux-%{_arch}
-BuildOption(build):  -pl
-BuildOption(build):  :hbase-assembly
-BuildOption(build):  -am
+# The assembly needs test classifiers for integration and load-test commands.
+BuildOption(build):  -DskipTests
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -62,22 +62,27 @@ BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
 BuildRequires:  mvn(com.lmax:disruptor)
 BuildRequires:  mvn(com.sun.activation:javax.activation)
+BuildRequires:  mvn(com.sun.xml.ws:jaxws-rt)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(io.airlift:aircompressor)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core:3.2.6)
 BuildRequires:  mvn(io.netty:netty-bom:pom:)
+BuildRequires:  mvn(io.opentelemetry.javaagent:opentelemetry-javaagent)
 BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-bom:pom:)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-testing)
 BuildRequires:  mvn(jakarta.el:jakarta.el-api:3)
 BuildRequires:  mvn(javax.activation:javax.activation-api)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(javax.servlet.jsp:javax.servlet.jsp-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(javax.xml.bind:jaxb-api)
+BuildRequires:  mvn(javax.xml.ws:jaxws-api)
 BuildRequires:  mvn(jline:jline)
+BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(net.spy:spymemcached)
 BuildRequires:  mvn(org.agrona:agrona)
 BuildRequires:  mvn(org.apache.avro:avro:1.11.5)
@@ -92,9 +97,16 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-annotations)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-auth)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-common::tests:)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs-client)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs::tests:)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-app::tests:)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-jobclient::tests:)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-minicluster)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-minikdc)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-server-tests::tests:)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jackson-jaxrs-json-provider)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jersey)
@@ -112,21 +124,35 @@ BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j-impl)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-archetype-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-failsafe-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper)
 BuildRequires:  mvn(org.apache.yetus:audience-annotations)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache:apache:pom:23)
+BuildRequires:  mvn(org.awaitility:awaitility)
 BuildRequires:  mvn(org.codehaus.jettison:jettison)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
+BuildRequires:  mvn(org.codehaus.mojo:xml-maven-plugin)
+BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.jruby.joni:joni)
 BuildRequires:  mvn(org.jruby:jruby-complete)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
+BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.4)
+BuildRequires:  mvn(org.mockito:mockito-bom:pom:)
+BuildRequires:  mvn(org.mockito:mockito-core)
+BuildRequires:  mvn(org.skyscreamer:jsonassert)
 BuildRequires:  mvn(org.slf4j:jcl-over-slf4j)
 BuildRequires:  mvn(org.slf4j:jul-to-slf4j)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
@@ -137,7 +163,6 @@ BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 Requires:       hostname
 Requires:       java-headless
 Requires:       mvn(jakarta.el:jakarta.el-api:3)
-Requires:       mvn(org.jruby:jruby-complete)
 
 %description
 Apache HBase provides random, real-time read and write access to large
@@ -152,10 +177,14 @@ The Apache HBase client and the client built for applications that supply
 their own Hadoop libraries.
 
 %prep
-%autosetup -n hbase-%{version}
+%autosetup -p1 -n hbase-%{version}
 
 hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoop:hadoop-common)')"
 %pom_xpath_set 'pom:properties/pom:hadoop-three.version' "$hadoop_version"
+
+# The assembly names the agent by version and the launcher searches lib/trace.
+agent_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(io.opentelemetry.javaagent:opentelemetry-javaagent)')"
+%pom_xpath_set 'pom:properties/pom:opentelemetry-javaagent.version' "$agent_version"
 
 # The RPM build runs the upstream code generators and binary assembly.
 %pom_remove_plugin -r :apache-rat-plugin
@@ -170,35 +199,10 @@ hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoo
 # RSGroup is activated by a profile outside the default module list.
 %pom_remove_plugin :warbucks-maven-plugin hbase-rsgroup
 %pom_remove_plugin :maven-checkstyle-plugin hbase-rsgroup
-%pom_remove_plugin -r :maven-surefire-plugin
 # The upstream timestamp goal supplies the copyright year for NOTICE files.
 %pom_remove_plugin :buildnumber-maven-plugin
 year=$(date -u -r NOTICE.txt +%%Y)
 %pom_xpath_inject pom:project/pom:properties "<build.year>$year</build.year>"
-
-# hbase-openssl contains no code. Include its runtime library directly.
-%pom_disable_module hbase-extensions
-%pom_change_dep :hbase-openssl org.apache.hbase.thirdparty:hbase-shaded-netty-tcnative hbase-assembly
-# Tracing is opt-in. The launcher supports OPENTELEMETRY_JAVAAGENT_PATH.
-%pom_remove_dep io.opentelemetry.javaagent:opentelemetry-javaagent hbase-assembly
-
-# The assembly pulls in HBase's integration suites and their test tools.
-# Only RESTApiClusterManager in hbase-it imports javax.xml.ws.
-%pom_disable_module hbase-it
-%pom_disable_module hbase-testing-util
-%pom_xpath_remove "pom:modules/pom:module[contains(.,'testing-util') or contains(.,'check-invariants')]" hbase-shaded
-%pom_xpath_remove "pom:dependency[pom:type='test-jar' or pom:artifactId='hbase-testing-util' or pom:artifactId='jaxws-rt' or starts-with(pom:groupId,'org.junit.') or pom:groupId='org.hamcrest' or pom:groupId='org.mockito']" hbase-assembly
-%pom_remove_dep -r org.apache.hadoop:hadoop-minikdc
-%pom_remove_dep -r org.apache.hadoop:hadoop-minicluster
-%pom_xpath_remove -r "pom:dependencies/pom:dependency[pom:scope='test']"
-%pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" hbase-rsgroup
-%pom_remove_dep :junit-bom
-%pom_remove_dep :mockito-bom
-sed -i '/This is only necessary until maven fixes/,/<\/fileSets>/{ /<\/fileSets>/!d; }' \
-    hbase-assembly/src/main/assembly/{client-components,components}.xml
-# The performance and load test commands live in the omitted test JARs.
-sed -i -e '/^  echo "  pe /d' -e '/^  echo "  ltt /d' \
-    -e '/^elif .* = "pe" /,/HBASE_LTT_OPTS/d' bin/hbase
 
 # SpotBugs provides the edu.umd.cs.findbugs.annotations API.
 %pom_change_dep -r com.github.stephenc.findbugs:findbugs-annotations com.github.spotbugs:spotbugs-annotations:any . hbase-rsgroup
@@ -231,10 +235,61 @@ tar -xOf %{SOURCE7} package/LICENSE > web-licenses/vega-lite
 %pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']//pom:protocArtifact" \
     '<protocExecutable>%{_bindir}/protoc</protocExecutable>' hbase-protocol-shaded
 
+# Keep Jersey 2, JCTools and the XML libraries private in the shaded clients.
+# As with the other relocations, the shade plugin also rewrites service names.
+for package in com.sun.activation com.sun.msv com.sun.research.ws \
+               javax.activation javax.inject javax.servlet.jsp javax.xml.bind \
+               jersey.repackaged jp.gr.xml org.glassfish.hk2 org.glassfish.jersey \
+               org.iso_relax org.jctools org.jvnet.hk2 org.relaxng; do
+    %pom_xpath_inject "pom:configuration/pom:relocations" "
+      <relocation>
+        <pattern>$package</pattern>
+        <shadedPattern>\${shaded.prefix}.$package</shadedPattern>
+      </relocation>" hbase-shaded
+done
+
+# The shaded client integration tests use exec:exec. Honor skipTests there
+# while keeping the upstream validation of the two test scripts.
+%pom_xpath_inject "pom:execution[pom:phase='integration-test' and starts-with(pom:id, 'check-jar-contents')]/pom:configuration" \
+    '<skip>${skipTests}</skip>' hbase-shaded/hbase-shaded-{,with-hadoop-}check-invariants
+
+# The distribution explicitly includes hbase-annotations, whose classes
+# are in its tests classifier, and hbase-openssl, whose POM pulls in the
+# shaded tcnative runtime. Keep the primary artifacts for the assembly.
+%pom_add_plugin :maven-jar-plugin hbase-annotations hbase-extensions/hbase-openssl '
+  <executions>
+    <execution>
+      <id>default-jar</id>
+      <configuration><skipIfEmpty>false</skipIfEmpty></configuration>
+    </execution>
+  </executions>'
+
+# Antrun 3 runs the Ant tasks inside a target. The archetype plugin also
+# starts a second Maven process and passes it the current settings file.
+archetypes=hbase-archetypes/hbase-archetype-builder
+sed -i '/<artifactId>maven-antrun-plugin<\/artifactId>/,/<\/plugin>/ {
+    s|<configuration>|<configuration><target>|
+    s|</configuration>|</target></configuration>|
+}' "$archetypes/pom.xml"
+cat > "$archetypes/offline-settings.xml" <<'EOF'
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+  <offline>true</offline>
+</settings>
+EOF
+sed -i 's|^mvn archetype:|xmvn -o -B -s "$workingDir/offline-settings.xml" org.apache.maven.plugins:maven-archetype-plugin:SYSTEM:|' "$archetypes/createArchetypes.sh"
+
 %build -p
 export JAVA_HOME=%{java_home}
+%mvn_package 'org.apache.hbase:*:jar:tests:' __default
 %mvn_package :hbase-shaded-client shaded-client
 %mvn_package :hbase-shaded-client-byo-hadoop shaded-client
+
+%build -a
+# The builder invokes Maven separately for both generated archetypes.
+for project in hbase-client-project hbase-shaded-client-project; do
+    dir="hbase-archetypes/$project/target/build-archetype/target/generated-sources/archetype"
+    %mvn_artifact "$dir/pom.xml" "$dir/target/$project-archetype-%{version}.jar"
+done
 
 %install -a
 install -d target/hbase-distribution %{buildroot}%{hbase_home} \
@@ -257,6 +312,13 @@ find "$hbase_bin" -name '*.rb' ! -name get-active-master.rb -exec chmod 0644 {} 
 sed -i '1c#!%{hbase_home}/bin/hbase-jruby' "$hbase_bin/get-active-master.rb"
 
 %mvn_subst %{buildroot}%{hbase_home}/lib
+# Preserve the classifier on HBase's packaged integration and load-test tools.
+find %{buildroot}%{hbase_home}/lib -name 'hbase-*-%{version}-tests.jar' | while read -r jar; do
+    module=$(basename "$jar" '-%{version}-tests.jar')
+    fixture=%{buildroot}%{_javadir}/%{name}/$module-tests.jar
+    test -f "$fixture"
+    ln -srf "$fixture" "$jar"
+done
 # Jasper uses javax.el. The unversioned Jakarta EL JAR exports jakarta.el.
 ln -sfn %{_javadir}/jakarta-el/jakarta.el-api-3.jar %{buildroot}%{hbase_home}/lib/jakarta.el-api-3.jar
 find %{buildroot}%{hbase_home}/lib -type l -name '*.jar' | while read -r jar; do

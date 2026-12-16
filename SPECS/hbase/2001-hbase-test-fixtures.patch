@@ -1,0 +1,66 @@
+Subject: Compile HBase test fixtures without an embedded LDAP server
+Upstream: https://github.com/apache/hbase/blob/rel/2.6.7/hbase-http/pom.xml
+Status: Downstream, for builds without test execution.
+
+Use the same LDAP test exclusions as the Hadoop 2 build when the Maven
+test suite is skipped. Keep ApacheDS available for normal test runs.
+
+--- a/hbase-http/pom.xml
++++ b/hbase-http/pom.xml
+@@ -462,11 +462,6 @@
+           <artifactId>hadoop-minikdc</artifactId>
+           <scope>test</scope>
+         </dependency>
+-        <dependency>
+-          <groupId>org.apache.directory.server</groupId>
+-          <artifactId>apacheds-all</artifactId>
+-          <scope>test</scope>
+-        </dependency>
+       </dependencies>
+       <build>
+         <plugins>
+@@ -548,5 +543,44 @@
+         </pluginManagement>
+       </build>
+     </profile>
++    <profile>
++      <id>ldap-tests</id>
++      <activation>
++        <property>
++          <name>skipTests</name>
++          <value>!true</value>
++        </property>
++      </activation>
++      <dependencies>
++        <dependency>
++          <groupId>org.apache.directory.server</groupId>
++          <artifactId>apacheds-all</artifactId>
++          <scope>test</scope>
++        </dependency>
++      </dependencies>
++    </profile>
++    <profile>
++      <id>skip-ldap-tests</id>
++      <activation>
++        <property>
++          <name>skipTests</name>
++          <value>true</value>
++        </property>
++      </activation>
++      <build>
++        <plugins>
++          <plugin>
++            <artifactId>maven-compiler-plugin</artifactId>
++            <configuration>
++              <testExcludes>
++                <testExclude>**/org/apache/hadoop/hbase/http/TestLdapHttpServer**</testExclude>
++                <testExclude>**/org/apache/hadoop/hbase/http/LdapServerTestBase**</testExclude>
++                <testExclude>**/org/apache/hadoop/hbase/http/TestLdapAdminACL**</testExclude>
++              </testExcludes>
++            </configuration>
++          </plugin>
++        </plugins>
++      </build>
++    </profile>
+   </profiles>
+ </project>
