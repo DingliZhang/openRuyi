@@ -401,6 +401,14 @@ sql=flink-table/flink-sql-parser
     '<include>org.scala-lang.modules:scala-asm</include>' \
     flink-table/flink-table-planner-loader-bundle
 
+# The isolated planner can see Janino classes from flink-table-runtime,
+# but ServiceLoader also needs the provider entry inside the planner.
+planner=flink-table/flink-table-planner-loader-bundle/src/main/resources
+provider=META-INF/services/org.codehaus.commons.compiler.ICompilerFactory
+mkdir -p "$planner"
+(cd "$planner" && jar xf "$(xmvn-resolve org.codehaus.janino:janino)" "$provider")
+test -s "$planner/$provider"
+
 %build -p
 export JAVA_HOME=%{java_home}
 sql=flink-table/flink-sql-parser
