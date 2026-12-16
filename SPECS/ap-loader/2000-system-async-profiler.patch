@@ -1,0 +1,69 @@
+Load async-profiler from the system package
+
+Upstream: https://github.com/jvm-profiling-tools/ap-loader/tree/4.0-10
+Status: downstream integration with the distribution profiler
+
+Keep the explicit library path override and use the installed native
+library and launcher. Do not unpack bundled binaries into the home directory.
+
+--- a/src/main/java/one/profiler/AsyncProfilerLoader.java
++++ b/src/main/java/one/profiler/AsyncProfilerLoader.java
+@@ -331,11 +331,12 @@
+    * @return true if a library is available, false otherwise
+    */
+   public static boolean isSupported() {
+-    try {
+-      return hasFileInResources(PROFILE_LIB_PROPERTY_FILE_PREFIX + getVersionAndPlatformSuffix());
+-    } catch (OSNotSupportedException e) {
+-      return false;
+-    }
++    return Files.isReadable(systemLibrary());
++  }
++
++  private static Path systemLibrary() {
++    return Paths.get(System.getProperty(
++        "one.profiler.libraryPath", "@PROFILER_HOME@/lib/libasyncProfiler.so"));
+   }
+ 
+   /** Copy from resources if needed */
+@@ -501,21 +502,7 @@
+    * @throws IOException if the extraction fails
+    */
+   private static Path getProfilerPath() throws IOException {
+-    if (extractedProfiler == null) {
+-      Path path;
+-      try {
+-        Path extracted = getExtractionDirectory().resolve(getExtractedProfilerFile());
+-        Files.createDirectories(extracted.getParent());
+-        path = copyFromResources(getProfilerFileName(), extracted);
+-      } catch (OSNotSupportedException e) {
+-        throw new IllegalStateException(e.getMessage());
+-      }
+-      if (!path.toFile().setExecutable(true)) {
+-        throw new IOException("Could not make profiler.sh (" + path + ") executable");
+-      }
+-      extractedProfiler = path;
+-    }
+-    return extractedProfiler;
++    return Paths.get("@PROFILER_HOME@/bin/asprof");
+   }
+ 
+   /**
+@@ -526,16 +513,7 @@
+    * @throws IllegalStateException if OS or Arch are not supported
+    */
+   public static Path getAsyncProfilerPath() throws IOException {
+-    if (extractedAsyncProfiler == null) {
+-      try {
+-        Path extracted = getExtractionDirectory().resolve(getExtractedAsyncProfilerFile());
+-        Files.createDirectories(extracted.getParent());
+-        extractedAsyncProfiler = copyFromResources(getAsyncProfilerFileName(), extracted);
+-      } catch (OSNotSupportedException e) {
+-        throw new IllegalStateException(e.getMessage());
+-      }
+-    }
+-    return extractedAsyncProfiler;
++    return systemLibrary();
+   }
+ 
+   private static void ensureAsyncProfilerLoaded() throws IOException {
