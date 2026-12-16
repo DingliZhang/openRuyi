@@ -42,6 +42,8 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
 BuildRequires:  mvn(org.jline:jline-reader)
 BuildRequires:  mvn(org.jline:jline-terminal)
+BuildRequires:  mvn(org.apiguardian:apiguardian-api)
+BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 # The upstream binary distribution supplies these runtime libraries.
@@ -75,6 +77,19 @@ serialization libraries.
 %pom_remove_plugin :maven-jar-plugin zookeeper-server
 %pom_change_dep org.jline:jline :jline-reader:any:provided zookeeper-server
 %pom_add_dep org.jline:jline-terminal:any:provided zookeeper-server
+
+%mvn_package 'org.apache.zookeeper:zookeeper:jar:tests:' __default
+
+%build -a
+# Hadoop's ClientBaseWithFixes uses the upstream ZooKeeper test fixtures.
+# Only these two classes are needed to compile the mini-cluster library.
+mkdir -p fixtures
+classpath=zookeeper-server/target/classes:zookeeper-jute/target/classes
+classpath="$classpath:$(build-classpath junit/junit-jupiter-api apiguardian-api/apiguardian-api slf4j-1.7/slf4j-api)"
+javac --release 8 -cp "$classpath" -d fixtures \
+    zookeeper-server/src/test/java/org/apache/zookeeper/{ZKTestCase,TestableZooKeeper}.java
+jar --create --file zookeeper-tests.jar -C fixtures .
+%mvn_artifact org.apache.zookeeper:zookeeper:jar:tests:%{version} zookeeper-tests.jar
 
 %files -f .mfiles
 %doc README.md
