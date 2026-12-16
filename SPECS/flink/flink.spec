@@ -48,7 +48,7 @@ BuildRequires:  mvn(com.amazonaws:aws-java-sdk-s3)
 BuildRequires:  mvn(com.amazonaws:aws-java-sdk-sts)
 BuildRequires:  mvn(com.esotericsoftware:kryo)
 BuildRequires:  mvn(com.facebook.presto.hadoop:hadoop-apache2)
-BuildRequires:  mvn(com.facebook.presto:presto-hive)
+BuildRequires:  mvn(com.facebook.presto:presto-hive::s3:)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
@@ -175,6 +175,7 @@ BuildRequires:  mvn(org.jcuda:jcuda)
 BuildRequires:  mvn(org.jline:jline-reader)
 BuildRequires:  mvn(org.jline:jline-terminal)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.11.4)
+BuildRequires:  mvn(org.openjdk.jol:jol-core)
 BuildRequires:  mvn(org.quartz-scheduler:quartz)
 BuildRequires:  mvn(org.roaringbitmap:RoaringBitmap)
 BuildRequires:  mvn(org.scala-lang.modules:scala-asm)
@@ -196,6 +197,7 @@ BuildRequires:  protobuf-devel
 Requires:       bash
 Requires:       hostname
 Requires:       java-headless
+Requires:       mvn(org.openjdk.jol:jol-core)
 
 %patchlist
 # Upstream launcher sets a Security Manager option removed by OpenJDK.
@@ -207,6 +209,8 @@ Requires:       java-headless
 2002-use-system-zstd-stream.patch
 # Route Flink ORC output through ORC's physical writer.
 2003-use-orc-physical-writer.patch
+# Translate the SDK v1 writer contract to Hadoop 3.5 S3A calls.
+2004-use-hadoop-s3a-write-api.patch
 
 %description
 Apache Flink runs stateful computations on bounded and unbounded data
@@ -220,6 +224,9 @@ The browser dashboard is omitted.
 # Flink examples use KafkaSource and the connector uses Flink's runtime.
 # Build both in the same reactor to avoid a dependency on an older Flink.
 kafka=flink-connector-kafka-%{kafka_connector_version}
+# Keep the two Apache notices distinct in the license directory.
+cp -p "$kafka/LICENSE" LICENSE-kafka
+cp -p "$kafka/NOTICE" NOTICE-kafka
 table="$kafka/flink-connector-kafka/src/main/java/org/apache/flink/streaming/connectors/kafka/table"
 cp -p %{SOURCE3} "$table/"
 sed -i 's/DataTypeUtils.stripRowPrefix/TableDataTypeUtils.stripRowPrefix/' "$table"/KafkaDynamic{Sink,Source}.java
@@ -238,6 +245,15 @@ antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4
 %pom_xpath_set 'pom:properties/pom:antlr4.version' "$antlr4_version" flink-table/flink-table-code-splitter
 hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoop:hadoop-common)')"
 %pom_xpath_set 'pom:properties/pom:flink.hadoop.version' "$hadoop_version"
+%pom_xpath_set 'pom:properties/pom:fs.hadoopshaded.version' "$hadoop_version" flink-filesystems
+# This plugin embeds the Presto filesystem independently of the query engine.
+presto=flink-filesystems/flink-s3-fs-presto
+%pom_xpath_inject "pom:dependency[pom:artifactId='presto-hive']" '<classifier>s3</classifier>' "$presto"
+# Flink's placeholder has instanceSize()I. Airlift uses JOL's actual
+# instanceSize()J. Load the system JOL without bundling it in the plugin.
+rm "$presto"/src/main/java/org/openjdk/jol/info/{ClassLayout,package-info}.java
+%pom_xpath_inject "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:configuration/pom:archive/pom:manifestEntries" \
+    "<Class-Path>file:$(xmvn-resolve org.openjdk.jol:jol-core)</Class-Path>" "$presto"
 %pom_xpath_set 'pom:properties/pom:avro.version' any
 %pom_xpath_set 'pom:properties/pom:dropwizard.version' any flink-metrics
 
@@ -285,11 +301,12 @@ done
 %pom_remove_dep org.testcontainers:testcontainers-bom . "$kafka"
 # Only PojoTypeExtractionTest and InitOutputPathTest use Lombok.
 %pom_xpath_remove "pom:annotationProcessorPaths[pom:path/pom:artifactId='lombok']" flink-core
-# Documentation uses four endpoint helpers from the skipped test JARs.
+# Documentation uses endpoint helpers from the skipped test JARs.
 # Compile the original helpers as part of the documentation generator.
 docs=flink-docs/src/main/java/org/apache/flink
 for helper in \
     flink-runtime/src/test/java/org/apache/flink/runtime/blob/NoOpTransientBlobService.java \
+    flink-runtime/src/test/java/org/apache/flink/runtime/rest/util/NoOp{ExecutionGraphCache,FatalErrorHandler}.java \
     flink-runtime/src/test/java/org/apache/flink/runtime/rest/util/Documenting*Endpoint.java \
     flink-table/flink-sql-gateway/src/test/java/org/apache/flink/table/gateway/rest/util/DocumentingSqlGatewayRestEndpoint.java; do
     install -Dpm 0644 "$helper" "$docs/${helper#*/org/apache/flink/}"
@@ -358,7 +375,8 @@ sed -i -e 's/sdk.metrics.internal.export.MetricProducer/sdk.metrics.export.Colle
     "$otel/src/main/java/org/apache/flink/metrics/otel/OpenTelemetryMetricReporter.java"
 
 # The standard jar lifecycle already creates the main artifact before shading.
-%pom_xpath_remove "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:executions" flink-dist
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:executions" \
+    flink-dist flink-filesystems/flink-s3-fs-presto flink-filesystems/flink-s3-fs-hadoop
 
 # FLINK-40459 enables Maven 3.9 upstream. Keep the remaining checks.
 %pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
@@ -428,6 +446,19 @@ find "$flink_root/bin" "$flink_root/plugins" -type f -perm /111 -name '*.sh' \
 sed -i '1s|^#!/usr/bin/env bash$|#!/bin/bash|' "$flink_root/bin/flink"
 
 %mvn_subst "$flink_root/lib" "$flink_root/opt" "$flink_root/plugins" "$flink_root/examples"
+# XMvn adds Maven coordinates to the manifests of local artifacts. Link
+# the distribution names to those JARs as well as the external libraries.
+for jar in "$flink_root"/{lib,opt}/flink-*-%{version}.jar \
+           "$flink_root"/plugins/*/flink-*-%{version}.jar; do
+    module=$(basename "$jar" -%{version}.jar)
+    case "$module" in
+        flink-dist) module='flink-dist_*' ;;
+        flink-scala_*) module=flink-dist-${module#flink-} ;;
+    esac
+    target=$(find %{buildroot}%{_prefix} -type f -path "*/java/%{name}/$module.jar" -print -quit)
+    test -f "$target"
+    ln -srf "$target" "$jar"
+done
 find "$flink_root" -type l -name '*.jar' | while read -r jar; do
     target=$(readlink "$jar")
     case "$target" in
@@ -446,7 +477,7 @@ done
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE licenses/
-%license flink-connector-kafka-%{kafka_connector_version}/LICENSE flink-connector-kafka-%{kafka_connector_version}/NOTICE
+%license LICENSE-kafka NOTICE-kafka
 %config(noreplace) %{_sysconfdir}/flink/
 %{_bindir}/flink
 %{_bindir}/flink-start-cluster
