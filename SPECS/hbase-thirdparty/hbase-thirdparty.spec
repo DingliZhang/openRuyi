@@ -24,6 +24,8 @@ Source1:        https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs
 Source2:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{thrift_version}#/thrift-v%{thrift_version}.tar.gz
 BuildSystem:    maven
 BuildOption(build):  -j
+# The hbase-noop-htrace integration tests require hbase-shaded-testing-util,
+# which is built from HBase after this package. Build all library modules.
 BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=
