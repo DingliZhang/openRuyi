@@ -33,6 +33,7 @@ Source6:        https://registry.npmjs.org/vega-embed/-/vega-embed-6.29.0.tgz
 Source7:        https://registry.npmjs.org/vega-lite/-/vega-lite-5.23.0.tgz
 # Keep test-only LDAP servers out of the load-test and integration tools.
 Patch2001:      2001-hbase-test-fixtures.patch
+Patch2002:      2002-hbase-netty-direct-buffers.patch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -G
