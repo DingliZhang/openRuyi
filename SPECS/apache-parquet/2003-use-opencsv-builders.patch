@@ -1,0 +1,117 @@
+Use OpenCSV 5 builders in parquet-cli
+
+Status: downstream compatibility for OpenCSV 5
+Upstream: https://github.com/apache/parquet-java/tree/apache-parquet-1.17.1/parquet-cli
+
+Share the same parser options for row and header parsing. Preserve the
+IOException contract for reader and validation errors.
+
+--- a/parquet-cli/src/main/java/org/apache/parquet/cli/csv/AvroCSV.java
++++ b/parquet-cli/src/main/java/org/apache/parquet/cli/csv/AvroCSV.java
+@@ -21,8 +21,11 @@
+ 
+ import static java.lang.Math.min;
+ 
+-import au.com.bytecode.opencsv.CSVParser;
+-import au.com.bytecode.opencsv.CSVReader;
++import com.opencsv.CSVParser;
++import com.opencsv.CSVParserBuilder;
++import com.opencsv.CSVReader;
++import com.opencsv.CSVReaderBuilder;
++import com.opencsv.exceptions.CsvValidationException;
+ import com.google.common.base.CharMatcher;
+ import com.google.common.collect.ImmutableSet;
+ import com.google.common.collect.Lists;
+@@ -48,23 +51,28 @@
+   private static final Pattern AVRO_COMPATIBLE = Pattern.compile("^[A-Za-z_][A-Za-z\\d_]*$");
+ 
+   static CSVReader newReader(InputStream incoming, CSVProperties props) {
+-    return new CSVReader(
+-        new InputStreamReader(incoming, Charset.forName(props.charset)),
+-        props.delimiter.charAt(0),
+-        props.quote.charAt(0),
+-        props.escape.charAt(0),
+-        props.linesToSkip,
+-        false /* strict quotes off: don't ignore unquoted strings */,
+-        true /* ignore leading white-space */);
++    return new CSVReaderBuilder(new InputStreamReader(incoming, Charset.forName(props.charset)))
++        .withCSVParser(newParser(props))
++        .withSkipLines(props.linesToSkip)
++        .build();
+   }
+ 
+   static CSVParser newParser(CSVProperties props) {
+-    return new CSVParser(
+-        props.delimiter.charAt(0),
+-        props.quote.charAt(0),
+-        props.escape.charAt(0),
+-        false /* strict quotes off: don't ignore unquoted strings */,
+-        true /* ignore leading white-space */);
++    return new CSVParserBuilder()
++        .withSeparator(props.delimiter.charAt(0))
++        .withQuoteChar(props.quote.charAt(0))
++        .withEscapeChar(props.escape.charAt(0))
++        .withStrictQuotes(false)
++        .withIgnoreLeadingWhiteSpace(true)
++        .build();
++  }
++
++  static String[] readNext(CSVReader reader) throws IOException {
++    try {
++      return reader.readNext();
++    } catch (CsvValidationException e) {
++      throw new IOException("Invalid CSV record", e);
++    }
+   }
+ 
+   public static Schema inferNullableSchema(String name, InputStream incoming, CSVProperties props)
+@@ -95,16 +103,16 @@
+     String[] line;
+     if (props.useHeader) {
+       // read the header and then the first line
+-      header = reader.readNext();
+-      line = reader.readNext();
++      header = readNext(reader);
++      line = readNext(reader);
+       Objects.requireNonNull(line, "No content to infer schema");
+     } else if (props.header != null) {
+       header = newParser(props).parseLine(props.header);
+-      line = reader.readNext();
++      line = readNext(reader);
+       Objects.requireNonNull(line, "No content to infer schema");
+     } else {
+       // use the first line to create a header
+-      line = reader.readNext();
++      line = readNext(reader);
+       Objects.requireNonNull(line, "No content to infer schema");
+       header = new String[line.length];
+       for (int i = 0; i < line.length; i += 1) {
+@@ -143,7 +151,7 @@
+         }
+       }
+ 
+-      line = reader.readNext();
++      line = readNext(reader);
+     }
+ 
+     SchemaBuilder.FieldAssembler<Schema> fieldAssembler =
+--- a/parquet-cli/src/main/java/org/apache/parquet/cli/csv/AvroCSVReader.java
++++ b/parquet-cli/src/main/java/org/apache/parquet/cli/csv/AvroCSVReader.java
+@@ -19,7 +19,7 @@
+ 
+ package org.apache.parquet.cli.csv;
+ 
+-import au.com.bytecode.opencsv.CSVReader;
++import com.opencsv.CSVReader;
+ import com.google.common.base.Preconditions;
+ import com.google.common.collect.Lists;
+ import java.io.Closeable;
+@@ -91,7 +91,7 @@
+ 
+   private boolean advance() {
+     try {
+-      next = reader.readNext();
++      next = AvroCSV.readNext(reader);
+     } catch (IOException ex) {
+       throw new RuntimeIOException("Could not read record", ex);
+     }
