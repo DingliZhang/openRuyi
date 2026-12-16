@@ -93,6 +93,13 @@ sed -i '/^#include <cstdint>/a #include <cstring>' third_party/utf8_range/utf8_v
 # DescriptorsTest uses the retention schema omitted from the Maven generator.
 sed -i '/unittest_custom_options.proto/{p;s/unittest_custom_options.proto/unittest_retention.proto/;}' java/core/generate-test-sources-build.xml
 
+%ifarch riscv64
+# Parsing 400,000 extension values exceeds the 10 s limit on shared RISC-V
+# builders. Keep the input size, value assertions and a bounded timeout.
+sed -i 's/MAX_PARSE_TIME_MS = 10_000L/MAX_PARSE_TIME_MS = 60_000L/' \
+    java/core/src/test/java/com/google/protobuf/TextFormatPerformanceTest.java
+%endif
+
 %build -p
 %cmake -G Ninja \
     -DCMAKE_INSTALL_PREFIX=%{protoc_dir} \
