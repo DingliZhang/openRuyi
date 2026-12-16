@@ -18,10 +18,14 @@ Source1:        https://codeload.github.com/os72/protoc-jar/tar.gz/refs/tags/v%{
 BuildArch:      noarch
 BuildSystem:    maven
 
+# Recognize the architecture reported by the RISC-V JDK.
+Patch1000:      1000-detect-riscv64.patch
 # Use installed protobuf compilers and their standard includes.
 Patch2000:      2000-use-installed-protoc.patch
 # Exercise native compiler selection in the upstream offline tests.
 Patch2001:      2001-test-installed-compilers.patch
+# Match the actual classifiers in the upstream snapshot metadata.
+Patch2002:      2002-test-snapshot-classifiers.patch
 
 BuildOption(build):  -j
 BuildOption(build):  --
