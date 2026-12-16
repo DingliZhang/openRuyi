@@ -216,10 +216,9 @@ BuildRequires:  mvn(org.wildfly.openssl:wildfly-openssl-java)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 
-# The JDK filters its private SONAMEs. Both native HDFS clients use
-# the server JVM in this exact RUNPATH, supplied by the headless JDK.
+# The headless JDK supplies the private libjvm.so via the default-java
+# alternative. Its unversioned symlink is not an RPM file provide.
 %global __requires_exclude ^libjvm[.]so[(]
-Requires:       %{java_home}/lib/server/libjvm.so
 Requires:       gawk
 Requires:       hostname
 Requires:       java-headless
