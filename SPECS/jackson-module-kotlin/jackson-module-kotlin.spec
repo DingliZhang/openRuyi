@@ -29,6 +29,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-base:pom:)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-reflect)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib-jdk8)
