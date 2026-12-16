@@ -1,0 +1,36 @@
+Subject: Resolve reactor lifecycle mappings in the owning project realm
+Upstream: https://github.com/fedora-java/xmvn/tree/4.3.0
+Status: Downstream packaging
+
+Maven 3.10 scopes extensions to their declaring projects. Follow the
+context class loader handling in LifecycleDependencyResolver while
+looking up a child project's packaging. Keep unknown packaging fatal.
+
+--- a/xmvn-mojo/src/main/java/org/fedoraproject/xmvn/mojo/BuilddepMojo.java
++++ b/xmvn-mojo/src/main/java/org/fedoraproject/xmvn/mojo/BuilddepMojo.java
+@@ -144,7 +144,24 @@
+     private Lifecycle getDefaultLifecycle( MavenProject project )
+         throws MojoExecutionException
+     {
+-        LifecycleMapping lifecycleMapping = lifecycleMappings.get( project.getPackaging() );
++        // Aggregator goals run in the root plugin realm. A child can supply
++        // its own packaging through a build extension visible only in its realm.
++        Thread thread = Thread.currentThread();
++        ClassLoader original = thread.getContextClassLoader();
++        ClassLoader realm = project.getClassRealm();
++        LifecycleMapping lifecycleMapping;
++        try
++        {
++            if ( realm != null && realm != original )
++            {
++                thread.setContextClassLoader( realm );
++            }
++            lifecycleMapping = lifecycleMappings.get( project.getPackaging() );
++        }
++        finally
++        {
++            thread.setContextClassLoader( original );
++        }
+         if ( lifecycleMapping == null )
+         {
+             throw new MojoExecutionException( "Unable to get lifecycle for project " + project.getId() );
