@@ -14,7 +14,7 @@ URL:            https://sourceforge.net/projects/kosmosfs/
 #!RemoteAsset:  sha256:16b269a1f4455c0ac4c2ef4ce8639f7d2f078dfae64391ce44e9b6b01d0298ea
 Source0:        https://downloads.sourceforge.net/project/kosmosfs/kosmosfs/kfs-%{version}/kfs-%{version}.tar.gz
 #!RemoteAsset:  sha256:be1d62fb179b7ec4852751ea06677d66052df5fc01c2eafc79452e75a5c165f8
-Source1:        https://repo.maven.apache.org/maven2/net/sf/kosmosfs/kfs/%{version}/kfs-%{version}.pom
+Source1:        https://maven.aliyun.com/repository/central/net/sf/kosmosfs/kfs/%{version}/kfs-%{version}.pom
 BuildArch:      noarch
 
 BuildRequires:  ant
