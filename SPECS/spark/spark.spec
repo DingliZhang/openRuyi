@@ -116,6 +116,9 @@ BuildRequires:  mvn(org.apache.arrow:arrow-memory-netty)
 BuildRequires:  mvn(org.apache.arrow:arrow-vector)
 BuildRequires:  mvn(org.apache.avro:avro)
 BuildRequires:  mvn(org.apache.avro:avro-mapred)
+BuildRequires:  mvn(org.apache.calcite.avatica:avatica-core)
+BuildRequires:  mvn(org.apache.calcite:calcite-core)
+BuildRequires:  mvn(org.apache.calcite:calcite-linq4j)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.commons:commons-crypto)
@@ -130,6 +133,7 @@ BuildRequires:  mvn(org.apache.derby:derbytools)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-api)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client-runtime)
+BuildRequires:  mvn(org.apache.hadoop:hadoop-hdfs)
 BuildRequires:  mvn(org.apache.hive:hive-beeline)
 BuildRequires:  mvn(org.apache.hive:hive-cli)
 BuildRequires:  mvn(org.apache.hive:hive-common)
@@ -172,14 +176,19 @@ BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.datanucleus:datanucleus-core)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-client:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http:%{jetty_version})
 BuildRequires:  mvn(org.eclipse.jetty:jetty-io:%{jetty_version})
 BuildRequires:  mvn(org.eclipse.jetty:jetty-plus:%{jetty_version})
 BuildRequires:  mvn(org.eclipse.jetty:jetty-proxy:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-security)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-security:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-server:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet:%{jetty_version})
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlets:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util:%{jetty_version})
 BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime:4)
@@ -220,6 +229,16 @@ Requires:       procps
 Requires:       mvn(com.lihaoyi:ammonite_%{scala_compiler_version})
 Requires:       mvn(org.apache.hadoop:hadoop-client-api)
 Requires:       mvn(org.apache.hadoop:hadoop-client-runtime)
+# The embedded Hive catalog uses the unshaded Hive execution library.
+Requires:       mvn(org.apache.calcite:calcite-core)
+Requires:       mvn(org.apache.calcite:calcite-linq4j)
+Requires:       mvn(org.apache.calcite.avatica:avatica-core)
+Requires:       mvn(org.apache.hadoop:hadoop-hdfs)
+Requires:       mvn(org.eclipse.jetty:jetty-http)
+Requires:       mvn(org.eclipse.jetty:jetty-security)
+Requires:       mvn(org.eclipse.jetty:jetty-server)
+Requires:       mvn(org.eclipse.jetty:jetty-servlet)
+Requires:       mvn(org.eclipse.jetty:jetty-util)
 
 %description
 Apache Spark provides distributed SQL, streaming, machine learning and
@@ -380,6 +399,14 @@ if cmp -s "$samples/sample_libsvm_data.txt" "$samples/sample_binary_classificati
 fi
 
 %mvn_subst "$spark_root/jars" "$spark_root/examples/jars"
+# Spark shades its own Jetty classes. The Hive metastore also loads the
+# original Jetty servlet classes and Calcite through hive-exec:core.
+# Warehouse calls use SnapshotException, absent from hadoop-client-api.
+for artifact in org.apache.calcite:calcite-{core,linq4j} org.apache.calcite.avatica:avatica-core \
+    org.apache.hadoop:hadoop-hdfs org.eclipse.jetty:jetty-{http,security,server,servlet,util}; do
+    jar="$(xmvn-resolve "$artifact")"
+    ln -s "$jar" "$spark_root/jars/"
+done
 find "$spark_root" -type l -name '*.jar' | while read -r jar; do
     target=$(readlink "$jar")
     case "$target" in
