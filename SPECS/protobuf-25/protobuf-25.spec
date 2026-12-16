@@ -20,6 +20,7 @@ Source0:        https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs
 
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -f
 BuildOption(build):  java/pom.xml
@@ -35,15 +36,10 @@ BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(com.google.guava:guava-testlib)
 BuildRequires:  mvn(com.google.j2objc:j2objc-annotations)
-BuildRequires:  mvn(com.google.truth:truth)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.mockito:mockito-core)
 
 %description
 Protocol Buffers encodes structured data for interchange between applications.
@@ -89,16 +85,6 @@ sed -i '/^#include <cstdint>/a #include <cstring>' third_party/utf8_range/utf8_v
 %pom_remove_plugin -r :animal-sniffer-maven-plugin java
 %pom_xpath_set "pom:configuration/pom:source[text()='1.7']" 8 java
 %pom_xpath_set "pom:configuration/pom:target[text()='1.7']" 8 java
-
-# DescriptorsTest uses the retention schema omitted from the Maven generator.
-sed -i '/unittest_custom_options.proto/{p;s/unittest_custom_options.proto/unittest_retention.proto/;}' java/core/generate-test-sources-build.xml
-
-%ifarch riscv64
-# Parsing 400,000 extension values exceeds the 10 s limit on shared RISC-V
-# builders. Keep the input size, value assertions and a bounded timeout.
-sed -i 's/MAX_PARSE_TIME_MS = 10_000L/MAX_PARSE_TIME_MS = 60_000L/' \
-    java/core/src/test/java/com/google/protobuf/TextFormatPerformanceTest.java
-%endif
 
 %build -p
 %cmake -G Ninja \
