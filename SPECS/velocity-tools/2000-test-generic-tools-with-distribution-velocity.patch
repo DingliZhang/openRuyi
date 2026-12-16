@@ -1,0 +1,60 @@
+Subject: Build Velocity Generic Tools with the distribution engine
+Upstream: https://github.com/apache/velocity-tools/tree/3.1
+Status: Downstream packaging
+
+Build the full generic template toolset against the distribution engine and
+the maintained BeanUtils 1.x release.
+
+--- a/pom.xml
++++ b/pom.xml
+@@ -129,7 +129,7 @@
+       <dependency>
+         <groupId>org.apache.velocity</groupId>
+         <artifactId>velocity-engine-core</artifactId>
+-        <version>2.3</version>
++        <version>2.4.1</version>
+       </dependency>
+       <dependency>
+         <groupId>org.apache.commons</groupId>
+@@ -219,30 +219,6 @@
+           <target>${maven.compiler.target}</target>
+         </configuration>
+       </plugin>
+-      <plugin>
+-        <groupId>org.apache.maven.plugins</groupId>
+-        <artifactId>maven-javadoc-plugin</artifactId>
+-        <version>3.1.0</version>
+-        <configuration>
+-          <excludePackageNames>org.apache.velocity.tools.examples</excludePackageNames>
+-          <detectLinks />
+-          <!-- full checking is left disabled
+-          <doclint>html,missing,reference,syntax</doclint>
+-          -->
+-          <doclint>none</doclint>
+-        </configuration>
+-        <executions>
+-          <execution>
+-            <id>aggregate</id>
+-            <goals>
+-              <goal>aggregate</goal>
+-            </goals>
+-            <configuration>
+-              <source>1.8</source>
+-            </configuration>
+-          </execution>
+-        </executions>
+-      </plugin>
+     </plugins>
+   </build>
+ </project>
+--- a/velocity-tools-generic/pom.xml
++++ b/velocity-tools-generic/pom.xml
+@@ -41,7 +41,7 @@
+     <dependency>
+       <groupId>commons-beanutils</groupId>
+       <artifactId>commons-beanutils</artifactId>
+-      <version>1.9.4</version>
++      <version>1.11.0</version>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.commons</groupId>
