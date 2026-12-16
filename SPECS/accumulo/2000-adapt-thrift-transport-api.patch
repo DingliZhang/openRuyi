@@ -1,0 +1,183 @@
+Adapt the Accumulo client to the distribution Thrift Java API
+
+Status: downstream compatibility with Apache Thrift 0.16
+Upstream: https://github.com/apache/accumulo/tree/rel/1.10.4/core
+Reference: https://github.com/apache/thrift/tree/v0.16.0/lib/java/src/org/apache/thrift/transport
+
+Forward message size checks and configuration through both transport
+wrappers. Handle the new checked transport exceptions in the existing
+serialization error paths and preserve the unframed message format.
+
+--- a/core/src/main/java/org/apache/accumulo/core/client/impl/ThriftTransportPool.java
++++ b/core/src/main/java/org/apache/accumulo/core/client/impl/ThriftTransportPool.java
+@@ -187,6 +187,21 @@
+     int ioCount = 0;
+     int lastIoCount = -1;
+ 
++    @Override
++    public org.apache.thrift.TConfiguration getConfiguration() {
++      return wrappedTransport.getConfiguration();
++    }
++
++    @Override
++    public void updateKnownMessageSize(long size) throws TTransportException {
++      wrappedTransport.updateKnownMessageSize(size);
++    }
++
++    @Override
++    public void checkReadBytesAvailable(long size) throws TTransportException {
++      wrappedTransport.checkReadBytesAvailable(size);
++    }
++
+     private void sawError(Exception e) {
+       sawError = true;
+     }
+--- a/core/src/main/java/org/apache/accumulo/core/iterators/IteratorUtil.java
++++ b/core/src/main/java/org/apache/accumulo/core/iterators/IteratorUtil.java
+@@ -407,10 +407,8 @@
+   }
+ 
+   public static byte[] encodeIteratorSettings(IteratorConfig iterators) {
+-    TSerializer tser = new TSerializer(new TBinaryProtocol.Factory());
+-
+     try {
+-      return tser.serialize(iterators);
++      return new TSerializer(new TBinaryProtocol.Factory()).serialize(iterators);
+     } catch (TException e) {
+       throw new RuntimeException(e);
+     }
+@@ -421,10 +419,9 @@
+   }
+ 
+   public static List<IteratorSetting> decodeIteratorSettings(byte[] enc) {
+-    TDeserializer tdser = new TDeserializer(new TBinaryProtocol.Factory());
+     IteratorConfig ic = new IteratorConfig();
+     try {
+-      tdser.deserialize(ic, enc);
++      new TDeserializer(new TBinaryProtocol.Factory()).deserialize(ic, enc);
+     } catch (TException e) {
+       throw new RuntimeException(e);
+     }
+--- a/core/src/main/java/org/apache/accumulo/core/rpc/FilterTransport.java
++++ b/core/src/main/java/org/apache/accumulo/core/rpc/FilterTransport.java
+@@ -33,6 +33,21 @@
+   public FilterTransport(TTransport wrapped) {
+     requireNonNull(wrapped);
+     this.wrapped = wrapped;
++  }
++
++  @Override
++  public org.apache.thrift.TConfiguration getConfiguration() {
++    return wrapped.getConfiguration();
++  }
++
++  @Override
++  public void updateKnownMessageSize(long size) throws TTransportException {
++    wrapped.updateKnownMessageSize(size);
++  }
++
++  @Override
++  public void checkReadBytesAvailable(long size) throws TTransportException {
++    wrapped.checkReadBytesAvailable(size);
+   }
+ 
+   protected TTransport getWrapped() {
+--- a/core/src/main/java/org/apache/accumulo/core/rpc/TBufferedSocket.java
++++ b/core/src/main/java/org/apache/accumulo/core/rpc/TBufferedSocket.java
+@@ -27,7 +27,7 @@
+ 
+   String client;
+ 
+-  public TBufferedSocket(TSocket sock, int bufferSize) throws IOException {
++  public TBufferedSocket(TSocket sock, int bufferSize) throws IOException, org.apache.thrift.transport.TTransportException {
+     super(new BufferedInputStream(sock.getSocket().getInputStream(), bufferSize),
+         new BufferedOutputStream(sock.getSocket().getOutputStream(), bufferSize));
+     client = sock.getSocket().getInetAddress().getHostAddress() + ":" + sock.getSocket().getPort();
+--- a/core/src/main/java/org/apache/accumulo/core/rpc/TTimeoutTransport.java
++++ b/core/src/main/java/org/apache/accumulo/core/rpc/TTimeoutTransport.java
+@@ -75,7 +75,11 @@
+       InputStream input = new BufferedInputStream(getInputStream(socket, timeoutMillis), 1024 * 10);
+       OutputStream output =
+           new BufferedOutputStream(NetUtils.getOutputStream(socket, timeoutMillis), 1024 * 10);
+-      return new TIOStreamTransport(input, output);
++      try {
++        return new TIOStreamTransport(input, output);
++      } catch (org.apache.thrift.transport.TTransportException e) {
++        throw new IOException(e);
++      }
+     } catch (IOException e) {
+       try {
+         if (socket != null)
+--- a/core/src/main/java/org/apache/accumulo/core/rpc/UGIAssumingTransportFactory.java
++++ b/core/src/main/java/org/apache/accumulo/core/rpc/UGIAssumingTransportFactory.java
+@@ -18,7 +18,8 @@
+ 
+ import static java.util.Objects.requireNonNull;
+ 
+-import java.security.PrivilegedAction;
++import java.security.PrivilegedExceptionAction;
++import org.apache.thrift.transport.TTransportException;
+ 
+ import org.apache.hadoop.security.UserGroupInformation;
+ import org.apache.thrift.transport.TTransport;
+@@ -44,12 +45,14 @@
+   }
+ 
+   @Override
+-  public TTransport getTransport(final TTransport trans) {
+-    return ugi.doAs(new PrivilegedAction<TTransport>() {
+-      @Override
+-      public TTransport run() {
+-        return wrapped.getTransport(trans);
+-      }
+-    });
++  public TTransport getTransport(final TTransport trans) throws TTransportException {
++    try {
++      return ugi.doAs((PrivilegedExceptionAction<TTransport>) () -> wrapped.getTransport(trans));
++    } catch (InterruptedException e) {
++      Thread.currentThread().interrupt();
++      throw new TTransportException(e);
++    } catch (java.io.IOException e) {
++      throw new TTransportException(e);
++    }
+   }
+ }
+--- a/core/src/main/java/org/apache/accumulo/core/util/ThriftMessageUtil.java
++++ b/core/src/main/java/org/apache/accumulo/core/util/ThriftMessageUtil.java
+@@ -42,9 +42,12 @@
+   }
+ 
+   public ThriftMessageUtil(int initialCapacity, double growthCoefficient) {
+-    // TODO does this make sense? better to push this down to the serialize method (accept the
+-    // transport as an argument)?
+-    this.transport = new AutoExpandingBufferWriteTransport(initialCapacity, growthCoefficient);
++    // Thrift 0.16 manages buffer growth. No framing bytes precede the payload.
++    try {
++      this.transport = new AutoExpandingBufferWriteTransport(null, initialCapacity, 0);
++    } catch (org.apache.thrift.transport.TTransportException e) {
++      throw new IllegalStateException(e);
++    }
+     this.protocol = new TCompactProtocol(transport);
+   }
+ 
+@@ -66,7 +69,7 @@
+     } catch (TException e) {
+       throw new IOException(e);
+     }
+-    return ByteBuffer.wrap(transport.getBuf().array(), 0, transport.getPos());
++    return ByteBuffer.wrap(transport.getBuf().array(), 0, transport.getLength());
+   }
+ 
+   /**
+@@ -92,9 +95,9 @@
+   public <T extends TBase<?,?>> T deserialize(byte[] serialized, int offset, int length, T instance)
+       throws IOException {
+     requireNonNull(instance);
+-    TCompactProtocol proto =
+-        new TCompactProtocol(new TMemoryInputTransport(serialized, offset, length));
+     try {
++      TCompactProtocol proto =
++          new TCompactProtocol(new TMemoryInputTransport(serialized, offset, length));
+       instance.read(proto);
+     } catch (TException e) {
+       throw new IOException(e);
