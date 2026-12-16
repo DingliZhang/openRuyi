@@ -62,7 +62,7 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.apache.thrift:libthrift)
+BuildRequires:  mvn(org.apache.thrift:libthrift) >= 0.18.1
 BuildRequires:  mvn(org.apache:apache:pom:33)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
@@ -73,6 +73,8 @@ BuildRequires:  mvn(org.tukaani:xz)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  tar
 BuildRequires:  thrift-java
+# InterningProtocol calls TProtocol.readUuid and writeUuid directly.
+Requires:       mvn(org.apache.thrift:libthrift) >= 0.18.1
 
 %description
 Apache Parquet is a column-oriented file format for analytical workloads.
