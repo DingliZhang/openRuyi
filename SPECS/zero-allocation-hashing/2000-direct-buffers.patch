@@ -1,0 +1,82 @@
+Subject: Access direct buffers without exporting sun.nio.ch
+Upstream: https://github.com/OpenHFT/Zero-Allocation-Hashing/tree/zero-allocation-hashing-0.16
+Status: Downstream adaptation for modular JDKs
+
+Use ByteBuffer.isDirect() for dispatch and the same field offset mechanism
+as ModernCompactStringHash. Resolve the offset only for direct buffers.
+Both public hash APIs and the memory tests use the same accessor.
+
+--- a/src/main/java/net/openhft/hashing/LongHashFunction.java
++++ b/src/main/java/net/openhft/hashing/LongHashFunction.java
+@@ -17,7 +17,6 @@
+ package net.openhft.hashing;
+
+ import org.jetbrains.annotations.NotNull;
+-import sun.nio.ch.DirectBuffer;
+
+ import java.io.Serializable;
+ import java.nio.ByteBuffer;
+@@ -533,8 +532,8 @@
+     private long hashByteBuffer(@NotNull ByteBuffer input, int off, int len) {
+         if (input.hasArray()) {
+             return unsafeHash(input.array(), BYTE_BASE + input.arrayOffset() + off, len);
+-        } else if (input instanceof DirectBuffer) {
+-            return unsafeHash(null, ((DirectBuffer) input).address() + off, len);
++        } else if (input.isDirect()) {
++            return unsafeHash(null, Util.getDirectBufferAddress(input) + off, len);
+         } else {
+             return hash(input, ByteBufferAccess.INSTANCE, off, len);
+         }
+--- a/src/main/java/net/openhft/hashing/LongTupleHashFunction.java
++++ b/src/main/java/net/openhft/hashing/LongTupleHashFunction.java
+@@ -3,7 +3,6 @@
+ import org.jetbrains.annotations.NotNull;
+ import org.jetbrains.annotations.Nullable;
+ import javax.annotation.ParametersAreNonnullByDefault;
+-import sun.nio.ch.DirectBuffer;
+
+ import java.io.Serializable;
+ import java.nio.ByteBuffer;
+@@ -987,8 +986,8 @@
+                                        final int off, final int len, final long[] result) {
+         if (input.hasArray()) {
+             unsafeHash(f, input.array(), BYTE_BASE + input.arrayOffset() + off, len, result);
+-        } else if (input instanceof DirectBuffer) {
+-            unsafeHash(f, null, ((DirectBuffer) input).address() + off, len, result);
++        } else if (input.isDirect()) {
++            unsafeHash(f, null, Util.getDirectBufferAddress(input) + off, len, result);
+         } else {
+             f.hash(input, BYTE_BUF_ACCESS, off, len, result);
+         }
+--- a/src/main/java/net/openhft/hashing/Util.java
++++ b/src/main/java/net/openhft/hashing/Util.java
+@@ -1,7 +1,7 @@
+ package net.openhft.hashing;
+
+ import java.nio.ByteBuffer;
+-import sun.nio.ch.DirectBuffer;
++import java.nio.Buffer;
+
+ import org.jetbrains.annotations.NotNull;
+
+@@ -65,7 +65,19 @@
+             throw new IndexOutOfBoundsException();
+     }
+
++    private static final class DirectBufferAddress {
++        static final long OFFSET;
++
++        static {
++            try {
++                OFFSET = UnsafeAccess.UNSAFE.objectFieldOffset(Buffer.class.getDeclaredField("address"));
++            } catch (NoSuchFieldException e) {
++                throw new ExceptionInInitializerError(e);
++            }
++        }
++    }
++
+     static long getDirectBufferAddress(@NotNull final ByteBuffer buff) {
+-        return ((DirectBuffer)buff).address();
++        return UnsafeAccess.UNSAFE.getLong(buff, DirectBufferAddress.OFFSET);
+     }
+ }
