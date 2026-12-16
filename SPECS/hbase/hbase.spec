@@ -44,6 +44,7 @@ BuildOption(build):  :hbase-assembly
 BuildOption(build):  -am
 
 BuildRequires:  java-devel
+BuildRequires:  javapackages-tools
 BuildRequires:  maven-local
 BuildRequires:  protobuf-2-compiler
 BuildRequires:  protobuf-devel
@@ -65,6 +66,7 @@ BuildRequires:  mvn(com.sun.activation:javax.activation)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(dnsjava:dnsjava)
 BuildRequires:  mvn(io.airlift:aircompressor)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core:3.2.6)
 BuildRequires:  mvn(io.netty:netty-bom:pom:)
@@ -136,6 +138,7 @@ BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 
 Requires:       hostname
 Requires:       java-headless
+Requires:       mvn(dnsjava:dnsjava)
 Requires:       mvn(jakarta.el:jakarta.el-api:3)
 Requires:       mvn(org.jruby:jruby-complete)
 
@@ -231,6 +234,12 @@ tar -xOf %{SOURCE7} package/LICENSE > web-licenses/vega-lite
 %pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']//pom:protocArtifact" \
     '<protocExecutable>%{_bindir}/protoc</protocExecutable>' hbase-protocol-shaded
 
+# Shade rewrites the DNS provider name but not its multi-release class path.
+# Use the system dnsjava provider on JDK 18+ and keep the shaded DNS API.
+%pom_xpath_inject "pom:filter[pom:artifact='dnsjava:dnsjava']/pom:excludes" \
+    '<exclude>META-INF/services/java.net.spi.InetAddressResolverProvider</exclude>
+     <exclude>META-INF/versions/*/org/xbill/DNS/**</exclude>' hbase-shaded
+
 %build -p
 export JAVA_HOME=%{java_home}
 %mvn_package :hbase-shaded-client shaded-client
@@ -257,6 +266,8 @@ find "$hbase_bin" -name '*.rb' ! -name get-active-master.rb -exec chmod 0644 {} 
 sed -i '1c#!%{hbase_home}/bin/hbase-jruby' "$hbase_bin/get-active-master.rb"
 
 %mvn_subst %{buildroot}%{hbase_home}/lib
+# The shaded launcher only loads external libraries from this subdirectory.
+ln -s "$(find-jar dnsjava:dnsjava)" %{buildroot}%{hbase_home}/lib/client-facing-thirdparty/dnsjava.jar
 # Jasper uses javax.el. The unversioned Jakarta EL JAR exports jakarta.el.
 ln -sfn %{_javadir}/jakarta-el/jakarta.el-api-3.jar %{buildroot}%{hbase_home}/lib/jakarta.el-api-3.jar
 find %{buildroot}%{hbase_home}/lib -type l -name '*.jar' | while read -r jar; do
