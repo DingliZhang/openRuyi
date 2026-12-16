@@ -22,8 +22,6 @@ BuildSystem:    maven
 
 # Use Apache Commons Pool 2 for direct Hadoop codec pools.
 Patch0:         2000-use-commons-pool2.patch
-# Delegate native UUID methods through the Thrift protocol decorator.
-Patch2:         2002-delegate-native-thrift-uuid.patch
 # Use the OpenCSV 5 parser and reader API in the command-line tools.
 Patch3:         2003-use-opencsv-builders.patch
 # Implement the additional Arrow 18 schema visitor methods.
@@ -93,6 +91,7 @@ cp format/LICENSE LICENSE-format
 cp format/NOTICE NOTICE-format
 %pom_remove_plugin :thrift-maven-plugin parquet-format-structures
 
+# The Thrift module requires Pig and is built after Hive in apache-parquet-thrift.
 %pom_xpath_remove "pom:modules/pom:module[.='parquet-benchmarks' or .='parquet-thrift']"
 %pom_xpath_remove pom:profiles . parquet-format-structures parquet-hadoop
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" . parquet-arrow parquet-cli parquet-common parquet-encoding parquet-column parquet-hadoop parquet-avro parquet-variant parquet-protobuf
@@ -128,6 +127,12 @@ natives=$(xmvn-resolve org.xerial.snappy:snappy-java com.github.luben:zstd-jni \
       <manifestEntries><Class-Path>$natives</Class-Path></manifestEntries>
     </transformer>" parquet-cli
 %mvn_package :parquet-cli:jar:runtime: __default
+
+# Keep the external dependencies of the Hadoop bundle on the system
+# class path. The inherited relocations expect bundled upstream copies.
+%pom_xpath_remove "pom:relocations/pom:relocation[pom:pattern='it.unimi.dsi' or pom:pattern='net.openhft']"
+%pom_xpath_inject "pom:plugin[pom:artifactId='maven-shade-plugin']/pom:executions/pom:execution/pom:configuration" \
+    '<promoteTransitiveDependencies>true</promoteTransitiveDependencies>' parquet-hadoop-bundle
 
 # Use the distribution libraries directly throughout the reactor.
 %pom_remove_plugin :maven-shade-plugin parquet-format-structures parquet-column parquet-hadoop parquet-variant parquet-avro parquet-protobuf
