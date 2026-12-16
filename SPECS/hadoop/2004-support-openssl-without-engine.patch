@@ -1,0 +1,205 @@
+Subject: Use the OpenSSL runtime library and support builds without ENGINE
+Upstream: https://downloads.apache.org/hadoop/common/hadoop-3.5.0/hadoop-3.5.0-src.tar.gz
+Status: Downstream compatibility with the OpenSSL 4 libraries in openRuyi.
+Reference: https://docs.openssl.org/4.0/man7/openssl_user_macros/
+
+Record the name of the installed shared object for dlopen. The linker
+symlink is available only in the development package.
+
+The default cipher and random number generator do not require ENGINE.
+When OpenSSL omits that API, avoid loading its symbols and reject an
+explicit engine request. Release the allocated cipher context on error.
+
+--- a/hadoop-common-project/hadoop-common/src/CMakeLists.txt
++++ b/hadoop-common-project/hadoop-common/src/CMakeLists.txt
+@@ -196,7 +196,9 @@
+     endif()
+ endif()
+ if(USABLE_OPENSSL)
+-    get_filename_component(HADOOP_OPENSSL_LIBRARY ${OPENSSL_LIBRARY} NAME)
++    # The unversioned linker symlink is only installed with OpenSSL headers.
++    get_filename_component(OPENSSL_REAL_LIBRARY "${OPENSSL_LIBRARY}" REALPATH)
++    get_filename_component(HADOOP_OPENSSL_LIBRARY "${OPENSSL_REAL_LIBRARY}" NAME)
+     set(OPENSSL_SOURCE_FILES
+         "${SRC}/crypto/OpensslCipher.c"
+         "${SRC}/crypto/random/OpensslSecureRandom.c")
+--- a/hadoop-common-project/hadoop-common/src/main/native/src/org/apache/hadoop/crypto/OpensslCipher.c
++++ b/hadoop-common-project/hadoop-common/src/main/native/src/org/apache/hadoop/crypto/OpensslCipher.c
+@@ -101,8 +101,10 @@
+ static EVP_CIPHER * (*dlsym_EVP_sm4_ctr)(void);
+ static int (*dlsym_OPENSSL_init_crypto)(uint64_t opts, \
+             const OPENSSL_INIT_SETTINGS *settings);
++#ifndef OPENSSL_NO_ENGINE
+ static ENGINE * (*dlsym_ENGINE_by_id)(const char *id);
+ static int (*dlsym_ENGINE_free)(ENGINE *);
++#endif
+ #endif
+ static void *openssl;
+ #endif
+@@ -244,10 +246,12 @@
+ #if OPENSSL_VERSION_NUMBER >= 0x10101001L
+   LOAD_DYNAMIC_SYMBOL(dlsym_OPENSSL_init_crypto, env, openssl,  \
+                       "OPENSSL_init_crypto");
++#ifndef OPENSSL_NO_ENGINE
+   LOAD_DYNAMIC_SYMBOL(dlsym_ENGINE_by_id, env, openssl,  \
+                       "ENGINE_by_id");
+   LOAD_DYNAMIC_SYMBOL(dlsym_ENGINE_free, env, openssl,  \
+                       "ENGINE_free");
++#endif
+ #endif
+ #endif
+ 
+@@ -284,10 +288,12 @@
+ #if OPENSSL_VERSION_NUMBER >= 0x10101001L
+   LOAD_DYNAMIC_SYMBOL(__dlsym_OPENSSL_init_crypto, dlsym_OPENSSL_init_crypto,  \
+                       env, openssl, "OPENSSL_init_crypto");
++#ifndef OPENSSL_NO_ENGINE
+   LOAD_DYNAMIC_SYMBOL(__dlsym_ENGINE_by_id, dlsym_ENGINE_by_id,  \
+                       env, openssl, "ENGINE_by_id");
+   LOAD_DYNAMIC_SYMBOL(__dlsym_ENGINE_free, dlsym_ENGINE_free,  \
+                       env, openssl, "ENGINE_by_free");
++#endif
+ #endif
+ #endif
+ 
+@@ -362,7 +368,12 @@
+ {
+   ENGINE *e = NULL;
+ 
+-#if OPENSSL_VERSION_NUMBER >= 0x10101001L
++#ifdef OPENSSL_NO_ENGINE
++  if (engineId != NULL && (*env)->GetStringLength(env, engineId) > 0) {
++    THROW(env, "java/security/NoSuchAlgorithmException",
++          "OpenSSL was built without ENGINE support");
++  }
++#elif OPENSSL_VERSION_NUMBER >= 0x10101001L
+   if (engineId != NULL) {
+     const char *id = (*env)->GetStringUTFChars(env, engineId, NULL);
+     if (id != NULL) {
+@@ -574,10 +585,12 @@
+     dlsym_EVP_CIPHER_CTX_free(context);
+   }
+ 
++#ifndef OPENSSL_NO_ENGINE
+   ENGINE *e = LONG_TO_ENGINE(engine);
+   if (e) {
+     dlsym_ENGINE_free(e);
+   }
++#endif
+ }
+ 
+ JNIEXPORT jstring JNICALL Java_org_apache_hadoop_crypto_OpensslCipher_getLibraryName
+--- a/hadoop-common-project/hadoop-common/src/main/native/src/org/apache/hadoop/crypto/random/OpensslSecureRandom.c
++++ b/hadoop-common-project/hadoop-common/src/main/native/src/org/apache/hadoop/crypto/random/OpensslSecureRandom.c
+@@ -49,11 +49,13 @@
+ static void (*dlsym_ENGINE_load_rdrand) (void);
+ static void (*dlsym_ENGINE_cleanup) (void);
+ #endif
++#ifndef OPENSSL_NO_ENGINE
+ static ENGINE * (*dlsym_ENGINE_by_id) (const char *);
+ static int (*dlsym_ENGINE_init) (ENGINE *);
+ static int (*dlsym_ENGINE_set_default) (ENGINE *, unsigned int);
+ static int (*dlsym_ENGINE_finish) (ENGINE *);
+ static int (*dlsym_ENGINE_free) (ENGINE *);
++#endif
+ static int (*dlsym_RAND_bytes) (unsigned char *, int);
+ static unsigned long (*dlsym_ERR_get_error) (void);
+ #endif
+@@ -88,8 +90,10 @@
+ static __dlsym_ERR_get_error dlsym_ERR_get_error;
+ #endif
+ 
++#ifndef OPENSSL_NO_ENGINE
+ static ENGINE * openssl_rand_init(void);
+ static void openssl_rand_clean(ENGINE *eng, int clean_locks);
++#endif
+ static int openssl_rand_bytes(unsigned char *buf, int num);
+ 
+ JNIEXPORT void JNICALL Java_org_apache_hadoop_crypto_random_OpensslSecureRandom_initSR
+@@ -126,12 +130,14 @@
+                       openssl, "ENGINE_load_rdrand");
+   LOAD_DYNAMIC_SYMBOL(dlsym_ENGINE_cleanup, env, openssl, "ENGINE_cleanup");
+ #endif
++#ifndef OPENSSL_NO_ENGINE
+   LOAD_DYNAMIC_SYMBOL(dlsym_ENGINE_by_id, env, openssl, "ENGINE_by_id");
+   LOAD_DYNAMIC_SYMBOL(dlsym_ENGINE_init, env, openssl, "ENGINE_init");
+   LOAD_DYNAMIC_SYMBOL(dlsym_ENGINE_set_default, env,  \
+                       openssl, "ENGINE_set_default");
+   LOAD_DYNAMIC_SYMBOL(dlsym_ENGINE_finish, env, openssl, "ENGINE_finish");
+   LOAD_DYNAMIC_SYMBOL(dlsym_ENGINE_free, env, openssl, "ENGINE_free");
++#endif
+   LOAD_DYNAMIC_SYMBOL(dlsym_RAND_bytes, env, openssl, "RAND_bytes");
+   LOAD_DYNAMIC_SYMBOL(dlsym_ERR_get_error, env, openssl, "ERR_get_error");
+ #endif
+@@ -146,6 +152,7 @@
+   LOAD_DYNAMIC_SYMBOL(__dlsym_CRYPTO_set_locking_callback,  \
+                       dlsym_CRYPTO_set_locking_callback,  \
+                       env, openssl, "CRYPTO_set_locking_callback");
++#ifndef OPENSSL_NO_ENGINE
+   LOAD_DYNAMIC_SYMBOL(__dlsym_ENGINE_load_rdrand, dlsym_ENGINE_load_rdrand,  \
+                       env, openssl, "ENGINE_load_rdrand");
+   LOAD_DYNAMIC_SYMBOL(__dlsym_ENGINE_by_id, dlsym_ENGINE_by_id,  \
+@@ -160,13 +167,16 @@
+                       env, openssl, "ENGINE_free");
+   LOAD_DYNAMIC_SYMBOL(__dlsym_ENGINE_cleanup, dlsym_ENGINE_cleanup,  \
+                       env, openssl, "ENGINE_cleanup");
++#endif
+   LOAD_DYNAMIC_SYMBOL(__dlsym_RAND_bytes, dlsym_RAND_bytes,  \
+                       env, openssl, "RAND_bytes");
+   LOAD_DYNAMIC_SYMBOL(__dlsym_ERR_get_error, dlsym_ERR_get_error,  \
+                       env, openssl, "ERR_get_error");
+ #endif
+ 
++#ifndef OPENSSL_NO_ENGINE
+   openssl_rand_init();
++#endif
+ }
+ 
+ JNIEXPORT jboolean JNICALL Java_org_apache_hadoop_crypto_random_OpensslSecureRandom_nextRandBytes___3B
+@@ -191,6 +201,7 @@
+   return JNI_TRUE;
+ }
+ 
++#ifndef OPENSSL_NO_ENGINE
+ /**
+  * To ensure thread safety for random number generators, we need to call 
+  * CRYPTO_set_locking_callback.
+@@ -354,6 +365,7 @@
+   }
+ #endif
+ }
++#endif
+ 
+ static int openssl_rand_bytes(unsigned char *buf, int num)
+ {
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/crypto/OpensslCipher.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/crypto/OpensslCipher.java
+@@ -135,8 +135,16 @@
+     int algMode = AlgMode.get(transform.alg, transform.mode);
+     int padding = Padding.get(transform.padding);
+     long context = initContext(algMode, padding);
+-    long engine = (engineId != null) ? initEngine(engineId) : 0;
+-    return new OpensslCipher(context, algMode, padding, engine);
++    OpensslCipher cipher = new OpensslCipher(context, algMode, padding, 0);
++    if (engineId != null) {
++      try {
++        cipher.engine = initEngine(engineId);
++      } catch (NoSuchAlgorithmException e) {
++        cipher.clean();
++        throw e;
++      }
++    }
++    return cipher;
+   }
+   
+   /** Nested class for algorithm, mode and padding. */
+@@ -299,7 +307,8 @@
+   
+   private native static long initContext(int alg, int padding);
+ 
+-  private native static long initEngine(String engineId);
++  private native static long initEngine(String engineId)
++      throws NoSuchAlgorithmException;
+   
+   private native long init(long context, int mode, int alg, int padding, 
+       byte[] key, byte[] iv, long engineNum);
