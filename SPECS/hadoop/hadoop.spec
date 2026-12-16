@@ -31,6 +31,8 @@ Patch0:         2000-skip-hdfs-native-tests.patch
 Patch1:         2001-honor-source-date-epoch.patch
 # Downstream: use the Boost.Asio APIs available in the distribution.
 Patch2:         2002-update-libhdfspp-for-boost-asio.patch
+# Use the OpenSSL runtime library for native ciphers and secure random.
+Patch3:         2004-support-openssl-without-engine.patch
 
 %if "%{flavor}" == "timeline-hbase"
 BuildOption(build):  -j
