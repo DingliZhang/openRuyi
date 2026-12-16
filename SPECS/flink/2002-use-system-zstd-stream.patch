@@ -1,0 +1,39 @@
+Subject: Use the Zstandard stream from the system JNI provider
+Upstream: https://github.com/apache/flink/tree/release-2.3.1
+Status: Distribution-specific
+
+The toolchain's Commons Compress package omits its optional Zstandard
+wrapper. Use the same underlying input stream directly in this internal
+factory. Flink supplies the stream and only consumes the InputStream API.
+
+--- a/flink-core/src/main/java/org/apache/flink/api/common/io/compression/ZStandardInputStreamFactory.java
++++ b/flink-core/src/main/java/org/apache/flink/api/common/io/compression/ZStandardInputStreamFactory.java
+@@ -20,7 +20,7 @@
+
+ import org.apache.flink.annotation.Internal;
+
+-import org.apache.commons.compress.compressors.zstandard.ZstdCompressorInputStream;
++import com.github.luben.zstd.ZstdInputStream;
+
+ import java.io.IOException;
+ import java.io.InputStream;
+@@ -30,7 +30,7 @@
+ /** Factory for ZStandard decompressors. */
+ @Internal
+ public class ZStandardInputStreamFactory
+-        implements InflaterInputStreamFactory<ZstdCompressorInputStream> {
++        implements InflaterInputStreamFactory<ZstdInputStream> {
+
+     private static final ZStandardInputStreamFactory INSTANCE = new ZStandardInputStreamFactory();
+
+@@ -39,8 +39,8 @@
+     }
+
+     @Override
+-    public ZstdCompressorInputStream create(InputStream in) throws IOException {
+-        return new ZstdCompressorInputStream(in);
++    public ZstdInputStream create(InputStream in) throws IOException {
++        return new ZstdInputStream(in);
+     }
+
+     @Override
