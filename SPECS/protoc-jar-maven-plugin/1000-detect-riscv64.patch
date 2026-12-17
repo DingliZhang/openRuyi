@@ -1,0 +1,20 @@
+From: 17999824wyj <abcd1234dbren@yeah.net>
+Date: Fri, 29 Aug 2025 10:50:56 +0000
+Subject: Add support for riscv64
+Upstream: https://github.com/os72/protoc-jar/pull/111
+Status: Proposed upstream, commit ee66a8da75daf114ce5f0f633de6b6b827f9dc9a
+
+Co-authored-by: gong-flying <gongxiaofei24@iscas.ac.cn>
+
+--- a/protoc-jar/src/main/java/com/github/os72/protocjar/PlatformDetector.java
++++ b/protoc-jar/src/main/java/com/github/os72/protocjar/PlatformDetector.java
+@@ -217,6 +217,9 @@ private static String normalizeArch(String value) {
+         if ("s390x".equals(value)) {
+             return "s390_64";
+         }
++        if ("riscv64".equals(value)) {
++            return "riscv64";
++        }
+
+         return UNKNOWN;
+     }
