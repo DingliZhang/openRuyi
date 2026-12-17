@@ -5,50 +5,44 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jakarta-concurrency-api
-Version:        1.1.2
+Version:        3.1.1
 Release:        %autorelease
-Summary:        Concurrency Utilities for Java EE
+Summary:        Jakarta Concurrency API
 License:        EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0
 URL:            https://github.com/jakartaee/concurrency
 VCS:            git:https://github.com/jakartaee/concurrency.git
-#!RemoteAsset:  sha256:d85dfba0913d5e7223d105659a8d5e4f12a5b7f2c8867f440ac21fd1756b1ed0
+#!RemoteAsset:  sha256:8a76c1e22ef5577d0c62eea1ae431bc284d2e3e32f6835b8ed13dba8dc7baf48
 Source0:        https://codeload.github.com/jakartaee/concurrency/tar.gz/refs/tags/%{version}#/concurrency-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -f
-BuildOption(build):  api/pom.xml
+BuildOption(build):  -Dmaven.compiler.release=17
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.5)
-BuildRequires:  mvn(org.glassfish.build:spec-version-maven-plugin)
+BuildRequires:  mvn(jakarta.enterprise:jakarta.enterprise.cdi-api)
+BuildRequires:  mvn(jakarta.interceptor:jakarta.interceptor-api)
 
 %description
-Jakarta Concurrency supplies the javax.enterprise.concurrent interfaces
-for managed executors, tasks and thread factories.
+Jakarta Concurrency defines container-managed executors, schedulers,
+thread factories and context propagation services.
 
 %prep
 %autosetup -n concurrency-%{version}
-%pom_remove_plugin :buildnumber-maven-plugin api
-%pom_remove_plugin :maven-source-plugin api
-%pom_remove_plugin :maven-javadoc-plugin api
-%pom_remove_plugin :maven-jxr-plugin api
-%pom_remove_plugin :maven-checkstyle-plugin api
-
-%pom_xpath_remove pom:useDefaultManifestFile api
-%pom_xpath_inject "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:configuration" \
-    '<archive><manifestFile>${project.build.outputDirectory}/META-INF/MANIFEST.MF</manifestFile></archive>' api
-%pom_xpath_set pom:configuration/pom:source 8 api
-%pom_xpath_set pom:configuration/pom:target 8 api
+# Build the API separately from the specification, TCK and release tooling.
+cp -p api/pom.xml .
+mv api/src .
+%pom_xpath_remove '/pom:project/pom:build|/pom:project/pom:parent'
+%pom_xpath_inject pom:project '<groupId>jakarta.enterprise.concurrent</groupId><version>%{version}</version>'
+%pom_xpath_inject "pom:dependency[pom:artifactId='jakarta.interceptor-api']" '<version>2.2.0</version>'
+%pom_xpath_inject "pom:dependency[pom:artifactId='jakarta.enterprise.cdi-api']" '<version>4.1.0</version>'
+%pom_remove_dep junit:junit
 
 %files -f .mfiles
-%doc README.md
-%license LICENSE.md NOTICE.md
+%doc README.adoc
+%license LICENSE.md NOTICE.adoc
 
 %changelog
 %autochangelog
