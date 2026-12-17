@@ -34,6 +34,8 @@ API.
 %prep
 %autosetup -n RxJava-%{version}
 cp -p %{SOURCE1} pom.xml
+# The Hadoop timeline service uses the original RxJava 1 file path.
+%mvn_file io.reactivex.rxjava3:rxjava rxjava3/rxjava
 
 %files -f .mfiles
 %doc README.md
