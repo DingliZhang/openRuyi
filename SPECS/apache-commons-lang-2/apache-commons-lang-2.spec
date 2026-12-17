@@ -27,10 +27,10 @@ BuildOption(build):  --
 BuildOption(build):  -Dmaven.compile.source=1.4
 BuildOption(build):  -Dmaven.compile.target=1.4
 BuildOption(build):  -Dcommons.compiler.fork=true
-BuildOption(build):  -Dcommons.compiler.javac=%{_bindir}/ecj
+BuildOption(build):  -Dcommons.compiler.javac=%{_bindir}/ecj-3.35
 BuildOption(build):  -DargLine=--add-opens=java.base/java.lang=ALL-UNNAMED
 
-BuildRequires:  ecj
+BuildRequires:  ecj-3.35
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.commons:commons-parent:pom:17)
