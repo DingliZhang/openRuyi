@@ -5,22 +5,22 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 
-%global jdt_tag R4_29
-%global annotation_version 2.2.700
+%global jdt_tag R4_42
+%global annotation_version 2.4.100
 
 Name:           ecj
-Version:        3.35.0
+Version:        3.47.0
 %global ecj_version %{version}
 Release:        %autorelease
 Summary:        Eclipse Java batch compiler
 License:        EPL-2.0
 URL:            https://eclipse.dev/jdt/
 VCS:            git:https://github.com/eclipse-jdt/eclipse.jdt.core.git
-#!RemoteAsset:  sha256:b3cf55f76113ea78cce3825a4c25c2ce16654a7282938724edfa8ce5c9237c62
+#!RemoteAsset:  sha256:a9dcc6516c76e022f6c028d01f3f99c42b61e7b1b70871021f4e67ee8d7d772b
 Source0:        https://codeload.github.com/eclipse-jdt/eclipse.jdt.core/tar.gz/refs/tags/%{jdt_tag}#/eclipse.jdt.core-%{jdt_tag}.tar.gz
-#!RemoteAsset:  sha256:f5991cbcc06efe377176cef546c4b85ba0de3f1fee0edb60759ec1ff9950a453
+#!RemoteAsset:  sha256:ca87919b4d909220a88990a3a42740876ab2fbbc696dceadbf68ad031cd1bcdc
 Source1:        https://maven.aliyun.com/repository/central/org/eclipse/jdt/%{name}/%{version}/%{name}-%{version}.pom
-#!RemoteAsset:  sha256:179e3976ed687b68145115661e825a2af7bcbc97f38e98ebe3a60341f8c3ceba
+#!RemoteAsset:  sha256:7ea61aca8f70e07d8f1a0c166ae462fc5a81f12c26c3b081fc25d7d2cbb434ea
 Source2:        https://maven.aliyun.com/repository/central/org/eclipse/jdt/org.eclipse.jdt.annotation/%{annotation_version}/org.eclipse.jdt.annotation-%{annotation_version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
@@ -36,8 +36,8 @@ Requires:       javapackages-tools
 
 %description
 The standalone Eclipse compiler provides a command line compiler, an Ant
-adapter and a JavaCompiler service. This release accepts Java 1.4 source,
-including packages whose names became keywords in later Java releases.
+adapter and a JavaCompiler service. It supports modern Java source
+levels for Eclipse JDT and server-side JSP compilation.
 
 %package -n eclipse-jdt-annotation
 Version:        %{annotation_version}
@@ -65,12 +65,10 @@ tar -xf %{SOURCE0} --strip-components=1 \
 # Retain the upstream module list and use the published standalone POMs
 # in place of the IDE's Tycho build.
 %pom_xpath_remove '/pom:project/pom:parent|/pom:project/pom:build|/pom:project/pom:profiles'
-%pom_xpath_inject pom:project '<version>4.29.0</version>'
+%pom_xpath_inject pom:project '<version>4.42.0</version>'
 %pom_xpath_remove '/pom:project/pom:modules/pom:module[. != "org.eclipse.jdt.annotation" and . != "org.eclipse.jdt.core.compiler.batch"]'
 cp -p %{SOURCE1} "$batch/pom.xml"
 cp -p %{SOURCE2} "$annotations/pom.xml"
-# The published annotation POM abbreviates Maven model version 4.0.0.
-%pom_xpath_set /pom:project/pom:modelVersion 4.0.0 org.eclipse.jdt.annotation
 %pom_add_dep org.apache.ant:ant::provided org.eclipse.jdt.core.compiler.batch
 
 for module in "$batch" "$annotations"; do
