@@ -35,6 +35,8 @@ find src/main/java -name '*.java' | sort > sources
 javac -encoding UTF-8 -source 8 -target 8 -d classes @sources
 jar --create --file rxjava.jar -C classes .
 %mvn_artifact %{SOURCE1} rxjava.jar
+# Preserve the path embedded in existing Hadoop timeline service installations.
+%mvn_file io.reactivex:rxjava rxjava/rxjava
 
 %install
 %mvn_install
