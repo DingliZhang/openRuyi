@@ -8,37 +8,37 @@
 %global kotlin_version 2.3.0
 
 Name:           spring-framework
-Version:        7.1.0
+Version:        7.1.1
 Release:        %autorelease
 Summary:        Spring Framework core, context and database integration
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://github.com/spring-projects/spring-framework
 VCS:            git:https://github.com/spring-projects/spring-framework.git
-#!RemoteAsset:  sha256:ab0e867a5aefecb80bf7f543b1e3f26dc919c12aa6d635fd1425d0e02e2d0880
+#!RemoteAsset:  sha256:47f3393f982952122304e145b28e224c9fb70f76d701cc64fa94b4a349bbd77d
 Source0:        https://codeload.github.com/spring-projects/spring-framework/tar.gz/refs/tags/v%{version}#/spring-framework-v%{version}.tar.gz
-#!RemoteAsset:  sha256:8f2a2c585e72bf2c8ed4c6609c3e4022f5e88428345e3ba71abc0819db4256db
+#!RemoteAsset:  sha256:51b693ab58a2bf90775c9829c8842edf7ac34dc76b465ae5fb16e133ab8cf42e
 Source1:        https://maven.aliyun.com/repository/central/org/springframework/spring-framework-bom/%{version}/spring-framework-bom-%{version}.pom
-#!RemoteAsset:  sha256:fe709672bdbeea85d0a92330c6868cf547612329ea72a49ca3d684a6d7bd5a39
+#!RemoteAsset:  sha256:7e68840a07ba64cbb97c4ce9af2e4652b4c2f39428ea8eea544a8e05e38eca2d
 Source2:        https://maven.aliyun.com/repository/central/org/springframework/spring-core/%{version}/spring-core-%{version}.pom
-#!RemoteAsset:  sha256:f32fb5f9263b0528a42db2be16baa3b90a029f5228ed6908be89bfd192cdda00
+#!RemoteAsset:  sha256:974d07652a39c5aa036b91c6d5ff28919e68ecdf44215abd23e477cac5c9d6e9
 Source3:        https://maven.aliyun.com/repository/central/org/springframework/spring-beans/%{version}/spring-beans-%{version}.pom
-#!RemoteAsset:  sha256:9e3a70db59876f4a9ecbab2ad0d0e9134f8d5c6142bef3cbdd230297cb0fa6b4
+#!RemoteAsset:  sha256:68da6e682a1f3b2a5162253025f4a564f71c76d1b5d451ab3f1edffee8abc630
 Source4:        https://maven.aliyun.com/repository/central/org/springframework/spring-expression/%{version}/spring-expression-%{version}.pom
-#!RemoteAsset:  sha256:1da598bd0a6d11ccf28d1b12d9048da4aa9120b9d57712a5b3c8c4ce227c188e
+#!RemoteAsset:  sha256:ea0a14f5edcc85bbb20e5caa54126cdde78d41fb328d75241a9233c46799ac82
 Source5:        https://maven.aliyun.com/repository/central/org/springframework/spring-instrument/%{version}/spring-instrument-%{version}.pom
-#!RemoteAsset:  sha256:5d080736fe72afae8e18235497b0d9e677faa9b861ce078c5733ba392e004fe9
+#!RemoteAsset:  sha256:faf7d046e80950c2e54efb8cd505a33dc0642c03c7d0d1a0385a25350537217f
 Source6:        https://maven.aliyun.com/repository/central/org/springframework/spring-aop/%{version}/spring-aop-%{version}.pom
-#!RemoteAsset:  sha256:9c15dd7c333758953af93c08e64e12737ad64981d95e8859c36f4f782859c122
+#!RemoteAsset:  sha256:0fb1c7119049fc3163f2a639bca1cc7685fba0ce1aee3c10c7e20a895629ce74
 Source7:        https://maven.aliyun.com/repository/central/org/springframework/spring-context/%{version}/spring-context-%{version}.pom
-#!RemoteAsset:  sha256:0da6fcaa13446a654d2f019a63c086f3910d8aab7c386199205e4c6ce41f70f7
+#!RemoteAsset:  sha256:e08db68d6e222c6fba1e39c6266e03466573862748ec6801d4322f449fe26b65
 Source8:        https://maven.aliyun.com/repository/central/org/springframework/spring-tx/%{version}/spring-tx-%{version}.pom
-#!RemoteAsset:  sha256:e5942329bc1b838fcf92541d247c02184ae138823aacde73e1fd85d7885ded00
+#!RemoteAsset:  sha256:adc99a03ae50248f1cd9ba52b3785544ed63bd4b2834538c29e9e19c3161fb9e
 Source9:        https://maven.aliyun.com/repository/central/org/springframework/spring-jdbc/%{version}/spring-jdbc-%{version}.pom
-#!RemoteAsset:  sha256:53ae9390a3b6985efd18d401ca3f3cac5b00c110dee36f3442a286286864ea86
+#!RemoteAsset:  sha256:285f9b75886521a7831a257d643648884bb9bb72550da44408998343dd340120
 Source10:       https://maven.aliyun.com/repository/central/org/springframework/spring-context-support/%{version}/spring-context-support-%{version}.pom
-#!RemoteAsset:  sha256:c50a9f8226bc232cceada35182df9dd659f98e117e556e5afca00748ef68dec7
+#!RemoteAsset:  sha256:300de140ca9cab55611fa791aaf6ed63bf914f5459e27e89435db6dfb91c7192
 Source11:       https://maven.aliyun.com/repository/central/org/springframework/spring-r2dbc/%{version}/spring-r2dbc-%{version}.pom
-#!RemoteAsset:  sha256:8897c742a4a0eacc2f36b30d9921dad849db01c9df844b4943f98d07d25850de
+#!RemoteAsset:  sha256:d220adbff081765e1b306a3c9f68247cebe09427c6edf0d0acd81a1ee578082d
 Source12:       https://maven.aliyun.com/repository/central/org/springframework/spring-context-indexer/%{version}/spring-context-indexer-%{version}.pom
 %if %{with bootstrap}
 # This compiler is a build tool only. Use the packaged Kotlin libraries.
@@ -130,7 +130,6 @@ transaction management. The database modules support JDBC and R2DBC.
 
 %prep
 %autosetup -p1
-sed -i 's/${version}/%{version}/g;s/${copyright}/2026/g' framework-docs/src/docs/dist/notice.txt
 %if %{with bootstrap}
 unzip -q %{SOURCE50} 'kotlinc/lib/*'
 %endif
@@ -175,6 +174,8 @@ cat > pom.xml <<'EOF'
 EOF
 %mvn_package :spring-framework-reactor __noinstall
 for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,context-support,r2dbc,context-indexer}; do
+    mkdir -p "$module/src/main/resources/META-INF"
+    cp -p LICENSE NOTICE "$module/src/main/resources/META-INF/"
     %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin "$module" "
         <configuration>
             <archive>
@@ -417,7 +418,7 @@ ln -s ../apache-commons-logging/commons-logging.jar \
 
 %files -f .mfiles
 %doc README.md
-%license framework-docs/src/docs/dist/license.txt framework-docs/src/docs/dist/notice.txt
+%license LICENSE NOTICE
 %{_javadir}/%{name}/spring-jcl.jar
 
 %changelog
