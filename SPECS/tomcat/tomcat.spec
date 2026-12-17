@@ -30,9 +30,11 @@ BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bndlib)
 BuildRequires:  mvn(commons-daemon:commons-daemon)
 BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.eclipse.jdt:ecj)
+BuildRequires:  mvn(org.osgi:org.osgi.dto)
 BuildRequires:  mvn(org.osgi:org.osgi.framework)
 BuildRequires:  mvn(org.osgi:org.osgi.resource)
 BuildRequires:  mvn(org.osgi:org.osgi.service.log)
+BuildRequires:  mvn(org.osgi:org.osgi.service.repository)
 BuildRequires:  mvn(org.osgi:org.osgi.util.function)
 BuildRequires:  mvn(org.osgi:org.osgi.util.promise)
 BuildRequires:  mvn(org.osgi:org.osgi.util.tracker)
@@ -94,7 +96,8 @@ sed -i 's/@MAVEN.DEPLOY.VERSION@/%{version}/g' res/maven/*.pom
 bnd=$(xmvn-resolve biz.aQute.bnd:biz.aQute.bndlib)
 bndcp=$(xmvn-resolve -c biz.aQute.bnd:biz.aQute.bnd.ant biz.aQute.bnd:aQute.libg \
     biz.aQute.bnd:biz.aQute.bnd.util biz.aQute.bnd:biz.aQute.bndlib org.slf4j:slf4j-api \
-    org.osgi:org.osgi.framework org.osgi:org.osgi.resource org.osgi:org.osgi.service.log \
+    org.osgi:org.osgi.dto org.osgi:org.osgi.framework org.osgi:org.osgi.resource \
+    org.osgi:org.osgi.service.log org.osgi:org.osgi.service.repository \
     org.osgi:org.osgi.util.function org.osgi:org.osgi.util.promise org.osgi:org.osgi.util.tracker)
 ecj=$(xmvn-resolve org.eclipse.jdt:ecj)
 daemon=$(xmvn-resolve commons-daemon:commons-daemon)
