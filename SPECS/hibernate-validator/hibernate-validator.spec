@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hibernate-validator
-Version:        9.1.0.Final
+Version:        9.2.0.Final
 Release:        %autorelease
 Summary:        Jakarta Validation reference implementation
 License:        Apache-2.0
 URL:            https://github.com/hibernate/hibernate-validator
 VCS:            git:https://github.com/hibernate/hibernate-validator.git
-#!RemoteAsset:  sha256:2f1f012d73dd9ce40b1093ab2cb0e6509b420a5cb6cc900fcb0b7be9ac8e76c3
+#!RemoteAsset:  sha256:5884aeacb6e71295eb12fb612b68c68bc17e544fe85acfca81505ca07aab97d4
 Source0:        https://codeload.github.com/hibernate/hibernate-validator/tar.gz/refs/tags/%{version}#/hibernate-validator-%{version}.tar.gz
-#!RemoteAsset:  sha256:d574b6f75c04e544b1bf760070c2efb839dfb9f63448d375f59fdd07e40ce094
+#!RemoteAsset:  sha256:99b6292e577bb5101f7325ba6dcfcf58d22b70bb86eebd789463e501bb3e43a1
 Source1:        https://maven.aliyun.com/repository/central/org/hibernate/validator/hibernate-validator/%{version}/hibernate-validator-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
