@@ -175,7 +175,7 @@ for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,conte
         <configuration>
             <archive>
                 <manifestEntries>
-                    <Automatic-Module-Name>${module/-/.}</Automatic-Module-Name>
+                    <Automatic-Module-Name>${module//-/.}</Automatic-Module-Name>
                     <Implementation-Title>$module</Implementation-Title>
                     <Implementation-Version>%{version}</Implementation-Version>
                 </manifestEntries>
