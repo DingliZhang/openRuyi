@@ -1,0 +1,21 @@
+From 8da8451fe1a888420d55b310a792e1f7707a7353 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Sun, 13 Dec 2026 11:07:25 +0800
+Subject: [PATCH] Keep template lookup from observing a partially loaded group
+
+Upstream: https://github.com/antlr/stringtemplate4/tree/ST4-4.3.4
+Status: Downstream fix for TestGroups.testGroupStringMultipleThreads
+
+STGroupString and STGroupFile hold the group monitor while loading. A
+template enters the synchronized map before its default argument templates
+are initialized. Acquire the same group monitor for the map lookup so
+concurrent readers wait until loading finishes. Recursive lookup from the
+loader remains reentrant.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/stringtemplate4-ST4-4.3.4/src/org/stringtemplate/v4/STGroup.java
++++ b/stringtemplate4-ST4-4.3.4/src/org/stringtemplate/v4/STGroup.java
+@@ -347 +347 @@
+-    public CompiledST rawGetTemplate(String name) { return templates.get(name); }
++    public synchronized CompiledST rawGetTemplate(String name) { return templates.get(name); }
