@@ -29,7 +29,7 @@ BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bnd.util)
 BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bndlib)
 BuildRequires:  mvn(commons-daemon:commons-daemon)
 BuildRequires:  mvn(org.apache.ant:ant)
-BuildRequires:  mvn(org.eclipse.jdt:ecj)
+BuildRequires:  mvn(org.eclipse.jdt:ecj) >= 3.46.0
 BuildRequires:  mvn(org.osgi:org.osgi.dto)
 BuildRequires:  mvn(org.osgi:org.osgi.framework)
 BuildRequires:  mvn(org.osgi:org.osgi.resource)
@@ -43,7 +43,7 @@ BuildRequires:  systemd-rpm-macros
 BuildRequires:  tomcat-jakartaee-migration
 Requires:       java-headless
 Requires:       mvn(commons-daemon:commons-daemon)
-Requires:       mvn(org.eclipse.jdt:ecj)
+Requires:       mvn(org.eclipse.jdt:ecj) >= 3.46.0
 Requires:       tomcat-jakartaee-migration
 Requires:       %{name}-lib = %{version}-%{release}
 
@@ -115,7 +115,7 @@ ln -sf "$migration" "lib/${migration##*/}"
 cd ../..
 
 # Keep the Java EE Jasper coordinates used by Jetty and HBase unversioned.
-%mvn_compat_version 'org.apache.tomcat:*' 11
+%mvn_compat_version 'org.apache.tomcat:*' 11 %{version}
 %mvn_package 'org.apache.tomcat:*' lib
 %mvn_package 'org.apache.tomcat.embed:*' embed
 %mvn_artifact -Dtype=pom res/maven/tomcat.pom
@@ -144,16 +144,20 @@ home=%{buildroot}%{home_dir}
 base=%{buildroot}%{base_dir}
 install -d "$home" "$base" %{buildroot}%{_sysconfdir} %{buildroot}%{_localstatedir}/log/tomcat
 cp -a output/build/bin output/build/lib "$home/"
+for jar in "$home"/bin/commons-daemon.jar "$home"/lib/{ecj,jakartaee-migration-shaded}.jar; do
+    target=$(readlink "$jar")
+    ln -srf "%{buildroot}$target" "$jar"
+done
 cp -a output/build/webapps "$base/"
 cp -a output/build/conf %{buildroot}%{_sysconfdir}/tomcat
 rm "$home"/bin/*.bat
 while read -r file artifact; do
     target="%{_javadir}/%{name}/$artifact-11.jar"
     test -f "%{buildroot}$target"
-    ln -sf "$target" "$home/$file"
+    ln -srf "%{buildroot}$target" "$home/$file"
 done < server-jars
-ln -s %{_sysconfdir}/tomcat "$base/conf"
-ln -s %{_localstatedir}/log/tomcat "$base/logs"
+ln -sr %{buildroot}%{_sysconfdir}/tomcat "$base/conf"
+ln -sr %{buildroot}%{_localstatedir}/log/tomcat "$base/logs"
 install -d "$base/temp" "$base/work"
 install -Dpm 0644 %{SOURCE1} %{buildroot}%{_unitdir}/tomcat.service
 install -Dpm 0644 %{SOURCE2} %{buildroot}%{_sysusersdir}/tomcat.conf
