@@ -1,0 +1,23 @@
+Subject: Take the stubbing snapshot while holding the lock used by writers
+Upstream: https://github.com/mockito/mockito/commit/96eb5e0cbff80a1545b1093db1baf4e33a2041e7
+Status: Backport of the snapshot fix from Mockito PR #2812, merged on 2022-12-15.
+Original-author: Andy Coates <8012398+big-andy-coates@users.noreply.github.com>
+Review: https://github.com/mockito/mockito/pull/2812
+
+Match the upstream getStubbingsAscending() implementation. The 4.11.0
+concurrent deep-stub test can otherwise fail during LinkedList.toArray().
+
+--- a/src/main/java/org/mockito/internal/stubbing/InvocationContainerImpl.java
++++ b/src/main/java/org/mockito/internal/stubbing/InvocationContainerImpl.java
+@@ -154,7 +154,10 @@
+      * Stubbings in ascending order, most recent last
+      */
+     public Collection<Stubbing> getStubbingsAscending() {
+-        List<Stubbing> result = new LinkedList<>(stubbed);
++        List<Stubbing> result;
++        synchronized (stubbed) {
++            result = new LinkedList<>(stubbed);
++        }
+         Collections.reverse(result);
+         return result;
+     }
