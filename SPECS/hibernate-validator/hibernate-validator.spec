@@ -43,7 +43,7 @@ rules on Java objects. The engine targets Jakarta Validation 3.1.
 
 %prep
 %autosetup -n hibernate-validator-%{version}
-mv engine/src .
+cp -a engine/src/main/. src/main/
 cp -p %{SOURCE1} pom.xml
 # Include the schemas used to validate XML configuration and mapping files.
 cp -p src/main/xsd/*.xsd license.txt src/main/resources/META-INF/
