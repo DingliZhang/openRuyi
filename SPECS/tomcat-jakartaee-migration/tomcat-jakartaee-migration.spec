@@ -30,6 +30,7 @@ BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache:apache:pom:40)
 BuildRequires:  mvn(org.eclipse.platform:org.eclipse.osgi)
+Requires:       javapackages-tools
 
 %description
 The Apache Tomcat migration tool converts Java EE 8 applications to
@@ -48,7 +49,6 @@ library for automatic conversion during deployment in Tomcat.
 
 # Tomcat loads the relocated library outside application class loaders.
 %mvn_package :jakartaee-migration:jar:shaded: __default
-%mvn_file :jakartaee-migration:jar:shaded: %{name}/jakartaee-migration-shaded
 
 %install -a
 %jpackage_script org.apache.tomcat.jakartaee.MigrationCLI "" "" %{name}/jakartaee-migration-shaded jakartaee-migration
