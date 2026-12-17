@@ -22,6 +22,7 @@ BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(jakarta.enterprise:jakarta.enterprise.cdi-api)
 BuildRequires:  mvn(jakarta.transaction:jakarta.transaction-api:2)
 
 %description
@@ -35,6 +36,8 @@ cp -p api/pom.xml .
 mv api/src .
 %pom_xpath_remove '/pom:project/pom:build|/pom:project/pom:parent'
 %pom_change_dep jakarta.transaction:jakarta.transaction-api ::2
+# The Jakarta Transactions module requires jakarta.cdi transitively.
+%pom_add_dep jakarta.enterprise:jakarta.enterprise.cdi-api:any:provided
 
 %files -f .mfiles
 %doc README.md
