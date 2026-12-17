@@ -43,6 +43,8 @@ rules on Java objects. The engine targets Jakarta Validation 3.1.
 
 %prep
 %autosetup -n hibernate-validator-%{version}
+# Develocity publishes build scans outside the offline build environment.
+rm .mvn/extensions.xml
 cp -a engine/src/main/. src/main/
 cp -p %{SOURCE1} pom.xml
 # Include the schemas used to validate XML configuration and mapping files.
