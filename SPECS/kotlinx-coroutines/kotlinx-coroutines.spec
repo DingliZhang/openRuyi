@@ -8,26 +8,26 @@
 %global kotlin_version 2.3.0
 
 Name:           kotlinx-coroutines
-Version:        1.10.2
+Version:        1.11.0
 Release:        %autorelease
 Summary:        Kotlin coroutines and JVM reactive streams integration
 License:        Apache-2.0
 URL:            https://github.com/Kotlin/kotlinx.coroutines
 VCS:            git:https://github.com/Kotlin/kotlinx.coroutines.git
-#!RemoteAsset:  sha256:7479100ad1178d90bfbc4fa10837c64442a505ebee80c7a41d63134ef9323360
+#!RemoteAsset:  sha256:ce94c8f20541ffdd90d764dd3a377cb3f90c62dc862ef68d13269c51319e824a
 Source0:        https://codeload.github.com/Kotlin/kotlinx.coroutines/tar.gz/refs/tags/%{version}#/kotlinx.coroutines-%{version}.tar.gz
 %if %{with bootstrap}
 # Keep the bootstrap compiler private to the build directory.
 #!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
 Source1:        https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
 %endif
-#!RemoteAsset:  sha256:faf0c6538e53ddc0499a63664d8e763c216580b2e18e722ccbdf1b431a6afe26
+#!RemoteAsset:  sha256:f65860bce58a2bfadf05fdc516d38333421f0e387fef87e24449c0394c80d254
 Source2:        https://maven.aliyun.com/repository/central/org/jetbrains/kotlinx/kotlinx-coroutines-bom/%{version}/kotlinx-coroutines-bom-%{version}.pom
-#!RemoteAsset:  sha256:658f576b96c832e7382406adb197d64d8e2e97de10e96dfa3700decfa2a60def
+#!RemoteAsset:  sha256:dd54b97aa3fab91fc24f5df2916c22be9429a339d2f45b7ff092332f6c19dc39
 Source3:        https://maven.aliyun.com/repository/central/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/%{version}/kotlinx-coroutines-core-jvm-%{version}.pom
-#!RemoteAsset:  sha256:2bbd780a9ad4551b44318ef36b923d55bb3d64bbd34d9dffafb60c6fb84c940d
+#!RemoteAsset:  sha256:b831d1f42224be92f4a80c6dcfd1000de99e7e0b777471f727e4af8a1a86c45b
 Source4:        https://maven.aliyun.com/repository/central/org/jetbrains/kotlinx/kotlinx-coroutines-reactive/%{version}/kotlinx-coroutines-reactive-%{version}.pom
-#!RemoteAsset:  sha256:f241f0f67ba3a46d6ae3b697d1ab7fa5c689966c5fe3f0999c7d1fb3504e2e27
+#!RemoteAsset:  sha256:ed9f709b215a243b79b5af493a6aa166085ab1bf5f7422b50928a4af47bd6b4a
 Source5:        https://maven.aliyun.com/repository/central/org/jetbrains/kotlinx/kotlinx-coroutines-reactor/%{version}/kotlinx-coroutines-reactor-%{version}.pom
 BuildArch:      noarch
 
@@ -72,7 +72,7 @@ compiler=(java -Xmx3g -XX:ActiveProcessorCount=4 -cp "$base/kotlinc/lib/*"
 %else
 compiler=(kotlinc)
 %endif
-compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.1)
+compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.2)
 classpath=$(xmvn-resolve -c org.jetbrains.kotlin:kotlin-stdlib org.jetbrains:annotations \
     org.jetbrains.kotlinx:atomicfu-jvm org.codehaus.mojo:animal-sniffer-annotations)
 options=(
@@ -108,7 +108,13 @@ classpath="$classpath:$base/core.jar:$(xmvn-resolve -c org.reactivestreams:react
 for name in kotlinx-coroutines-reactive kotlinx-coroutines-reactor; do
     pushd reactive/"$name"
     find src -name '*.kt' | sort > jvm.sources
-    "${compiler[@]}" "${options[@]}" -module-name "$name" -classpath "$classpath" @jvm.sources -d "$base/$name.jar"
+    # Upstream compiles against Reactor 3.4 without null-marked generics.
+    # Report the new Reactor annotations only when compiling this adapter.
+    flags=()
+    if test "$name" = kotlinx-coroutines-reactor; then
+        flags+=(-Xjspecify-annotations=warn)
+    fi
+    "${compiler[@]}" "${options[@]}" "${flags[@]}" -module-name "$name" -classpath "$classpath" @jvm.sources -d "$base/$name.jar"
     if test -d resources; then
         jar uf "$base/$name.jar" -C resources .
     fi
