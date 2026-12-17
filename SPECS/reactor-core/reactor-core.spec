@@ -27,12 +27,14 @@ BuildOption(build):  -Dmaven.compiler.release=17
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(io.micrometer:context-propagation)
 BuildRequires:  mvn(io.micrometer:micrometer-core)
 BuildRequires:  mvn(io.projectreactor.tools:blockhound)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.reactivestreams:reactive-streams)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.jspecify:jspecify)
 
 %description
@@ -48,6 +50,8 @@ cp -a reactor-core/src/main/java11/. reactor-core/src/main/java/
 
 cp -p %{SOURCE1} reactor-core/pom.xml
 # Preserve the Gradle compileOnly dependencies used by the Java sources.
+%pom_add_dep com.google.code.findbugs:jsr305:any:provided reactor-core
+%pom_add_dep org.slf4j:slf4j-api:any:provided reactor-core
 %pom_add_dep io.micrometer:context-propagation:any:provided reactor-core
 %pom_add_dep io.micrometer:micrometer-core:any:provided reactor-core
 %pom_add_dep io.projectreactor.tools:blockhound:any:provided reactor-core
