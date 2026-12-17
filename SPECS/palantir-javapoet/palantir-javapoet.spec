@@ -18,6 +18,7 @@ Source1:        https://maven.aliyun.com/repository/central/com/palantir/javapoe
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=17
 
