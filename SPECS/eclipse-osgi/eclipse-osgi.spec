@@ -16,7 +16,7 @@ VCS:            git:https://github.com/eclipse-equinox/equinox.git
 #!RemoteAsset:  sha256:4a99e47ebb2ed92c2227ccc466ed1e73c23fe4ace367b9a5c1248cc18bddd9e5
 Source0:        https://codeload.github.com/eclipse-equinox/equinox/tar.gz/refs/tags/%{tag}#/equinox-%{tag}.tar.gz
 #!RemoteAsset:  sha256:43ebea3d3b7a25ed93f4581a8eaca142dea2c4428e8ccb4c45f8d02a2268c85a
-Source1:        https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.osgi/%{version}/org.eclipse.osgi-%{version}.pom
+Source1:        https://maven.aliyun.com/repository/central/org/eclipse/platform/org.eclipse.osgi/%{version}/org.eclipse.osgi-%{version}.pom
 BuildArch:      noarch
 
 BuildRequires:  java-devel
