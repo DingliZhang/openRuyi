@@ -5,19 +5,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           spring-ldap
-Version:        4.2.0
+Version:        4.2.1
 Release:        %autorelease
 Summary:        Spring LDAP, LDIF parsing and object directory mapping
 License:        Apache-2.0
 URL:            https://github.com/spring-projects/spring-ldap
 VCS:            git:https://github.com/spring-projects/spring-ldap.git
-#!RemoteAsset:  sha256:183bf7b15bae051f2cc7a5530d96458af050f6b5cb1bda94061a4c7bc9ad678d
+#!RemoteAsset:  sha256:eb323e86120c28d98ea0e32bf3165a8478b0417449c543fe08348d4ebc529460
 Source0:        https://codeload.github.com/spring-projects/spring-ldap/tar.gz/refs/tags/%{version}#/spring-ldap-%{version}.tar.gz
-#!RemoteAsset:  sha256:2d09662ffdc46eeb1cc17feefc695562380997a1366b37004549bedc77f6be92
+#!RemoteAsset:  sha256:bbbbce70db8b0164c57ea6f2ca02a173a0b8cc921fff99a58b44b8e9476c6328
 Source1:        https://maven.aliyun.com/repository/central/org/springframework/ldap/spring-ldap-core/%{version}/spring-ldap-core-%{version}.pom
-#!RemoteAsset:  sha256:b4d5d94ad9cf2ef8dd55ffa4e68db69f1f2d1c1edab0318daeff0a6ba144a815
+#!RemoteAsset:  sha256:913a6b437bda0bd35f8ec98ef32f2810d2233a917ecb4c06282bf2cefdc82d5c
 Source2:        https://maven.aliyun.com/repository/central/org/springframework/ldap/spring-ldap-ldif-core/%{version}/spring-ldap-ldif-core-%{version}.pom
-#!RemoteAsset:  sha256:6359263727e92a3afbcb5d0d6ebb40f37cb2c4f2b23563e4010402a32f957dd6
+#!RemoteAsset:  sha256:be4ecc10b0537e1b3ecb54611d47fd64229af7382915937ff551fb0d371f4580
 Source3:        https://maven.aliyun.com/repository/central/org/springframework/ldap/spring-ldap-odm/%{version}/spring-ldap-odm-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
