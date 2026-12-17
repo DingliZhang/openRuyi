@@ -105,7 +105,7 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-io:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util:12)
 BuildRequires:  mvn(org.freemarker:freemarker)
 BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
-BuildRequires:  mvn(org.hibernate.validator:hibernate-validator:9)
+BuildRequires:  mvn(org.hibernate.validator:hibernate-validator:9) >= 9.2
 BuildRequires:  mvn(org.hsqldb:hsqldb)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-reflect)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib)
