@@ -1,75 +1,65 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hibernate-validator
-Version:        6.2.5.Final
+Version:        9.1.0.Final
 Release:        %autorelease
-Summary:        Reference implementation of Bean Validation 2.0
+Summary:        Jakarta Validation reference implementation
 License:        Apache-2.0
 URL:            https://github.com/hibernate/hibernate-validator
 VCS:            git:https://github.com/hibernate/hibernate-validator.git
-#!RemoteAsset:  sha256:f9284f435c815b9bcd6cc385b77781a9fa190b736b0719f62e6dbcbde7271b1d
+#!RemoteAsset:  sha256:2f1f012d73dd9ce40b1093ab2cb0e6509b420a5cb6cc900fcb0b7be9ac8e76c3
 Source0:        https://codeload.github.com/hibernate/hibernate-validator/tar.gz/refs/tags/%{version}#/hibernate-validator-%{version}.tar.gz
+#!RemoteAsset:  sha256:d574b6f75c04e544b1bf760070c2efb839dfb9f63448d375f59fdd07e40ce094
+Source1:        https://maven.aliyun.com/repository/central/org/hibernate/validator/hibernate-validator/%{version}/hibernate-validator-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -DskipTests
-BuildOption(build):  -Dmaven.test.skip=true
-BuildOption(build):  -pl
-BuildOption(build):  :hibernate-validator-parent,:hibernate-validator
-BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -Dmaven.compiler.release=17
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml:classmate)
 BuildRequires:  mvn(com.thoughtworks.paranamer:paranamer)
-BuildRequires:  mvn(jakarta.el:jakarta.el-api:3)
-BuildRequires:  mvn(jakarta.persistence:jakarta.persistence-api)
-BuildRequires:  mvn(jakarta.validation:jakarta.validation-api)
+BuildRequires:  mvn(jakarta.el:jakarta.el-api)
+BuildRequires:  mvn(jakarta.persistence:jakarta.persistence-api:3)
+BuildRequires:  mvn(jakarta.validation:jakarta.validation-api:3)
 BuildRequires:  mvn(javax.money:money-api)
 BuildRequires:  mvn(joda-time:joda-time)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper-el)
-BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging-annotations)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging-processor)
 BuildRequires:  mvn(org.openjfx:javafx-base)
 
 %description
-Hibernate Validator checks Java object constraints both through
-annotations and XML mappings. This release implements the javax.validation
-namespace of the Bean Validation API.
+Hibernate Validator checks annotations, XML constraints and programmatic
+rules on Java objects. The engine targets Jakarta Validation 3.1.
 
 %prep
 %autosetup -n hibernate-validator-%{version}
-
-# Arquillian only manages dependencies of the container test suite.
-%pom_xpath_remove "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:artifactId='arquillian-bom']"
-# Build the engine with the Java EE-compatible Expression Language API
-# and the implementation from Tomcat.
-%pom_change_dep org.glassfish:jakarta.el org.apache.tomcat:tomcat-jasper-el:any engine
-%pom_add_dep jakarta.el:jakarta.el-api:3:provided engine
-%pom_add_plugin :maven-compiler-plugin engine '
+mv engine/src .
+cp -p %{SOURCE1} pom.xml
+# Include the schemas used to validate XML configuration and mapping files.
+cp -p src/main/xsd/*.xsd license.txt src/main/resources/META-INF/
+%pom_add_dep org.jboss.logging:jboss-logging-processor:any:provided
+%pom_add_plugin :maven-compiler-plugin . '
     <configuration>
-      <annotationProcessors>
-        <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
-      </annotationProcessors>
+        <annotationProcessors>
+            <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
+        </annotationProcessors>
     </configuration>'
-%pom_remove_plugin :maven-enforcer-plugin
-%pom_remove_plugin :license-maven-plugin
-%pom_remove_plugin :maven-checkstyle-plugin engine
-%pom_remove_plugin :forbiddenapis engine
-%pom_remove_plugin :japicmp-maven-plugin engine
-%pom_remove_plugin :maven-surefire-report-plugin engine
+# The javax.validation consumers still use the unqualified coordinate.
+%mvn_compat_version org.hibernate.validator:hibernate-validator 9 %{version}
 
 %files -f .mfiles
 %doc README.md
-%license license.txt copyright.txt
+%license license.txt
 
 %changelog
 %autochangelog
