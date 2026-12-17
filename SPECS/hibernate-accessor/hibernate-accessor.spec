@@ -72,7 +72,6 @@ EOF
     hibernate-accessor hibernate-accessor-asm hibernate-accessor-bytebuddy
 %pom_add_dep io.smallrye.classfile:jdk-classfile-backport:any:provided hibernate-accessor
 %pom_add_dep org.jboss.logging:jboss-logging-annotations:any:provided hibernate-accessor
-%pom_add_dep org.jboss.logging:jboss-logging-processor:any:provided hibernate-accessor
 
 # Reproduce the two source transformations in the upstream Gradle modules.
 cd hibernate-accessor
@@ -81,7 +80,7 @@ cp -a src/classfile/java src/main/java24
 find src/main/java24 -name '*.java' -exec sed -i 's/io\.smallrye\.classfile/java.lang.classfile/g' {} +
 cd ..
 cp -a hibernate-accessor-asm/src/shared/java/. hibernate-accessor-asm/src/main/java/
-for source in $(find hibernate-accessor-asm/src/shared/java -name '*.java'); do
+while IFS= read -r source; do
     target=$(echo "$source" | sed -E 's/-asm\/src\/shared/-bytebuddy\/src\/main/;s,/accessor/asm/,/accessor/bytebuddy/,;s/Asm([A-Z])/ByteBuddy\1/g')
     mkdir -p "$(dirname "$target")"
     sed -E -e 's/org\.objectweb\.asm/net.bytebuddy.jar.asm/g' \
@@ -89,10 +88,17 @@ for source in $(find hibernate-accessor-asm/src/shared/java -name '*.java'); do
         -e 's/org\.hibernate\.accessor\.asm/org.hibernate.accessor.bytebuddy/g' \
         -e 's/Asm([A-Z])/ByteBuddy\1/g' \
         -e "s/standalone ASM/ByteBuddy's shaded ASM/g;s/ ASM / ByteBuddy /g" "$source" > "$target"
-done
+done < <(find hibernate-accessor-asm/src/shared/java -name '*.java')
 
 %pom_add_plugin :maven-compiler-plugin hibernate-accessor '
     <configuration>
+        <annotationProcessorPaths>
+            <path>
+                <groupId>org.jboss.logging</groupId>
+                <artifactId>jboss-logging-processor</artifactId>
+                <version>any</version>
+            </path>
+        </annotationProcessorPaths>
         <annotationProcessors>
             <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
         </annotationProcessors>
