@@ -38,6 +38,8 @@ Source9:        https://maven.aliyun.com/repository/central/org/springframework/
 Source10:       https://maven.aliyun.com/repository/central/org/springframework/spring-context-support/%{version}/spring-context-support-%{version}.pom
 #!RemoteAsset:  sha256:c50a9f8226bc232cceada35182df9dd659f98e117e556e5afca00748ef68dec7
 Source11:       https://maven.aliyun.com/repository/central/org/springframework/spring-r2dbc/%{version}/spring-r2dbc-%{version}.pom
+#!RemoteAsset:  sha256:8897c742a4a0eacc2f36b30d9921dad849db01c9df844b4943f98d07d25850de
+Source12:       https://maven.aliyun.com/repository/central/org/springframework/spring-context-indexer/%{version}/spring-context-indexer-%{version}.pom
 %if %{with bootstrap}
 # This compiler is a build tool only. Use the packaged Kotlin libraries.
 #!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
@@ -147,6 +149,7 @@ cp -p %{SOURCE8} spring-tx/pom.xml
 cp -p %{SOURCE9} spring-jdbc/pom.xml
 cp -p %{SOURCE10} spring-context-support/pom.xml
 cp -p %{SOURCE11} spring-r2dbc/pom.xml
+cp -p %{SOURCE12} spring-context-indexer/pom.xml
 cat > pom.xml <<'EOF'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
@@ -166,11 +169,12 @@ cat > pom.xml <<'EOF'
     <module>spring-jdbc</module>
     <module>spring-context-support</module>
     <module>spring-r2dbc</module>
+    <module>spring-context-indexer</module>
   </modules>
 </project>
 EOF
 %mvn_package :spring-framework-reactor __noinstall
-for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,context-support,r2dbc}; do
+for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,context-support,r2dbc,context-indexer}; do
     %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin "$module" "
         <configuration>
             <archive>
