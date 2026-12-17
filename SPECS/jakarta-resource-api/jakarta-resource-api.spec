@@ -38,6 +38,8 @@ mv api/src .
 %pom_xpath_remove '/pom:project/pom:build|/pom:project/pom:parent'
 %pom_change_dep jakarta.annotation:jakarta.annotation-api ::3
 %pom_change_dep jakarta.transaction:jakarta.transaction-api ::2
+# EclipseLink still uses the unqualified Java EE coordinate.
+%mvn_compat_version jakarta.resource:jakarta.resource-api 2 %{version}
 
 %files -f .mfiles
 %doc README.md
