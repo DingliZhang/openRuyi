@@ -405,9 +405,16 @@ xmvn --offline --batch-mode -f repack/pom.xml -Dmaven.test.skip=true package
     jar xf ../../../../repack/target/spring-repack-%{version}.jar org/springframework
 )
 
+%install -a
+# The shipped Hive launcher links to the old Spring JCL path. Spring 7 uses
+# Apache Commons Logging directly. Preserve that path without a Maven alias.
+ln -s ../apache-commons-logging/commons-logging.jar \
+    %{buildroot}%{_javadir}/%{name}/spring-jcl.jar
+
 %files -f .mfiles
 %doc README.md
 %license framework-docs/src/docs/dist/license.txt framework-docs/src/docs/dist/notice.txt
+%{_javadir}/%{name}/spring-jcl.jar
 
 %changelog
 %autochangelog
