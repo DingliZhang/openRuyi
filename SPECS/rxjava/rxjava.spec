@@ -1,43 +1,39 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           rxjava
-Version:        1.3.8
+Version:        3.1.12
 Release:        %autorelease
-Summary:        Reactive extensions for the Java virtual machine
+Summary:        Reactive extensions for Java
 License:        Apache-2.0
 URL:            https://github.com/ReactiveX/RxJava
 VCS:            git:https://github.com/ReactiveX/RxJava.git
-#!RemoteAsset:  sha256:7737f75ee0df9e150c6fe1cf68d669ad25e4217811f3c065632599096e7d5506
-Source0:        https://codeload.github.com/ReactiveX/RxJava/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:96fdaec881d636743b667d1974ad3fddd384137b3c7038f28f9720c16216002e
-Source1:        https://maven.aliyun.com/repository/central/io/reactivex/rxjava/%{version}/rxjava-%{version}.pom
+#!RemoteAsset:  sha256:19198fdd0fc24a5c8ccf127f53f3ee98c8f50065042c4666c98e8f8ae5c9dbb1
+Source0:        https://codeload.github.com/ReactiveX/RxJava/tar.gz/refs/tags/v%{version}#/RxJava-%{version}.tar.gz
+#!RemoteAsset:  sha256:72126bafb80a12c7b558524d091923e69612383c4741acb7e00c35c9b0546b34
+Source1:        https://maven.aliyun.com/repository/central/io/reactivex/rxjava3/rxjava/%{version}/rxjava-%{version}.pom
 BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.reactivestreams:reactive-streams)
 
 %description
-RxJava provides Observable, Single and Completable types for composing
-asynchronous and event-based programs on the Java virtual machine.
+RxJava provides asynchronous event processing with observables and
+backpressure-aware streams. This release exposes the io.reactivex.rxjava3
+API.
 
 %prep
 %autosetup -n RxJava-%{version}
-# Resolve the wildcard explicitly with current javac.
-sed -i "s/return from(future).subscribeOn(scheduler);/return Single.<T>from(future).subscribeOn(scheduler);/" src/main/java/rx/Single.java
-
-%build
-mkdir classes
-find src/main/java -name '*.java' | sort > sources
-# RxJava uses sun.misc.Unsafe on JDKs that provide it.
-javac -encoding UTF-8 -source 8 -target 8 -d classes @sources
-jar --create --file rxjava.jar -C classes .
-%mvn_artifact %{SOURCE1} rxjava.jar
-
-%install
-%mvn_install
+cp -p %{SOURCE1} pom.xml
 
 %files -f .mfiles
 %doc README.md
