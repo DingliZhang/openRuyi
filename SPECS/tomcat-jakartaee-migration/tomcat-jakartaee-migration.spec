@@ -38,9 +38,13 @@ library for automatic conversion during deployment in Tomcat.
 
 %prep
 %autosetup -n jakartaee-migration-%{version}
-# RPM handles the distribution archive. Test fixtures are not installed.
+# Skip upstream release archives, documentation and test reports.
 %pom_remove_plugin :maven-assembly-plugin
 %pom_remove_plugin :maven-antrun-plugin
+%pom_remove_plugin :maven-javadoc-plugin
+%pom_remove_plugin :maven-source-plugin
+%pom_remove_plugin :jacoco-maven-plugin
+%pom_remove_plugin :maven-checkstyle-plugin
 
 # Tomcat loads the relocated library outside application class loaders.
 %mvn_package :jakartaee-migration:jar:shaded: __default
