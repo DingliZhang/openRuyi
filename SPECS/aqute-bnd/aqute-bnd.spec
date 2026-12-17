@@ -6,6 +6,7 @@
 
 %global libg aQute.libg
 %global bndutil biz.aQute.bnd.util
+%global bndant biz.aQute.bnd.ant
 %global bndlib biz.aQute.bndlib
 %global repository biz.aQute.repository
 %global resolver biz.aQute.resolve
@@ -47,6 +48,8 @@ Source22:       %{mavenlib}.mf
 #!RemoteAsset:  sha256:8a025f6346b492612c77b774df258aba208b7ce756c948fdabff37408cdd2f69
 Source24:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/bnd-maven-plugin/%{version}/bnd-maven-plugin-%{version}.pom
 Source25:       bnd-maven-plugin.mf
+#!RemoteAsset:  sha256:0d5b9a4cbe7a4623734a645acdc835dc225574b123bfc20807c555f5f9a60d95
+Source26:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndant}/%{version}/%{bndant}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -57,6 +60,7 @@ BuildOption(build):  -Dmaven.compiler.release=8
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.resolver)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
@@ -116,6 +120,13 @@ Summary:        Utility library used by Bnd
 %description -n aqute-bndlib-util
 Common utility classes shared by the Bnd tools.
 
+%package -n aqute-bnd-ant
+Summary:        Apache Ant tasks for Bnd
+
+%description -n aqute-bnd-ant
+The Bnd tasks for Apache Ant analyze Java classes and create OSGi
+bundle manifests as part of an Ant build.
+
 %package -n bnd-maven-plugin
 Summary:        Maven plugin for producing OSGi bundle artifacts
 
@@ -136,6 +147,7 @@ resolution, and Maven integration.
 install -d upstream
 tar -xf %{SOURCE0} -C upstream --strip-components=1 \
     bnd-%{version}/LICENSE \
+    bnd-%{version}/%{bndant}/src \
     bnd-%{version}/%{bndlib}/img \
     bnd-%{version}/%{bndlib}/readme.md \
     bnd-%{version}/biz.aQute.bnd.annotation/src \
@@ -167,6 +179,15 @@ for module in %{libg} %{bndutil} %{bndlib} %{repository} %{resolver} %{mavenlib}
             done
         done
 done
+
+install -d %{bndant}/src/main/resources
+cp -a upstream/%{bndant}/src %{bndant}/src/main/java
+cp -p %{SOURCE26} %{bndant}/pom.xml
+(
+    cd upstream/%{bndant}/src
+    find . -type f ! -name '*.java' -exec cp --parents -t ../../../%{bndant}/src/main/resources {} +
+)
+%pom_add_dep biz.aQute.bnd:%{libg}:%{version} %{bndant}
 
 install -d bnd-maven-plugin/src/main
 cp -a upstream/maven/bnd-maven-plugin/src/main/java bnd-maven-plugin/src/main/
@@ -231,6 +252,8 @@ install -Dpm 0644 %{SOURCE4} bnd-maven-plugin/src/main/resources/META-INF/plexus
 
 cp -p %{SOURCE3} pom.xml
 %mvn_package :bnd-reactor __noinstall
+%mvn_package :%{bndant} ant
+%mvn_file :%{bndant} aqute-bnd-ant/%{bndant}
 %mvn_package :%{libg} libg
 %mvn_package :%{bndutil} util
 %mvn_package :%{bndlib} bndlib
@@ -252,6 +275,9 @@ done
 %license upstream/LICENSE
 
 %files -n aqute-bndlib-util -f .mfiles-util
+%license upstream/LICENSE
+
+%files -n aqute-bnd-ant -f .mfiles-ant
 %license upstream/LICENSE
 
 %files -n bnd-maven-plugin -f .mfiles-plugin

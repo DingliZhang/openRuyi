@@ -18,6 +18,7 @@
     <module>biz.aQute.repository</module>
     <module>biz.aQute.resolve</module>
     <module>biz.aQute.bnd.maven</module>
+    <module>biz.aQute.bnd.ant</module>
     <module>bnd-maven-plugin</module>
   </modules>
 </project>
