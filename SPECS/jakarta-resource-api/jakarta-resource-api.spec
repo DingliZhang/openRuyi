@@ -5,40 +5,39 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jakarta-resource-api
-Version:        1.7.4
+Version:        2.1.0
 Release:        %autorelease
-Summary:        Jakarta Connectors API for Java EE
+Summary:        Jakarta Connectors API
 License:        EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0
 URL:            https://github.com/jakartaee/connectors
 VCS:            git:https://github.com/jakartaee/connectors.git
-#!RemoteAsset:  sha256:de1a40b6a4dadfea0f9e9ba42b4cf0876d5ba011970b5f75cf4efad083678dfa
-Source0:        https://codeload.github.com/jakartaee/connectors/tar.gz/refs/tags/%{version}#/connectors-%{version}.tar.gz
+#!RemoteAsset:  sha256:fe1127dae40bc68794fc295bdd37a0447ae00865974946067d955a489a3e550c
+Source0:        https://codeload.github.com/jakartaee/connectors/tar.gz/refs/tags/%{version}-RELEASE#/connectors-%{version}-RELEASE.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -f
-BuildOption(build):  api/pom.xml
+BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(jakarta.transaction:jakarta.transaction-api)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.5)
-BuildRequires:  mvn(org.glassfish.build:spec-version-maven-plugin)
+BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api:3)
+BuildRequires:  mvn(jakarta.enterprise:jakarta.enterprise.cdi-api)
+BuildRequires:  mvn(jakarta.transaction:jakarta.transaction-api:2)
 
 %description
-The Java Connector Architecture defines the javax.resource contracts
-between application servers and enterprise resource adapters.
+Jakarta Connectors defines the service contracts that connect application
+servers to enterprise information systems.
 
 %prep
-%autosetup -n connectors-%{version}
-%pom_remove_plugin :maven-javadoc-plugin api
-
-%pom_xpath_set pom:configuration/pom:source 8 api
-%pom_xpath_set pom:configuration/pom:target 8 api
+%autosetup -n connectors-%{version}-RELEASE
+# Build the API separately from the specification, TCK and release tooling.
+cp -p api/pom.xml .
+mv api/src .
+%pom_xpath_remove '/pom:project/pom:build|/pom:project/pom:parent'
+%pom_change_dep jakarta.annotation:jakarta.annotation-api ::3
+%pom_change_dep jakarta.transaction:jakarta.transaction-api ::2
 
 %files -f .mfiles
 %doc README.md
