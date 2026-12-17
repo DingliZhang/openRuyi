@@ -22,6 +22,8 @@ BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(io.smallrye:smallrye-build-parent:pom:)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
+# The SmallRye parent configures this processor for the compiler plugin.
+BuildRequires:  mvn(org.jboss.logging:jboss-logging-processor)
 
 %description
 This library lets applications on Java 17 read, generate and transform
