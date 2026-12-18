@@ -40,7 +40,7 @@ and command-line conversion tools.
 %pom_disable_module batik-all
 %pom_xpath_remove "pom:modules/pom:module[starts-with(.,'batik-test')]"
 %pom_xpath_remove -r "pom:dependency[pom:scope='test']"
-%pom_xpath_remove -r "/pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-jar-plugin']|/pom:project/pom:profiles"
+%pom_xpath_remove -r "/pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-jar-plugin' and pom:artifactId!='maven-compiler-plugin']|/pom:project/pom:profiles"
 # Install the public libraries with the upstream license notices.
 for module in batik-*/src/main; do
     test "$module" != batik-shared-resources/src/main || continue
