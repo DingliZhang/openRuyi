@@ -23,7 +23,10 @@ BuildRequires:  java-devel
 BuildRequires:  javacc
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-logging:commons-logging)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-el-api)
 BuildRequires:  mvn(jakarta.el:jakarta.el-api:3)
+BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api:3)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-servlet-api)
 BuildRequires:  mvn(javax.servlet.jsp:javax.servlet.jsp-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(jaxen:jaxen)
@@ -45,6 +48,26 @@ cp -p %{SOURCE1} pom.xml
 sed -i 's/@VERSION@/%{version}/' pom.xml
 cp -a freemarker-core/src/main src/
 cp -a freemarker-javax-servlet/src/main/java/. src/main/java/
+
+# Apply the Jakarta source mappings from build.gradle.kts to a separate
+# copy, keeping the original Java EE servlet and JSP integration intact.
+fm=src/main/java/freemarker
+jakarta=$fm/ext/jakarta
+mkdir -p "$jakarta"
+cp -a "$fm"/ext/{jsp,servlet} "$jakarta/"
+cp -p "$fm/cache/WebappTemplateLoader.java" "$jakarta/servlet/"
+find "$jakarta" -name '*.java' -exec sed -i \
+    -e 's/freemarker\.ext\.jsp/freemarker.ext.jakarta.jsp/g' \
+    -e 's/freemarker\.ext\.servlet/freemarker.ext.jakarta.servlet/g' \
+    -e 's|freemarker/ext/jsp|freemarker/ext/jakarta/jsp|g' \
+    -e 's|freemarker/ext/servlet|freemarker/ext/jakarta/servlet|g' \
+    -e 's/package freemarker\.cache/package freemarker.ext.jakarta.servlet/' \
+    -e 's/freemarker\.cache\.WebappTemplateLoader/freemarker.ext.jakarta.servlet.WebappTemplateLoader/g' \
+    -e 's/javax\.servlet/jakarta.servlet/g' -e 's/javax\.el/jakarta.el/g' \
+    -e 's|http://java.sun.com/jsp/jstl/core|jakarta.tags.core|g' \
+    -e 's|http://java.sun.com/jsp/jstl/functions|jakarta.tags.functions|g' \
+    -e '/^\/\/ #if jakarta/,/^\/\/ #endif jakarta/s|^//import |import |' {} +
+
 cp -a src/main/resource-templates/. src/main/resources/
 cp -a src/dist/jar/. src/main/resources/
 cp -p NOTICE src/main/resources/META-INF/
@@ -74,6 +97,9 @@ for dep in commons-logging:commons-logging javax.servlet:javax.servlet-api \
     %pom_add_dep "$dep::provided"
 done
 %pom_add_dep jakarta.el:jakarta.el-api:3:provided
+%pom_add_dep org.apache.tomcat:tomcat-el-api:any:provided
+%pom_add_dep org.apache.tomcat:tomcat-servlet-api:any:provided
+%pom_add_dep jakarta.servlet.jsp:jakarta.servlet.jsp-api:3:provided
 
 %files -f .mfiles
 %doc README.md
