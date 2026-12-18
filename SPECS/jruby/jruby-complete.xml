@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors -->
+<!-- SPDX-License-Identifier: MulanPSL-2.0 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.jruby</groupId>
+    <artifactId>jruby-parent</artifactId>
+    <version>@VERSION@</version>
+  </parent>
+  <artifactId>jruby-complete</artifactId>
+  <name>JRuby Complete</name>
+  <packaging>bundle</packaging>
+  <dependencies>
+    <dependency>
+      <groupId>org.jruby</groupId>
+      <artifactId>jruby-core</artifactId>
+      <version>${project.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.jruby</groupId>
+      <artifactId>jruby-stdlib</artifactId>
+      <version>${project.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.felix</groupId>
+        <artifactId>maven-bundle-plugin</artifactId>
+        <extensions>true</extensions>
+        <configuration>
+          <instructions combine.self="override">
+            <Main-Class>org.jruby.Main</Main-Class>
+            <Automatic-Module-Name>org.jruby.complete</Automatic-Module-Name>
+            <Bundle-Description>JRuby core and standard library</Bundle-Description>
+            <Bundle-SymbolicName>org.jruby.jruby</Bundle-SymbolicName>
+            <Bundle-Name>JRuby ${project.version} OSGi bundle</Bundle-Name>
+            <Export-Package>org.jruby.*;version=${project.version}</Export-Package>
+            <Import-Package>!org.jruby.*,*;resolution:=optional</Import-Package>
+            <DynamicImport-Package>javax.*</DynamicImport-Package>
+            <Embed-Dependency>jruby-core|jruby-stdlib;scope=provided;inline=true</Embed-Dependency>
+            <Class-Path>file:@JFFI@</Class-Path>
+          </instructions>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
