@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: com.codahale.metrics.annotation
+Bundle-Description: Annotations for other Dropwizard Metrics modules
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.html
+Bundle-ManifestVersion: 2
+Bundle-Name: Annotations for Metrics
+Bundle-SymbolicName: io.dropwizard.metrics.annotation
+Bundle-Version: 4.2.37
+Export-Package: com.codahale.metrics.annotation;version="4.2.37"
+Implementation-Title: Annotations for Metrics
+Implementation-Version: 4.2.37
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
