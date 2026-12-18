@@ -19,6 +19,10 @@ Source1:        https://maven.aliyun.com/repository/central/io/micrometer/microm
 Source2:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-observation/%{version}/micrometer-observation-%{version}.pom
 #!RemoteAsset:  sha256:65ac1214eba3f94f8ecb3648818d0451c5352ac21387b0e0859338e56cbd1084
 Source3:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-core/%{version}/micrometer-core-%{version}.pom
+#!RemoteAsset:  sha256:7f8868a7c788ac3e81157911d3a529d3b06a30e7820f9d6cc6573a3b0fb74fba
+Source4:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-jakarta9/%{version}/micrometer-jakarta9-%{version}.pom
+#!RemoteAsset:  sha256:310146ab73a54ee81527e3d6b968fdb9e97fdddcd2c5f5f46621f032385f7d52
+Source5:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-bom/%{version}/micrometer-bom-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -33,6 +37,8 @@ BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(io.micrometer:context-propagation)
+BuildRequires:  mvn(jakarta.jms:jakarta.jms-api:3)
+BuildRequires:  mvn(jakarta.mail:jakarta.mail-api)
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(javax.cache:cache-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
@@ -52,6 +58,9 @@ propagation, aspects and JVM, cache, servlet and Dropwizard support.
 cp -p %{SOURCE1} micrometer-commons/pom.xml
 cp -p %{SOURCE2} micrometer-observation/pom.xml
 cp -p %{SOURCE3} micrometer-core/pom.xml
+cp -p %{SOURCE4} micrometer-jakarta9/pom.xml
+mkdir -p micrometer-bom
+cp -p %{SOURCE5} micrometer-bom/pom.xml
 cat > pom.xml <<'EOF'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
@@ -63,6 +72,8 @@ cat > pom.xml <<'EOF'
     <module>micrometer-commons</module>
     <module>micrometer-observation</module>
     <module>micrometer-core</module>
+    <module>micrometer-jakarta9</module>
+    <module>micrometer-bom</module>
   </modules>
 </project>
 EOF
@@ -76,7 +87,8 @@ rm -r "$core"/instrument/binder/{grpc,httpcomponents,hystrix,jersey,jetty,jpa,ka
 rm "$core"/instrument/binder/db/{JooqExecuteListener,MetricsDSLContext}.java
 rm "$core"/instrument/binder/cache/{EhCache2Metrics,HazelcastCacheMetrics,HazelcastIMapAdapter}.java
 
-%pom_xpath_remove -r "pom:dependency[pom:optional='true' and not(pom:artifactId='aspectjrt' or pom:artifactId='context-propagation' or pom:artifactId='jsr305' or pom:artifactId='metrics-core' or pom:artifactId='guava' or pom:artifactId='caffeine' or pom:artifactId='cache-api' or pom:artifactId='jakarta.servlet-api')]"
+%pom_xpath_remove -r "pom:dependency[pom:optional='true' and not(pom:artifactId='aspectjrt' or pom:artifactId='context-propagation' or pom:artifactId='jsr305' or pom:artifactId='metrics-core' or pom:artifactId='guava' or pom:artifactId='caffeine' or pom:artifactId='cache-api' or pom:artifactId='jakarta.servlet-api' or pom:artifactId='jakarta.jms-api' or pom:artifactId='jakarta.mail-api')]"
+%pom_change_dep jakarta.jms:jakarta.jms-api ::3 micrometer-jakarta9
 %pom_add_dep org.latencyutils:LatencyUtils:any:provided micrometer-core
 %pom_add_dep javax.servlet:javax.servlet-api:any:provided micrometer-core
 %pom_add_dep org.slf4j:slf4j-api:any:provided micrometer-commons micrometer-core
