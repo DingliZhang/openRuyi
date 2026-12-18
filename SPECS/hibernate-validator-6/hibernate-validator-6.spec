@@ -33,7 +33,7 @@ BuildRequires:  mvn(jakarta.validation:jakarta.validation-api)
 BuildRequires:  mvn(javax.money:money-api)
 BuildRequires:  mvn(joda-time:joda-time)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper-el)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper-el:9)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging-annotations)
@@ -52,7 +52,7 @@ namespace of the Bean Validation API.
 %pom_xpath_remove "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:artifactId='arquillian-bom']"
 # Build the engine with the Java EE-compatible Expression Language API
 # and the implementation from Tomcat.
-%pom_change_dep org.glassfish:jakarta.el org.apache.tomcat:tomcat-jasper-el:any engine
+%pom_change_dep org.glassfish:jakarta.el org.apache.tomcat:tomcat-jasper-el:9 engine
 %pom_add_dep jakarta.el:jakarta.el-api:3:provided engine
 %pom_add_plugin :maven-compiler-plugin engine '
     <configuration>
