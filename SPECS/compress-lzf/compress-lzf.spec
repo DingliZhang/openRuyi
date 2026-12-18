@@ -22,7 +22,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml:oss-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  junit-bom
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.1)
 
 %description
 This library implements the LZF compression format, parallel LZF output
