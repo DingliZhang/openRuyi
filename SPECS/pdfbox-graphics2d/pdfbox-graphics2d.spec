@@ -30,7 +30,7 @@ shapes and images to PDFBox documents.
 
 %prep
 %autosetup -n pdfbox-graphics2d-pdfboxgraphics2d-parent-%{version}
-%pom_xpath_remove -r '/pom:project/pom:build|/pom:project/pom:profiles'
+%pom_xpath_remove -r "/pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-jar-plugin']|/pom:project/pom:profiles"
 %pom_xpath_remove -r "pom:dependency[pom:scope='test']"
 
 %files -f .mfiles
