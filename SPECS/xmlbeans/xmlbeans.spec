@@ -13,7 +13,7 @@ Summary:        Java bindings and compiler for XML Schema
 License:        Apache-2.0
 URL:            https://xmlbeans.apache.org/
 VCS:            git:https://github.com/apache/poi-xmlbeans.git
-%global tag REL_%{gsub %{version} [.] _}
+%global tag REL_5_3_0
 #!RemoteAsset:  sha256:48c544312b0a001281f265fe93ac8486f4bc9f0def687dbf3286b26ab3bb1027
 Source0:        https://codeload.github.com/apache/poi-xmlbeans/tar.gz/refs/tags/%{tag}#/%{name}-%{version}.tar.gz
 %if %{with bootstrap}
