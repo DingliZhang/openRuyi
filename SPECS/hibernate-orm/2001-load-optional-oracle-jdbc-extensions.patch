@@ -1,0 +1,191 @@
+From 6376fb5ad2f763448ee4aa8ca73213a1b05ccc68 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Fri, 18 Dec 2026 09:29:46 +0800
+Subject: [PATCH] Load the Oracle JDBC and OSON integrations at runtime
+
+Upstream: https://github.com/hibernate/hibernate-orm/tree/7.4.18
+Status: Downstream, for builds without the proprietary Oracle JDBC SDK.
+
+Use the existing reflective timestamp conversion and obtain the driver
+connection through Hibernate's class loader. Check for the optional
+Oracle binary JSON codecs before selecting them. Without those codecs
+the dialect continues to use its standard JSON and JDBC bindings.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+diff --git a/hibernate-core/src/main/java/org/hibernate/dialect/OracleDialect.java b/hibernate-core/src/main/java/org/hibernate/dialect/OracleDialect.java
+--- a/hibernate-core/src/main/java/org/hibernate/dialect/OracleDialect.java
++++ b/hibernate-core/src/main/java/org/hibernate/dialect/OracleDialect.java
+@@ -1040,8 +1040,8 @@
+ 			final boolean osonDisabled = getBoolean( ORACLE_OSON_DISABLED, configurationService.getSettings() );
+ 			if ( !osonDisabled && OracleJdbcHelper.isOsonAvailable( serviceRegistry ) ) {
+ 				// We must check that that extension is available and actually used.
+-				typeContributions.contributeJdbcType( OracleOsonJdbcType.INSTANCE );
+-				typeContributions.contributeJdbcTypeConstructor( OracleOsonArrayJdbcTypeConstructor.INSTANCE );
++				typeContributions.contributeJdbcType( OracleJdbcHelper.getOsonJdbcType( serviceRegistry ) );
++				typeContributions.contributeJdbcTypeConstructor( OracleJdbcHelper.getOsonArrayJdbcTypeConstructor( serviceRegistry ) );
+ 
+ 				DIALECT_LOGGER.log( Logger.Level.DEBUG, "Oracle OSON extension enabled" );
+ 			}
+diff --git a/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleArrayJdbcType.java b/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleArrayJdbcType.java
+--- a/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleArrayJdbcType.java
++++ b/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleArrayJdbcType.java
+@@ -13,6 +13,7 @@
+ import java.util.Objects;
+ 
+ import org.hibernate.HibernateException;
++import org.hibernate.boot.registry.classloading.spi.ClassLoaderService;
+ import org.hibernate.boot.model.relational.Database;
+ import org.hibernate.dialect.Dialect;
+ import org.hibernate.engine.jdbc.Size;
+@@ -35,7 +36,6 @@
+ import org.hibernate.type.descriptor.jdbc.StructuredJdbcType;
+ import org.hibernate.type.internal.BasicTypeImpl;
+ 
+-import oracle.jdbc.OracleConnection;
+ import org.hibernate.type.spi.TypeConfiguration;
+ 
+ import static java.sql.Types.ARRAY;
+@@ -122,11 +122,13 @@
+ 			final var elementBinder = getElementJdbcType().getBinder( pluralJavaType.getElementJavaType() );
+ 			final var objects = convertToArray( this, elementBinder, pluralJavaType, value, options );
+ 			final String arrayTypeName = typeName( options );
+-			final var oracleConnection =
+-					options.getSession().getJdbcCoordinator().getLogicalConnection().getPhysicalConnection()
+-							.unwrap( OracleConnection.class );
++			final var driver = options.getSessionFactory().getServiceRegistry()
++					.requireService( ClassLoaderService.class ).classForName( "oracle.jdbc.OracleConnection" );
++			final var connection = options.getSession().getJdbcCoordinator()
++					.getLogicalConnection().getPhysicalConnection().unwrap( driver );
+ 			try {
+-				return oracleConnection.createOracleArray( arrayTypeName, objects );
++				return (java.sql.Array) driver.getMethod( "createOracleArray", String.class, Object.class )
++						.invoke( connection, arrayTypeName, objects );
+ 			}
+ 			catch (Exception e) {
+ 				throw new HibernateException( "Couldn't create a java.sql.Array", e );
+diff --git a/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleJdbcHelper.java b/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleJdbcHelper.java
+--- a/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleJdbcHelper.java
++++ b/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleJdbcHelper.java
+@@ -35,10 +35,30 @@
+ 		final ClassLoaderService classLoaderService = serviceRegistry.requireService( ClassLoaderService.class );
+ 		try {
+ 			classLoaderService.classForName( "oracle.jdbc.provider.oson.OsonFactory" );
++			classLoaderService.classForName( "org.hibernate.dialect.OracleOsonJdbcType" );
++			classLoaderService.classForName( "org.hibernate.dialect.OracleOsonArrayJdbcTypeConstructor" );
+ 			return true;
+ 		}
+ 		catch (ClassLoadingException ex) {
+ 			return false;
++		}
++	}
++
++	public static JdbcType getOsonJdbcType(ServiceRegistry registry) {
++		return instance( registry, "org.hibernate.dialect.OracleOsonJdbcType", JdbcType.class );
++	}
++
++	public static JdbcTypeConstructor getOsonArrayJdbcTypeConstructor(ServiceRegistry registry) {
++		return instance( registry, "org.hibernate.dialect.OracleOsonArrayJdbcTypeConstructor", JdbcTypeConstructor.class );
++	}
++
++	private static <T> T instance(ServiceRegistry registry, String name, Class<T> type) {
++		final var service = registry.requireService( ClassLoaderService.class );
++		try {
++			return type.cast( service.classForName( name ).getField( "INSTANCE" ).get( null ) );
++		}
++		catch (ReflectiveOperationException ex) {
++			throw new HibernateError( "Could not load " + name, ex );
+ 		}
+ 	}
+ 
+diff --git a/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleStructJdbcType.java b/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleStructJdbcType.java
+--- a/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleStructJdbcType.java
++++ b/hibernate-core/src/main/java/org/hibernate/dialect/type/OracleStructJdbcType.java
+@@ -4,14 +4,11 @@
+  */
+ package org.hibernate.dialect.type;
+ 
+-import org.hibernate.HibernateException;
+ import org.hibernate.boot.model.naming.Identifier;
+ import org.hibernate.metamodel.mapping.EmbeddableMappingType;
+ import org.hibernate.metamodel.spi.RuntimeModelCreationContext;
+ import org.hibernate.type.descriptor.WrapperOptions;
+ import org.hibernate.type.descriptor.jdbc.AggregateJdbcType;
+-
+-import oracle.sql.TIMESTAMPTZ;
+ 
+ /**
+  * @author Christian Beikov
+@@ -45,17 +42,8 @@
+ 
+ 	@Override
+ 	protected Object transformRawJdbcValue(Object rawJdbcValue, WrapperOptions options) {
+-		if ( rawJdbcValue.getClass() == TIMESTAMPTZ.class ) {
+-			try {
+-				return ( (TIMESTAMPTZ) rawJdbcValue ).offsetDateTimeValue(
+-						options.getSession().getJdbcCoordinator().getLogicalConnection().getPhysicalConnection()
+-				);
+-			}
+-			catch (Exception e) {
+-				throw new HibernateException( "Could not transform the raw jdbc value", e );
+-			}
+-		}
+-		return rawJdbcValue;
++		return ( (OracleReflectionStructJdbcType) OracleReflectionStructJdbcType.INSTANCE )
++				.transformRawJdbcValue( rawJdbcValue, options );
+ 	}
+ 
+ }
+diff --git a/hibernate-core/src/main/java/org/hibernate/type/format/JsonValueJDBCTypeAdapterFactory.java b/hibernate-core/src/main/java/org/hibernate/type/format/JsonValueJDBCTypeAdapterFactory.java
+--- a/hibernate-core/src/main/java/org/hibernate/type/format/JsonValueJDBCTypeAdapterFactory.java
++++ b/hibernate-core/src/main/java/org/hibernate/type/format/JsonValueJDBCTypeAdapterFactory.java
+@@ -22,7 +22,7 @@
+ 		if (reader instanceof StringJsonDocumentReader) {
+ 			return new StringJsonValueJDBCTypeAdapter( returnEmbeddable );
+ 		}
+-		if (reader instanceof OsonDocumentReader ) {
++		if ( "org.hibernate.type.format.OsonDocumentReader".equals( reader.getClass().getName() ) ) {
+ 			return new OsonValueJDBCTypeAdapter( );
+ 		}
+ 
+diff --git a/hibernate-core/src/main/java/org/hibernate/type/format/jackson/JacksonIntegration.java b/hibernate-core/src/main/java/org/hibernate/type/format/jackson/JacksonIntegration.java
+--- a/hibernate-core/src/main/java/org/hibernate/type/format/jackson/JacksonIntegration.java
++++ b/hibernate-core/src/main/java/org/hibernate/type/format/jackson/JacksonIntegration.java
+@@ -53,7 +53,8 @@
+ 	 */
+ 	private static boolean ableToLoadJacksonOSONFactory() {
+ 		return ableToLoadJacksonJSONMapper() &&
+-			canLoad( "oracle.jdbc.provider.oson.OsonFactory" );
++			canLoad( "oracle.jdbc.provider.oson.OsonFactory" ) &&
++			canLoad( "org.hibernate.dialect.OracleOsonJdbcType" );
+ 	}
+ 
+ 	public static @Nullable FormatMapper getXMLJacksonFormatMapperOrNull(FormatMapperCreationContext creationContext) {
+diff --git a/hibernate-core/src/main/java/org/hibernate/type/format/jackson/JacksonOsonFormatMapper.java b/hibernate-core/src/main/java/org/hibernate/type/format/jackson/JacksonOsonFormatMapper.java
+--- a/hibernate-core/src/main/java/org/hibernate/type/format/jackson/JacksonOsonFormatMapper.java
++++ b/hibernate-core/src/main/java/org/hibernate/type/format/jackson/JacksonOsonFormatMapper.java
+@@ -10,7 +10,8 @@
+ import com.fasterxml.jackson.databind.Module;
+ import com.fasterxml.jackson.databind.ObjectMapper;
+ import com.fasterxml.jackson.databind.SerializationFeature;
+-import oracle.jdbc.provider.oson.OsonModule;
++import org.hibernate.HibernateException;
++import org.hibernate.internal.util.ReflectHelper;
+ import org.hibernate.type.descriptor.WrapperOptions;
+ import org.hibernate.type.descriptor.java.JavaType;
+ import org.hibernate.type.format.AbstractJsonFormatMapper;
+@@ -53,7 +54,13 @@
+ 	}
+ 
+ 	public JacksonOsonFormatMapper(ObjectMapper objectMapper) {
+-		objectMapper.registerModule( new OsonModule() );
++		try {
++			final var module = ReflectHelper.classForName( "oracle.jdbc.provider.oson.OsonModule", getClass() );
++			objectMapper.registerModule( module.asSubclass( Module.class ).getConstructor().newInstance() );
++		}
++		catch (ReflectiveOperationException ex) {
++			throw new HibernateException( "Could not instantiate the Oracle OSON Jackson module", ex );
++		}
+ 		objectMapper.disable( SerializationFeature.WRITE_DATES_AS_TIMESTAMPS );
+ 		this.objectMapper = objectMapper;
+ 	}
