@@ -36,6 +36,12 @@ interfaces used by existing Jakarta Servlet applications.
 %autosetup -n pages-%{version}-RELEASE
 %pom_xpath_remove '/pom:project/pom:build|/pom:project/pom:parent' api
 %pom_change_dep jakarta.servlet:jakarta.servlet-api org.apache.tomcat:tomcat-servlet-api:any api
+# EL 6 removed ELResolver.getFeatureDescriptors. Keep the JSP 3.1
+# methods available for callers compiled against the earlier API.
+sed -i '/@Deprecated(forRemoval = true, since = "JSP 3.1")/{
+    n
+    /@Override/d
+}' api/src/main/java/jakarta/servlet/jsp/el/{ImplicitObject,ScopedAttribute}ELResolver.java
 %mvn_compat_version jakarta.servlet.jsp:jakarta.servlet.jsp-api 3 %{version}
 
 %files -f .mfiles
