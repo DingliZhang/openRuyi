@@ -1,0 +1,25 @@
+From fe298233a4f5067b0a64dd3c377c89f1cabdbd6f Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 15 Dec 2026 08:00:43 +0800
+Subject: [PATCH] Follow the JDK logging handler's null-record behavior
+
+Upstream: https://github.com/javaee/javamail/tree/JAVAMAIL-1_6_2
+Status: Compatibility change for the logging API used by MailHandlerTest.
+
+Match java.util.logging.Handler.isLoggable on supported OpenJDK releases.
+MailHandlerTest.testIsLoggable compares this behavior to MemoryHandler.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/mail/src/main/java/com/sun/mail/util/logging/MailHandler.java
++++ b/mail/src/main/java/com/sun/mail/util/logging/MailHandler.java
+@@ -595,6 +595,9 @@
+     @Override
+     public boolean isLoggable(final LogRecord record) {
+         int levelValue = getLevel().intValue();
++        if (record == null) {
++            return false;
++        }
+         if (record.getLevel().intValue() < levelValue || levelValue == offValue) {
+             return false;
+         }
