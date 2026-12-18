@@ -77,11 +77,11 @@ BuildRequires:  mvn(org.javassist:javassist)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 # The Jetty 12 modules share several artifact IDs with the Jetty 9 module.
+BuildRequires:  mvn(org.eclipse.jetty.ee:jetty-ee-webapp)
 BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-nested)
 BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-security)
 BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-servlet)
 BuildRequires:  mvn(org.eclipse.jetty.ee8:jetty-ee8-webapp)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-ee)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-io:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-jmx:12)
@@ -173,6 +173,11 @@ done
 # Use the source-built Netty JNI artifact for the OBS worker architecture.
 %pom_xpath_inject "pom:dependencies/pom:dependency[pom:artifactId='netty-tcnative-boringssl-static']" \
     '<classifier>linux-%{_target_cpu}</classifier><exclusions><exclusion><groupId>io.netty</groupId><artifactId>netty-tcnative-boringssl-static</artifactId></exclusion></exclusions>' hbase-shaded-netty-tcnative
+
+# Jetty 12.1 moved WebAppClassLoading to the EE web application module.
+%pom_xpath_set pom:properties/pom:jetty-12-plus.version 12
+%pom_change_dep org.eclipse.jetty:jetty-ee org.eclipse.jetty.ee:jetty-ee-webapp:any \
+    hbase-shaded-jetty-12-plus-core hbase-shaded-jetty-12-plus-ee8
 
 %build -p
 %mvn_package ':hbase-shaded-jetty-12-plus-*' jetty12
