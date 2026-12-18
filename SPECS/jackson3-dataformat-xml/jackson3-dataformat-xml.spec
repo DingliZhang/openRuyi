@@ -29,6 +29,7 @@ BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(tools.jackson.core:jackson-core)
 BuildRequires:  mvn(tools.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
 
 %description
