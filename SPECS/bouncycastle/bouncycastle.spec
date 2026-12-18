@@ -28,8 +28,10 @@ Source4:        https://maven.aliyun.com/repository/central/org/bouncycastle/bcp
 Source5:        https://maven.aliyun.com/repository/central/org/bouncycastle/bctls-jdk18on/%{version}/bctls-jdk18on-%{version}.pom
 #!RemoteAsset:  sha256:f271c011fdb18ee742a2f6e7ce31288847f76f1d1bb6b33ffe23766740b6c393
 Source6:        https://maven.aliyun.com/repository/central/org/bouncycastle/bcmail-jdk18on/%{version}/bcmail-jdk18on-%{version}.pom
-Source7:        bouncycastle-reactor.pom
-Source8:        multi-release.xml
+#!RemoteAsset:  sha256:8e59315b4605def0d86b1fd02aa71ecf82086ba866067f17be90ed671720dedd
+Source7:        https://maven.aliyun.com/repository/central/org/bouncycastle/bc-jdk18on-bom/%{version}/bc-jdk18on-bom-%{version}.pom
+Source8:        bouncycastle-reactor.pom
+Source9:        multi-release.xml
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -82,8 +84,8 @@ This module provides Bouncy Castle's S/MIME support for JavaMail.
 %prep
 %autosetup -n bc-java-%{tag}
 find . -type f -name '*.jar' -delete
-cp -p %{SOURCE7} pom.xml
-cp -p %{SOURCE8} multi-release.xml
+cp -p %{SOURCE8} pom.xml
+cp -p %{SOURCE9} multi-release.xml
 # The provider includes the lightweight API and the versioned Pack class.
 cp -pr core/src/main/{java,jdk23} prov/src/main/
 cp -pr tls/src/main/jdk1.5/. tls/src/main/java/
@@ -95,6 +97,7 @@ cp -p %{SOURCE3} pkix/pom.xml
 cp -p %{SOURCE4} pg/pom.xml
 cp -p %{SOURCE5} tls/pom.xml
 cp -p %{SOURCE6} mail/pom.xml
+install -Dpm 0644 %{SOURCE7} bom/pom.xml
 
 %pom_add_dep com.sun.mail:javax.mail mail
 %pom_add_dep com.sun.activation:javax.activation mail

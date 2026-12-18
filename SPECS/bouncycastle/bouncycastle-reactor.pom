@@ -18,5 +18,6 @@
     <module>pg</module>
     <module>tls</module>
     <module>mail</module>
+    <module>bom</module>
   </modules>
 </project>
