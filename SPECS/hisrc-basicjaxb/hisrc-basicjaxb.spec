@@ -43,6 +43,11 @@ copying and simplified bindings for generated Java classes.
 %autosetup -p1
 %pom_disable_module shaded
 %pom_disable_module testing
+# Select the Jakarta and SLF4J generations with coinstalled compatibility APIs.
+%pom_xpath_set pom:properties/pom:activation-api.version 2
+%pom_xpath_set pom:properties/pom:jaxb-api.version 4
+%pom_xpath_set pom:properties/pom:jaxb-imp.version 4
+%pom_xpath_set pom:properties/pom:slf4j.version 2
 %pom_change_dep com.google.code.javaparser:javaparser com.github.javaparser:javaparser-core:any . plugins
 # Use Maven's normal jar lifecycle without release, site or diagram generation.
 %pom_xpath_remove pom:build . plugins runtime
