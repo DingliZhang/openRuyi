@@ -32,6 +32,7 @@ BuildOption(build):  --
 BuildOption(build):  -P!jacoco,!svn-buildnumber,!java-9-up
 BuildOption(build):  -Dmaven.compiler.release=8
 
+BuildRequires:  ecj-3.35
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
@@ -46,7 +47,6 @@ BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.eclipse.jdt:ecj)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(wsdl4j:wsdl4j)
@@ -78,9 +78,10 @@ find api8 -name '*.sig' -exec rename .sig .class {} +
 # A JDK signature has concrete method declarations without Code attributes.
 cp api8/java/lang/Exception.class src/test/resources/Exception.sig
 rm wsdl4j-1_5_3/src/javax/xml/namespace/QName.java
+# JustIce exercises Java 1.1 bytecode, which current ECJ no longer emits.
 for source in commons-lang-LANG_2_0/src/java wsdl4j-1_5_3/src; do
     dir=${source%%/src*}
-    java -cp "$(xmvn-resolve org.eclipse.jdt:ecj)" org.eclipse.jdt.internal.compiler.batch.Main \
+    ecj-3.35 \
         -1.3 -target 1.1 -inlineJSR -g:source,lines -nowarn -bootclasspath api8 -d "$dir/classes" "$source"
     jar cf "$dir.jar" -C "$dir/classes" .
 done
