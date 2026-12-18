@@ -40,6 +40,9 @@ sed -i '/^Created-By:/d' manifest.commons
 
 sed -i 's/\r$//' README.dom.txt README.sax.txt
 
+# This source archive includes the SVG, SMIL and DOM extension interfaces.
+%mvn_alias xml-apis:xml-apis xml-apis:xml-apis-ext
+
 %files -f .mfiles
 %doc README.dom.txt README.sax.txt
 %license LICENSE LICENSE.* NOTICE
