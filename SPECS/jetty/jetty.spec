@@ -4,25 +4,22 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global modifier_version 1.0.13
+%global modifier_version 1.0.15
 
 Name:           jetty
-Version:        12.0.32
+Version:        12.1.16
 Release:        %autorelease
-Summary:        Jetty 12 core server and EE8 servlet libraries
+Summary:        Jetty 12 HTTP, WebSocket and EE8 and EE11 servlet libraries
 License:        EPL-2.0 OR Apache-2.0
 URL:            https://jetty.org/
 VCS:            git:https://github.com/jetty/jetty.project.git
-#!RemoteAsset:  sha256:a6858ee7e8d11d0a3a09aa0b41cc5ed50fec0f468bf39fab88c559caa258eaae
+#!RemoteAsset:  sha256:bb65b9166e5bacbd7f2804ce8aa3f9b4c2493460c8762ece57a0eda2143bf2df
 Source0:        https://codeload.github.com/jetty/jetty.project/tar.gz/refs/tags/jetty-%{version}#/jetty.project-jetty-%{version}.tar.gz
-#!RemoteAsset:  sha256:8ecb27e70a3ee94ed1adfb8cc5a7a7481c3d3c75d43d4a041f41f208ad20f71f
+#!RemoteAsset:  sha256:1bae6777a607a4a84cde69c878fec1a2b31f9bd18dba12371a7e7574b3aa5281
 Source1:        https://codeload.github.com/jetty-project/jetty-modify-sources-maven-plugin/tar.gz/refs/tags/jetty-modify-sources-maven-plugin-%{modifier_version}#/jetty-modify-sources-maven-plugin-%{modifier_version}.tar.gz
 Source2:        reactor-pom.xml
 BuildArch:      noarch
 BuildSystem:    maven
-
-# Use the debug API common to SLF4J 1.7 and 2.x.
-Patch0:         2000-use-common-slf4j-api.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
@@ -31,8 +28,19 @@ BuildOption(build):  -Pci
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api:3)
+BuildRequires:  mvn(jakarta.el:jakarta.el-api)
+BuildRequires:  mvn(jakarta.enterprise:jakarta.enterprise.cdi-api)
+BuildRequires:  mvn(jakarta.enterprise:jakarta.enterprise.lang-model)
+BuildRequires:  mvn(jakarta.inject:jakarta.inject-api)
+BuildRequires:  mvn(jakarta.interceptor:jakarta.interceptor-api)
+BuildRequires:  mvn(jakarta.transaction:jakarta.transaction-api:2)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-servlet-api)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.ow2.asm:asm)
+BuildRequires:  mvn(org.ow2.asm:asm-bom:pom:)
+BuildRequires:  mvn(org.ow2.asm:asm-commons)
 BuildRequires:  mvn(org.slf4j:slf4j-api:2)
 
 # Generate Jetty 12 EE8 with the upstream Maven plugin and the Servlet 4 API.
@@ -47,22 +55,26 @@ BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.shared:maven-filtering)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-xml)
 BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 
 %description
-Jetty 12 provides an embeddable HTTP server and session management.
-The EE8 modules support applications that use the javax.servlet API.
+Jetty 12 provides embeddable HTTP and WebSocket servers and clients.
+The EE8 modules support the javax.servlet API and the EE11 modules
+provide integration with Jakarta Servlet 6.1.
 
 %prep
 %setup -q -c -a 1
 mv jetty.project-jetty-%{version} current
 mv jetty-modify-sources-maven-plugin-jetty-modify-sources-maven-plugin-%{modifier_version} modifier
 cp %{SOURCE2} pom.xml
-%patch -P 0 -p1
 
 # Jetty generates the EE8 javax.servlet sources from its EE9 modules.
 # Build its own source transformer first. The Hamcrest matchers are only
 # referenced from the integration tests.
+%pom_xpath_remove /pom:project/pom:parent modifier
+%pom_xpath_inject pom:properties '<maven.compiler.release>17</maven.compiler.release>' modifier
 %pom_remove_dep org.hamcrest:hamcrest modifier
 %pom_remove_plugin :maven-invoker-plugin modifier
 # JavaParser 3.28 has a separate visitor for traditional Javadoc comments.
@@ -75,17 +87,43 @@ sed -i 's/JavadocComment/TraditionalJavadocComment/g' modifier/src/main/java/org
   </executions>'
 
 pushd current
-core=(jetty-{ee,http,io,jmx,security,server,session,util,util-ajax,xml})
+core=(jetty-{alpn,annotations,client,compression,ee,http,io,jmx,jndi,plus,security,server,session,util,util-ajax,websocket,xml})
 ee8=(jetty-ee8-{nested,security,servlet,webapp})
-%pom_xpath_remove "pom:project/pom:modules/pom:module[.!='jetty-core' and .!='jetty-ee8']"
+ee11=(jetty-ee11-{annotations,plus,servlet,webapp,websocket})
+ws=(jetty-websocket-core-{client,common,server} jetty-websocket-jetty-{api,client,common,server})
+ee11ws=(jetty-ee11-websocket-{jetty-server,servlet})
+%pom_xpath_remove "pom:project/pom:modules/pom:module[.!='jetty-core' and .!='jetty-ee8' and .!='jetty-ee11']"
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${core[*]} ',concat(' ',.,' ')))]" jetty-core
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${ee8[*]} ',concat(' ',.,' ')))]" jetty-ee8
+%pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${ee11[*]} ',concat(' ',.,' ')))]" jetty-ee11
+%pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${ws[*]} ',concat(' ',.,' ')))]" jetty-core/jetty-websocket
+%pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${ee11ws[*]} ',concat(' ',.,' ')))]" jetty-ee11/jetty-ee11-websocket
+%pom_xpath_remove "pom:modules/pom:module[.!='jetty-alpn-client']" jetty-core/jetty-alpn
+%pom_xpath_remove "pom:modules/pom:module[.!='jetty-compression-common' and .!='jetty-compression-gzip']" jetty-core/jetty-compression
+%pom_disable_module jetty-ee-test-resources jetty-core/jetty-ee
 %pom_xpath_remove pom:build/pom:extensions
-# The selected core and EE8 libraries have no dependencies on these BOMs.
-%pom_xpath_remove "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:scope='import']"
+
+# Retain the ASM BOM for annotation scanning. Other BOMs select optional
+# integrations and test fixtures outside these server and client modules.
+%pom_xpath_remove -r "pom:dependency[pom:scope='test']"
+%pom_xpath_remove "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:scope='import' and pom:artifactId!='asm-bom']"
+%pom_remove_dep org.apache.directory.api:api-parent jetty-core/jetty-security
+%pom_xpath_set pom:properties/pom:slf4j.version 2
+
+# Resolve the EE APIs directly. The default Servlet API package is still
+# for Servlet 5, while Tomcat 11 exports the Jakarta Servlet 6.1 module.
+%pom_remove_dep jakarta.platform:jakarta.jakartaee-bom jetty-ee8 jetty-ee11
+%pom_change_dep -r jakarta.servlet:jakarta.servlet-api org.apache.tomcat:tomcat-servlet-api:any jetty-ee11
+%pom_change_dep jakarta.annotation:jakarta.annotation-api ::3 jetty-ee11/jetty-ee11-annotations
+%pom_change_dep jakarta.transaction:jakarta.transaction-api ::2 jetty-ee11/jetty-ee11-plus
+for dep in jakarta.el:jakarta.el-api jakarta.enterprise:jakarta.enterprise.cdi-api \
+           jakarta.enterprise:jakarta.enterprise.lang-model jakarta.inject:jakarta.inject-api \
+           jakarta.interceptor:jakarta.interceptor-api; do
+    %pom_change_dep "$dep" ::any jetty-ee11/jetty-ee11-plus
+done
+
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :maven-checkstyle-plugin
-%pom_remove_plugin :license-maven-plugin
 %pom_remove_plugin :spotless-maven-plugin
 %pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :maven-source-plugin
@@ -95,15 +133,19 @@ ee8=(jetty-ee8-{nested,security,servlet,webapp})
 %pom_remove_plugin :buildnumber-maven-plugin jetty-core/jetty-util
 # Configuration ZIPs are only used by the standalone Jetty distribution.
 %pom_remove_plugin :maven-assembly-plugin
-%pom_remove_plugin :maven-shade-plugin jetty-core/jetty-http
+%pom_remove_plugin :maven-shade-plugin jetty-core/jetty-http jetty-core/jetty-client
+%pom_remove_plugin :maven-dependency-plugin jetty-core/jetty-client
 # Maven still resolves the Surefire extension class path when tests are skipped.
 %pom_remove_plugin -r :maven-surefire-plugin
 %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" jetty-core/jetty-session
 # Use the commit recorded in the release archive and its modification time.
 timestamp=$(stat -c %%Y VERSION.txt)000
-%pom_xpath_inject pom:project/pom:properties "<buildNumber>f13f7f3ceda880938728d2378d201a661f2a9204</buildNumber><timestamp>$timestamp</timestamp>"
+%pom_xpath_inject pom:project/pom:properties "<buildNumber>dce2fbc10abcc2da9f2bbbe3cebbc319102b21a8</buildNumber><timestamp>$timestamp</timestamp>"
 %pom_remove_plugin :maven-remote-resources-plugin
-for dir in "${core[@]/#/jetty-core/}" "${ee8[@]/#/jetty-ee8/}"; do
+for dir in "${core[@]/#/jetty-core/}" "${ee8[@]/#/jetty-ee8/}" "${ee11[@]/#/jetty-ee11/}" \
+           "${ws[@]/#/jetty-core/jetty-websocket/}" "${ee11ws[@]/#/jetty-ee11/jetty-ee11-websocket/}" \
+           jetty-core/jetty-alpn/jetty-alpn-client jetty-core/jetty-ee/jetty-ee-webapp \
+           jetty-core/jetty-compression/jetty-compression-{common,gzip}; do
     mkdir -p "$dir/src/main/resources/META-INF"
     cp -p LICENSE NOTICE.txt "$dir/src/main/resources/META-INF/"
 done
@@ -116,7 +158,7 @@ popd
 # Jetty 9 provides the default coordinates for the shared artifacts.
 %mvn_package :jetty-reactor __noinstall
 %mvn_package :jetty-modify-sources-maven-plugin __noinstall
-for module in project http io jmx security server util util-ajax xml; do
+for module in alpn-client annotations client http io jmx jndi plus project security server util util-ajax xml; do
     %mvn_compat_version "org.eclipse.jetty:jetty-$module" 12 %{version}
 done
 
