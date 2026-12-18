@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+  SPDX-License-Identifier: MulanPSL-2.0
+-->
+<component-set>
+  <components>
+    <component>
+      <role>org.apache.maven.AbstractMavenLifecycleParticipant</role>
+      <role-hint>aQute.bnd.maven.plugin.BndPackagingLifecycleParticipant</role-hint>
+      <implementation>aQute.bnd.maven.plugin.BndPackagingLifecycleParticipant</implementation>
+    </component>
+  </components>
+</component-set>
