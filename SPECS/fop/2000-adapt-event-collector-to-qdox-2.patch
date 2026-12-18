@@ -1,6 +1,6 @@
-From d356390c89096119cf558a050ad1bc44f22e4038 Mon Sep 17 00:00:00 2001
+From 27c3d81968a32d9da88b65a0c2fe7d4c4d65f610 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Fri, 18 Dec 2026 09:36:42 +0800
+Date: Fri, 18 Dec 2026 09:44:25 +0800
 Subject: [PATCH] Collect event producer metadata with QDox 2
 
 Upstream: https://xmlgraphics.apache.org/fop/
@@ -31,11 +31,12 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 -import com.thoughtworks.qdox.model.Type;
 
  /**
-@@ -90,7 +91,9 @@
+@@ -90,7 +91,10 @@
      public boolean scanFile(File src)
              throws IOException, EventConventionException, ClassNotFoundException {
 -        JavaDocBuilder builder = new JavaDocBuilder(this.tagFactory);
 +        SortedClassLibraryBuilder library = new SortedClassLibraryBuilder();
++        library.appendDefaultClassLoaders();
 +        library.setModelBuilderFactory(classes -> new ModelBuilder(classes, tagFactory));
 +        JavaProjectBuilder builder = new JavaProjectBuilder(library);
          builder.addSource(src);
@@ -43,21 +44,21 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 +        java.util.Collection<JavaClass> classes = builder.getClasses();
          boolean eventProducerFound = false;
          for (JavaClass clazz : classes) {
-@@ -104,5 +107,5 @@
+@@ -104,5 +108,5 @@
 
      private boolean implementsInterface(JavaClass clazz, String intf) {
 -        JavaClass[] classes = clazz.getImplementedInterfaces();
 +        List<JavaClass> classes = clazz.getInterfaces();
          for (JavaClass cl : classes) {
              if (cl.getFullyQualifiedName().equals(intf)) {
-@@ -122,5 +125,5 @@
+@@ -122,5 +126,5 @@
                  throws EventConventionException, ClassNotFoundException {
          EventProducerModel prodMeta = new EventProducerModel(clazz.getFullyQualifiedName());
 -        JavaMethod[] methods = clazz.getMethods(true);
 +        List<JavaMethod> methods = clazz.getMethods(true);
          for (JavaMethod method : methods) {
              EventMethodModel methodMeta = createMethodModel(method);
-@@ -134,18 +137,18 @@
+@@ -134,18 +138,18 @@
      private EventMethodModel createMethodModel(JavaMethod method)
              throws EventConventionException, ClassNotFoundException {
 -        JavaClass clazz = method.getParentClass();
@@ -82,7 +83,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 +        if (firstType.isPrimitive() || !"source".equals(params.get(0).getName())) {
              throw new EventConventionException("The first parameter of the method " + methodSig
                      + " must be: 'Object source'!");
-@@ -162,10 +165,10 @@
+@@ -162,10 +166,10 @@
          EventMethodModel methodMeta = new EventMethodModel(
                  method.getName(), severity);
 -        if (params.length > 1) {
@@ -98,7 +99,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 +                if (pClass.isPrimitive()) {
                      type = PRIMITIVE_MAP.get(pClass.getName());
                      if (type == null) {
-@@ -180,8 +183,8 @@
+@@ -180,8 +184,8 @@
              }
          }
 -        Type[] exceptions = method.getExceptions();
