@@ -8,16 +8,17 @@
 %global debug_package %{nil}
 
 Name:           netty-tcnative
-Version:        2.0.74.Final
+Version:        2.0.86.Final
 Release:        %autorelease
 Summary:        Native TLS transport for Netty using the system OpenSSL
 License:        Apache-2.0
 URL:            https://netty.io/wiki/forked-tomcat-native.html
 VCS:            git:https://github.com/netty/netty-tcnative.git
-#!RemoteAsset:  sha256:ea8170e22fa2685f3fd75dd1354e490541b38dac29b34b7afbf56cdcc393d447
+#!RemoteAsset:  sha256:158335fcfa869a53f253863d7f93a17dd6cc4ab9a8ac830cd6d43b6da63f39c3
 Source0:        https://codeload.github.com/netty/netty-tcnative/tar.gz/refs/tags/netty-tcnative-parent-%{version}#/netty-tcnative-netty-tcnative-parent-%{version}.tar.gz
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
@@ -27,10 +28,6 @@ BuildRequires:  gcc-c++
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
-BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  netty-jni-util
 BuildRequires:  openssl-devel
@@ -128,8 +125,7 @@ for module in openssl-dynamic boringssl-static; do
         libs="-L%{_libdir}/boringssl -lssl -lcrypto"
     fi
 
-    mkdir -p "$module/target/native/META-INF/native" \
-        "$module/target/test-classes/META-INF/native/linux-%{_target_cpu}"
+    mkdir -p "$module/target/native/META-INF/native"
     pushd "$module/target"
     %{__cc} %{build_cflags} -std=gnu11 -fPIC $includes \
         -I%{java_home}/include -I%{java_home}/include/linux \
@@ -138,8 +134,6 @@ for module in openssl-dynamic boringssl-static; do
     library=native/META-INF/native/libnetty_tcnative_linux_%{_target_cpu}.so
     %{__cxx} %{build_ldflags} -shared -Wl,-z,defs,-S,--exclude-libs,ALL \
         -o "$library" *.o -lnetty_jni_util $libs $(pkg-config --libs apr-1) -lpthread -ldl
-    # The upstream JNI tests load the unqualified filename from the platform directory.
-    cp -p "$library" test-classes/META-INF/native/linux-%{_target_cpu}/libnetty_tcnative.so
     popd
 done
 
