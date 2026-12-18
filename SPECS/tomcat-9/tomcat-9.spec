@@ -4,10 +4,10 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-Name:           tomcat-jasper
+Name:           tomcat-9
 Version:        9.0.125
 Release:        %autorelease
-Summary:        Apache Tomcat JSP compiler and expression language implementation
+Summary:        Apache Tomcat 9 JSP compiler and expression language implementation
 License:        Apache-2.0 AND CDDL-1.0
 URL:            https://tomcat.apache.org/
 VCS:            git:https://github.com/apache/tomcat.git
@@ -47,6 +47,9 @@ sed -i 's/@MAVEN.DEPLOY.VERSION@/%{version}/g' tomcat-*.pom
 %pom_change_dep :tomcat-servlet-api javax.servlet:javax.servlet-api:any tomcat-api.pom tomcat-jasper.pom
 %pom_change_dep :tomcat-jsp-api javax.servlet.jsp:javax.servlet.jsp-api:any tomcat-jasper.pom
 %pom_change_dep :tomcat-el-api jakarta.el:jakarta.el-api:3 tomcat-jasper.pom tomcat-jasper-el.pom
+
+# Java EE consumers must use Jasper and its support libraries from the same series.
+%mvn_compat_version 'org.apache.tomcat:*' 9 %{version}
 
 %build
 cp=$(xmvn-resolve -c biz.aQute.bnd:biz.aQute.bndlib jakarta.el:jakarta.el-api:3 \
