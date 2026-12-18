@@ -40,6 +40,12 @@ Source10:       https://maven.aliyun.com/repository/central/org/springframework/
 Source11:       https://maven.aliyun.com/repository/central/org/springframework/spring-r2dbc/%{version}/spring-r2dbc-%{version}.pom
 #!RemoteAsset:  sha256:d220adbff081765e1b306a3c9f68247cebe09427c6edf0d0acd81a1ee578082d
 Source12:       https://maven.aliyun.com/repository/central/org/springframework/spring-context-indexer/%{version}/spring-context-indexer-%{version}.pom
+#!RemoteAsset:  sha256:a84931803f3668b439d58ed9d9c7ce82b6c61436d6b0e51d3ce25408d9851e43
+Source13:       https://maven.aliyun.com/repository/central/org/springframework/spring-oxm/%{version}/spring-oxm-%{version}.pom
+#!RemoteAsset:  sha256:6c5da9e615e7e831902e696f8d227dc806f6e24ae7d0573d3d1da82d85d7824d
+Source14:       https://maven.aliyun.com/repository/central/org/springframework/spring-messaging/%{version}/spring-messaging-%{version}.pom
+#!RemoteAsset:  sha256:82073569fc2027b6c397cd4804d514f8583562f899557662220b4a5b9d2627e2
+Source15:       https://maven.aliyun.com/repository/central/org/springframework/spring-jms/%{version}/spring-jms-%{version}.pom
 %if %{with bootstrap}
 # This compiler is a build tool only. Use the packaged Kotlin libraries.
 #!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
@@ -60,19 +66,30 @@ BuildOption(build):  -Dmaven.compiler.parameters=true
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
+BuildRequires:  mvn(com.google.code.gson:gson)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
 BuildRequires:  mvn(com.h2database:h2)
 BuildRequires:  mvn(com.palantir.javapoet:javapoet)
+BuildRequires:  mvn(com.thoughtworks.xstream:xstream)
 BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(io.micrometer:context-propagation)
+BuildRequires:  mvn(io.micrometer:micrometer-jakarta9)
 BuildRequires:  mvn(io.micrometer:micrometer-observation)
 BuildRequires:  mvn(io.netty:netty-buffer)
 BuildRequires:  mvn(io.netty:netty-common)
+BuildRequires:  mvn(io.netty:netty-handler)
+BuildRequires:  mvn(io.netty:netty-transport)
+BuildRequires:  mvn(io.projectreactor.netty:reactor-netty-core)
+BuildRequires:  mvn(io.projectreactor.netty:reactor-netty-http)
 BuildRequires:  mvn(io.projectreactor.tools:blockhound)
 BuildRequires:  mvn(io.projectreactor:reactor-core)
 BuildRequires:  mvn(io.r2dbc:r2dbc-spi)
 BuildRequires:  mvn(io.reactivex.rxjava3:rxjava)
+BuildRequires:  mvn(io.rsocket:rsocket-core)
+BuildRequires:  mvn(io.rsocket:rsocket-transport-netty)
 BuildRequires:  mvn(io.smallrye.reactive:mutiny)
 BuildRequires:  mvn(io.vavr:vavr)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api:2)
@@ -81,10 +98,13 @@ BuildRequires:  mvn(jakarta.ejb:jakarta.ejb-api)
 BuildRequires:  mvn(jakarta.enterprise.concurrent:jakarta.enterprise.concurrent-api)
 BuildRequires:  mvn(jakarta.inject:jakarta.inject-api)
 BuildRequires:  mvn(jakarta.interceptor:jakarta.interceptor-api)
+BuildRequires:  mvn(jakarta.jms:jakarta.jms-api:3)
+BuildRequires:  mvn(jakarta.json.bind:jakarta.json.bind-api)
 BuildRequires:  mvn(jakarta.mail:jakarta.mail-api)
 BuildRequires:  mvn(jakarta.resource:jakarta.resource-api:2)
 BuildRequires:  mvn(jakarta.transaction:jakarta.transaction-api:2)
 BuildRequires:  mvn(jakarta.validation:jakarta.validation-api:3)
+BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(javax.cache:cache-api)
 BuildRequires:  mvn(javax.money:money-api)
 BuildRequires:  mvn(net.sf.jopt-simple:jopt-simple)
@@ -105,18 +125,21 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-io:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util:12)
 BuildRequires:  mvn(org.freemarker:freemarker)
 BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
-BuildRequires:  mvn(org.hibernate.validator:hibernate-validator:9) >= 9.2
 BuildRequires:  mvn(org.hsqldb:hsqldb)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-reflect)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib)
 BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm)
 BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-reactive)
 BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-reactor)
+BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-serialization-core-jvm)
+BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-serialization-json-jvm)
 BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(org.objenesis:objenesis)
 BuildRequires:  mvn(org.quartz-scheduler:quartz)
 BuildRequires:  mvn(org.reactivestreams:reactive-streams)
 BuildRequires:  mvn(org.yaml:snakeyaml)
+BuildRequires:  mvn(tools.jackson.core:jackson-databind)
+BuildRequires:  mvn(org.hibernate.validator:hibernate-validator:9) >= 9.2
 %if %{with bootstrap}
 BuildRequires:  unzip
 %else
@@ -127,6 +150,8 @@ BuildRequires:  /usr/bin/kotlinc
 Spring Framework supplies dependency injection, expression evaluation,
 aspect-oriented programming, application contexts, instrumentation and
 transaction management. The database modules support JDBC and R2DBC.
+The messaging libraries include JMS and RSocket integration. The XML
+mapping module supports JAXB and XStream.
 
 %prep
 %autosetup -p1
@@ -149,6 +174,9 @@ cp -p %{SOURCE9} spring-jdbc/pom.xml
 cp -p %{SOURCE10} spring-context-support/pom.xml
 cp -p %{SOURCE11} spring-r2dbc/pom.xml
 cp -p %{SOURCE12} spring-context-indexer/pom.xml
+cp -p %{SOURCE13} spring-oxm/pom.xml
+cp -p %{SOURCE14} spring-messaging/pom.xml
+cp -p %{SOURCE15} spring-jms/pom.xml
 cat > pom.xml <<'EOF'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
@@ -169,11 +197,14 @@ cat > pom.xml <<'EOF'
     <module>spring-context-support</module>
     <module>spring-r2dbc</module>
     <module>spring-context-indexer</module>
+    <module>spring-oxm</module>
+    <module>spring-messaging</module>
+    <module>spring-jms</module>
   </modules>
 </project>
 EOF
 %mvn_package :spring-framework-reactor __noinstall
-for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,context-support,r2dbc,context-indexer}; do
+for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,context-support,r2dbc,context-indexer,oxm,messaging,jms}; do
     mkdir -p "$module/src/main/resources/META-INF"
     cp -p LICENSE NOTICE "$module/src/main/resources/META-INF/"
     %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin "$module" "
@@ -314,8 +345,61 @@ for dep in com.google.code.findbugs:jsr305:any \
     %pom_add_dep "$dep:provided" spring-r2dbc
 done
 
+%pom_change_dep jakarta.xml.bind:jakarta.xml.bind-api ::4 spring-oxm
+%pom_xpath_set "pom:dependency[pom:artifactId='jakarta.xml.bind-api']/pom:scope" compile spring-oxm
+for dep in com.thoughtworks.xstream:xstream:any \
+        commons-logging:commons-logging:any \
+        jakarta.activation:jakarta.activation-api:2 \
+        org.jspecify:jspecify:any; do
+    %pom_add_dep "$dep:provided" spring-oxm
+done
+
+for dep in com.fasterxml.jackson.core:jackson-databind:any \
+        com.google.code.findbugs:jsr305:any \
+        com.google.code.gson:gson:any \
+        com.google.protobuf:protobuf-java-util:any \
+        commons-logging:commons-logging:any \
+        io.netty:netty-buffer:any \
+        io.netty:netty-handler:any \
+        io.netty:netty-transport:any \
+        io.projectreactor.netty:reactor-netty-core:any \
+        io.projectreactor.netty:reactor-netty-http:any \
+        io.projectreactor:reactor-core:any \
+        io.rsocket:rsocket-core:any \
+        io.rsocket:rsocket-transport-netty:any \
+        jakarta.json.bind:jakarta.json.bind-api:any \
+        jakarta.validation:jakarta.validation-api:3 \
+        jakarta.xml.bind:jakarta.xml.bind-api:4 \
+        org.jetbrains.kotlin:kotlin-reflect:any \
+        org.jetbrains.kotlin:kotlin-stdlib:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-reactor:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:any \
+        org.jspecify:jspecify:any \
+        org.reactivestreams:reactive-streams:any \
+        org.springframework:spring-context:%{version} \
+        org.springframework:spring-oxm:%{version} \
+        tools.jackson.core:jackson-databind:any; do
+    %pom_add_dep "$dep:provided" spring-messaging
+done
+
+for dep in com.fasterxml.jackson.core:jackson-databind:any \
+        commons-logging:commons-logging:any \
+        io.micrometer:micrometer-jakarta9:any \
+        jakarta.jms:jakarta.jms-api:3 \
+        jakarta.resource:jakarta.resource-api:2 \
+        jakarta.transaction:jakarta.transaction-api:2 \
+        org.jspecify:jspecify:any \
+        org.springframework:spring-aop:%{version} \
+        org.springframework:spring-context:%{version} \
+        org.springframework:spring-oxm:%{version} \
+        tools.jackson.core:jackson-databind:any; do
+    %pom_add_dep "$dep:provided" spring-jms
+done
+
 # Compile the Kotlin extensions after the Java API in each module.
-for module in spring-{core,beans,context,tx,jdbc,r2dbc}; do
+for module in spring-{core,beans,context,tx,jdbc,r2dbc,messaging}; do
     %pom_add_plugin :maven-antrun-plugin "$module" '
         <executions>
             <execution>
