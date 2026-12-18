@@ -9,13 +9,13 @@
 %global brotli_version 1.16.0
 
 Name:           netty
-Version:        4.2.7.Final
+Version:        4.2.22.Final
 Release:        %autorelease
 Summary:        Asynchronous network application framework
 License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT
 URL:            https://netty.io/
 VCS:            git:https://github.com/netty/netty.git
-#!RemoteAsset:  sha256:f0715ab2ad127bba2e7ebc1b8402979241e5c607f5d7df0bec549224f3df5951
+#!RemoteAsset:  sha256:5501f30cda0e4e648f0b96389fad2bca855f68f2dc659ed7f03acfa5927540b0
 Source0:        https://codeload.github.com/netty/netty/tar.gz/refs/tags/netty-%{version}#/netty-%{version}.tar.gz
 #!RemoteAsset:  sha256:7805070f55dabf008215352a1479aed7ea2b944288858c2bdee4f16e9ea4974d
 Source1:        https://codeload.github.com/hyperxpro/Brotli4j/tar.gz/refs/tags/v%{brotli_version}#/Brotli4j-v%{brotli_version}.tar.gz
@@ -64,6 +64,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.basepom.maven:duplicate-finder-maven-plugin)
+BuildRequires:  mvn(org.bouncycastle:bc-jdk18on-bom:pom:)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bctls-jdk18on)
@@ -75,6 +76,7 @@ BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
 BuildRequires:  mvn(org.jboss.marshalling:jboss-marshalling)
 BuildRequires:  mvn(org.jboss:jdk-misc)
 BuildRequires:  mvn(org.jctools:jctools-core)
+BuildRequires:  mvn(org.jctools:jctools-core-jdk11)
 BuildRequires:  mvn(org.jetbrains:annotations)
 BuildRequires:  mvn(org.lz4:lz4-java)
 BuildRequires:  mvn(org.rxtx:rxtx)
@@ -220,7 +222,7 @@ YAML
 
 # The source archive carries the revision in its PAX header. Keep Netty's
 # version metadata without invoking git in every module.
-rev=511cbacea64c3348078948e8cb424749afeaeefc
+rev=047be555991da782e37ede6bfcbad5d61ceec294
 commit_date=$(date -u -r LICENSE.txt '+%%Y-%%m-%%d %%H:%%M:%%S +0000')
 %pom_xpath_replace "pom:exec[@outputproperty='gitOutput.lastCommit']" \
     "<property name='gitOutput.lastCommit' value='${rev:0:8} $rev $commit_date'/>"
@@ -253,7 +255,8 @@ for key in byte char short int long; do
     done
 done
 
-# These two upstream modules are compiler inputs for the Java 8 API.
+# These stubs are used only when compiling for the Java 8 API.
+%mvn_package :netty-ffm-stub __noinstall
 %mvn_package :netty-jfr-stub __noinstall
 %mvn_package :netty-varhandle-stub __noinstall
 
