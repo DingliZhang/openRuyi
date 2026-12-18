@@ -62,6 +62,7 @@ and the Apache XML Graphics transcoder.
 %pom_xpath_remove -r "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-checkstyle-plugin' or pom:artifactId='spotbugs-maven-plugin' or pom:artifactId='maven-surefire-plugin']"
 %pom_xpath_remove -r '/pom:project/pom:profiles'
 %pom_remove_plugin :maven-dependency-plugin fop
+%pom_remove_plugin :maven-antrun-plugin fop-events
 %pom_remove_plugin :maven-assembly-plugin fop-transcoder
 %pom_change_dep :bcpkix-jdk15to18 org.bouncycastle:bcpkix-jdk18on:any fop-core
 %pom_change_dep :bcprov-jdk15to18 org.bouncycastle:bcprov-jdk18on:any fop-core
