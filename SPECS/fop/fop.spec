@@ -73,6 +73,11 @@ and the Apache XML Graphics transcoder.
 %pom_remove_dep com.sun.media:jai-codec fop-core
 rm fop-core/src/main/java/org/apache/fop/util/bitmap/JAIMonochromeBitmapConverter.java
 
+# The JDK byte array stream retains the checked write(byte[]) contract
+# used by the PDF output intent encoder.
+sed -i 's/import org.apache.commons.io.output.ByteArrayOutputStream;/import java.io.ByteArrayOutputStream;/' \
+    fop-core/src/main/java/org/apache/fop/pdf/PDFOutputIntent.java
+
 %files -f .mfiles
 %doc README
 %license LICENSE NOTICE
