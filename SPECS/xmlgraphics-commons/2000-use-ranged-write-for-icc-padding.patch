@@ -1,0 +1,25 @@
+From ee73a7bdd1c6ee30a1318892fca0ac60a70316d3 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Fri, 18 Dec 2026 09:27:26 +0800
+Subject: [PATCH] Use the ranged write for ICC profile padding
+
+Upstream: https://xmlgraphics.apache.org/commons/
+Status: Distribution-specific
+
+Commons IO no longer declares IOException on the array write overload.
+Use the non-throwing three-argument overload available in both versions.
+The number of zero bytes appended to the profile stays the same.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/src/main/java/org/apache/xmlgraphics/image/loader/impl/ImageLoaderRawJPEG.java
++++ b/src/main/java/org/apache/xmlgraphics/image/loader/impl/ImageLoaderRawJPEG.java
+@@ -228,7 +228,3 @@
+             if (padding != 0) {
+-                try {
+-                    iccStream.write(new byte[padding]);
+-                } catch (IOException ioe) {
+-                    throw new IOException("Error while aligning ICC stream: " + ioe.getMessage());
+-                }
++                iccStream.write(new byte[padding], 0, padding);
+             }
