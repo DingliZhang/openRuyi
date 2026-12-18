@@ -152,7 +152,7 @@ load %{_javadir}/slf4j/slf4j-api-2.jar
 load %{_javadir}/slf4j/jcl-over-slf4j-2.jar
 CLASSWORLDS
 
-%jpackage_script org.fedoraproject.xmvn.tools.install.cli.InstallerCli "" "" xmvn/xmvn-install:xmvn/xmvn-api:xmvn/xmvn-core:beust-jcommander/jcommander:slf4j-1.7/slf4j-api:slf4j-1.7/slf4j-simple:objectweb-asm/asm:apache-commons-compress/commons-compress:apache-commons-lang/commons-lang3:apache-commons-io/commons-io xmvn-install
+%jpackage_script org.fedoraproject.xmvn.tools.install.cli.InstallerCli "" "" xmvn/xmvn-install:xmvn/xmvn-api:xmvn/xmvn-core:beust-jcommander/jcommander:slf4j-1/slf4j-api:slf4j-1/slf4j-simple:objectweb-asm/asm:apache-commons-compress/commons-compress:apache-commons-lang/commons-lang3:apache-commons-io/commons-io xmvn-install
 %jpackage_script org.fedoraproject.xmvn.tools.resolve.ResolverCli "" "" xmvn/xmvn-resolve:xmvn/xmvn-api:xmvn/xmvn-core:beust-jcommander/jcommander xmvn-resolve
 %jpackage_script org.fedoraproject.xmvn.tools.subst.SubstCli "" "" xmvn/xmvn-subst:xmvn/xmvn-api:xmvn/xmvn-core:beust-jcommander/jcommander xmvn-subst
 

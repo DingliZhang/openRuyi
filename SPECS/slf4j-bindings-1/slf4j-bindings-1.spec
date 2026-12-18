@@ -4,7 +4,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-Name:           slf4j-bindings-1.7
+Name:           slf4j-bindings-1
 Version:        1.7.36
 Release:        %autorelease
 Summary:        SLF4J logging bindings and bridges
@@ -42,10 +42,10 @@ Summary:        SLF4J binding that discards log messages
 The NOP binding lets applications and Maven plugins silence SLF4J logging
 without bringing another logging implementation into their class path.
 
-%package -n slf4j-reload4j-1.7
+%package -n slf4j-reload4j-1
 Summary:        SLF4J binding for reload4j
 
-%description -n slf4j-reload4j-1.7
+%description -n slf4j-reload4j-1
 The reload4j binding sends SLF4J log messages to reload4j. It includes
 the upstream Maven relocation POM for the previous Log4j 1.2 binding.
 
@@ -80,10 +80,10 @@ for module in slf4j-jdk14 slf4j-nop; do
 done
 for module in slf4j-reload4j slf4j-log4j12; do
     %mvn_package ":$module" slf4j-reload4j
-    %mvn_file ":$module" "slf4j-reload4j-1.7/$module"
+    %mvn_file ":$module" "slf4j-reload4j-1/$module"
 done
 %mvn_package :jul-to-slf4j jul-to-slf4j
-%mvn_file :jul-to-slf4j slf4j-reload4j-1.7/jul-to-slf4j
+%mvn_file :jul-to-slf4j slf4j-reload4j-1/jul-to-slf4j
 %mvn_package :log4j-over-slf4j log4j-over-slf4j
 %mvn_file :log4j-over-slf4j %{name}/log4j-over-slf4j
 
@@ -94,7 +94,7 @@ done
 %files -n slf4j-nop -f .mfiles-slf4j-nop
 %license LICENSE.txt
 
-%files -n slf4j-reload4j-1.7 -f .mfiles-slf4j-reload4j
+%files -n slf4j-reload4j-1 -f .mfiles-slf4j-reload4j
 %doc README.md
 %license LICENSE.txt
 

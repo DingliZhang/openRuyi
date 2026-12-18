@@ -7,7 +7,7 @@
 # This library is required to bring up the regular Maven build environment.
 %bcond bootstrap 1
 
-Name:           slf4j-1.7
+Name:           slf4j-1
 Version:        1.7.36
 Release:        %autorelease
 Summary:        Logging facade and bridges for Java

@@ -85,7 +85,7 @@ serialization libraries.
 # Only these two classes are needed to compile the mini-cluster library.
 mkdir -p fixtures
 classpath=zookeeper-server/target/classes:zookeeper-jute/target/classes
-classpath="$classpath:$(build-classpath junit/junit-jupiter-api apiguardian-api/apiguardian-api slf4j-1.7/slf4j-api)"
+classpath="$classpath:$(build-classpath junit/junit-jupiter-api apiguardian-api/apiguardian-api slf4j-1/slf4j-api)"
 javac --release 8 -cp "$classpath" -d fixtures \
     zookeeper-server/src/test/java/org/apache/zookeeper/{ZKTestCase,TestableZooKeeper}.java
 jar --create --file zookeeper-tests.jar -C fixtures .

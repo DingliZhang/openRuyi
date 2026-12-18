@@ -90,7 +90,7 @@ install -Dpm 0755 %{SOURCE3} %{buildroot}%{_bindir}/testng
 %check
 # Compile the upstream examples and exercise them with the new JAR.
 jarfile="$PWD/target/testng-%{version}.jar"
-dependency_cp=$(build-classpath beust-jcommander/jcommander slf4j-1.7/slf4j-api slf4j-1.7/slf4j-simple \
+dependency_cp=$(build-classpath beust-jcommander/jcommander slf4j-1/slf4j-api slf4j-1/slf4j-simple \
     snakeyaml/snakeyaml google-guice/guice guava-32/guava guava-32/failureaccess \
     jakarta-inject-1/javax.inject aopalliance/aopalliance)
 test_cp="$jarfile:$dependency_cp:$PWD/target/check/classes"

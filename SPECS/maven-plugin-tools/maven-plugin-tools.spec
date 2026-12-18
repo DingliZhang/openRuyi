@@ -177,7 +177,7 @@ installed_jars=$(build-classpath \
     sisu google-guice guava-32 aopalliance jakarta-inject-1 jakarta-annotations-api-1 \
     plexus-classworlds plexus-utils-3 plexus-containers plexus-interpolation \
     plexus-archiver plexus-io plexus-languages plexus-velocity plexus-xml \
-    objectweb-asm qdox jsoup jtidy velocity-engine slf4j-1.7/slf4j-api \
+    objectweb-asm qdox jsoup jtidy velocity-engine slf4j-1/slf4j-api \
     apache-commons-io apache-commons-lang httpcomponents-client-4 httpcomponents-core-4)
 java --class-path "$modules:$installed_jars" %{SOURCE1} maven-plugin-plugin %{version}
 jar --update --file maven-plugin-plugin/target/maven-plugin-plugin-%{version}.jar \

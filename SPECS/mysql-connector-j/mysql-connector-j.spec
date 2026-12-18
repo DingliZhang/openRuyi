@@ -43,7 +43,7 @@ cp -p %{SOURCE1} pom.xml
 
 %build
 mkdir extra
-build-jar-repository -s extra javassist/javassist c3p0/c3p0 slf4j-1.7/slf4j-api \
+build-jar-repository -s extra javassist/javassist c3p0/c3p0 slf4j-1/slf4j-api \
     protobuf-java/protobuf-java oci-java-sdk/oci-java-sdk-common
 ant -Dcom.mysql.cj.build.driver.version.snapshot= -Dcom.mysql.cj.build.jdk=%{java_home} -Dcom.mysql.cj.extra.libs="$PWD/extra" build
 %mvn_artifact pom.xml build/%{name}-%{version}/%{name}-%{version}.jar

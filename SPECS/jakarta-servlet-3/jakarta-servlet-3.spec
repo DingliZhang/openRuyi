@@ -4,7 +4,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-Name:           jakarta-servlet-3.1
+Name:           jakarta-servlet-3
 Version:        3.1.0
 Release:        %autorelease
 Summary:        Java Servlet 3.1 API

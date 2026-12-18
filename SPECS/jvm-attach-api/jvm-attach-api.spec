@@ -44,7 +44,7 @@ javac --add-modules jdk.attach \
     --add-exports jdk.attach/sun.tools.attach=ALL-UNNAMED \
     --add-exports java.management/sun.management.counter=ALL-UNNAMED \
     --add-exports java.management/sun.management.counter.perf=ALL-UNNAMED \
-    -cp "$(build-classpath slf4j-1.7/slf4j-api)" -d classes @sources
+    -cp "$(build-classpath slf4j-1/slf4j-api)" -d classes @sources
 jar --create --file jvm-attach-api.jar -C classes .
 %mvn_artifact pom.xml jvm-attach-api.jar
 
