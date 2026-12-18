@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Bundle-Name: Apache Felix Bundle Repository
+Bundle-SymbolicName: org.apache.felix.bundlerepository
+Bundle-Activator: org.apache.felix.bundlerepository.impl.Activator
+Bundle-Description: Apache Felix OSGi Bundle Repository service
+Bundle-DocURL: https://felix.apache.org/documentation/subprojects/apache-felix-osgi-bundle-repository.html
+Bundle-Vendor: The Apache Software Foundation
+Export-Package: org.apache.felix.bundlerepository;version=2.0
+Export-Service: org.apache.felix.bundlerepository.RepositoryAdmin,org.osgi.service.obr.RepositoryAdmin
+DynamicImport-Package: org.apache.felix.shell
+Import-Package: \
+    !javax.xml.parsers,!org.xml.sax,!org.apache.felix.shell, \
+    org.osgi.service.log;resolution:=optional,org.osgi.service.obr;resolution:=optional, \
+    org.osgi.service.cm;resolution:=optional,javax.xml.stream;resolution:=optional,*
+Private-Package: \
+    org.kxml2.io,org.xmlpull.v1,org.apache.felix.bundlerepository.impl.*,org.apache.felix.utils.*
+-includeresource: \
+    META-INF/LICENSE=LICENSE,META-INF/LICENSE.kxml2=LICENSE.kxml2, \
+    META-INF/LICENSE.xmlpull=LICENSE.xmlpull, \
+    META-INF/NOTICE=NOTICE,META-INF/DEPENDENCIES=DEPENDENCIES, \
+    META-INF/maven=target/bundle-resources/META-INF/maven
+-reproducible: true
