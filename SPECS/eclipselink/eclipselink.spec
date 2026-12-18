@@ -63,8 +63,15 @@ extensions and MOXy binding for XML and JSON.
 # Neither the Oracle extension nor the test framework is part of these modules.
 %pom_remove_dep com.oracle.database.jdbc:ojdbc-bom boms/dependencies
 %pom_remove_dep org.junit:junit-bom boms/dependencies
+%pom_xpath_set pom:parent/pom:artifactId org.eclipse.persistence.dependencies
+%pom_xpath_set pom:parent/pom:relativePath boms/dependencies/pom.xml
+# Resolve compatibility APIs by their major version, and ASM by its
+# normal unversioned Maven coordinates.
+%pom_xpath_set pom:properties/pom:annotation.version 3 boms/dependencies
+%pom_xpath_set pom:properties/pom:jpa.api.version 3 boms/dependencies
 %pom_xpath_set pom:properties/pom:ws-rs.version 3 boms/dependencies
 %pom_xpath_set pom:properties/pom:jaxb.api.version 4 boms/dependencies
+%pom_xpath_set pom:properties/pom:asm.version any boms/dependencies
 
 # The release archive timestamp and source revision supply the values
 # normally provided by the Maven buildnumber plugin.
@@ -90,6 +97,10 @@ sed -i -e 's/requires static com.sun.tools.xjc;/requires static org.glassfish.ja
 %mvn_compat_version 'org.eclipse.persistence:*' 5 %{version}
 
 %build
+# Publish the parent hierarchy required by downstream Maven projects.
+for dir in boms/parent boms/bom boms/dependencies .; do
+    %mvn_artifact -Dtype=pom "$dir/pom.xml"
+done
 modules=$(xmvn-resolve -c \
     com.sun.istack:istack-commons-runtime:4 \
     com.sun.istack:istack-commons-tools \
