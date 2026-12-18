@@ -137,7 +137,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper:9)
 BuildRequires:  mvn(org.apache.yetus:audience-annotations)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache:apache:pom:23)
@@ -187,6 +187,9 @@ their own Hadoop libraries.
 
 %prep
 %autosetup -p1 -n hbase-%{version}
+
+# The info server uses Jetty 9 and the javax.servlet JSP API.
+%pom_xpath_set 'pom:properties/pom:tomcat.jasper.version' 9
 
 hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoop:hadoop-common)')"
 %pom_xpath_set 'pom:properties/pom:hadoop-three.version' "$hadoop_version"
