@@ -5,41 +5,38 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jakarta-servlet-jsp-api
-Version:        2.3.6
+Version:        3.1.1
 Release:        %autorelease
-Summary:        JavaServer Pages API for the javax.servlet.jsp namespace
+Summary:        Jakarta Server Pages API for Servlet 6 applications
 License:        Apache-2.0 AND (EPL-2.0 OR (GPL-2.0-only WITH Classpath-exception-2.0))
-URL:            https://jakarta.ee/specifications/pages/
+URL:            https://github.com/jakartaee/pages
 VCS:            git:https://github.com/jakartaee/pages.git
-#!RemoteAsset:  sha256:f6ccdf1b6b532c87a17c637a15a029c52ba925d24f6180534b4c43aa13130777
+#!RemoteAsset:  sha256:13004f0ce4dfd35f39021f53fe115570515967d1af085c1d06b8472590436061
 Source0:        https://codeload.github.com/jakartaee/pages/tar.gz/refs/tags/%{version}-RELEASE#/pages-%{version}-RELEASE.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=17
 BuildOption(build):  -f
 BuildOption(build):  api/pom.xml
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(jakarta.el:jakarta.el-api:3)
-BuildRequires:  mvn(javax.servlet:javax.servlet-api)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.5)
+BuildRequires:  mvn(jakarta.el:jakarta.el-api)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-servlet-api)
 
 %description
-Jakarta Server Pages 2.3 provides the javax.servlet.jsp classes and tag
-extension interfaces used by Java EE servlet containers.
+Jakarta Server Pages 3.1 defines the jakarta.servlet.jsp interfaces
+for templates and custom tags, including the legacy JSP expression
+interfaces used by existing Jakarta Servlet applications.
 
 %prep
 %autosetup -n pages-%{version}-RELEASE
-%pom_change_dep jakarta.servlet:jakarta.servlet-api javax.servlet:javax.servlet-api:any api
-%pom_change_dep jakarta.el:jakarta.el-api jakarta.el:jakarta.el-api:3 api
-%pom_xpath_set 'pom:plugin[pom:artifactId="maven-compiler-plugin"]/pom:configuration/pom:source' 8 api
-%pom_xpath_set 'pom:plugin[pom:artifactId="maven-compiler-plugin"]/pom:configuration/pom:target' 8 api
-%pom_remove_plugin :maven-javadoc-plugin api
-%mvn_alias jakarta.servlet.jsp:jakarta.servlet.jsp-api javax.servlet.jsp:javax.servlet.jsp-api
+%pom_xpath_remove '/pom:project/pom:build|/pom:project/pom:parent' api
+%pom_change_dep jakarta.servlet:jakarta.servlet-api org.apache.tomcat:tomcat-servlet-api:any api
+%mvn_compat_version jakarta.servlet.jsp:jakarta.servlet.jsp-api 3 %{version}
 
 %files -f .mfiles
 %doc README.md
