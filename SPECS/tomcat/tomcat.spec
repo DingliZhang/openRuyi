@@ -114,8 +114,7 @@ ln -sf "$ecj" "lib/${ecj##*/}"
 ln -sf "$migration" "lib/${migration##*/}"
 cd ../..
 
-# Keep the Java EE Jasper coordinates used by Jetty and HBase unversioned.
-%mvn_compat_version 'org.apache.tomcat:*' 11 %{version}
+%mvn_compat_version 'org.apache.tomcat:*' "" 11 %{version}
 %mvn_package 'org.apache.tomcat:*' lib
 %mvn_package 'org.apache.tomcat.embed:*' embed
 %mvn_artifact -Dtype=pom res/maven/tomcat.pom
@@ -152,7 +151,7 @@ cp -a output/build/webapps "$base/"
 cp -a output/build/conf %{buildroot}%{_sysconfdir}/tomcat
 rm "$home"/bin/*.bat
 while read -r file artifact; do
-    target="%{_javadir}/%{name}/$artifact-11.jar"
+    target="%{_javadir}/%{name}/$artifact.jar"
     test -f "%{buildroot}$target"
     ln -srf "%{buildroot}$target" "$home/$file"
 done < server-jars
