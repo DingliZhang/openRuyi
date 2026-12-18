@@ -80,12 +80,6 @@ cp %{SOURCE2} pom.xml
 # JavaParser 3.28 has a separate visitor for traditional Javadoc comments.
 sed -i 's/JavadocComment/TraditionalJavadocComment/g' modifier/src/main/java/org/eclipse/jetty/toolchain/modifysources/ModifyEE9ToEE8.java
 
-# Register the upstream ee9-to-ee8 Maven resource filter.
-%pom_add_plugin org.eclipse.sisu:sisu-maven-plugin modifier '
-  <executions>
-    <execution><goals><goal>main-index</goal></goals></execution>
-  </executions>'
-
 pushd current
 core=(jetty-{alpn,annotations,client,compression,ee,http,io,jmx,jndi,plus,security,server,session,util,util-ajax,websocket,xml})
 ee8=(jetty-ee8-{nested,security,servlet,webapp})
