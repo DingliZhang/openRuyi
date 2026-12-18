@@ -77,8 +77,13 @@ cp %{SOURCE2} pom.xml
 %pom_xpath_inject pom:properties '<maven.compiler.release>17</maven.compiler.release>' modifier
 %pom_remove_dep org.hamcrest:hamcrest modifier
 %pom_remove_plugin :maven-invoker-plugin modifier
-# JavaParser 3.28 has a separate visitor for traditional Javadoc comments.
-sed -i 's/JavadocComment/TraditionalJavadocComment/g' modifier/src/main/java/org/eclipse/jetty/toolchain/modifysources/ModifyEE9ToEE8.java
+# Use the JavaParser 3.28 Javadoc visitor and the Maven Filtering 3.3
+# copyFile signature. Neither transformer reads the overwrite argument.
+filters=modifier/src/main/java/org/eclipse/jetty/toolchain/modifysources
+sed -i 's/JavadocComment/TraditionalJavadocComment/g' "$filters/ModifyEE9ToEE8.java"
+sed -i -e '/^import org\.apache\.maven\.shared\.filtering\.ChangeDetection;/d' \
+    -e 's/ChangeDetection changeDetection/boolean overwrite/g' \
+    "$filters"/{ModFilesFiltering,ResourcesFiltering}.java
 
 pushd current
 core=(jetty-{alpn,annotations,client,compression,ee,http,io,jmx,jndi,plus,security,server,session,util,util-ajax,websocket,xml})
