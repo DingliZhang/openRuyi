@@ -1,4 +1,4 @@
-From 9827efc9f26a8f81dfd50d8e3e22d794dc9488ec Mon Sep 17 00:00:00 2001
+From ee73a7bdd1c6ee30a1318892fca0ac60a70316d3 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
 Date: Fri, 18 Dec 2026 09:27:26 +0800
 Subject: [PATCH] Use the ranged write for ICC profile padding
@@ -14,8 +14,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 ---
 --- a/src/main/java/org/apache/xmlgraphics/image/loader/impl/ImageLoaderRawJPEG.java
 +++ b/src/main/java/org/apache/xmlgraphics/image/loader/impl/ImageLoaderRawJPEG.java
-@@ -227,8 +227,4 @@
-             int padding = (alignment - (iccStream.size() % alignment)) % alignment;
+@@ -228,7 +228,3 @@
              if (padding != 0) {
 -                try {
 -                    iccStream.write(new byte[padding]);
