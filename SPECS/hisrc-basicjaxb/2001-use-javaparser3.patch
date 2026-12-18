@@ -1,0 +1,140 @@
+From 3049b0fe8843a3e9714899e873d7f91923c178d1 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Fri, 18 Dec 2026 09:06:02 +0800
+Subject: [PATCH] Use JavaParser 3 to parse JAXB inheritance type references
+
+
+Upstream: https://github.com/patrodyne/hisrc-basicjaxb/tree/2.2.1
+Status: Downstream, for the distribution JavaParser API.
+
+Use the class-or-interface parser directly. Map the JavaParser 3 array
+node, scoped type names, optional bounds and primitive constants to the
+same CodeModel types as the original visitor.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+diff --git a/plugins/src/main/java/org/jvnet/basicjaxb/plugin/inheritance/util/JavaTypeParser.java b/plugins/src/main/java/org/jvnet/basicjaxb/plugin/inheritance/util/JavaTypeParser.java
+index 2037d61..f966a95 100644
+--- a/plugins/src/main/java/org/jvnet/basicjaxb/plugin/inheritance/util/JavaTypeParser.java
++++ b/plugins/src/main/java/org/jvnet/basicjaxb/plugin/inheritance/util/JavaTypeParser.java
+@@ -3 +2,0 @@ package org.jvnet.basicjaxb.plugin.inheritance.util;
+-import static java.nio.charset.StandardCharsets.UTF_8;
+@@ -6,2 +4,0 @@ import static java.util.Objects.requireNonNull;
+-import java.io.ByteArrayInputStream;
+-import java.io.IOException;
+@@ -9 +5,0 @@ import java.util.Collections;
+-import java.util.List;
+@@ -11,0 +8,3 @@ import java.util.Map;
++import com.github.javaparser.ParseProblemException;
++import com.github.javaparser.StaticJavaParser;
++import com.github.javaparser.ast.type.ClassOrInterfaceType;
+@@ -16,7 +14,0 @@ import com.sun.codemodel.JType;
+-import japa.parser.JavaParser;
+-import japa.parser.ParseException;
+-import japa.parser.ast.CompilationUnit;
+-import japa.parser.ast.body.ClassOrInterfaceDeclaration;
+-import japa.parser.ast.body.TypeDeclaration;
+-import japa.parser.ast.type.ClassOrInterfaceType;
+-
+@@ -53,2 +45 @@ public class JavaTypeParser
+-		final String extendsType = "public class Ignored extends " + type + " {}";
+-		try ( ByteArrayInputStream inputStream = new ByteArrayInputStream(extendsType.getBytes(UTF_8)) )
++		try
+@@ -56 +47 @@ public class JavaTypeParser
+-			CompilationUnit compilationUnit = JavaParser.parse(inputStream,	UTF_8.name());
++			ClassOrInterfaceType classOrInterfaceType = StaticJavaParser.parseClassOrInterfaceType(type);
+@@ -58,5 +48,0 @@ public class JavaTypeParser
+-			final List<TypeDeclaration> typeDeclarations = compilationUnit.getTypes();
+-			final TypeDeclaration typeDeclaration = typeDeclarations.get(0);
+-			final ClassOrInterfaceDeclaration classDeclaration = (ClassOrInterfaceDeclaration) typeDeclaration;
+-			final List<ClassOrInterfaceType> _extended = classDeclaration.getExtends();
+-			final ClassOrInterfaceType classOrInterfaceType = _extended.get(0);
+@@ -66 +52 @@ public class JavaTypeParser
+-		catch (ParseException | IOException pex)
++		catch (ParseProblemException pex)
+diff --git a/plugins/src/main/java/org/jvnet/basicjaxb/plugin/inheritance/util/TypeToJTypeConvertingVisitor.java b/plugins/src/main/java/org/jvnet/basicjaxb/plugin/inheritance/util/TypeToJTypeConvertingVisitor.java
+index ec2642c..674e418 100644
+--- a/plugins/src/main/java/org/jvnet/basicjaxb/plugin/inheritance/util/TypeToJTypeConvertingVisitor.java
++++ b/plugins/src/main/java/org/jvnet/basicjaxb/plugin/inheritance/util/TypeToJTypeConvertingVisitor.java
+@@ -13,7 +13,8 @@ import com.sun.codemodel.JType;
+-import japa.parser.ast.type.ClassOrInterfaceType;
+-import japa.parser.ast.type.PrimitiveType;
+-import japa.parser.ast.type.ReferenceType;
+-import japa.parser.ast.type.Type;
+-import japa.parser.ast.type.VoidType;
+-import japa.parser.ast.type.WildcardType;
+-import japa.parser.ast.visitor.GenericVisitorAdapter;
++import com.github.javaparser.ast.type.ArrayType;
++import com.github.javaparser.ast.type.ClassOrInterfaceType;
++import com.github.javaparser.ast.type.PrimitiveType;
++import com.github.javaparser.ast.type.ReferenceType;
++import com.github.javaparser.ast.type.Type;
++import com.github.javaparser.ast.type.VoidType;
++import com.github.javaparser.ast.type.WildcardType;
++import com.github.javaparser.ast.visitor.GenericVisitorAdapter;
+@@ -34 +35 @@ import japa.parser.ast.visitor.GenericVisitorAdapter;
+- * <li>{@link ReferenceType}</li>
++ * <li>{@link ArrayType}</li>
+@@ -60 +61 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-			case Boolean:
++			case BOOLEAN:
+@@ -62 +63 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-			case Char:
++			case CHAR:
+@@ -64 +65 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-			case Byte:
++			case BYTE:
+@@ -66 +67 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-			case Short:
++			case SHORT:
+@@ -68 +69 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-			case Int:
++			case INT:
+@@ -70 +71 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-			case Long:
++			case LONG:
+@@ -72 +73 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-			case Float:
++			case FLOAT:
+@@ -74 +75 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-			case Double:
++			case DOUBLE:
+@@ -82 +83 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-	public JType visit(ReferenceType type, JCodeModel codeModel)
++	public JType visit(ArrayType type, JCodeModel codeModel)
+@@ -84,2 +85 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-		final JType referencedType = type.getType().accept(this, codeModel);
+-		JType referencedTypeArray = referencedType;
++		final JType referencedType = type.getComponentType().accept(this, codeModel);
+@@ -87,2 +86,0 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-		for (int index = 0; index < type.getArrayCount(); index++)
+-			referencedTypeArray = referencedTypeArray.array();
+@@ -90 +88 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-		return referencedTypeArray;
++		return referencedType.array();
+@@ -96 +94 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-		if (type.getExtends() != null)
++		if (type.getExtendedType().isPresent())
+@@ -98 +96 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-			final ReferenceType _extends = type.getExtends();
++			final ReferenceType _extends = type.getExtendedType().get();
+@@ -107 +105 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-		else if (type.getSuper() != null)
++		else if (type.getSuperType().isPresent())
+@@ -119 +117 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-		final String name = getName(type);
++		final String name = type.getNameWithScope();
+@@ -122 +120 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-		final List<Type> typeArgs = type.getTypeArgs();
++		final List<Type> typeArgs = type.getTypeArguments().orElse(null);
+@@ -140,10 +137,0 @@ public class TypeToJTypeConvertingVisitor extends GenericVisitorAdapter<JType, J
+-
+-	private String getName(ClassOrInterfaceType type)
+-	{
+-		final String name = type.getName();
+-		final ClassOrInterfaceType scope = type.getScope();
+-		if (scope == null)
+-			return name;
+-		else
+-			return getName(scope) + "." + name;
+-	}
