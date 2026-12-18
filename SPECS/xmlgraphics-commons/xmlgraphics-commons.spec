@@ -36,7 +36,7 @@ shared by the Batik SVG toolkit and the FOP document formatter.
 %prep
 %autosetup -p1
 %pom_xpath_remove "pom:dependency[pom:scope='test']"
-%pom_xpath_remove '/pom:project/pom:build/pom:plugins|/pom:project/pom:profiles'
+%pom_xpath_remove "/pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-jar-plugin']|/pom:project/pom:profiles"
 
 %files -f .mfiles
 %doc README
