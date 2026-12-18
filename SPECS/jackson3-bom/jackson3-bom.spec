@@ -42,6 +42,8 @@ for Jackson 3 components.
 %autosetup -n jackson-bom-jackson-bom-%{version}
 # The distribution build does not deploy to the Central Portal.
 %pom_xpath_remove "pom:plugin[pom:artifactId='central-publishing-maven-plugin']" . base
+# OSS parent 75 still activates JaCoCo. Drop the inherited coverage executions.
+%pom_remove_plugin :jacoco-maven-plugin base
 # The system OSS parent predates the JUnit 6 version property.
 %pom_xpath_set "pom:dependency[pom:artifactId='junit-bom']/pom:version" 6.0.0 base
 
