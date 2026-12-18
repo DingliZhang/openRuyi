@@ -6,7 +6,7 @@
 
 # All JNI objects are packaged as resources inside their classifier JARs.
 %global debug_package %{nil}
-%global brotli_version 1.16.0
+%global brotli_version 1.24.0
 
 Name:           netty
 Version:        4.2.22.Final
@@ -17,13 +17,10 @@ URL:            https://netty.io/
 VCS:            git:https://github.com/netty/netty.git
 #!RemoteAsset:  sha256:5501f30cda0e4e648f0b96389fad2bca855f68f2dc659ed7f03acfa5927540b0
 Source0:        https://codeload.github.com/netty/netty/tar.gz/refs/tags/netty-%{version}#/netty-%{version}.tar.gz
-#!RemoteAsset:  sha256:7805070f55dabf008215352a1479aed7ea2b944288858c2bdee4f16e9ea4974d
+#!RemoteAsset:  sha256:afcca0cfc0e61e8ba34d51f579667044bb1328f6673ebbca35dc6c157579f1e0
 Source1:        https://codeload.github.com/hyperxpro/Brotli4j/tar.gz/refs/tags/v%{brotli_version}#/Brotli4j-v%{brotli_version}.tar.gz
 ExclusiveArch:  x86_64 riscv64
 BuildSystem:    maven
-
-# https://github.com/hyperxpro/Brotli4j/pull/145
-Patch1000:      1000-brotli4j-expose-encoder-operation.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
@@ -102,7 +99,7 @@ Brotli4j provides Java compression and decompression streams and the
 corresponding Linux JNI implementation backed by the system Brotli library.
 
 %prep
-%autosetup -p1 -n netty-netty-%{netty_version} -a 1
+%autosetup -n netty-netty-%{netty_version} -a 1
 
 # The Unix transport archive is linked into both epoll and io_uring.
 # Start it with the packaged JNI objects and ship the matching public header.
@@ -171,7 +168,7 @@ mv Brotli4j-%{brotli_version} brotli
 %pom_add_dep com.aayushatharva.brotli4j:native-linux-%{_target_cpu}:%{brotli_version} brotli/brotli4j
 %pom_remove_dep io.netty:netty-buffer brotli
 %pom_add_dep io.netty:netty-buffer:%{netty_version} brotli/brotli4j '<optional>true</optional>'
-%pom_remove_plugin :nexus-staging-maven-plugin brotli
+%pom_remove_plugin :central-publishing-maven-plugin brotli
 %pom_remove_plugin :maven-gpg-plugin brotli
 %pom_remove_plugin :maven-source-plugin brotli
 %pom_remove_plugin :maven-javadoc-plugin brotli
