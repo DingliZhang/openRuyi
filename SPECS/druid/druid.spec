@@ -116,7 +116,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-install-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-impl)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
-BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper-el)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper-el:9)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache:apache-jar-resource-bundle)
 BuildRequires:  mvn(org.apache:apache:pom:21)
@@ -194,7 +194,7 @@ cp -p "$curator/NOTICE" curator-NOTICE
 %pom_change_dep io.tesla.aether:tesla-aether org.apache.maven.resolver:maven-resolver-impl:any server
 %pom_change_dep mysql:mysql-connector-java com.mysql:mysql-connector-j:any extensions-core/mysql-metadata-storage
 %pom_change_dep org.hibernate:hibernate-validator org.hibernate.validator:hibernate-validator:any core server
-%pom_change_dep org.glassfish:javax.el org.apache.tomcat:tomcat-jasper-el:any core
+%pom_change_dep org.glassfish:javax.el org.apache.tomcat:tomcat-jasper-el:9 core
 %pom_xpath_set "pom:dependency[pom:artifactId='javax.el-api']/pom:version" 3
 %pom_change_dep :datasketches-memory :datasketches-memory-java17_25:any -r
 # ZstdInputStream comes directly from the installed zstd-jni.
