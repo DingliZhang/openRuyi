@@ -130,8 +130,6 @@ cat > pom.xml <<'EOF'
   </modules>
 </project>
 EOF
-%mvn_package :aspectj-reactor __noinstall
-%mvn_package :org.eclipse.jdt.core __noinstall
 %mvn_package :aspectjtools tools
 
 # The private compiler must retain JDT option keys while relocating classes
@@ -147,6 +145,7 @@ cat > jdt/pom.xml <<EOF
     <plugins>
       <plugin>
         <artifactId>maven-shade-plugin</artifactId>
+        <version>any</version>
         <executions>
           <execution>
             <phase>package</phase>
@@ -293,6 +292,14 @@ java -cp "$compiler" org.aspectj.tools.ajc.Main -17 -encoding UTF-8 \
     -d "$PWD/jdt/target/classes" @jdt.files
 copy_resources "$@"
 set --
+
+%build -a
+# The released POMs describe the assembled JARs. JDT and ASM are private
+# copies relocated by Shade and do not belong on a consumer's class path.
+mv .xmvn-reactor .xmvn-reactor-build
+%mvn_artifact -DrequiresJava=17 %{SOURCE1} aspectjrt/target/aspectjrt-%{version}.jar
+%mvn_artifact -DrequiresJava=17 %{SOURCE2} aspectjweaver/target/aspectjweaver-%{version}.jar
+%mvn_artifact -DrequiresJava=17 %{SOURCE3} aspectjtools/target/aspectjtools-%{version}.jar
 
 %install -a
 %jpackage_script org.aspectj.tools.ajc.Main "" "" %{name}/aspectjtools ajc true
