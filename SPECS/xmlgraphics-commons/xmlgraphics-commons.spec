@@ -29,8 +29,12 @@ BuildRequires:  mvn(commons-logging:commons-logging)
 XML Graphics Commons provides image loading, graphics and font utilities
 shared by the Batik SVG toolkit and the FOP document formatter.
 
+%patchlist
+# Keep ICC stream alignment compatible with the system Commons IO API.
+2000-use-ranged-write-for-icc-padding.patch
+
 %prep
-%autosetup -n xmlgraphics-commons-%{version}
+%autosetup -p1
 %pom_xpath_remove "pom:dependency[pom:scope='test']"
 %pom_xpath_remove '/pom:project/pom:build/pom:plugins|/pom:project/pom:profiles'
 
