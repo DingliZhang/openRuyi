@@ -29,6 +29,7 @@ BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bnd.util)
 BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bndlib)
 BuildRequires:  mvn(commons-daemon:commons-daemon)
 BuildRequires:  mvn(org.apache.ant:ant)
+BuildRequires:  mvn(org.apache.tomcat:jakartaee-migration::shaded:)
 BuildRequires:  mvn(org.eclipse.jdt:ecj) >= 3.46.0
 BuildRequires:  mvn(org.osgi:org.osgi.dto)
 BuildRequires:  mvn(org.osgi:org.osgi.framework)
@@ -40,11 +41,10 @@ BuildRequires:  mvn(org.osgi:org.osgi.util.promise)
 BuildRequires:  mvn(org.osgi:org.osgi.util.tracker)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  systemd-rpm-macros
-BuildRequires:  tomcat-jakartaee-migration
 Requires:       java-headless
 Requires:       mvn(commons-daemon:commons-daemon)
+Requires:       mvn(org.apache.tomcat:jakartaee-migration::shaded:)
 Requires:       mvn(org.eclipse.jdt:ecj) >= 3.46.0
-Requires:       tomcat-jakartaee-migration
 Requires:       %{name}-lib = %{version}-%{release}
 
 %description
@@ -101,7 +101,7 @@ bndcp=$(xmvn-resolve -c biz.aQute.bnd:biz.aQute.bnd.ant biz.aQute.bnd:aQute.libg
     org.osgi:org.osgi.util.function org.osgi:org.osgi.util.promise org.osgi:org.osgi.util.tracker)
 ecj=$(xmvn-resolve org.eclipse.jdt:ecj)
 daemon=$(xmvn-resolve commons-daemon:commons-daemon)
-migration=%{_javadir}/tomcat-jakartaee-migration/jakartaee-migration-shaded.jar
+migration=$(xmvn-resolve org.apache.tomcat:jakartaee-migration::shaded:)
 test -f "$migration"
 %ant -lib "$bndcp" -Dexecute.download=false -Dbnd.jar="$bnd" \
     -Djdt.jar="$ecj" -Dcommons-daemon.jar="$daemon" -Dmigration-lib.jar="$migration" \
