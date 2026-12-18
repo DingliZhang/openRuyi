@@ -56,6 +56,8 @@ Source18:       https://maven.aliyun.com/repository/central/org/springframework/
 Source19:       https://maven.aliyun.com/repository/central/org/springframework/spring-webflux/%{version}/spring-webflux-%{version}.pom
 #!RemoteAsset:  sha256:8560f56991165b33abec6da95ef1adc2fb8770efef931264d5365a7b082cdf12
 Source20:       https://maven.aliyun.com/repository/central/org/springframework/spring-orm/%{version}/spring-orm-%{version}.pom
+#!RemoteAsset:  sha256:dba27b595780c4e6a27584b29ab7bedbcabc39f49e1a93049ecf09f92865be7e
+Source21:       https://maven.aliyun.com/repository/central/org/springframework/spring-aspects/%{version}/spring-aspects-%{version}.pom
 %if %{with bootstrap}
 # This compiler is a build tool only. Use the packaged Kotlin libraries.
 #!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
@@ -152,6 +154,8 @@ BuildRequires:  mvn(org.apache.tomcat.embed:tomcat-embed-core)
 BuildRequires:  mvn(org.apache.tomcat:tomcat-jsp-api)
 BuildRequires:  mvn(org.apache.tomcat:tomcat-servlet-api)
 BuildRequires:  mvn(org.apache.tomcat:tomcat-websocket)
+BuildRequires:  mvn(org.aspectj:aspectjrt)
+BuildRequires:  mvn(org.aspectj:aspectjtools)
 BuildRequires:  mvn(org.aspectj:aspectjweaver)
 BuildRequires:  mvn(org.codehaus.groovy:groovy-all)
 BuildRequires:  mvn(org.crac:crac)
@@ -171,6 +175,7 @@ BuildRequires:  mvn(org.eclipse.persistence:org.eclipse.persistence.jpa:5)
 BuildRequires:  mvn(org.freemarker:freemarker)
 BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
 BuildRequires:  mvn(org.hibernate.orm:hibernate-core)
+BuildRequires:  mvn(org.hibernate.validator:hibernate-validator:9) >= 9.2
 BuildRequires:  mvn(org.hsqldb:hsqldb)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-reflect)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib)
@@ -192,7 +197,6 @@ BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-cbor)
 BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-smile)
 BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-xml)
 BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-yaml)
-BuildRequires:  mvn(org.hibernate.validator:hibernate-validator:9) >= 9.2
 %if %{with bootstrap}
 BuildRequires:  unzip
 %else
@@ -206,7 +210,9 @@ transaction management. The database modules support JDBC and R2DBC.
 The messaging libraries include JMS and RSocket integration. The XML
 mapping module supports JAXB and XStream. Web applications can use
 Spring MVC, WebFlux and WebSocket. The ORM module integrates Jakarta
-Persistence with providers such as Hibernate and EclipseLink.
+Persistence with providers such as Hibernate and EclipseLink. Spring
+Aspects provides AspectJ support for dependency injection, caching
+and transactions.
 
 %prep
 %autosetup -p1
@@ -237,6 +243,7 @@ cp -p %{SOURCE17} spring-webmvc/pom.xml
 cp -p %{SOURCE18} spring-websocket/pom.xml
 cp -p %{SOURCE19} spring-webflux/pom.xml
 cp -p %{SOURCE20} spring-orm/pom.xml
+cp -p %{SOURCE21} spring-aspects/pom.xml
 cat > pom.xml <<'EOF'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
@@ -265,11 +272,12 @@ cat > pom.xml <<'EOF'
     <module>spring-webflux</module>
     <module>spring-websocket</module>
     <module>spring-orm</module>
+    <module>spring-aspects</module>
   </modules>
 </project>
 EOF
 %mvn_package :spring-framework-reactor __noinstall
-for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,context-support,r2dbc,context-indexer,oxm,messaging,jms,web,webmvc,webflux,websocket,orm}; do
+for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,context-support,r2dbc,context-indexer,oxm,messaging,jms,web,webmvc,webflux,websocket,orm,aspects}; do
     mkdir -p "$module/src/main/resources/META-INF"
     cp -p LICENSE NOTICE "$module/src/main/resources/META-INF/"
     %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin "$module" "
@@ -633,6 +641,52 @@ for dep in commons-logging:commons-logging:any \
         org.springframework:spring-web:%{version}; do
     %pom_add_dep "$dep:provided" spring-orm
 done
+
+for dep in commons-logging:commons-logging:any \
+        jakarta.transaction:jakarta.transaction-api:2 \
+        javax.cache:cache-api:any \
+        org.aspectj:aspectjrt:any \
+        org.jspecify:jspecify:any \
+        org.springframework:spring-aop:%{version} \
+        org.springframework:spring-beans:%{version} \
+        org.springframework:spring-context-support:%{version} \
+        org.springframework:spring-context:%{version} \
+        org.springframework:spring-orm:%{version} \
+        org.springframework:spring-tx:%{version}; do
+    %pom_add_dep "$dep:provided" spring-aspects
+done
+
+# Compile Java and AspectJ sources together, as in spring-aspects.gradle.
+%pom_add_plugin :maven-compiler-plugin spring-aspects '
+    <executions>
+        <execution>
+            <id>default-compile</id>
+            <phase>none</phase>
+        </execution>
+    </executions>'
+%pom_add_plugin :maven-antrun-plugin spring-aspects '
+    <executions>
+        <execution>
+            <phase>compile</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+                <target>
+                    <property name="classpath" refid="maven.compile.classpath"/>
+                    <exec executable="ajc" failonerror="true">
+                        <arg value="-17"/>
+                        <arg value="-parameters"/>
+                        <arg value="-proc:none"/>
+                        <arg value="-classpath"/>
+                        <arg value="${classpath}"/>
+                        <arg value="-sourceroots"/>
+                        <arg value="${project.basedir}/src/main/java"/>
+                        <arg value="-d"/>
+                        <arg value="${project.build.outputDirectory}"/>
+                    </exec>
+                </target>
+            </configuration>
+        </execution>
+    </executions>'
 
 # Compile the Kotlin extensions after the Java API in each module.
 for module in spring-{core,beans,context,tx,jdbc,r2dbc,messaging,web,webmvc,webflux}; do
