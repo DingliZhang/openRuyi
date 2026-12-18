@@ -19,7 +19,6 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 
 BuildRequires:  java-devel
-BuildRequires:  junit-bom
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bndlib)
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
@@ -54,6 +53,7 @@ BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
 BuildRequires:  mvn(org.jctools:jctools-core)
 BuildRequires:  mvn(org.jspecify:jspecify)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.4)
 BuildRequires:  mvn(org.mockito:mockito-bom:pom:)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.osgi:osgi.annotation)
