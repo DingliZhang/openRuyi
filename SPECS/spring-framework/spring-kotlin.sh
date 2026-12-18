@@ -17,4 +17,4 @@ else
 fi
 find src/main/kotlin -name '*.kt' | sort > target/kotlin.sources
 "${compiler[@]}" -no-stdlib -no-reflect -jvm-target 17 -java-parameters \
-    -module-name "$module" -classpath "$classpath" -d target/classes @target/kotlin.sources
+    -module-name "org.springframework_$module" -classpath "$classpath" -d target/classes @target/kotlin.sources
