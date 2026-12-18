@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           netty-jni-util
-Version:        0.0.10.Final
+Version:        0.0.12.Final
 Release:        %autorelease
 Summary:        JNI registration helpers for Netty native transports
 License:        Apache-2.0
 URL:            https://github.com/netty/netty-jni-util
 VCS:            git:https://github.com/netty/netty-jni-util.git
-#!RemoteAsset:  sha256:d82db18182ff94c6bce9d5d4b191d9468a11b5d668fd063fb6f4148965ff798e
+#!RemoteAsset:  sha256:1a05a1e196fe0dc39b84006e283095e3238672eb0f2a293f4792c0f23bac1a84
 Source0:        https://codeload.github.com/netty/netty-jni-util/tar.gz/refs/tags/netty-jni-util-%{version}#/netty-jni-util-%{version}.tar.gz
 
 BuildRequires:  binutils
