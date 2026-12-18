@@ -32,7 +32,7 @@ BuildRequires:  mvn(javax.transaction:javax.transaction-api)
 BuildRequires:  mvn(javax.websocket:javax.websocket-api)
 BuildRequires:  mvn(javax.websocket:javax.websocket-client-api)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper:9)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
@@ -110,7 +110,7 @@ modules=(
 %pom_change_dep :javax.mail.glassfish com.sun.mail:javax.mail jetty-jndi
 # Use Jasper directly. Tomcat already supplies the servlet and JSP schemas
 # and registers its own ServletContainerInitializer for TLD discovery.
-%pom_change_dep org.mortbay.jasper:apache-jsp org.apache.tomcat:tomcat-jasper:any apache-jsp
+%pom_change_dep org.mortbay.jasper:apache-jsp org.apache.tomcat:tomcat-jasper:9 apache-jsp
 %pom_remove_dep org.eclipse.jetty.toolchain:jetty-schemas apache-jsp
 rm apache-jsp/src/main/resources/META-INF/services/javax.servlet.ServletContainerInitializer
 %pom_xpath_set pom:Provide-Capability 'osgi.serviceloader;osgi.serviceloader=org.apache.juli.logging.Log' apache-jsp
