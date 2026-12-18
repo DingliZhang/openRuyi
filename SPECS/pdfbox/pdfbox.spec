@@ -25,6 +25,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(info.picocli:picocli)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 
@@ -38,7 +39,8 @@ debugging tools and command-line utilities.
 # Build the libraries and tools without the shaded standalone distributions.
 %pom_xpath_remove "pom:modules/pom:module[.='app' or .='preflight-app' or .='debugger-app' or .='examples']"
 %pom_xpath_remove '/pom:project/pom:parent' parent
-%pom_xpath_remove -r '/pom:project/pom:build/pom:plugins|/pom:project/pom:build/pom:pluginManagement|/pom:project/pom:profiles'
+%pom_xpath_remove -r "pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-bundle-plugin']"
+%pom_xpath_remove -r '/pom:project/pom:build/pom:pluginManagement|/pom:project/pom:profiles'
 %pom_xpath_remove -r "pom:dependency[pom:scope='test']"
 %mvn_package :pdfbox-reactor __noinstall
 
