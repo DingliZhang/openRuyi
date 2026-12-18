@@ -41,15 +41,15 @@ mv java all-sources
 provider=res/META-INF/jasper-el.jar/services/javax.el.ExpressionFactory
 sed -n -i -e '/^#/H' -e '/^org[.]/ { G; p; }' "$provider"
 
+# Java EE consumers must use Jasper and its support libraries from the same series.
+%mvn_compat_version 'org.apache.tomcat:*' 9 %{version}
+
 # Use the system Java EE APIs in place of Tomcat's copies.
 cd res/maven
 sed -i 's/@MAVEN.DEPLOY.VERSION@/%{version}/g' tomcat-*.pom
 %pom_change_dep :tomcat-servlet-api javax.servlet:javax.servlet-api:any tomcat-api.pom tomcat-jasper.pom
 %pom_change_dep :tomcat-jsp-api javax.servlet.jsp:javax.servlet.jsp-api:any tomcat-jasper.pom
 %pom_change_dep :tomcat-el-api jakarta.el:jakarta.el-api:3 tomcat-jasper.pom tomcat-jasper-el.pom
-
-# Java EE consumers must use Jasper and its support libraries from the same series.
-%mvn_compat_version 'org.apache.tomcat:*' 9 %{version}
 
 %build
 cp=$(xmvn-resolve -c biz.aQute.bnd:biz.aQute.bndlib jakarta.el:jakarta.el-api:3 \
