@@ -29,7 +29,7 @@ tools to flatten them into piecewise linear paths.
 
 %prep
 %autosetup -n curvesapi-%{version}
-%pom_xpath_remove '/pom:project/pom:build'
+%pom_xpath_remove "/pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-jar-plugin']"
 %pom_remove_dep junit:junit
 
 %files -f .mfiles
