@@ -40,6 +40,7 @@ BuildRequires:  mvn(jakarta.validation:jakarta.validation-api:3)
 BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api:3)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(org.apache.ant:ant)
+BuildRequires:  mvn(org.eclipse.ee4j:project:pom:2.0.6)
 BuildRequires:  mvn(org.glassfish.jaxb:codemodel)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-core)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime:4)
@@ -58,6 +59,13 @@ extensions and MOXy binding for XML and JSON.
 
 %prep
 %autosetup
+%pom_xpath_set pom:parent/pom:version 2.0.6 boms/parent
+# Neither the Oracle extension nor the test framework is part of these modules.
+%pom_remove_dep com.oracle.database.jdbc:ojdbc-bom boms/dependencies
+%pom_remove_dep org.junit:junit-bom boms/dependencies
+%pom_xpath_set pom:properties/pom:ws-rs.version 3 boms/dependencies
+%pom_xpath_set pom:properties/pom:jaxb.api.version 4 boms/dependencies
+
 # The release archive timestamp and source revision supply the values
 # normally provided by the Maven buildnumber plugin.
 stamp=$(date -u -r README.md +%%Y%%m%%d-%%H%%M)
