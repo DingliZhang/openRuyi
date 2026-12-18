@@ -4,6 +4,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# The verifier needs Java 1.1 class files and Java 1.4 SWAP bytecode.
+%global ecj_version 3.35
+
 # Enable the additional JVM linkage test once kotlin-stdlib is packaged.
 %bcond kotlin_tests 0
 
@@ -32,7 +35,6 @@ BuildOption(build):  --
 BuildOption(build):  -P!jacoco,!svn-buildnumber,!java-9-up
 BuildOption(build):  -Dmaven.compiler.release=8
 
-BuildRequires:  ecj-3.35
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
@@ -47,6 +49,7 @@ BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.eclipse.jdt:ecj:%{ecj_version})
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.mockito:mockito-core)
 BuildRequires:  mvn(wsdl4j:wsdl4j)
@@ -63,6 +66,7 @@ transforming Java class files and verifying bytecode.
 %prep
 %autosetup -n bcel-%{version}-src -a 2 -p1
 tar -xf %{SOURCE1}
+%pom_xpath_set 'pom:properties/pom:ecj.version' %{ecj_version}
 
 # Compile the test inputs with the Java 8 APIs in ct.sym. Lang uses "enum"
 # as a package name and predates the RandomGenerator.nextLong(long) API.
@@ -78,10 +82,9 @@ find api8 -name '*.sig' -exec rename .sig .class {} +
 # A JDK signature has concrete method declarations without Code attributes.
 cp api8/java/lang/Exception.class src/test/resources/Exception.sig
 rm wsdl4j-1_5_3/src/javax/xml/namespace/QName.java
-# JustIce exercises Java 1.1 bytecode, which current ECJ no longer emits.
 for source in commons-lang-LANG_2_0/src/java wsdl4j-1_5_3/src; do
     dir=${source%%/src*}
-    ecj-3.35 \
+    java -cp "$(xmvn-resolve org.eclipse.jdt:ecj:%{ecj_version})" org.eclipse.jdt.internal.compiler.batch.Main \
         -1.3 -target 1.1 -inlineJSR -g:source,lines -nowarn -bootclasspath api8 -d "$dir/classes" "$source"
     jar cf "$dir.jar" -C "$dir/classes" .
 done
