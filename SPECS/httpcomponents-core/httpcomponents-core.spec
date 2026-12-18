@@ -7,7 +7,7 @@
 Name:           httpcomponents-core
 Version:        5.4.4
 Release:        %autorelease
-Summary:        Apache HttpComponents Core 5 HTTP/1.1 and HTTP/2 libraries
+Summary:        Apache HttpComponents Core 5 HTTP/1.1, HTTP/2 and reactive libraries
 License:        Apache-2.0
 URL:            https://hc.apache.org/httpcomponents-core-5.4.x/
 VCS:            git:https://github.com/apache/httpcomponents-core.git
@@ -29,10 +29,11 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache:apache:pom:27)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.conscrypt:conscrypt-openjdk)
+BuildRequires:  mvn(org.reactivestreams:reactive-streams)
 
 %description
 HttpCore supplies blocking and non-blocking HTTP transports for Java
-applications. This package contains the HTTP/1.1 and HTTP/2 libraries
+applications. This package contains the HTTP/1.1, HTTP/2 and reactive libraries
 in the org.apache.hc.core5 namespace.
 
 %prep
@@ -46,10 +47,9 @@ cp -p %{SOURCE1} parent/pom.xml
 %mvn_compat_version org.apache.httpcomponents:httpcomponents-parent 14
 %pom_remove_plugin :apache-rat-plugin parent
 
-%pom_disable_module httpcore5-reactive
 %pom_disable_module httpcore5-testing
 %pom_remove_dep :junit-bom
-%pom_xpath_remove "pom:dependency[pom:scope='test']" httpcore5 httpcore5-h2
+%pom_xpath_remove "pom:dependency[pom:scope='test']" httpcore5 httpcore5-h2 httpcore5-reactive
 %pom_change_dep :conscrypt-openjdk-uber org.conscrypt:conscrypt-openjdk:any httpcore5-h2
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-checkstyle-plugin
