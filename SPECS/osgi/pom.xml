@@ -20,9 +20,11 @@
     <module>org.osgi.service.cm</module>
     <module>org.osgi.service.component.annotations</module>
     <module>org.osgi.service.coordinator</module>
+    <module>org.osgi.service.event</module>
     <module>org.osgi.service.log</module>
     <module>org.osgi.service.metatype</module>
     <module>org.osgi.service.metatype.annotations</module>
+    <module>org.osgi.service.prefs</module>
     <module>org.osgi.service.repository</module>
     <module>org.osgi.service.resolver</module>
     <module>org.osgi.service.serviceloader</module>
