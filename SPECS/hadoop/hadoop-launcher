@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-License-Identifier: MulanPSL-2.0
+
+export JAVA_HOME="${JAVA_HOME:-@JAVA_HOME@}"
+exec @HADOOP_HOME@/bin/"${0##*/}" "$@"
