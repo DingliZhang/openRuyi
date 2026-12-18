@@ -1,0 +1,19 @@
+Manifest-Version: 1.0
+Bundle-Activator: org.apache.felix.resolver.Activator
+Bundle-Description: Provide OSGi resolver service.
+Bundle-DocURL: https://www.apache.org/
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-ManifestVersion: 2
+Bundle-Name: Apache Felix Resolver
+Bundle-SymbolicName: org.apache.felix.resolver
+Bundle-Vendor: The Apache Software Foundation
+Bundle-Version: 2.0.0
+Export-Package: org.apache.felix.resolver.reason;version="1.0.0";uses:
+ ="org.osgi.resource,org.osgi.service.resolver",org.osgi.service.resol
+ ver;version="1.1";uses:="org.osgi.resource"
+Import-Package: org.osgi.resource;version="[1.0,1.1)",org.apache.felix
+ .resolver.reason;version="[1.0,2)",org.osgi.framework;version="[1.7,2
+ )",org.osgi.service.resolver;version="[1.1,1.2)"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: The Apache Software Foundation
