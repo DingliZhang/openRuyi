@@ -129,7 +129,7 @@ done
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :duplicate-finder-maven-plugin
 %pom_remove_plugin :jetty-version-maven-plugin
-%pom_remove_plugin :buildnumber-maven-plugin jetty-core/jetty-util
+%pom_remove_plugin :buildnumber-maven-plugin . jetty-core/jetty-util
 # Configuration ZIPs are only used by the standalone Jetty distribution.
 %pom_remove_plugin :maven-assembly-plugin
 %pom_remove_plugin :maven-shade-plugin jetty-core/jetty-http jetty-core/jetty-client
