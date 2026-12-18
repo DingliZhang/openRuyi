@@ -10,7 +10,7 @@
 Name:           spring-framework
 Version:        7.1.1
 Release:        %autorelease
-Summary:        Spring Framework core, context and database integration
+Summary:        Spring Framework for developing enterprise Java applications
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://github.com/spring-projects/spring-framework
 VCS:            git:https://github.com/spring-projects/spring-framework.git
@@ -46,6 +46,16 @@ Source13:       https://maven.aliyun.com/repository/central/org/springframework/
 Source14:       https://maven.aliyun.com/repository/central/org/springframework/spring-messaging/%{version}/spring-messaging-%{version}.pom
 #!RemoteAsset:  sha256:82073569fc2027b6c397cd4804d514f8583562f899557662220b4a5b9d2627e2
 Source15:       https://maven.aliyun.com/repository/central/org/springframework/spring-jms/%{version}/spring-jms-%{version}.pom
+#!RemoteAsset:  sha256:15590c11882490dd11d1e906003d277a505f23cb5fd32867420781c875caa2fc
+Source16:       https://maven.aliyun.com/repository/central/org/springframework/spring-web/%{version}/spring-web-%{version}.pom
+#!RemoteAsset:  sha256:1113b00dfe95d9a1347d4ac7ac1b68b683ced2020392e51981111dfd9bd5059f
+Source17:       https://maven.aliyun.com/repository/central/org/springframework/spring-webmvc/%{version}/spring-webmvc-%{version}.pom
+#!RemoteAsset:  sha256:b454fb3f1723050e598d1422053c80ba050c9a02313afa99d86f5beb33678ee5
+Source18:       https://maven.aliyun.com/repository/central/org/springframework/spring-websocket/%{version}/spring-websocket-%{version}.pom
+#!RemoteAsset:  sha256:e5d6905513771bcf6eaa67692c51deda3f1d683f7be179738a15128b1f926d9c
+Source19:       https://maven.aliyun.com/repository/central/org/springframework/spring-webflux/%{version}/spring-webflux-%{version}.pom
+#!RemoteAsset:  sha256:8560f56991165b33abec6da95ef1adc2fb8770efef931264d5365a7b082cdf12
+Source20:       https://maven.aliyun.com/repository/central/org/springframework/spring-orm/%{version}/spring-orm-%{version}.pom
 %if %{with bootstrap}
 # This compiler is a build tool only. Use the packaged Kotlin libraries.
 #!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
@@ -67,18 +77,27 @@ BuildOption(build):  -Dmaven.compiler.parameters=true
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-cbor)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-smile)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-xml)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-yaml)
+BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
+BuildRequires:  mvn(com.fasterxml:aalto-xml)
 BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
+BuildRequires:  mvn(com.github.librepdf:openpdf)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
 BuildRequires:  mvn(com.h2database:h2)
 BuildRequires:  mvn(com.palantir.javapoet:javapoet)
+BuildRequires:  mvn(com.rometools:rome)
 BuildRequires:  mvn(com.thoughtworks.xstream:xstream)
 BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(io.micrometer:context-propagation)
 BuildRequires:  mvn(io.micrometer:micrometer-jakarta9)
 BuildRequires:  mvn(io.micrometer:micrometer-observation)
 BuildRequires:  mvn(io.netty:netty-buffer)
+BuildRequires:  mvn(io.netty:netty-codec-http)
 BuildRequires:  mvn(io.netty:netty-common)
 BuildRequires:  mvn(io.netty:netty-handler)
 BuildRequires:  mvn(io.netty:netty-transport)
@@ -95,15 +114,21 @@ BuildRequires:  mvn(io.vavr:vavr)
 BuildRequires:  mvn(jakarta.activation:jakarta.activation-api:2)
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api:3)
 BuildRequires:  mvn(jakarta.ejb:jakarta.ejb-api)
+BuildRequires:  mvn(jakarta.el:jakarta.el-api)
 BuildRequires:  mvn(jakarta.enterprise.concurrent:jakarta.enterprise.concurrent-api)
+BuildRequires:  mvn(jakarta.faces:jakarta.faces-api)
 BuildRequires:  mvn(jakarta.inject:jakarta.inject-api)
 BuildRequires:  mvn(jakarta.interceptor:jakarta.interceptor-api)
 BuildRequires:  mvn(jakarta.jms:jakarta.jms-api:3)
 BuildRequires:  mvn(jakarta.json.bind:jakarta.json.bind-api)
 BuildRequires:  mvn(jakarta.mail:jakarta.mail-api)
+BuildRequires:  mvn(jakarta.persistence:jakarta.persistence-api:3)
 BuildRequires:  mvn(jakarta.resource:jakarta.resource-api:2)
+BuildRequires:  mvn(jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api)
 BuildRequires:  mvn(jakarta.transaction:jakarta.transaction-api:2)
 BuildRequires:  mvn(jakarta.validation:jakarta.validation-api:3)
+BuildRequires:  mvn(jakarta.websocket:jakarta.websocket-api)
+BuildRequires:  mvn(jakarta.websocket:jakarta.websocket-client-api)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(javax.cache:cache-api)
 BuildRequires:  mvn(javax.money:money-api)
@@ -114,31 +139,59 @@ BuildRequires:  mvn(org.apache.commons:commons-pool2)
 BuildRequires:  mvn(org.apache.derby:derby)
 BuildRequires:  mvn(org.apache.derby:derbyclient)
 BuildRequires:  mvn(org.apache.derby:derbytools)
+BuildRequires:  mvn(org.apache.httpcomponents.client5:httpclient5)
+BuildRequires:  mvn(org.apache.httpcomponents.core5:httpcore5)
+BuildRequires:  mvn(org.apache.httpcomponents.core5:httpcore5-reactive)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.apache.poi:poi)
+BuildRequires:  mvn(org.apache.poi:poi-ooxml)
+BuildRequires:  mvn(org.apache.tomcat.embed:tomcat-embed-core)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-jsp-api)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-servlet-api)
+BuildRequires:  mvn(org.apache.tomcat:tomcat-websocket)
 BuildRequires:  mvn(org.aspectj:aspectjweaver)
 BuildRequires:  mvn(org.codehaus.groovy:groovy-all)
 BuildRequires:  mvn(org.crac:crac)
+BuildRequires:  mvn(org.eclipse.jetty.ee11.websocket:jetty-ee11-websocket-jetty-server)
+BuildRequires:  mvn(org.eclipse.jetty.ee11:jetty-ee11-servlet)
+BuildRequires:  mvn(org.eclipse.jetty.websocket:jetty-websocket-jetty-api)
+BuildRequires:  mvn(org.eclipse.jetty.websocket:jetty-websocket-jetty-client)
+BuildRequires:  mvn(org.eclipse.jetty.websocket:jetty-websocket-jetty-server)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-client:12)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-http:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-io:12)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-reactive-httpclient)
+BuildRequires:  mvn(org.eclipse.jetty:jetty-server:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util:12)
+BuildRequires:  mvn(org.eclipse.persistence:org.eclipse.persistence.core:5)
+BuildRequires:  mvn(org.eclipse.persistence:org.eclipse.persistence.jpa:5)
 BuildRequires:  mvn(org.freemarker:freemarker)
 BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
+BuildRequires:  mvn(org.hibernate.orm:hibernate-core)
 BuildRequires:  mvn(org.hsqldb:hsqldb)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-reflect)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib)
 BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm)
 BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-reactive)
 BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-reactor)
+BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-serialization-cbor-jvm)
 BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-serialization-core-jvm)
 BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-serialization-json-jvm)
+BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-serialization-protobuf-jvm)
 BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(org.objenesis:objenesis)
 BuildRequires:  mvn(org.quartz-scheduler:quartz)
 BuildRequires:  mvn(org.reactivestreams:reactive-streams)
+BuildRequires:  mvn(org.webjars:webjars-locator-lite)
 BuildRequires:  mvn(org.yaml:snakeyaml)
 BuildRequires:  mvn(tools.jackson.core:jackson-databind)
+BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-cbor)
+BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-smile)
+BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-xml)
+BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-yaml)
 BuildRequires:  mvn(org.hibernate.validator:hibernate-validator:9) >= 9.2
 %if %{with bootstrap}
 BuildRequires:  unzip
@@ -151,7 +204,9 @@ Spring Framework supplies dependency injection, expression evaluation,
 aspect-oriented programming, application contexts, instrumentation and
 transaction management. The database modules support JDBC and R2DBC.
 The messaging libraries include JMS and RSocket integration. The XML
-mapping module supports JAXB and XStream.
+mapping module supports JAXB and XStream. Web applications can use
+Spring MVC, WebFlux and WebSocket. The ORM module integrates Jakarta
+Persistence with providers such as Hibernate and EclipseLink.
 
 %prep
 %autosetup -p1
@@ -177,6 +232,11 @@ cp -p %{SOURCE12} spring-context-indexer/pom.xml
 cp -p %{SOURCE13} spring-oxm/pom.xml
 cp -p %{SOURCE14} spring-messaging/pom.xml
 cp -p %{SOURCE15} spring-jms/pom.xml
+cp -p %{SOURCE16} spring-web/pom.xml
+cp -p %{SOURCE17} spring-webmvc/pom.xml
+cp -p %{SOURCE18} spring-websocket/pom.xml
+cp -p %{SOURCE19} spring-webflux/pom.xml
+cp -p %{SOURCE20} spring-orm/pom.xml
 cat > pom.xml <<'EOF'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
@@ -200,11 +260,16 @@ cat > pom.xml <<'EOF'
     <module>spring-oxm</module>
     <module>spring-messaging</module>
     <module>spring-jms</module>
+    <module>spring-web</module>
+    <module>spring-webmvc</module>
+    <module>spring-webflux</module>
+    <module>spring-websocket</module>
+    <module>spring-orm</module>
   </modules>
 </project>
 EOF
 %mvn_package :spring-framework-reactor __noinstall
-for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,context-support,r2dbc,context-indexer,oxm,messaging,jms}; do
+for module in spring-{core,beans,expression,instrument,aop,context,tx,jdbc,context-support,r2dbc,context-indexer,oxm,messaging,jms,web,webmvc,webflux,websocket,orm}; do
     mkdir -p "$module/src/main/resources/META-INF"
     cp -p LICENSE NOTICE "$module/src/main/resources/META-INF/"
     %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin "$module" "
@@ -398,8 +463,179 @@ for dep in com.fasterxml.jackson.core:jackson-databind:any \
     %pom_add_dep "$dep:provided" spring-jms
 done
 
+for dep in com.fasterxml.jackson.core:jackson-databind:any \
+        com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:any \
+        com.fasterxml.jackson.dataformat:jackson-dataformat-smile:any \
+        com.fasterxml.jackson.dataformat:jackson-dataformat-xml:any \
+        com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:any \
+        com.fasterxml.woodstox:woodstox-core:any \
+        com.fasterxml:aalto-xml:any \
+        com.google.code.findbugs:jsr305:any \
+        com.google.code.gson:gson:any \
+        com.google.protobuf:protobuf-java-util:any \
+        com.rometools:rome:any \
+        commons-logging:commons-logging:any \
+        io.micrometer:context-propagation:any \
+        io.netty:netty-buffer:any \
+        io.netty:netty-codec-http:any \
+        io.netty:netty-handler:any \
+        io.netty:netty-transport:any \
+        io.projectreactor.netty:reactor-netty-http:any \
+        io.projectreactor.tools:blockhound:any \
+        io.projectreactor:reactor-core:any \
+        io.reactivex.rxjava3:rxjava:any \
+        jakarta.el:jakarta.el-api:any \
+        jakarta.faces:jakarta.faces-api:any \
+        jakarta.json.bind:jakarta.json.bind-api:any \
+        jakarta.validation:jakarta.validation-api:3 \
+        jakarta.xml.bind:jakarta.xml.bind-api:4 \
+        org.apache.httpcomponents.client5:httpclient5:any \
+        org.apache.httpcomponents.core5:httpcore5-reactive:any \
+        org.apache.httpcomponents.core5:httpcore5:any \
+        org.apache.tomcat.embed:tomcat-embed-core:any \
+        org.apache.tomcat:tomcat-jsp-api:any \
+        org.apache.tomcat:tomcat-servlet-api:any \
+        org.codehaus.groovy:groovy-all:any \
+        org.eclipse.jetty.ee11:jetty-ee11-servlet:any \
+        org.eclipse.jetty:jetty-client:12 \
+        org.eclipse.jetty:jetty-http:12 \
+        org.eclipse.jetty:jetty-io:12 \
+        org.eclipse.jetty:jetty-reactive-httpclient:any \
+        org.eclipse.jetty:jetty-server:12 \
+        org.eclipse.jetty:jetty-util:12 \
+        org.jetbrains.kotlin:kotlin-reflect:any \
+        org.jetbrains.kotlin:kotlin-stdlib:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-reactive:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-reactor:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-cbor-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-protobuf-jvm:any \
+        org.jspecify:jspecify:any \
+        org.reactivestreams:reactive-streams:any \
+        org.springframework:spring-aop:%{version} \
+        org.springframework:spring-context:%{version} \
+        org.springframework:spring-oxm:%{version} \
+        tools.jackson.core:jackson-databind:any \
+        tools.jackson.dataformat:jackson-dataformat-cbor:any \
+        tools.jackson.dataformat:jackson-dataformat-smile:any \
+        tools.jackson.dataformat:jackson-dataformat-xml:any \
+        tools.jackson.dataformat:jackson-dataformat-yaml:any; do
+    %pom_add_dep "$dep:provided" spring-web
+done
+
+for dep in com.fasterxml.jackson.core:jackson-databind:any \
+        com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:any \
+        com.fasterxml.jackson.dataformat:jackson-dataformat-smile:any \
+        com.fasterxml.jackson.dataformat:jackson-dataformat-xml:any \
+        com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:any \
+        com.github.librepdf:openpdf:any \
+        com.google.code.findbugs:jsr305:any \
+        com.rometools:rome:any \
+        commons-logging:commons-logging:any \
+        io.micrometer:context-propagation:any \
+        jakarta.el:jakarta.el-api:any \
+        jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:any \
+        jakarta.validation:jakarta.validation-api:3 \
+        jakarta.xml.bind:jakarta.xml.bind-api:4 \
+        org.apache.poi:poi-ooxml:any \
+        org.apache.poi:poi:any \
+        org.apache.tomcat:tomcat-jsp-api:any \
+        org.apache.tomcat:tomcat-servlet-api:any \
+        org.codehaus.groovy:groovy-all:any \
+        org.freemarker:freemarker:any \
+        org.jetbrains.kotlin:kotlin-reflect:any \
+        org.jetbrains.kotlin:kotlin-stdlib:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-reactor:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-cbor-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-serialization-protobuf-jvm:any \
+        org.jspecify:jspecify:any \
+        org.reactivestreams:reactive-streams:any \
+        org.springframework:spring-context-support:%{version} \
+        org.springframework:spring-oxm:%{version} \
+        org.webjars:webjars-locator-lite:any \
+        tools.jackson.core:jackson-databind:any \
+        tools.jackson.dataformat:jackson-dataformat-cbor:any \
+        tools.jackson.dataformat:jackson-dataformat-smile:any \
+        tools.jackson.dataformat:jackson-dataformat-xml:any \
+        tools.jackson.dataformat:jackson-dataformat-yaml:any; do
+    %pom_add_dep "$dep:provided" spring-webmvc
+done
+
+for dep in com.fasterxml.jackson.core:jackson-databind:any \
+        com.fasterxml.jackson.dataformat:jackson-dataformat-smile:any \
+        com.google.code.findbugs:jsr305:any \
+        com.google.protobuf:protobuf-java-util:any \
+        commons-logging:commons-logging:any \
+        io.micrometer:context-propagation:any \
+        io.projectreactor.netty:reactor-netty-http:any \
+        jakarta.validation:jakarta.validation-api:3 \
+        jakarta.websocket:jakarta.websocket-api:any \
+        jakarta.websocket:jakarta.websocket-client-api:any \
+        org.apache.tomcat:tomcat-servlet-api:any \
+        org.apache.tomcat:tomcat-websocket:any \
+        org.eclipse.jetty.ee11.websocket:jetty-ee11-websocket-jetty-server:any \
+        org.eclipse.jetty.websocket:jetty-websocket-jetty-client:any \
+        org.eclipse.jetty.websocket:jetty-websocket-jetty-server:any \
+        org.eclipse.jetty:jetty-http:12 \
+        org.eclipse.jetty:jetty-io:12 \
+        org.eclipse.jetty:jetty-server:12 \
+        org.eclipse.jetty:jetty-util:12 \
+        org.freemarker:freemarker:any \
+        org.jetbrains.kotlin:kotlin-reflect:any \
+        org.jetbrains.kotlin:kotlin-stdlib:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-reactive:any \
+        org.jetbrains.kotlinx:kotlinx-coroutines-reactor:any \
+        org.jspecify:jspecify:any \
+        org.reactivestreams:reactive-streams:any \
+        org.springframework:spring-context-support:%{version} \
+        org.springframework:spring-context:%{version} \
+        org.webjars:webjars-locator-lite:any \
+        tools.jackson.core:jackson-databind:any \
+        tools.jackson.dataformat:jackson-dataformat-smile:any; do
+    %pom_add_dep "$dep:provided" spring-webflux
+done
+
+for dep in com.fasterxml.jackson.core:jackson-databind:any \
+        commons-logging:commons-logging:any \
+        jakarta.websocket:jakarta.websocket-api:any \
+        jakarta.websocket:jakarta.websocket-client-api:any \
+        org.apache.tomcat:tomcat-servlet-api:any \
+        org.eclipse.jetty.ee11.websocket:jetty-ee11-websocket-jetty-server:any \
+        org.eclipse.jetty.websocket:jetty-websocket-jetty-api:any \
+        org.eclipse.jetty:jetty-client:12 \
+        org.eclipse.jetty:jetty-io:12 \
+        org.eclipse.jetty:jetty-server:12 \
+        org.eclipse.jetty:jetty-util:12 \
+        org.jspecify:jspecify:any \
+        org.springframework:spring-messaging:%{version} \
+        org.springframework:spring-webmvc:%{version} \
+        tools.jackson.core:jackson-databind:any; do
+    %pom_add_dep "$dep:provided" spring-websocket
+done
+
+for dep in commons-logging:commons-logging:any \
+        jakarta.persistence:jakarta.persistence-api:3 \
+        jakarta.transaction:jakarta.transaction-api:2 \
+        org.apache.tomcat:tomcat-servlet-api:any \
+        org.eclipse.persistence:org.eclipse.persistence.core:5 \
+        org.eclipse.persistence:org.eclipse.persistence.jpa:5 \
+        org.graalvm.sdk:nativeimage:any \
+        org.hibernate.orm:hibernate-core:any \
+        org.jspecify:jspecify:any \
+        org.springframework:spring-aop:%{version} \
+        org.springframework:spring-context:%{version} \
+        org.springframework:spring-web:%{version}; do
+    %pom_add_dep "$dep:provided" spring-orm
+done
+
 # Compile the Kotlin extensions after the Java API in each module.
-for module in spring-{core,beans,context,tx,jdbc,r2dbc,messaging}; do
+for module in spring-{core,beans,context,tx,jdbc,r2dbc,messaging,web,webmvc,webflux}; do
     %pom_add_plugin :maven-antrun-plugin "$module" '
         <executions>
             <execution>
