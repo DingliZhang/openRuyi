@@ -42,6 +42,10 @@ debugging tools and command-line utilities.
 %pom_xpath_remove -r "pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-bundle-plugin']"
 %pom_xpath_remove -r '/pom:project/pom:build/pom:pluginManagement|/pom:project/pom:profiles'
 %pom_xpath_remove -r "pom:dependency[pom:scope='test']"
+# Supply the notices normally copied by the Apache parent resource plugin.
+mkdir -p pdfbox/src/main/resources/META-INF
+cp -p LICENSE.txt NOTICE.txt pdfbox/src/main/resources/META-INF/
+sed -i '/META-INF=target\/maven-shared-archive-resources\/META-INF,/d' pdfbox/pom.xml
 %mvn_package :pdfbox-reactor __noinstall
 
 %files -f .mfiles
