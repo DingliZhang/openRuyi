@@ -35,11 +35,12 @@ and command-line conversion tools.
 
 %prep
 %autosetup -n batik-%{version}
+# Preserve the automatic Java module names supplied by maven-jar-plugin.
 # The application modules use the individual libraries directly.
 %pom_disable_module batik-all
 %pom_xpath_remove "pom:modules/pom:module[starts-with(.,'batik-test')]"
 %pom_xpath_remove -r "pom:dependency[pom:scope='test']"
-%pom_xpath_remove -r '/pom:project/pom:build/pom:plugins|/pom:project/pom:profiles'
+%pom_xpath_remove -r "/pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-jar-plugin']|/pom:project/pom:profiles"
 # Install the public libraries with the upstream license notices.
 for module in batik-*/src/main; do
     test "$module" != batik-shared-resources/src/main || continue
