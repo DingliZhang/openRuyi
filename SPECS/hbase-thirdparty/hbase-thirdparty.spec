@@ -109,6 +109,7 @@ applications that use the same dependencies.
 %package jetty12
 Summary:        Relocated Jetty 12 libraries for Apache HBase
 BuildArch:      noarch
+Requires:       mvn(javax.servlet:javax.servlet-api)
 
 %description jetty12
 The Jetty 12 core and EE8 modules allow HBase to embed Jetty 12 alongside
@@ -178,6 +179,18 @@ done
 %pom_xpath_set pom:properties/pom:jetty-12-plus.version 12
 %pom_change_dep org.eclipse.jetty:jetty-ee org.eclipse.jetty.ee:jetty-ee-webapp:any \
     hbase-shaded-jetty-12-plus-core hbase-shaded-jetty-12-plus-ee8
+
+# The shaded libraries do not export Jetty's original OSGi packages.
+# Keep the container Servlet API external and avoid empty source JARs.
+for module in hbase-shaded-jetty-12-plus-{core,ee8}; do
+    %pom_xpath_inject "pom:configuration[pom:artifactSet]" '
+        <filters><filter><artifact>org.eclipse.jetty*:*</artifact>
+        <excludes><exclude>META-INF/MANIFEST.MF</exclude></excludes>
+        </filter></filters>' "$module"
+    %pom_xpath_set pom:createSourcesJar false "$module"
+done
+%pom_xpath_inject pom:artifactSet/pom:excludes '<exclude>javax.servlet:javax.servlet-api</exclude>' \
+    hbase-shaded-jetty-12-plus-ee8
 
 %build -p
 %mvn_package ':hbase-shaded-jetty-12-plus-*' jetty12
