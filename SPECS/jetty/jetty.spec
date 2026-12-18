@@ -69,6 +69,7 @@ provide integration with Jakarta Servlet 6.1.
 mv jetty.project-jetty-%{version} current
 mv jetty-modify-sources-maven-plugin-jetty-modify-sources-maven-plugin-%{modifier_version} modifier
 cp %{SOURCE2} pom.xml
+ln -s current/build build
 
 # Jetty generates the EE8 javax.servlet sources from its EE9 modules.
 # Build its own source transformer first. The Hamcrest matchers are only
