@@ -1,0 +1,20 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: com.codahale.metrics.health
+Bundle-Description: Application health checks for Dropwizard Metrics
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.html
+Bundle-ManifestVersion: 2
+Bundle-Name: Metrics Health Checks
+Bundle-SymbolicName: io.dropwizard.metrics.healthchecks
+Bundle-Version: 4.2.37
+Export-Package: com.codahale.metrics.health;
+ uses:="com.codahale.metrics";version="4.2.37",
+ com.codahale.metrics.health.annotation;version="4.2.37",
+ com.codahale.metrics.health.jvm;
+ uses:="com.codahale.metrics.health,com.codahale.metrics.jvm";version="4.2.37"
+Implementation-Title: Metrics Health Checks
+Implementation-Version: 4.2.37
+Import-Package: org.slf4j;version="[1.6.0,2.0.0)",
+ com.codahale.metrics;version="[4.2,5)",com.codahale.metrics.health,
+ com.codahale.metrics.health.annotation,
+ com.codahale.metrics.jvm;version="[4.2,5)";resolution:=optional
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
