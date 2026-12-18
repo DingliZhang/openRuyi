@@ -1,0 +1,74 @@
+Subject: Create parser scratch files with mkstemp
+Upstream: https://byaccj.sourceforge.net/
+Status: Downstream, adapted from Debian byacc-j 1.15-2
+Reference: https://sources.debian.org/patches/byacc-j/1.15-2/main-mktemp-security.patch/
+
+Use the descriptor returned by mkstemp to write the file. Create the
+union file only when the parser needs a separate definitions file.
+
+--- a/src/main.c
++++ b/src/main.c
+@@ -353,11 +353,6 @@
+     text_file_name[len + 5] = 't';
+     union_file_name[len + 5] = 'u';
+ 	output_file_name[len + 5] = 'o';
+-
+-    mktemp(action_file_name);
+-    mktemp(text_file_name);
+-    mktemp(union_file_name);
+-	mktemp(output_file_name);
+ 
+     len = strlen(file_prefix);
+ 
+@@ -486,6 +481,22 @@
+ 
+ 
+ 
++static FILE *open_temporary_file(char *name)
++{
++  int fd = mkstemp(name);
++  FILE *stream;
++
++  if (fd < 0)
++    return NULL;
++  stream = fdopen(fd, "w");
++  if (stream == NULL)
++    {
++      close(fd);
++      unlink(name);
++    }
++  return stream;
++}
++
+ void open_files(void)
+ {
+   create_file_names();
+@@ -497,11 +508,11 @@
+ 	    open_error(input_file_name);
+     }
+ 
+-  action_file = fopen(action_file_name, "w");
++  action_file = open_temporary_file(action_file_name);
+   if (action_file == 0)
+    	open_error(action_file_name);
+ 
+-  text_file = fopen(text_file_name, "w");
++  text_file = open_temporary_file(text_file_name);
+   if (text_file == 0)
+ 	open_error(text_file_name);
+ 
+@@ -517,12 +528,12 @@
+ 	 defines_file = fopen(defines_file_name, "w");
+ 	 if (defines_file == 0)
+ 	    open_error(defines_file_name);
+-	 union_file = fopen(union_file_name, "w");
++	 union_file = open_temporary_file(union_file_name);
+ 	 if (union_file ==  0)
+ 	    open_error(union_file_name);
+     }
+ 
+-  output_file = fopen(output_file_name, "w"); 
++  output_file = open_temporary_file(output_file_name); 
+   if (output_file == 0)
+     open_error(output_file_name);
+ 
