@@ -132,7 +132,7 @@ done
 %pom_remove_plugin :jetty-version-maven-plugin
 %pom_remove_plugin :buildnumber-maven-plugin . jetty-core/jetty-util
 # Configuration ZIPs are only used by the standalone Jetty distribution.
-%pom_remove_plugin :maven-assembly-plugin
+%pom_xpath_remove "pom:profiles/pom:profile[pom:id='config' or pom:id='config-template']"
 %pom_remove_plugin :maven-shade-plugin jetty-core/jetty-http jetty-core/jetty-client
 %pom_remove_plugin :maven-dependency-plugin jetty-core/jetty-client
 # Maven still resolves the Surefire extension class path when tests are skipped.
