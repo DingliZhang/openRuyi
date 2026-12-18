@@ -131,6 +131,10 @@ rm surefire-providers/common-junit48/src/main/java/org/apache/maven/surefire/com
 sed -i 's/org\.apache\.maven\.surefire\.shared\.utils\.cli/org.apache.maven.shared.utils.cli/g' \
     maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
 
+# Reading one million events in 3.65 seconds depends on build host throughput.
+sed -i '/public void performanceTest()/i\    @org.junit.Ignore("Measures build host throughput")' \
+    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/extensions/EventConsumerThreadTest.java
+
 # PowerMock is unavailable. Omit its fixtures in both builds.
 %pom_remove_dep -r org.powermock:
 find . -type f -path '*/src/test/java/*.java' \
