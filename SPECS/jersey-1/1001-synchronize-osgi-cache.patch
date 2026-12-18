@@ -1,0 +1,34 @@
+From: Wim Engels <wim.engels@aca-it.be>
+Date: Fri, 10 Mar 2017 14:05:47 +0100
+Subject: JERSEY-3180: OsgiRegistry classToBundleMapping not
+ threadsafe.
+Upstream: https://github.com/javaee/jersey-1.x/commit/c182e10289a23dd4e53ae019495b62ccd9fb4f3a
+Status: Backport of production source changes
+
+--- a/jersey-core/src/main/java/com/sun/jersey/core/osgi/OsgiRegistry.java
++++ b/jersey-core/src/main/java/com/sun/jersey/core/osgi/OsgiRegistry.java
+@@ -1,7 +1,7 @@
+ /*
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS HEADER.
+  *
+- * Copyright (c) 2012-2013 Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2012-2017 Oracle and/or its affiliates. All rights reserved.
+  *
+  * The contents of this file are subject to the terms of either the GNU
+  * General Public License Version 2 only ("GPL") or the Common Development
+@@ -279,6 +279,7 @@ public void bundleChanged(BundleEvent event) {
+             lock.writeLock().lock();
+             try {
+                 factories.remove(unregisteredBundle.getBundleId());
++                classToBundleMapping.values().removeAll(Collections.singleton(unregisteredBundle));
+
+                 if (unregisteredBundle.getSymbolicName().equals(CoreBundleSymbolicNAME)) {
+                     bundleContext.removeBundleListener(this);
+@@ -296,7 +297,6 @@ private void setOSGiPackageScannerResourceProvider() {
+             @Override
+             public Enumeration<URL> getResources(String packagePath, ClassLoader classLoader) throws IOException {
+                 List<URL> result = new LinkedList<URL>();
+-                classToBundleMapping.clear();
+
+                 for (Bundle bundle : bundleContext.getBundles()) {
+                     // Look for resources at the given <packagePath> and at WEB-INF/classes/<packagePath> in case a WAR is
