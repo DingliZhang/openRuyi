@@ -29,7 +29,7 @@ that allocates space for nonzero regions as needed.
 
 %prep
 %autosetup -n SparseBitSet-SparseBitSet-%{version}
-%pom_xpath_remove '/pom:project/pom:build|/pom:project/pom:parent|/pom:project/pom:profiles'
+%pom_xpath_remove "/pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-jar-plugin']|/pom:project/pom:parent|/pom:project/pom:profiles"
 %pom_remove_dep junit:junit
 
 %files -f .mfiles
