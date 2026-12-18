@@ -1,0 +1,40 @@
+From 55c41f06f7cc535cd52c4b348b39756e3dc9726a Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 14 Dec 2026 15:39:41 +0800
+Subject: [PATCH] Load Linux-PAM by its runtime sonames
+
+Status: downstream adaptation for Linux-PAM
+Upstream: https://github.com/gregrluck/jpam/blob/b0d45aec8ac4c231aa35c1ea51955270824c4278/src/main/c/Pam.c
+
+Keep the global visibility required by the upstream JNI loader. The
+unversioned library names exist only in pam-devel. Report a failed
+load to the JVM and release only successfully opened handles.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/src/main/c/Pam.c
++++ b/src/main/c/Pam.c
+@@ -182,14 +182,20 @@
+ }
+
+ JNIEXPORT jint JNICALL JNI_OnLoad (JavaVM * vm, void * reserved) {
+-  libpam = dlopen("libpam.so", RTLD_GLOBAL | RTLD_LAZY);
+-  libpam_misc = dlopen("libpam_misc.so", RTLD_GLOBAL | RTLD_LAZY);
++  libpam = dlopen("libpam.so.0", RTLD_GLOBAL | RTLD_LAZY);
++  if (!libpam)
++    return JNI_ERR;
++  libpam_misc = dlopen("libpam_misc.so.0", RTLD_GLOBAL | RTLD_LAZY);
++  if (!libpam_misc) {
++    dlclose(libpam);
++    return JNI_ERR;
++  }
+   return JNI_VERSION_1_4;
+ }
+
+ JNIEXPORT void JNICALL JNI_OnUnload(JavaVM *vm, void *reserved) {
++  dlclose(libpam_misc);
+   dlclose(libpam);
+-  dlclose(libpam_misc);
+ }
+
+ /*
