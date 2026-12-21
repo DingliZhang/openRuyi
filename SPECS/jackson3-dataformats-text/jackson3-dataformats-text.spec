@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson3-dataformats-text
-Version:        3.1.9
+Version:        3.3.1
 Release:        %autorelease
 Summary:        Additional text formats for Jackson 3
 License:        Apache-2.0 AND BSD-3-Clause AND MIT
 URL:            https://github.com/FasterXML/jackson-dataformats-text
 VCS:            git:https://github.com/FasterXML/jackson-dataformats-text.git
-#!RemoteAsset:  sha256:ea38e96e49b7c8d3f9d658b735ed0c0d0d86ff338aeb98cbacfa6ac322bdec07
+#!RemoteAsset:  sha256:8530fded4b7f0c387aa1e7c937fbc4581692f88ad8e96df17a032d6a631127d0
 Source0:        https://codeload.github.com/FasterXML/jackson-dataformats-text/tar.gz/refs/tags/jackson-dataformats-text-%{version}#/jackson-dataformats-text-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
