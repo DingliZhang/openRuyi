@@ -37,7 +37,7 @@ BuildRequires:  mvn(io.netty:netty-transport-classes-epoll)
 BuildRequires:  mvn(io.netty:netty-transport-classes-io_uring)
 BuildRequires:  mvn(io.netty:netty-transport-classes-kqueue)
 BuildRequires:  mvn(org.jetbrains:annotations)
-BuildRequires:  mvn(org.junit:junit-bom:pom:)
+BuildRequires:  mvn(org.junit:junit-bom:pom:6.1.3)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
@@ -47,6 +47,9 @@ request and response bodies.
 
 %prep
 %autosetup -n async-http-client-async-http-client-project-%{version}
+# The upstream compiler runs Error Prone and NullAway as release checks.
+%pom_xpath_remove pom:annotationProcessorPaths
+%pom_xpath_remove pom:compilerArgs
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
