@@ -59,6 +59,10 @@ cat > pom.xml <<'EOF'
 EOF
 %mvn_package :scala-cats-reactor __noinstall
 
+# Scala 2.13 provides the unused annotation directly.
+sed -i 's/org.typelevel.scalaccompat.annotation.unused/scala.annotation.unused/' \
+    kernel/src/main/scala/cats/kernel/instances/MapInstances.scala
+%pom_remove_dep org.typelevel:scalac-compat-annotation_2.13 kernel algebra-core
 scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:scala-compiler)')"
 for module in kernel algebra-core; do
     %pom_xpath_remove "pom:dependency[pom:scope='test']" "$module"
