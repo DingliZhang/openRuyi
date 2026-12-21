@@ -44,6 +44,8 @@ BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 JFlex generates Java lexical analyzers from regular expressions. It
 supports Unicode, multiple lexical states and CUP parser integration.
 
+%global jflex_version %{version}
+
 %package -n java-cup
 Version:        0.11b
 Summary:        CUP parser generator and runtime for Java
@@ -73,7 +75,7 @@ for part in cup cup_runtime; do
   <parent>
     <groupId>de.jflex</groupId>
     <artifactId>jflex-parent</artifactId>
-    <version>%{version}</version>
+    <version>%{jflex_version}</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
   <artifactId>$part</artifactId>
