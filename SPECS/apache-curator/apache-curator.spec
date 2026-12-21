@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           apache-curator
-Version:        5.7.1
+Version:        5.9.0
 Release:        %autorelease
 Summary:        Apache Curator client libraries for ZooKeeper
 License:        Apache-2.0
 URL:            https://curator.apache.org/
 VCS:            git:https://github.com/apache/curator.git
-#!RemoteAsset:  sha256:1c520b2c7605ec3338809a7dbe08acacceecd1a13b65c26acec9d23f9b646f9c
+#!RemoteAsset:  sha256:1ac6b5f5bb99d551a2ecd72017a9b0511a80ba4091666fb3f920a60fff9b9500
 Source0:        https://codeload.github.com/apache/curator/tar.gz/refs/tags/apache-curator-%{version}#/curator-apache-curator-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
