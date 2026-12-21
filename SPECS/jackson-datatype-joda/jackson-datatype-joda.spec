@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-datatype-joda
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson support for Joda-Time
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-datatype-joda
 VCS:            git:https://github.com/FasterXML/jackson-datatype-joda.git
-#!RemoteAsset:  sha256:537f49e37727ce42eca8ed64358855e2fc5fd3af874ba57fe4d262047ca1623b
+#!RemoteAsset:  sha256:fcd642d2df04c51830d1c4ab9d862169dbd0314a9d1db5032782c6178058ce42
 Source0:        https://codeload.github.com/FasterXML/jackson-datatype-joda/tar.gz/refs/tags/jackson-datatype-joda-%{version}#/jackson-datatype-joda-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
