@@ -35,7 +35,6 @@ and a registry of built-in and custom converters.
 %pom_remove_plugin :maven-site-plugin
 # Surefire runs the modular tests directly using the system dependencies.
 %pom_remove_plugin :maven-dependency-plugin
-%pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:configuration/pom:argLine"
 %pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :jacoco-maven-plugin
 
