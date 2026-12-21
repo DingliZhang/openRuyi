@@ -17,6 +17,8 @@ BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.jnr:jnr-constants)
@@ -33,6 +35,9 @@ processes, signals, users, and groups. It uses JNR FFI for native calls.
 %autosetup -n %{name}-%{name}-%{version}
 %pom_xpath_remove pom:build/pom:extensions
 %pom_remove_plugin :maven-javadoc-plugin
+# Release 11 exposes sun.misc.Signal in jdk.unsupported. Build this class
+# with its peers instead of invoking the upstream JDK 8 toolchain.
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:executions"
 
 %files -f .mfiles
 %doc README.md
