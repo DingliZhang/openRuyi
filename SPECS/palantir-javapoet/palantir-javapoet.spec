@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           palantir-javapoet
-Version:        0.23.0
+Version:        0.24.0
 Release:        %autorelease
 Summary:        Java source code generation library
 License:        Apache-2.0
 URL:            https://github.com/palantir/javapoet
 VCS:            git:https://github.com/palantir/javapoet.git
-#!RemoteAsset:  sha256:19078b87932e589d41df47ed73571fa7a25859b29a74b08a3d92bd283c48850d
+#!RemoteAsset:  sha256:56608e3dde7107d7101f915725907db1cddb41d290d797f076d69ce402dacf10
 Source0:        https://codeload.github.com/palantir/javapoet/tar.gz/refs/tags/%{version}#/javapoet-%{version}.tar.gz
-#!RemoteAsset:  sha256:916fd75e3d42623004a25659057ae955f966b87f41af152ac26d157f7cc59027
+#!RemoteAsset:  sha256:219c484992562ef72adc694e96c8cb631d35543eb6e2003fced2a2f2eff494b1
 Source1:        https://maven.aliyun.com/repository/central/com/palantir/javapoet/javapoet/%{version}/javapoet-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
