@@ -45,6 +45,7 @@ BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.8)
 BuildRequires:  mvn(org.glassfish.external:management-api)
 BuildRequires:  mvn(org.glassfish.gmbal:gmbal-api-only)
 BuildRequires:  mvn(org.glassfish.ha:ha-api)
+BuildRequires:  mvn(org.glassfish.pfl:pfl-tf)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-bom:pom:)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime)
 BuildRequires:  mvn(org.jvnet.mimepull:mimepull)
@@ -87,6 +88,7 @@ sed -i 's/com.sun.xml.ws.org.objectweb.asm/org.objectweb.asm/g' \
     runtime/rt/src/main/java/com/sun/xml/ws/model/WrapperBeanGenerator.java
 %pom_add_dep org.ow2.asm:asm runtime/rt bundles/jaxws-rt
 %pom_add_dep com.sun.istack:istack-commons-runtime runtime/rt
+%pom_add_dep org.glassfish.pfl:pfl-tf:any runtime/rt
 %pom_change_dep jakarta.annotation:jakarta.annotation-api javax.annotation:javax.annotation-api:any
 %pom_change_dep -r jakarta.servlet:jakarta.servlet-api javax.servlet:javax.servlet-api:any
 for part in runtime/rt bundles/jaxws-rt; do
