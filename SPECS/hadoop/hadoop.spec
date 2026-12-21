@@ -428,6 +428,10 @@ done
 # Retain test fixtures required by downstream clients and run the
 # server integration suites only when tests are enabled.
 python3 %{SOURCE7}
+# Plugin Tools 3.16 no longer infers prefixes from plural artifact IDs.
+# Preserve the prefix in the published hadoop-maven-plugins descriptor.
+%pom_xpath_inject "pom:plugin[pom:artifactId='maven-plugin-plugin']" \
+    '<configuration><goalPrefix>hadoops</goalPrefix></configuration>' hadoop-maven-plugins
 # Select the AssertJ Iterable overload with the system AssertJ API.
 sed -i 's|final Set<E> enumSet = parseEnumSet(|final Iterable<E> enumSet = parseEnumSet(|' \
     hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/util/TestConfigurationHelper.java
