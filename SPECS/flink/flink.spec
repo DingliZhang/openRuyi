@@ -4,6 +4,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global calcite_version 1.42.0
 %global kafka_connector_version 5.1.0
 # Shaded JNI libraries are architecture specific and already stripped.
 %global debug_package %{nil}
@@ -22,8 +23,13 @@ Source1:        flink-launcher.sh
 # Build the connector against the reactor's Flink API and the system Kafka client.
 #!RemoteAsset:  sha256:baca4c59e456fc77eeea301c19e32f373c8c169f343856b3e2ca79aefc7203c6
 Source2:        https://codeload.github.com/apache/flink-connector-kafka/tar.gz/refs/tags/v%{kafka_connector_version}#/flink-connector-kafka-%{kafka_connector_version}.tar.gz
+# Rebase Flink's private planner overrides on the matching Calcite sources.
+#!RemoteAsset:  sha256:51f1f4332ab7be1684ca7fdf1062406d18480ffdd18ac48b494043b27205aea2
+Source3:        https://codeload.github.com/apache/calcite/tar.gz/refs/tags/calcite-%{calcite_version}#/calcite-calcite-%{calcite_version}.tar.gz
 # Calcite 1.42 delegates numeric limits to the DECIMAL type rules.
 Patch2000:      2000-flink-calcite-decimal.patch
+# Preserve FLINK-39945 and the UUID value changes from CALCITE-7716.
+Patch2001:      2001-rebase-planner-overrides-on-calcite-1.42.patch
 BuildSystem:    maven
 
 BuildOption(build):  -j
@@ -110,7 +116,7 @@ BuildRequires:  mvn(org.apache.avro:avro)
 BuildRequires:  mvn(org.apache.beam:beam-runners-core-java)
 BuildRequires:  mvn(org.apache.beam:beam-runners-java-fn-execution) >= 2.75
 # SQL conformance and the ASOF join grammar require the newer Calcite API.
-BuildRequires:  mvn(org.apache.calcite:calcite-core) >= 1.41.0
+BuildRequires:  mvn(org.apache.calcite:calcite-core) >= %{calcite_version}
 BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-math3)
@@ -221,7 +227,12 @@ metrics reporters, model integrations, the REST API and examples.
 The browser dashboard is omitted.
 
 %prep
-%autosetup -n flink-%{version} -p1 -a 2
+%autosetup -n flink-%{version} -N -a 2
+# Only these four classes shadow Calcite in the isolated planner loader.
+tar -xf %{SOURCE3} --strip-components=4 \
+    -C flink-table/flink-table-planner/src/main \
+    calcite-calcite-%{calcite_version}/core/src/main/java/org/apache/calcite/{util/BuiltInMethod,runtime/SqlFunctions,rex/RexBuilder,rex/RexLiteral}.java
+%autopatch -p1
 # Flink examples use KafkaSource and the connector uses Flink's runtime.
 # Build both in the same reactor to avoid a dependency on an older Flink.
 kafka=flink-connector-kafka-%{kafka_connector_version}
