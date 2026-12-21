@@ -5,23 +5,22 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           agrona
-Version:        1.12.0
+Version:        2.7.2
 Release:        %autorelease
 Summary:        High-performance Java data structures and concurrent utilities
 License:        Apache-2.0
 URL:            https://github.com/real-logic/agrona
 VCS:            git:https://github.com/real-logic/agrona.git
-#!RemoteAsset:  sha256:57b0381c938ee2f12992b1ee44fa0fc02e27a6719f589793fd69117960b9d7dd
+#!RemoteAsset:  sha256:98995dcb74450f3e21958d0001208e0ea03c064a8576b735b755c3e88993f015
 Source0:        https://codeload.github.com/real-logic/agrona/tar.gz/refs/tags/%{version}#/agrona-%{version}.tar.gz
-#!RemoteAsset:  sha256:dbb3310bc83e0205f8e6e85ed371bb65895c944b13192fc695770bb0eb174479
+#!RemoteAsset:  sha256:77b39c8c87b6c120a1e43d0a157894f20b3df7315c3f819b51aad295d202ebdc
 Source1:        https://maven.aliyun.com/repository/central/org/agrona/agrona/%{version}/agrona-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.source=8
-BuildOption(build):  -Dmaven.compiler.target=8
+BuildOption(build):  -Dmaven.compiler.release=17
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  java-devel
