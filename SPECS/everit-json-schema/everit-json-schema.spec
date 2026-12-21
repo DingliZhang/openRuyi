@@ -4,14 +4,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           everit-json-schema
-Version:        1.14.2
+Version:        1.14.6
 Release:        %autorelease
 Summary:        JSON Schema validator for Java
 License:        Apache-2.0
 URL:            https://github.com/everit-org/json-schema
 VCS:            git:https://github.com/everit-org/json-schema.git
-#!RemoteAsset:  sha256:840362765786b8c1d61905a1c9eda03689205487f5983fc99266a4e222a6155e
-Source0:        https://codeload.github.com/everit-org/json-schema/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:8ce109e743962528ebd54bf7a36b9590c955b20719e82310cbb8dea0ca5f8150
+Source0:        https://codeload.github.com/everit-org/json-schema/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
