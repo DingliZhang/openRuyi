@@ -8,15 +8,14 @@
 %bcond bootstrap 1
 
 Name:           maven-resources-plugin
-Version:        3.3.1
+Version:        3.5.0
 Release:        %autorelease
 Summary:        Maven plugin for copying and filtering resources
 License:        Apache-2.0
 URL:            https://maven.apache.org/plugins/maven-resources-plugin/
 VCS:            git:https://github.com/apache/maven-resources-plugin.git
-# Use the Aliyun mirror of Maven Central for OBS source downloads.
-#!RemoteAsset:  sha256:84e8c90032551b79c392596cf7231ff6ce9403c5644d6433c51029ac506f944d
-Source0:        https://maven.aliyun.com/repository/central/org/apache/maven/plugins/%{name}/%{version}/%{name}-%{version}-source-release.zip
+#!RemoteAsset:  sha256:7e3e7203f80eb8b5b2c0a2fc7d6565062bd29a98c7a71f1456b5e7fd0a40a009
+Source0:        https://archive.apache.org/dist/maven/plugins/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 
 BuildRequires:  unzip
@@ -51,7 +50,7 @@ before Maven packages them.
 %autosetup
 
 %build
-%mvn_build -j
+%mvn_build -j -f
 
 %install
 %mvn_install
