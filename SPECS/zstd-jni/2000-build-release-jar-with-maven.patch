@@ -3,15 +3,15 @@ From: Dingli Zhang <dingli@iscas.ac.cn>
 Date: Tue, 15 Dec 2026 08:00:29 +0800
 Subject: [PATCH] Build the release JAR and its module metadata with Maven
 
-Upstream: https://github.com/luben/zstd-jni/blob/v1.5.7-6/build.sbt
+Upstream: https://github.com/luben/zstd-jni/blob/v1.6.0-2/build.sbt
 Status: openRuyi Maven build based on the Zstandard JNI release POM.
-Source-POM: https://maven.aliyun.com/repository/central/com/github/luben/zstd-jni/1.5.7-6/zstd-jni-1.5.7-6.pom
+Source-POM: https://maven.aliyun.com/repository/central/com/github/luben/zstd-jni/1.6.0-2/zstd-jni-1.6.0-2.pom
 
 Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 ---
 --- a/pom.xml
 +++ b/pom.xml
-@@ -33,7 +33,64 @@
+@@ -33,7 +33,77 @@
      </developers>
      <properties>
          <info.versionScheme>pvp</info.versionScheme>
@@ -43,6 +43,18 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 +                            </compilerArgs>
 +                        </configuration>
 +                    </execution>
++                    <execution>
++                        <id>compile-ffm</id>
++                        <phase>compile</phase>
++                        <goals><goal>compile</goal></goals>
++                        <configuration>
++                            <compileSourceRoots>
++                                <compileSourceRoot>${project.basedir}/src/main/java22</compileSourceRoot>
++                            </compileSourceRoots>
++                            <release>22</release>
++                            <multiReleaseOutput>true</multiReleaseOutput>
++                        </configuration>
++                    </execution>
 +                </executions>
 +            </plugin>
 +            <plugin>
@@ -55,6 +67,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 +                            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
 +                        </manifest>
 +                        <manifestEntries>
++                            <Multi-Release>true</Multi-Release>
 +                            <Bundle-Name>${project.name}</Bundle-Name>
 +                            <Bundle-SymbolicName>com.github.luben.zstd-jni</Bundle-SymbolicName>
 +                            <Bundle-Description>${project.description}</Bundle-Description>
@@ -75,8 +88,8 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 +    </build>
      <dependencies>
          <dependency>
-             <groupId>org.scalatest</groupId>
-@@ -48,4 +105,4 @@
+             <groupId>org.jetbrains</groupId>
+@@ -54,4 +124,4 @@
              <scope>test</scope>
          </dependency>
      </dependencies>

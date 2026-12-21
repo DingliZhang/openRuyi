@@ -4,8 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global upstream_version 1.5.7-6
-%global zstd_version 1.5.7
+%global upstream_version 1.6.0-2
+%global zstd_version 1.6.0
 %global debug_package %{nil}
 %ifarch x86_64
 %global java_arch amd64
@@ -15,23 +15,24 @@
 %global native_resource linux/%{java_arch}/libzstd-jni-%{upstream_version}.so
 
 Name:           zstd-jni
-Version:        1.5.7.6
+Version:        1.6.0.2
 Release:        %autorelease
 Summary:        JNI bindings for Zstandard compression
 License:        BSD-2-Clause AND BSD-3-Clause
 URL:            https://github.com/luben/zstd-jni
 VCS:            git:https://github.com/luben/zstd-jni.git
-#!RemoteAsset:  sha256:ff3a5989d1e0f0b51aa3087e276080be97679d0ace64c6f9c195116a5fcd6d28
-Source0:        https://codeload.github.com/luben/zstd-jni/tar.gz/refs/tags/v%{upstream_version}#/%{name}-%{upstream_version}.tar.gz
-#!RemoteAsset:  sha256:794d9b995ed59165c54243dcc73fe9483d7fe1af7fb80fcd89a5ae5b693f3eb7
+#!RemoteAsset:  sha256:9047686b34e77323b6951f2e751dba32baccab6c2798054b8a1e76c91dd6c80b
+Source0:        https://codeload.github.com/luben/zstd-jni/tar.gz/refs/tags/v%{upstream_version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:ae073de6e0037919433613b3506908dd37a8cde42332d690f5dc38a49c13e1c5
 Source1:        https://maven.aliyun.com/repository/central/com/github/luben/zstd-jni/%{upstream_version}/zstd-jni-%{upstream_version}.pom
 
 BuildSystem:    maven
+BuildOption(build):  -f
 # Adapt the release POM to build the Java 8 classes, JPMS descriptor, and OSGi metadata.
-# Downstream for https://github.com/luben/zstd-jni/blob/v1.5.7-6/build.sbt
+# Downstream for https://github.com/luben/zstd-jni/blob/v1.6.0-2/build.sbt
 Patch2000:      2000-build-release-jar-with-maven.patch
 # Match the release symbol visibility and retain RPM linker flags.
-# Downstream for https://github.com/luben/zstd-jni/blob/v1.5.7-6/CMakeLists.txt
+# Downstream for https://github.com/luben/zstd-jni/blob/v1.6.0-2/CMakeLists.txt
 Patch2001:      2001-configure-linux-jni-library.patch
 
 # The upstream property tests require the Scala test stack.
@@ -48,9 +49,10 @@ BuildRequires:  make
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
+BuildRequires:  mvn(org.jetbrains:annotations)
 
 # The native library is inside the JAR. Retain the pinned Zstandard source for
-# the JNI binding's static-linking-only APIs and v0.4 frame support.
+# the JNI binding's static-linking-only APIs.
 Requires:       glibc%{?_isa}
 Provides:       bundled(zstd) = %{zstd_version}
 
@@ -60,7 +62,7 @@ Java bindings and a native Linux library for Zstandard compression.
 %prep
 # The release POM is published separately by sbt. Stage it before applying the
 # Maven build configuration.
-%autosetup -n %{name}-%{upstream_version} -N
+%autosetup -n zstd-jni-%{upstream_version} -N
 cp -p %{SOURCE1} pom.xml
 %autopatch -p1
 sed -i "s/@ZSTD_JNI_VERSION@/$(cat version)/" src/main/java/com/github/luben/zstd/util/ZstdVersion.java
