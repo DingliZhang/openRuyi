@@ -37,6 +37,7 @@ cp -p %{SOURCE1} pom.xml
 mkdir -p src/main/scala
 cp -a sourcecode/src/. src/main/scala/
 cp -a sourcecode/src-2/. src/main/scala/
+cp -a sourcecode/src-jvm/. src/main/scala/
 scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:scala-compiler)')"
 %pom_xpath_set "pom:dependency[pom:groupId='org.scala-lang']/pom:version" "$scala_version"
 %pom_add_plugin net.alchim31.maven:scala-maven-plugin . '
