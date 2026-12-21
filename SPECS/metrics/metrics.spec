@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           metrics
-Version:        4.2.37
+Version:        4.2.40
 Release:        %autorelease
 Summary:        Dropwizard Metrics libraries and reporters
 License:        Apache-2.0
 URL:            https://metrics.dropwizard.io/
 VCS:            git:https://github.com/dropwizard/metrics.git
-#!RemoteAsset:  sha256:3e1b22210c549df9b1aa50d002f2814df2ae83b2ef229fa07aa5ea00cbaa9b8b
+#!RemoteAsset:  sha256:4efe3a5306f5a61ebae7bdefe6043393f60deb56ecabf41f6c3c295ebbf83195
 Source0:        https://codeload.github.com/dropwizard/metrics/tar.gz/refs/tags/v%{version}#/metrics-%{version}.tar.gz
 Source1:        metrics-core.mf
 Source2:        metrics-annotation.mf
