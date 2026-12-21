@@ -35,6 +35,8 @@ Source7:        https://registry.npmjs.org/vega-lite/-/vega-lite-5.23.0.tgz
 Patch2002:      2002-hbase-netty-direct-buffers.patch
 # Initialize Jasper before Jetty loads the precompiled JSP pages.
 Patch2003:      2003-hbase-initialize-jasper.patch
+# Check individual WAL slots through the Disruptor 4 API.
+Patch2004:      2004-check-published-wal-events-with-disruptor-4.patch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -G
@@ -59,7 +61,7 @@ BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations)
 BuildRequires:  mvn(com.github.stephenc.jcip:jcip-annotations)
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
-BuildRequires:  mvn(com.lmax:disruptor)
+BuildRequires:  mvn(com.lmax:disruptor) >= 4
 BuildRequires:  mvn(com.sun.activation:javax.activation)
 BuildRequires:  mvn(com.sun.xml.ws:jaxws-rt)
 BuildRequires:  mvn(commons-cli:commons-cli)
@@ -72,6 +74,7 @@ BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.opentelemetry.javaagent:opentelemetry-javaagent)
 BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-common)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-bom:pom:)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-testing)
 BuildRequires:  mvn(jakarta.el:jakarta.el-api:3)
@@ -166,6 +169,7 @@ BuildRequires:  mvn(tools.profiler:async-profiler)
 
 Requires:       hostname
 Requires:       java-headless
+Requires:       mvn(io.opentelemetry:opentelemetry-common)
 Requires:       mvn(dnsjava:dnsjava)
 Requires:       mvn(jakarta.el:jakarta.el-api:3)
 
@@ -340,6 +344,12 @@ find "$hbase_bin" -name '*.rb' ! -name get-active-master.rb -exec chmod 0644 {} 
 sed -i '1c#!%{hbase_home}/bin/hbase-jruby' "$hbase_bin/get-active-master.rb"
 
 %mvn_subst %{buildroot}%{hbase_home}/lib
+# The assembly can pin an older context POM while the system library
+# loads ComponentLoader from the new common artifact.
+lib=%{buildroot}%{hbase_home}/lib
+if ! compgen -G "$lib/opentelemetry-common*.jar" >/dev/null; then
+    ln -s "$(find-jar io.opentelemetry:opentelemetry-common)" "$lib/"
+fi
 # The shaded JAR also contains Jetty's own Maven metadata. XMvn may
 # select jetty-server, which does not contain HBase's relocated classes.
 jetty_core=$(find-jar org.apache.hbase.thirdparty:hbase-shaded-jetty-12-plus-core)
