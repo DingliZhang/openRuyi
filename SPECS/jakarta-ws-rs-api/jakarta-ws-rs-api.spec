@@ -22,7 +22,7 @@ BuildOption(build):  -DskipSBOM
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(org.junit:junit-bom:pom:)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.10.2)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.9)
