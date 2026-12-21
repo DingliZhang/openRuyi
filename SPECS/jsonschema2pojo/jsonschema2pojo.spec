@@ -21,8 +21,6 @@ Patch0:         2000-use-system-javaparser-and-codemodel.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
-BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
