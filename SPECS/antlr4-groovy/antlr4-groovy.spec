@@ -61,8 +61,10 @@ mkdir bootstrap
 cp -a pom.xml tool runtime bootstrap/
 tree=bootstrap/runtime/Java/src/org/antlr/v4/runtime/tree
 rm -r "$tree/xpath"
-sed -i '/^import .*tree.xpath.XPath;/d; /public List<ParseTreeMatch> findAll(/,/^\t}/d' "$tree/pattern/ParseTreePattern.java"
-xmvn --offline --batch-mode -f bootstrap/pom.xml -Dmaven.test.skip=true compile
+sed -i -e '/^import .*tree.xpath.XPath;/d' \
+    -e '/^\t@NotNull$/ { N; /findAll(/s/.*\n//; }' \
+    -e '/public List<ParseTreeMatch> findAll(/,/^\t}/d' "$tree/pattern/ParseTreePattern.java"
+xmvn --offline --batch-mode -f bootstrap/pom.xml -Dmaven.test.skip=true -Dmaven.compiler.release=8 compile
 cp=$(xmvn-resolve -c com.carrotsearch:hppc com.ibm.icu:icu4j org.antlr:{antlr-runtime,ST4} \
     org.abego.treelayout:org.abego.treelayout.core)
 for module in tool runtime/Java runtime/JavaAnnotations; do
