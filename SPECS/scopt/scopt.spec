@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scopt
-Version:        3.7.1
+Version:        4.2.0
 Release:        %autorelease
 Summary:        Command line option parser for Scala
 License:        MIT
 URL:            https://github.com/scopt/scopt
 VCS:            git:https://github.com/scopt/scopt.git
-#!RemoteAsset:  sha256:4c82ccd6c1576afd4bb7d815b6364759a9fc3deff9cba703cb2543711ad12fcf
+#!RemoteAsset:  sha256:8221993a42aedb7d358895c31ef2926c563683b11cbc3ff104a8c5d706f2deef
 Source0:        https://codeload.github.com/scopt/scopt/tar.gz/refs/tags/v%{version}#/scopt-%{version}.tar.gz
-#!RemoteAsset:  sha256:268da01073bb047fe0533ce158b2fb599050fddce2a8374c26ede3477d615825
+#!RemoteAsset:  sha256:cba4673512af4e100e99e0537850cf55cca70305de023118fb5a744a8d54f6d5
 Source1:        https://maven.aliyun.com/repository/central/com/github/scopt/scopt_2.13/%{version}/scopt_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
