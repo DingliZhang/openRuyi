@@ -8,15 +8,14 @@
 %bcond bootstrap 1
 
 Name:           maven-jar-plugin
-Version:        3.3.0
+Version:        3.5.1
 Release:        %autorelease
 Summary:        Maven plugin for creating JAR files
 License:        Apache-2.0
 URL:            https://maven.apache.org/plugins/maven-jar-plugin/
 VCS:            git:https://github.com/apache/maven-jar-plugin.git
-# Use the Aliyun mirror of Maven Central for OBS source downloads.
-#!RemoteAsset:  sha256:87d77c76b594d5ebb6d719d5ea5ccd1249411183ff243e50d6c315c358307b4f
-Source0:        https://maven.aliyun.com/repository/central/org/apache/maven/plugins/%{name}/%{version}/%{name}-%{version}-source-release.zip
+#!RemoteAsset:  sha256:d67f6156b2b86fb97818680def3172f58b1620add55474d26738220615e5c097
+Source0:        https://archive.apache.org/dist/maven/plugins/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 
 BuildRequires:  unzip
@@ -51,7 +50,7 @@ test JAR archives.
     '<plugin><artifactId>maven-jar-plugin</artifactId><version>SYSTEM</version></plugin>'
 
 %build
-%mvn_build -j
+%mvn_build -j -f
 
 %install
 %mvn_install
