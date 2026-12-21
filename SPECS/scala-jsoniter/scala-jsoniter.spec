@@ -5,17 +5,17 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-jsoniter
-Version:        2.13.5.2
+Version:        2.45.0
 Release:        %autorelease
 Summary:        JSON encoders, decoders and Scala macros
 License:        MIT
 URL:            https://github.com/plokhotnyuk/jsoniter-scala
 VCS:            git:https://github.com/plokhotnyuk/jsoniter-scala.git
-#!RemoteAsset:  sha256:afa29556e9aa17daa1c78c414fb0a7a553fe3b555d2eafaba6ed6ff059346b9e
+#!RemoteAsset:  sha256:d5898de180dc21666bb792edc9cb5d500a03e7943cdf690414922056069febe1
 Source0:        https://codeload.github.com/plokhotnyuk/jsoniter-scala/tar.gz/refs/tags/v%{version}#/scala-jsoniter-%{version}.tar.gz
-#!RemoteAsset:  sha256:6ba222a77aa073c34e7ce0c6d4b710383cab61d4b5f4bfe061c7f8189b91baff
+#!RemoteAsset:  sha256:cb06eb190363ef41c0c38c2bbdf9149d17a300a0bb968a04a3cfadbe05417ff8
 Source1:        https://maven.aliyun.com/repository/central/com/github/plokhotnyuk/jsoniter-scala/jsoniter-scala-core_2.13/%{version}/jsoniter-scala-core_2.13-%{version}.pom
-#!RemoteAsset:  sha256:d76c6c6490100977f4c2b322fb9bdd9afc79b0185a92f5f61fa577c606c1756e
+#!RemoteAsset:  sha256:be4385147550f81719b41cf9f25f4bcd339ecb1bf47b5cbf04a7bc6ad8b7a047
 Source2:        https://maven.aliyun.com/repository/central/com/github/plokhotnyuk/jsoniter-scala/jsoniter-scala-macros_2.13/%{version}/jsoniter-scala-macros_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
