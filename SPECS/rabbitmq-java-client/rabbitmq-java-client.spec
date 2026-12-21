@@ -53,6 +53,7 @@ protocol=$PYTHONPATH/amqp-rabbitmq-0.9.1.json
 python3 codegen.py header "$protocol" src/main/java/com/rabbitmq/client/AMQP.java
 python3 codegen.py body "$protocol" src/main/java/com/rabbitmq/client/impl/AMQImpl.java
 %pom_remove_plugin :groovy-maven-plugin
+%pom_remove_plugin :maven-failsafe-plugin
 %pom_remove_plugin :build-helper-maven-plugin
 %pom_remove_plugin :maven-dependency-plugin
 %pom_remove_plugin :spotless-maven-plugin
