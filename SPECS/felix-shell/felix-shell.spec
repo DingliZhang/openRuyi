@@ -5,25 +5,24 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           felix-shell
-Version:        1.4.1
+Version:        1.4.3
 Release:        %autorelease
 Summary:        Apache Felix command shell bundle
 License:        Apache-2.0
 URL:            https://felix.apache.org/
 VCS:            git:https://github.com/apache/felix-dev.git
-#!RemoteAsset:  sha256:b5956defa271ceffeee1bd5502577a043fd982fc5eca3fe4122ccd47736ac3fc
+#!RemoteAsset:  sha256:586de2bf7bc23cd242ed5aa3560e411eee8d5fab7bfffab012187e59271a0829
 Source0:        https://codeload.github.com/apache/felix-dev/tar.gz/refs/tags/org.apache.felix.shell-%{version}#/org.apache.felix.shell-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.felix:felix-parent:pom:7)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
+BuildRequires:  mvn(org.apache.felix:felix-parent:pom:)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.osgi:org.osgi.service.log)
 
@@ -33,14 +32,13 @@ and includes commands for inspecting and controlling installed bundles.
 
 %prep
 %autosetup -n felix-dev-org.apache.felix.shell-%{version}
-%pom_xpath_set pom:project/pom:parent/pom:version 7
+%pom_xpath_set pom:project/pom:parent/pom:version 9
 %pom_xpath_set pom:project/pom:parent/pom:relativePath ''
 %pom_xpath_set pom:project/pom:packaging jar
 %pom_remove_plugin :maven-bundle-plugin
 %pom_remove_plugin :rat-maven-plugin
 %pom_remove_dep org.osgi:org.osgi.compendium
-%pom_add_dep org.osgi:org.osgi.service.log:1.3.0
-%pom_add_dep junit:junit:4.13.2:test
+%pom_add_dep org.osgi:org.osgi.service.log
 
 # Preserve the upstream shell APIs and bundle entry point during bootstrap.
 cat > bundle.mf <<'MANIFEST'
