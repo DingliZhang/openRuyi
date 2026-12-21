@@ -8,13 +8,13 @@
 %bcond bootstrap 1
 
 Name:           error-prone-annotations
-Version:        2.36.0
+Version:        2.54.0
 Release:        %autorelease
 Summary:        Annotations for Error Prone static analysis
 License:        Apache-2.0
 URL:            https://errorprone.info/
 VCS:            git:https://github.com/google/error-prone.git
-#!RemoteAsset:  sha256:086fdd7c6d43964f6330c797bc08f39f0921a3fcef43b88dcd79c9906d920ddb
+#!RemoteAsset:  sha256:0cb4ca664786f1fee59be20930849a4b92ac41c7e1f17508fb71f275dad0a422
 Source0:        https://codeload.github.com/google/error-prone/tar.gz/refs/tags/v%{version}#/error-prone-%{version}.tar.gz
 BuildArch:      noarch
 
