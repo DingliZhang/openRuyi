@@ -56,8 +56,8 @@ classes and packages they reference.
 fixture_directory=target/test-working-directory
 install -d "$fixture_directory"
 cp -p src/test/resources/*.jar "$fixture_directory/"
-for fixture in jar1 jar2 jar1-missing jar3using1 asm-6.0_BETA; do
-    unzip -q "$fixture_directory/$fixture.jar" -d "$fixture_directory/$fixture"
+for fixture in "$fixture_directory"/*.jar; do
+    unzip -q "$fixture" -d "${fixture%.jar}"
 done
 %endif
 
