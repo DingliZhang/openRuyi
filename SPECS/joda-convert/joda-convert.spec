@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           joda-convert
-Version:        2.2.3
+Version:        3.0.1
 Release:        %autorelease
 Summary:        Conversion between Java objects and strings
 License:        Apache-2.0
 URL:            https://www.joda.org/joda-convert/
 VCS:            git:https://github.com/JodaOrg/joda-convert.git
-#!RemoteAsset:  sha256:bc1f580da3bb2919da8062c67b2d3c2b44a2212f8e2fd12211c4bd816b117617
+#!RemoteAsset:  sha256:2c6ffacb0f21d7287925afa720fb4a4f1fe8b29acb4b86538e7552b04bb479d5
 Source0:        https://codeload.github.com/JodaOrg/%{name}/tar.gz/refs/tags/v%{version}#/%{name}-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
