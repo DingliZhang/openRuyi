@@ -245,6 +245,13 @@ hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoo
 %pom_xpath_set 'pom:properties/pom:fs.hadoopshaded.version' "$hadoop_version" flink-filesystems
 # This plugin embeds the Presto filesystem independently of the query engine.
 presto=flink-filesystems/flink-s3-fs-presto
+# The distribution Presto adapter uses hadoop-auth. Keep its Reload4j
+# bindings out of this plugin, as in Flink's other Hadoop dependencies.
+%pom_xpath_inject "pom:dependency[pom:artifactId='hadoop-apache2']" '
+  <exclusions>
+    <exclusion><groupId>ch.qos.reload4j</groupId><artifactId>reload4j</artifactId></exclusion>
+    <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
+  </exclusions>' "$presto"
 %pom_xpath_inject "pom:dependency[pom:artifactId='presto-hive']" '<classifier>s3</classifier>' "$presto"
 # Flink's placeholder has instanceSize()I. Airlift uses JOL's actual
 # instanceSize()J. Load the system JOL without bundling it in the plugin.
