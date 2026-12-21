@@ -25,6 +25,7 @@ BuildRequires:  java-devel
 BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
 BuildRequires:  mvn(io.micrometer:micrometer-core)
 BuildRequires:  mvn(io.micrometer:micrometer-observation)
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api:4)
 BuildRequires:  mvn(net.spy:spymemcached)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j-impl)
 BuildRequires:  mvn(org.ehcache:ehcache)
@@ -47,6 +48,7 @@ content compression and HTTP/2.
 
 %prep
 %autosetup -c
+%pom_xpath_set pom:properties/pom:jakarta.ws.rs.version 4
 # The distribution packages the Ehcache API with the implementation.
 %pom_change_dep org.ehcache.modules:ehcache-api org.ehcache:ehcache:any httpclient5-cache
 %pom_disable_module httpclient5-testing
