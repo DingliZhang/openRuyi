@@ -22,6 +22,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.jnr:jnr-constants)
 BuildRequires:  mvn(com.github.jnr:jnr-ffi)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.4)
 BuildRequires:  mvn(com.github.jnr:jnr-parent:pom:)
 
 %description
