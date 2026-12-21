@@ -120,6 +120,7 @@ mv build-pom.xml pom.xml
 # These integration builds use the Gradle and GWT toolchains.
 %pom_disable_module src/it/functional value
 %pom_disable_module src/it/gwtserializer value
+%pom_remove_plugin :central-publishing-maven-plugin value
 %pom_remove_plugin :maven-invoker-plugin value/annotations value/processor
 %pom_xpath_remove pom:testSourceDirectory value/processor
 %pom_xpath_remove 'pom:dependency[pom:scope="test"]' value/processor
