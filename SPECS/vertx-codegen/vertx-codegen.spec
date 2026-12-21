@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           vertx-codegen
-Version:        4.5.25
+Version:        5.2.5
 Release:        %autorelease
 Summary:        Java API code generator for Vert.x
 License:        Apache-2.0
 URL:            https://github.com/eclipse-vertx/vertx-codegen
 VCS:            git:https://github.com/eclipse-vertx/vertx-codegen.git
-#!RemoteAsset:  sha256:26b210b8d6a2acdbe974b7a600da57c3a037656ec17532f8fc163ff2eaad6611
+#!RemoteAsset:  sha256:506d6ea8c6ae2c2719c85fea21b47f539264e2587a207676a09f6d6d9d8ab95b
 Source0:        https://codeload.github.com/eclipse-vertx/vertx-codegen/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -19,16 +19,16 @@ BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=11
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.vertx:vertx-dependencies:pom:)
-BuildRequires:  mvn(io.vertx:vertx-docgen)
-BuildRequires:  mvn(io.vertx:vertx-parent:pom:)
+BuildRequires:  mvn(io.vertx:vertx5-parent:pom:)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
+BuildRequires:  mvn(tools.jackson:jackson-bom:pom:)
 
 %description
 Vert.x Codegen uses annotation processing to create language bindings,
@@ -36,11 +36,15 @@ data object converters and metadata for Vert.x APIs.
 
 %prep
 %autosetup
-# The tests generate converter and technology compatibility kit fixtures.
-%pom_remove_plugin :maven-dependency-plugin
-%pom_remove_plugin :maven-processor-plugin
-%pom_xpath_remove "pom:execution[pom:id='add-test-source' or pom:id='package-docs']"
-%pom_xpath_remove "pom:descriptor[contains(.,'/tck')]"
+# os-maven-plugin and the extra source archives are for test generators.
+%pom_xpath_remove pom:build/pom:extensions vertx-codegen-{processor,protobuf}
+%pom_remove_plugin :moditect-maven-plugin vertx-codegen-{processor,json}
+%pom_remove_plugin :maven-dependency-plugin vertx-codegen-{processor,protobuf}
+%pom_remove_plugin :maven-processor-plugin vertx-codegen-processor
+%pom_remove_plugin :protobuf-maven-plugin vertx-codegen-protobuf
+%pom_remove_plugin :build-helper-maven-plugin vertx-codegen-processor
+%pom_xpath_remove "pom:descriptor[not(contains(.,'/processor.xml'))]" vertx-codegen-processor
+%mvn_package :vertx-codegen-processor:jar:processor: __default
 %mvn_package :vertx-codegen:jar:processor: __default
 
 %files -f .mfiles
