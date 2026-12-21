@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           j2objc-annotations
-Version:        3.0.0
+Version:        3.1
 Release:        %autorelease
 Summary:        Annotations for the J2ObjC translator
 License:        Apache-2.0
 URL:            https://github.com/google/j2objc
 VCS:            git:https://github.com/google/j2objc.git
-#!RemoteAsset:  sha256:ab0f3d30190d28cad0dec718c9ea2fec4edb9388bdc701cf4476e8623ff1bfe8
+#!RemoteAsset:  sha256:f19e77e8a83113323f1701139701978ceb579e6f997bcb5638d15faee3e192b4
 Source0:        https://codeload.github.com/google/j2objc/tar.gz/refs/tags/%{version}#/j2objc-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
