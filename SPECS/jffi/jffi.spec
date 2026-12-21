@@ -57,6 +57,14 @@ rm -rf archive lib
     </testResource>
   </testResources>'
 
+# JFFI puts the OSGi host in its complete assembly. The regular Java
+# artifact also hosts the native fragment when the JARs are split.
+%pom_add_plugin :maven-jar-plugin . '
+    <configuration>
+        <archive>
+            <manifestFile>${project.build.directory}/META-INF-complete/MANIFEST.MF</manifestFile>
+        </archive>
+    </configuration>'
 %mvn_package :jffi:jar:native: __default
 
 %build -p
