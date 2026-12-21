@@ -7,13 +7,13 @@
 %global bom_url https://maven.aliyun.com/repository/central/org/junit/junit-bom
 
 Name:           junit-bom
-Version:        6.0.0
+Version:        6.1.3
 Release:        %autorelease
 Summary:        Maven dependency management for JUnit 5 and 6
 License:        EPL-2.0
 URL:            https://junit.org/
 VCS:            git:https://github.com/junit-team/junit-framework.git
-#!RemoteAsset:  sha256:b3d9832f5c11bbb6b0e62851b93aa29d278c39fb1a751eb771b46d004a216219
+#!RemoteAsset:  sha256:a9000043610a3e90c852e779a6b1a8eb724a9f312cf5f7ddd57862b010c65dc8
 Source0:        %{bom_url}/%{version}/junit-bom-%{version}.pom
 #!RemoteAsset:  sha256:5aa4cd44c111add178d1c2e2fe36d58a484012c80167df925f826cd64d411bf0
 Source1:        https://raw.githubusercontent.com/junit-team/junit-framework/r%{version}/LICENSE.md
@@ -39,6 +39,11 @@ Source8:        %{bom_url}/5.14.1/junit-bom-5.14.1.pom
 Source9:        %{bom_url}/5.14.2/junit-bom-5.14.2.pom
 #!RemoteAsset:  sha256:5706e8f29a0a07f56efbbea4a0670793414194bb8d24d8143ba1e787a2f32856
 Source10:       %{bom_url}/5.14.4/junit-bom-5.14.4.pom
+# Jackson 3 still imports JUnit 6.0.0. The Mojo and Plexus parents use 5.14.5.
+#!RemoteAsset:  sha256:b3d9832f5c11bbb6b0e62851b93aa29d278c39fb1a751eb771b46d004a216219
+Source11:       %{bom_url}/6.0.0/junit-bom-6.0.0.pom
+#!RemoteAsset:  sha256:9b23bf6b08a974ee294ffa6b47f9acc66c8676d1265e6c46039958894c2038c1
+Source12:       %{bom_url}/5.14.5/junit-bom-5.14.5.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -51,7 +56,7 @@ Vintage modules. Each Maven import selects the original upstream POM.
 %prep
 %setup -q -c -T
 cp -p %{SOURCE1} LICENSE.md
-cp -p %{SOURCE0} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} %{SOURCE6} %{SOURCE7} %{SOURCE8} %{SOURCE9} %{SOURCE10} .
+cp -p %{SOURCE0} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} %{SOURCE6} %{SOURCE7} %{SOURCE8} %{SOURCE9} %{SOURCE10} %{SOURCE11} %{SOURCE12} .
 
 %build
 # Each POM manages its own versions. Never fall back to a different BOM.
