@@ -22,8 +22,7 @@ BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.aliyun:aliyun-java-sdk-core)
-BuildRequires:  mvn(com.aliyun:aliyun-java-sdk-kms)
+BuildRequires:  mvn(com.aliyun:aliyun-java-sdk-core) >= 4.7.8
 BuildRequires:  mvn(com.aliyun:aliyun-java-sdk-ram)
 BuildRequires:  mvn(com.aliyun:java-trace-api)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
