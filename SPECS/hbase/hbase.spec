@@ -37,6 +37,8 @@ Patch2002:      2002-hbase-netty-direct-buffers.patch
 Patch2003:      2003-hbase-initialize-jasper.patch
 # Check individual WAL slots through the Disruptor 4 API.
 Patch2004:      2004-check-published-wal-events-with-disruptor-4.patch
+# Keep the HBase trace schema and locate the current semconv JAR for MapReduce.
+Patch2005:      2005-preserve-hbase-trace-keys.patch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -G
