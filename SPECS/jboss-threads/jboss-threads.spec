@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jboss-threads
-Version:        2.3.6.Final
+Version:        3.12.0
 Release:        %autorelease
 Summary:        Thread pools and concurrency utilities for JBoss
 License:        Apache-2.0
 URL:            https://github.com/jboss/jboss-threads
 VCS:            git:https://github.com/jboss/jboss-threads.git
-#!RemoteAsset:  sha256:88437d8fb151543b29be0a49017e9d6a6aad87d2683ad01798461dc88e498dfa
+#!RemoteAsset:  sha256:0c8c536006de5693b53e7ffb6cf2ed5d1306daba997fc377d9c37954057c99bc
 Source0:        https://codeload.github.com/jboss/jboss-threads/tar.gz/refs/tags/%{version}#/jboss-threads-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
