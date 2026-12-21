@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           apache-commons-text
-Version:        1.14.0
+Version:        1.15.0
 Release:        %autorelease
 Summary:        Java algorithms for working with text
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-text/
 VCS:            git:https://github.com/apache/commons-text.git
-#!RemoteAsset:  sha256:8a95feefae657229e09c19a09ce3d11138bb4e929431f2d8cbb9ab9ff02fec17
+#!RemoteAsset:  sha256:88cd253b6695b3d6e14d5ced7753fdf4a9e6d322d1c5f08122a8fefce61d1e4c
 Source0:        https://archive.apache.org/dist/commons/text/source/commons-text-%{version}-src.tar.gz
 Source1:        module-info.java
 BuildArch:      noarch
