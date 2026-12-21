@@ -56,7 +56,7 @@ compiler=(kotlinc)
 compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.2 -Xexpect-actual-classes)
 classpath=$(xmvn-resolve -c org.jetbrains.kotlin:kotlin-stdlib org.jetbrains:annotations)
 pushd atomicfu
-find src/commonMain/kotlin -name '*.kt' | sort > common.sources
+find src/{commonMain,concurrentMain}/kotlin -name '*.kt' | sort > common.sources
 find src/jvmMain/kotlin -name '*.kt' | sort > jvm.sources
 "${compiler[@]}" -module-name atomicfu -Xmulti-platform -Xcommon-sources="$(paste -sd, common.sources)" \
     -classpath "$classpath" @common.sources @jvm.sources -d "$base/atomicfu-jvm.jar"
