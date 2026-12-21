@@ -47,6 +47,8 @@ Patch6:         2006-hive-calcite-visitors.patch
 Patch7:         2007-hive-use-public-opentelemetry-attributes.patch
 # Caffeine 3 requires a CacheKey in getIfPresent.
 Patch8:         2008-type-metastore-cache-lookups.patch
+# Use the pac4j 5 Java EE adapter with the existing javax.servlet stack.
+Patch9:         2009-use-pac4j-javaee-session-store.patch
 # Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
 Patch1000:      1000-support-thrift-uuid.patch
 # Backport the Calcite planner fix from HIVE-29641.
@@ -307,7 +309,8 @@ BuildRequires:  mvn(org.openjdk.jmh:jmh-core)
 BuildRequires:  mvn(org.openjdk.jmh:jmh-generator-annprocess)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.pac4j:pac4j-core)
-BuildRequires:  mvn(org.pac4j:pac4j-saml-opensamlv3)
+BuildRequires:  mvn(org.pac4j:pac4j-javaee)
+BuildRequires:  mvn(org.pac4j:pac4j-saml) >= 5
 BuildRequires:  mvn(org.postgresql:postgresql)
 BuildRequires:  mvn(org.python:jython)
 BuildRequires:  mvn(org.reflections:reflections)
@@ -391,6 +394,10 @@ sed -i '/^import com\.google\.inject\.internal\.cglib\.core\.\$MethodInfoTransfo
 %pom_change_dep com.github.edwgiz:maven-shade-plugin.log4j2-cachefile-transformer org.apache.logging.log4j:log4j-transform-maven-shade-plugin-extensions:any beeline
 %pom_xpath_set "pom:transformer/@implementation[.='com.github.edwgiz.mavenShadePlugin.log4j2CacheTransformer.PluginsCacheFileTransformer']" \
     org.apache.logging.log4j.maven.plugins.shade.transformer.Log4j2PluginCacheFileTransformer beeline
+
+# The servlet context moved to pac4j-javaee and SAML now uses OpenSAML 4.
+%pom_change_dep org.pac4j:pac4j-saml-opensamlv3 :pac4j-saml:any . service
+%pom_add_dep org.pac4j:pac4j-javaee:any service standalone-metastore/metastore-server
 
 # apache-orc builds storage-api first from this same Hive source archive.
 # Keep all consumers on that RPM so the API has a single Maven provider.
