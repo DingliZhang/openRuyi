@@ -36,7 +36,7 @@ BuildRequires:  mvn(org.apache:apache:pom:31)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.10.1)
 BuildRequires:  mvn(org.apache:apache:pom:40)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.4)
-BuildRequires:  mvn(org.mockito:mockito-bom:pom:5.25.0)
+BuildRequires:  mvn(org.mockito:mockito-bom:pom:) >= 5
 Requires:       java-headless
 Requires:       javapackages-filesystem
 Requires:       mvn(org.apache:apache:pom:7)
@@ -46,7 +46,7 @@ Requires:       mvn(org.apache:apache:pom:31)
 Requires:       mvn(org.junit:junit-bom:pom:5.10.1)
 Requires:       mvn(org.apache:apache:pom:40)
 Requires:       mvn(org.junit:junit-bom:pom:5.14.4)
-Requires:       mvn(org.mockito:mockito-bom:pom:5.25.0)
+Requires:       mvn(org.mockito:mockito-bom:pom:) >= 5
 
 %description
 Apache Commons libraries inherit build settings from these parent POMs.
