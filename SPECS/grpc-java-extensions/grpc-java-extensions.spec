@@ -5,27 +5,27 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           grpc-java-extensions
-Version:        1.76.0
+Version:        1.86.0
 Release:        %autorelease
 Summary:        Google Cloud transports and observability for Java gRPC
 License:        Apache-2.0
 URL:            https://github.com/grpc/grpc-java
 VCS:            git:https://github.com/grpc/grpc-java.git
-#!RemoteAsset:  sha256:8c7ec45c35b0956044041799f7a028ccf76eb6c1fc8bde7bb3fcd8d896eb7b70
+#!RemoteAsset:  sha256:6bf087bf5bb0dd616d66e8af34b400478d7e770688e0476fee2210d8fda4dc23
 Source0:        https://codeload.github.com/grpc/grpc-java/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:5b08a0d47ca0d826aa525a1bc5a30223a91e5e523cb82ab4c8dc2d9bf7673c37
+#!RemoteAsset:  sha256:78ecdd8d64829704074140530bf7bfe4d835fe096b2538ef8fec4da4da03cade
 Source1:        https://maven.aliyun.com/repository/central/io/grpc/grpc-auth/%{version}/grpc-auth-%{version}.pom
-#!RemoteAsset:  sha256:762c4d1394c83ac042c12c88347d697288dcf508fb1faadb46ecb3ccacad7c8e
+#!RemoteAsset:  sha256:1eb0b4c1648ab988ebf573352d241b7896ed4cc3d18cdc5ccbcc9f205d855340
 Source2:        https://maven.aliyun.com/repository/central/io/grpc/grpc-grpclb/%{version}/grpc-grpclb-%{version}.pom
-#!RemoteAsset:  sha256:d7e5a9f05927f10edf17c172dc67633a8871ddc897bd346c81dc02fa88696d7f
+#!RemoteAsset:  sha256:31d60e3621fcbb95d43a3ae769268915fc5b63d3e75b4de1d87cf5288430f6cc
 Source3:        https://maven.aliyun.com/repository/central/io/grpc/grpc-alts/%{version}/grpc-alts-%{version}.pom
-#!RemoteAsset:  sha256:cba13e25df27dbbc37f37530864b626719ff40e047bfc5156f198b7d71fea8d7
+#!RemoteAsset:  sha256:d7aa5b2fe5707b1dc1603f50ca25f965ece7ea2cff874158546c7a3f3ffe5a96
 Source4:        https://maven.aliyun.com/repository/central/io/grpc/grpc-rls/%{version}/grpc-rls-%{version}.pom
-#!RemoteAsset:  sha256:e6d1ca25ed0aaafe2c88cc9be358368c4d4c759f3b810c01e90df0e75bd97c50
+#!RemoteAsset:  sha256:8abb4e0abd1e262703d104c59f61d616f54a3d6c199db57a7f510e32a5057906
 Source5:        https://maven.aliyun.com/repository/central/io/grpc/grpc-xds/%{version}/grpc-xds-%{version}.pom
-#!RemoteAsset:  sha256:79e8650e04eb36d67669a19131c1dce79020a6d146082b6eea43ce631777c4d3
+#!RemoteAsset:  sha256:c7dba5a6ac4fdebe2060c2a5a8ef1ec4df9fe5de7d1369644a9d1c0847ca1194
 Source6:        https://maven.aliyun.com/repository/central/io/grpc/grpc-googleapis/%{version}/grpc-googleapis-%{version}.pom
-#!RemoteAsset:  sha256:9fe080e347f57cb536e24f956b800395cb317efd71f12b371df15e33b071d455
+#!RemoteAsset:  sha256:b7ea2e70711207096086921c6087d407322b09581ffb151f9566104381d61878
 Source7:        https://maven.aliyun.com/repository/central/io/grpc/grpc-opentelemetry/%{version}/grpc-opentelemetry-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
