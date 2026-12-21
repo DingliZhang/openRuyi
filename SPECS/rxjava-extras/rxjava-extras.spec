@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           rxjava-extras
-Version:        0.8.0.17
+Version:        0.8.0.20
 Release:        %autorelease
 Summary:        Additional operators and utilities for RxJava
 License:        Apache-2.0
 URL:            https://github.com/davidmoten/rxjava-extras
 VCS:            git:https://github.com/davidmoten/rxjava-extras.git
-#!RemoteAsset:  sha256:063e1cbf7b83de903d4731803fc9287087baf54d2a5ff2820448058ed24ec2bf
+#!RemoteAsset:  sha256:2e36a53bcc57c812d85cabf1107cd8a1e7fe997f8c1dd4ce28a253a6d34e4814
 Source0:        https://codeload.github.com/davidmoten/rxjava-extras/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:f50e46a28ea7e23f84304ad9ff1b2a589b24752cb447d9eaede6f5af84f9eace
 Source1:        https://maven.aliyun.com/repository/central/com/github/davidmoten/sonatype-parent/0.1/sonatype-parent-0.1.pom
