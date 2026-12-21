@@ -8,13 +8,13 @@
 %bcond unshaded 1
 
 Name:           jdependency
-Version:        2.15
+Version:        2.17
 Release:        %autorelease
 Summary:        Java bytecode dependency analysis library
 License:        Apache-2.0
 URL:            https://github.com/tcurdt/jdependency
 VCS:            git:https://github.com/tcurdt/jdependency.git
-#!RemoteAsset:  sha256:33c98ddd23872d2896afae885c49999027ba07cfc85115a9b23d82db0e3c694e
+#!RemoteAsset:  sha256:ee1275cc7bbd4a52c7516038eb25e17c8745a66564b7159eedb6ec80d91983db
 Source0:        https://github.com/tcurdt/jdependency/archive/refs/tags/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
