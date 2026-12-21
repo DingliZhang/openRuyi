@@ -18,8 +18,6 @@ BuildSystem:    maven
 
 # Use the full scalac build for offline Maven projects.
 Patch0:         2000-compile-all-with-scalac.patch
-# Preserve Maven classpath order when converting paths to files.
-Patch2:         2002-preserve-maven-classpath-order.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
