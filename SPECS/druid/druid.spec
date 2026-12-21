@@ -18,6 +18,8 @@ Source0:        https://codeload.github.com/apache/druid/tar.gz/refs/tags/druid-
 Source1:        https://codeload.github.com/apache/curator/tar.gz/refs/tags/apache-curator-%{exhibitor_version}#/apache-curator-exhibitor-%{exhibitor_version}.tar.gz
 Patch2000:      2000-use-system-libraries.patch
 Patch2001:      2001-druid-calcite-type-defaults.patch
+# Keep request timeouts in milliseconds with AsyncHttpClient 3.
+Patch2002:      2002-keep-emitter-timeout-in-milliseconds.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
