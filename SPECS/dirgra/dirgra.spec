@@ -5,14 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           dirgra
-Version:        0.3
+Version:        0.6
 Release:        %autorelease
 Summary:        Directed graphs for Java
 License:        EPL-1.0
 URL:            https://github.com/jruby/dirgra
 VCS:            git:https://github.com/jruby/dirgra.git
-#!RemoteAsset:  sha256:4f4f6d1ced38a843c58982a66725e055468801847e630c13d0fe8d7f755f7536
-Source0:        https://codeload.github.com/jruby/dirgra/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:d20243f9c37d97c51e1203c01b4dd76c65aa22f3b7c290f28c0f8e07989afb40
+Source0:        https://codeload.github.com/jruby/dirgra/tar.gz/refs/tags/dirgra-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -27,17 +27,14 @@ Dirgra provides directed graphs with vertex and edge data, traversal
 and filtering operations for Java applications.
 
 %prep
-%autosetup
+%autosetup -n dirgra-dirgra-%{version}
 # WebDAV is only used for publishing releases.
 %pom_xpath_remove pom:build/pom:extensions
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
-%pom_remove_dep junit:junit
 sed -i 's/^Implementation-Version:.*/Implementation-Version: %{version}/' MANIFEST.MF
 
 # Use the oldest Java source level supported by the default JDK.
-%pom_xpath_set "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:source" 1.8
-%pom_xpath_set "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:target" 1.8
 
 %files -f .mfiles
 %doc README.md
