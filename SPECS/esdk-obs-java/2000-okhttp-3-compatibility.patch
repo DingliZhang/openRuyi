@@ -1,0 +1,124 @@
+From bfe26a5e0f9fc389c1bda3b32eea968d80627cb0 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 19:54:34 +0800
+Subject: [PATCH] Support the OkHttp 3 request body and listener APIs
+
+Upstream: https://github.com/huaweicloud/huaweicloud-sdk-java-obs
+Status: Downstream compatibility with the Hadoop HTTP stack.
+
+OkHttp 3 takes the media type before the payload. Keep optional event
+handlers for newer clients without declaring them as overrides. OkHttp 3
+does not emit the cancellation and proxy selection profiling callbacks.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/app/src/main/java/com/obs/services/IdTokenCredentialsProvider.java
++++ b/app/src/main/java/com/obs/services/IdTokenCredentialsProvider.java
+@@ -562,7 +562,7 @@
+         }
+
+         RequestBody body = RequestBody.create(
+-            jsonBody, MediaType.get("application/json;charset=utf8"));
++            MediaType.get("application/json;charset=utf8"), jsonBody);
+         Request request = new Request.Builder()
+             .url(url)
+             .post(body)
+@@ -675,7 +675,7 @@
+         }
+
+         RequestBody body = RequestBody.create(
+-            jsonBody, MediaType.get("application/json; charset=utf-8"));
++            MediaType.get("application/json; charset=utf-8"), jsonBody);
+         Request request = new Request.Builder()
+             .url(url)
+             .post(body)
+--- a/app/src/main/java/com/obs/services/RefreshAkSkStsTokenProvider.java
++++ b/app/src/main/java/com/obs/services/RefreshAkSkStsTokenProvider.java
+@@ -99,7 +99,7 @@
+                     "} " +
+                 "}";
+
+-        RequestBody body = RequestBody.create(jsonPayload, MediaType.get("application/json; charset=utf-8"));
++        RequestBody body = RequestBody.create(MediaType.get("application/json; charset=utf-8"), jsonPayload);
+         Request request = new Request.Builder().url(iamEndpoint + "/v3/auth/tokens").post(body).build();
+
+         Call call = httpClient.newCall(request);
+@@ -128,7 +128,7 @@
+                             "} " +
+                         "} " +
+                     "}";
+-        RequestBody body = RequestBody.create(jsonPayload, MediaType.get("application/json; charset=utf-8"));
++        RequestBody body = RequestBody.create(MediaType.get("application/json; charset=utf-8"), jsonPayload);
+         Request request = new Request.Builder().url(iamEndpoint + "/v3.0/OS-CREDENTIAL/securitytokens").post(body).build();
+
+         try (Response response = httpClient.newCall(request).execute()) {
+--- a/app/src/main/java/com/obs/services/internal/RestConnectionService.java
++++ b/app/src/main/java/com/obs/services/internal/RestConnectionService.java
+@@ -153,7 +153,7 @@
+         Request.Builder builder = new Request.Builder();
+         builder.url(url);
+         if (body == null) {
+-            body = RequestBody.create("", null);
++            body = RequestBody.create(null, "");
+         }
+         switch (method) {
+             case PUT:
+--- a/app/src/main/java/com/obs/services/internal/security/EcsSecurityUtils.java
++++ b/app/src/main/java/com/obs/services/internal/security/EcsSecurityUtils.java
+@@ -174,7 +174,7 @@
+         headers.forEach(builder::header);
+         Request request;
+         if (httpMethod == HttpMethodEnum.PUT) {
+-            request = builder.url(url).put(RequestBody.create(body, contentType)).build();
++            request = builder.url(url).put(RequestBody.create(contentType, body)).build();
+         } else {
+             request = builder.url(url).get().build();
+         }
+--- a/app/src/main/java/com/obs/services/internal/service/AbstractRequestConvertor.java
++++ b/app/src/main/java/com/obs/services/internal/service/AbstractRequestConvertor.java
+@@ -281,7 +281,7 @@
+         if (log.isTraceEnabled()) {
+             log.trace("Entity Content:" + content);
+         }
+-        return RequestBody.create(content.getBytes(StandardCharsets.UTF_8), MediaType.parse(mimeType));
++        return RequestBody.create(MediaType.parse(mimeType), content.getBytes(StandardCharsets.UTF_8));
+     }
+
+     protected GetBucketFSStatusResult getOptionInfoResult(String bucketName, Response response) {
+--- a/app/src/main/java/com/obs/services/internal/service/ObsBucketAdvanceService.java
++++ b/app/src/main/java/com/obs/services/internal/service/ObsBucketAdvanceService.java
+@@ -840,7 +840,7 @@
+             ServiceUtils.checkParameterSize("Certificate Request Body Size",
+                     sizeInKB,
+                     ObsConstraint.CUSTOM_DOMAIN_CERTIFICATE_MAX_XML_BODY_SIZE_BY_KB);
+-            result.setBody(RequestBody.create(xml.getBytes(StandardCharsets.UTF_8), null));
++            result.setBody(RequestBody.create(null, xml.getBytes(StandardCharsets.UTF_8)));
+             result.getUserHeaders().put(CommonHeaders.CONTENT_MD5, ServiceUtils.computeMD5(xml));
+             result.setHasCertificate(true);
+         }
+--- a/app/src/main/java/com/obs/services/internal/utils/OkhttpCallProfiler.java
++++ b/app/src/main/java/com/obs/services/internal/utils/OkhttpCallProfiler.java
+@@ -88,7 +88,6 @@
+     /**
+      * @param call
+      */
+-    @Override
+     public void canceled(Call call) {
+         if (!isEnabled) {
+             return;
+@@ -238,7 +237,6 @@
+      * @param url
+      * @param proxies
+      */
+-    @Override
+     public void proxySelectEnd(Call call, HttpUrl url, List<Proxy> proxies) {
+         if (!isEnabled) {
+             return;
+@@ -260,7 +258,6 @@
+      * @param call
+      * @param url
+      */
+-    @Override
+     public void proxySelectStart(Call call, HttpUrl url) {
+         if (!isEnabled) {
+             return;
