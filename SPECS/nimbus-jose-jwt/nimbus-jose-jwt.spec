@@ -51,6 +51,7 @@ JSON Web Key and JSON Web Token for Java applications.
 # Resolve Gson and JCIP from the distribution on both the class path
 # and module path. Keep the optional cryptography providers optional.
 %pom_remove_plugin :maven-shade-plugin
+%pom_remove_plugin :maven-antrun-plugin
 find src/main/java/com/nimbusds/jose/shaded -name Placeholder.java -delete
 %pom_xpath_remove "pom:dependency[pom:artifactId='gson' or pom:artifactId='jcip-annotations']/pom:optional"
 %pom_xpath_set pom:instructions/pom:Import-Package 'com.google.crypto.tink.*;resolution:=optional,org.bouncycastle.*;resolution:=optional,*'
