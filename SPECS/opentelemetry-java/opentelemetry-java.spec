@@ -52,6 +52,14 @@ Source18:       GenerateOtlpFields.java
 Source19:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-sdk-testing/%{version}/opentelemetry-sdk-testing-%{version}.pom
 #!RemoteAsset:  sha256:b086dc79031b01006de9dc12f77bfc5a43fe8c01fbbc045de9c217eed8427ae5
 Source20:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-common/%{version}/opentelemetry-common-%{version}.pom
+#!RemoteAsset:  sha256:dab27a8f4947b162e83adfd157925db65f81fbdf5b56c19c6fff06d3c098fd24
+Source21:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-sdk-extension-incubator/%{version}-alpha/opentelemetry-sdk-extension-incubator-%{version}-alpha.pom
+#!RemoteAsset:  sha256:3953dda17c5de800148005a5817acd1efc5272c9625a8dbc03dd11fc71f80de4
+Source22:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-sdk-extension-declarative-config/%{version}-alpha/opentelemetry-sdk-extension-declarative-config-%{version}-alpha.pom
+#!RemoteAsset:  sha256:63a98c0770c8b4b5fe54ada6d01db598bd0bfa4eb73e8f4135ee18e49de7df42
+Source23:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-sdk-extension-declarative-config-jackson2/%{version}-alpha/opentelemetry-sdk-extension-declarative-config-jackson2-%{version}-alpha.pom
+#!RemoteAsset:  sha256:1b012de67dc3ad0b3dbd501cfcaebe70b33ceda543ff52100cd82012a2ce2e40
+Source24:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-sdk-extension-declarative-config-snakeyaml-engine2/%{version}-alpha/opentelemetry-sdk-extension-declarative-config-snakeyaml-engine2-%{version}-alpha.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -76,6 +84,7 @@ BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.codehaus.mojo:animal-sniffer-annotations)
 BuildRequires:  mvn(org.jctools:jctools-core)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
+BuildRequires:  mvn(org.snakeyaml:snakeyaml-engine)
 
 %description
 OpenTelemetry provides Java APIs and an SDK to collect application traces,
@@ -99,6 +108,10 @@ cp -p %{SOURCE7} sdk/logs/pom.xml
 cp -p %{SOURCE8} sdk/all/pom.xml
 cp -p %{SOURCE19} sdk/testing/pom.xml
 cp -p %{SOURCE9} sdk-extensions/autoconfigure-spi/pom.xml
+cp -p %{SOURCE21} sdk-extensions/incubator/pom.xml
+cp -p %{SOURCE22} sdk-extensions/declarative-config/pom.xml
+cp -p %{SOURCE23} sdk-extensions/declarative-config-jackson2/pom.xml
+cp -p %{SOURCE24} sdk-extensions/declarative-config-snakeyaml-engine2/pom.xml
 cp -p %{SOURCE10} sdk-extensions/autoconfigure/pom.xml
 cp -p %{SOURCE11} exporters/logging/pom.xml
 cp -p %{SOURCE13} exporters/common/pom.xml
@@ -127,6 +140,10 @@ cat > pom.xml <<'EOF'
     <module>sdk/all</module>
     <module>sdk/testing</module>
     <module>sdk-extensions/autoconfigure-spi</module>
+    <module>sdk-extensions/incubator</module>
+    <module>sdk-extensions/declarative-config</module>
+    <module>sdk-extensions/declarative-config-jackson2</module>
+    <module>sdk-extensions/declarative-config-snakeyaml-engine2</module>
     <module>sdk-extensions/autoconfigure</module>
     <module>exporters/logging</module>
     <module>exporters/common</module>
@@ -141,7 +158,8 @@ EOF
 
 # Restore Gradle compile-only dependencies and automatic module names.
 for part in common context api/all api/incubator sdk/{common,trace,logs,metrics,all,testing} \
-            sdk-extensions/autoconfigure{,-spi} exporters/{logging,common,otlp/{common,all}} \
+            sdk-extensions/{autoconfigure,autoconfigure-spi,incubator,declarative-config{,-jackson2,-snakeyaml-engine2}} \
+            exporters/{logging,common,otlp/{common,all}} \
             exporters/sender/{jdk,grpc-managed-channel}; do
     %pom_add_dep com.google.code.findbugs:jsr305:any:provided "$part"
     module=$(sed -n 's/^otelJava.moduleName.set("\([^"]*\)").*/\1/p' "$part/build.gradle.kts")
@@ -162,11 +180,11 @@ done
 %pom_add_dep com.google.errorprone:error_prone_annotations:any:provided context
 %pom_add_dep com.fasterxml.jackson.core:jackson-databind:any:provided api/incubator
 %pom_add_dep org.codehaus.mojo:animal-sniffer-annotations:any:provided sdk/metrics
-for part in sdk/{trace,metrics,logs,all} sdk-extensions/autoconfigure{,-spi} \
+for part in sdk/{trace,metrics,logs,all} sdk-extensions/{autoconfigure,autoconfigure-spi,incubator,declarative-config} \
             exporters/{logging,common,otlp/all}; do
     %pom_add_dep io.opentelemetry:opentelemetry-api-incubator:%{version}-alpha:provided "$part"
 done
-for part in api/all sdk/{common,trace,metrics,logs,all,testing} sdk-extensions/autoconfigure \
+for part in api/all sdk/{common,trace,metrics,logs,all,testing} sdk-extensions/{autoconfigure,incubator,declarative-config} \
             exporters/{common,otlp/common}; do
     %pom_add_dep com.google.auto.value:auto-value-annotations:any:provided "$part"
     %pom_add_dep com.google.auto.value:auto-value:any:provided "$part"
@@ -177,6 +195,12 @@ for part in api/all sdk/{common,trace,metrics,logs,all,testing} sdk-extensions/a
         </annotationProcessors>
       </configuration>'
 done
+
+# Match the Gradle compile-only classpath for declarative configuration.
+%pom_add_dep io.opentelemetry:opentelemetry-sdk-extension-declarative-config:%{version}-alpha:provided sdk-extensions/autoconfigure
+%pom_add_dep io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi:%{version}:provided sdk-extensions/{incubator,declarative-config}
+%pom_xpath_set "pom:dependency/pom:scope[.='runtime']" compile sdk-extensions/declarative-config-{jackson2,snakeyaml-engine2}
+%pom_xpath_set "pom:dependency[pom:artifactId='opentelemetry-sdk-extension-incubator']/pom:scope" compile sdk-extensions/declarative-config
 
 # Use the upstream Java HTTP client and gRPC channel providers.
 %pom_remove_dep :opentelemetry-exporter-sender-okhttp exporters/otlp/all
