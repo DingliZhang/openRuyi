@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jsonassert
-Version:        1.5.1
+Version:        1.5.3
 Release:        %autorelease
 Summary:        JSON comparisons for Java assertions
 License:        Apache-2.0
 URL:            https://github.com/skyscreamer/JSONassert
 VCS:            git:https://github.com/skyscreamer/JSONassert.git
-#!RemoteAsset:  sha256:2a5cdccc18db30b825d5b00386f10a25f823d908e353e1423a85fc0b54717230
+#!RemoteAsset:  sha256:771c533389d5efba59716a5d174e89a55758ed67115c7fe912907e712f336046
 Source0:        https://codeload.github.com/skyscreamer/JSONassert/tar.gz/refs/tags/jsonassert-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
