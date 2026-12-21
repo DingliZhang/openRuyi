@@ -32,7 +32,7 @@ BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
 OSHI reports processor, memory, disk, network and operating system data
-from Java. This package contains the shared API and JNA implementation.
+from Java. This package contains the shared API, JNA and FFM implementations, and metrics adapter.
 
 %prep
 %autosetup -n %{name}-%{name}-parent-%{version}
@@ -49,6 +49,8 @@ rm .mvn/extensions.xml
 # The upstream OSGi metadata supports SLF4J 1.7 through 2.x.
 %pom_xpath_set pom:properties/pom:slf4j.version any
 %pom_xpath_remove -r "pom:dependency[pom:scope='test']"
+# This execution only reads the Sonar project configuration.
+%pom_remove_plugin :properties-maven-plugin
 %pom_remove_plugin :git-commit-id-maven-plugin
 %pom_xpath_remove pom:Git-Revision
 %pom_remove_plugin :central-publishing-maven-plugin
