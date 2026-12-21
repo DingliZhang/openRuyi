@@ -25,6 +25,7 @@ BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 
@@ -36,9 +37,22 @@ claims to Java applications.
 %autosetup
 rm -rf gradle/wrapper
 mv lib/src .
+mv src/main/java/module-info.java .
 cp -p %{SOURCE1} pom.xml
 # Gradle implementation dependencies are needed on the compiler class path.
 %pom_xpath_set "pom:dependency[pom:groupId='com.fasterxml.jackson.core']/pom:scope" compile
+
+%build -a
+# Match upstream's compileModuleInfoJava task for the multi-release JAR.
+annotations=$(xmvn-resolve com.fasterxml.jackson.core:jackson-annotations)
+core=$(xmvn-resolve com.fasterxml.jackson.core:jackson-core)
+databind=$(xmvn-resolve com.fasterxml.jackson.core:jackson-databind)
+javac --release 9 --module-version %{version} --module-path "$annotations:$core:$databind" \
+    --patch-module com.auth0.jwt=target/classes \
+    -d target/module-info/META-INF/versions/9 module-info.java
+printf '%s\n' 'Multi-Release: true' > target/module-info.mf
+jar --update --file target/%{name}-%{version}.jar --manifest target/module-info.mf \
+    -C target/module-info META-INF/versions/9/module-info.class
 
 %files -f .mfiles
 %doc README.md
