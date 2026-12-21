@@ -11,10 +11,12 @@ Summary:        Shared Java utilities for Shibboleth and OpenSAML
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://codeberg.org/Shibboleth/java-support
 VCS:            git:https://codeberg.org/Shibboleth/java-support.git
-# Verify the upstream release tag against its peeled commit.
-#!RemoteAsset:  git+https://codeberg.org/Shibboleth/java-support.git#%{version} sha1:700f5002d1abbfed7a0af8761e4e22ba7fede4ce
-#!CreateArchive
-Source0:        %{name}-%{version}.tar.gz
+# The public GitHub mirror stops at 8.3.1. Apply the upstream source
+# delta through 8.4.2 until the release archive is available to builders.
+#!RemoteAsset:  sha256:56bf18c5d34f30269923a16988df2ebbf62901e1c14c4a58025da94623f587b9
+Source0:        https://codeload.github.com/unofficial-shibboleth-mirror/java-support/tar.gz/refs/tags/8.3.1#/java-support-8.3.1.tar.gz
+# https://codeberg.org/Shibboleth/java-support/compare/8.3.1...8.4.2
+Patch1000:      1000-import-upstream-java-support-8.4.2.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -42,7 +44,11 @@ Common XML, HTTP, security, component lifecycle and collection utilities
 for Shibboleth applications and the OpenSAML libraries.
 
 %prep
-%autosetup
+%autosetup -n java-support-8.3.1 -N
+# Match the normalized context of the upstream diff.
+find src -type f -name '*.java' -exec sed -i 's/[[:blank:]]*$//' {} +
+sed -i 's/[[:blank:]]*$//' pom.xml
+%autopatch -p1
 %pom_remove_parent
 %pom_xpath_remove pom:profiles
 %pom_xpath_remove "pom:dependency[pom:scope='test' or pom:groupId='ch.qos.logback']"
