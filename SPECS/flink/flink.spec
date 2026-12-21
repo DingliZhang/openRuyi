@@ -233,6 +233,11 @@ tar -xf %{SOURCE3} --strip-components=4 \
     -C flink-table/flink-table-planner/src/main \
     calcite-calcite-%{calcite_version}/core/src/main/java/org/apache/calcite/{util/BuiltInMethod,runtime/SqlFunctions,rex/RexBuilder,rex/RexLiteral}.java
 %autopatch -p1
+# Scala 2.12 reads these Java signatures before javac. It cannot parse
+# explicit receivers or nullness annotations on arrays and qualified types.
+calcite=flink-table/flink-table-planner/src/main/java/org/apache/calcite
+sed -i '/@UnknownInitialization RexLiteral this,/d; s/@UnknownInitialization RexLiteral this)/)/' "$calcite/rex/RexLiteral.java"
+sed -i -E 's/ @(Nullable|PolyNull) \[\]/[]/g; s/\.@PolyNull /./g' "$calcite/runtime/SqlFunctions.java"
 # Flink examples use KafkaSource and the connector uses Flink's runtime.
 # Build both in the same reactor to avoid a dependency on an older Flink.
 kafka=flink-connector-kafka-%{kafka_connector_version}
