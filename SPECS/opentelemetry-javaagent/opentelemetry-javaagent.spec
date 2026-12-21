@@ -94,9 +94,9 @@ tar -xf %{SOURCE3} --wildcards '*/api/all/src/main/java/*' '*/api/incubator/src/
 tar -xf %{SOURCE4} --wildcards '*/api/incubator/src/main/java/*'
 
 # In SDK 1.69 the declarative properties and exception are stable API
-# types. ConfigProvider itself still lives in the incubator.
+# types. ConfigProvider and the ComponentProvider SPI use incubator types.
 find declarative-config-bridge instrumentation-api{,-incubator} javaagent-{extension-api,tooling} \
-    sdk-autoconfigure-support -path '*/src/main/java/*.java' -exec sed -i \
+    sdk-autoconfigure-support -path '*/src/main/java/*.java' ! -name '*ComponentProvider.java' -exec sed -i \
     's/io\.opentelemetry\.api\.incubator\.config\.DeclarativeConfig/io.opentelemetry.api.config.DeclarativeConfig/g' {} +
 
 # JFlex 1.7 exposes the EOF flag directly in its generated scanner.
