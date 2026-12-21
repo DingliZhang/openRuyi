@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           reactor-core
-Version:        3.9.0
+Version:        3.9.1
 Release:        %autorelease
 Summary:        Reactive Streams foundation for Java applications
 License:        Apache-2.0
 URL:            https://github.com/reactor/reactor-core
 VCS:            git:https://github.com/reactor/reactor-core.git
-#!RemoteAsset:  sha256:2a61a53fded0fc22f444e4cbc8342372bc91c2031686ecbc82d25004d7ba0068
+#!RemoteAsset:  sha256:dd7f5a7cd9d03eff2a91cc7fa06de8b3ea02a737ae16b7fc5b572f07fa8810e7
 Source0:        https://codeload.github.com/reactor/reactor-core/tar.gz/refs/tags/v%{version}#/reactor-core-v%{version}.tar.gz
-#!RemoteAsset:  sha256:56d7a9d2c2ff70ab3026c63bf5f563062a3dcefa36b0f7a88f303168c55d8ec1
+#!RemoteAsset:  sha256:94755d56e441c1257b50d1da2a3f9ef327f499559309a1e5d3491a178a51735f
 Source1:        https://maven.aliyun.com/repository/central/io/projectreactor/reactor-core/%{version}/reactor-core-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
