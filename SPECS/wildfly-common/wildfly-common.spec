@@ -45,6 +45,13 @@ rm build-release-11
 %pom_remove_dep javax.annotation:javax.annotation-api
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :module-info
+# Keep the JPMS name required by modular consumers such as JBoss Threads.
+%pom_add_plugin :maven-jar-plugin . '
+  <configuration>
+    <archive><manifestEntries>
+      <Automatic-Module-Name>org.wildfly.common</Automatic-Module-Name>
+    </manifestEntries></archive>
+  </configuration>'
 %pom_add_plugin :maven-compiler-plugin . '
   <configuration><annotationProcessors>
     <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
