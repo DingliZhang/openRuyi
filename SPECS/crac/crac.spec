@@ -21,6 +21,7 @@ BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
 
 %description
 The org.crac library provides a portable interface to OpenJDK Coordinated
