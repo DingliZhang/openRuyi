@@ -40,6 +40,8 @@ org.apache.commons.collections4 namespace.
 %prep
 %autosetup -n %{srcname}-%{version}-src
 %pom_remove_plugin :maven-site-plugin
+%pom_add_plugin :maven-artifact-plugin . '
+  <executions><execution><id>check-buildplan</id><phase>none</phase></execution></executions>'
 %pom_add_plugin :maven-site-plugin . \
     '<executions><execution><id>attach-descriptor</id><phase>none</phase></execution></executions>'
 %pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']" \
