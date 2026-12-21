@@ -10,15 +10,15 @@
 %global proto_version 1.5.0
 
 Name:           kafka
-Version:        3.9.1
+Version:        4.4.0
 Release:        %autorelease
 Summary:        Apache Kafka client libraries
 License:        Apache-2.0
 URL:            https://kafka.apache.org/
 VCS:            git:https://github.com/apache/kafka.git
-#!RemoteAsset:  sha256:91528c2a8bca126f5391d6a915523350359e35cca48eefe826643eb85165deef
+#!RemoteAsset:  sha256:e4095bf81c882d86cf7ba3023d06e0a32f57b156ad7e4dc98d0615bbfff834f1
 Source0:        https://codeload.github.com/apache/kafka/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:700d6f1633ab96418ef99e5b24ecb043fe20521535989eb7ae1ebf92eda0103e
+#!RemoteAsset:  sha256:498b1e979686631fddda3baba1f19322cb59e4f1664c875c05342ac16d61d016
 Source1:        https://maven.aliyun.com/repository/central/org/apache/kafka/kafka-clients/%{version}/kafka-clients-%{version}.pom
 #!RemoteAsset:  sha256:08f40636adbc5f33d2084bd8e7b64e491dd0239d1a95021dbffbdf1ca8cea454
 Source2:        https://codeload.github.com/open-telemetry/opentelemetry-proto/tar.gz/refs/tags/v%{proto_version}#/opentelemetry-proto-v%{proto_version}.tar.gz
@@ -28,14 +28,16 @@ BuildOption(build):  -i
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -Dmaven.compiler.release=11
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(at.yawk.lz4:lz4-java)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jdk8)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
+BuildRequires:  mvn(commons-net:commons-net)
 %if %{with bootstrap}
 BuildRequires:  protobuf-devel
 %else
@@ -45,7 +47,6 @@ BuildRequires:  mvn(net.sourceforge.argparse4j:argparse4j)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.bitbucket.b_c:jose4j)
-BuildRequires:  mvn(org.lz4:lz4-java)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 
@@ -65,6 +66,8 @@ Apache Kafka clusters.
 %prep
 %autosetup -a 2
 find . -name '*.jar' -delete
+# The Git-based schema evolution checker is separate from message generation.
+rm -r generator/src/main/java/org/apache/kafka/message/checker
 cp -p opentelemetry-proto-%{proto_version}/LICENSE LICENSE-opentelemetry-proto
 cat > pom.xml <<'POM'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
@@ -121,13 +124,14 @@ cp -p %{SOURCE1} clients/pom.xml
 %pom_add_dep io.opentelemetry.proto:opentelemetry-proto clients
 %endif
 %pom_add_dep com.google.protobuf:protobuf-java clients
+%pom_add_dep commons-net:commons-net clients
 %pom_add_dep com.fasterxml.jackson.core:jackson-databind:any:provided clients
 %pom_add_dep com.fasterxml.jackson.datatype:jackson-datatype-jdk8:any:provided clients
 %pom_add_dep org.bitbucket.b_c:jose4j:any:provided clients
 
-# The release tag points to f745dfdcee2b9851204ddbbcd423626ab87294bc.
+# The release tag points to 1156b2752aaa28eafc0b4c4d387e63356793268d.
 cat > clients/kafka-version.properties <<'VERSION'
-commitId=f745dfdcee2b9851
+commitId=1156b2752aaa28ea
 version=%{version}
 VERSION
 # The upstream shadowJar task adds this file only to the packaged client.
@@ -146,7 +150,7 @@ VERSION
   </executions>'
 cp -p LICENSE NOTICE clients/src/main/resources/
 
-# KIP-714 places the telemetry protocol and protobuf runtime in private
+# The client keeps telemetry, protobuf and Commons Net in private
 # packages. Keep the four external dependencies on the application class path.
 %pom_add_plugin :maven-shade-plugin clients '
   <executions>
@@ -157,6 +161,7 @@ cp -p LICENSE NOTICE clients/src/main/resources/
         <artifactSet>
           <includes>
             <include>com.google.protobuf:protobuf-java</include>
+            <include>commons-net:commons-net</include>
             <include>io.opentelemetry.proto:opentelemetry-proto</include>
           </includes>
         </artifactSet>
@@ -178,6 +183,10 @@ cp -p LICENSE NOTICE clients/src/main/resources/
           <relocation>
             <pattern>com.google.protobuf</pattern>
             <shadedPattern>org.apache.kafka.shaded.com.google.protobuf</shadedPattern>
+          </relocation>
+          <relocation>
+            <pattern>org.apache.commons.net</pattern>
+            <shadedPattern>org.apache.kafka.shaded.org.apache.commons.net</shadedPattern>
           </relocation>
         </relocations>
       </configuration>
