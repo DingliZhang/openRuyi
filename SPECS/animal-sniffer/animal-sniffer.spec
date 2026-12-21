@@ -19,6 +19,7 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
