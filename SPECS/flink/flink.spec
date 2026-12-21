@@ -366,8 +366,8 @@ sed -i -e 's/sdk.metrics.internal.export.MetricProducer/sdk.metrics.export.Colle
 %pom_xpath_remove "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:executions" \
     flink-dist flink-filesystems/flink-s3-fs-presto flink-filesystems/flink-s3-fs-hadoop
 
-# FLINK-40459 enables Maven 3.9 upstream. Keep the remaining checks.
-%pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.8.6]']" "[3.8.6,4)"
+# Accept the distribution Maven 3.x with the upstream minimum version.
+%pom_xpath_set "pom:requireMavenVersion/pom:version[text()='[3.9.16]']" "[3.9.16,4)"
 
 # Commons Compress in the bootstrap toolchain omits Zstandard support.
 %pom_add_dep com.github.luben:zstd-jni:any flink-core
