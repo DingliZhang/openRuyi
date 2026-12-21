@@ -23,6 +23,7 @@ BuildOption(build):  -j
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.ow2.asm:asm)
