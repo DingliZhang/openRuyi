@@ -18,7 +18,6 @@ BuildSystem:    maven
 
 # Adjust the test dependencies and compiler options for the offline build.
 Patch2000:      2000-adapt-offline-build.patch
-# Exercise host name serialization and deserialization without external DNS.
 
 BuildOption(build):  -j
 BuildOption(build):  -f
