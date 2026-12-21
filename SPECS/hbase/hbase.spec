@@ -110,7 +110,7 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-server-tests::tests:)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jackson-jaxrs-json-provider)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jersey)
-BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jetty)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jetty-12-plus-ee8)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty-tcnative)
@@ -162,6 +162,7 @@ BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
+BuildRequires:  mvn(tools.profiler:async-profiler)
 
 Requires:       hostname
 Requires:       java-headless
