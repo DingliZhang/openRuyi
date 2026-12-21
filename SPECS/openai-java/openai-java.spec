@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond bootstrap 1
-%global kotlin_version 2.3.0
+%global kotlin_version 2.5.0
 
 Name:           openai-java
 Version:        5.10.0
@@ -17,7 +17,7 @@ VCS:            git:https://github.com/openai/openai-java.git
 Source0:        https://codeload.github.com/openai/openai-java/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 %if %{with bootstrap}
 # Only the compiler is run from the release archive.
-#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+#!RemoteAsset:  sha256:eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
 Source1:        https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
 %endif
 #!RemoteAsset:  sha256:d1a0795664f0273cc45d1a090a0c2d4fcc124eda006c8b5b9b5efd2bca8d5eba
@@ -83,7 +83,7 @@ compiler=(java -Xmx5500m -XX:ActiveProcessorCount=4 -cp "$PWD/kotlinc/lib/*"
 compiler=(kotlinc)
 %endif
 compiler+=(-no-stdlib -no-reflect -Xjdk-release=8 -jvm-default=no-compatibility
-           -language-version 2.0 -api-version 2.0)
+           -language-version 2.2 -api-version 2.2)
 cp=$(xmvn-resolve -c \
     com.fasterxml.jackson.core:jackson-annotations \
     com.fasterxml.jackson.core:jackson-core \
