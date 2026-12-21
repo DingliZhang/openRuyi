@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           snakeyaml-engine
-Version:        2.10
+Version:        3.2
 Release:        %autorelease
 Summary:        YAML 1.2 parser and emitter for Java
 License:        Apache-2.0
 URL:            https://bitbucket.org/snakeyaml/snakeyaml-engine
 VCS:            git:https://github.com/snakeyaml/snakeyaml-engine.git
-#!RemoteAsset:  sha256:7cf037bcfb25547a7b2b486843f03fde505cacd6328338e62093c995823a1420
+#!RemoteAsset:  sha256:d71495d757605cf6076428e0a2f90004e1e868393288bb69a8b7efab30d5ee89
 Source0:        https://codeload.github.com/snakeyaml/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
