@@ -41,6 +41,11 @@ data object converters and metadata for Vert.x APIs.
 # os-maven-plugin and the extra source archives are for test generators.
 %pom_xpath_remove pom:build/pom:extensions vertx-codegen-{processor,protobuf}
 %pom_remove_plugin :moditect-maven-plugin vertx-codegen-{processor,json}
+# Preserve the upstream JPMS names used by Vert.x Core without Moditect.
+for module in processor json; do
+    %pom_xpath_inject "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:executions/pom:execution[pom:id='default-jar']/pom:configuration" \
+        "<archive><manifestEntries><Automatic-Module-Name>io.vertx.codegen.$module</Automatic-Module-Name></manifestEntries></archive>" "vertx-codegen-$module"
+done
 %pom_remove_plugin :maven-dependency-plugin vertx-codegen-{processor,protobuf}
 %pom_remove_plugin :maven-processor-plugin vertx-codegen-processor
 %pom_remove_plugin :protobuf-maven-plugin vertx-codegen-protobuf
