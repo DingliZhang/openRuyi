@@ -1,0 +1,55 @@
+From 616e24721da4d49512c0c27cdc01e172e09ddef6 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 00:05:51 +0800
+Subject: [PATCH] Construct XQuery duration, date and map values with Saxon 13
+
+Upstream: https://github.com/apache/poi-xmlbeans/tree/REL_5_4_1
+Status: Distribution compatibility patch for Saxon HE 13.
+
+Parse the XML Schema duration without dropping fractional seconds. Honor the configured year-zero rule for dates and use the persistent XQuery 3.1 map API.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/src/main/java/org/apache/xmlbeans/impl/xpath/saxon/SaxonXQuery.java
++++ b/src/main/java/org/apache/xmlbeans/impl/xpath/saxon/SaxonXQuery.java
+@@ -18,7 +18,8 @@
+ import net.sf.saxon.Configuration;
+ import net.sf.saxon.dom.DocumentWrapper;
+ import net.sf.saxon.dom.NodeOverNodeInfo;
+-import net.sf.saxon.ma.map.HashTrieMap;
++import net.sf.saxon.ma.map.EmptyMap;
++import net.sf.saxon.ma.map.MapItem;
+ import net.sf.saxon.om.Item;
+ import net.sf.saxon.om.NamespaceUri;
+ import net.sf.saxon.om.NodeInfo;
+@@ -250,8 +251,7 @@
+             // this is simpler and safer (but perhaps slower) than extracting all the components
+             //return DurationValue.makeDuration(value.toString()).asAtomic();
+             Duration dv = (Duration) value;
+-            return new DurationValue(dv.getSign() >= 0, dv.getYears(), dv.getMonths(), dv.getDays(),
+-                dv.getHours(), dv.getMinutes(), dv.getSeconds(), 0); // take correct millis..
++            return DurationValue.makeDuration(StringView.tidy(dv.toString())).asAtomic();
+         } else if (value instanceof SaxonXMLGregorianCalendar) {
+             return ((SaxonXMLGregorianCalendar) value).toCalendarValue();
+         } else if (value instanceof XMLGregorianCalendar) {
+@@ -261,7 +261,7 @@
+                 return DateTimeValue.makeDateTimeValue(StringView.tidy(value.toString()),
+                         config.getConversionRules()).asAtomic();
+             } else if (gtype.equals(DatatypeConstants.DATE)) {
+-                return DateValue.makeDateValue(StringView.tidy(value.toString()), config.getConversionRules()).asAtomic();
++                return DateValue.tryParseDate(value.toString(), config.getConversionRules().isAllowYearZero()).asAtomic();
+             } else if (gtype.equals(DatatypeConstants.TIME)) {
+                 return TimeValue.makeTimeValue(StringView.tidy(value.toString())).asAtomic();
+             } else if (gtype.equals(DatatypeConstants.GYEAR)) {
+@@ -290,9 +290,9 @@
+         } else if (value instanceof URI) {
+             return new AnyURIValue(value.toString());
+         } else if (value instanceof Map) {
+-            HashTrieMap htm = new HashTrieMap();
++            MapItem htm = EmptyMap.INSTANCE_31;
+             for (Map.Entry<?, ?> me : ((Map<?, ?>) value).entrySet()) {
+-                htm.initialPut(
++                htm = htm.put(
+                     (AtomicValue) objectToItem(me.getKey(), config),
+                     objectToItem(me.getValue(), config));
+             }

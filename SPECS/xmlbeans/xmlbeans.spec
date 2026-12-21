@@ -25,6 +25,8 @@ BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -f
 
+# Use Saxon 13 value and map factories.
+Patch2001:      2001-use-saxon-13-xquery-values.patch
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -49,7 +51,9 @@ schemas. It also supplies runtime support for processing and validating
 XML documents, including XPath and XQuery integration.
 
 %prep
-%autosetup -n poi-xmlbeans-%{tag}
+%autosetup -n poi-xmlbeans-%{tag} -N
+sed -i 's/\r$//' src/main/java/org/apache/xmlbeans/impl/xpath/saxon/SaxonXQuery.java
+%autopatch -p1
 # Select the upstream resolver for the standard Java XML catalog API.
 cp -p src/main/java9/org/apache/xmlbeans/impl/tool/MavenPluginResolver.java \
     src/main/java/org/apache/xmlbeans/impl/tool/
