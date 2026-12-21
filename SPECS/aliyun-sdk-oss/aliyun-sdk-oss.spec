@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           aliyun-sdk-oss
-Version:        3.18.0
+Version:        3.18.5
 Release:        %autorelease
 Summary:        Java SDK for Alibaba Cloud Object Storage Service
 License:        Apache-2.0
 URL:            https://github.com/aliyun/aliyun-oss-java-sdk
 VCS:            git:https://github.com/aliyun/aliyun-oss-java-sdk.git
-#!RemoteAsset:  sha256:c1d77956e92280175e6f5a873abf6f6859e962afcd1b60149975d8d83f01ccaf
+#!RemoteAsset:  sha256:ba0abd402c92140f2540566ad56a586d0dac8be138860a93079475fcd72464a8
 Source0:        https://codeload.github.com/aliyun/aliyun-oss-java-sdk/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
