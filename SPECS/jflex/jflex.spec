@@ -17,8 +17,11 @@ VCS:            git:https://github.com/jflex-de/jflex.git
 Source0:        https://codeload.github.com/jflex-de/jflex/tar.gz/refs/tags/v%{version}#/jflex-v%{version}.tar.gz
 #!RemoteAsset:  sha256:ed25f020c3eedad02d7bea4ce9fd845ca312e7433ddfa6405769502c3353dab2
 Source1:        https://codeload.github.com/DrMichaelPetter/cup/tar.gz/%{cup_commit}#/cup-%{cup_commit}.tar.gz
+# The bootstrap scanner generator uses the 1.7 template substitution order.
+# The generated scanner reads the current LexScan grammar.
+#!RemoteAsset:  sha256:f0711163c66a0de3a1f5fd8dd664cef48db641ab2224bb7341844645110506f4
+Source2:        https://raw.githubusercontent.com/jflex-de/jflex/v1.7.0/jflex/src/main/jflex/skeleton.nested
 BuildArch:      noarch
-
 
 # JFlex and CUP generate one another's parsers. Use only their generators
 # from bootstrap, and build the release with the distribution Maven stack.
@@ -108,7 +111,7 @@ done
 dest=cup/cup/src/main/java/java_cup
 %{_libexecdir}/javapackages-bootstrap/cup -interface -nonterms -destdir "$dest" cup-%{cup_commit}/cup/parser.cup
 %{_libexecdir}/javapackages-bootstrap/jflex -d "$dest" cup-%{cup_commit}/flex/Lexer.jflex
-%{_libexecdir}/javapackages-bootstrap/jflex -d jflex/src/main/java/jflex --skel jflex/src/main/jflex/skeleton.nested jflex/src/main/jflex/LexScan.flex
+%{_libexecdir}/javapackages-bootstrap/jflex -d jflex/src/main/java/jflex --skel %{SOURCE2} jflex/src/main/jflex/LexScan.flex
 %mvn_build -j -f -- -P!error-prone,!format-java -Dmaven.compiler.release=8
 
 %install
