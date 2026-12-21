@@ -9,13 +9,13 @@
 %global hbase_home %{_libexecdir}/hbase
 
 Name:           hbase
-Version:        3.0.0
+Version:        3.0.1
 Release:        %autorelease
 Summary:        Distributed column-family data store
 License:        Apache-2.0 AND BSD-3-Clause AND MIT
 URL:            https://hbase.apache.org/
 VCS:            git:https://github.com/apache/hbase.git
-#!RemoteAsset:  sha256:6d5dec3a220d9234136808ece3e77f3f89b168b8c8f1336ca8f85e61844b7f55
+#!RemoteAsset:  sha256:1c0464caf754e58f24490760b9addd926d5f9ca0f75e491b48b78dedb4923c82
 Source0:        https://downloads.apache.org/hbase/%{version}/hbase-%{version}-src.tar.gz
 Source1:        hbase-launcher
 # Published web assets corresponding to the versions in the HBase POM.

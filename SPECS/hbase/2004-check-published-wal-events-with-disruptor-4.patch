@@ -1,9 +1,9 @@
 From 29a9fbf943355f55291235cc9f74444cfe3ac169 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Mon, 21 Dec 2026 22:02:29 +0800
+Date: Tue, 22 Dec 2026 07:52:34 +0800
 Subject: [PATCH] Use the Disruptor 4 publication check for WAL events
 
-Upstream: https://downloads.apache.org/hbase/3.0.0/hbase-3.0.0-src.tar.gz
+Upstream: https://downloads.apache.org/hbase/3.0.1/hbase-3.0.1-src.tar.gz
 Status: Downstream compatibility with Disruptor 4.
 
 Use the public RingBuffer.isAvailable sequence check. Like the former

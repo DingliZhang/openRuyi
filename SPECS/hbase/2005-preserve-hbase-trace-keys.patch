@@ -1,9 +1,9 @@
-From 6472326c158763a122f3b75f24a44872073e126d Mon Sep 17 00:00:00 2001
+From 00d64ba3fb1ba7aff0aba01b73c2ec1a6427ed93 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Mon, 21 Dec 2026 23:24:28 +0800
+Date: Tue, 22 Dec 2026 07:52:34 +0800
 Subject: [PATCH] Keep HBase span keys with current OpenTelemetry conventions
 
-Upstream: https://github.com/apache/hbase/tree/rel/3.0.0
+Upstream: https://github.com/apache/hbase/tree/rel/3.0.1
 Status: Downstream compatibility with semantic-conventions-java 1.45.0.
 
 Use the stable RPC and exception classes for unchanged attributes. Keep
@@ -77,10 +77,12 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
     * Indicates the amount of data was read into a {@link ByteBuffer} of type
 --- a/hbase-mapreduce/src/main/java/org/apache/hadoop/hbase/mapreduce/TableMapReduceUtil.java
 +++ b/hbase-mapreduce/src/main/java/org/apache/hadoop/hbase/mapreduce/TableMapReduceUtil.java
-@@ -857,5 +857,5 @@
+@@ -856,7 +856,7 @@
+       com.codahale.metrics.MetricRegistry.class, // metrics-core
        org.apache.commons.lang3.ArrayUtils.class, // commons-lang
        io.opentelemetry.api.trace.Span.class, // opentelemetry-api
 -      io.opentelemetry.semconv.SemanticAttributes.class, // opentelemetry-semconv
 +      io.opentelemetry.semconv.RpcAttributes.class, // opentelemetry-semconv
-       io.opentelemetry.context.Context.class); // opentelemetry-context
+       io.opentelemetry.context.Context.class, // opentelemetry-context
+       io.opentelemetry.common.ComponentLoader.class); // opentelemetry-common
    }

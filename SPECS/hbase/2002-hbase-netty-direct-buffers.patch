@@ -1,10 +1,10 @@
-From 20c7c3cc19d4313715a74930467a425e6738646d Mon Sep 17 00:00:00 2001
+From 1cde464161f0a29ff861180b6f8757c2bc9d7bd0 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Wed, 16 Dec 2026 22:04:06 +0800
+Date: Tue, 22 Dec 2026 07:52:34 +0800
 Subject: [PATCH] Use the Java buffer path when Netty cannot access direct memory
 
 Upstream: https://github.com/apache/hbase/commit/e4c01da9da07eeec2b6f76d29be64f0b91dbaa2c
-Status: Downstream fix for HBase 3.0.0, related to HBASE-29688.
+Status: Downstream fix for HBase 3.0.1, related to HBASE-29688.
 
 On Java 25, Netty can disable Unsafe even when HBase can still obtain it.
 The RPC server must not fetch a direct buffer address in that case.
@@ -18,12 +18,12 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 @@ -37,8 +37,8 @@
  @InterfaceAudience.Private
  public class SingleByteBuff extends ByteBuff {
- 
+
 -  private static final boolean UNSAFE_AVAIL = HBasePlatformDependent.isUnsafeAvailable();
 -  private static final boolean UNSAFE_UNALIGNED = HBasePlatformDependent.unaligned();
 +  private static final boolean UNSAFE_AVAIL = UnsafeAccess.isDirectBufferAddressAvailable();
 +  private static final boolean UNSAFE_UNALIGNED = UNSAFE_AVAIL && HBasePlatformDependent.unaligned();
- 
+
    // Underlying BB
    private final ByteBuffer buf;
 @@ -61,7 +61,7 @@
@@ -37,25 +37,27 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
    }
 --- a/hbase-common/src/main/java/org/apache/hadoop/hbase/util/ByteBufferUtils.java
 +++ b/hbase-common/src/main/java/org/apache/hadoop/hbase/util/ByteBufferUtils.java
-@@ -47,6 +47,6 @@
+@@ -46,8 +46,8 @@
+   public final static int VALUE_MASK = 0x7f;
    public final static int NEXT_BIT_SHIFT = 7;
    public final static int NEXT_BIT_MASK = 1 << 7;
 -  final static boolean UNSAFE_AVAIL = HBasePlatformDependent.isUnsafeAvailable();
 -  public final static boolean UNSAFE_UNALIGNED = HBasePlatformDependent.unaligned();
 +  final static boolean UNSAFE_AVAIL = UnsafeAccess.isDirectBufferAddressAvailable();
 +  public final static boolean UNSAFE_UNALIGNED = UNSAFE_AVAIL && HBasePlatformDependent.unaligned();
- 
+
    private ByteBufferUtils() {
+   }
 --- a/hbase-common/src/main/java/org/apache/hadoop/hbase/util/UnsafeAccess.java
 +++ b/hbase-common/src/main/java/org/apache/hadoop/hbase/util/UnsafeAccess.java
 @@ -47,6 +47,10 @@
      }
    }
- 
+
 +  public static boolean isDirectBufferAddressAvailable() {
 +    return HBasePlatformDependent.isUnsafeAvailable() && PlatformDependent.hasUnsafe();
 +  }
 +
    private UnsafeAccess() {
    }
- 
+
