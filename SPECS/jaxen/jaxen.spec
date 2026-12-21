@@ -67,6 +67,7 @@ tar -xf %{SOURCE2}
 
 # Distribution packages use the upstream release archive and Java tools.
 %pom_remove_plugin :maven-source-plugin
+%pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :maven-assembly-plugin
 %pom_xpath_set "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:source" 8
 %pom_xpath_set "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:target" 8
