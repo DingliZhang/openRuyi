@@ -30,6 +30,7 @@ BuildRequires:  mvn(com.google.api:gax)
 BuildRequires:  mvn(com.google.api:gax-grpc)
 BuildRequires:  mvn(com.google.auth:google-auth-library-oauth2-http)
 BuildRequires:  mvn(com.google.guava:guava)
+BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(io.grpc:grpc-api)
 BuildRequires:  mvn(io.grpc:grpc-protobuf)
@@ -72,6 +73,9 @@ EOF
 
 cp -a java-monitoring/proto-google-cloud-monitoring-v3/src/main/proto \
     java-monitoring/proto-google-cloud-monitoring-v3/src/main/resources
+
+# The generated sources use JSpecify annotations supplied by the upstream parent.
+%pom_add_dep org.jspecify:jspecify:any:provided java-monitoring/proto-google-cloud-monitoring-v3 java-monitoring/google-cloud-monitoring
 
 %files -f .mfiles
 %doc java-monitoring/README.md
