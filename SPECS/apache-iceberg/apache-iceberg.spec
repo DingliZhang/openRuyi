@@ -5,27 +5,27 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           apache-iceberg
-Version:        1.9.1
+Version:        1.10.2
 Release:        %autorelease
 Summary:        Table format for large analytic data sets
 License:        Apache-2.0 AND CC0-1.0
 URL:            https://iceberg.apache.org/
 VCS:            git:https://github.com/apache/iceberg.git
-#!RemoteAsset:  sha256:fce3a8d5b70b57ce1edafec4b408d1b31484e68742b3efb82d1132021f457e45
+#!RemoteAsset:  sha256:5cc9a21fe2d6e13890b851f1fa4d97a018588f14279a5da3aeceef452d4e2fd2
 Source0:        https://codeload.github.com/apache/iceberg/tar.gz/refs/tags/%{name}-%{version}#/iceberg-%{version}.tar.gz
-#!RemoteAsset:  sha256:351e2a160a3b5812f4d13d2d0bd7212cc534e1f9f05655c138150f1d65ee7c7c
+#!RemoteAsset:  sha256:847c5ef09807dd93e7bd19a1f91a19b77283de42a02c033ae7ef3d0750cfa635
 Source1:        https://maven.aliyun.com/repository/central/org/apache/iceberg/iceberg-bundled-guava/%{version}/iceberg-bundled-guava-%{version}.pom
-#!RemoteAsset:  sha256:beda9f340fdd4f8c72ba500f9da7fb2d7bec744687879c0f75ff2c3ec2ea1288
+#!RemoteAsset:  sha256:c07b16a2c196dd445387f0e4ee7b4b993bc5f35cb511986d96172ff6e4c70667
 Source2:        https://maven.aliyun.com/repository/central/org/apache/iceberg/iceberg-api/%{version}/iceberg-api-%{version}.pom
-#!RemoteAsset:  sha256:953ac2d6149d783c1674cc5752b618c3658f47a5821e22af13f9293565c2eb67
+#!RemoteAsset:  sha256:275841a3748c2706b596575e78bb02321198a5fe74e41ab41ee3527123b18d9d
 Source3:        https://maven.aliyun.com/repository/central/org/apache/iceberg/iceberg-common/%{version}/iceberg-common-%{version}.pom
-#!RemoteAsset:  sha256:77c3cb00c654458406a5a787e945f4e95961d13bdd404239a3859fe6dce8311f
+#!RemoteAsset:  sha256:310b278dba5c59565ab72907e1d294f18e2562902f68bbdb0cdb4d373b080961
 Source4:        https://maven.aliyun.com/repository/central/org/apache/iceberg/iceberg-core/%{version}/iceberg-core-%{version}.pom
-#!RemoteAsset:  sha256:17489fef02364b2aa346e53d3bbf33429ae341817b0bff0d4cdf984bb5d184c4
+#!RemoteAsset:  sha256:2c2db98d07928d5c71853cc382afe7fc4fb5f01d0d9dc886951e3c681f24b9a2
 Source5:        https://maven.aliyun.com/repository/central/org/apache/iceberg/iceberg-orc/%{version}/iceberg-orc-%{version}.pom
-#!RemoteAsset:  sha256:5c5e1a874bcd7530548975c6963eb0697e3a15686d9d09fc952536c573d87e21
+#!RemoteAsset:  sha256:fd2dc821301fe0e8a3eda463d87a63686341531da51815fe62f3a6fa0c704ad2
 Source6:        https://maven.aliyun.com/repository/central/org/apache/iceberg/iceberg-parquet/%{version}/iceberg-parquet-%{version}.pom
-#!RemoteAsset:  sha256:cdbac397c91bf6559ceb019019bc73c2fdc82fe38c9e2b2a74855051a82949cd
+#!RemoteAsset:  sha256:e85761f73b56b1d02f9155fa4664f8e6d6039ff9f95440cd832e8f992583bf3a
 Source7:        https://maven.aliyun.com/repository/central/org/apache/iceberg/iceberg-data/%{version}/iceberg-data-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
@@ -145,8 +145,8 @@ mkdir -p api/src/main/resources
 cat > api/src/main/resources/iceberg-build.properties <<'EOF_VERSION'
 git.build.version=%{version}
 git.tags=%{name}-%{version}
-git.commit.id=f40208ae6fb2f33e578c2637d3dea1db18739f31
-git.commit.id.abbrev=f40208ae6f
+git.commit.id=57396d628cb9f92e121f9c2919398475393f0a3a
+git.commit.id.abbrev=57396d628c
 EOF_VERSION
 
 %files -f .mfiles
