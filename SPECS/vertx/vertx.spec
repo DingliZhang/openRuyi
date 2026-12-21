@@ -64,6 +64,8 @@ filesystem access, JSON codecs and event bus used by Vert.x applications.
 %autosetup -n vert.x-%{version}
 # The Java 21 multi-release classes are built by the core module itself.
 %pom_xpath_remove "pom:profile[pom:id='Java21']/pom:modules"
+# The compiler plugin already patches the base module for multi-release output.
+%pom_xpath_remove "pom:execution[pom:id='Java21']/pom:configuration/pom:compilerArgs" vertx-core
 %pom_remove_plugin :maven-dependency-plugin vertx-core-logging
 %pom_remove_plugin :exec-maven-plugin vertx-core-logging
 %pom_remove_plugin :maven-failsafe-plugin vertx-core
