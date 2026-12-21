@@ -40,6 +40,10 @@ org.apache.commons.collections4 namespace.
 %prep
 %autosetup -n %{srcname}-%{version}-src
 %pom_remove_plugin :maven-site-plugin
+%pom_add_plugin org.cyclonedx:cyclonedx-maven-plugin . '
+  <executions><execution><id>build-sbom-cyclonedx</id><phase>none</phase></execution></executions>'
+%pom_add_plugin org.spdx:spdx-maven-plugin . '
+  <executions><execution><id>build-sbom-spdx</id><phase>none</phase></execution></executions>'
 %pom_add_plugin :maven-artifact-plugin . '
   <executions><execution><id>check-buildplan</id><phase>none</phase></execution></executions>'
 %pom_add_plugin :maven-site-plugin . \
