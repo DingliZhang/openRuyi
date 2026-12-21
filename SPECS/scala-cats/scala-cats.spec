@@ -5,17 +5,17 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-cats
-Version:        2.8.0
+Version:        2.13.0
 Release:        %autorelease
 Summary:        Type classes and algebraic structures for Scala
 License:        Apache-2.0 AND BSD-3-Clause AND MIT
 URL:            https://typelevel.org/cats/
 VCS:            git:https://github.com/typelevel/cats.git
-#!RemoteAsset:  sha256:dc0bf4c41f4fa37ea398709b753ab85699fd32e75505e8450ea5a2d618d59caa
+#!RemoteAsset:  sha256:b520ebb4f2b12f17d93a5bd9a12f0253d89438b02798a21b70752f0527f569f3
 Source0:        https://codeload.github.com/typelevel/cats/tar.gz/refs/tags/v%{version}#/cats-v%{version}.tar.gz
-#!RemoteAsset:  sha256:c89eb3705dde580c960cb98e7a331b38579a53625bbb4207c0a2a89fb031d184
+#!RemoteAsset:  sha256:634bc1a9069def89b48f78bd6d6a7da1f52a938b47b4541fd0b9886c1a37e6ce
 Source1:        https://maven.aliyun.com/repository/central/org/typelevel/cats-kernel_2.13/%{version}/cats-kernel_2.13-%{version}.pom
-#!RemoteAsset:  sha256:22406b87cfb946cd4fd540675f50e5684cb166197a3c88e4c32076a4fb6aa37f
+#!RemoteAsset:  sha256:90b691c0c70bb0ed663750a5c7deefd8a6cc3936d261fd79510e26797cc72944
 Source2:        https://maven.aliyun.com/repository/central/org/typelevel/algebra_2.13/%{version}/algebra_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
