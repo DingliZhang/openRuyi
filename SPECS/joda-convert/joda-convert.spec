@@ -16,12 +16,12 @@ Source0:        https://codeload.github.com/JodaOrg/%{name}/tar.gz/refs/tags/v%{
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(junit:junit)
+BuildRequires:  mvn(org.threeten:threetenbp)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 
 %description
 Joda-Convert converts objects to and from strings through annotations
@@ -33,7 +33,6 @@ and a registry of built-in and custom converters.
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-site-plugin
-# Surefire runs the modular tests directly using the system dependencies.
 %pom_remove_plugin :maven-dependency-plugin
 %pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :jacoco-maven-plugin
