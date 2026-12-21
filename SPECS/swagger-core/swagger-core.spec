@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           swagger-core
-Version:        2.2.41
+Version:        3.0.0
 Release:        %autorelease
 Summary:        Swagger Java libraries for OpenAPI 3
 License:        Apache-2.0
 URL:            https://github.com/swagger-api/swagger-core
 VCS:            git:https://github.com/swagger-api/swagger-core.git
-#!RemoteAsset:  sha256:41f9d1d6634869483d816b4c1966eedd1a6d2a9612061ee4296ac9c153e93ed9
+#!RemoteAsset:  sha256:ee3d85f65df4dff80fedb1e255b1c50e2c1505ace323f5232a904352d92943bc
 Source0:        https://codeload.github.com/swagger-api/%{name}/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -21,15 +21,15 @@ BuildOption(build):  -f
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
+BuildRequires:  mvn(ch.qos.logback:logback-classic)
+BuildRequires:  mvn(ch.qos.logback:logback-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
-BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-yaml)
-BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jsr310)
-BuildRequires:  mvn(jakarta.validation:jakarta.validation-api)
-BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api)
-BuildRequires:  mvn(org.apache.commons:commons-lang3)
-BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.yaml:snakeyaml)
+BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api:3)
+BuildRequires:  mvn(jakarta.validation:jakarta.validation-api:3)
+BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
+BuildRequires:  mvn(org.slf4j:slf4j-api:2)
+BuildRequires:  mvn(tools.jackson.core:jackson-databind)
+BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-yaml)
 
 %description
 Swagger Core provides Java annotations, models and converters for
@@ -37,12 +37,10 @@ producing and reading OpenAPI 3 definitions in JSON and YAML.
 
 %prep
 %autosetup
-rm .mvn/wrapper/maven-wrapper.jar modules/swagger-gradle-plugin/gradle/wrapper/gradle-wrapper.jar
+rm modules/swagger-gradle-plugin/gradle/wrapper/gradle-wrapper.jar
 
 # Build the OpenAPI 3 libraries together with their shared parent.
 %pom_xpath_remove "/pom:project/pom:modules/pom:module[not(.='modules/swagger-annotations' or .='modules/swagger-models' or .='modules/swagger-core')]"
-%pom_xpath_remove "pom:profile[pom:id='java-17-modules']"
-%pom_xpath_remove pom:build/pom:extensions
 %pom_remove_plugin :maven-dependency-plugin
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :maven-source-plugin
@@ -50,11 +48,12 @@ rm .mvn/wrapper/maven-wrapper.jar modules/swagger-gradle-plugin/gradle/wrapper/g
 %pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin :central-publishing-maven-plugin
 
-# Commons IO and Logback are used only in the test sources and resources.
-%pom_xpath_remove "pom:dependency[pom:scope='test']" modules/swagger-{annotations,models,core}
-%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" modules/swagger-core
-%pom_remove_dep :commons-io modules/swagger-core
-%pom_remove_dep ch.qos.logback: modules/swagger-core
+# Weld is only used in the REST integration tests.
+%pom_remove_dep org.jboss.weld:weld-core-bom
+%pom_change_dep jakarta.annotation:jakarta.annotation-api ::3 modules/swagger-core
+%pom_change_dep jakarta.validation:jakarta.validation-api ::3 modules/swagger-core
+%pom_change_dep jakarta.xml.bind:jakarta.xml.bind-api ::4 modules/swagger-core
+%pom_change_dep org.slf4j:slf4j-api ::2 modules/swagger-core
 
 %files -f .mfiles
 %doc README.md
