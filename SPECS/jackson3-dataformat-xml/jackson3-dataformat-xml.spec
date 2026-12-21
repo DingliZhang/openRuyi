@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson3-dataformat-xml
-Version:        3.1.9
+Version:        3.3.1
 Release:        %autorelease
 Summary:        XML data format for Jackson 3
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-dataformat-xml
 VCS:            git:https://github.com/FasterXML/jackson-dataformat-xml.git
-#!RemoteAsset:  sha256:0b33c5796b2258507644ca5ad8dbbb593df420f12c38f3af205a52095da9399a
+#!RemoteAsset:  sha256:d7081e6e4279825d8783c9bd4a54eff5e082c67568998d1ca671740ac9e7ff56
 Source0:        https://codeload.github.com/FasterXML/jackson-dataformat-xml/tar.gz/refs/tags/jackson-dataformat-xml-%{version}#/jackson-dataformat-xml-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
