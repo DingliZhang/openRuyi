@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hibernate-validator-6
-Version:        6.2.5.Final
+Version:        6.2.6.Final
 Release:        %autorelease
 Summary:        Reference implementation of Bean Validation 2.0
 License:        Apache-2.0
 URL:            https://github.com/hibernate/hibernate-validator
 VCS:            git:https://github.com/hibernate/hibernate-validator.git
-#!RemoteAsset:  sha256:f9284f435c815b9bcd6cc385b77781a9fa190b736b0719f62e6dbcbde7271b1d
+#!RemoteAsset:  sha256:668e3446edd434a3b01927316c8140420bd834271d25345dad1485481cc8ee77
 Source0:        https://codeload.github.com/hibernate/hibernate-validator/tar.gz/refs/tags/%{version}#/hibernate-validator-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
