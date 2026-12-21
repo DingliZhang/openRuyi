@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           truth
-Version:        1.4.4
+Version:        1.4.5
 Release:        %autorelease
 Summary:        Java assertions for unit tests
 License:        Apache-2.0
 URL:            https://truth.dev/
 VCS:            git:https://github.com/google/truth.git
-#!RemoteAsset:  sha256:f692e6218f7b9014f817552bf477981d2cd4dbfb7200c3e0da9c271131ee6db9
+#!RemoteAsset:  sha256:5c427468b5ea38f29cc3c79e1647a2dd9c8c51b5fe37b330a4072572202bfa95
 Source0:        https://codeload.github.com/google/truth/tar.gz/refs/tags/v%{version}#/truth-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
