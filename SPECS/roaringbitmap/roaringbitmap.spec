@@ -7,15 +7,15 @@
 %global upstream RoaringBitmap
 
 Name:           roaringbitmap
-Version:        1.6.31
+Version:        1.7.1
 Release:        %autorelease
 Summary:        Compressed bitmaps for Java
 License:        Apache-2.0
 URL:            https://github.com/RoaringBitmap/RoaringBitmap
 VCS:            git:https://github.com/RoaringBitmap/RoaringBitmap.git
-#!RemoteAsset:  sha256:bd0945ec658e40839bc3e6201a267f37ccaa421458843fc8ba06823e172d5c99
+#!RemoteAsset:  sha256:dd9cfeac15e50e9b410c3ff2f4d43876c4b0296cc12e812fba30f5fab4260df4
 Source0:        https://codeload.github.com/RoaringBitmap/RoaringBitmap/tar.gz/refs/tags/%{version}#/%{upstream}-%{version}.tar.gz
-#!RemoteAsset:  sha256:040a14ea9ff6a7fd73ef7aa4a0b6ee9b6ea153da3223a94e816d2b8d0eafaba0
+#!RemoteAsset:  sha256:a2856eb6ce6ad18d709cb1a6b2c4912455101d44c4e26edd901bb26b03d2938d
 Source1:        https://maven.aliyun.com/repository/central/org/roaringbitmap/%{upstream}/%{version}/%{upstream}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
