@@ -24,6 +24,8 @@ BuildRequires:  javapackages-tools
 BuildRequires:  javapackages-bootstrap
 %else
 BuildRequires:  xmvn
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
+BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 %endif
 
 %description
@@ -34,11 +36,18 @@ Logging facade for Java libraries.
 %pom_remove_parent
 
 # Build the standard Java logging implementation supported by the bootstrap toolchain.
-rm src/main/java/org/apache/commons/logging/impl/{AvalonLogger,Log4JLogger,Log4jApiLogFactory,LogKitLogger,ServletContextCleaner,Slf4jLogFactory}.java
+rm src/main/java/org/apache/commons/logging/impl/{AvalonLogger,Log4JLogger,Log4jApiLogFactory,LogKitLogger,Slf4jLogFactory}.java
+%if %{with bootstrap}
+# Both optional servlet listeners depend on APIs built with Maven.
+rm src/main/java/org/apache/commons/logging/{impl,jakarta}/ServletContextCleaner.java
+%endif
 
 %build
 mkdir classes
 find src/main/java -name '*.java' > sources
+%if %{without bootstrap}
+export CLASSPATH="$(find-jar javax.servlet:javax.servlet-api):$(find-jar jakarta.servlet:jakarta.servlet-api)"
+%endif
 javac --release 8 -d classes @sources
 jar --create --file commons-logging.jar -C classes .
 %{?jpb_env} %mvn_artifact pom.xml commons-logging.jar
