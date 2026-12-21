@@ -7,7 +7,7 @@
 %global avro_version          1.11.5
 %global failureaccess_version 1.0.3
 %global guava_version         33.4.8
-%global protobuf_version      3.25.5
+%global protobuf_version      3.25.9
 
 Name:           hadoop-thirdparty
 Version:        1.6.0
@@ -62,6 +62,7 @@ Buffers to isolate their classes from applications that use the same libraries.
 
 # Use the same Avro 1.11 patch release as Hadoop 3.5.0.
 %pom_xpath_set pom:properties/pom:avro.version %{avro_version}
+%pom_xpath_set pom:properties/pom:protobuf_3.version %{protobuf_version}
 
 # Both the HDFS router and the cloud connectors use the upstream relocated
 # Checker qualifiers. The other Guava annotations remain system libraries.
