@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           google-api-client
-Version:        2.7.2
+Version:        2.9.4
 Release:        %autorelease
 Summary:        Google API client library for Java
 License:        Apache-2.0
 URL:            https://github.com/googleapis/google-api-java-client
 VCS:            git:https://github.com/googleapis/google-api-java-client.git
-#!RemoteAsset:  sha256:4167c155c012471ff8d3402ca8d26874a668a878af0447fda2473f987b46024c
+#!RemoteAsset:  sha256:597f72b8fb5f17f8846a6bd3001cd19515540c0ffb04c48da2a7e6625df8341c
 Source0:        https://codeload.github.com/googleapis/google-api-java-client/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
