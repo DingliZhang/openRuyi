@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jpmml-model
-Version:        1.7.1
+Version:        1.7.9
 Release:        %autorelease
 Summary:        Java class model for Predictive Model Markup Language
 License:        BSD-3-Clause
 URL:            https://github.com/jpmml/jpmml-model
 VCS:            git:https://github.com/jpmml/jpmml-model.git
-#!RemoteAsset:  sha256:9036caf630b5f3b2fbe580b3f3723de68c565784bdfc14ad24576c2892876e6c
+#!RemoteAsset:  sha256:d852ff5dfe048d787b0ed6a927ec466c9882b5c89da14f3771392aa7b969ce2c
 Source0:        https://codeload.github.com/jpmml/jpmml-model/tar.gz/refs/tags/%{version}#/jpmml-model-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
