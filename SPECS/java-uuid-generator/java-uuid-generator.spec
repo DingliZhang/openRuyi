@@ -24,8 +24,8 @@ BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml:oss-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.logging.log4j:log4j-1.2-api)
-BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.slf4j:slf4j-simple)
 
 %description
 Java UUID Generator creates time-based, name-based and random identifiers
@@ -33,13 +33,14 @@ and provides a command line tool for generating them.
 
 %prep
 %autosetup -n java-uuid-generator-java-uuid-generator-%{version}
-%pom_change_dep log4j:log4j org.apache.logging.log4j:log4j-1.2-api:any:provided
-%pom_remove_plugin :maven-source-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
+%pom_remove_plugin :moditect-maven-plugin
+%pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 
 %files -f .mfiles
 %doc README.md
-%license src/main/resources/META-INF/LICENSE src/main/resources/META-INF/NOTICE
+%license LICENSE
 
 %changelog
 %autochangelog
