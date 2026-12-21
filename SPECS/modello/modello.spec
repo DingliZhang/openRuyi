@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           modello
-Version:        2.1.2
+Version:        2.10.2
 Release:        %autorelease
 Summary:        Data model and code generators for Maven projects
 License:        MIT AND Apache-2.0 AND Plexus
 URL:            https://codehaus-plexus.github.io/modello/
 VCS:            git:https://github.com/codehaus-plexus/modello.git
-#!RemoteAsset:  sha256:1f78f7a929ae6f98f5d4294fd318deb9ca23371752e01b0e1be7f74468950619
+#!RemoteAsset:  sha256:1cad5da991cf3b38c990119b08ac6b36d97e2c9d4f17b98b59d7f2b74abd326c
 Source0:        https://codeload.github.com/codehaus-plexus/modello/tar.gz/refs/tags/modello-%{version}#/modello-modello-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
@@ -19,6 +19,7 @@ BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
@@ -29,7 +30,6 @@ BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
 BuildRequires:  mvn(com.google.inject:guice)
-BuildRequires:  mvn(jakarta.persistence:jakarta.persistence-api)
 BuildRequires:  mvn(javax.xml.bind:jaxb-api)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
@@ -73,25 +73,8 @@ generator plugins.
 %prep
 %autosetup -n modello-modello-%{version}
 install -pm 0644 %{SOURCE1} LICENSE-2.0.txt
-# The core uses the Guice API. The historical Sisu fork is no longer needed.
-%pom_remove_dep org.sonatype.sisu:sisu-guice modello-core
-%pom_add_dep com.google.inject:guice modello-core
-# Persistence 2.2 still exposes javax.persistence for generated test models.
-%pom_change_dep javax.persistence:persistence-api jakarta.persistence:jakarta.persistence-api:any:test modello-plugins/modello-plugin-java
-# The generated writer imports org.jdom2, now published as jdom2.
-%pom_change_dep org.jdom:jdom org.jdom:jdom2:any:test modello-plugins/modello-plugin-jdom
 %pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin :maven-enforcer-plugin
-
-# The generated-source tests assemble their own javac class path by artifact
-# name. The distribution Plexus XML implementation has no Maven 4 dependency.
-sed -i '/addDependency("org.apache.maven", "maven-api-xml");/d
-        /addDependency("org.apache.maven", "maven-xml-impl");/d' \
-    modello-test/src/main/java/org/codehaus/modello/AbstractModelloJavaGeneratorTest.java
-sed -i 's/addDependency("javax.persistence", "persistence-api")/addDependency("jakarta.persistence", "jakarta.persistence-api")/' \
-    modello-plugins/modello-plugin-java/src/test/java/org/codehaus/modello/plugin/java/AnnotationsJavaGeneratorTest.java
-sed -i 's/addDependency("org.jdom", "jdom")/addDependency("org.jdom", "jdom2")/' \
-    modello-plugins/modello-plugin-jdom/src/test/java/org/codehaus/modello/plugin/jdom/FeaturesJDOMGeneratorTest.java
 
 %mvn_package :modello-test tests
 
