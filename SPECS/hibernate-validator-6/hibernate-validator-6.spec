@@ -67,6 +67,8 @@ namespace of the Bean Validation API.
 %pom_remove_plugin :forbiddenapis engine
 %pom_remove_plugin :japicmp-maven-plugin engine
 %pom_remove_plugin :maven-surefire-report-plugin engine
+# The upstream distribution profile attaches a separate Javadoc archive.
+%pom_remove_plugin :maven-javadoc-plugin engine
 
 %files -f .mfiles
 %doc README.md
