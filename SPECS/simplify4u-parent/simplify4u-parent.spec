@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           simplify4u-parent
-Version:        2.17.0
+Version:        3.1.0
 Release:        %autorelease
 Summary:        Parent POM and version rules for Simplify4U builds
 License:        Apache-2.0
 URL:            https://www.simplify4u.org/
 VCS:            git:https://github.com/s4u/parent.git
-#!RemoteAsset:  sha256:dfad89e4efa77082ae6fe7d2ffa211e178e6dc373ebe57348668ffb210acb503
+#!RemoteAsset:  sha256:79342a131fdcfc77f29a635d4ef34b8b5a54b1bcfa383393d110b0c4334454aa
 Source0:        https://codeload.github.com/s4u/parent/tar.gz/refs/tags/v%{version}#/parent-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
