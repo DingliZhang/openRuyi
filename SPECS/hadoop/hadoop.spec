@@ -7,7 +7,6 @@
 %global hadoop_home     %{_libexecdir}/hadoop
 %global protobuf_home   %{_libdir}/protobuf-25
 %global avro_version    1.11.5
-%global hbase_version   2.6.7
 %global flavor          @BUILD_FLAVOR@%{nil}
 
 Name:           hadoop
@@ -397,7 +396,8 @@ sed -i 's|<project xmlns:pom=|<project xmlns=|' hadoop-yarn-project/hadoop-yarn/
 
 %if "%{flavor}" == "timeline-hbase"
 # The HBase adapter builds against released Hadoop and HBase RPMs.
-%pom_xpath_set pom:properties/pom:hbase.version %{hbase_version} hadoop-project
+hbase_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hbase:hbase-client)')"
+%pom_xpath_set pom:properties/pom:hbase.version "$hbase_version" hadoop-project
 timeline=hadoop-yarn-server-timelineservice-hbase
 # HBaseTestingUtility inherits its ZooKeeper and common test facilities
 # from the two corresponding classifier JARs.
