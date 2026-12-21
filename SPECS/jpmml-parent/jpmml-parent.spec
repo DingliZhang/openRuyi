@@ -5,18 +5,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jpmml-parent
-Version:        1.0.23
+Version:        1.1.0
 Release:        %autorelease
 Summary:        Shared Maven parent for Java PMML libraries
 License:        BSD-3-Clause
 URL:            https://github.com/jpmml/jpmml-parent
 VCS:            git:https://github.com/jpmml/jpmml-parent.git
-#!RemoteAsset:  sha256:901916df17c06cabc22309ea5a9ef2d684c66b0ab013dc49fd13b0f1b72133e1
+#!RemoteAsset:  sha256:89b789342c2c00054e47cb52ac98fcfa3216a2f3678f4aa52358168638956c74
 Source0:        https://codeload.github.com/jpmml/jpmml-parent/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.4)
+BuildRequires:  mvn(org.junit:junit-bom:pom:6.1.3)
 
 %description
 The JPMML parent supplies the shared compiler configuration and dependency
