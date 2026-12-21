@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           maven-bundle-plugin
-Version:        5.1.9
+Version:        6.2.0
 Release:        %autorelease
 Summary:        Maven plugin for building OSGi bundles
 License:        Apache-2.0
 URL:            https://felix.apache.org/
 VCS:            git:https://github.com/apache/felix-dev.git
-#!RemoteAsset:  sha256:e088d729fb01938091207153d8e98a503edca6ed4efd6438f375386e952d16d6
+#!RemoteAsset:  sha256:9ce71cb635c3f56e7840cea839e7f38cf4764abf133da7267ba7ac9260d974fa
 Source0:        https://archive.apache.org/dist/felix/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
@@ -19,13 +19,12 @@ BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.source=8
-BuildOption(build):  -Dmaven.compiler.target=8
+BuildOption(build):  -Dmaven.compiler.release=17
 
 BuildRequires:  maven-local
 BuildRequires:  unzip
 BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bndlib)
-BuildRequires:  mvn(org.apache.felix:felix-parent:pom:7)
+BuildRequires:  mvn(org.apache.felix:felix-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.bundlerepository)
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.utils)
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api)
@@ -40,6 +39,7 @@ BuildRequires:  mvn(org.apache.maven:maven-compat)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-model)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-xml)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.osgi:org.osgi.service.metatype)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
@@ -56,13 +56,9 @@ manifests and baseline reports, and maintains bundle repositories.
 %pom_remove_plugin org.apache.rat:apache-rat-plugin
 # The invoker suite starts separate Maven projects with a test repository.
 %pom_remove_plugin :maven-invoker-plugin
-# Neither the plugin nor its tests use the legacy JDOM API. Keeping it
-# here would create a build cycle through XML libraries using this plugin.
-%pom_remove_dep org.jdom:jdom
-%pom_remove_dep org.eclipse.aether:aether-impl
-# ManifestPlugin reads the metatype documents location from the OSGi service API.
-%pom_add_dep org.osgi:org.osgi.service.metatype:1.4.0
-
+%pom_change_dep org.osgi:osgi.core org.osgi:org.osgi.core:any
+# The manifest generator uses the OSGi MetaTypeService API.
+%pom_change_dep org.apache.felix:org.apache.felix.metatype org.osgi:org.osgi.service.metatype:any
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
