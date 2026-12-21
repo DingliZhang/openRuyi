@@ -34,6 +34,8 @@ Patch2001:      2001-rebase-planner-overrides-on-calcite-1.42.patch
 Patch2002:      2002-align-subquery-rules-with-calcite-1.42.patch
 # Swagger 3 exposes the Jackson 3 mapper API.
 Patch2005:      2005-use-jackson3-for-swagger-models.patch
+# OpenAI Java 5 returns Optional for model data and error headers.
+Patch2006:      2006-adapt-model-responses-to-openai-java-5.patch
 BuildSystem:    maven
 
 BuildOption(build):  -j
@@ -75,7 +77,7 @@ BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.ibm.icu:icu4j)
 BuildRequires:  mvn(com.jayway.jsonpath:json-path)
 BuildRequires:  mvn(com.knuddels:jtokkit)
-BuildRequires:  mvn(com.openai:openai-java)
+BuildRequires:  mvn(com.openai:openai-java) >= 5
 BuildRequires:  mvn(com.squareup.okhttp3:okhttp)
 BuildRequires:  mvn(com.twitter.elephantbird:elephant-bird-core)
 BuildRequires:  mvn(com.ververica:forstjni)

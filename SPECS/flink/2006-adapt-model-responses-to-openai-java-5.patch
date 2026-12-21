@@ -1,0 +1,64 @@
+From 987244a136e006fe7d9776169c464373529eda5c Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 03:51:57 +0800
+Subject: [PATCH] Read optional model responses from OpenAI Java 5
+
+Upstream: https://github.com/apache/flink/tree/release-2.4.0/flink-models/flink-model-openai
+Status: downstream compatibility with OpenAI Java 5
+
+Keep missing model data an error and preserve the nullable header map
+for failures with no HTTP response.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/flink-models/flink-model-openai/src/main/java/org/apache/flink/model/openai/AbstractOpenAIModelFunction.java
++++ b/flink-models/flink-model-openai/src/main/java/org/apache/flink/model/openai/AbstractOpenAIModelFunction.java
+@@ -42,7 +42,6 @@
+ import org.apache.flink.util.Preconditions;
+
+ import com.openai.client.OpenAIClientAsync;
+-import com.openai.core.http.Headers;
+ import com.openai.errors.OpenAIServiceException;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -295,10 +294,10 @@
+                 DataTypes.MAP(DataTypes.STRING(), DataTypes.ARRAY(DataTypes.STRING())),
+                 e ->
+                         ExceptionUtils.findThrowable(e, OpenAIServiceException.class)
++                                .flatMap(OpenAIServiceException::headers)
+                                 .map(
+-                                        e1 -> {
++                                        headers -> {
+                                             Map<StringData, ArrayData> map = new HashMap<>();
+-                                            Headers headers = e1.headers();
+                                             for (String name : headers.names()) {
+                                                 map.put(
+                                                         BinaryStringData.fromString(name),
+--- a/flink-models/flink-model-openai/src/main/java/org/apache/flink/model/openai/OpenAIChatModelFunction.java
++++ b/flink-models/flink-model-openai/src/main/java/org/apache/flink/model/openai/OpenAIChatModelFunction.java
+@@ -111,7 +111,10 @@
+             return handleErrorsAndRespond(throwable);
+         }
+
+-        return chatCompletion.choices().stream()
++        return chatCompletion
++                .choices()
++                .orElseThrow(() -> new IllegalStateException("Missing choices in OpenAI response"))
++                .stream()
+                 .map(
+                         choice -> {
+                             GenericRowData rowData =
+--- a/flink-models/flink-model-openai/src/main/java/org/apache/flink/model/openai/OpenAIEmbeddingModelFunction.java
++++ b/flink-models/flink-model-openai/src/main/java/org/apache/flink/model/openai/OpenAIEmbeddingModelFunction.java
+@@ -97,7 +97,10 @@
+             return handleErrorsAndRespond(throwable);
+         }
+
+-        return response.data().stream()
++        return response
++                .data()
++                .orElseThrow(() -> new IllegalStateException("Missing data in OpenAI response"))
++                .stream()
+                 .map(
+                         embedding -> {
+                             GenericRowData rowData =
