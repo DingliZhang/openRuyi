@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           threetenbp
-Version:        1.7.0
+Version:        1.7.5
 Release:        %autorelease
 Summary:        ThreeTen date and time backport for Java
 License:        BSD-3-Clause
 URL:            https://github.com/ThreeTen/threetenbp
 VCS:            git:https://github.com/ThreeTen/threetenbp.git
-#!RemoteAsset:  sha256:0b2ae75417d3142f30f1c611aa85dfcb5e8e8968c54898502eeb9014f0d8570f
+#!RemoteAsset:  sha256:d48724ad550117d48d2c3edce0f41c690d3ed10480b8398daf71abe7c4c59cd5
 Source0:        https://codeload.github.com/ThreeTen/threetenbp/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
