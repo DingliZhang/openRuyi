@@ -39,7 +39,8 @@ BuildRequires:  mvn(org.glassfish.jaxb:jaxb-xjc)
 BuildRequires:  mvn(org.glassfish.jaxb:txw2:4)
 BuildRequires:  mvn(org.glassfish.jaxb:xsom)
 BuildRequires:  mvn(org.javassist:javassist)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
+BuildRequires:  mvn(org.jpmml:jpmml-parent:pom:)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.4)
 
 %description
 JPMML-Model provides Java classes for representing predictive models
@@ -53,12 +54,10 @@ used by the memory measurement visitor.
 # The model includes the JAXB serializer. Its memory visitor also uses
 # the instrumentation provider from the agent in the same release.
 %pom_xpath_remove "pom:modules/pom:module[.!='pmml-agent' and .!='pmml-model']"
-%pom_xpath_remove "pom:build/pom:pluginManagement/pom:plugins/pom:plugin[pom:artifactId!='maven-jar-plugin']"
 %pom_xpath_remove "pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-compiler-plugin']"
 %pom_remove_plugin :animal-sniffer-maven-plugin pmml-agent
 %pom_xpath_remove "pom:project/pom:build" pmml-model
 %pom_xpath_remove "pom:project/pom:profiles" pmml-model
-%pom_remove_dep org.junit.jupiter:junit-jupiter-api pmml-model
 
 # The distribution carries a newer Jackson 2 release than the upstream range.
 %pom_xpath_set "pom:dependency[pom:groupId='com.fasterxml.jackson.core']/pom:version" any
@@ -69,10 +68,6 @@ used by the memory measurement visitor.
 %pom_change_dep jakarta.xml.bind:jakarta.xml.bind-api ::4 pmml-model
 %pom_change_dep org.glassfish.jaxb:jaxb-runtime ::4:runtime pmml-model
 %pom_add_dep org.glassfish.jaxb:jaxb-core pmml-model
-
-# Use the same JAXB naming API throughout the upstream XJC plugins.
-sed -i 's/com.sun.istack.build.NameConverter/org.glassfish.jaxb.core.api.impl.NameConverter/' \
-    pmml-xjc/src/main/java/org/jpmml/xjc/{Jackson,Visitor}Plugin.java
 
 %build -p
 # Build the upstream plugins before running XJC on the customized schema.
