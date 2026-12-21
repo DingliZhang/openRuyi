@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-mainargs
-Version:        0.7.6
+Version:        0.7.8
 Release:        %autorelease
 Summary:        Command line argument parsing for Scala
 License:        MIT
 URL:            https://github.com/com-lihaoyi/mainargs
 VCS:            git:https://github.com/com-lihaoyi/mainargs.git
-#!RemoteAsset:  sha256:f117e9cae1a80948d7434f41ded642b1e60013f90d4e6d3131a59a5db0120b79
+#!RemoteAsset:  sha256:ea275935c0a0c112007791f1c296d22fd2442086d495a31473f3bf15cd722080
 Source0:        https://codeload.github.com/com-lihaoyi/mainargs/tar.gz/refs/tags/%{version}#/scala-mainargs-%{version}.tar.gz
-#!RemoteAsset:  sha256:cab61b667df61b70af5a060023e4792d60e96cae2780855ca0db4ae98a54aaa7
+#!RemoteAsset:  sha256:298abb865ab06cb1eec32405980a18c4fbaaf28441a0f7d486d8aa8d72041bba
 Source1:        https://maven.aliyun.com/repository/central/com/lihaoyi/mainargs_2.13/%{version}/mainargs_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
