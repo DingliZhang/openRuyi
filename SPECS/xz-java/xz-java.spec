@@ -8,13 +8,13 @@
 %bcond bootstrap 1
 
 Name:           xz-java
-Version:        1.12
+Version:        1.13
 Release:        %autorelease
 Summary:        XZ compression library for Java
 License:        0BSD
 URL:            https://tukaani.org/xz/java.html
 VCS:            git:https://github.com/tukaani-project/xz-java.git
-#!RemoteAsset:  sha256:d563ba12babaf977f02207c7e474ad41f8ca701efd35ff82abe26c54d66ab68d
+#!RemoteAsset:  sha256:05e22101086ecb01acfa5a48ca039d2f5d7010c3d3750b7fc19d12166fda5f17
 Source0:        https://tukaani.org/xz/xz-java-%{version}.zip
 BuildArch:      noarch
 
