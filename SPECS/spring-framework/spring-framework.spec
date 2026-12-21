@@ -135,7 +135,7 @@ BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(javax.cache:cache-api)
 BuildRequires:  mvn(javax.money:money-api)
 BuildRequires:  mvn(net.sf.jopt-simple:jopt-simple)
-BuildRequires:  mvn(org.apache-extras.beanshell:bsh)
+BuildRequires:  mvn(io.github.beanshell:bsh)
 BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.apache.commons:commons-pool2)
 BuildRequires:  mvn(org.apache.derby:derby)
@@ -216,6 +216,9 @@ and transactions.
 
 %prep
 %autosetup -p1
+# BeanShell 3 consolidated the proxy implementation in bsh.This.
+sed -i 's/\bXThis\b/This/g' \
+    spring-context/src/main/java/org/springframework/scripting/bsh/BshScriptUtils.java
 %if %{with bootstrap}
 unzip -q %{SOURCE50} 'kotlinc/lib/*'
 %endif
@@ -363,7 +366,7 @@ for dep in com.google.code.findbugs:jsr305:any \
         jakarta.interceptor:jakarta.interceptor-api:any \
         jakarta.validation:jakarta.validation-api:3 \
         javax.money:money-api:any \
-        org.apache-extras.beanshell:bsh:any \
+        io.github.beanshell:bsh:any \
         org.aspectj:aspectjweaver:any \
         org.codehaus.groovy:groovy-all:any \
         org.crac:crac:any \
