@@ -28,6 +28,7 @@ BuildOption(build):  -Pci
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  unzip
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api:3)
 BuildRequires:  mvn(jakarta.el:jakarta.el-api)
 BuildRequires:  mvn(jakarta.enterprise:jakarta.enterprise.cdi-api)
@@ -156,6 +157,10 @@ for dir in "${core[@]/#/jetty-core/}" "${ee8[@]/#/jetty-ee8/}" "${ee10[@]/#/jett
     cp -p LICENSE NOTICE.txt "$dir/src/main/resources/META-INF/"
 done
 %pom_xpath_set pom:ee9.module.path '${maven.multiModuleProjectDirectory}/current/jetty-ee9/${ee9.module}' jetty-ee8
+# The webapp child overrides the resource paths inherited from EE8.
+# Use the same reactor-relative EE9 source tree for its service providers.
+sed -i 's|${maven.multiModuleProjectDirectory}/jetty-ee9/jetty-ee9-webapp/|${ee9.module.path}/|g' \
+    jetty-ee8/jetty-ee8-webapp/pom.xml
 %pom_change_dep org.eclipse.jetty.toolchain:jetty-servlet-api javax.servlet:javax.servlet-api:any jetty-ee8 jetty-ee8/jetty-ee8-nested
 sed -i 's/requires transitive jetty.servlet.api;/requires transitive javax.servlet.api;/' \
     jetty-ee9/jetty-ee9-nested/src/main/java/module-info.java
@@ -167,6 +172,12 @@ popd
 for module in alpn-client annotations client http io jmx jndi plus project security server util util-ajax xml; do
     %mvn_compat_version "org.eclipse.jetty:jetty-$module" 12 %{version}
 done
+
+%build -a
+# The embedded server discovers the WEB-INF and web.xml handlers via ServiceLoader.
+unzip -p current/jetty-ee8/jetty-ee8-webapp/target/jetty-ee8-webapp-%{version}.jar \
+    META-INF/services/org.eclipse.jetty.ee8.webapp.Configuration | \
+    grep -Fx 'org.eclipse.jetty.ee8.webapp.WebXmlConfiguration'
 
 %files -f .mfiles
 %doc current/README.md current/VERSION.txt
