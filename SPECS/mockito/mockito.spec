@@ -25,6 +25,8 @@ Source5:        https://maven.aliyun.com/repository/central/org/mockito/mockito-
 Source6:        https://maven.aliyun.com/repository/central/org/mockito/mockito-bom/%{version}/mockito-bom-%{version}.pom
 Source7:        mockito-reactor.pom
 Source8:        mockito-dispatcher.xml
+# JUnit is packaged as automatic modules.
+Patch2000:      2000-read-junit-platform-commons.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -35,13 +37,14 @@ BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(net.bytebuddy:byte-buddy)
+BuildRequires:  mvn(net.bytebuddy:byte-buddy) >= 1.18.17
 BuildRequires:  mvn(net.bytebuddy:byte-buddy-agent)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
+BuildRequires:  mvn(org.junit.platform:junit-platform-commons)
 BuildRequires:  mvn(org.opentest4j:opentest4j)
 
 %description
@@ -74,7 +77,7 @@ Summary:        Mockito bill of materials
 The Maven bill of materials manages versions of the Mockito release artifacts.
 
 %prep
-%autosetup
+%autosetup -p1
 rm -rf gradle/wrapper
 sed 's/@VERSION@/%{version}/g' %{SOURCE7} > pom.xml
 cp -p %{SOURCE1} mockito-core/pom.xml
@@ -88,6 +91,7 @@ cp -p %{SOURCE6} mockito-bom/pom.xml
 %pom_add_dep org.hamcrest:hamcrest:any:provided mockito-core
 %pom_add_dep org.opentest4j:opentest4j:any:provided mockito-core
 %pom_add_dep org.jspecify:jspecify:any:provided mockito-core
+%pom_add_dep org.junit.platform:junit-platform-commons mockito-extensions/mockito-junit-jupiter
 %pom_change_dep org.junit.jupiter:junit-jupiter-api ::any:compile mockito-extensions/mockito-junit-jupiter
 %pom_change_dep org.mockito:mockito-core ::%{version}:compile mockito-extensions/mockito-proxy
 
