@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jboss-parent
-Version:        52
+Version:        55
 Release:        %autorelease
 Summary:        Shared parent POM for JBoss projects
 License:        Apache-2.0
 URL:            https://github.com/jboss/jboss-parent-pom
 VCS:            git:https://github.com/jboss/jboss-parent-pom.git
-#!RemoteAsset:  sha256:d19c94eae3756914319c3fa9f1e5e748f752f84a474a0873eb030906936616b9
+#!RemoteAsset:  sha256:267fac1c5bc091732ce1571acbfb78f22e2ab52583eb860c616fa033fd9b7c56
 Source0:        https://codeload.github.com/jboss/jboss-parent-pom/tar.gz/refs/tags/%{name}-%{version}#/%{name}-pom-%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
