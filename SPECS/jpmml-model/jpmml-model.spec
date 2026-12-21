@@ -56,6 +56,7 @@ used by the memory measurement visitor.
 %pom_xpath_remove "pom:modules/pom:module[.!='pmml-agent' and .!='pmml-model']"
 %pom_xpath_remove "pom:build/pom:plugins/pom:plugin[pom:artifactId!='maven-compiler-plugin']"
 %pom_remove_plugin :animal-sniffer-maven-plugin pmml-agent
+%pom_xpath_set "pom:dependency[pom:artifactId='javassist']/pom:version" any
 %pom_xpath_remove "pom:project/pom:build" pmml-model
 %pom_xpath_remove "pom:project/pom:profiles" pmml-model
 
