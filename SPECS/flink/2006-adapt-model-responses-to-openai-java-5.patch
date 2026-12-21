@@ -1,6 +1,6 @@
-From 987244a136e006fe7d9776169c464373529eda5c Mon Sep 17 00:00:00 2001
+From 679b90cb32274a8f2b303846310c955ffa93c0ae Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Tue, 22 Dec 2026 03:51:57 +0800
+Date: Tue, 22 Dec 2026 04:07:35 +0800
 Subject: [PATCH] Read optional model responses from OpenAI Java 5
 
 Upstream: https://github.com/apache/flink/tree/release-2.4.0/flink-models/flink-model-openai
@@ -48,6 +48,20 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
                  .map(
                          choice -> {
                              GenericRowData rowData =
+@@ -119,7 +122,12 @@
+                             rowData.setField(
+                                     this.outputColumnIndex,
+                                     BinaryStringData.fromString(
+-                                            choice.message().content().orElse("")));
++                                            choice.message()
++                                                    .orElseThrow(
++                                                            () -> new IllegalStateException(
++                                                                    "Missing message in OpenAI response"))
++                                                    .content()
++                                                    .orElse("")));
+                             return rowData;
+                         })
+                 .collect(Collectors.toList());
 --- a/flink-models/flink-model-openai/src/main/java/org/apache/flink/model/openai/OpenAIEmbeddingModelFunction.java
 +++ b/flink-models/flink-model-openai/src/main/java/org/apache/flink/model/openai/OpenAIEmbeddingModelFunction.java
 @@ -97,7 +97,10 @@
