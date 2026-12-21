@@ -97,7 +97,7 @@ cp -p %{SOURCE1} pom.xml
 cp -p %{SOURCE5} .
 tar -xf %{SOURCE2} --wildcards '*/api/all/src/main/java/*' '*/extensions/incubator/src/main/java/*'
 tar -xf %{SOURCE3} --wildcards '*/api/all/src/main/java/*' '*/api/incubator/src/main/java/*'
-tar -xf %{SOURCE8} --wildcards '*/api/incubator/src/main/java/*'
+tar -xf %{SOURCE8} --wildcards '*/api/all/src/main/java/*' '*/api/incubator/src/main/java/*'
 tar -xf %{SOURCE7} --wildcards '*/api/incubator/src/main/java/*' '*/api/all/src/main/java/*'
 tar -xf %{SOURCE6} --wildcards '*/api/incubator/src/main/java/*' '*/api/all/src/main/java/*'
 tar -xf %{SOURCE4} --wildcards '*/api/incubator/src/main/java/*'
@@ -163,7 +163,7 @@ javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -d out/incubator50 \
     opentelemetry-java-1.50.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/logs/{ExtendedLogger,ExtendedLogRecordBuilder}.java
 java -Dapplication.output=out/api50 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator50
 javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -d out/incubator56 \
-    -sourcepath opentelemetry-java-1.56.0/api/incubator/src/main/java \
+    -sourcepath opentelemetry-java-1.56.0/api/incubator/src/main/java:opentelemetry-java-1.56.0/api/all/src/main/java \
     opentelemetry-java-1.56.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/config/{ConfigProvider,DeclarativeConfigProperties,DeclarativeConfigException}.java
 java -Dapplication.output=out/api56 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator56
 # Shadow rewrites this compile-only placeholder to java.lang.ClassLoader.
