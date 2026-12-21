@@ -38,6 +38,7 @@ unified diffs. It can also generate side-by-side views of text changes.
 %autosetup -n %{name}-%{name}-parent-%{version}
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
+%pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :spotless-maven-plugin
 
