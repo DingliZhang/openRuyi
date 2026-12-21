@@ -19,6 +19,7 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=11
+BuildOption(build):  -DskipSBOM
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
