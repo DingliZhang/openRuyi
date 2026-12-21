@@ -110,7 +110,7 @@ BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static::linux-%{_target_cp
 BuildRequires:  mvn(io.netty:netty-transport-native-epoll::linux-%{_target_cpu}:)
 BuildRequires:  mvn(io.netty:netty-transport-native-unix-common)
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
-BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api:3)
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api:4)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(jline:jline)
@@ -214,12 +214,12 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util:%{jetty_version})
 BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime:4)
-BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core:3)
-BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet:3)
-BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client:3)
-BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common:3)
-BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server:3)
-BuildRequires:  mvn(org.glassfish.jersey.inject:jersey-hk2:3)
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core:4)
+BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet:4)
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client:4)
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common:4)
+BuildRequires:  mvn(org.glassfish.jersey.core:jersey-server:4)
+BuildRequires:  mvn(org.glassfish.jersey.inject:jersey-hk2:4)
 BuildRequires:  mvn(org.jpmml:pmml-model)
 BuildRequires:  mvn(org.json4s:json4s-jackson_2.13)
 BuildRequires:  mvn(org.lz4:lz4-java)
@@ -360,7 +360,7 @@ printf 'Spark %s built for Hadoop %s\n' '%{version}' "$hadoop_version" > RELEASE
 %pom_xpath_set 'pom:properties/pom:slf4j.version' 2
 # Spark UI and MLlib use the Jakarta interfaces. Hadoop retains javax.
 %pom_xpath_set 'pom:properties/pom:jetty.version' %{jetty_version}
-%pom_xpath_set 'pom:properties/pom:jersey.version' 3
+%pom_xpath_set 'pom:properties/pom:jersey.version' 4
 %pom_change_dep jakarta.xml.bind:jakarta.xml.bind-api ::4
 %pom_change_dep org.glassfish.jaxb:jaxb-runtime ::4
 protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
