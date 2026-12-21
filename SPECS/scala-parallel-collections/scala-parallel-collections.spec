@@ -48,7 +48,7 @@ cp -p %{SOURCE1} pom.xml
 mkdir -p target/classes src/main/resources/META-INF
 cp -p LICENSE NOTICE src/main/resources/META-INF/
 find core/src/main/scala -name '*.scala' | LC_ALL=C sort > main.sources
-scalac -J-Xmx1g -release:8 -encoding UTF-8 -Werror -d target/classes @main.sources
+scalac -J-Xmx1g -Xsource:3 -Wconf:cat=scala3-migration:silent -release:8 -encoding UTF-8 -Werror -d target/classes @main.sources
 
 %files -f .mfiles
 %doc README.md
