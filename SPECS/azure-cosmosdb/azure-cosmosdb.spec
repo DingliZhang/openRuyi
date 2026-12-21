@@ -28,7 +28,10 @@ BuildOption(build):  -Dmaven.compiler.release=8
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jsr310)
 BuildRequires:  mvn(com.fasterxml.uuid:java-uuid-generator)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
+BuildRequires:  mvn(io.micrometer:micrometer-core)
 BuildRequires:  mvn(com.github.davidmoten:rxjava-extras)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(commons-io:commons-io)
