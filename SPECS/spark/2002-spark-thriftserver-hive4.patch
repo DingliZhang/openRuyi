@@ -1,6 +1,6 @@
 Subject: Use Hive 4.2 APIs in Spark SQL CLI and Thrift Server
 Upstream: https://github.com/apache/spark/pull/52099
-Status: Adaptation for Spark 4.1.4 and Hadoop 3.5 of PR #52099, closed without merge.
+Status: Adaptation for Spark 4.3.0 and Hadoop 3.5 of PR #52099, closed without merge.
 
 Based on: https://github.com/apache/spark/pull/52099 (vrozov)
 
@@ -40,9 +40,9 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
          authTypeStr = AuthTypes.NONE.getAuthName();
        }
        if (authTypeStr.equalsIgnoreCase(AuthTypes.KERBEROS.getAuthName())) {
-+        String keytab = conf.getVar(ConfVars.HIVE_SERVER2_KERBEROS_KEYTAB);
-         String principal = conf.getVar(ConfVars.HIVE_SERVER2_KERBEROS_PRINCIPAL);
--        String keytab = conf.getVar(ConfVars.HIVE_SERVER2_KERBEROS_KEYTAB);
+-        String principal = conf.getVar(ConfVars.HIVE_SERVER2_KERBEROS_PRINCIPAL);
+         String keytab = conf.getVar(ConfVars.HIVE_SERVER2_KERBEROS_KEYTAB);
++        String principal = conf.getVar(ConfVars.HIVE_SERVER2_KERBEROS_PRINCIPAL);
 +        String client = conf.getVar(ConfVars.HIVE_SERVER2_CLIENT_KERBEROS_PRINCIPAL);
          if (needUgiLogin(UserGroupInformation.getCurrentUser(),
            SecurityUtil.getServerPrincipal(principal, "0.0.0.0"), keytab)) {
@@ -182,14 +182,12 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
            throw new RuntimeException(tte);
 --- a/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/CLIService.java
 +++ b/sql/hive-thriftserver/src/main/java/org/apache/hive/service/cli/CLIService.java
-@@ -92,10 +92,8 @@
-       try {
-         HiveAuthFactory.loginFromKeytab(hiveConf);
+@@ -94,8 +94,6 @@
          this.serviceUGI = Utils.getUGI();
        } catch (IOException e) {
--        throw new ServiceException("Unable to login to kerberos with given principal/keytab", e);
--      } catch (LoginException e) {
          throw new ServiceException("Unable to login to kerberos with given principal/keytab", e);
+-      } catch (LoginException e) {
+-        throw new ServiceException("Unable to login to kerberos with given principal/keytab", e);
        }
 
        // Also try creating a UGI object for the SPNego principal
@@ -362,15 +360,14 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
 -        isOperationLogEnabled = false;
 -        return;
 -      }
--
--      // register this operationLog to current thread
--      OperationLog.setCurrentOperationLog(operationLog);
 +      operationLog = new OperationLog(
 +          opHandle.toString(), operationLogFile, parentSession.getHiveConf());
 +      registerCurrentOperationLog();
 +    }
 +  }
-+
+
+-      // register this operationLog to current thread
+-      OperationLog.setCurrentOperationLog(operationLog);
 +  protected void registerCurrentOperationLog() {
 +    if (isOperationLogEnabled && operationLog != null) {
 +      CURRENT.set(this);
@@ -438,7 +435,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
          ShimLoader.getHadoopShims().refreshDefaultQueue(hiveConf, username);
        }
      } catch (IOException e) {
-@@ -272,7 +272,7 @@
+@@ -296,7 +296,7 @@
          new VariableSubstitution(() -> SessionState.get().getHiveVariables());
      HiveConf conf = SessionState.get().getConf();
      String value = substitution.substitute(conf, varvalue);
@@ -525,7 +522,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
            this.getName() + " to threadRawStoreMap for future cleanup.");
 --- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkExecuteStatementOperation.scala
 +++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkExecuteStatementOperation.scala
-@@ -173,6 +173,8 @@
+@@ -174,6 +174,8 @@
                  }
                } catch {
                  case e: HiveSQLException => setOperationException(e)
@@ -536,8 +533,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
            }
 --- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkGetFunctionsOperation.scala
 +++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkGetFunctionsOperation.scala
-@@ -64,9 +64,9 @@
-
+@@ -65,7 +65,7 @@
      if (isAuthV2Enabled) {
        // authorize this call on the schema objects
        val privObjs =
@@ -546,11 +542,9 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
        authorizeMetaGets(HiveOperationType.GET_FUNCTIONS, privObjs, cmdMDC.message)
      }
 
-     HiveThriftServer2.eventManager.onStatementStart(
 --- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkGetTablesOperation.scala
 +++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkGetTablesOperation.scala
-@@ -73,9 +73,9 @@
-     val matchingDbs = catalog.listDatabases(schemaPattern)
+@@ -74,7 +74,7 @@
 
      if (isAuthV2Enabled) {
        val privObjs =
@@ -559,7 +553,6 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
        authorizeMetaGets(HiveOperationType.GET_TABLES, privObjs, cmdStr)
      }
 
-     HiveThriftServer2.eventManager.onStatementStart(
 --- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLCLIDriver.scala
 +++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLCLIDriver.scala
 @@ -20,6 +20,7 @@
@@ -579,8 +572,8 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
  import org.apache.hadoop.hive.ql.processors._
  import org.apache.hadoop.hive.ql.session.SessionState
  import org.apache.hadoop.security.{Credentials, UserGroupInformation}
-@@ -43,9 +44,9 @@
- import org.apache.spark.sql.AnalysisException
+@@ -42,9 +43,9 @@
+ import org.apache.spark.internal.LogKeys._
  import org.apache.spark.sql.catalyst.analysis.FunctionRegistry
  import org.apache.spark.sql.catalyst.util.SQLKeywordUtils
 +import org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.closeHiveSessionStateIfStarted
@@ -590,7 +583,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
  import org.apache.spark.sql.internal.{SharedState, SQLConf}
  import org.apache.spark.sql.internal.SQLConf.LEGACY_EMPTY_CURRENT_DB_IN_CLI
  import org.apache.spark.util.{SparkStringUtils, Utils}
-@@ -188,17 +189,28 @@
+@@ -187,17 +188,28 @@
      cli.printMasterAndAppId()
 
      if (sessionState.execString != null) {
@@ -621,40 +614,53 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
      }
 
      val reader = new ConsoleReader(new FileInputStream(FileDescriptor.in), sessionState.out)
-@@ -239,7 +251,6 @@
+@@ -238,7 +250,6 @@
        }
      }
 
 -    var ret = 0
-     var prefix = ""
-
-     def currentDB = {
-@@ -258,6 +269,7 @@
-
+     // Accumulated input that has not yet formed a complete statement. The
+     // interactive loop is line-level: we buffer input until the user types a
+     // line ending with `;`, then ask the parser-based [[SqlStatementSplitter]]
+@@ -266,6 +277,19 @@
+     val sqlParser = SparkSQLEnv.sparkSession.sessionState.sqlParser
      var currentPrompt = promptWithCurrentDB
      var line = reader.readLine(currentPrompt + "> ")
 +    var ret = 0
++
++    def processInteractive(text: String, allowInterrupting: Boolean): Int = {
++      try {
++        cli.processLine(text, allowInterrupting)
++        0
++      } catch {
++        case e: CommandProcessorException => e.getResponseCode
++        case e: RuntimeException =>
++          logError(log"Failed to process command", e)
++          EXIT_FAILURE
++      }
++    }
 
      while (line != null) {
-       if (!line.startsWith("--")) {
-@@ -267,7 +279,15 @@
+       // SPARK-55198: call line.trim to also skip comment line with leading whitespaces,
+@@ -290,7 +314,7 @@
+             val parts =
+               splitResult.completeStatements.iterator.map(s => s.statement + s.terminator).toBuffer
+             if (flushPartial) parts += splitResult.partialStatement
+-            ret = cli.processLine(parts.mkString("\n"), true)
++            ret = processInteractive(parts.mkString("\n"), true)
+           }
+           buffer = if (flushPartial) "" else splitResult.partialStatement
+           currentPrompt =
+@@ -311,7 +335,7 @@
+     // Stdin closed with un-terminated trailing input. Pass it to the backend so the
+     // user gets a parse error rather than silently dropping their input.
+     if (buffer.nonEmpty) {
+-      ret = cli.processLine(buffer, true)
++      ret = processInteractive(buffer, true)
+     }
 
-         if (line.trim().endsWith(";") && !line.trim().endsWith("\\;")) {
-           line = prefix + line
--          ret = cli.processLine(line, true)
-+          try {
-+            cli.processLine(line, true)
-+            ret = 0
-+          } catch {
-+            case e: CommandProcessorException => ret = e.getResponseCode
-+            case e: RuntimeException =>
-+              logError(log"Failed to process command", e)
-+              ret = EXIT_FAILURE
-+          }
-           prefix = ""
-           currentPrompt = promptWithCurrentDB
-         } else {
-@@ -289,7 +309,7 @@
+     closeHiveSessionStateIfStarted(sessionState)
+@@ -325,7 +349,7 @@
    }
 
    private def closeHiveSessionStateIfStarted(state: SessionState): Unit = {
@@ -663,7 +669,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
        state.close()
      }
    }
-@@ -403,7 +423,8 @@
+@@ -439,7 +463,8 @@
      console.printInfo(s"Spark master: $master, Application Id: $appId")
    }
 
@@ -673,7 +679,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
      val cmd_trimmed: String = cmd.trim()
      val cmd_lower = cmd_trimmed.toLowerCase(Locale.ROOT)
      val tokens: Array[String] = cmd_trimmed.split("\\s+")
-@@ -419,21 +440,19 @@
+@@ -455,21 +480,19 @@
        val endTimeNs = System.nanoTime()
        val timeTaken: Double = TimeUnit.NANOSECONDS.toMillis(endTimeNs - startTimeNs) / 1000.0
        console.printInfo(s"Time taken: $timeTaken seconds")
@@ -697,7 +703,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
            val out = sessionState.out
            val err = sessionState.err
            val startTimeNs: Long = System.nanoTime()
-@@ -444,7 +463,6 @@
+@@ -480,7 +503,6 @@
              driver.run(cmd)
            } catch {
              case t: Throwable =>
@@ -705,7 +711,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
                val format = SparkSQLEnv.sparkSession.sessionState.conf.errorMessageFormat
                val msg = t match {
                  case st: SparkThrowable with Throwable =>
-@@ -458,7 +476,7 @@
+@@ -509,7 +531,7 @@
                  t.printStackTrace(err)
                }
                driver.close()
@@ -714,7 +720,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
            }
            val endTimeNs = System.nanoTime()
            val timeTaken: Double = TimeUnit.NANOSECONDS.toMillis(endTimeNs - startTimeNs) / 1000.0
-@@ -488,12 +506,9 @@
+@@ -539,12 +561,9 @@
                  s"""Failed with exception ${e.getClass.getName}: ${e.getMessage}
                     |${Utils.stringifyException(e)}
                   """.stripMargin)
@@ -730,7 +736,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
            }
 
            var responseMsg = s"Time taken: $timeTaken seconds"
-@@ -507,7 +522,7 @@
+@@ -558,7 +577,7 @@
            if (sessionState.getIsVerbose) {
              sessionState.out.println(tokens(0) + " " + cmd_1)
            }
@@ -739,7 +745,16 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
          }
          // scalastyle:on println
        }
-@@ -516,7 +531,7 @@
+@@ -569,7 +588,7 @@
+   // Adapted processReader from Hive 2.3's CliDriver.processReader.
+   // SPARK-55198: call line.trim to also skip comment line with leading whitespaces,
+   // this keeps the spark-sql's behavior align with beeline.
+-  override def processReader(r: BufferedReader): Int = {
++  override def processReader(r: BufferedReader): CommandProcessorResponse = {
+     val qsb = new StringBuilder
+     var line = r.readLine
+     while (line != null) {
+@@ -583,7 +602,7 @@
    }
 
    // Adapted processLine from Hive 2.3's CliDriver.processLine.
@@ -748,7 +763,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
      var oldSignal: SignalHandler = null
      var interruptSignal: Signal = null
 
-@@ -541,38 +556,38 @@
+@@ -608,38 +627,38 @@
            // to prompt
            console.printInfo("Interrupting... Be patient, this might take some time.")
            console.printInfo("Press Ctrl+C again to kill JVM")
@@ -763,7 +778,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
 -
 +      var ret: CommandProcessorResponse = new CommandProcessorResponse
        // we can not use "split" function directly as ";" may be quoted
-       val commands = splitSemiColon(line).asScala
+       val commands = splitStatements(line)
 -      var command: String = ""
 +      val commandBuilder = new StringBuilder
        for (oneCmd <- commands) {
@@ -813,7 +828,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
  import org.apache.hadoop.hive.ql.processors.CommandProcessorResponse
 
  import org.apache.spark.SparkThrowable
-@@ -38,14 +39,11 @@
+@@ -38,15 +39,12 @@
 
 
  private[hive] class SparkSQLDriver(val sparkSession: SparkSession = SparkSQLEnv.sparkSession)
@@ -823,13 +838,14 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
 
    private[hive] var tableSchema: Schema = _
    private[hive] var hiveResponse: Seq[String] = _
--
+
 -  override def init(): Unit = {
 -  }
-
+-
    private def getResultSetSchema(query: QueryExecution): Schema = {
      val analyzed = query.analyzed
-@@ -81,7 +79,7 @@
+     logDebug(s"Result Schema: ${analyzed.output}")
+@@ -101,7 +99,7 @@
            }
        }
        tableSchema = getResultSetSchema(execution)
@@ -838,7 +854,7 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
      } catch {
          case st: SparkThrowable =>
            logDebug(s"Failed in [$command]", st)
-@@ -92,10 +90,9 @@
+@@ -112,10 +110,9 @@
      }
    }
 
@@ -852,17 +868,18 @@ Use Hadoop's SubjectUtil for the Java 17 and Java 25 JAAS APIs.
    override def getResults(res: JList[_]): Boolean = {
 --- a/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLEnv.scala
 +++ b/sql/hive-thriftserver/src/main/scala/org/apache/spark/sql/hive/thriftserver/SparkSQLEnv.scala
-@@ -17,8 +17,9 @@
+@@ -17,9 +17,10 @@
 
  package org.apache.spark.sql.hive.thriftserver
 
 -import java.io.PrintStream
  import java.nio.charset.StandardCharsets.UTF_8
-+
-+import org.apache.hadoop.hive.common.io.SessionStream
 
++import org.apache.hadoop.hive.common.io.SessionStream
++
  import org.apache.spark.{SparkConf, SparkContext}
  import org.apache.spark.internal.Logging
+ import org.apache.spark.sql.SparkSession
 @@ -33,8 +34,8 @@
  private[hive] object SparkSQLEnv extends Logging {
    logDebug("Initializing SparkSQLEnv")

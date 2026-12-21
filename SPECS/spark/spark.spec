@@ -10,16 +10,16 @@
 %global scala_binary_version 2.13
 # Ammonite depends on the Scala compiler's full binary interface.
 %global scala_compiler_version 2.13.18
-%global jetty_version 11
+%global jetty_version 12
 
 Name:           spark
-Version:        4.1.4
+Version:        4.3.0
 Release:        %autorelease
 Summary:        Distributed data processing and analytics engine
 License:        Apache-2.0 AND BSD-3-Clause AND MIT
 URL:            https://spark.apache.org/
 VCS:            git:https://github.com/apache/spark.git
-#!RemoteAsset:  sha256:54092b3bb507c2bb1ceec1032bec775d7f6abe024249a6227a7f8366bac46aab
+#!RemoteAsset:  sha256:7a2444b87bc341d7c211be7cbefb63761de1839fc43165a6d3b69eb14a314ec0
 Source0:        https://archive.apache.org/dist/spark/spark-%{version}/spark-%{version}.tgz
 Source1:        spark-launcher.sh
 BuildSystem:    maven
@@ -190,19 +190,23 @@ BuildRequires:  mvn(org.codehaus.janino:janino)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.datanucleus:datanucleus-core)
+BuildRequires:  mvn(org.eclipse.jetty.compression:jetty-compression-common)
+BuildRequires:  mvn(org.eclipse.jetty.compression:jetty-compression-gzip)
+BuildRequires:  mvn(org.eclipse.jetty.compression:jetty-compression-server)
+BuildRequires:  mvn(org.eclipse.jetty.ee10:jetty-ee10-webapp)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-client:%{jetty_version})
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-http:%{jetty_version})
 BuildRequires:  mvn(org.eclipse.jetty:jetty-io:%{jetty_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-plus:%{jetty_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-proxy:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty.ee10:jetty-ee10-plus)
+BuildRequires:  mvn(org.eclipse.jetty.ee10:jetty-ee10-proxy)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-security)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-security:%{jetty_version})
 BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-server:%{jetty_version})
 BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlet:%{jetty_version})
-BuildRequires:  mvn(org.eclipse.jetty:jetty-servlets:%{jetty_version})
+BuildRequires:  mvn(org.eclipse.jetty.ee10:jetty-ee10-servlet)
+BuildRequires:  mvn(org.eclipse.jetty.ee10:jetty-ee10-servlets)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util:%{jetty_version})
 BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all)
@@ -275,7 +279,7 @@ Kinesis streaming and Hadoop cloud storage integrations.
 %autosetup -p1 -n spark-%{version}
 
 # The release archive has no Git metadata. Use the upstream release tag.
-sed -i -e 's|^  echo revision=.*|  echo revision=45b9b176e6e27f530a86ac5421b03865b7ea6287|' \
+sed -i -e 's|^  echo revision=.*|  echo revision=98bc0212c94705434471627068f41e374ccab143|' \
        -e 's|^  echo branch=.*|  echo branch=v%{version}|' \
        -e 's#^  echo url=.*#  echo url=https://github.com/apache/spark.git#' \
        build/spark-build-info

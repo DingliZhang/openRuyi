@@ -1,6 +1,6 @@
 Subject: Compile Spark SQL's Hive integration against Hive 4.2
 Upstream: https://github.com/apache/spark/commit/b2580fc795ba6b9d36f414e28a670501b6d8077f
-Status: Spark 4.1.4 adaptation of closed PR #52099 and the Hive 4.2 changes integrated in Spark 5.0.
+Status: Spark 4.3.0 adaptation of closed PR #52099 and the Hive 4.2 changes integrated in Spark 5.0.
 Follow-up: https://github.com/apache/spark/commit/9018d84117e4bf9e704e5b0c5246d5add73a74ed
 
 Based on: https://github.com/apache/spark/pull/52099 (vrozov)
@@ -14,7 +14,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 
 --- /dev/null
 +++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/HiveDateTimeUtils.scala
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,45 @@
 +/*
 + * Licensed to the Apache Software Foundation (ASF) under one or more
 + * contributor license agreements.  See the NOTICE file distributed with
@@ -47,8 +47,11 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 +
 +  // Hive encodes the fields of a wall-clock timestamp as if they were UTC.
 +  // Its JDBC bridge and Spark's Java timestamp API use the JVM default zone.
++  def localTimestamp(ts: HiveTimestamp): LocalDateTime =
++    LocalDateTime.ofEpochSecond(ts.toEpochSecond, ts.getNanos, ZoneOffset.UTC)
++
 +  def fromHiveTimestamp(ts: HiveTimestamp): Long = {
-+    val local = LocalDateTime.ofEpochSecond(ts.toEpochSecond, ts.getNanos, ZoneOffset.UTC)
++    val local = localTimestamp(ts)
 +    DateTimeUtils.instantToMicros(local.atZone(ZoneId.systemDefault()).toInstant)
 +  }
 +
@@ -75,8 +78,8 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 -import org.apache.spark.sql.execution.datasources.DaysWritable
  import org.apache.spark.sql.types
  import org.apache.spark.sql.types._
- import org.apache.spark.unsafe.types.UTF8String
-@@ -93,8 +92,8 @@
+ import org.apache.spark.unsafe.types.TimestampNanosVal
+@@ -94,8 +93,8 @@
   *       org.apache.hadoop.hive.serde2.io.ShortWritable
   *       org.apache.hadoop.hive.serde2.io.ByteWritable
   *       org.apache.hadoop.io.BytesWritable
@@ -87,7 +90,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
   *       org.apache.hadoop.hive.serde2.io.HiveDecimalWritable
   * Complex Type
   *   List: Object[] / java.util.List
-@@ -192,7 +191,9 @@
+@@ -193,7 +192,9 @@
      case c: Class[_] if c == classOf[hiveIo.ByteWritable] => ByteType
      case c: Class[_] if c == classOf[hiveIo.ShortWritable] => ShortType
      case c: Class[_] if c == classOf[hiveIo.DateWritable] => DateType
@@ -97,7 +100,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
      case c: Class[_] if c == classOf[hadoopIo.Text] => StringType
      case c: Class[_] if c == classOf[hadoopIo.IntWritable] => IntegerType
      case c: Class[_] if c == classOf[hadoopIo.LongWritable] => LongType
-@@ -202,6 +203,8 @@
+@@ -203,6 +204,8 @@
 
      // java class
      case c: Class[_] if c == classOf[java.lang.String] => StringType
@@ -106,7 +109,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
      case c: Class[_] if c == classOf[java.sql.Date] => DateType
      case c: Class[_] if c == classOf[java.sql.Timestamp] => TimestampType
      case c: Class[_] if c == classOf[HiveDecimal] => DecimalType.SYSTEM_DEFAULT
-@@ -326,12 +329,6 @@
+@@ -331,26 +334,6 @@
        case _: JavaHiveDecimalObjectInspector =>
          withNullSafe(o =>
            HiveDecimal.create(o.asInstanceOf[Decimal].toJavaBigDecimal))
@@ -114,12 +117,26 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 -        withNullSafe(o =>
 -            DateTimeUtils.toJavaDate(o.asInstanceOf[Int]))
 -      case _: JavaTimestampObjectInspector =>
--        withNullSafe(o =>
--            DateTimeUtils.toJavaTimestamp(o.asInstanceOf[Long]))
+-        withNullSafe(o => dataType match {
+-          case _: TimestampLTZNanosType =>
+-            o match {
+-              case v: TimestampNanosVal => java.sql.Timestamp.from(
+-                DateTimeUtils.timestampNanosToInstant(v))
+-              case micros: Long => DateTimeUtils.toJavaTimestamp(micros)
+-            }
+-          case _: TimestampNTZNanosType =>
+-            o match {
+-              case v: TimestampNanosVal => java.sql.Timestamp.valueOf(
+-                DateTimeUtils.timestampNanosToLocalDateTime(v))
+-              case micros: Long => DateTimeUtils.toJavaTimestamp(micros)
+-            }
+-          case _ =>
+-            DateTimeUtils.toJavaTimestamp(o.asInstanceOf[Long])
+-        })
        case _: HiveDecimalObjectInspector if x.preferWritable() =>
          withNullSafe(o => getDecimalWritable(o.asInstanceOf[Decimal]))
        case _: HiveDecimalObjectInspector =>
-@@ -342,13 +339,13 @@
+@@ -361,43 +344,13 @@
        case _: BinaryObjectInspector =>
          withNullSafe(o => o.asInstanceOf[Array[Byte]])
        case _: DateObjectInspector if x.preferWritable() =>
@@ -129,15 +146,45 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 -        withNullSafe(o => DateTimeUtils.toJavaDate(o.asInstanceOf[Int]))
 +        withNullSafe(o => HiveDateTimeUtils.toHiveDate(o.asInstanceOf[Int]))
        case _: TimestampObjectInspector if x.preferWritable() =>
--        withNullSafe(o => getTimestampWritable(o))
-+        withNullSafe(o => getTimestampWritableV2(o))
+-        withNullSafe(o => dataType match {
+-          case _: TimestampLTZNanosType =>
+-            new hiveIo.TimestampWritable(o match {
+-              case v: TimestampNanosVal => java.sql.Timestamp.from(
+-                DateTimeUtils.timestampNanosToInstant(v))
+-              case micros: Long => DateTimeUtils.toJavaTimestamp(micros)
+-            })
+-          case _: TimestampNTZNanosType =>
+-            new hiveIo.TimestampWritable(o match {
+-              case v: TimestampNanosVal => java.sql.Timestamp.valueOf(
+-                DateTimeUtils.timestampNanosToLocalDateTime(v))
+-              case micros: Long => DateTimeUtils.toJavaTimestamp(micros)
+-            })
+-          case _ =>
+-            getTimestampWritable(o)
+-        })
++        withNullSafe(o => new hiveIo.TimestampWritableV2(toHiveTimestamp(o, dataType)))
        case _: TimestampObjectInspector =>
--        withNullSafe(o => DateTimeUtils.toJavaTimestamp(o.asInstanceOf[Long]))
-+        withNullSafe(o => HiveDateTimeUtils.toHiveTimestamp(o.asInstanceOf[Long]))
+-        withNullSafe(o => dataType match {
+-          case _: TimestampLTZNanosType =>
+-            o match {
+-              case v: TimestampNanosVal => java.sql.Timestamp.from(
+-                DateTimeUtils.timestampNanosToInstant(v))
+-              case micros: Long => DateTimeUtils.toJavaTimestamp(micros)
+-            }
+-          case _: TimestampNTZNanosType =>
+-            o match {
+-              case v: TimestampNanosVal => java.sql.Timestamp.valueOf(
+-                DateTimeUtils.timestampNanosToLocalDateTime(v))
+-              case micros: Long => DateTimeUtils.toJavaTimestamp(micros)
+-            }
+-          case _ =>
+-            DateTimeUtils.toJavaTimestamp(o.asInstanceOf[Long])
+-        })
++        withNullSafe(o => toHiveTimestamp(o, dataType))
        case _: HiveIntervalDayTimeObjectInspector  if x.preferWritable() =>
          withNullSafe(o => getHiveIntervalDayTimeWritable(o))
        case _: HiveIntervalDayTimeObjectInspector =>
-@@ -480,7 +477,7 @@
+@@ -529,7 +482,7 @@
          _ => constant
        case poi: WritableConstantTimestampObjectInspector =>
          val t = poi.getWritableConstantValue
@@ -146,7 +193,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
          _ => constant
        case poi: WritableConstantIntObjectInspector =>
          val constant = poi.getWritableConstantValue.get()
-@@ -509,7 +506,7 @@
+@@ -558,7 +511,7 @@
          System.arraycopy(writable.getBytes, 0, constant, 0, constant.length)
          _ => constant
        case poi: WritableConstantDateObjectInspector =>
@@ -155,7 +202,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
          _ => constant
        case mi: StandardConstantMapObjectInspector =>
          val keyUnwrapper = unwrapperFor(mi.getMapKeyObjectInspector)
-@@ -633,7 +630,7 @@
+@@ -682,7 +635,7 @@
          case x: DateObjectInspector if x.preferWritable() =>
            data: Any => {
              if (data != null) {
@@ -164,7 +211,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
              } else {
                null
              }
-@@ -641,7 +638,7 @@
+@@ -690,7 +643,7 @@
          case x: DateObjectInspector =>
            data: Any => {
              if (data != null) {
@@ -173,32 +220,45 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
              } else {
                null
              }
-@@ -649,15 +646,15 @@
+@@ -698,15 +651,15 @@
          case x: TimestampObjectInspector if x.preferWritable() =>
            data: Any => {
              if (data != null) {
 -              DateTimeUtils.fromJavaTimestamp(x.getPrimitiveWritableObject(data).getTimestamp)
--            } else {
--              null
--            }
--          }
--        case ti: TimestampObjectInspector =>
--          data: Any => {
--            if (data != null) {
--              DateTimeUtils.fromJavaTimestamp(ti.getPrimitiveJavaObject(data))
 +              HiveDateTimeUtils.fromHiveTimestamp(x.getPrimitiveWritableObject(data).getTimestamp)
-+            } else {
-+              null
-+            }
-+          }
+             } else {
+               null
+             }
+           }
+-        case ti: TimestampObjectInspector =>
 +        case x: TimestampObjectInspector =>
-+          data: Any => {
-+            if (data != null) {
+           data: Any => {
+             if (data != null) {
+-              DateTimeUtils.fromJavaTimestamp(ti.getPrimitiveJavaObject(data))
 +              HiveDateTimeUtils.fromHiveTimestamp(x.getPrimitiveJavaObject(data))
              } else {
                null
              }
-@@ -1029,11 +1026,11 @@
+@@ -815,7 +768,7 @@
+         data: Any => {
+           if (data != null) {
+             DateTimeUtils.localDateTimeToTimestampNanos(
+-              ti.getPrimitiveJavaObject(data).toLocalDateTime, t.precision)
++              HiveDateTimeUtils.localTimestamp(ti.getPrimitiveJavaObject(data)), t.precision)
+           } else {
+             null
+           }
+@@ -824,7 +777,8 @@
+         data: Any => {
+           if (data != null) {
+             DateTimeUtils.instantToTimestampNanos(
+-              ti.getPrimitiveJavaObject(data).toInstant, t.precision)
++              HiveDateTimeUtils.localTimestamp(ti.getPrimitiveJavaObject(data))
++                .atZone(java.time.ZoneId.systemDefault()).toInstant, t.precision)
+           } else {
+             null
+           }
+@@ -1171,11 +1125,11 @@
 
    private def getDateWritableConstantObjectInspector(value: Any): ObjectInspector =
      PrimitiveObjectInspectorFactory.getPrimitiveWritableConstantObjectInspector(
@@ -210,9 +270,9 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 -      TypeInfoFactory.timestampTypeInfo, getTimestampWritable(value))
 +      TypeInfoFactory.timestampTypeInfo, getTimestampWritableV2(value))
 
-   private def getDecimalWritableConstantObjectInspector(value: Any): ObjectInspector =
-     PrimitiveObjectInspectorFactory.getPrimitiveWritableConstantObjectInspector(
-@@ -1094,18 +1091,19 @@
+   private def getDecimalWritableConstantObjectInspector(
+       value: Any, precision: Int, scale: Int): ObjectInspector =
+@@ -1237,18 +1191,29 @@
        new hadoopIo.BytesWritable(value.asInstanceOf[Array[Byte]])
      }
 
@@ -222,12 +282,20 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        null
      } else {
 -      new DaysWritable(value.asInstanceOf[Int])
--    }
--
--  private def getTimestampWritable(value: Any): hiveIo.TimestampWritable =
 +      new hiveIo.DateWritableV2(value.asInstanceOf[Int])
 +    }
 +
++  private def toHiveTimestamp(value: Any, dataType: DataType): HiveTimestamp =
++    (value, dataType) match {
++      case (v: TimestampNanosVal, _: TimestampNTZNanosType) =>
++        new HiveTimestamp(DateTimeUtils.timestampNanosToLocalDateTime(v))
++      case (v: TimestampNanosVal, _: TimestampLTZNanosType) =>
++        new HiveTimestamp(java.time.LocalDateTime.ofInstant(
++          DateTimeUtils.timestampNanosToInstant(v), java.time.ZoneId.systemDefault()))
++      case _ => HiveDateTimeUtils.toHiveTimestamp(value.asInstanceOf[Long])
+     }
+
+-  private def getTimestampWritable(value: Any): hiveIo.TimestampWritable =
 +  private def getTimestampWritableV2(value: Any): hiveIo.TimestampWritableV2 =
      if (value == null) {
        null
@@ -249,7 +317,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
  import org.apache.hadoop.hive.ql.session.SessionState
  import org.apache.hadoop.util.VersionInfo
  import org.apache.hive.common.util.HiveVersionInfo
-@@ -76,7 +76,7 @@
+@@ -77,7 +77,7 @@
      .doc("Version of the Hive metastore. Available options are " +
        "<code>2.0.0</code> through <code>2.3.10</code>, " +
        "<code>3.0.0</code> through <code>3.1.3</code> and " +
@@ -258,7 +326,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
      .version("1.4.0")
      .stringConf
      .checkValue(isCompatibleHiveVersion, "Unsupported Hive Metastore version")
-@@ -492,14 +492,19 @@
+@@ -518,14 +518,19 @@
      // You can search hive.metastore.uris in the code of HiveConf (in Hive's repo).
      // Then, you will find that the local metastore mode is only set to true when
      // hive.metastore.uris is not set.
@@ -293,12 +361,13 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
  import org.apache.hadoop.hive.serde2.avro.AvroSerdeUtils.AvroTableProperties
  import org.apache.hadoop.hive.serde2.objectinspector.{ObjectInspectorConverters, StructObjectInspector}
  import org.apache.hadoop.hive.serde2.objectinspector.primitive._
-@@ -43,11 +43,10 @@
+@@ -43,12 +43,11 @@
  import org.apache.spark.sql.catalyst.{InternalRow, SQLConfHelper}
  import org.apache.spark.sql.catalyst.analysis.CastSupport
  import org.apache.spark.sql.catalyst.expressions._
 -import org.apache.spark.sql.catalyst.util.DateTimeUtils
  import org.apache.spark.sql.internal.SQLConf
+ import org.apache.spark.sql.types.{TimestampLTZNanosType, TimestampNTZNanosType}
  import org.apache.spark.unsafe.types.UTF8String
 -import org.apache.spark.util.{SerializableConfiguration, Utils}
  import org.apache.spark.util.ArrayImplicits._
@@ -306,7 +375,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 
  /**
   * A trait for subclasses that handle table scans.
-@@ -96,7 +95,7 @@
+@@ -97,7 +96,7 @@
    override def makeRDDForTable(hiveTable: HiveTable): RDD[InternalRow] =
      makeRDDForTable(
        hiveTable,
@@ -315,7 +384,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        filterOpt = None)
 
    /**
-@@ -110,7 +109,7 @@
+@@ -111,7 +110,7 @@
     */
    def makeRDDForTable(
        hiveTable: HiveTable,
@@ -324,7 +393,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        filterOpt: Option[PathFilter]): RDD[InternalRow] = {
 
      assert(!hiveTable.isPartitioned,
-@@ -135,7 +134,7 @@
+@@ -136,7 +135,7 @@
        val hconf = broadcastedHadoopConf.value.value
        val deserializer = deserializerClass.getConstructor().newInstance()
        DeserializerLock.synchronized {
@@ -333,7 +402,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        }
        HadoopTableReader.fillObject(iter, deserializer, attrsWithIndex, mutableRow, deserializer)
      }
-@@ -145,7 +144,7 @@
+@@ -146,7 +145,7 @@
 
    override def makeRDDForPartitionedTable(partitions: Seq[HivePartition]): RDD[InternalRow] = {
      val partitionToDeserializer = partitions.map(part =>
@@ -342,7 +411,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
      makeRDDForPartitionedTable(partitionToDeserializer, filterOpt = None)
    }
 
-@@ -162,7 +161,7 @@
+@@ -163,7 +162,7 @@
    def makeRDDForPartitionedTable(
        partitionToDeserializer: Map[HivePartition, Class[_ <: Deserializer]],
        filterOpt: Option[PathFilter]): RDD[InternalRow] = {
@@ -351,7 +420,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        val partDesc = Utilities.getPartitionDescFromTableDesc(tableDesc, partition, true)
        val partPath = partition.getDataLocation
        val inputPathStr = applyFilterIfNeeded(partPath, filterOpt)
-@@ -181,7 +180,7 @@
+@@ -182,7 +181,7 @@
        }
 
        val broadcastedHiveConf = _broadcastedHadoopConf
@@ -360,7 +429,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        val mutableRow = new SpecificInternalRow(attributes.map(_.dataType))
 
        // Splits all attributes into two groups, partition key attributes and those that are not.
-@@ -210,7 +209,8 @@
+@@ -211,7 +210,8 @@
 
        createHadoopRDD(partDesc, inputPathStr).mapPartitions { iter =>
          val hconf = broadcastedHiveConf.value.value
@@ -370,7 +439,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
          // SPARK-13709: For SerDes like AvroSerDe, some essential information (e.g. Avro schema
          // information) may be defined in table properties. Here we should merge table properties
          // and partition properties before initializing the deserializer. Note that partition
-@@ -226,12 +226,11 @@
+@@ -227,12 +227,11 @@
            case (key, value) => props.setProperty(key, value)
          }
          DeserializerLock.synchronized {
@@ -386,11 +455,13 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
          }
 
          // fill the non partition key attributes
-@@ -488,10 +487,11 @@
-             row.update(ordinal, HiveShim.toCatalystDecimal(oi, value))
+@@ -496,12 +495,11 @@
+           (value: Any, row: InternalRow, ordinal: Int) => row.update(ordinal, unwrapper(value))
          case oi: TimestampObjectInspector =>
            (value: Any, row: InternalRow, ordinal: Int) =>
--            row.setLong(ordinal, DateTimeUtils.fromJavaTimestamp(oi.getPrimitiveJavaObject(value)))
+-            row.setLong(
+-              ordinal,
+-              DateTimeUtils.fromJavaTimestamp(oi.getPrimitiveJavaObject(value)))
 +            row.setLong(ordinal,
 +              HiveDateTimeUtils.fromHiveTimestamp(oi.getPrimitiveJavaObject(value)))
          case oi: DateObjectInspector =>
@@ -402,7 +473,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
              row.update(ordinal, oi.getPrimitiveJavaObject(value))
 --- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/HiveClientImpl.scala
 +++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/HiveClientImpl.scala
-@@ -37,9 +37,9 @@
+@@ -38,9 +38,9 @@
  import org.apache.hadoop.hive.metastore.api.{Database => HiveDatabase, Table => MetaStoreApiTable, _}
  import org.apache.hadoop.hive.ql.Driver
  import org.apache.hadoop.hive.ql.metadata.{Hive, HiveException, Partition => HivePartition, Table => HiveTable}
@@ -413,7 +484,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
  import org.apache.hadoop.hive.serde.serdeConstants
  import org.apache.hadoop.hive.serde2.MetadataTypedColumnsetSerDe
  import org.apache.hadoop.hive.serde2.`lazy`.LazySimpleSerDe
-@@ -127,6 +127,7 @@
+@@ -133,6 +133,7 @@
      case hive.v3_1 => new Shim_v3_1()
      case hive.v4_0 => new Shim_v4_0()
      case hive.v4_1 => new Shim_v4_1()
@@ -421,7 +492,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
    }
 
    // Create an internal session state for this HiveClientImpl.
-@@ -201,7 +202,12 @@
+@@ -207,7 +208,12 @@
      // bin/spark-shell, bin/spark-sql and sbin/start-thriftserver.sh to automatically create the
      // Derby Metastore when running Spark in the non-production environment.
      val isEmbeddedMetaStore = {
@@ -435,7 +506,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        val msConnUrl = hiveConf.getVar(HiveConf.getConfVars("javax.jdo.option.ConnectionURL"))
        (msUri == null || msUri.trim().isEmpty) &&
          (msConnUrl != null && msConnUrl.startsWith("jdbc:derby"))
-@@ -209,6 +215,13 @@
+@@ -215,6 +221,13 @@
      if (isEmbeddedMetaStore) {
        hiveConf.setBoolean("hive.metastore.schema.verification", false)
        hiveConf.setBoolean("datanucleus.schema.autoCreateAll", true)
@@ -449,7 +520,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
      }
      hiveConf
    }
-@@ -423,6 +436,9 @@
+@@ -429,6 +442,9 @@
        msClient.getTableObjectsByName(dbName, tableNames.asJava).asScala
          .map(extraFixesForNonView).map(new HiveTable(_)).toSeq
      } catch {
@@ -459,7 +530,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        case ex: Exception =>
          throw QueryExecutionErrors.cannotFetchTablesOfDatabaseError(dbName, ex)
      }
-@@ -473,7 +489,7 @@
+@@ -479,7 +495,7 @@
        // are sorted in ascending order, only then propagate the sortedness information
        // to downstream processing / optimizations in Spark
        // TODO: In future we can have Spark support columns sorted in descending order
@@ -468,7 +539,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 
        val sortColumnNames = if (allAscendingSorted) {
          sortColumnOrders.map(_.getCol)
-@@ -876,19 +892,24 @@
+@@ -914,13 +930,14 @@
        // and the CommandProcessorFactory.clean function removed.
        driver.getClass.getMethod("close").invoke(driver)
        if (version < hive.v3_0) {
@@ -485,17 +556,18 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        } else {
          // Since Hive 4.0, response code is removed from CommandProcessorResponse.
          // Here we simply return 0 for the positive cases as for error cases it will
-         // throw exceptions early.
-         0
+@@ -929,6 +946,10 @@
        }
-+    }
-+
-+    def getErrorMessage(response: CommandProcessorResponse): String = {
-+      response.getClass.getMethod("getErrorMessage").invoke(response).asInstanceOf[String]
      }
 
++    def getErrorMessage(response: CommandProcessorResponse): String = {
++      response.getClass.getMethod("getErrorMessage").invoke(response).asInstanceOf[String]
++    }
++
      // Hive query needs to start SessionState.
-@@ -908,7 +929,7 @@
+     SessionState.start(state)
+     logDebug(s"Running hiveql '$cmd'")
+@@ -946,7 +967,7 @@
              if (getResponseCode(response) != 0) {
                // Throw an exception if there is an error in query processing.
                // This works for hive 3.x and earlier versions.
@@ -504,7 +576,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
              }
              driver.setMaxRows(maxRows)
              val results = shim.getDriverResults(driver)
-@@ -938,7 +959,7 @@
+@@ -976,7 +997,7 @@
              // Throw an exception if there is an error in query processing.
              // This works for hive 3.x and earlier versions. For 4.x and later versions,
              // It will go to the catch block directly.
@@ -513,21 +585,21 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
            }
            Seq(responseCode.toString)
        }
-@@ -1062,17 +1083,15 @@
+@@ -1100,17 +1121,15 @@
      others.foreach { table =>
        val t = table.getTableName
        logDebug(s"Deleting table $t")
 -      try {
 -        shim.getIndexes(client, "default", t, 255).foreach { index =>
 -          shim.dropIndex(client, "default", t, index.getIndexName)
+-        }
+-        if (!table.isIndexTable) {
+-          shim.dropTable(client, "default", t)
 +      // Hive 3 removed index tables and the corresponding metastore APIs.
 +      if (version < hive.v3_0) {
 +        shim.getIndexNames(client, "default", t, 255).foreach { name =>
 +          shim.dropIndex(client, "default", t, name)
          }
--        if (!table.isIndexTable) {
--          shim.dropTable(client, "default", t)
--        }
 -      } catch {
 -        case _: NoSuchMethodError =>
 -          // HIVE-18448 Hive 3.0 remove index APIs
@@ -539,7 +611,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        }
      }
      shim.getAllDatabases(client).filterNot(_ == "default").foreach { db =>
-@@ -1205,7 +1224,7 @@
+@@ -1272,7 +1291,7 @@
          if (bucketSpec.sortColumnNames.nonEmpty) {
            hiveTable.setSortCols(
              bucketSpec.sortColumnNames
@@ -548,7 +620,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
                .toList
                .asJava
            )
-@@ -1375,6 +1394,8 @@
+@@ -1444,6 +1463,8 @@
      }
      // Disable CBO because we removed the Calcite dependency.
      hiveConf.setBoolean("hive.cbo.enable", false)
@@ -557,7 +629,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
      // If this is true, SessionState.start will create a file to log hive job which will not be
      // deleted on exit and is useless for spark
      if (hiveConf.getBoolean("hive.session.history.enabled", false)) {
-@@ -1484,7 +1505,12 @@
+@@ -1555,7 +1576,12 @@
              }
            case _ =>
          }
@@ -643,22 +715,19 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        newPart: Partition): Unit = {
      recordHiveCall()
 -    hive.renamePartition(table, oldPartSpec, newPart)
--  }
--
--  override def getIndexes(
 +    findMethod(classOf[Hive], "renamePartition", classOf[Table], classOf[JMap[_, _]],
 +      classOf[Partition]).invoke(hive, table, oldPartSpec, newPart)
-+  }
-+
+   }
+
+-  override def getIndexes(
 +  override def getIndexNames(
        hive: Hive,
        dbName: String,
        tableName: String,
 -      max: Short): Seq[Index] = {
--    recordHiveCall()
--    hive.getIndexes(dbName, tableName, max).asScala.toSeq
 +      max: Short): Seq[String] = {
-+    recordHiveCall()
+     recordHiveCall()
+-    hive.getIndexes(dbName, tableName, max).asScala.toSeq
 +    findMethod(classOf[Hive], "getIndexes", classOf[String], classOf[String], classOf[Short])
 +      .invoke(hive, dbName, tableName, Short.box(max))
 +      .asInstanceOf[JList[AnyRef]].asScala.toSeq.map { index =>
@@ -675,7 +744,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 +private[client] class Shim_v4_2 extends Shim_v4_1
 --- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/IsolatedClientLoader.scala
 +++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/IsolatedClientLoader.scala
-@@ -99,6 +99,7 @@
+@@ -102,6 +102,7 @@
        case (3, 1, _) => Some(hive.v3_1)
        case (4, 0, _) => Some(hive.v4_0)
        case (4, 1, _) => Some(hive.v4_1)
@@ -685,8 +754,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        throw QueryExecutionErrors.unsupportedHiveMetastoreVersionError(
 --- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/package.scala
 +++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/client/package.scala
-@@ -128,10 +128,36 @@
-             Seq.empty
+@@ -129,8 +129,34 @@
            }
          })
 
@@ -722,7 +790,6 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
    }
    // scalastyle:on
 
- }
 --- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveFileFormat.scala
 +++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/HiveFileFormat.scala
 @@ -23,7 +23,6 @@
@@ -742,7 +809,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
 
      // Avoid referencing the outer object.
      val fileSinkConfSer = fileSinkConf
-@@ -139,12 +138,7 @@
+@@ -163,12 +162,7 @@
 
    private def tableDesc = fileSinkConf.getTableInfo
 
@@ -847,21 +914,21 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
          }
 --- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/InsertIntoHiveTable.scala
 +++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/execution/InsertIntoHiveTable.scala
-@@ -146,9 +146,9 @@
+@@ -145,9 +145,9 @@
+     if (partition.nonEmpty) {
        if (numDynamicPartitions > 0) {
-         if (overwrite && table.tableType == CatalogTableType.EXTERNAL) {
-           val numWrittenParts = writtenParts.size
--          val maxDynamicPartitionsKey = HiveConf.ConfVars.DYNAMICPARTITIONMAXPARTS.varname
-+          val maxDynamicPartitionsKey = HiveConf.ConfVars.DYNAMIC_PARTITION_MAX_PARTS.varname
-           val maxDynamicPartitions = hadoopConf.getInt(maxDynamicPartitionsKey,
--            HiveConf.ConfVars.DYNAMICPARTITIONMAXPARTS.defaultIntVal)
-+            HiveConf.ConfVars.DYNAMIC_PARTITION_MAX_PARTS.defaultIntVal)
-           if (numWrittenParts > maxDynamicPartitions) {
-             throw QueryExecutionErrors.writePartitionExceedConfigSizeWhenDynamicPartitionError(
-               numWrittenParts, maxDynamicPartitions, maxDynamicPartitionsKey)
+         val numWrittenParts = writtenParts.size
+-        val maxDynamicPartitionsKey = HiveConf.ConfVars.DYNAMICPARTITIONMAXPARTS.varname
++        val maxDynamicPartitionsKey = HiveConf.ConfVars.DYNAMIC_PARTITION_MAX_PARTS.varname
+         val maxDynamicPartitions = hadoopConf.getInt(maxDynamicPartitionsKey,
+-          HiveConf.ConfVars.DYNAMICPARTITIONMAXPARTS.defaultIntVal)
++          HiveConf.ConfVars.DYNAMIC_PARTITION_MAX_PARTS.defaultIntVal)
+         if (numWrittenParts > maxDynamicPartitions) {
+           throw QueryExecutionErrors.writePartitionExceedConfigSizeWhenDynamicPartitionError(
+             numWrittenParts, maxDynamicPartitions, maxDynamicPartitionsKey)
 --- a/sql/hive/src/main/scala/org/apache/spark/sql/hive/orc/OrcFileFormat.scala
 +++ b/sql/hive/src/main/scala/org/apache/spark/sql/hive/orc/OrcFileFormat.scala
-@@ -27,7 +27,7 @@
+@@ -29,7 +29,7 @@
  import org.apache.hadoop.conf.Configuration
  import org.apache.hadoop.fs.{FileStatus, Path}
  import org.apache.hadoop.hive.ql.io.orc._
@@ -870,16 +937,16 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
  import org.apache.hadoop.hive.serde2.objectinspector
  import org.apache.hadoop.hive.serde2.objectinspector.{SettableStructObjectInspector, StructObjectInspector}
  import org.apache.hadoop.hive.serde2.typeinfo.{StructTypeInfo, TypeInfoUtils}
-@@ -140,7 +140,7 @@
-     if (getSqlConf(sparkSession).orcFilterPushDown) {
+@@ -144,7 +144,7 @@
        // Sets pushed predicates
-       OrcFilters.createFilter(requiredSchema, filters).foreach { f =>
+       val pushedFilters = filters.filterNot(hasSubMillisTimestamp)
+       OrcFilters.createFilter(withoutNanosTimestamps(requiredSchema), pushedFilters).foreach { f =>
 -        hadoopConf.set(OrcFileFormat.SARG_PUSHDOWN, toKryo(f))
 +        hadoopConf.set(ConvertAstToSearchArg.SARG_PUSHDOWN, ConvertAstToSearchArg.sargToKryo(f))
          hadoopConf.setBoolean("hive.optimize.index.filter", true)
        }
      }
-@@ -173,7 +173,11 @@
+@@ -177,7 +177,11 @@
            // ObjectInspector during recordReader creation itself and can
            // avoid NameNode call in unwrapOrcStructs per file.
            // Specifically would be helpful for partitioned datasets.
@@ -892,8 +959,8 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
            new SparkOrcNewRecordReader(orcReader, conf, file.start, file.length)
          }
 
-@@ -236,7 +240,7 @@
-     table.setProperty("columns.types", dataSchema.map(_.dataType.catalogString).mkString(":"))
+@@ -300,7 +304,7 @@
+       hiveCompatibleSchema.map(_.dataType.catalogString).mkString(":"))
 
      val serde = new OrcSerde
 -    serde.initialize(conf, table)
@@ -901,7 +968,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
      serde
    }
 
-@@ -311,7 +315,7 @@
+@@ -375,7 +379,7 @@
        // Hive ORC initializes its private `writer` field at the first write.
        // For empty write task, we need to create it manually to record our meta.
        val options = OrcFile.writerOptions(context.getConfiguration)
@@ -910,7 +977,7 @@ on the releases that provide them. Hive 4 continues to use the 4.x shim.
        writer = OrcFile.createWriter(new Path(path), options)
        // set the writer to make it flush meta on close
        writerField.set(recordWriter, writer)
-@@ -321,8 +325,6 @@
+@@ -385,8 +389,6 @@
  }
 
  private[orc] object OrcFileFormat extends HiveInspectors with Logging {
