@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           apache-santuario
-Version:        2.3.4
+Version:        4.0.4
 Release:        %autorelease
 Summary:        Apache XML Security for Java
 License:        Apache-2.0
 URL:            https://santuario.apache.org/
 VCS:            git:https://github.com/apache/santuario-xml-security-java.git
-#!RemoteAsset:  sha256:395f14fa889cb41e33604a53ab1010261cbd0ef83bf18d14a386ee6b7617d1e6
+#!RemoteAsset:  sha256:22a94f1aca20bf33fd0f654c39cf3d50cf26773dcaa16500696e2c90116741a1
 Source0:        https://codeload.github.com/apache/santuario-xml-security-java/tar.gz/refs/tags/xmlsec-%{version}#/santuario-xml-security-java-xmlsec-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -33,7 +33,7 @@ BuildRequires:  mvn(jakarta.activation:jakarta.activation-api:2)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(javax.xml.bind:jaxb-api)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache:apache:pom:30)
+BuildRequires:  mvn(org.apache:apache:pom:34)
 BuildRequires:  mvn(org.glassfish.jaxb:codemodel)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-core)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime)
