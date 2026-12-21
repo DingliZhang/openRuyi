@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-core
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson streaming JSON parser and generator
 License:        Apache-2.0 AND MIT AND BSD-2-Clause AND BSL-1.0
 URL:            https://github.com/FasterXML/jackson-core
 VCS:            git:https://github.com/FasterXML/jackson-core.git
-#!RemoteAsset:  sha256:b62e37ca85b4d097295ab5582e1e31a541ca87e84643ad650f6c8d1146959628
+#!RemoteAsset:  sha256:357cbc8b0578e2031a784975725e579c5b262859273041afcf26626df47f3fb0
 Source0:        https://codeload.github.com/FasterXML/jackson-core/tar.gz/refs/tags/jackson-core-%{version}#/jackson-core-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -20,6 +20,7 @@ BuildSystem:    maven
 Patch2000:      2000-adapt-offline-build.patch
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildRequires:  java-devel
@@ -28,9 +29,7 @@ BuildRequires:  mvn(ch.randelshofer:fastdoubleparser)
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-base:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 Provides:       bundled(fastdoubleparser) = 2.0.1
 
 %description
