@@ -5,19 +5,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           calcite
-Version:        1.36.0
+Version:        1.42.0
 Release:        %autorelease
 Summary:        SQL parser, query optimizer and relational algebra libraries
 License:        Apache-2.0
 URL:            https://calcite.apache.org/
 VCS:            git:https://github.com/apache/calcite.git
-#!RemoteAsset:  sha256:e8f8b8127362702c1eba6c8b5439a430f21b97c14dc88581f4e6a2dbf20ad4ff
+#!RemoteAsset:  sha256:51f1f4332ab7be1684ca7fdf1062406d18480ffdd18ac48b494043b27205aea2
 Source0:        https://codeload.github.com/apache/calcite/tar.gz/refs/tags/calcite-%{version}#/calcite-calcite-%{version}.tar.gz
-#!RemoteAsset:  sha256:005dd9b6d87e234abecb794516b75741a0aba23a6726a037852d46acf09edcc6
+#!RemoteAsset:  sha256:df22f1a4061de8629c45e58a85ae946dca1ffe4345c9d242dbc607fd7cc5d1dc
 Source1:        https://maven.aliyun.com/repository/central/org/apache/calcite/calcite-linq4j/%{version}/calcite-linq4j-%{version}.pom
-#!RemoteAsset:  sha256:3b63992727739d2f78111c17500662e06cf309c83c0def985d71d176b411c38b
+#!RemoteAsset:  sha256:172acc30c93357b1eb5ba7f42ea69aae54c9277f0077d581d48abd202b656b70
 Source2:        https://maven.aliyun.com/repository/central/org/apache/calcite/calcite-core/%{version}/calcite-core-%{version}.pom
-#!RemoteAsset:  sha256:2da92ce425eb3f754da83508d057cf686880ef47e863c54f0ebb0b8a3b75d651
+#!RemoteAsset:  sha256:d84eb2a4a68da9afbd665d9f655b4d3226d416ac246c3c4d5d66713724998e31
 Source3:        https://maven.aliyun.com/repository/central/org/apache/calcite/calcite-druid/%{version}/calcite-druid-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
@@ -60,6 +60,7 @@ BuildRequires:  mvn(org.locationtech.jts.io:jts-io-common)
 BuildRequires:  mvn(org.locationtech.jts:jts-core)
 BuildRequires:  mvn(org.locationtech.proj4j:proj4j)
 BuildRequires:  mvn(org.locationtech.proj4j:proj4j-epsg)
+BuildRequires:  mvn(org.jooq:joou-java-6)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
