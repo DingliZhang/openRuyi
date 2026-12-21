@@ -5,19 +5,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           calcite-avatica
-Version:        1.23.0
+Version:        1.30.0
 Release:        %autorelease
 Summary:        JDBC driver framework and metrics for Apache Calcite
 License:        Apache-2.0
 URL:            https://calcite.apache.org/avatica/
 VCS:            git:https://github.com/apache/calcite-avatica.git
-#!RemoteAsset:  sha256:f1b07ad26796f39ede9c68af3c083dbeab55406ccf6b5d20a6c1e3e676a23c6a
+#!RemoteAsset:  sha256:e1af5a4a1118e8e374bb5ead7657a5357f1e35706b1d7ef991714c5486e6cbda
 Source0:        https://codeload.github.com/apache/calcite-avatica/tar.gz/refs/tags/rel/avatica-%{version}#/calcite-avatica-rel-avatica-%{version}.tar.gz
-#!RemoteAsset:  sha256:88a549d19d0ce736b197e66ea5508d0de64ca6c5c3ea8608bcc2258cff381636
+#!RemoteAsset:  sha256:1bb37fe74f4b3f157ef5223ecbdd76c33dfc990b8a88e9ea0df9c493cfb8f09e
 Source1:        https://maven.aliyun.com/repository/central/org/apache/calcite/avatica/avatica-metrics/%{version}/avatica-metrics-%{version}.pom
-#!RemoteAsset:  sha256:2b59174946587d18ddddb01c4d7a148d52a7e3eca67e3fcba44bf5ede2e869ce
+#!RemoteAsset:  sha256:42dbeeda3f0f3e6da3e26e8ea8e9716a3bf685c4298d6695c2a4d98ea0d1a4bb
 Source2:        https://maven.aliyun.com/repository/central/org/apache/calcite/avatica/avatica-core/%{version}/avatica-core-%{version}.pom
-#!RemoteAsset:  sha256:1af7749bf92eef52b6e9a4358cf24a2ca53d38b1dee8646ab4139070e6100f07
+#!RemoteAsset:  sha256:8427df4908c015fae5ad730b5c0ac96ff2b65351f8e9fdf9bf50568098c00a0d
 Source3:        https://maven.aliyun.com/repository/central/org/apache/calcite/avatica/avatica-server/%{version}/avatica-server-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
@@ -42,6 +42,7 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-http)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-security)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
+BuildRequires:  mvn(org.jooq:joou-java-6)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
