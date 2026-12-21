@@ -4,25 +4,25 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scalameta
-Version:        4.13.10
+Version:        4.17.4
 Release:        %autorelease
 Summary:        Scala syntax trees, parsers and SemanticDB support
 License:        BSD-3-Clause
 URL:            https://github.com/scalameta/scalameta
 VCS:            git:https://github.com/scalameta/scalameta.git
-#!RemoteAsset:  sha256:da7f4ce4aebeb1ab6034599f19ba0fbe30e2f3145a9c5624f4eecf6dfc70b099
+#!RemoteAsset:  sha256:6de7c656a9968087998e30af9b3fcf54472ea8d2c7575702525af512392c2055
 Source0:        https://codeload.github.com/scalameta/scalameta/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:5f222b271d0e527c98f24400e1c973de2159291fc3df4287f7ddf7283b6ee5ff
+#!RemoteAsset:  sha256:b0f30aae4560809f36252b0a27b2761d194a49ab52c68e6d15e3317f3bd793ab
 Source1:        https://maven.aliyun.com/repository/central/org/scalameta/common_2.13/%{version}/common_2.13-%{version}.pom
-#!RemoteAsset:  sha256:4f5c6d848b603ed68781f9f94ef70c80d3acfeda3491efafe0a26e8cece1f9d8
+#!RemoteAsset:  sha256:8612cedc2ddc46e16da264c130d927477f8064b40fe2c76ff039efefa143c7e6
 Source2:        https://maven.aliyun.com/repository/central/org/scalameta/io_2.13/%{version}/io_2.13-%{version}.pom
-#!RemoteAsset:  sha256:7e623551e0847c8658f6db5a220fec7c1c3681da46187f21e706700677e95674
+#!RemoteAsset:  sha256:7a99f7957a86757546d3d3c8062a321c13a7466e259babd518ecb3e4a272328d
 Source3:        https://maven.aliyun.com/repository/central/org/scalameta/trees_2.13/%{version}/trees_2.13-%{version}.pom
-#!RemoteAsset:  sha256:451fe31cbabba689d5be651b616726441d4699f80fae4a81b55614b9d78fe181
+#!RemoteAsset:  sha256:2abc5391bb63d0ffeb1d4f67f7d1d9136e71474d24b4e2867830246ffe246133
 Source4:        https://maven.aliyun.com/repository/central/org/scalameta/parsers_2.13/%{version}/parsers_2.13-%{version}.pom
-#!RemoteAsset:  sha256:27cba504b5ff17e0ec48a0f5cdd5e5ad3ba578e3382cda07bc34155610ffe366
+#!RemoteAsset:  sha256:a94df9676dbda0339218c6b529dd4a9d195d318b79a8299c178641ac32d7b013
 Source5:        https://maven.aliyun.com/repository/central/org/scalameta/scalameta_2.13/%{version}/scalameta_2.13-%{version}.pom
-#!RemoteAsset:  sha256:7e3ff8ba9030f5d6b7f169e320d732fc854adc98db8917ebaa3e2d44e6520a76
+#!RemoteAsset:  sha256:a73f36fe511f0f12bb17b87257dc4a568ea6cf9271160026ca87298885269f65
 Source6:        https://maven.aliyun.com/repository/central/org/scalameta/semanticdb-shared_2.13/%{version}/semanticdb-shared_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
