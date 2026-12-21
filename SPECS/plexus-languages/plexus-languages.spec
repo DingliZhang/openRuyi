@@ -23,12 +23,10 @@ BuildArch:      noarch
 BuildRequires:  javapackages-bootstrap
 %else
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.thoughtworks.qdox:qdox)
+BuildRequires:  mvn(com.github.javaparser:javaparser-core)
 BuildRequires:  mvn(javax.inject:javax.inject)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-failsafe-plugin)
 BuildRequires:  mvn(org.codehaus.plexus:plexus:pom:)
 BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
-BuildRequires:  mvn(org.ow2.asm:asm)
 %endif
 
 %description
