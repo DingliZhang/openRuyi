@@ -24,8 +24,6 @@ BuildSystem:    maven
 Patch0:         2000-use-commons-pool2.patch
 # Use the OpenCSV 5 parser and reader API in the command-line tools.
 Patch3:         2003-use-opencsv-builders.patch
-# Implement the additional Arrow 18 schema visitor methods.
-Patch4:         2004-use-arrow18-visitor.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
