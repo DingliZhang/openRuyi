@@ -63,6 +63,7 @@ Requires:       maven-lib
 Requires:       maven-resolver
 Requires:       maven-wagon
 Requires:       mvn(com.beust:jcommander)
+Requires:       mvn(jakarta.inject:jakarta.inject-api)
 Requires:       mvn(org.slf4j:jcl-over-slf4j:2)
 Requires:       mvn(commons-io:commons-io)
 Requires:       mvn(org.apache.commons:commons-compress)
@@ -140,6 +141,7 @@ load %{_javadir}/httpcomponents-client-4/*.jar
 load %{_javadir}/httpcomponents-core-4/*.jar
 load %{_javadir}/jakarta-annotations-api-1/*.jar
 load %{_javadir}/jakarta-inject-1/*.jar
+load %{_javadir}/jakarta-inject/*.jar
 load %{_javadir}/google-gson/gson.jar
 load %{_javadir}/objectweb-asm/*.jar
 load %{_javadir}/plexus-cipher/plexus-cipher.jar
