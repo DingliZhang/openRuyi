@@ -65,6 +65,8 @@ BuildRequires:  mvn(org.ow2.asm:asm-commons)
 BuildRequires:  mvn(org.ow2.asm:asm-tree)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
+BuildRequires:  mvn(tools.jackson.core:jackson-databind)
+BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-yaml)
 Requires:       apr%{?_isa}
 Requires:       libstdc++%{?_isa}
 Requires:       openssl%{?_isa}
@@ -124,6 +126,9 @@ jsonpath=flink-shaded-jackson-parent/flink-shaded-jsonpath
 %pom_add_dep jakarta.validation:jakarta.validation-api flink-shaded-swagger
 %pom_add_dep jakarta.xml.bind:jakarta.xml.bind-api flink-shaded-swagger
 %pom_add_dep org.apache.commons:commons-lang3 flink-shaded-swagger
+# Swagger 3 exposes Jackson 3 types in the model resolver API.
+%pom_add_dep tools.jackson.core:jackson-databind flink-shaded-swagger
+%pom_add_dep tools.jackson.dataformat:jackson-dataformat-yaml flink-shaded-swagger
 %pom_add_dep net.minidev:json-smart "$jsonpath"
 %pom_add_dep org.slf4j:slf4j-api "$jsonpath" flink-shaded-swagger flink-shaded-netty-4 "${zk[@]}"
 %pom_add_dep commons-io:commons-io "${zk[@]}"
