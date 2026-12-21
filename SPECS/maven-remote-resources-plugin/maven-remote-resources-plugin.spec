@@ -50,6 +50,7 @@ containing shared files such as Apache licenses and notices.
 
 %prep
 %autosetup
+%pom_remove_plugin :maven-dependency-plugin
 
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
