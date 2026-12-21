@@ -70,6 +70,8 @@ done
 popd
 %mvn_artifact %{SOURCE2} okio-jvm.jar
 %mvn_alias com.squareup.okio:okio-jvm com.squareup.okio:okio
+# Both JVM coordinate forms are used by existing application class paths.
+%mvn_file com.squareup.okio:okio-jvm %{name}/okio-jvm %{name}/okio
 
 %install
 %mvn_install
