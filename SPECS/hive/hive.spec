@@ -42,6 +42,7 @@ Patch3:         2003-pig-use-hive-shim-loader.patch
 # Use the distribution HBase client and MapReduce APIs.
 Patch4:         2004-support-hbase-3.patch
 Patch5:         2005-hive-calcite-decimal.patch
+Patch6:         2006-hive-calcite-visitors.patch
 # Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
 Patch1000:      1000-support-thrift-uuid.patch
 # Backport the Calcite planner fix from HIVE-29641.
@@ -156,7 +157,7 @@ BuildRequires:  mvn(org.apache.avro:avro-mapred)
 BuildRequires:  mvn(org.apache.avro:avro-maven-plugin)
 BuildRequires:  mvn(org.apache.avro:trevni-avro)
 BuildRequires:  mvn(org.apache.avro:trevni-core)
-BuildRequires:  mvn(org.apache.calcite:calcite-core)
+BuildRequires:  mvn(org.apache.calcite:calcite-core) >= 1.42
 BuildRequires:  mvn(org.apache.calcite:calcite-druid)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
