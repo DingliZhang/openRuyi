@@ -1,6 +1,6 @@
-From 72710f00d72ffd09268a257a3a93966e26d8ac99 Mon Sep 17 00:00:00 2001
+From aa37fdfb0ed820f7a0a11f159123924e523dfdee Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Mon, 21 Dec 2026 19:40:11 +0800
+Date: Mon, 21 Dec 2026 20:01:20 +0800
 Subject: [PATCH] Port the YARN timeline reader and coprocessor to HBase 3
 
 Upstream: https://downloads.apache.org/hadoop/common/hadoop-3.5.0/hadoop-3.5.0-src.tar.gz
@@ -9,10 +9,431 @@ Status: Downstream compatibility with the distribution HBase 3 API.
 Use table and column family builders, including the coprocessor descriptor,
 and preserve the scan version limits and filter semantics. Use ExtendedCell
 in server-side scanners. Keep the original tag bytes and timestamps when
-rewriting puts and emitting aggregated cells.
+rewriting puts and emitting aggregated cells. Adapt the corresponding
+reader and compaction test fixtures included in the timeline package.
 
 Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 ---
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/TestHBaseTimelineStorageApps.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/TestHBaseTimelineStorageApps.java
+@@ -181,8 +181,8 @@
+
+       // retrieve the row
+       Scan scan = new Scan();
+-      scan.setStartRow(Bytes.toBytes(cluster));
+-      scan.setStopRow(Bytes.toBytes(cluster + "1"));
++      scan.withStartRow(Bytes.toBytes(cluster));
++      scan.withStopRow(Bytes.toBytes(cluster + "1"));
+       Connection conn = ConnectionFactory.createConnection(c1);
+       ResultScanner resultScanner = new ApplicationTableRW()
+           .getResultScanner(c1, conn, scan);
+@@ -317,7 +317,7 @@
+           new ApplicationRowKey(cluster, user, flow, runid, appId);
+       byte[] rowKey = applicationRowKey.getRowKey();
+       Get get = new Get(rowKey);
+-      get.setMaxVersions(Integer.MAX_VALUE);
++      get.readAllVersions();
+       Connection conn = ConnectionFactory.createConnection(c1);
+       Result result = new ApplicationTableRW().getResult(c1, conn, get);
+
+@@ -539,7 +539,7 @@
+           new ApplicationRowKey(cluster, user, flow, runid, appName);
+       byte[] rowKey = applicationRowKey.getRowKey();
+       Get get = new Get(rowKey);
+-      get.setMaxVersions(Integer.MAX_VALUE);
++      get.readAllVersions();
+       Connection conn = ConnectionFactory.createConnection(c1);
+       Result result = new ApplicationTableRW().getResult(c1, conn, get);
+
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/TestHBaseTimelineStorageEntities.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/TestHBaseTimelineStorageEntities.java
+@@ -234,8 +234,8 @@
+       byte[] startRow =
+           new EntityRowKeyPrefix(cluster, user, flow, runid, appName)
+               .getRowKeyPrefix();
+-      s.setStartRow(startRow);
+-      s.setMaxVersions(Integer.MAX_VALUE);
++      s.withStartRow(startRow);
++      s.readAllVersions();
+       Connection conn = ConnectionFactory.createConnection(c1);
+       ResultScanner scanner = new EntityTableRW().getResultScanner(c1, conn, s);
+
+@@ -404,8 +404,8 @@
+     // read from SubApplicationTableRW
+     byte[] startRow = new SubApplicationRowKeyPrefix(cluster, subAppUser, null,
+         null, null, null).getRowKeyPrefix();
+-    s.setStartRow(startRow);
+-    s.setMaxVersions(Integer.MAX_VALUE);
++    s.withStartRow(startRow);
++    s.readAllVersions();
+     Connection conn = ConnectionFactory.createConnection(c1);
+     ResultScanner scanner =
+         new SubApplicationTableRW().getResultScanner(c1, conn, s);
+@@ -541,7 +541,7 @@
+       hbi.stop();
+       // scan the table and see that entity exists
+       Scan s = new Scan();
+-      s.setStartRow(startRow);
++      s.withStartRow(startRow);
+       s.addFamily(EntityColumnFamily.INFO.getBytes());
+       Connection conn = ConnectionFactory.createConnection(c1);
+       ResultScanner scanner = new EntityTableRW().getResultScanner(c1, conn, s);
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/TestHBaseStorageFlowActivity.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/TestHBaseStorageFlowActivity.java
+@@ -294,12 +294,12 @@
+     s.addFamily(FlowActivityColumnFamily.INFO.getBytes());
+     byte[] startRow =
+         new FlowActivityRowKey(cluster, appCreatedTime, user, flow).getRowKey();
+-    s.setStartRow(startRow);
++    s.withStartRow(startRow);
+     String clusterStop = cluster + "1";
+     byte[] stopRow =
+         new FlowActivityRowKey(clusterStop, appCreatedTime, user, flow)
+             .getRowKey();
+-    s.setStopRow(stopRow);
++    s.withStopRow(stopRow);
+     Connection conn = ConnectionFactory.createConnection(c1);
+     Table table1 = conn.getTable(
+         BaseTableRW.getTableName(c1, FlowActivityTableRW.TABLE_NAME_CONF_NAME,
+@@ -445,11 +445,11 @@
+     s.addFamily(FlowActivityColumnFamily.INFO.getBytes());
+     byte[] startRow =
+         new FlowActivityRowKey(cluster, appCreatedTime, user, flow).getRowKey();
+-    s.setStartRow(startRow);
++    s.withStartRow(startRow);
+     String clusterStop = cluster + "1";
+     byte[] stopRow = new FlowActivityRowKey(clusterStop, appCreatedTime, user,
+         flow).getRowKey();
+-    s.setStopRow(stopRow);
++    s.withStopRow(stopRow);
+     Connection conn = ConnectionFactory.createConnection(c1);
+     Table table1 = conn.getTable(
+         BaseTableRW.getTableName(c1, FlowActivityTableRW.TABLE_NAME_CONF_NAME,
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/TestHBaseStorageFlowRun.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/TestHBaseStorageFlowRun.java
+@@ -372,14 +372,14 @@
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+     byte[] startRow = new FlowRunRowKey(cluster, user, flow, runid)
+         .getRowKey();
+-    s.setStartRow(startRow);
++    s.withStartRow(startRow);
+     // set a batch limit
+     int batchLimit = 2;
+     s.setBatch(batchLimit);
+     String clusterStop = cluster + "1";
+     byte[] stopRow = new FlowRunRowKey(clusterStop, user, flow, runid)
+         .getRowKey();
+-    s.setStopRow(stopRow);
++    s.withStopRow(stopRow);
+     Connection conn = ConnectionFactory.createConnection(c1);
+     Table table1 = conn.getTable(
+         BaseTableRW.getTableName(c1,
+@@ -403,12 +403,12 @@
+     // test with a diff batch limit
+     s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+-    s.setStartRow(startRow);
++    s.withStartRow(startRow);
+     // set a batch limit
+     batchLimit = 1;
+     s.setBatch(batchLimit);
+     s.setMaxResultsPerColumnFamily(2);
+-    s.setStopRow(stopRow);
++    s.withStopRow(stopRow);
+     scanner = table1.getScanner(s);
+
+     loopCount = 0;
+@@ -432,11 +432,11 @@
+     // column min_start_time value=1425016501000
+     s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+-    s.setStartRow(startRow);
++    s.withStartRow(startRow);
+     // set a batch limit
+     batchLimit = 100;
+     s.setBatch(batchLimit);
+-    s.setStopRow(stopRow);
++    s.withStopRow(stopRow);
+     scanner = table1.getScanner(s);
+
+     loopCount = 0;
+@@ -463,11 +463,11 @@
+     // column min_start_time value=1425016501000
+     s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+-    s.setStartRow(startRow);
++    s.withStartRow(startRow);
+     // set a batch limit
+     batchLimit = -671;
+     s.setBatch(batchLimit);
+-    s.setStopRow(stopRow);
++    s.withStopRow(stopRow);
+     scanner = table1.getScanner(s);
+
+     loopCount = 0;
+@@ -493,11 +493,11 @@
+     // column min_start_time value=1425016501000
+     s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+-    s.setStartRow(startRow);
++    s.withStartRow(startRow);
+     // set a batch limit
+     batchLimit = 0;
+     s.setBatch(batchLimit);
+-    s.setStopRow(stopRow);
++    s.withStopRow(stopRow);
+     scanner = table1.getScanner(s);
+
+     loopCount = 0;
+@@ -522,11 +522,11 @@
+     Scan s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+     byte[] startRow = new FlowRunRowKey(cluster, user, flow, runid).getRowKey();
+-    s.setStartRow(startRow);
++    s.withStartRow(startRow);
+     String clusterStop = cluster + "1";
+     byte[] stopRow =
+         new FlowRunRowKey(clusterStop, user, flow, runid).getRowKey();
+-    s.setStopRow(stopRow);
++    s.withStopRow(stopRow);
+     Connection conn = ConnectionFactory.createConnection(c1);
+     Table table1 = conn.getTable(
+         BaseTableRW.getTableName(c1,
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/TestHBaseStorageFlowRunCompaction.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase-tests/src/test/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/TestHBaseStorageFlowRunCompaction.java
+@@ -37,7 +37,8 @@
+ import org.apache.hadoop.hbase.Cell;
+ import org.apache.hadoop.hbase.CellUtil;
+ import org.apache.hadoop.hbase.HBaseTestingUtility;
+-import org.apache.hadoop.hbase.KeyValue;
++import org.apache.hadoop.hbase.CellComparator;
++import org.apache.hadoop.hbase.ExtendedCell;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.Tag;
+ import org.apache.hadoop.hbase.client.Connection;
+@@ -203,7 +204,7 @@
+
+     Scan s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+-    s.setStartRow(rowKeyBytes);
++    s.withStartRow(rowKeyBytes);
+     // set number of cells to fetch per scanner next invocation
+     int batchLimit = 2;
+     s.setBatch(batchLimit);
+@@ -219,7 +220,7 @@
+
+     s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+-    s.setStartRow(rowKeyBytes);
++    s.withStartRow(rowKeyBytes);
+     // set number of cells to fetch per scanner next invocation
+     batchLimit = 3;
+     s.setBatch(batchLimit);
+@@ -235,7 +236,7 @@
+
+     s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+-    s.setStartRow(rowKeyBytes);
++    s.withStartRow(rowKeyBytes);
+     // set number of cells to fetch per scanner next invocation
+     batchLimit = 1000;
+     s.setBatch(batchLimit);
+@@ -260,7 +261,7 @@
+     // should have same effect as setting it to a high number
+     s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+-    s.setStartRow(rowKeyBytes);
++    s.withStartRow(rowKeyBytes);
+     // set number of cells to fetch per scanner next invocation
+     batchLimit = -2992;
+     s.setBatch(batchLimit);
+@@ -358,11 +359,11 @@
+     Scan s = new Scan();
+     s.addFamily(FlowRunColumnFamily.INFO.getBytes());
+     byte[] startRow = new FlowRunRowKey(cluster, user, flow, runid).getRowKey();
+-    s.setStartRow(startRow);
++    s.withStartRow(startRow);
+     String clusterStop = cluster + "1";
+     byte[] stopRow =
+         new FlowRunRowKey(clusterStop, user, flow, runid).getRowKey();
+-    s.setStopRow(stopRow);
++    s.withStopRow(stopRow);
+     Connection conn = ConnectionFactory.createConnection(c1);
+     Table table1 = conn.getTable(
+         BaseTableRW.getTableName(c1,
+@@ -423,7 +424,7 @@
+     long cell3Ts = 1277719L;
+     long cell4Ts = currentTimestamp - 10;
+
+-    SortedSet<Cell> currentColumnCells = new TreeSet<Cell>(KeyValue.COMPARATOR);
++    SortedSet<ExtendedCell> currentColumnCells = new TreeSet<>(CellComparator.getInstance());
+
+     List<Tag> tags = new ArrayList<>();
+     Tag t = HBaseTimelineServerUtils.createTag(
+@@ -433,7 +434,7 @@
+     byte[] tagByteArray =
+         HBaseTimelineServerUtils.convertTagListToByteArray(tags);
+     // create a cell with a VERY old timestamp and attribute SUM_FINAL
+-    Cell c1 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
++    ExtendedCell c1 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
+         aQualifier, cell1Ts, Bytes.toBytes(cellValue1), tagByteArray);
+     currentColumnCells.add(c1);
+
+@@ -444,7 +445,7 @@
+     tags.add(t);
+     tagByteArray = HBaseTimelineServerUtils.convertTagListToByteArray(tags);
+     // create a cell with a recent timestamp and attribute SUM_FINAL
+-    Cell c2 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
++    ExtendedCell c2 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
+         aQualifier, cell2Ts, Bytes.toBytes(cellValue2), tagByteArray);
+     currentColumnCells.add(c2);
+
+@@ -455,7 +456,7 @@
+     tags.add(t);
+     tagByteArray = HBaseTimelineServerUtils.convertTagListToByteArray(tags);
+     // create a cell with a VERY old timestamp but has attribute SUM
+-    Cell c3 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
++    ExtendedCell c3 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
+         aQualifier, cell3Ts, Bytes.toBytes(cellValue3), tagByteArray);
+     currentColumnCells.add(c3);
+
+@@ -466,11 +467,11 @@
+     tags.add(t);
+     tagByteArray = HBaseTimelineServerUtils.convertTagListToByteArray(tags);
+     // create a cell with a VERY old timestamp but has attribute SUM
+-    Cell c4 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
++    ExtendedCell c4 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
+         aQualifier, cell4Ts, Bytes.toBytes(cellValue4), tagByteArray);
+     currentColumnCells.add(c4);
+
+-    List<Cell> cells =
++    List<ExtendedCell> cells =
+         fs.processSummationMajorCompaction(currentColumnCells,
+             new LongConverter(), currentTimestamp);
+     assertNotNull(cells);
+@@ -523,10 +524,10 @@
+     long cellTsNotFinalStart = currentTimestamp - 5;
+     long cellTsNotFinal = cellTsNotFinalStart;
+
+-    SortedSet<Cell> currentColumnCells = new TreeSet<Cell>(KeyValue.COMPARATOR);
++    SortedSet<ExtendedCell> currentColumnCells = new TreeSet<>(CellComparator.getInstance());
+     List<Tag> tags = null;
+     Tag t = null;
+-    Cell c1 = null;
++    ExtendedCell c1 = null;
+
+     // insert SUM_FINAL cells
+     for (int i = 0; i < count; i++) {
+@@ -560,7 +561,7 @@
+       cellTsNotFinal++;
+     }
+
+-    List<Cell> cells =
++    List<ExtendedCell> cells =
+         fs.processSummationMajorCompaction(currentColumnCells,
+             new LongConverter(), currentTimestamp);
+     assertNotNull(cells);
+@@ -618,10 +619,10 @@
+     long cellTsNotFinalStart = currentTimestamp - 5;
+     long cellTsNotFinal = cellTsNotFinalStart;
+
+-    SortedSet<Cell> currentColumnCells = new TreeSet<Cell>(KeyValue.COMPARATOR);
++    SortedSet<ExtendedCell> currentColumnCells = new TreeSet<>(CellComparator.getInstance());
+     List<Tag> tags = null;
+     Tag t = null;
+-    Cell c1 = null;
++    ExtendedCell c1 = null;
+
+     // insert SUM_FINAL cells which will expire
+     for (int i = 0; i < countFinal; i++) {
+@@ -671,7 +672,7 @@
+       cellTsNotFinal++;
+     }
+
+-    List<Cell> cells =
++    List<ExtendedCell> cells =
+         fs.processSummationMajorCompaction(currentColumnCells,
+             new LongConverter(), currentTimestamp);
+     assertNotNull(cells);
+@@ -721,10 +722,10 @@
+     tags.add(t);
+     byte[] tagByteArray =
+         HBaseTimelineServerUtils.convertTagListToByteArray(tags);
+-    SortedSet<Cell> currentColumnCells = new TreeSet<Cell>(KeyValue.COMPARATOR);
++    SortedSet<ExtendedCell> currentColumnCells = new TreeSet<>(CellComparator.getInstance());
+
+     // create a cell with a VERY old timestamp and attribute SUM_FINAL
+-    Cell c1 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
++    ExtendedCell c1 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
+         aQualifier, 120L, Bytes.toBytes(cellValue1), tagByteArray);
+     currentColumnCells.add(c1);
+
+@@ -736,10 +737,10 @@
+     tagByteArray = HBaseTimelineServerUtils.convertTagListToByteArray(tags);
+
+     // create a cell with a VERY old timestamp but has attribute SUM
+-    Cell c2 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
++    ExtendedCell c2 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
+         aQualifier, 130L, Bytes.toBytes(cellValue2), tagByteArray);
+     currentColumnCells.add(c2);
+-    List<Cell> cells = fs.processSummationMajorCompaction(currentColumnCells,
++    List<ExtendedCell> cells = fs.processSummationMajorCompaction(currentColumnCells,
+         new LongConverter(), currentTimestamp);
+     assertNotNull(cells);
+
+@@ -782,14 +783,14 @@
+     tags.add(t);
+     byte[] tagByteArray =
+         HBaseTimelineServerUtils.convertTagListToByteArray(tags);
+-    SortedSet<Cell> currentColumnCells = new TreeSet<Cell>(KeyValue.COMPARATOR);
++    SortedSet<ExtendedCell> currentColumnCells = new TreeSet<>(CellComparator.getInstance());
+
+     // create a cell with a VERY old timestamp
+-    Cell c1 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
++    ExtendedCell c1 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
+         aQualifier, 120L, Bytes.toBytes(1110L), tagByteArray);
+     currentColumnCells.add(c1);
+
+-    List<Cell> cells = fs.processSummationMajorCompaction(currentColumnCells,
++    List<ExtendedCell> cells = fs.processSummationMajorCompaction(currentColumnCells,
+         new LongConverter(), currentTimestamp);
+     assertNotNull(cells);
+     // we should not get the same cell back
+@@ -823,12 +824,12 @@
+     byte[] tagByteArray =
+         HBaseTimelineServerUtils.convertTagListToByteArray(tags);
+
+-    SortedSet<Cell> currentColumnCells = new TreeSet<Cell>(KeyValue.COMPARATOR);
+-
+-    Cell c1 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
++    SortedSet<ExtendedCell> currentColumnCells = new TreeSet<>(CellComparator.getInstance());
++
++    ExtendedCell c1 = HBaseTimelineServerUtils.createNewCell(aRowKey, aFamily,
+         aQualifier, currentTimestamp, Bytes.toBytes(1110L), tagByteArray);
+     currentColumnCells.add(c1);
+-    List<Cell> cells = fs.processSummationMajorCompaction(currentColumnCells,
++    List<ExtendedCell> cells = fs.processSummationMajorCompaction(currentColumnCells,
+         new LongConverter(), currentTimestamp);
+     assertNotNull(cells);
+     // we expect the same cell back
+@@ -845,14 +846,14 @@
+
+     LongConverter longConverter = new LongConverter();
+
+-    SortedSet<Cell> currentColumnCells = null;
+-    List<Cell> cells =
++    SortedSet<ExtendedCell> currentColumnCells = null;
++    List<ExtendedCell> cells =
+         fs.processSummationMajorCompaction(currentColumnCells, longConverter,
+             currentTimestamp);
+     assertNotNull(cells);
+     assertEquals(0, cells.size());
+
+-    currentColumnCells = new TreeSet<Cell>(KeyValue.COMPARATOR);
++    currentColumnCells = new TreeSet<>(CellComparator.getInstance());
+     cells =
+         fs.processSummationMajorCompaction(currentColumnCells, longConverter,
+             currentTimestamp);
 --- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/reader/filter/TimelineFilterUtils.java
 +++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/reader/filter/TimelineFilterUtils.java
 @@ -25,7 +25,7 @@
