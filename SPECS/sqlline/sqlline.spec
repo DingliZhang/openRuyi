@@ -47,11 +47,6 @@ interactive sessions, scripts, metadata queries and tabular output.
 %pom_remove_plugin :maven-assembly-plugin
 %pom_change_dep :jline-terminal-jansi :jline-terminal-jni:any
 
-# JLine resolves relative history paths from the working directory.
-sed -i '/org.jline.builtins.Commands.history(/,/argsLine.isEmpty()/ {
-    /argsLine.isEmpty()/i\          java.nio.file.Paths.get("").toAbsolutePath(),
-}' src/main/java/sqlline/Commands.java
-
 %install -a
 %jpackage_script sqlline.SqlLine "" "" sqlline/sqlline:jline:jna sqlline
 
