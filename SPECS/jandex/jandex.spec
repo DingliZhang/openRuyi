@@ -40,6 +40,9 @@ The Maven plugin creates an index during packaging.
 
 %prep
 %autosetup
+# The test fixture enables the Kotlin Maven extension during project discovery.
+%pom_disable_module test-data-kotlin
+%pom_remove_dep io.smallrye:jandex-test-data-kotlin core
 # Build the documented module descriptor directly using the system JDK.
 %pom_remove_plugin :moditect-maven-plugin core
 %pom_remove_plugin :maven-javadoc-plugin core
