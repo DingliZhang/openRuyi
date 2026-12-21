@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-requests
-Version:        0.9.0
+Version:        0.9.3
 Release:        %autorelease
 Summary:        HTTP client for Scala
 License:        MIT
 URL:            https://github.com/com-lihaoyi/requests-scala
 VCS:            git:https://github.com/com-lihaoyi/requests-scala.git
-#!RemoteAsset:  sha256:cebd6c773b207d63918806ee758f703f58e939715a253a2de5a648464baacedf
+#!RemoteAsset:  sha256:4165034099cc27b6e538c1d3bad3fc5ec6e8691b4267bf1797a97d91afc3faad
 Source0:        https://codeload.github.com/com-lihaoyi/requests-scala/tar.gz/refs/tags/%{version}#/scala-requests-%{version}.tar.gz
-#!RemoteAsset:  sha256:b205cc21f3cfa3bc4f1a3b53531b2492c98586f7de6038510b3c20d13804b847
+#!RemoteAsset:  sha256:6638892b509e477f3d0c174f22e6d2310e8713709599f2f9fe6852e0a020b1c1
 Source1:        https://maven.aliyun.com/repository/central/com/lihaoyi/requests_2.13/%{version}/requests_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
