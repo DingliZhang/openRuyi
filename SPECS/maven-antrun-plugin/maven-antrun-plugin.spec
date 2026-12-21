@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           maven-antrun-plugin
-Version:        3.1.0
+Version:        3.2.0
 Release:        %autorelease
 Summary:        Maven plugin for running Apache Ant tasks
 License:        Apache-2.0
 URL:            https://maven.apache.org/plugins/maven-antrun-plugin/
 VCS:            git:https://github.com/apache/maven-antrun-plugin.git
-#!RemoteAsset:  sha256:76773effbb33efdc28d91219e473b2142dac2da40686dd123d7d4d785dc81942
+#!RemoteAsset:  sha256:db6eb94fff3c174cb6424401534a27ca7a7c3810f236b62a0e514bd9951d9467
 Source0:        https://archive.apache.org/dist/maven/plugins/%{name}-%{version}-source-release.zip
 Source1:        GeneratePluginHelp.java
 BuildArch:      noarch
@@ -38,7 +38,7 @@ install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
 %build
 # Maven 4 removes the temporary consumer POM before XMvn installs the reactor.
-%mvn_build -j -- -Dmaven.consumer.pom=false
+%mvn_build -j -f -- -Dmaven.consumer.pom=false
 
 %install
 %mvn_install
