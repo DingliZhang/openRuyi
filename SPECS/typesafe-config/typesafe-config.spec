@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           typesafe-config
-Version:        1.4.5
+Version:        1.4.10
 Release:        %autorelease
 Summary:        Configuration library for JVM applications
 License:        Apache-2.0
 URL:            https://github.com/lightbend/config
 VCS:            git:https://github.com/lightbend/config.git
-#!RemoteAsset:  sha256:baa554b7d49981f62b38f06bf36c947971e12060e4160ade6d7f761e16d8d735
+#!RemoteAsset:  sha256:0541e08316021967d9109ccf50ffc1c8ed499c3f5d65bfe44896c9d9c6f178cc
 Source0:        https://codeload.github.com/lightbend/config/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:ff3255eec0ec8bd5f0653738ec1b48342a6a90e3d4eac7a56f904c6ae2e12ed5
+#!RemoteAsset:  sha256:b21c3f04f4a9b66bed9de7183a5e458ae28802b6fc532c5e3d2355a1ab68b493
 Source1:        https://maven.aliyun.com/repository/central/com/typesafe/config/%{version}/config-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
