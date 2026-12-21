@@ -22,6 +22,7 @@ BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.joda:joda-convert)
+BuildRequires:  mvn(org.jspecify:jspecify)
 
 %description
 ThreeTen-Extra extends the Java date and time API with additional
