@@ -42,6 +42,8 @@ BuildRequires:  mvn(io.netty:netty-transport)
 BuildRequires:  mvn(io.netty:netty-transport-classes-epoll)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
 BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
+BuildRequires:  mvn(org.apache.httpcomponents.client5:httpclient5)
+BuildRequires:  mvn(org.apache.httpcomponents.core5:httpcore5)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j-impl)
@@ -61,7 +63,6 @@ BuildRequires:  mvn(org.mockito:mockito-junit-jupiter)
 BuildRequires:  mvn(org.reactivestreams:reactive-streams)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(software.amazon.awssdk.crt:aws-crt)
-BuildRequires:  mvn(software.amazon.eventstream:eventstream)
 
 %description
 The AWS SDK provides service clients, authentication, HTTP transports
@@ -72,8 +73,8 @@ KMS, STS, Kinesis, DynamoDB and Secrets Manager.
 %autosetup
 # Build the transitive closure of the SDK services used by the distribution.
 %pom_xpath_remove "pom:modules/pom:module[not(.='core' or .='services' or .='services-custom' or .='bom' or .='bom-internal' or .='codegen' or .='http-client-spi' or .='http-clients' or .='codegen-maven-plugin' or .='metric-publishers' or .='utils' or .='utils-lite' or .='codegen-lite' or .='codegen-lite-maven-plugin' or .='third-party' or .='test/ruleset-testing-core')]" .
-%pom_xpath_remove "pom:modules/pom:module[not(.='annotations' or .='arns' or .='auth' or .='identity-spi' or .='http-auth-spi' or .='http-auth' or .='http-auth-aws' or .='http-auth-aws-crt' or .='http-auth-aws-eventstream' or .='sdk-core' or .='aws-core' or .='profiles' or .='regions' or .='protocols' or .='metrics-spi' or .='json-utils' or .='endpoints-spi' or .='crt-core' or .='retries-spi' or .='retries' or .='checksums-spi' or .='checksums')]" core
-%pom_xpath_remove "pom:modules/pom:module[not(.='apache-client' or .='netty-nio-client' or .='url-connection-client' or .='aws-crt-client')]" http-clients
+%pom_xpath_remove "pom:modules/pom:module[not(.='annotations' or .='arns' or .='auth' or .='identity-spi' or .='http-auth-spi' or .='http-auth' or .='http-auth-aws' or .='http-auth-aws-crt' or .='http-auth-aws-eventstream' or .='eventstream' or .='sdk-core' or .='aws-core' or .='profiles' or .='regions' or .='protocols' or .='metrics-spi' or .='json-utils' or .='endpoints-spi' or .='crt-core' or .='retries-spi' or .='retries' or .='checksums-spi' or .='checksums')]" core
+%pom_xpath_remove "pom:modules/pom:module[not(.='apache-client' or .='netty-nio-client' or .='url-connection-client' or .='aws-crt-client' or .='apache5-client')]" http-clients
 %pom_xpath_remove "pom:modules/pom:module[not(.='cloudwatch-metric-publisher')]" metric-publishers
 %pom_xpath_remove "pom:modules/pom:module[not(.='cloudwatch' or .='dynamodb' or .='iam' or .='kinesis' or .='kms' or .='s3' or .='s3control' or .='sts' or .='secretsmanager')]" services
 %pom_xpath_remove "pom:modules/pom:module[not(.='s3-transfer-manager')]" services-custom
