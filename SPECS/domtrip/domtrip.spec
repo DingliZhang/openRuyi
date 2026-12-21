@@ -31,6 +31,7 @@ rm -f .mvn/extensions.xml .mvn/maven.config
 sed -i 's/${nisse.jgit.dynamicVersion}/%{version}/g' pom.xml {core,jaxen,maven}/pom.xml
 %pom_remove_parent
 %pom_disable_module website
+%pom_remove_plugin :maven-javadoc-plugin core jaxen maven
 
 %files -f .mfiles
 %doc README.md
