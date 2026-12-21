@@ -78,6 +78,7 @@ Requires:       java-devel
 Requires:       %{name}-lib = %{version}-%{release}
 Requires:       mvn(aopalliance:aopalliance)
 Requires:       mvn(com.google.code.findbugs:jsr305)
+Requires:       mvn(jakarta.inject:jakarta.inject-api)
 Requires:       mvn(org.apache.maven.resolver:maven-resolver-connector-basic)
 Requires:       mvn(org.apache.maven.resolver:maven-resolver-transport-file)
 Requires:       mvn(org.apache.maven.resolver:maven-resolver-transport-apache)
@@ -183,7 +184,7 @@ for jar in aopalliance/aopalliance apache-commons-cli/commons-cli \
            apache-commons-codec/commons-codec google-guice/guice-classes \
            guava-32/{failureaccess,guava} httpcomponents-client-4/httpclient \
            httpcomponents-core-4/httpcore jakarta-annotations-api-1/jakarta.annotation-api \
-           jakarta-inject-1/javax.inject jsr305/jsr305 \
+           jakarta-inject-1/javax.inject jakarta-inject/jakarta.inject-api jsr305/jsr305 \
            maven-resolver/maven-resolver-{api,connector-basic,impl,named-locks,spi,util} \
            maven-resolver/maven-resolver-transport-{file,apache,wagon} \
            google-gson/gson maven-wagon/wagon-{file,http,http-shared,provider-api} \
