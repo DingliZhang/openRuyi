@@ -67,7 +67,7 @@ BuildRequires:  mvn(software.amazon.awssdk.crt:aws-crt)
 %description
 The AWS SDK provides service clients, authentication, HTTP transports
 and transfer management for Java applications that use Amazon S3,
-KMS, STS, Kinesis, DynamoDB and Secrets Manager.
+KMS, STS, Kinesis, Glue, DynamoDB and Secrets Manager.
 
 %prep
 %autosetup
@@ -75,8 +75,8 @@ KMS, STS, Kinesis, DynamoDB and Secrets Manager.
 %pom_xpath_remove "pom:modules/pom:module[not(.='core' or .='services' or .='services-custom' or .='bom' or .='bom-internal' or .='codegen' or .='http-client-spi' or .='http-clients' or .='codegen-maven-plugin' or .='metric-publishers' or .='utils' or .='utils-lite' or .='codegen-lite' or .='codegen-lite-maven-plugin' or .='third-party' or .='test/ruleset-testing-core')]" .
 %pom_xpath_remove "pom:modules/pom:module[not(.='annotations' or .='arns' or .='auth' or .='identity-spi' or .='http-auth-spi' or .='http-auth' or .='http-auth-aws' or .='http-auth-aws-crt' or .='http-auth-aws-eventstream' or .='eventstream' or .='sdk-core' or .='aws-core' or .='profiles' or .='regions' or .='protocols' or .='metrics-spi' or .='json-utils' or .='endpoints-spi' or .='crt-core' or .='retries-spi' or .='retries' or .='checksums-spi' or .='checksums')]" core
 %pom_xpath_remove "pom:modules/pom:module[not(.='cloudwatch-metric-publisher')]" metric-publishers
-%pom_xpath_remove "pom:modules/pom:module[not(.='cloudwatch' or .='dynamodb' or .='iam' or .='kinesis' or .='kms' or .='s3' or .='s3control' or .='sts' or .='secretsmanager')]" services
-%pom_xpath_remove "pom:modules/pom:module[not(.='s3-transfer-manager')]" services-custom
+%pom_xpath_remove "pom:modules/pom:module[not(.='cloudwatch' or .='glue' or .='dynamodb' or .='iam' or .='kinesis' or .='kms' or .='s3' or .='s3control' or .='sts' or .='secretsmanager')]" services
+%pom_xpath_remove "pom:modules/pom:module[not(.='dynamodb-enhanced' or .='s3-transfer-manager')]" services-custom
 %pom_xpath_remove "pom:modules/pom:module[not(.='third-party-jackson-core' or .='third-party-jackson-dataformat-cbor')]" third-party
 
 # Maven 3.10 rejects the duplicate JUnit test dependency in Apache Client.
