@@ -75,7 +75,6 @@ The Enforcer Extension applies shared rules without editing project POMs.
 
 %prep
 %autosetup -n %{name}-enforcer-%{version}
-%pom_remove_plugin :apache-rat-plugin
 %mvn_package :maven-enforcer-plugin plugin
 %mvn_package :maven-enforcer-extension extension
 
