@@ -5,23 +5,23 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           micrometer
-Version:        1.18.0
+Version:        1.18.1
 Release:        %autorelease
 Summary:        Java instrumentation, observation and JVM metrics
 License:        Apache-2.0
 URL:            https://github.com/micrometer-metrics/micrometer
 VCS:            git:https://github.com/micrometer-metrics/micrometer.git
-#!RemoteAsset:  sha256:9aab718c3641c5d44b28ffc42c5561c5957cac8fa441805536208028dd2deeda
+#!RemoteAsset:  sha256:3d93973a0470259f7bb2593b7c615d2488de3cf479167b9d0983545ad3a061e8
 Source0:        https://codeload.github.com/micrometer-metrics/micrometer/tar.gz/refs/tags/v%{version}#/micrometer-v%{version}.tar.gz
-#!RemoteAsset:  sha256:075b17cecd8bfc7d202a171766a1cebcae84f270cedd4c2166c45cabf30b2b9a
+#!RemoteAsset:  sha256:4bde35bf156ddd9dfe38991fc7af45671f805c097432c3cdf88f6319ae7cbd90
 Source1:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-commons/%{version}/micrometer-commons-%{version}.pom
-#!RemoteAsset:  sha256:78adb42c6e0bfadc1b1396c67efa4b4309e94e0e7c51b31a11de2bd8733c4e64
+#!RemoteAsset:  sha256:108da6b2488d915695f053137920cbd66705ae1fac6466f5d73108111988e93f
 Source2:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-observation/%{version}/micrometer-observation-%{version}.pom
-#!RemoteAsset:  sha256:65ac1214eba3f94f8ecb3648818d0451c5352ac21387b0e0859338e56cbd1084
+#!RemoteAsset:  sha256:46d3fe7f5e71864dd9321aa1a6ac2be8e3427bcf73510ed160e9ec6c7c4e8e6e
 Source3:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-core/%{version}/micrometer-core-%{version}.pom
-#!RemoteAsset:  sha256:7f8868a7c788ac3e81157911d3a529d3b06a30e7820f9d6cc6573a3b0fb74fba
+#!RemoteAsset:  sha256:3e12322504d670b8a46685641b761de5fb626f215e7c22c983c69ce706aa0520
 Source4:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-jakarta9/%{version}/micrometer-jakarta9-%{version}.pom
-#!RemoteAsset:  sha256:310146ab73a54ee81527e3d6b968fdb9e97fdddcd2c5f5f46621f032385f7d52
+#!RemoteAsset:  sha256:e09c9123c896743505b15e2d9125367c635ac0ac39c934131701e9b9e8ca02d2
 Source5:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-bom/%{version}/micrometer-bom-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
