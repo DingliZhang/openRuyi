@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           java-diff-utils
-Version:        4.16
+Version:        4.18
 Release:        %autorelease
 Summary:        Library for computing and applying differences between sequences
 License:        Apache-2.0
 URL:            https://github.com/java-diff-utils/java-diff-utils
 VCS:            git:https://github.com/java-diff-utils/java-diff-utils.git
-#!RemoteAsset:  sha256:56d78718875ce5a19c71d6f5752e8cafbc1fbc1641cd5baa31a5ab839f27f9fc
+#!RemoteAsset:  sha256:60db0941c44ace3d40666c990e5edc27ba915620b6df184b88d5b36182cb9820
 Source0:        https://codeload.github.com/java-diff-utils/java-diff-utils/tar.gz/refs/tags/%{name}-parent-%{version}#/%{name}-%{name}-parent-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
