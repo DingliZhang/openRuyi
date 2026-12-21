@@ -63,6 +63,7 @@ find .mvn -maxdepth 1 -name extensions.xml -delete
 %pom_xpath_remove "pom:plugin[pom:artifactId='maven-antrun-plugin']/pom:dependencies/pom:dependency[pom:artifactId='biz.aQute.bnd.ant']"
 %pom_remove_plugin :bnd-maven-plugin
 %pom_remove_plugin :gradle-module-metadata-maven-plugin
+%pom_remove_plugin :maven-failsafe-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 
