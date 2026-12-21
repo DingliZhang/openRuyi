@@ -11,13 +11,13 @@
 %bcond kotlin_tests 0
 
 Name:           bcel
-Version:        6.12.0
+Version:        6.14.1
 Release:        %autorelease
 Summary:        Byte Code Engineering Library
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-bcel/
 VCS:            git:https://github.com/apache/commons-bcel.git
-#!RemoteAsset:  sha256:08fafd3ef0cdb6a477be0c2bb3a62a87fe404b5b45bc1466996e7a656ce5872a
+#!RemoteAsset:  sha256:b4fdefa78951372388d379f156bb32d804abbaf389387105c948de86b55683b7
 Source0:        https://archive.apache.org/dist/commons/bcel/source/bcel-%{version}-src.tar.gz
 # Historical sources used only by the JustIce bytecode verifier tests.
 #!RemoteAsset:  sha256:b50afcb7596db1f5dcf9b83963eed2614bad8ddd44192e0c7c7087af9d06aa23
