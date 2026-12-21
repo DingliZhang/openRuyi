@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-databind
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson data binding for Java and JSON
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-databind
 VCS:            git:https://github.com/FasterXML/jackson-databind.git
-#!RemoteAsset:  sha256:d4bb7b558a3597cf554ca6ee411315eb30226b410c8e4a336dc577b63838ef22
+#!RemoteAsset:  sha256:2c292f9aa5ceb32a6999062c0b2f43c44dcd5aa517930e09d91d941f110942ed
 Source0:        https://codeload.github.com/FasterXML/jackson-databind/tar.gz/refs/tags/jackson-databind-%{version}#/jackson-databind-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -19,9 +19,9 @@ BuildSystem:    maven
 # Adjust the test dependencies and compiler options for the offline build.
 Patch2000:      2000-adapt-offline-build.patch
 # Exercise host name serialization and deserialization without external DNS.
-Patch2001:      2001-use-localhost-in-address-tests.patch
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildRequires:  java-devel
@@ -30,11 +30,7 @@ BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-base:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-BuildRequires:  mvn(org.junit.platform:junit-platform-suite-engine)
 
 %description
 Jackson Databind maps Java values to and from JSON and provides a JSON tree
