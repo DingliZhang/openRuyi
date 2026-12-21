@@ -33,6 +33,7 @@ BuildRequires:  mvn(org.apache.maven.surefire:surefire-grouper) >= %{version}
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:)
 BuildRequires:  mvn(org.junit.platform:junit-platform-engine)
 BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
+BuildRequires:  mvn(org.junit:junit-bom:pom:6.1.3)
 BuildRequires:  mvn(org.testng:testng)
 BuildRequires:  unzip
 
@@ -55,6 +56,8 @@ The TestNG provider includes the TestNG integration utilities.
 
 %prep
 %autosetup -n surefire-%{version} -p1
+# Use the same platform BOM as the installed JUnit engines.
+%pom_xpath_set pom:properties/pom:versions.junit5 6.1.3
 # Match the system libraries used by the core Surefire plugin.
 find surefire-providers -path '*/src/main/java/*.java' -exec sed -i \
     -e 's/org\.apache\.maven\.surefire\.shared\.utils/org.apache.maven.shared.utils/g' \
