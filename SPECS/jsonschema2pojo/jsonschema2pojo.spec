@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jsonschema2pojo
-Version:        1.2.2
+Version:        1.3.3
 Release:        %autorelease
 Summary:        Java source generation from JSON Schema
 License:        Apache-2.0
 URL:            https://www.jsonschema2pojo.org/
 VCS:            git:https://github.com/joelittlejohn/jsonschema2pojo.git
-#!RemoteAsset:  sha256:c8669c94dd652dae05eca8517f1066811025e8bdf0d22fb1e7e03717d2ae6153
+#!RemoteAsset:  sha256:5de8c703eadff636300b9e4774b2784d3b51c90d287ead594af83316b8b75d75
 Source0:        https://codeload.github.com/joelittlejohn/jsonschema2pojo/tar.gz/refs/tags/jsonschema2pojo-%{version}#/jsonschema2pojo-jsonschema2pojo-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
