@@ -4,18 +4,18 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global format_version 2.12.0
+%global format_version 2.14.0
 
 Name:           apache-parquet
-Version:        1.17.1
+Version:        1.18.2
 Release:        %autorelease
 Summary:        Java libraries for the Apache Parquet columnar file format
 License:        Apache-2.0
 URL:            https://parquet.apache.org/
 VCS:            git:https://github.com/apache/parquet-java.git
-#!RemoteAsset:  sha256:bf68ed249a828213e4b18de8de3865e2f4edbb856cd19057b2f559a7c9e8f1e5
+#!RemoteAsset:  sha256:713252b84a1a1efb19bdaef1a36e8c2f49b7f2b4edc881f63f37e081a31c0938
 Source0:        https://codeload.github.com/apache/parquet-java/tar.gz/refs/tags/apache-parquet-%{version}#/apache-parquet-%{version}.tar.gz
-#!RemoteAsset:  sha256:184bc4aaa61935ed8c5d571044347610fe5f9028c842f87dd2a0953c51e0ea84
+#!RemoteAsset:  sha256:e5b28a999b58fde4f790b2c6c5a017e728c20cecdab11591acb925ef8e6573be
 Source1:        https://codeload.github.com/apache/parquet-format/tar.gz/refs/tags/apache-parquet-format-%{format_version}#/parquet-format-%{format_version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -63,7 +63,7 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.thrift:libthrift) >= 0.18.1
-BuildRequires:  mvn(org.apache:apache:pom:33)
+BuildRequires:  mvn(org.apache:apache:pom:39)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.locationtech.jts:jts-core)
@@ -91,6 +91,7 @@ tar -xf %{SOURCE1} --strip-components=1 -C format "$root/src/main/thrift/parquet
 %{_libexecdir}/thrift-java/thrift --gen java -out parquet-format-structures/src/main/java format/src/main/thrift/parquet.thrift
 cp format/LICENSE LICENSE-format
 cp format/NOTICE NOTICE-format
+%pom_xpath_set pom:properties/pom:parquet.format.version %{format_version}
 %pom_remove_plugin :thrift-maven-plugin parquet-format-structures
 
 # The Thrift module requires Pig and is built after Hive in apache-parquet-thrift.
@@ -100,7 +101,6 @@ cp format/NOTICE NOTICE-format
 %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" . parquet-protobuf
 %pom_remove_plugin :maven-enforcer-plugin parquet-arrow parquet-generator parquet-common parquet-encoding parquet-column parquet-hadoop parquet-avro
 %pom_remove_plugin :maven-license-plugin
-%pom_remove_plugin :maven-remote-resources-plugin
 %pom_remove_plugin :maven-failsafe-plugin
 %pom_remove_plugin :maven-surefire-plugin
 %pom_remove_plugin :buildnumber-maven-plugin
