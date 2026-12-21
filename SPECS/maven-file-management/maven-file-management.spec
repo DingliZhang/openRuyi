@@ -8,15 +8,14 @@
 %bcond bootstrap 1
 
 Name:           maven-file-management
-Version:        3.1.0
+Version:        3.2.0
 Release:        %autorelease
 Summary:        Maven file set and file management APIs
 License:        Apache-2.0
 URL:            https://maven.apache.org/shared/file-management
 VCS:            git:https://github.com/apache/maven-file-management.git
-# Use the Aliyun mirror of Maven Central for OBS source downloads.
-#!RemoteAsset:  sha256:34f48b425e82581a192672e1335d937e6c27a76b53f40e07ae4f0f05e0cb2701
-Source0:        https://maven.aliyun.com/repository/central/org/apache/maven/shared/file-management/%{version}/file-management-%{version}-source-release.zip
+#!RemoteAsset:  sha256:4f0418dc1e32148664921f1470f59ad345477ca2dc9c81d2df9ae242be9b8d02
+Source0:        https://archive.apache.org/dist/maven/shared/file-management-%{version}-source-release.zip
 BuildArch:      noarch
 
 BuildRequires:  unzip
@@ -40,7 +39,7 @@ Defines file sets and implements file selection for Maven plugins.
 %autosetup -n file-management-%{version}
 
 %build
-%mvn_build -j
+%mvn_build -j -f
 
 %install
 %mvn_install
