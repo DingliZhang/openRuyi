@@ -5,23 +5,24 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           maven-dependency-analyzer
-Version:        1.13.2
+Version:        1.18.0
 Release:        %autorelease
 Summary:        Analysis of Maven project dependencies
 License:        Apache-2.0
 URL:            https://maven.apache.org/shared/maven-dependency-analyzer/
 VCS:            git:https://github.com/apache/maven-dependency-analyzer.git
-#!RemoteAsset:  sha256:27c67ec8f81bd3bdb860f4a15d9cf785de01fef655d22f9b55d379a70408ed3d
+#!RemoteAsset:  sha256:8b57089c8435321f13336e3d377af878e911a3b6cc511f728d39d07593559dde
 Source0:        https://archive.apache.org/dist/maven/shared/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(javax.inject:javax.inject)
-BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:39)
+BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:50)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
 BuildRequires:  mvn(org.apache.maven:maven-core)
