@@ -42,6 +42,8 @@ libraries and Modello.
 %prep
 %setup -q -c -a 8 -a 13 -a 16
 cp -p %{SOURCE1} LICENSE
+# Njord stages releases in remote Maven repositories.
+%pom_xpath_remove pom:project/pom:build/pom:extensions plexus-pom-plexus-%{version}
 # Keep dependency and plugin management intact. The inherited site
 # descriptor, formatting and upstream toolchain checks do not run in the RPM build.
 for parent in plexus-pom-plexus-*; do
