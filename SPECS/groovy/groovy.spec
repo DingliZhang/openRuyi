@@ -22,6 +22,13 @@ BuildArch:      noarch
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.carrotsearch:hppc)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-csv)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-toml)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-yaml)
+BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jsr310)
 BuildRequires:  mvn(com.formdev:flatlaf)
 BuildRequires:  mvn(com.formdev:flatlaf-extras)
 BuildRequires:  mvn(com.github.javaparser:javaparser-core)
@@ -32,7 +39,7 @@ BuildRequires:  mvn(com.ibm.icu:icu4j)
 BuildRequires:  mvn(com.thoughtworks.xstream:xstream)
 BuildRequires:  mvn(commons-cli:commons-cli)
 BuildRequires:  mvn(info.picocli:picocli)
-BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
+BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api:3)
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(me.sunlan:antlr4)
 BuildRequires:  mvn(me.sunlan:antlr4-annotations)
@@ -46,6 +53,7 @@ BuildRequires:  mvn(org.apache.ant:ant-launcher)
 BuildRequires:  mvn(org.apache.ivy:ivy)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.commonmark:commonmark)
+BuildRequires:  mvn(org.commonmark:commonmark-ext-gfm-tables)
 BuildRequires:  mvn(org.jline:jansi-core)
 BuildRequires:  mvn(org.jline:jline-builtins)
 BuildRequires:  mvn(org.jline:jline-console)
@@ -77,6 +85,13 @@ cp -p %{SOURCE2} bom.xml
 # Keep the existing single JAR layout and record the modules' dependencies.
 cat > runtime.list <<'COORDS'
 com.carrotsearch:hppc
+com.fasterxml.jackson.core:jackson-annotations
+com.fasterxml.jackson.core:jackson-core
+com.fasterxml.jackson.core:jackson-databind
+com.fasterxml.jackson.dataformat:jackson-dataformat-csv
+com.fasterxml.jackson.dataformat:jackson-dataformat-toml
+com.fasterxml.jackson.dataformat:jackson-dataformat-yaml
+com.fasterxml.jackson.datatype:jackson-datatype-jsr310
 com.formdev:flatlaf
 com.formdev:flatlaf-extras
 com.github.javaparser:javaparser-core
@@ -93,6 +108,7 @@ org.apache.ant:ant
 org.apache.ant:ant-launcher
 org.apache.ivy:ivy
 org.commonmark:commonmark
+org.commonmark:commonmark-ext-gfm-tables
 org.jline:jansi-core
 org.jline:jline-builtins
 org.jline:jline-console
@@ -113,20 +129,24 @@ while read dep; do
     %pom_add_dep "$dep:any"
 done < runtime.list
 %pom_add_dep jakarta.servlet:jakarta.servlet-api:any:provided
-%pom_add_dep jakarta.servlet.jsp:jakarta.servlet.jsp-api:any:provided
+# The unversioned JSP coordinate resolves to the javax.servlet API.
+%pom_add_dep jakarta.servlet.jsp:jakarta.servlet.jsp-api:3:provided
 %mvn_file org.apache.groovy:groovy %{name}/groovy-all
 %mvn_alias org.apache.groovy:groovy org.codehaus.groovy:groovy-all org.codehaus.groovy:groovy \
     org.apache.groovy:groovy-ant org.apache.groovy:groovy-astbuilder \
     org.apache.groovy:groovy-cli-commons org.apache.groovy:groovy-cli-picocli \
-    org.apache.groovy:groovy-console org.apache.groovy:groovy-datetime \
-    org.apache.groovy:groovy-dateutil org.apache.groovy:groovy-grape-ivy \
-    org.apache.groovy:groovy-groovydoc org.apache.groovy:groovy-groovysh \
-    org.apache.groovy:groovy-jmx org.apache.groovy:groovy-json \
-    org.apache.groovy:groovy-jsr223 org.apache.groovy:groovy-macro \
-    org.apache.groovy:groovy-macro-library org.apache.groovy:groovy-nio \
+    org.apache.groovy:groovy-console org.apache.groovy:groovy-contracts \
+    org.apache.groovy:groovy-csv org.apache.groovy:groovy-datetime \
+    org.apache.groovy:groovy-dateutil org.apache.groovy:groovy-ginq \
+    org.apache.groovy:groovy-grape-ivy org.apache.groovy:groovy-groovydoc \
+    org.apache.groovy:groovy-groovysh org.apache.groovy:groovy-jmx \
+    org.apache.groovy:groovy-json org.apache.groovy:groovy-jsr223 \
+    org.apache.groovy:groovy-macro org.apache.groovy:groovy-macro-library \
+    org.apache.groovy:groovy-markdown org.apache.groovy:groovy-nio \
     org.apache.groovy:groovy-servlet org.apache.groovy:groovy-sql \
     org.apache.groovy:groovy-swing org.apache.groovy:groovy-templates \
-    org.apache.groovy:groovy-xml
+    org.apache.groovy:groovy-toml org.apache.groovy:groovy-typecheckers \
+    org.apache.groovy:groovy-xml org.apache.groovy:groovy-yaml
 
 # Relocate the extended ANTLR runtime as upstream does. Hadoop and Hive
 # also load the standard ANTLR classes in the same JVM.
@@ -173,7 +193,7 @@ runtime=$(xmvn-resolve -c $(cat runtime.list))
 echo "$runtime" > runtime.classpath
 cp="$runtime:$(xmvn-resolve -c me.sunlan:{antlr4,antlr4-annotations,antlr4-runtime} \
     com.github.spotbugs:spotbugs-annotations com.google.code.findbugs:jsr305 \
-    jakarta.servlet:jakarta.servlet-api jakarta.servlet.jsp:jakarta.servlet.jsp-api)"
+    jakarta.servlet:jakarta.servlet-api jakarta.servlet.jsp:jakarta.servlet.jsp-api:3)"
 (
     cd src/antlr
     java -cp "$cp" org.antlr.v4.Tool -o ../../generated -package org.apache.groovy.parser.antlr4 \
@@ -194,9 +214,10 @@ find src/main/groovy -name '*.groovy' | sort > core.list
 java -cp "$out:$cp" org.codehaus.groovy.tools.FileSystemCompiler \
     -classpath "$out:$cp" -d "$out" @core.list
 
-modules=(ant astbuilder cli-commons cli-picocli console datetime dateutil grape-ivy \
-    groovydoc groovysh jmx json jsr223 macro macro-library nio servlet sql swing \
-    templates xml)
+modules=(ant astbuilder cli-commons cli-picocli console contracts csv datetime \
+    dateutil ginq grape-ivy groovydoc groovysh jmx json jsr223 macro \
+    macro-library markdown nio servlet sql swing templates toml typecheckers xml \
+    yaml)
 for m in "${modules[@]}"; do
     find "subprojects/groovy-$m/src/main" ! -path '*/resources/*' \
         \( -name '*.java' -o -name '*.groovy' \)
