@@ -34,6 +34,8 @@ Patch2001:      2001-spark-hive4.patch
 Patch2002:      2002-spark-thriftserver-hive4.patch
 # Relocate the Linux Netty libraries present in the YARN shuffle JAR.
 Patch2003:      2003-spark-yarn-native.patch
+# Kafka 4 removed the millisecond poll overload.
+Patch2004:      2004-spark-kafka4-poll.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
