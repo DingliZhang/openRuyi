@@ -22,6 +22,8 @@ Source1:        flink-launcher.sh
 # Build the connector against the reactor's Flink API and the system Kafka client.
 #!RemoteAsset:  sha256:baca4c59e456fc77eeea301c19e32f373c8c169f343856b3e2ca79aefc7203c6
 Source2:        https://codeload.github.com/apache/flink-connector-kafka/tar.gz/refs/tags/v%{kafka_connector_version}#/flink-connector-kafka-%{kafka_connector_version}.tar.gz
+# Calcite 1.42 delegates numeric limits to the DECIMAL type rules.
+Patch2000:      2000-flink-calcite-decimal.patch
 BuildSystem:    maven
 
 BuildOption(build):  -j
