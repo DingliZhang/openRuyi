@@ -472,6 +472,9 @@ sed -i 's/find_package(JNI REQUIRED)/find_package(JNI REQUIRED COMPONENTS JVM)/'
 # Use protoc and the gRPC generator built for the host. The CSI build-helper
 # execution registers this directory as a source root in generate-sources.
 yarn=hadoop-yarn-project/hadoop-yarn
+# RMAppManager imports StringUtils directly. The class must not
+# rely on transitive dependencies for Commons Lang.
+%pom_add_dep commons-lang:commons-lang "$yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager"
 csi="$yarn/hadoop-yarn-csi"
 %pom_remove_plugin io.github.ascopes:protobuf-maven-plugin "$csi"
 %pom_add_dep javax.annotation:javax.annotation-api::provided "$csi"
