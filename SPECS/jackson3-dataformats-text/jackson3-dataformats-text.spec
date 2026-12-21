@@ -42,8 +42,6 @@ Java properties, TOML and YAML. The YAML module uses SnakeYAML Engine.
 %prep
 %autosetup -n jackson-dataformats-text-jackson-dataformats-text-%{version} -p1
 cp -p toml/LICENSE LICENSE.toml
-# SnakeYAML Engine 2.x exports the same API under its versioned JPMS name.
-sed -i 's/requires org.snakeyaml.engine;/requires org.snakeyaml.engine.v2;/' yaml/src/main/java/module-info.java
 # The distribution build does not publish SBOMs or Gradle metadata.
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :gradle-module-metadata-maven-plugin
