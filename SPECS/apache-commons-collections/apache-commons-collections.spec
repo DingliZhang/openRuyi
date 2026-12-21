@@ -39,6 +39,7 @@ org.apache.commons.collections4 namespace.
 
 %prep
 %autosetup -n %{srcname}-%{version}-src
+%pom_remove_plugin :maven-site-plugin
 %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']"
 install -Dpm 0644 LICENSE.txt src/main/resources/META-INF/LICENSE.txt
 install -Dpm 0644 NOTICE.txt src/main/resources/META-INF/NOTICE.txt
