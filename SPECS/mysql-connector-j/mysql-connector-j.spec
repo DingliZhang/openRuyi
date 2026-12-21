@@ -4,15 +4,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           mysql-connector-j
-Version:        8.2.0
+Version:        26.10.0
 Release:        %autorelease
 Summary:        MySQL Connector/J JDBC driver and X DevAPI for Java
 License:        GPL-2.0-only WITH Universal-FOSS-exception-1.0
 URL:            https://github.com/mysql/mysql-connector-j
 VCS:            git:https://github.com/mysql/mysql-connector-j.git
-#!RemoteAsset:  sha256:8c56456c13a32c92f633214de8f54757ae1b222ac5569fe63f7959fa195276ed
+#!RemoteAsset:  sha256:b1e260bae2f7df796a8ea89b2b2c64c5ae60f2590bdd72021308b81d6e113c00
 Source0:        https://codeload.github.com/mysql/mysql-connector-j/tar.gz/refs/tags/%{version}#/mysql-connector-j-%{version}.tar.gz
-#!RemoteAsset:  sha256:b305092aca11064f1426068ebbad5e7a7512d690fecbb07ef3adc7162bcdd270
+#!RemoteAsset:  sha256:f0e237f555e9b6c313a4d9f5a0c070f0fd2301d785f804330477c8884155f888
 Source1:        https://maven.aliyun.com/repository/central/com/mysql/mysql-connector-j/%{version}/mysql-connector-j-%{version}.pom
 BuildArch:      noarch
 
