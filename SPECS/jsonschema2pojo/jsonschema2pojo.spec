@@ -26,7 +26,10 @@ BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(tools.jackson:jackson-bom:pom:)
+BuildRequires:  mvn(tools.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-yaml)
 BuildRequires:  mvn(com.github.javaparser:javaparser-core)
 BuildRequires:  mvn(com.google.code.findbugs:findbugs-annotations)
@@ -57,6 +60,11 @@ for integrating source generation into a build.
 %autosetup -n %{name}-%{name}-%{version} -p1
 
 %pom_xpath_remove "pom:modules/pom:module[not(.='jsonschema2pojo-core' or .='jsonschema2pojo-maven-plugin')]"
+%pom_remove_plugin :central-publishing-maven-plugin
+# Keep the two Jackson imports used by the generator. The remaining BOMs
+# manage the upstream test harness and the Gradle and Groovy modules.
+%pom_xpath_remove "pom:dependency[pom:scope='import' and pom:artifactId!='jackson-bom']"
+%pom_xpath_remove -r "pom:dependency[pom:scope='test']"
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :license-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
