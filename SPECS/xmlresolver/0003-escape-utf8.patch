@@ -1,0 +1,141 @@
+From d715f479d65e67b8d27ebc00e27a96fc039c8797 Mon Sep 17 00:00:00 2001
+From: Norman Walsh <ndw@nwalsh.com>
+Date: Tue, 3 Nov 2026 12:30:27 +0000
+Subject: [PATCH] Make sure that strings are UTF-8 encoded before escaping
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+This PR reworks both the UriUtils.newUri method, which didn’t
+previously do escaping, and the UriUtils.resolve method, which did it
+incorrectly. It seems better that they should be consistent.
+
+One consequence of this changes it that newUri and resolve both
+return file:/path URIs. Previously, newUri returned file:///path
+but resolve returned file:/path.
+
+Upstream: https://codeberg.org/XmlResolver/xmlresolver/commit/d715f479d65e67b8d27ebc00e27a96fc039c8797
+Status: Applied upstream, restricted to production sources.
+---
+diff --git a/src/main/java/org/xmlresolver/utils/URIUtils.java b/src/main/java/org/xmlresolver/utils/URIUtils.java
+index 599cad4..b13b163 100644
+--- a/src/main/java/org/xmlresolver/utils/URIUtils.java
++++ b/src/main/java/org/xmlresolver/utils/URIUtils.java
+@@ -12,6 +12,7 @@ package org.xmlresolver.utils;
+ import java.net.URI;
+ import java.net.URISyntaxException;
+ import java.nio.charset.StandardCharsets;
++import java.util.Locale;
+
+ /** URI utility methods.
+  *
+@@ -42,7 +43,7 @@ public abstract class URIUtils {
+     public static String windowsPathURI(String uri) {
+         String fixSlashes = uri.replaceAll("\\\\", "/");
+         if (fixSlashes.length() >= 2 && fixSlashes.charAt(1) == ':') {
+-            return "file:///" + fixSlashes;
++            return "file:/" + fixSlashes;
+         }
+         return fixSlashes;
+     }
+@@ -67,7 +68,7 @@ public abstract class URIUtils {
+      *
+      * In order that this method should neither raise an exception nor return <code>null</code>,
+      * if the <code>user.dir</code> system property cannot be converted into a URI, the
+-     * file URI "<code>file:///</code>" is returned.
++     * file URI "<code>file:/</code>" is returned.
+      *
+      * @return a file: URI for the current working directory
+      */
+@@ -79,7 +80,7 @@ public abstract class URIUtils {
+         try {
+             return URIUtils.newURI(dir);
+         } catch (URISyntaxException ex) {
+-            return URI.create("file:///"); // ¯\_(ツ)_/¯
++            return URI.create("file:/"); // ¯\_(ツ)_/¯
+         }
+     }
+
+@@ -90,7 +91,10 @@ public abstract class URIUtils {
+      * a file: URI with a consistent number of leading "/". characters.
+      * Any number of leading slashes are interpreted the same way.
+      * (This is slightly at odds with specs, as file:///////path should
+-     * probably be an error. But this method "fixes it" to file:///path.)
++     * probably be an error. But this method "fixes it" to file:/path.)
++     *
++     * Before version 6.1.1, the fix was file:///path, but that's inconsistent
++     * with what you get from URI.resolve(), so it was changed to file:/path.
+      *
+      * Strings that don't begin file: or /, are constructed with new URI() without
+      * preprocessing. This will construct URIs for other schemes if the href
+@@ -107,40 +111,17 @@ public abstract class URIUtils {
+             return null;
+         }
+
+-        // This is a tiny bit complicated because I'm trying to avoid creating additional
+-        // string objects if I don't have to. I wonder if the effort is worth it.
+-        // Since I haven't measured it, "no".
+-        if (href.startsWith("file:")) {
+-            int pos = 5;
+-            while (pos <= href.length() && href.charAt(pos) == '/') {
+-                pos++;
+-            }
+-            if (pos > 5) {
+-                pos--;
+-            } else {
+-                pos = 0;
+-                href = "/" + href.substring(5);
+-            }
+-            if (href.contains("#")) {
+-                int hashpos = href.indexOf('#');
+-                String base = href.substring(pos, hashpos);
+-                String fragid = href.substring(hashpos + 1);
+-                return new URI("file", "", base, fragid);
+-            } else {
+-                return new URI("file", "", href.substring(pos), null);
+-            }
+-        } else if (href.startsWith("/")) {
+-            if (href.contains("#")) {
+-                int hashpos = href.indexOf('#');
+-                String base = href.substring(0, hashpos);
+-                String fragid = href.substring(hashpos + 1);
+-                return new URI("file", "", base, fragid);
+-            } else {
+-                return new URI("file", "", href, null);
+-            }
+-        } else {
+-            return new URI(href);
++        if (href.toLowerCase(Locale.ROOT).startsWith("file:")) {
++            String relpath = href.substring("file:".length()).replaceAll("^/+", "");
++            return new URI("file:/" + normalizeURI(relpath));
++        }
++
++        if (href.startsWith("/")) {
++            String relpath = href.replaceAll("^/+", "");
++            return new URI("file:/" + normalizeURI(relpath));
+         }
++
++        return new URI(normalizeURI(href));
+     }
+
+     /**
+@@ -164,17 +145,8 @@ public abstract class URIUtils {
+             }
+         }
+
+-        // Escape URI characters...
+-        StringBuilder sb = new StringBuilder();
+-        for (int idx = 0; idx < uri.length(); idx++) {
+-            char ch = uri.charAt(idx);
+-            if (ch <= ' ' || ch >= '~') {
+-                sb.append(String.format("%%%02X", (int) ch));
+-            } else {
+-                sb.append(ch);
+-            }
+-        }
+-        uri = windowsPathURI(sb.toString());
++        // Escape URI characters...after encoding them as UTF-8
++        uri = windowsPathURI(normalizeURI(uri));
+
+         URI resolved = URI.create(uri);
+         if (resolved.isAbsolute()) {
