@@ -7,17 +7,18 @@
 %bcond integration_tests 0
 
 Name:           sisu-maven-plugin
-Version:        1.0.0
+Version:        1.1.2
 Release:        %autorelease
 Summary:        Maven plugin for indexing Sisu components
 License:        EPL-2.0
 URL:            https://eclipse.dev/sisu/
 VCS:            git:https://github.com/eclipse-sisu/sisu-project.git
-#!RemoteAsset:  sha256:1a24445d175e58327a3fcec70828684c2de87cf3fc0ef51cf60168cf9d31c523
+#!RemoteAsset:  sha256:cd0faf165f6b5fcbd7b7c4d91fa4d9da53a7e7075a96a279ecc688896357bdce
 Source0:        https://codeload.github.com/eclipse-sisu/sisu-project/tar.gz/refs/tags/releases/%{version}#/sisu-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -f
 BuildOption(build):  org.eclipse.sisu.mojos/pom.xml
