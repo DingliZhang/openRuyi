@@ -5,14 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jmdns
-Version:        3.6.1
+Version:        3.6.5
 Release:        %autorelease
 Summary:        Multicast DNS service discovery for Java
 License:        Apache-2.0
 URL:            https://jmdns.org/
 VCS:            git:https://github.com/jmdns/jmdns.git
-#!RemoteAsset:  sha256:93dc62f674ce280b09694da0de81ee982c769f77af62d512b50085c3347b125c
-Source0:        https://codeload.github.com/jmdns/jmdns/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:d8e7b6d6e6c1a9ebd000624afe01a56b9dc46751b63fee3d4fc016988af28f80
+Source0:        https://codeload.github.com/jmdns/jmdns/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 # Multicast tests rely on network interfaces and thread scheduling.
