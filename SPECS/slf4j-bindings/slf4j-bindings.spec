@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           slf4j-bindings
-Version:        2.0.17
+Version:        2.0.20
 Release:        %autorelease
 Summary:        SLF4J 2 provider for reload4j
 License:        MIT
 URL:            https://www.slf4j.org/
 VCS:            git:https://github.com/qos-ch/slf4j.git
-#!RemoteAsset:  sha256:5df6cd5ba67fe4d874e6b6a10b67431efc8c56442a4dfda0a4c814fe007cc2a9
+#!RemoteAsset:  sha256:843a728aace3c454e08bb1574c470a06551256e6f0389ced7bc520740d9667e9
 Source0:        https://codeload.github.com/qos-ch/slf4j/tar.gz/refs/tags/v_%{version}#/slf4j-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -38,6 +38,7 @@ service provider interface.
 %prep
 %autosetup -n slf4j-v_%{version}
 find . -name '*.jar' -delete
+%pom_remove_plugin :central-publishing-maven-plugin
 %pom_xpath_remove pom:extensions parent
 %pom_remove_plugin :maven-source-plugin parent
 %pom_xpath_remove "pom:dependency[pom:scope='test']" parent
