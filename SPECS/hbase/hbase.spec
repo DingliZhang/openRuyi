@@ -317,7 +317,9 @@ done
 install -d target/hbase-distribution %{buildroot}%{hbase_home} \
     %{buildroot}%{_sysconfdir}/hbase %{buildroot}%{_bindir}
 tar -xf hbase-assembly/target/hbase-%{version}-bin.tar.gz --strip-components=1 -C target/hbase-distribution
-cp -a target/hbase-distribution/{bin,lib} %{buildroot}%{hbase_home}/
+# Since HBASE-28921 the server JAR excludes the web applications.
+# The launcher loads them from the root of the binary distribution.
+cp -a target/hbase-distribution/{bin,lib,hbase-webapps} %{buildroot}%{hbase_home}/
 cp -a target/hbase-distribution/conf/. %{buildroot}%{_sysconfdir}/hbase/
 ln -rs %{buildroot}%{_sysconfdir}/hbase %{buildroot}%{hbase_home}/conf
 find %{buildroot}%{hbase_home} %{buildroot}%{_sysconfdir}/hbase \
