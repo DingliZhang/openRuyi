@@ -4,22 +4,22 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global dependency_version 0.3.2
+%global dependency_version 0.3.4
 
 Name:           coursier-interface
-Version:        1.0.28
+Version:        1.0.31
 Release:        %autorelease
 Summary:        Java interface to the Coursier dependency resolver
 License:        Apache-2.0
-URL:            https://github.com/coursier/interface
-VCS:            git:https://github.com/coursier/interface.git
-#!RemoteAsset:  sha256:dfaf6840a676813ee23e3cd61928d9ce8c34bdb347752098b86f7479f7331d69
-Source0:        https://codeload.github.com/coursier/interface/tar.gz/refs/tags/v%{version}#/coursier-interface-%{version}.tar.gz
-#!RemoteAsset:  sha256:1d3a10f9bc1728b822d331975545120491e26840deaeae837da9656a4e12bcdd
+URL:            https://github.com/coursier/coursier
+VCS:            git:https://github.com/coursier/coursier.git
+#!RemoteAsset:  sha256:7e92b3bf58415ed38b44da14045952ebf4b0f12b82222873604d1a25344ca393
+Source0:        https://codeload.github.com/coursier/coursier/tar.gz/refs/tags/interface-v%{version}#/coursier-interface-%{version}.tar.gz
+#!RemoteAsset:  sha256:028c8653bd5d37d7c31e9b7954cd0482f788f1113fecfd343762aa4ce7be26ec
 Source1:        https://maven.aliyun.com/repository/central/io/get-coursier/interface/%{version}/interface-%{version}.pom
-#!RemoteAsset:  sha256:83f8a7a5d91ded921afc396850135e4ff405e6e83bd8ae23642c1d3da636fb6c
+#!RemoteAsset:  sha256:223875db824881e10540cd6c4d2bfc268359924389519b2b223da6a3d62e9b53
 Source2:        https://codeload.github.com/coursier/dependency/tar.gz/refs/tags/v%{dependency_version}#/scala-coursier-dependency-%{dependency_version}.tar.gz
-#!RemoteAsset:  sha256:7ca2f11c886f26b780ba32cb09cf5b584d7ee59f1d905fabfc70af7262e2e04e
+#!RemoteAsset:  sha256:582bafae309882a9bc73518a3612f050ec37da0779407e91f41e0a2d3cd761d4
 Source3:        https://maven.aliyun.com/repository/central/io/get-coursier/dependency-interface_2.13/%{dependency_version}/dependency-interface_2.13-%{dependency_version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
@@ -45,7 +45,8 @@ manages JVM installations. The companion adapter converts parsed Scala
 dependency coordinates to the Java API.
 
 %prep
-%autosetup -n interface-%{version}
+%autosetup -n coursier-interface-v%{version}
+mv modules/interface .
 cp -p %{SOURCE1} interface/pom.xml
 
 # Coursier depends on the core parser, while its Java adapter depends on
@@ -53,7 +54,7 @@ cp -p %{SOURCE1} interface/pom.xml
 tar -xf %{SOURCE2} dependency-%{dependency_version}/{dependency-interface/src/main,LICENSE,README.md}
 mv dependency-%{dependency_version}/dependency-interface .
 cp -p %{SOURCE3} dependency-interface/pom.xml
-cp -p dependency-%{dependency_version}/LICENSE LICENSE
+cp -p dependency-%{dependency_version}/LICENSE LICENSE-dependency
 cp -p dependency-%{dependency_version}/README.md README-dependency.md
 
 cat > pom.xml <<'EOF'
@@ -94,7 +95,7 @@ done
 
 %files -f .mfiles
 %doc README.md README-dependency.md
-%license LICENSE
+%license LICENSE LICENSE-dependency
 
 %changelog
 %autochangelog
