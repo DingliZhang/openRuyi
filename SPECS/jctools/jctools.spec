@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jctools
-Version:        4.0.6
+Version:        4.0.7
 Release:        %autorelease
 Summary:        Concurrent data structures and queues for Java
 License:        Apache-2.0
 URL:            https://jctools.github.io/JCTools/
 VCS:            git:https://github.com/JCTools/JCTools.git
-#!RemoteAsset:  sha256:31060971855356a855c2848d7d4c5f6a70fc2a437038a42febb43c27b1030051
+#!RemoteAsset:  sha256:1471e76403d4c167dc4051ce294c0c2e25546fccd821f75ecc18a2a725ff1057
 Source0:        https://codeload.github.com/JCTools/JCTools/tar.gz/refs/tags/v%{version}#/JCTools-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
