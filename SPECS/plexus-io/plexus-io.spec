@@ -8,12 +8,12 @@
 %bcond bootstrap 1
 
 Name:           plexus-io
-Version:        3.5.0
+Version:        3.8.3
 Release:        %autorelease
 Summary:        Resource I/O library for Plexus
 License:        Apache-2.0
 URL:            https://github.com/codehaus-plexus/plexus-io
-#!RemoteAsset:  sha256:f4e41de4397a05bbda69ff0d027edecc456e9f7dbc3d3bc7cd378f2ac0d6976d
+#!RemoteAsset:  sha256:792b00be6b906f3eba08146eea4abdd5f2e8e80603723a481b294891e5e41def
 Source0:        https://github.com/codehaus-plexus/plexus-io/archive/refs/tags/plexus-io-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
@@ -46,7 +46,7 @@ Provides resource collections and stream utilities for Plexus.
 cp -p %{SOURCE1} .
 
 %build
-%mvn_build -j
+%mvn_build -j -f
 
 %install
 %mvn_install
