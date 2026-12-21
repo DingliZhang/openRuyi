@@ -39,6 +39,9 @@ org.apache.commons.collections4 namespace.
 
 %prep
 %autosetup -n %{srcname}-%{version}-src
+# The upstream JAR already declares org.apache.commons.collections4.
+%pom_add_plugin org.moditect:moditect-maven-plugin . '
+  <executions><execution><id>add-module-infos</id><phase>none</phase></execution></executions>'
 %pom_remove_plugin :maven-site-plugin
 %pom_add_plugin org.cyclonedx:cyclonedx-maven-plugin . '
   <executions><execution><id>build-sbom-cyclonedx</id><phase>none</phase></execution></executions>'
