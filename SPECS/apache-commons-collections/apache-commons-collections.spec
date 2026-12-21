@@ -7,13 +7,13 @@
 %global srcname commons-collections4
 
 Name:           apache-commons-collections
-Version:        4.4
+Version:        4.6.0
 Release:        %autorelease
 Summary:        Apache Commons Collections 4
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-collections/
 VCS:            git:https://github.com/apache/commons-collections.git
-#!RemoteAsset:  sha256:2af935fa71a47c3bcd43ae8fb49526ca2035ae027bfeb758d16fee2d8b010a60
+#!RemoteAsset:  sha256:d17c300a83dce3033ad6e75bed12f9f6397374e72422a4fa09e244ecd593640f
 Source0:        https://archive.apache.org/dist/commons/collections/source/%{srcname}-%{version}-src.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -27,7 +27,8 @@ BuildOption(build):  -DbuildNumber.skip=true
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
-BuildRequires:  mvn(org.apache.commons:commons-parent:pom:48)
+BuildRequires:  mvn(commons-codec:commons-codec)
+BuildRequires:  mvn(org.apache.commons:commons-parent:pom:)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
@@ -76,7 +77,7 @@ Bundle-Vendor: The Apache Software Foundation
 Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
 Bundle-DocURL: https://commons.apache.org/proper/commons-collections/
 Export-Package: org.apache.commons.collections4.*;version="%{version}"
-Import-Package: org.w3c.dom
+Import-Package: org.apache.commons.codec.*;resolution:=optional,org.w3c.dom
 -nouses: true
 -reproducible: true
 EOF
