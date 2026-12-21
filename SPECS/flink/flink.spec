@@ -138,7 +138,7 @@ BuildRequires:  mvn(org.apache.flink:flink-shaded-jsonpath)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-netty)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-netty-tcnative-dynamic)
 BuildRequires:  mvn(org.apache.flink:flink-shaded-swagger)
-BuildRequires:  mvn(org.apache.flink:flink-shaded-zookeeper-3:3.7.2-22.0)
+BuildRequires:  mvn(org.apache.flink:flink-shaded-zookeeper-3)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-aliyun)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-aws)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-azure)
@@ -173,6 +173,7 @@ BuildRequires:  mvn(org.apache.parquet:parquet-protobuf)
 BuildRequires:  mvn(org.apache.pekko:pekko-actor_2.12)
 BuildRequires:  mvn(org.apache.pekko:pekko-remote_2.12)
 BuildRequires:  mvn(org.apache.pekko:pekko-slf4j_2.12)
+BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
 BuildRequires:  mvn(org.apache:apache:pom:35)
 BuildRequires:  mvn(org.checkerframework:checker-qual)
 BuildRequires:  mvn(org.codehaus.jackson:jackson-mapper-asl)
@@ -267,6 +268,9 @@ scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:sc
 %pom_xpath_set 'pom:properties/pom:scala.version' "$scala_version"
 antlr4_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.antlr:antlr4-runtime)')"
 %pom_xpath_set 'pom:properties/pom:antlr4.version' "$antlr4_version" flink-table/flink-table-code-splitter
+# Keep the relocated ZooKeeper client in sync with flink-shaded.
+zk_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.zookeeper:zookeeper)')"
+%pom_xpath_set 'pom:properties/pom:zookeeper.version' "$zk_version"
 hadoop_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.hadoop:hadoop-common)')"
 %pom_xpath_set 'pom:properties/pom:flink.hadoop.version' "$hadoop_version"
 %pom_xpath_set 'pom:properties/pom:fs.hadoopshaded.version' "$hadoop_version" flink-filesystems
