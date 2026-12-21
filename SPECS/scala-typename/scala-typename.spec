@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-typename
-Version:        1.1.0
+Version:        1.1.2
 Release:        %autorelease
 Summary:        Compile-time type names for Scala
 License:        MIT
 URL:            https://github.com/tpolecat/typename
 VCS:            git:https://github.com/tpolecat/typename.git
-#!RemoteAsset:  sha256:5121dfd574ba5a7d4d55d6b366c3a698cd1243dd9240031042593c31938d05fc
+#!RemoteAsset:  sha256:083242fe1c2dbf0f6c90b70f8a364d3fb402c752fcac3c9d4b95cabdc2ec698d
 Source0:        https://codeload.github.com/tpolecat/typename/tar.gz/refs/tags/v%{version}#/scala-typename-%{version}.tar.gz
-#!RemoteAsset:  sha256:5607d7dc0946c2e118ff939839574253cad556fb79d3d172ad174f07c8ba933b
+#!RemoteAsset:  sha256:1d6f4366a04ffe6a8dbfc2e529ccf84a5cc4e213aaf66c5d0ddde82691cbcd60
 Source1:        https://maven.aliyun.com/repository/central/org/tpolecat/typename_2.13/%{version}/typename_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
