@@ -35,6 +35,7 @@ with configurable timeouts, conditions and polling strategies.
 
 %prep
 %autosetup -n awaitility-awaitility-%{version}
+%pom_remove_plugin :nexus-staging-maven-plugin
 %pom_remove_plugin :animal-sniffer-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 
