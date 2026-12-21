@@ -54,7 +54,7 @@ compiler=(java -Xmx3g -XX:ActiveProcessorCount=4 -cp "$base/kotlinc/lib/*"
 %else
 compiler=(kotlinc)
 %endif
-compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.2)
+compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.2 -jvm-default=no-compatibility)
 classpath=$(xmvn-resolve -c org.jetbrains.kotlin:kotlin-stdlib org.jetbrains.kotlin:kotlin-reflect org.jetbrains:annotations)
 pushd kotlinpoet
 find src/commonMain/kotlin -name '*.kt' | sort > common.sources
