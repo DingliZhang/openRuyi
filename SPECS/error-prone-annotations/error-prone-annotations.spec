@@ -31,6 +31,7 @@ Annotations that help Error Prone identify and report misuse of Java APIs.
 %prep
 %autosetup -n error-prone-%{version}
 %pom_remove_plugin :maven-enforcer-plugin
+%pom_remove_plugin -r :central-publishing-maven-plugin
 %pom_remove_plugin :maven-toolchains-plugin
 # Surefire uses the build JDK directly on the distribution toolchain.
 %pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:configuration/pom:jdkToolchain"
