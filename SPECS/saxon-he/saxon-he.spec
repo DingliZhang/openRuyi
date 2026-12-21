@@ -30,6 +30,7 @@ BuildRequires:  mvn(jline:jline)
 BuildRequires:  mvn(org.dom4j:dom4j)
 BuildRequires:  mvn(org.jdom:jdom2)
 BuildRequires:  mvn(org.xmlresolver:xmlresolver)
+BuildRequires:  mvn(org.xmlresolver:xmlresolver::data:)
 BuildRequires:  mvn(xom:xom)
 %if %{with axiom}
 BuildRequires:  mvn(org.apache.ws.commons.axiom:axiom-api)
