@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           json-path
-Version:        2.10.0
+Version:        3.0.0
 Release:        %autorelease
 Summary:        Java library for querying and modifying JSON documents
 License:        Apache-2.0
 URL:            https://github.com/json-path/JsonPath
 VCS:            git:https://github.com/json-path/JsonPath.git
-#!RemoteAsset:  sha256:b667bfab46178cd5363ce033d6293581b732d7e2346123e62a9a1534b65bd8d4
+#!RemoteAsset:  sha256:1b8401ff9e13c83e9bf6f8a6a26ba7211ca195646bed5f78c5380a9982c275b9
 Source0:        https://codeload.github.com/json-path/JsonPath/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:68caa1e4610b9657ca9a3cb8ee6a6f92be3223197dfa1aa4f2a98c2f4f5f04e5
+#!RemoteAsset:  sha256:ba006b2ac64ab3dcde8a61d9b0a4f1e1371d4f85a54b715accf9b0ad360fc6bc
 Source1:        https://maven.aliyun.com/repository/central/com/jayway/jsonpath/%{name}/%{version}/%{name}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
@@ -31,13 +31,14 @@ BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(jakarta.json:jakarta.json-api)
 BuildRequires:  mvn(jakarta.json.bind:jakarta.json.bind-api)
 BuildRequires:  mvn(net.minidev:json-smart)
+BuildRequires:  mvn(tools.jackson.core:jackson-databind)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.jettison:jettison)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
 JsonPath selects and updates data in JSON documents using path expressions.
-It uses JSON Smart by default and includes adapters for Jackson, Gson,
+It uses JSON Smart by default and includes adapters for Jackson 2 and 3, Gson,
 Jakarta JSON and Jettison.
 
 %prep
@@ -51,6 +52,7 @@ cp -p %{SOURCE1} pom.xml
 %pom_change_dep :slf4j-api org.slf4j:slf4j-api:any:compile
 # Keep the optional providers on the compile class path only.
 %pom_add_dep com.fasterxml.jackson.core:jackson-databind::provided
+%pom_add_dep tools.jackson.core:jackson-databind::provided
 %pom_add_dep com.google.code.gson:gson::provided
 %pom_add_dep jakarta.json:jakarta.json-api::provided
 %pom_add_dep jakarta.json.bind:jakarta.json.bind-api::provided
@@ -76,6 +78,7 @@ rm "$spi"/mapper/{JsonOrg,Tapestry}MappingProvider.java
         <Import-Package>
           com.google.gson.*;resolution:=optional,
           com.fasterxml.jackson.*;resolution:=optional,
+          tools.jackson.*;resolution:=optional,
           org.codehaus.jettison.*;resolution:=optional,
           jakarta.json.*;resolution:=optional,*
         </Import-Package>
