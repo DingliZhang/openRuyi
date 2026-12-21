@@ -9,16 +9,17 @@
 %global guava_version 33.4.8-jre
 
 Name:           flink-shaded
-Version:        21.0
+Version:        22.0
 Release:        %autorelease
 Summary:        Relocated Java dependencies for Apache Flink
 License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT
 URL:            https://flink.apache.org/
 VCS:            git:https://github.com/apache/flink-shaded.git
-#!RemoteAsset:  sha256:5ebc3a720cdcdf63ffb8d11c729ca11a1b2b3d1c6abd2297f7128646c2795941
+#!RemoteAsset:  sha256:b6c7a64b794728a681f2a4592db29d6a62834cb4c0c6c5eff2f0aea2b198f561
 Source0:        https://codeload.github.com/apache/%{name}/tar.gz/refs/tags/release-%{version}#/%{name}-%{version}.tar.gz
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -DskipTests
 
