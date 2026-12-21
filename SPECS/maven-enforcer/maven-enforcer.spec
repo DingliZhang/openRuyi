@@ -5,17 +5,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           maven-enforcer
-Version:        3.6.3
+Version:        3.7.0
 Release:        %autorelease
 Summary:        Build environment and dependency rules for Apache Maven
 License:        Apache-2.0
 URL:            https://maven.apache.org/enforcer/
 VCS:            git:https://github.com/apache/maven-enforcer.git
-#!RemoteAsset:  sha256:0fd5ca70285deb3a0cb825cf4ab85228a55e2feda09376f951a12880165b0ad9
+#!RemoteAsset:  sha256:e773a5791b33dd695232898396f7798e255ce89171aabb2accad01808df8ffb5
 Source0:        https://codeload.github.com/apache/%{name}/tar.gz/refs/tags/enforcer-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
