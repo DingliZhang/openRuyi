@@ -60,6 +60,7 @@ thrift_version="$(rpm -q --qf '%%{VERSION}' thrift-java)"
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" . parquet-thrift
 %pom_remove_plugin :maven-enforcer-plugin parquet-thrift
 %pom_remove_plugin :thrift-maven-plugin parquet-thrift
+%pom_remove_plugin :build-helper-maven-plugin parquet-thrift
 %pom_remove_plugin :maven-shade-plugin parquet-thrift
 
 %files -f .mfiles
