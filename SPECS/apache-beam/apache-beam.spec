@@ -76,6 +76,7 @@ BuildRequires:  mvn(io.grpc:grpc-netty)
 BuildRequires:  mvn(io.grpc:grpc-protobuf)
 BuildRequires:  mvn(io.grpc:grpc-stub)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-bom:pom:)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-context)
 BuildRequires:  mvn(io.netty:netty-tcnative-classes)
 BuildRequires:  mvn(io.netty:netty-tcnative::linux-%{_target_cpu}:)
@@ -281,6 +282,8 @@ done
 %pom_add_dep org.apache.beam:beam-model-pipeline:%{version} model/{fn-execution,job-management}
 
 sdk=sdks/java/core
+# The SDK imports only opentelemetry-api and opentelemetry-context.
+%pom_change_dep io.opentelemetry:opentelemetry-bom-alpha :opentelemetry-bom:any "$sdk"
 # The distro's Aircompressor uses the Hadoop API from hadoop-common.
 %pom_change_dep :hadoop-apache2 org.apache.hadoop:hadoop-common:any:provided "$sdk"
 %pom_add_dep org.antlr:antlr4-runtime "$sdk"
