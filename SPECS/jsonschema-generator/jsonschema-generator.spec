@@ -47,6 +47,8 @@ annotations.
 # Moditect tool on the packaged JARs.
 for module in jsonschema-{generator,module-jackson,module-swagger-2}; do
     %pom_remove_plugin :maven-checkstyle-plugin "$module"
+    %pom_remove_plugin :maven-source-plugin "$module"
+    %pom_remove_plugin :maven-javadoc-plugin "$module"
     %pom_remove_plugin :moditect-maven-plugin "$module"
     %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin "$module" '
         <configuration>
