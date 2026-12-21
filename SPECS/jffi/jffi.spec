@@ -28,7 +28,7 @@ BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
+BuildRequires:  mvn(com.github.jnr:jnr-parent:pom:)
 
 Requires:       libffi%{?_isa}
 
@@ -52,9 +52,6 @@ rm -rf archive lib
     </testResource>
   </testResources>'
 
-# Reuse the OSGi host manifest for the plain JAR paired with the fragment.
-%pom_xpath_inject '//pom:execution[pom:id="default-jar"]/pom:configuration/pom:archive' '
-    <manifestFile>${project.build.directory}/META-INF-complete/MANIFEST.MF</manifestFile>'
 %mvn_package :jffi:jar:native: __default
 
 %build -p
