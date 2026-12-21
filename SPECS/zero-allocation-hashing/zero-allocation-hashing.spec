@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           zero-allocation-hashing
-Version:        0.16
+Version:        2026.1
 Release:        %autorelease
 Summary:        Hash functions for Java primitives, strings, arrays and buffers
 License:        Apache-2.0
 URL:            https://github.com/OpenHFT/Zero-Allocation-Hashing
 VCS:            git:https://github.com/OpenHFT/Zero-Allocation-Hashing.git
-#!RemoteAsset:  sha256:87091da903e0cf8a27d5141eb65d2963a37401932a21b38f235d3a36e90157f3
+#!RemoteAsset:  sha256:d38c24ce29f81e438f5bb6df1643a2b89b37df4adffc85446fcefbc588789da3
 Source0:        https://codeload.github.com/OpenHFT/Zero-Allocation-Hashing/tar.gz/refs/tags/%{name}-%{version}#/Zero-Allocation-Hashing-%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -20,6 +20,7 @@ BuildSystem:    maven
 Patch0:         2000-direct-buffers.patch
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dproject.target.release=8
 
