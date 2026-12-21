@@ -288,6 +288,12 @@ sed -i -e 's|^  echo revision=.*|  echo revision=98bc0212c94705434471627068f41e3
 # Only the default download profile needs the OS detection extension.
 sed -i '/^-Dnisse.compat.osDetector$/d' .mvn/maven.config
 %pom_xpath_remove "pom:profiles/pom:profile[pom:id='default-protoc']" sql/connect/common
+# The new UDF worker modules do not use Spark's user-defined-protoc profile.
+%pom_remove_plugin :nisse-plugin3 udf/worker/{proto,grpc}
+%pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']/pom:configuration/pom:protocArtifact" \
+    '<protocExecutable>${spark.protoc.executable.path}</protocExecutable>' udf/worker/{proto,grpc}
+%pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']/pom:configuration/pom:pluginArtifact" \
+    '<pluginExecutable>${connect.plugin.executable.path}</pluginExecutable>' udf/worker/grpc
 
 # Hive calls OrcProto methods with com.google.protobuf types. Use the
 # same system ORC classes for Spark SQL and Hive on the shared classpath.
