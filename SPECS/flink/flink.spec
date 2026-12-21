@@ -30,6 +30,8 @@ Source3:        https://codeload.github.com/apache/calcite/tar.gz/refs/tags/calc
 Patch2000:      2000-flink-calcite-decimal.patch
 # Preserve FLINK-39945 and the UUID value changes from CALCITE-7716.
 Patch2001:      2001-rebase-planner-overrides-on-calcite-1.42.patch
+# Keep the planner loader compatible with Calcite subquery rules.
+Patch2002:      2002-align-subquery-rules-with-calcite-1.42.patch
 BuildSystem:    maven
 
 BuildOption(build):  -j
@@ -228,10 +230,10 @@ The browser dashboard is omitted.
 
 %prep
 %autosetup -n flink-%{version} -N -a 2
-# Only these four classes shadow Calcite in the isolated planner loader.
+# Rebase the planner overrides used by the system Calcite builtins and rules.
 tar -xf %{SOURCE3} --strip-components=4 \
     -C flink-table/flink-table-planner/src/main \
-    calcite-calcite-%{calcite_version}/core/src/main/java/org/apache/calcite/{util/BuiltInMethod,runtime/SqlFunctions,rex/RexBuilder,rex/RexLiteral}.java
+    calcite-calcite-%{calcite_version}/core/src/main/java/org/apache/calcite/{util/BuiltInMethod,runtime/SqlFunctions,rex/RexBuilder,rex/RexLiteral,rel/rules/SubQueryRemoveRule}.java
 %autopatch -p1
 # Scala 2.12 reads these Java signatures before javac. It cannot parse
 # explicit receivers or nullness annotations on arrays and qualified types.
