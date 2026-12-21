@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           invokebinder
-Version:        1.12
+Version:        1.16
 Release:        %autorelease
 Summary:        Java method handle composition library
 License:        Apache-2.0
 URL:            https://github.com/headius/invokebinder
 VCS:            git:https://github.com/headius/invokebinder.git
-#!RemoteAsset:  sha256:91eeee5a3b765fad4b4a2f4c0e79601567bf97f65f8ff5010665afa2487da820
+#!RemoteAsset:  sha256:bb26fe796d457ed8f4c2531618483a78f208a4c952f14a2ca7c35a7482d9181a
 Source0:        https://codeload.github.com/headius/invokebinder/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
