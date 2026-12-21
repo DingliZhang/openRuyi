@@ -1,6 +1,6 @@
-From 066552c150b29d4acc2ec8abd4f7ae04c2c2b799 Mon Sep 17 00:00:00 2001
+From 9d73d5cb5eea90af467232b14304b1c6a7748930 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Tue, 22 Dec 2026 03:53:34 +0800
+Date: Tue, 22 Dec 2026 04:02:07 +0800
 Subject: [PATCH] Support both legacy and current TestNG configuration APIs
 
 Upstream: https://github.com/apache/maven-surefire/tree/surefire-3.5.6/surefire-providers/surefire-testng
@@ -33,7 +33,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
      @Override
 --- a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/TestNGMapConfigurator.java
 +++ b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/TestNGMapConfigurator.java
-@@ -29,6 +29,8 @@
+@@ -29,16 +29,14 @@
 
  import static org.apache.maven.surefire.api.booter.ProviderParameterNames.PARALLEL_PROP;
  import static org.apache.maven.surefire.api.booter.ProviderParameterNames.THREADCOUNT_PROP;
@@ -42,7 +42,19 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
  import static org.apache.maven.surefire.testng.conf.AbstractDirectConfigurator.loadListenerClasses;
 
  /**
-@@ -71,7 +73,7 @@
+  * TestNG configurator for 5.3+ versions. TestNG exposes a {@link org.testng.TestNG#configure(java.util.Map)} method.
+- * All supported TestNG options are passed in String format, except
+- * {@link org.testng.TestNGCommandLineArgs#LISTENER_COMMAND_OPT} which is {@link java.util.List List&gt;Class&lt;},
+- * {@link org.testng.TestNGCommandLineArgs#JUNIT_DEF_OPT} which is a {@link Boolean},
+- * {@link org.testng.TestNGCommandLineArgs#SKIP_FAILED_INVOCATION_COUNT_OPT} which is a {@link Boolean},
+- * {@link org.testng.TestNGCommandLineArgs#OBJECT_FACTORY_COMMAND_OPT} which is a {@link Class},
+- * {@link org.testng.TestNGCommandLineArgs#REPORTERS_LIST} which is a {@link java.util.List List&gt;ReporterConfig&lt;}.
++ * Most options are strings. Listener classes, boolean options, object factory classes
++ * and reporter configurations are converted to the types expected by TestNG.
+  * <br>
+  * Test classes and/or suite files are not passed along as options parameters, but configured separately.
+  *
+@@ -71,7 +69,7 @@
      protected void configureParallel(XmlSuite suite, Map<String, String> options) throws TestSetFailedException {
          String parallel = options.get(PARALLEL_PROP);
          if (parallel != null) {
@@ -51,7 +63,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
          }
      }
 
-@@ -127,7 +129,10 @@
+@@ -127,7 +125,10 @@
      // ReporterConfig only became available in later versions of TestNG
      protected Object convertReporterConfig(Object val) {
          try {
