@@ -17,17 +17,20 @@ BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
-BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
 
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-cpu)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-expression)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-net)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-os)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-ref)
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-bom:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging-annotations)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging-processor)
 BuildRequires:  mvn(org.jboss:jboss-parent:pom:)
-BuildRequires:  mvn(org.jboss:jdk-misc)
 
 %description
 WildFly Common provides utility classes for networking, concurrency,
@@ -35,34 +38,14 @@ platform information, encoding and resource management.
 
 %prep
 %autosetup
-# Native image substitutions are only used by the GraalVM image builder.
-find src/main -name Substitutions.java -delete
-%pom_remove_dep org.graalvm.sdk:graal-sdk
-%pom_remove_dep com.oracle.substratevm:svm
+# Only used by the upstream Javadoc task.
 %pom_remove_dep javax.annotation:javax.annotation-api
 %pom_remove_plugin :maven-javadoc-plugin
-# Assert and the reference reaper initialize JBoss message bundles at runtime.
-%pom_xpath_remove "pom:dependency[pom:artifactId='jboss-logging']/pom:optional"
-# The Java 8 implementation uses sun.misc.Unsafe.
-%pom_add_dep org.jboss:jdk-misc:any:provided
-# Select the logging processor explicitly on JDK 23 and later.
+%pom_remove_plugin :module-info
 %pom_add_plugin :maven-compiler-plugin . '
-  <configuration><annotationProcessors>
+  <configuration><release>11</release><annotationProcessors>
     <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
   </annotationProcessors></configuration>'
-%pom_add_plugin :maven-jar-plugin . '
-  <configuration><archive>
-    <manifestFile>target/classes/META-INF/MANIFEST.MF</manifestFile>
-    <manifestEntries><Multi-Release>true</Multi-Release></manifestEntries>
-  </archive></configuration>'
-
-%build -a
-# Current JBoss Parent only discovers versioned source trees from Java 12.
-for release in 9 11; do
-    find "src/main/java$release" -name '*.java' | sort > sources.list
-    javac --release "$release" -cp target/classes -d "target/java$release" @sources.list
-    jar --update --file target/%{name}-%{version}.jar --release "$release" -C "target/java$release" .
-done
 
 %files -f .mfiles
 %license LICENSE
