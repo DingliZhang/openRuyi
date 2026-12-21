@@ -40,6 +40,7 @@ rm -r src/main/resources/org/fusesource/jansi/internal/native
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :moditect-maven-plugin
 %pom_remove_plugin :exec-maven-plugin
+%pom_remove_plugin :spotless-maven-plugin
 %pom_remove_plugin :maven-gpg-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 
