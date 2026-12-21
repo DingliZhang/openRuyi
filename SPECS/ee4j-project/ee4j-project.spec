@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ee4j-project
-Version:        1.0.8
+Version:        2.0.6
 Release:        %autorelease
 Summary:        Eclipse EE4J parent POMs
 License:        EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0
 URL:            https://projects.eclipse.org/projects/ee4j
 VCS:            git:https://github.com/eclipse-ee4j/ee4j.git
-#!RemoteAsset:  sha256:f22e799f428f957084e956347fbb096747b7bb70764729ed6150f8cd2bef1ac9
+#!RemoteAsset:  sha256:1b8359407a3fcbff4338803504a7e3fd7a6875578fd0dea309a519194798baec
 Source0:        https://codeload.github.com/eclipse-ee4j/ee4j/tar.gz/refs/tags/%{version}#/ee4j-%{version}.tar.gz
 # Messaging and HK2 use the published 1.0.5 POM. Its deploy configuration
 # differs from the repository tag.
@@ -23,8 +23,9 @@ Source6:        https://raw.githubusercontent.com/eclipse-ee4j/ee4j/1.0.6/parent
 # Activation 2 and XML Binding 4 have different parent plugin management.
 #!RemoteAsset:  sha256:825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17
 Source9:        https://raw.githubusercontent.com/eclipse-ee4j/ee4j/1.0.9/parent/pom.xml#/ee4j-1.0.9.pom
-#!RemoteAsset:  sha256:eb47739b93270674c159a344e3d0066e6028133fcec0c58fb5924a39cf2d5707
-Source10:       https://raw.githubusercontent.com/eclipse-ee4j/ee4j/2.0.6/parent/pom.xml#/ee4j-2.0.6.pom
+# JAX-WS 2 still inherits the EE4J 1.0.8 plugin configuration.
+#!RemoteAsset:  sha256:0d0c7b6e54a35eaf6c246e107eb1a8c7ac8ff0a0b84c489b07a357713adf674b
+Source8:        https://raw.githubusercontent.com/eclipse-ee4j/ee4j/1.0.8/parent/pom.xml#/ee4j-1.0.8.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -42,9 +43,9 @@ projects including Jakarta Messaging and XML Binding.
 %mvn_compat_version org.eclipse.ee4j:project:pom:1.0.5 1.0.5
 %mvn_compat_version org.eclipse.ee4j:project:pom:1.0.6 1.0.6
 %mvn_compat_version org.eclipse.ee4j:project:pom:1.0.9 1.0.9
-%mvn_compat_version org.eclipse.ee4j:project:pom:2.0.6 2.0.6
+%mvn_compat_version org.eclipse.ee4j:project:pom:1.0.8 1.0.8
 %mvn_artifact -Dtype=pom %{SOURCE9}
-%mvn_artifact -Dtype=pom %{SOURCE10}
+%mvn_artifact -Dtype=pom %{SOURCE8}
 %mvn_artifact -Dtype=pom %{SOURCE5}
 %mvn_artifact -Dtype=pom %{SOURCE6}
 %mvn_artifact -Dtype=pom parent/pom.xml
