@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           blockhound
-Version:        1.0.14.RELEASE
+Version:        1.0.19.RELEASE
 Release:        %autorelease
 Summary:        Java agent for detecting blocking calls on non-blocking threads
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://github.com/reactor/BlockHound
 VCS:            git:https://github.com/reactor/BlockHound.git
-#!RemoteAsset:  sha256:2d00ca6dc6543ffbf99bf74f0ce186c35d3e83e3d8b08a08a4bc9e6db3c3753c
+#!RemoteAsset:  sha256:51ec456891c1390c9b5c8194313d3aa91e85bf2ca584a3a27cca1ee17f416b8d
 Source0:        https://codeload.github.com/reactor/BlockHound/tar.gz/refs/tags/%{version}#/BlockHound-%{version}.tar.gz
-#!RemoteAsset:  sha256:7b32df36bf27df6de2e79341ca0ff1f7bb3f10ecfe5878b6d2826b7b4972e0d4
+#!RemoteAsset:  sha256:0263a3a0b9ff06b4691ad7abc92fbf036238243789c4a46f63cca7bc62893e35
 Source1:        https://maven.aliyun.com/repository/central/io/projectreactor/tools/%{name}/%{version}/%{name}-%{version}.pom
 # The optional integrations compile against the marker interfaces from
 # the two compileOnly dependencies specified in agent/build.gradle.
