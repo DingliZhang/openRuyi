@@ -4,19 +4,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scalapb
-Version:        0.11.15
+Version:        1.0.0
 Release:        %autorelease
 Summary:        Scala code generator and runtime for Protocol Buffers
 License:        Apache-2.0
 URL:            https://github.com/scalapb/ScalaPB
 VCS:            git:https://github.com/scalapb/ScalaPB.git
-#!RemoteAsset:  sha256:0954df52d5fc78b16650e20f02f2983ce7c1d028ffc9f844245420d82a8e3587
+#!RemoteAsset:  sha256:da9de049e0fd4ae16a6a8cc5bc7ea56675cc643ffcf1daf4f616d7318e9faf01
 Source0:        https://codeload.github.com/scalapb/ScalaPB/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:ccffd4c0524dffc81d832233da8915b71206c4433b4d16e253d88ebca97fd994
+#!RemoteAsset:  sha256:628ab57c8d84792b605add9ddddd8d9c881b62218ff12334f969c2cfcb007e47
 Source1:        https://maven.aliyun.com/repository/central/com/thesamet/scalapb/lenses_2.13/%{version}/lenses_2.13-%{version}.pom
-#!RemoteAsset:  sha256:d776f7072d961a7f90d468484675c9d278c1aa6a1a968de24cea73f49ef01e25
+#!RemoteAsset:  sha256:9afb3cf4d296f146c15b011c944974f4ef3ff32de377a3d8344bcfc32eaffcbe
 Source2:        https://maven.aliyun.com/repository/central/com/thesamet/scalapb/compilerplugin_2.13/%{version}/compilerplugin_2.13-%{version}.pom
-#!RemoteAsset:  sha256:f0d3d11025327498557d7f6b7b53c90e1088811a12526252e1b51e4f13cd4a0e
+#!RemoteAsset:  sha256:43e5fd9b97218a21b80aa8b82bdb11d03174e4a226cd89c6682aeb0d759c7560
 Source3:        https://maven.aliyun.com/repository/central/com/thesamet/scalapb/scalapb-runtime_2.13/%{version}/scalapb-runtime_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
@@ -24,9 +24,8 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 
 BuildRequires:  maven-local
-BuildRequires:  protobuf-25-compiler
-BuildRequires:  mvn(com.github.ghik:silencer-lib_2.13.18)
-BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
+BuildRequires:  protobuf-devel
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.thesamet.scalapb:protoc-gen_2.13)
 BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
 BuildRequires:  mvn(org.scala-lang.modules:scala-collection-compat_2.13)
@@ -66,7 +65,7 @@ for set in scala-2 scalajvm jvm-native; do
 done
 mkdir -p scalapb-runtime/src/main/resources compiler-plugin/src/main/java
 cp -a protobuf/. scalapb-runtime/src/main/resources/
-%{_libexecdir}/protobuf-25/protoc -I protobuf -I $(dirname "$(readlink -f %{_libexecdir}/protobuf-25/protoc)")/../include --java_out=compiler-plugin/src/main/java protobuf/scalapb/scalapb.proto
+%{_bindir}/protoc -I protobuf -I %{_includedir} --java_out=compiler-plugin/src/main/java protobuf/scalapb/scalapb.proto
 compiler=compiler-plugin/src/main/scala/scalapb/compiler
 mkdir -p "$compiler/internal"
 sed 's/^package scalapb$/package scalapb.internal/' \
@@ -75,8 +74,9 @@ cat > "$compiler/Version.scala" <<'SCALA'
 package scalapb.compiler
 object Version {
   val scalapbVersion = "%{version}"
-  val protobufVersion = "3.19.6"
-  val grpcJavaVersion = "1.61.0"
+  val protobufVersion = "4.37.0"
+  val grpcJavaVersion = "1.86.0"
+  val scalaBinaryVersion = "2.13"
 }
 SCALA
 cp -p %{SOURCE1} lenses/pom.xml
@@ -93,13 +93,6 @@ for module in lenses compiler-plugin scalapb-runtime; do
                 <goals><goal>compile</goal></goals>
             </execution>
         </executions>'
-done
-# ScalaPB uses the Protobuf 3 descriptor and extension APIs.
-pb_version="$(rpm -q --qf '%%{VERSION}' protobuf-25-java)"
-%pom_xpath_set "pom:dependency[pom:artifactId='protobuf-java']/pom:version" "$pb_version" compiler-plugin scalapb-runtime
-# The Silencer annotation library follows the compiler's full ABI version.
-for module in lenses compiler-plugin scalapb-runtime; do
-    %pom_change_dep 'com.github.ghik:silencer-lib_2.13.12' ":silencer-lib_$scala_version" "$module"
 done
 
 %files -f .mfiles
