@@ -85,6 +85,8 @@ used by Hadoop applications and data processing engines.
 %pom_change_dep com.google.cloud:libraries-bom com.google.cloud:google-cloud-storage-bom:any
 %pom_xpath_inject "pom:dependencies/pom:dependency[not(pom:version) and starts-with(pom:groupId,'com.google.') and not(starts-with(pom:artifactId,'google-cloud-storage'))]" '<version>any</version>' util util-hadoop gcsio gcs
 %pom_change_dep io.grpc:grpc-netty-shaded io.grpc:grpc-netty gcsio
+# Upstream lists grpc-testing under test dependencies without an explicit scope.
+%pom_change_dep io.grpc:grpc-testing :::test gcsio
 %mvn_package :gcs-connector:jar:shaded: __default
 
 %files -f .mfiles
