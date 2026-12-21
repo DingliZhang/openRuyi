@@ -91,7 +91,7 @@ BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
 BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
-BuildRequires:  mvn(org.mockito:mockito-inline)
+BuildRequires:  mvn(org.mockito:mockito-core) >= 5
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
@@ -299,8 +299,7 @@ BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
 BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
-BuildRequires:  mvn(org.mockito:mockito-core)
-BuildRequires:  mvn(org.mockito:mockito-inline)
+BuildRequires:  mvn(org.mockito:mockito-core) >= 5
 BuildRequires:  mvn(org.mockito:mockito-junit-jupiter)
 BuildRequires:  mvn(org.ojalgo:ojalgo)
 BuildRequires:  mvn(org.openjdk.jmh:jmh-core)
@@ -378,6 +377,11 @@ applications.
 
 %prep
 %autosetup -n hadoop-%{version}-src -p1
+
+# Mockito 5 includes the inline mock maker in mockito-core. Keep the
+# dependency in all test fixtures and the shaded minicluster client.
+%pom_xpath_set -r "pom:project/pom:dependencies/pom:dependency[pom:groupId='org.mockito']/pom:artifactId[.='mockito-inline']" mockito-core
+%pom_xpath_set "pom:filter/pom:artifact[.='org.mockito:mockito-inline']" org.mockito:mockito-core hadoop-client-modules/hadoop-client-minicluster
 
 # The examples and JDBC tests use the driver and Server from the modular
 # HyperSQL jar. Use the same artifact in dependency management and consumers.
