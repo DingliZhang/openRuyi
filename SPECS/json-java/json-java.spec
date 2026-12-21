@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           json-java
-Version:        20250517
+Version:        20261213
 Release:        %autorelease
 Summary:        JSON parser and writer for Java
 License:        LicenseRef-openRuyi-Public-Domain
 URL:            https://github.com/stleary/JSON-java
 VCS:            git:https://github.com/stleary/JSON-java.git
-#!RemoteAsset:  sha256:9f17cc2fa03599b76ee12ce70eff6daa11fdb7307b76ba09c468a73c5d722109
+#!RemoteAsset:  sha256:66868a33edfa513f5d5d64dd0291b3c69ee197e3d0baa54c2bde7d84869c2678
 Source0:        https://codeload.github.com/stleary/JSON-java/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
