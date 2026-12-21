@@ -26,10 +26,8 @@ BuildRequires:  mvn(com.fasterxml.jackson:jackson-base:pom:)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
-BuildRequires:  mvn(com.fasterxml.jackson.module:jackson-module-jakarta-xmlbind-annotations)
 BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
-BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
@@ -45,20 +43,6 @@ for XML elements, attributes, names and namespaces.
 %pom_remove_plugin :cyclonedx-maven-plugin
 %pom_remove_plugin :gradle-module-metadata-maven-plugin
 %pom_remove_plugin :moditect-maven-plugin
-%pom_change_dep jakarta.xml.bind:jakarta.xml.bind-api jakarta.xml.bind:jakarta.xml.bind-api:4:test
-# Run the non-Woodstox regression tests against the JDK's built-in StAX
-# provider. newDefaultFactory bypasses service discovery of Woodstox.
-%pom_remove_dep com.sun.xml.stream:sjsxp
-sed -i -e 's/com.sun.xml.stream.ZephyrParserFactory/javax.xml.stream.XMLInputFactory/' \
-    -e 's/com.sun.xml.stream.ZephyrWriterFactory/javax.xml.stream.XMLOutputFactory/' \
-    -e 's/new ZephyrParserFactory()/XMLInputFactory.newDefaultFactory()/' \
-    -e 's/new ZephyrWriterFactory()/XMLOutputFactory.newDefaultFactory()/' \
-    src/test/java/com/fasterxml/jackson/dataformat/xml/interop/NonWoodstoxStaxImpl482Test.java
-# Keep the Java 17 test sources separate from the Java 8 library.
-%pom_xpath_remove 'pom:profile[pom:id="java17"]/pom:build/pom:plugins/pom:plugin[pom:artifactId="maven-compiler-plugin"]/pom:configuration/pom:release'
-# --add-opens is a runtime option and remains on the Surefire command line.
-%pom_xpath_remove 'pom:compilerArgs/pom:arg[contains(text(),"add-opens=")]'
-
 %build -a
 modules=$(xmvn-resolve -c com.fasterxml.jackson.core:jackson-annotations \
     com.fasterxml.jackson.core:jackson-core com.fasterxml.jackson.core:jackson-databind \
