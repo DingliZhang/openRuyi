@@ -43,6 +43,10 @@ rm -rf archive lib
 # Use the locally built JNI library in place of the archived binaries.
 %pom_remove_plugin :maven-antrun-plugin
 %pom_remove_plugin :maven-javadoc-plugin
+# Java 9 exposes sun.misc.Unsafe from jdk.unsupported. Compile all sources
+# together instead of using a separate JDK 8 toolchain for UnsafeMemoryIO.
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:executions"
+%pom_xpath_inject pom:properties '<maven.compiler.release>9</maven.compiler.release>'
 %pom_xpath_remove pom:properties/pom:maven.test.skip
 %pom_xpath_remove pom:properties/pom:maven.test.failure.ignore
 %pom_xpath_inject pom:build '
