@@ -28,6 +28,8 @@ Source5:        AgentAssembler.java
 Source6:        https://codeload.github.com/open-telemetry/opentelemetry-java/tar.gz/refs/tags/v1.50.0#/opentelemetry-java-1.50.0.tar.gz
 #!RemoteAsset:  sha256:2f12670a54c7896b5a002d93c8913de41add32c09f0d507318792575f414fcc9
 Source7:        https://codeload.github.com/open-telemetry/opentelemetry-java/tar.gz/refs/tags/v1.47.0#/opentelemetry-java-1.47.0.tar.gz
+#!RemoteAsset:  sha256:8672c3437c9a722c7539fee0125da225de64d8ba42f656b77a77ab1b472c4b37
+Source8:        https://codeload.github.com/open-telemetry/opentelemetry-java/tar.gz/refs/tags/v1.56.0#/opentelemetry-java-1.56.0.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  java-devel
@@ -95,12 +97,15 @@ cp -p %{SOURCE1} pom.xml
 cp -p %{SOURCE5} .
 tar -xf %{SOURCE2} --wildcards '*/api/all/src/main/java/*' '*/extensions/incubator/src/main/java/*'
 tar -xf %{SOURCE3} --wildcards '*/api/all/src/main/java/*' '*/api/incubator/src/main/java/*'
+tar -xf %{SOURCE8} --wildcards '*/api/incubator/src/main/java/*'
 tar -xf %{SOURCE7} --wildcards '*/api/incubator/src/main/java/*' '*/api/all/src/main/java/*'
 tar -xf %{SOURCE6} --wildcards '*/api/incubator/src/main/java/*' '*/api/all/src/main/java/*'
 tar -xf %{SOURCE4} --wildcards '*/api/incubator/src/main/java/*'
 
-# In SDK 1.69 the declarative properties and exception are stable API
-# types. ConfigProvider and the ComponentProvider SPI use incubator types.
+# The agent uses stable SDK configuration types. Keep the application
+# side of the bridge on the incubating API from 1.56.
+sed -i 's/^import io\.opentelemetry\.api\.incubator\.config\.DeclarativeConfigProperties;/import io.opentelemetry.api.config.DeclarativeConfigProperties;/' \
+    $(find instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/src/main/java -name ApplicationDeclarativeConfigProperties156Incubator.java)
 find declarative-config-bridge instrumentation-api{,-incubator} javaagent-{extension-api,tooling} \
     sdk-autoconfigure-support -path '*/src/main/java/*.java' ! -name '*ComponentProvider.java' -exec sed -i \
     's/io\.opentelemetry\.api\.incubator\.config\.DeclarativeConfig/io.opentelemetry.api.config.DeclarativeConfig/g' {} +
@@ -157,6 +162,10 @@ javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -d out/incubator50 \
     -sourcepath opentelemetry-java-1.50.0/api/incubator/src/main/java:opentelemetry-java-1.50.0/api/all/src/main/java \
     opentelemetry-java-1.50.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/logs/{ExtendedLogger,ExtendedLogRecordBuilder}.java
 java -Dapplication.output=out/api50 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator50
+javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -d out/incubator56 \
+    -sourcepath opentelemetry-java-1.56.0/api/incubator/src/main/java \
+    opentelemetry-java-1.56.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/config/{ConfigProvider,DeclarativeConfigProperties,DeclarativeConfigException}.java
+java -Dapplication.output=out/api56 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator56
 # Shadow rewrites this compile-only placeholder to java.lang.ClassLoader.
 javac --release 8 -d out/stubs $(find instrumentation/internal/internal-class-loader/compile-stub/src/main/java -name '*.java')
 api=$(xmvn-resolve -c io.opentelemetry:opentelemetry-{api,api-incubator,context,common})
@@ -177,7 +186,8 @@ build_modules out/api37:out/api31 "$bridge".{32,37}/javaagent/src/main/java
 build_modules out/api42 "$bridge".{38,40,42}/javaagent/src/main/java
 build_modules out/api47 "$bridge".47/javaagent/src/main/java
 build_modules out/api50 "$bridge".50/javaagent/src/main/java
-build_modules out/stubs "$bridge".{56,57,59,63,65}/javaagent/src/main/java \
+build_modules out/api56 "$bridge".56/javaagent/src/main/java
+build_modules out/stubs "$bridge".{57,59,63,65}/javaagent/src/main/java \
     instrumentation/{executors,internal/internal-*,opentelemetry-instrumentation-api/opentelemetry-instrumentation-api-1.14,opentelemetry-instrumentation-annotations-1.16}/javaagent/src/main/java
 
 # The upstream Muzzle plugin records API references and helper classes.
