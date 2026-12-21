@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-jr
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Lightweight JSON object binding for Jackson
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-jr
 VCS:            git:https://github.com/FasterXML/jackson-jr.git
-#!RemoteAsset:  sha256:a117c8db7da5dc4089975ecd222c87c5387b429d3facebc87275746f5d27029f
+#!RemoteAsset:  sha256:ae3120efb546725577a4ac9c5f1f62961b52dc1059d34c5b26907c9269f868b2
 Source0:        https://codeload.github.com/FasterXML/jackson-jr/tar.gz/refs/tags/jackson-jr-parent-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
