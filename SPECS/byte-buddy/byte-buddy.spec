@@ -28,7 +28,7 @@ BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(codes.rafael.asmjdkbridge:asm-jdk-bridge)
+BuildRequires:  mvn(codes.rafael.asmjdkbridge:asm-jdk-bridge) >= 0.0.14
 BuildRequires:  mvn(codes.rafael.modulemaker:modulemaker-maven-plugin)
 BuildRequires:  mvn(com.google.code.findbugs:findbugs-annotations)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
@@ -36,7 +36,7 @@ BuildRequires:  mvn(net.java.dev.jna:jna)
 BuildRequires:  mvn(net.java.dev.jna:jna-platform)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
-BuildRequires:  mvn(org.ow2.asm:asm)
+BuildRequires:  mvn(org.ow2.asm:asm) >= 9.11
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
 
 %description
