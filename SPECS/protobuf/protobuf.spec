@@ -10,13 +10,13 @@
 %bcond tests 0
 
 Name:           protobuf
-Version:        36.2
+Version:        37.1
 Release:        %autorelease
 Summary:        Protocol Buffers - Google's data interchange format
 License:        BSD-3-Clause
 URL:            https://github.com/protocolbuffers/protobuf
 VCS:            git:https://github.com/protocolbuffers/protobuf
-#!RemoteAsset:  sha256:3d9642a662d10e68ebae5e53f14dcce5105684212d5078f8e0d47d1ab3ae6b64
+#!RemoteAsset:  sha256:860ce50b453364b758cec7edd13d9adbb999e00eca5a535bc5bbe5c0d2e7cb61
 Source0:        https://github.com/protocolbuffers/protobuf/releases/download/v%{version}/%{name}-%{version}.tar.gz
 %if %{with java}
 %global java_version 4.%{version}
