@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           fasterxml-oss-parent
-Version:        75
+Version:        81
 Release:        %autorelease
 Summary:        Maven parent POMs for FasterXML projects
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/oss-parent
 VCS:            git:https://github.com/FasterXML/oss-parent.git
-#!RemoteAsset:  sha256:12144af57225dd8214139ae08b71bf47d1f76634fdcaf4338fa3960105601b90
+#!RemoteAsset:  sha256:1e795cc7803d8520896e3f4f4af41fe5ce9672765c396980f613c9fce9a26128
 Source0:        https://codeload.github.com/FasterXML/oss-parent/tar.gz/refs/tags/oss-parent-%{version}#/fasterxml-oss-parent-%{version}.tar.gz
 #!RemoteAsset:  sha256:9000921f5f3ca2b8c8299a23cf26453e90022c26c79ce9c46a496bf883664afa
 Source56:       https://codeload.github.com/FasterXML/oss-parent/tar.gz/refs/tags/oss-parent-56#/fasterxml-oss-parent-56.tar.gz
