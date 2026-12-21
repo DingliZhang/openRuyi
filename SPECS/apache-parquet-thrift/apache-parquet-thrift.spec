@@ -63,6 +63,11 @@ thrift_version="$(rpm -q --qf '%%{VERSION}' thrift-java)"
 %pom_remove_plugin :build-helper-maven-plugin parquet-thrift
 %pom_remove_plugin :maven-shade-plugin parquet-thrift
 
+# The javax.servlet line of Thrift predates this optional transport hook.
+# Keep the method for newer runtimes without requiring it in TTransport.
+sed -i '/^  @Override$/{N;s/^  @Override\n\(  public void resetMessageSizeAndConsumedBytes(\)/\1/;P;D;}' \
+    parquet-thrift/src/main/java/org/apache/parquet/thrift/StubTTransport.java
+
 %files -f .mfiles
 %doc README.md
 %license LICENSE NOTICE
