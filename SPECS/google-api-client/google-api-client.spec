@@ -47,12 +47,13 @@ authentication, media uploads and downloads, and JSON error handling.
   <module>google-api-client</module>
   <module>google-api-client-bom</module>
   <module>google-api-client-jackson2</module>
+  <module>google-api-client-gson</module>
 </modules>'
 # Keep upstream resource filtering while using the distribution compiler
 # and jar plugin. Upstream publication checks require network access.
-%pom_xpath_remove -f pom:profiles . google-api-client google-api-client-bom google-api-client-jackson2
-%pom_xpath_remove -f pom:build/pom:plugins . google-api-client google-api-client-bom google-api-client-jackson2
-%pom_xpath_remove -f pom:build/pom:pluginManagement . google-api-client google-api-client-bom google-api-client-jackson2
+%pom_xpath_remove -f pom:profiles . google-api-client google-api-client-bom google-api-client-jackson2 google-api-client-gson
+%pom_xpath_remove -f pom:build/pom:plugins . google-api-client google-api-client-bom google-api-client-jackson2 google-api-client-gson
+%pom_xpath_remove -f pom:build/pom:pluginManagement . google-api-client google-api-client-bom google-api-client-jackson2 google-api-client-gson
 
 %files -f .mfiles
 %doc README.md
