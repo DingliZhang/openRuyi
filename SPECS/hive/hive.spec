@@ -481,6 +481,15 @@ cp -p "$parquet/LICENSE" "$pig/LICENSE-parquet"
 cp -p "$parquet/NOTICE" "$pig/NOTICE-parquet"
 cp -a "$parquet/parquet-pig/src/main/java/org/apache/parquet" "$pig/src/org/apache/"
 pushd "$pig"
+# Use the HBase 3 scanner, row filter and client interfaces in Pig.
+sed -i -e 's/hbase.filter.CompareFilter.CompareOp;/hbase.CompareOperator;/' \
+    -e 's/\<CompareOp\>/CompareOperator/g' \
+    -e 's/scan.setStartRow(/scan.withStartRow(/g' \
+    -e 's/scan.setStopRow(/scan.withStopRow(/g' \
+    -e 's/scan.setTimeStamp(/scan.setTimestamp(/g' \
+    -e 's/hbase.client.HTable.class/hbase.client.Table.class/' \
+    -e 's/filterRowKey(key, 0, key.length)/filterRowKey(org.apache.hadoop.hbase.PrivateCellUtil.createFirstOnRow(key))/' \
+    src/org/apache/pig/backend/hadoop/hbase/{HBaseStorage,HBaseTableInputFormat}.java
 # Preserve the original Apache 1.1 notices on the four split-aware bzip2 sources.
 sed -n '/^ \* The Apache Software License, Version 1.1/,/^ \*\//p' \
     lib-src/bzip2/org/apache/tools/bzip2r/*.java > LICENSE-bzip2r
