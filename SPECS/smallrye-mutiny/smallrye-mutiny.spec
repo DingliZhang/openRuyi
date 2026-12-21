@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           smallrye-mutiny
-Version:        3.0.3
+Version:        3.3.2
 Release:        %autorelease
 Summary:        SmallRye reactive programming library
 License:        Apache-2.0
 URL:            https://github.com/smallrye/smallrye-mutiny
 VCS:            git:https://github.com/smallrye/smallrye-mutiny.git
-#!RemoteAsset:  sha256:33e0e9d25bc5e4d0fc4f0db0a74491bc20c134a223141b76c82ca34cdb042c80
+#!RemoteAsset:  sha256:6766067db45bc970fa3a2c0fb5c4e9236ae1f87ed43507e19e8fc87929eb8580
 Source0:        https://codeload.github.com/smallrye/smallrye-mutiny/tar.gz/refs/tags/%{version}#/smallrye-mutiny-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
