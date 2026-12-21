@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jakarta-cdi
-Version:        4.1.0
+Version:        5.0.0
 Release:        %autorelease
 Summary:        Jakarta Contexts and Dependency Injection APIs
 License:        Apache-2.0
 URL:            https://jakarta.ee/specifications/cdi/
 VCS:            git:https://github.com/jakartaee/cdi.git
-#!RemoteAsset:  sha256:f20edea3dcaa39c97b21fb268ab1d9b061807b036b4e64d91e7a39b5c757c78e
+#!RemoteAsset:  sha256:1a53eb1889334759e2a2f341d173c17889e6489161730ddee0d3c0af90074335
 Source0:        https://codeload.github.com/jakartaee/cdi/tar.gz/refs/tags/%{version}#/cdi-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
