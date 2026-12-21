@@ -110,6 +110,7 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-server-tests::tests:)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-gson)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jackson-jaxrs-json-provider)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jersey)
+BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jetty-12-plus-core)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-jetty-12-plus-ee8)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-miscellaneous)
 BuildRequires:  mvn(org.apache.hbase.thirdparty:hbase-shaded-netty)
@@ -333,6 +334,13 @@ find "$hbase_bin" -name '*.rb' ! -name get-active-master.rb -exec chmod 0644 {} 
 sed -i '1c#!%{hbase_home}/bin/hbase-jruby' "$hbase_bin/get-active-master.rb"
 
 %mvn_subst %{buildroot}%{hbase_home}/lib
+# The shaded JAR also contains Jetty's own Maven metadata. XMvn may
+# select jetty-server, which does not contain HBase's relocated classes.
+jetty_core=$(find-jar org.apache.hbase.thirdparty:hbase-shaded-jetty-12-plus-core)
+for jar in %{buildroot}%{hbase_home}/lib/hbase-shaded-jetty-12-plus-core-*.jar; do
+    test -L "$jar"
+    ln -sfn "$jetty_core" "$jar"
+done
 # Preserve the classifier on HBase's packaged integration and load-test tools.
 find %{buildroot}%{hbase_home}/lib -name 'hbase-*-%{version}-tests.jar' | while read -r jar; do
     module=$(basename "$jar" '-%{version}-tests.jar')
