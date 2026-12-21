@@ -24,6 +24,10 @@ Source4:        https://maven.aliyun.com/repository/central/org/scalameta/parser
 Source5:        https://maven.aliyun.com/repository/central/org/scalameta/scalameta_2.13/%{version}/scalameta_2.13-%{version}.pom
 #!RemoteAsset:  sha256:a73f36fe511f0f12bb17b87257dc4a568ea6cf9271160026ca87298885269f65
 Source6:        https://maven.aliyun.com/repository/central/org/scalameta/semanticdb-shared_2.13/%{version}/semanticdb-shared_2.13-%{version}.pom
+#!RemoteAsset:  sha256:5ceaa2408f851d7ffc363660f9cbfa270a2a19483c1379254edffce3ddd83d25
+Source7:        https://maven.aliyun.com/repository/central/org/scalameta/common2_2.13/%{version}/common2_2.13-%{version}.pom
+#!RemoteAsset:  sha256:cb6acbcbf896e73fc044d2fead2051c0f2e6c60f8d85c12af3ddc0342b228d44
+Source8:        https://maven.aliyun.com/repository/central/org/scalameta/trees2_2.13/%{version}/trees2_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -40,6 +44,7 @@ BuildRequires:  mvn(com.thesamet.scalapb:protoc-gen_2.13)
 BuildRequires:  mvn(com.thesamet.scalapb:scalapb-runtime_2.13)
 BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
 BuildRequires:  mvn(org.scala-lang.modules:scala-collection-compat_2.13)
+BuildRequires:  mvn(org.portable-scala:portable-scala-reflect_2.13)
 BuildRequires:  mvn(org.scala-lang:scala-compiler)
 BuildRequires:  mvn(org.scala-lang:scala-library)
 BuildRequires:  mvn(org.scala-lang:scala-reflect)
@@ -61,8 +66,10 @@ cat >pom.xml <<'POM'
   <version>%{version}</version>
   <packaging>pom</packaging>
   <modules>
+    <module>common2</module>
     <module>common</module>
     <module>io</module>
+    <module>trees2</module>
     <module>trees</module>
     <module>parsers</module>
     <module>scalameta</module>
@@ -84,14 +91,16 @@ copy_sources() {
         done
     done
 }
+copy_sources common2 scalameta/common2
 copy_sources common scalameta/common
 copy_sources io scalameta/io
-copy_sources trees scalameta/{trees,tokenizers,tokens,dialects,inputs}
-copy_sources parsers scalameta/{parsers,quasiquotes,transversers}
+copy_sources trees2 scalameta/{trees2,tokenizers2,tokens2,dialects2,inputs2}
+copy_sources trees scalameta/{trees,tokenizers}
+copy_sources parsers scalameta/{parsers,quasiquotes,transversers,transversers2}
 copy_sources scalameta scalameta/{scalameta,contrib}
 copy_sources semanticdb-shared semanticdb/semanticdb
-mkdir -p common/src/main/scala/scala/meta/internal
-cat >common/src/main/scala/scala/meta/internal/BuildInfo.scala <<'SCALA'
+mkdir -p common2/src/main/scala/scala/meta/internal
+cat >common2/src/main/scala/scala/meta/internal/BuildInfo.scala <<'SCALA'
 package scala.meta.internal
 object BuildInfo { val version = "%{version}" }
 SCALA
@@ -109,6 +118,8 @@ proto_root=$(dirname "$(readlink -f %{_libexecdir}/protobuf-25/protoc)")/..
     --plugin=protoc-gen-scala=./protoc-gen-scala \
     --scala_out=flat_package:semanticdb-shared/src/main/scala "$schema"/*.proto
 cp -p %{SOURCE1} common/pom.xml
+cp -p %{SOURCE7} common2/pom.xml
+cp -p %{SOURCE8} trees2/pom.xml
 cp -p %{SOURCE2} io/pom.xml
 cp -p %{SOURCE3} trees/pom.xml
 cp -p %{SOURCE4} parsers/pom.xml
@@ -117,7 +128,7 @@ cp -p %{SOURCE6} semanticdb-shared/pom.xml
 # FastParse is shaded in the published POM but is a normal library here.
 %pom_add_dep com.lihaoyi:fastparse_2.13 trees
 scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:scala-compiler)')"
-for module in common io trees parsers scalameta semanticdb-shared; do
+for module in common2 common io trees2 trees parsers scalameta semanticdb-shared; do
     %pom_xpath_set "pom:dependency[pom:groupId='org.scala-lang']/pom:version" "$scala_version" "$module"
     %pom_add_plugin net.alchim31.maven:scala-maven-plugin "$module" '
         <configuration><recompileMode>all</recompileMode><args><arg>-Ymacro-annotations</arg></args></configuration>
