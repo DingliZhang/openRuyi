@@ -24,6 +24,7 @@ BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.google.auto.service:auto-service)
@@ -33,6 +34,7 @@ BuildRequires:  mvn(net.java.dev.javacc:javacc)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:javacc-maven-plugin)
 BuildRequires:  mvn(org.jruby.joni:joni)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.4)
 
 %description
 Jackson jq evaluates jq queries against JSON nodes. The JavaCC parser
