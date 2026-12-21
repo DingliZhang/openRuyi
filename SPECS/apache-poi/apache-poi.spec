@@ -4,31 +4,32 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global tag REL_5_5_1
+%global tag REL_6_0_1
 
 Name:           apache-poi
-Version:        5.5.1
+Version:        6.0.1
 Release:        %autorelease
 Summary:        Java libraries for Microsoft Office file formats
 License:        Apache-2.0 AND MIT
 URL:            https://poi.apache.org/
 VCS:            git:https://github.com/apache/poi.git
-#!RemoteAsset:  sha256:4191b96ec2716ed64689724d768617badc0f3b13f43db71f246a76ec09d16089
+#!RemoteAsset:  sha256:74ce9b51f1b3ddc9a117ec347c9dff485ce390f0a1e1386e0f265db1249a7a7d
 Source0:        https://codeload.github.com/apache/poi/tar.gz/refs/tags/%{tag}#/poi-%{version}.tar.gz
-#!RemoteAsset:  sha256:9dd23488a3eecd2cc0837a75e9e96bbdfece8591ce1322a56a53b7c997283263
+#!RemoteAsset:  sha256:79a97ec3633c379259994ad7b24ebd3d4f307d13d038ee49948e2156b5031340
 Source1:        https://maven.aliyun.com/repository/central/org/apache/poi/poi/%{version}/poi-%{version}.pom
-#!RemoteAsset:  sha256:9920669f5d85fac2273467b9c1e8b0e2693b1b2a7ea481c0000a458d7788aca1
+#!RemoteAsset:  sha256:73fdb7a689d6780daa2c7a65b9dcc1ed0cb815d34d11fd3fda223c36c46ed4d1
 Source2:        https://maven.aliyun.com/repository/central/org/apache/poi/poi-ooxml-full/%{version}/poi-ooxml-full-%{version}.pom
-#!RemoteAsset:  sha256:76027b2395bde823e6d539f6e0284b762d60c2a8f2712cc788ba4dd48f56376c
+#!RemoteAsset:  sha256:0e247133bbdeea4956ece53337e0a4558d73b841e04821ef26d1647ad795de8d
 Source3:        https://maven.aliyun.com/repository/central/org/apache/poi/poi-ooxml/%{version}/poi-ooxml-%{version}.pom
-#!RemoteAsset:  sha256:9d20781df09a4832f0ddcbd87f18791ae2f5456f714affd9a8a6b2eb3176be65
+#!RemoteAsset:  sha256:6c24706d19232099a9b448b924fe4fee4f2b54102cbafd0216587c4a736199de
 Source4:        https://maven.aliyun.com/repository/central/org/apache/poi/poi-scratchpad/%{version}/poi-scratchpad-%{version}.pom
-#!RemoteAsset:  sha256:e7ede69650e474f54e38bf393362ed97a94670d8094ee787d8d2a6b1ddf9317f
+#!RemoteAsset:  sha256:a5ba3d52204d90c55df9d244d11e1fa5943cfb84abd82393896b3b15743c2b83
 Source5:        https://maven.aliyun.com/repository/central/org/apache/poi/poi-excelant/%{version}/poi-excelant-%{version}.pom
-#!RemoteAsset:  sha256:7da042173e27dd189ab898be08b8746e65c9e2df17c6fff892bc3bf1fc5f56b0
+#!RemoteAsset:  sha256:1f3d6fd848aaffd3c6f2e9b2e34ba2834047c3a4a7e9b415085c27f8faf9f4e9
 Source6:        https://maven.aliyun.com/repository/central/org/apache/poi/poi-examples/%{version}/poi-examples-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
+BuildOption(build):  -f
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -109,7 +110,7 @@ cp -p %{SOURCE6} poi-examples/pom.xml
 sed 's/@VERSION@/%{version}/g' poi/src/main/version/Version.java.template > poi/src/main/java/org/apache/poi/Version.java
 # The Visio spline renderer uses the curves API on the module path too.
 sed -i '/^module org.apache.poi.ooxml {/a\    requires com.github.virtuald.curvesapi;' \
-    poi-ooxml/src/main/java9/module-info.java
+    poi-ooxml/src/main/jpms/module-info.java
 
 %build
 # Follow the copy_xsds and generate_beans tasks using the system compiler.
@@ -141,22 +142,22 @@ for part in poi poi-ooxml-full poi-ooxml poi-scratchpad poi-excelant poi-example
     classes=$part/classes
     mkdir -p "$classes/META-INF"
     find "$src/java" -name '*.java' | LC_ALL=C sort > "$part/sources"
-    javac -J-Xmx3g --release 11 -encoding UTF-8 -cp "$modules:$dom:$classes" \
+    javac -J-Xmx3g --release 17 -encoding UTF-8 -cp "$modules:$dom:$classes" \
         -d "$classes" @"$part/sources"
     if test -d "$src/resources"; then
         cp -a "$src/resources/." "$classes/"
     fi
     cp -p legal/LICENSE legal/NOTICE "$classes/META-INF/"
-    name=$(sed -n 's/^\(open \)\?module \([^ ]*\) .*/\2/p' "$src/java9/module-info.java")
-    javac --release 11 --patch-module "$name=$classes" --module-path "$modules" \
-        -d "$classes" "$src/java9/module-info.java"
+    name=$(sed -n 's/^\(open \)\?module \([^ ]*\) .*/\2/p' "$src/jpms/module-info.java")
+    javac --release 17 --patch-module "$name=$classes" --module-path "$modules" \
+        -d "$classes" "$src/jpms/module-info.java"
     jar --create --file "$part.jar" --module-version %{version} -C "$classes" .
     modules="$modules:$PWD/$part.jar"
-    %mvn_artifact -DrequiresJava=11 "$part/pom.xml" "$part.jar"
+    %mvn_artifact -DrequiresJava=17 "$part/pom.xml" "$part.jar"
 done
 
 %files -f .mfiles
-%doc README.rst
+%doc README.md
 %license legal/LICENSE legal/NOTICE
 
 %files excelant -f .mfiles-excelant
