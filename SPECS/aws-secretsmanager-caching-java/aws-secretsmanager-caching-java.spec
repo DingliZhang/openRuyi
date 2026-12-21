@@ -22,7 +22,9 @@ BuildOption(build):  -Dmaven.test.skip=true
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.amazonaws:aws-java-sdk-secretsmanager)
+BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations)
+BuildRequires:  mvn(software.amazon.awssdk:aws-crt-client)
+BuildRequires:  mvn(software.amazon.awssdk:secretsmanager)
 
 %description
 The Java Secrets Manager cache retrieves secrets with the AWS SDK,
@@ -33,7 +35,8 @@ stores recently used values in memory and refreshes them on demand.
 
 # Skip site checks and the developer-only source and documentation archives.
 %pom_remove_plugin :maven-checkstyle-plugin
-%pom_remove_plugin :findbugs-maven-plugin
+%pom_remove_plugin :spotbugs-maven-plugin
+%pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 
