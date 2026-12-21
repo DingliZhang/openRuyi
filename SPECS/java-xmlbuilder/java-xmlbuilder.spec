@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           java-xmlbuilder
-Version:        1.2
+Version:        1.3
 Release:        %autorelease
 Summary:        Fluent XML builder for Java
 License:        Apache-2.0
 URL:            https://github.com/jmurty/java-xmlbuilder
 VCS:            git:https://github.com/jmurty/java-xmlbuilder.git
-#!RemoteAsset:  sha256:306fa8750685120d965f353fcd157a36458f908ae1de3ebf8ca80a6a8054aa93
+#!RemoteAsset:  sha256:98df7d04a734e6b13afad2dd03ca0edd3710b0a0a116a856cf626a915f51062d
 Source0:        https://codeload.github.com/jmurty/java-xmlbuilder/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
