@@ -25,7 +25,7 @@ BuildRequires:  mvn(com.github.jnr:jnr-enxio)
 BuildRequires:  mvn(com.github.jnr:jnr-ffi)
 BuildRequires:  mvn(com.github.jnr:jnr-posix)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
+BuildRequires:  mvn(com.github.jnr:jnr-parent:pom:)
 
 %description
 JNR Unixsocket supports Unix domain stream and datagram sockets in Java.
@@ -35,10 +35,8 @@ It uses JNR FFI and Enxio to expose native sockets through channel APIs.
 %autosetup -n %{name}-%{name}-%{version}
 # WebDAV is only used for publishing releases.
 %pom_xpath_remove pom:build/pom:extensions
-%pom_remove_plugin :maven-source-plugin
 %pom_remove_dep junit:junit
-# Use the regular JAR with system dependencies. Omit the test and bundled JARs.
-%pom_xpath_remove "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:executions"
+# Use the regular JAR with system dependencies.
 %pom_remove_plugin :maven-assembly-plugin
 %pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :spotbugs-maven-plugin
