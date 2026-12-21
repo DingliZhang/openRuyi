@@ -55,9 +55,9 @@ along with the serialization platform BOM.
 %if %{with bootstrap}
 unzip -q %{SOURCE1} 'kotlinc/lib/*'
 %endif
-# The packaged Kotlin compiler predates unnamed local variables. Keep
-# the class availability probe, which is evaluated for its side effect.
-sed -i 's/val _ = Class.forName/Class.forName/' core/jvmMain/src/kotlinx/serialization/internal/Caching.kt
+# Kotlin 2.3 does not support unnamed locals. Evaluate the same calls
+# for their side effects, including the class check and parser advances.
+find core formats -path '*/src/*.kt' -exec sed -i -E 's/^(\s*)val _ = /\1/' {} +
 
 %build
 base=$PWD
@@ -71,6 +71,7 @@ classpath=$(xmvn-resolve -c org.jetbrains.kotlin:kotlin-stdlib org.jetbrains:ann
 options=(
   -no-stdlib -no-reflect -jvm-target 1.8
   -opt-in=kotlin.ExperimentalMultiplatform
+  -opt-in=kotlin.uuid.ExperimentalUuidApi
   -opt-in=kotlin.ExperimentalSubclassOptIn
   -opt-in=kotlinx.serialization.InternalSerializationApi
   -opt-in=kotlinx.serialization.SealedSerializationApi
