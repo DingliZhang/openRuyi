@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-jaxrs-providers
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson providers for the Java RESTful Web Services API
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-jaxrs-providers
 VCS:            git:https://github.com/FasterXML/jackson-jaxrs-providers.git
-#!RemoteAsset:  sha256:da0218ad1caa19d89bf84941c5fc9a170cafcd5276dc8d29da88db79d313515d
+#!RemoteAsset:  sha256:b7be87e50c538bc169463b076ba8cd56846f0f7f282478eb846be1ca45ba714b
 Source0:        https://codeload.github.com/FasterXML/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
