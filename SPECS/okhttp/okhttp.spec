@@ -87,7 +87,7 @@ cp=$(xmvn-resolve -c com.squareup.okio:okio-jvm org.jetbrains.kotlin:kotlin-stdl
 idna=okhttp-idna-mapping-table/src/main
 generator="$cp:$(xmvn-resolve -c com.squareup:kotlinpoet-jvm org.jetbrains.kotlin:kotlin-reflect)"
 "${compiler[@]}" -module-name idna -classpath "$generator" "$idna/kotlin" -d generator
-java -cp "generator:$idna/resources:$generator" okhttp3.internal.idn.GenerateIdnaMappingTableCodeKt generated
+java -cp "generator:$idna/resources:$generator" okhttp3.internal.idn.GenerateIdnaMappingTableCode generated
 sed 's/\$projectVersion/%{version}/g' okhttp/src/commonJvmAndroid/kotlinTemplates/okhttp3/internal/-InternalVersion.kt \
     > generated/-InternalVersion.kt
 
