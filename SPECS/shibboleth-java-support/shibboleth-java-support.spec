@@ -11,8 +11,8 @@ Summary:        Shared Java utilities for Shibboleth and OpenSAML
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://codeberg.org/Shibboleth/java-support
 VCS:            git:https://codeberg.org/Shibboleth/java-support.git
-# Upstream release 8.4.2, pinned to the commit behind the release tag.
-#!RemoteAsset:  git+https://codeberg.org/Shibboleth/java-support.git#700f5002d1abbfed7a0af8761e4e22ba7fede4ce
+# Verify the upstream release tag against its peeled commit.
+#!RemoteAsset:  git+https://codeberg.org/Shibboleth/java-support.git#%{version} sha1:700f5002d1abbfed7a0af8761e4e22ba7fede4ce
 #!CreateArchive
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
