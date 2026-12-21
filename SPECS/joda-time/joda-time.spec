@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           joda-time
-Version:        2.14.0
+Version:        2.15.2
 Release:        %autorelease
 Summary:        Java date and time library
 License:        Apache-2.0
 URL:            https://www.joda.org/joda-time/
 VCS:            git:https://github.com/JodaOrg/joda-time.git
-#!RemoteAsset:  sha256:641a3a390a22acad0d116c331d3a1e2e51e1f897beeab10f3cd7ec4e369dab6d
+#!RemoteAsset:  sha256:39c08fa1f53305caf32cc979788edbbd87cd483ceff520ac91c3e8a0f66bea22
 Source0:        https://codeload.github.com/JodaOrg/%{name}/tar.gz/refs/tags/v%{version}#/%{name}-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
