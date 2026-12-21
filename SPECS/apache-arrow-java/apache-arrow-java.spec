@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           apache-arrow-java
-Version:        18.3.0
+Version:        20.0.0
 Release:        %autorelease
 Summary:        In-memory columnar data libraries for Java
 License:        Apache-2.0
 URL:            https://arrow.apache.org/java/
 VCS:            git:https://github.com/apache/arrow-java.git
-#!RemoteAsset:  sha256:28eb55619876eedbbe3bf3983ed314d0eaa5591eb10c57bdc481c3e57010a8c0
+#!RemoteAsset:  sha256:994d1f8074ec737e38c01ecb8d743b36a2a2cea5f8c202c6a342e76e0215f4ee
 Source0:        https://codeload.github.com/apache/arrow-java/tar.gz/refs/tags/v%{version}#/arrow-java-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -35,8 +35,7 @@ BuildRequires:  mvn(io.netty:netty-bom:pom:)
 BuildRequires:  mvn(io.netty:netty-buffer)
 BuildRequires:  mvn(io.netty:netty-common)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
-BuildRequires:  mvn(org.apache:apache:pom:33)
-BuildRequires:  mvn(org.apache:apache:pom:34)
+BuildRequires:  mvn(org.apache:apache:pom:40)
 BuildRequires:  mvn(org.checkerframework:checker-qual)
 BuildRequires:  mvn(org.immutables:value)
 BuildRequires:  mvn(org.immutables:value-annotations)
@@ -63,7 +62,7 @@ rm .mvn/extensions.xml
 
 # Keep the Immutables annotation processor and skip static analysis and reports.
 %pom_remove_plugin :maven-enforcer-plugin
-%pom_remove_plugin :git-commit-id-plugin
+%pom_remove_plugin :git-commit-id-maven-plugin
 %pom_remove_plugin :maven-dependency-plugin
 %pom_remove_plugin :cyclonedx-maven-plugin
 %pom_remove_plugin :maven-project-info-reports-plugin . bom
