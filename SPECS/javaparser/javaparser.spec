@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           javaparser
-Version:        3.28.0
+Version:        3.29.0
 Release:        %autorelease
 Summary:        Java source parser and abstract syntax tree library
 License:        LGPL-3.0-or-later OR Apache-2.0
 URL:            https://javaparser.org/
 VCS:            git:https://github.com/javaparser/javaparser.git
-#!RemoteAsset:  sha256:6517c326a2500ca82bf6ab383372466461d5162b82da55cd6760856518842d15
+#!RemoteAsset:  sha256:0262f716233908cf4dcc4f9c4f315499f09a802382f39c5206f7c7986149aa13
 Source0:        https://codeload.github.com/javaparser/javaparser/tar.gz/refs/tags/javaparser-parent-%{version}#/javaparser-javaparser-parent-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
