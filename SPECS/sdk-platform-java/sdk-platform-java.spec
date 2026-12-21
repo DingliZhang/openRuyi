@@ -25,6 +25,7 @@ BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.google.api:api-common)
 BuildRequires:  mvn(com.google.api-client:google-api-client)
 BuildRequires:  mvn(com.google.api.grpc:proto-google-common-protos)
 BuildRequires:  mvn(com.google.auth:google-auth-library-credentials)
@@ -57,7 +58,7 @@ BuildRequires:  mvn(org.slf4j:slf4j-api:2)
 BuildRequires:  mvn(org.threeten:threetenbp)
 
 %description
-The API common, IAM, GAX and Cloud Core libraries provide authentication,
+The IAM, GAX and Cloud Core libraries provide authentication,
 request retry, paging and transport adapters for Google Cloud Java clients.
 This build uses the common protocol definitions from google-common-protos.
 
@@ -79,7 +80,6 @@ cat > pom.xml <<'EOF'
   <version>%{version}</version>
   <packaging>pom</packaging>
   <modules>
-    <module>api-common-java</module>
     <module>java-iam/proto-google-iam-v1</module>
     <module>java-iam/grpc-google-iam-v1</module>
     <module>gax-java/gax</module>
@@ -100,7 +100,6 @@ EOF
 %pom_xpath_remove -r -f pom:build/pom:pluginManagement
 %pom_xpath_set -r -f 'pom:dependencies/pom:dependency/pom:version[starts-with(., "$")]' any
 %pom_xpath_inject 'pom:dependencies/pom:dependency[not(pom:version)]' '<version>any</version>' java-iam/proto-google-iam-v1 java-iam/grpc-google-iam-v1 gax-java/gax gax-java/gax-httpjson gax-java/gax-grpc java-core/google-cloud-core java-core/google-cloud-core-http java-core/google-cloud-core-grpc
-%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='api-common']/pom:version" 2.77.0
 %pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='gax']/pom:version" 2.94.0
 %pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='gax-grpc']/pom:version" 2.94.0
 %pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='gax-httpjson']/pom:version" 2.94.0
@@ -108,7 +107,7 @@ EOF
 %pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='proto-google-iam-v1']/pom:version" 1.80.0
 %pom_change_dep -r io.grpc:grpc-netty-shaded io.grpc:grpc-netty
 %pom_xpath_set -r "pom:dependency[pom:artifactId='slf4j-api']/pom:version" 2
-for part in api-common-java gax-java/gax gax-java/gax-httpjson gax-java/gax-grpc java-core/google-cloud-core; do
+for part in gax-java/gax gax-java/gax-httpjson gax-java/gax-grpc java-core/google-cloud-core; do
     %pom_add_dep com.google.auto.value:auto-value:any:provided "$part"
     %pom_add_plugin :maven-compiler-plugin "$part" '
       <configuration>
