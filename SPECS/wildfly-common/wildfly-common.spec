@@ -38,12 +38,15 @@ platform information, encoding and resource management.
 
 %prep
 %autosetup
+# New JBoss parents read the compiler release from the POM.
+rm build-release-11
+%pom_xpath_inject pom:project/pom:properties '<maven.compiler.release>11</maven.compiler.release>'
 # Only used by the upstream Javadoc task.
 %pom_remove_dep javax.annotation:javax.annotation-api
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :module-info
 %pom_add_plugin :maven-compiler-plugin . '
-  <configuration><release>11</release><annotationProcessors>
+  <configuration><annotationProcessors>
     <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
   </annotationProcessors></configuration>'
 
