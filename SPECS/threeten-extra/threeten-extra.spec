@@ -38,6 +38,7 @@ calendar systems, temporal fields, intervals, and other value types.
 %pom_remove_plugin :maven-source-plugin
 # Compile the library and module descriptor together on the system JDK.
 %pom_xpath_remove pom:profiles
+%pom_xpath_set pom:properties/pom:maven.compiler.release 9
 
 %files -f .mfiles
 %doc README.md
