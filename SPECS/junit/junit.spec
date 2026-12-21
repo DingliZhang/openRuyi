@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond bootstrap 1
-%global kotlin_version 2.3.0
+%global kotlin_version 2.5.0
 %global jte_version 3.2.4
 
 Name:           junit
@@ -48,7 +48,7 @@ Source17:       https://codeload.github.com/casid/jte/tar.gz/refs/tags/%{jte_ver
 Source18:       JRE.java
 %if %{with bootstrap}
 # Keep the bootstrap compiler private to the build directory.
-#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+#!RemoteAsset:  sha256:eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
 Source19:       https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
 %endif
 BuildArch:      noarch
