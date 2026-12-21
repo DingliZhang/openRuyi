@@ -5,20 +5,20 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-dataformat-xml
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson streaming and data binding support for XML
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-dataformat-xml
 VCS:            git:https://github.com/FasterXML/jackson-dataformat-xml.git
-#!RemoteAsset:  sha256:f56f906115bead99e5d308a7d3008696927c712e57dc7506828f76c082732967
+#!RemoteAsset:  sha256:2e25a8b06f78c19f34c876fd0c6d063abccc44a141d9e2280fad983cb2e8199d
 Source0:        https://codeload.github.com/FasterXML/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
-BuildOption(build):  -Dmaven.compiler.testRelease=17
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -30,12 +30,9 @@ BuildRequires:  mvn(com.fasterxml.jackson.module:jackson-module-jakarta-xmlbind-
 BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 
 %description
 The Jackson XML module maps Java objects to and from XML documents.
