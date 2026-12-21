@@ -22,6 +22,8 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.mchange:c3p0)
 BuildRequires:  mvn(com.oracle.oci.sdk:oci-java-sdk-common)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-context)
 BuildRequires:  mvn(org.javassist:javassist)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
@@ -44,7 +46,8 @@ cp -p %{SOURCE1} pom.xml
 %build
 mkdir extra
 build-jar-repository -s extra javassist/javassist c3p0/c3p0 slf4j-1/slf4j-api \
-    protobuf-java/protobuf-java oci-java-sdk/oci-java-sdk-common
+    protobuf-java/protobuf-java oci-java-sdk/oci-java-sdk-common \
+    opentelemetry-java/opentelemetry-api opentelemetry-java/opentelemetry-context
 ant -Dcom.mysql.cj.build.driver.version.snapshot= -Dcom.mysql.cj.build.jdk=%{java_home} -Dcom.mysql.cj.extra.libs="$PWD/extra" build
 %mvn_artifact pom.xml build/%{name}-%{version}/%{name}-%{version}.jar
 
