@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           plexus-resources
-Version:        1.3.0
+Version:        1.5.0
 Release:        %autorelease
 Summary:        Resource loaders for Plexus components
 License:        Apache-2.0 AND MIT
 URL:            https://github.com/codehaus-plexus/plexus-resources
 VCS:            git:https://github.com/codehaus-plexus/plexus-resources.git
-#!RemoteAsset:  sha256:b43ee470cd18db6c8dc3acd3cb1e88e6a3e69e1110be44cb7f271e37e6716897
+#!RemoteAsset:  sha256:a9cbf956297ca48831c6f28d2e7afb9c45e2e3df0fb1e1a96cdda006c02cab30
 Source0:        https://codeload.github.com/codehaus-plexus/plexus-resources/tar.gz/refs/tags/plexus-resources-%{version}#/plexus-resources-plexus-resources-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
