@@ -50,6 +50,8 @@ Patch4:         2004-support-openssl-without-engine.patch
 Patch5:         2005-support-hbase-3.patch
 # Mockito 5 dispatches varargs according to the public matcher type.
 Patch6:         2006-match-path-varargs-with-mockito-5.patch
+# Keep resource allocation indices stable with model-owned variables.
+Patch7:         2007-register-solver-variables-with-the-model.patch
 
 %if "%{flavor}" == "timeline-hbase"
 BuildOption(build):  -j
