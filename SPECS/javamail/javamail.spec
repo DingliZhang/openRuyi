@@ -35,6 +35,8 @@ and a logging handler.
 %prep
 %autosetup -n mail-api-%{version}
 %pom_disable_module android
+# JDK 25 no longer emits Java 7 class files. Keep the separate JPMS pass.
+%pom_xpath_set "pom:execution[pom:id='base-compile-7']/pom:configuration/pom:release" 8
 %pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :directory-maven-plugin
