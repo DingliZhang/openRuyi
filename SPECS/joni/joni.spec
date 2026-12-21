@@ -35,8 +35,6 @@ syntaxes and Unicode character properties.
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_dep junit:junit
-# The checked-in manifest still contains an older implementation version.
-sed -i 's/^Implementation-Version:.*/Implementation-Version: %{version}/' MANIFEST.MF
 
 %files -f .mfiles
 %doc README.md
