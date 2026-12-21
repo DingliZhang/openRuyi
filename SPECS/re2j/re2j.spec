@@ -56,7 +56,10 @@ cp -p %{SOURCE1} pom.xml
     <testResource><directory>testdata</directory></testResource>
   </testResources>
 </build>'
-%pom_add_plugin :maven-compiler-plugin . '<configuration><testExcludes/></configuration>'
+%pom_add_plugin :maven-compiler-plugin . '<configuration>
+    <excludes><exclude>com/google/re2j/super/**</exclude></excludes>
+    <testExcludes/>
+  </configuration>'
 test_excludes="pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:testExcludes"
 %pom_add_plugin :maven-surefire-plugin . '
 <configuration>
