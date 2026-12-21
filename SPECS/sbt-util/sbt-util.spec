@@ -7,19 +7,19 @@
 %global maven_repo https://maven.aliyun.com/repository/central/org/scala-sbt
 
 Name:           sbt-util
-Version:        1.10.7
+Version:        1.13.2
 Release:        %autorelease
 Summary:        Control and relation utilities for sbt and Zinc
 License:        Apache-2.0
 URL:            https://www.scala-sbt.org/
 VCS:            git:https://github.com/sbt/sbt.git
-#!RemoteAsset:  sha256:50105c83b86f44767e83246c5962a245d388f6dd846156fa1425223b5a91c7cf
+#!RemoteAsset:  sha256:8f71e7803494dd7ea65e8b9ce782ca22ecf762b02f1906cdaee6e7d347e51d08
 Source0:        https://codeload.github.com/sbt/sbt/tar.gz/refs/tags/v%{version}#/sbt-v%{version}.tar.gz
-#!RemoteAsset:  sha256:d49470c815e070e44f9501116c83f35b179413f5aafe95e29ac293c67cc16297
+#!RemoteAsset:  sha256:70ef8915cac9b0cbe93b2af30fce2cea970d2668bcbb346317feb5f45311d9f6
 Source1:        %{maven_repo}/util-interface/%{version}/util-interface-%{version}.pom
-#!RemoteAsset:  sha256:f1a9565f6abf07c6be76e9bfa7fb93f22694858d30256f37c6b7bdb6200ebd59
+#!RemoteAsset:  sha256:3e094cdbf2cf1cf5199ba639e0992d10b6fa256c56e684f33ded1fdbf2667729
 Source2:        %{maven_repo}/util-control_2.13/%{version}/util-control_2.13-%{version}.pom
-#!RemoteAsset:  sha256:98f01a805198812d7f06114265a750c3ea3d188fc518fed96e720f2868b8f346
+#!RemoteAsset:  sha256:ee8345184104a12301a640c65a2d9daaa8be29cae47df78ee69d2693016f9880
 Source3:        %{maven_repo}/util-relation_2.13/%{version}/util-relation_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
