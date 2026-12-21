@@ -38,6 +38,7 @@ JSON Web Key and JSON Web Token for Java applications.
 %prep
 %autosetup -n connect2id-%{name}-%{revision}
 %pom_remove_plugin :central-publishing-maven-plugin
+%pom_xpath_set "pom:plugin[pom:artifactId='maven-compiler-plugin']//pom:release[.='7']" 8
 %pom_remove_plugin :maven-release-plugin
 %pom_remove_plugin :maven-deploy-plugin
 %pom_remove_plugin :maven-gpg-plugin
