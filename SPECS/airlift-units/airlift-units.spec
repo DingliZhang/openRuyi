@@ -20,7 +20,7 @@ BuildOption(build):  -f
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(io.airlift:airbase:pom:)
-BuildRequires:  mvn(javax.validation:validation-api)
+BuildRequires:  mvn(jakarta.validation:jakarta.validation-api:3)
 
 %description
 Units provides immutable Java types for parsing, converting and formatting
@@ -28,6 +28,9 @@ data sizes and durations, including constraints for Bean Validation.
 
 %prep
 %autosetup -n units-%{version}
+# The optional Takari scheduler is unnecessary for this single module.
+rm .mvn/extensions.xml
+%pom_change_dep jakarta.validation:jakarta.validation-api ::3
 
 %files -f .mfiles
 %doc README.md
