@@ -26,6 +26,8 @@ Native Runtime projects, including JFFI and the platform constants.
 # Parent consumers never publish artifacts to Maven Central.
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-release-plugin
+# Surefire can use the JDK running Maven without a user toolchains.xml.
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:configuration/pom:jdkToolchain"
 
 %build
 %mvn_artifact -Dtype=pom pom.xml
