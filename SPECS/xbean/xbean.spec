@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           xbean
-Version:        4.31
+Version:        5.0.0
 Release:        %autorelease
 Summary:        Apache XBean annotation discovery, reflection and naming libraries
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://geronimo.apache.org/xbean/
 VCS:            git:https://github.com/apache/geronimo-xbean.git
-#!RemoteAsset:  sha256:c67b186c4253c63116927b5070318114cfb94ee0651a032e525e11d1dee91b0f
+#!RemoteAsset:  sha256:657368e20ea9fbebc2b1a1be332d4e46c0b5896691c74baf1174f47ad37697f6
 Source0:        https://codeload.github.com/apache/geronimo-xbean/tar.gz/refs/tags/%{name}-%{version}#/geronimo-%{name}-%{name}-%{version}.tar.gz
 # Compile-only Equinox service interface, EPL-2.0.
 #!RemoteAsset:  sha256:393b8fddb19e8ea9c9f954e91436faf1e2d007188bf547193c3ec81f49f1b049
@@ -36,7 +36,7 @@ BuildOption(build):  -am
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-logging:commons-logging)
-BuildRequires:  mvn(org.apache:apache:pom:18)
+BuildRequires:  mvn(org.apache:apache:pom:39)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.geronimo.genesis:genesis-enforcer-rules)
 BuildRequires:  mvn(org.apache.geronimo.genesis:genesis-java8-flava:pom:)
