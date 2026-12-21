@@ -4,165 +4,238 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global tag GROOVY_2_4_21
-
 Name:           groovy
-Version:        2.4.21
+Version:        6.0.1
 Release:        %autorelease
-Summary:        Dynamic programming language and compiler for the JVM
-License:        Apache-2.0 AND BSD-3-Clause AND CC-BY-2.5 AND MIT
+Summary:        Apache Groovy programming language and libraries
+License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://groovy-lang.org/
 VCS:            git:https://github.com/apache/groovy.git
-#!RemoteAsset:  sha256:51936cd03e54e6797d96d0e5e21d625839594a904f04691941c228c707ccb3ee
-Source0:        https://codeload.github.com/apache/%{name}/tar.gz/refs/tags/%{tag}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:3b31bb28cdca5f3d184a15db5e28f7fe4cb96d77c154d3cae6e4a0ae10704294
-Source1:        https://maven.aliyun.com/repository/central/org/codehaus/groovy/%{name}-all/%{version}/%{name}-all-%{version}.pom
+#!RemoteAsset:  sha256:75af033b7f98f039a5372eb606e53657fa4237cbd9b6e72450139810f929daad
+Source0:        https://codeload.github.com/apache/groovy/tar.gz/refs/tags/GROOVY_6_0_1#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:aafddf36f3868a27453ab73d9a0de3773769ce65c7f6d3e347dae50286351cdf
+Source1:        https://maven.aliyun.com/repository/central/org/apache/groovy/groovy/%{version}/groovy-%{version}.pom
+#!RemoteAsset:  sha256:57e73dfb11d6f550204987dd0b6546d6ddf92f9d6d22f99eefe02e82f35f3b1c
+Source2:        https://maven.aliyun.com/repository/central/org/apache/groovy/groovy-bom/%{version}/groovy-bom-%{version}.pom
 BuildArch:      noarch
-BuildSystem:    maven
-BuildOption(build):  -j
-BuildOption(build):  -f
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(antlr:antlr)
+BuildRequires:  mvn(com.carrotsearch:hppc)
+BuildRequires:  mvn(com.formdev:flatlaf)
+BuildRequires:  mvn(com.formdev:flatlaf-extras)
+BuildRequires:  mvn(com.github.javaparser:javaparser-core)
+BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations)
+BuildRequires:  mvn(com.github.weisj:jsvg)
+BuildRequires:  mvn(com.google.code.findbugs:jsr305)
+BuildRequires:  mvn(com.ibm.icu:icu4j)
+BuildRequires:  mvn(com.thoughtworks.xstream:xstream)
 BuildRequires:  mvn(commons-cli:commons-cli)
-BuildRequires:  mvn(javax.servlet:javax.servlet-api)
-BuildRequires:  mvn(javax.servlet.jsp:javax.servlet.jsp-api)
-BuildRequires:  mvn(jline:jline)
+BuildRequires:  mvn(info.picocli:picocli)
+BuildRequires:  mvn(jakarta.servlet.jsp:jakarta.servlet.jsp-api)
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
+BuildRequires:  mvn(me.sunlan:antlr4)
+BuildRequires:  mvn(me.sunlan:antlr4-annotations)
+BuildRequires:  mvn(me.sunlan:antlr4-runtime)
+BuildRequires:  mvn(net.java.dev.jna:jna)
+BuildRequires:  mvn(org.abego.treelayout:org.abego.treelayout.core)
+BuildRequires:  mvn(org.antlr:ST4)
+BuildRequires:  mvn(org.antlr:antlr-runtime)
 BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.apache.ant:ant-launcher)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.ivy:ivy)
-BuildRequires:  mvn(org.fusesource.jansi:jansi)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.commonmark:commonmark)
+BuildRequires:  mvn(org.jline:jansi-core)
+BuildRequires:  mvn(org.jline:jline-builtins)
+BuildRequires:  mvn(org.jline:jline-console)
+BuildRequires:  mvn(org.jline:jline-reader)
+BuildRequires:  mvn(org.jline:jline-shell)
+BuildRequires:  mvn(org.jline:jline-terminal)
+BuildRequires:  mvn(org.jline:jline-terminal-jni)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-analysis)
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
 BuildRequires:  mvn(org.ow2.asm:asm-tree)
 BuildRequires:  mvn(org.ow2.asm:asm-util)
 
-%patchlist
-# Disambiguate array overloads and use the AWT clipboard permission.
-2000-use-current-javac.patch
-# Omit optional AST dumps that depend on XStream.
-2001-omit-xstream-ast-dumps.patch
-# Use the system JLine and Jansi 2 APIs.
-2002-use-system-jansi.patch
-# Port to Servlet API 3.1.
-2003-port-to-servlet-3.1.patch
-
 %description
-Apache Groovy provides a compiler, interpreter and runtime for the JVM.
-The groovy-all library includes Ant tasks, Grape dependency resolution,
-JSR 223 scripting, templates and support for SQL, JSON and XML.
+Apache Groovy is a dynamic programming language for the JVM. The included
+modules provide the compiler, console, interactive shell, Ant tasks, Ivy
+integration, JSR 223 scripting, templates, JSON, XML, SQL and servlet support.
 
 %prep
-%autosetup -n %{name}-%{tag} -p1
+%autosetup -n groovy-GROOVY_6_0_1
 rm gradle/wrapper/gradle-wrapper.jar
-rm src/main/org/codehaus/groovy/control/XStreamUtils.java
-
-# Both copies of the POSIX parser have identical implementations. Keep
-# the Groovy package to avoid splitting the system Commons CLI package.
-rm src/main/org/apache/commons/cli/GroovyInternalPosixParser.java
-sed -i -e 's/org.apache.commons.cli.GroovyInternalPosixParser/org.codehaus.groovy.cli.GroovyPosixParser/g' \
-    -e 's/GroovyInternalPosixParser/GroovyPosixParser/g' \
-    src/main/groovy/ui/GroovyMain.java \
-    src/main/org/codehaus/groovy/tools/{FileSystemCompiler.java,GrapeMain.groovy} \
-    subprojects/groovy-ant/src/main/java/org/codehaus/groovy/ant/Groovyc.java
-
 cp -p %{SOURCE1} pom.xml
-
-# The published aggregate POM duplicates Ant and assumes relocated copies
-# of ANTLR, ASM and Commons CLI. Use external libraries for these classes.
-%pom_xpath_remove pom:dependencies/pom:dependency
-for dep in antlr:antlr commons-cli:commons-cli org.apache.ant:ant org.apache.ant:ant-launcher \
-           org.apache.ivy:ivy org.fusesource.jansi:jansi jline:jline \
-           org.ow2.asm:{asm,asm-analysis,asm-commons,asm-tree,asm-util}; do
+cp -p %{SOURCE2} bom.xml
+# The core POM imports its own BOM. Keep the BOM available to other projects.
+%pom_xpath_remove pom:dependencyManagement
+%pom_change_dep org.jline:jansi :jansi-core
+%pom_xpath_remove "pom:dependencies/pom:dependency/pom:optional"
+%pom_xpath_remove "pom:dependencies/pom:dependency/pom:scope"
+# Keep the existing single JAR layout and record the modules' dependencies.
+cat > runtime.list <<'COORDS'
+com.carrotsearch:hppc
+com.formdev:flatlaf
+com.formdev:flatlaf-extras
+com.github.javaparser:javaparser-core
+com.github.weisj:jsvg
+com.ibm.icu:icu4j
+com.thoughtworks.xstream:xstream
+commons-cli:commons-cli
+info.picocli:picocli
+net.java.dev.jna:jna
+org.abego.treelayout:org.abego.treelayout.core
+org.antlr:ST4
+org.antlr:antlr-runtime
+org.apache.ant:ant
+org.apache.ant:ant-launcher
+org.apache.ivy:ivy
+org.commonmark:commonmark
+org.jline:jansi-core
+org.jline:jline-builtins
+org.jline:jline-console
+org.jline:jline-reader
+org.jline:jline-shell
+org.jline:jline-terminal
+org.jline:jline-terminal-jni
+org.ow2.asm:asm
+org.ow2.asm:asm-analysis
+org.ow2.asm:asm-commons
+org.ow2.asm:asm-tree
+org.ow2.asm:asm-util
+COORDS
+while read dep; do
+    case "$dep" in
+        org.jline:jansi-core|org.apache.ivy:ivy|com.thoughtworks.xstream:xstream) continue ;;
+    esac
     %pom_add_dep "$dep:any"
-done
-%pom_add_dep javax.servlet:javax.servlet-api:any:provided
-%pom_add_dep javax.servlet.jsp:javax.servlet.jsp-api:any:provided
+done < runtime.list
+%pom_add_dep jakarta.servlet:jakarta.servlet-api:any:provided
+%pom_add_dep jakarta.servlet.jsp:jakarta.servlet.jsp-api:any:provided
+%mvn_file org.apache.groovy:groovy %{name}/groovy-all
+%mvn_alias org.apache.groovy:groovy org.codehaus.groovy:groovy-all org.codehaus.groovy:groovy \
+    org.apache.groovy:groovy-ant org.apache.groovy:groovy-astbuilder \
+    org.apache.groovy:groovy-cli-commons org.apache.groovy:groovy-cli-picocli \
+    org.apache.groovy:groovy-console org.apache.groovy:groovy-datetime \
+    org.apache.groovy:groovy-dateutil org.apache.groovy:groovy-grape-ivy \
+    org.apache.groovy:groovy-groovydoc org.apache.groovy:groovy-groovysh \
+    org.apache.groovy:groovy-jmx org.apache.groovy:groovy-json \
+    org.apache.groovy:groovy-jsr223 org.apache.groovy:groovy-macro \
+    org.apache.groovy:groovy-macro-library org.apache.groovy:groovy-nio \
+    org.apache.groovy:groovy-servlet org.apache.groovy:groovy-sql \
+    org.apache.groovy:groovy-swing org.apache.groovy:groovy-templates \
+    org.apache.groovy:groovy-xml
 
-%pom_xpath_set pom:project/pom:packaging bundle
-%pom_xpath_inject pom:project '<properties><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>'
-%pom_add_plugin org.apache.felix:maven-bundle-plugin . '
-    <extensions>true</extensions>
+# Relocate the extended ANTLR runtime as upstream does. Hadoop and Hive
+# also load the standard ANTLR classes in the same JVM.
+mkdir repack
+cat > repack/pom.xml <<'EOF'
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.apache.groovy</groupId>
+  <artifactId>groovy</artifactId>
+  <version>%{version}</version>
+</project>
+EOF
+for dep in antlr4 antlr4-runtime antlr4-annotations; do
+    %pom_add_dep "me.sunlan:$dep:any" repack
+done
+%pom_add_plugin org.apache.maven.plugins:maven-shade-plugin repack '
     <configuration>
-      <instructions>
-        <Bundle-SymbolicName>groovy-all</Bundle-SymbolicName>
-        <Main-Class>groovy.ui.GroovyMain</Main-Class>
-        <Implementation-Version>%{version}</Implementation-Version>
-        <Export-Package>groovy.*,org.apache.groovy.*,org.codehaus.groovy.*</Export-Package>
-        <Include-Resource>META-INF=target/classes/META-INF</Include-Resource>
-        <Import-Package>javax.servlet*;resolution:=optional,*</Import-Package>
-      </instructions>
-    </configuration>'
+        <createDependencyReducedPom>false</createDependencyReducedPom>
+        <artifactSet><includes><include>me.sunlan:*</include></includes></artifactSet>
+        <relocations>
+            <relocation>
+                <pattern>org.antlr.v4</pattern>
+                <shadedPattern>groovyjarjarantlr4.v4</shadedPattern>
+            </relocation>
+        </relocations>
+        <filters>
+            <filter>
+                <artifact>*:*</artifact>
+                <excludes>
+                    <exclude>**/module-info.class</exclude>
+                    <exclude>META-INF/services/javax.annotation.processing.Processor</exclude>
+                </excludes>
+            </filter>
+        </filters>
+    </configuration>
+    <executions><execution>
+        <phase>package</phase><goals><goal>shade</goal></goals>
+    </execution></executions>'
 
-%build -p
-base=src/main/org/codehaus/groovy
-out=target/classes
-mkdir -p "$base"/antlr/{parser,java} "$out"/{META-INF,org/codehaus/groovy/runtime}
-cp=$(xmvn-resolve -c antlr:antlr commons-cli:commons-cli org.apache.ant:ant \
-    org.apache.ant:ant-launcher org.apache.ivy:ivy org.fusesource.jansi:jansi \
-    jline:jline org.ow2.asm:{asm,asm-analysis,asm-commons,asm-tree,asm-util})
-java -cp "$cp" antlr.Tool -o "$base/antlr/parser" "$base/antlr/groovy.g"
-java -cp "$cp" antlr.Tool -o "$base/antlr/java" "$base/antlr/java/java.g"
-
-# Run the ASM generator from the upstream Gradle task before the Java
-# compiler classes are available. Its bytecode instructions are Java too.
-{
-    echo 'import org.objectweb.asm.*;'
-    echo 'import static org.objectweb.asm.Opcodes.*;'
-    echo 'class GenerateExceptionUtils { public static void main(String[] args) throws Exception {'
-    sed -n '/ClassWriter cw =/,/cw.visitEnd();/p' gradle/utils.gradle | tr "'" '"'
-    echo 'java.nio.file.Files.write(java.nio.file.Paths.get(args[0]), cw.toByteArray()); }}'
-} > target/GenerateExceptionUtils.java
-java -cp "$cp" target/GenerateExceptionUtils.java "$out/org/codehaus/groovy/runtime/ExceptionUtils.class"
-
-# The Java sources contain the compiler. It can compile Groovy code from
-# the same source tree without any previously installed Groovy binary.
-find src/main -name '*.java' | sort > target/java.list
-javac --release 8 -encoding UTF-8 -cp "$out:$cp" -d "$out" @target/java.list
-cp -pr src/main/META-INF src/resources/groovy "$out/"
+%build
+out=$PWD/repack/target/classes
+mkdir -p "$out" generated
+runtime=$(xmvn-resolve -c $(cat runtime.list))
+echo "$runtime" > runtime.classpath
+cp="$runtime:$(xmvn-resolve -c me.sunlan:{antlr4,antlr4-annotations,antlr4-runtime} \
+    com.github.spotbugs:spotbugs-annotations com.google.code.findbugs:jsr305 \
+    jakarta.servlet:jakarta.servlet-api jakarta.servlet.jsp:jakarta.servlet.jsp-api)"
+(
+    cd src/antlr
+    java -cp "$cp" org.antlr.v4.Tool -o ../../generated -package org.apache.groovy.parser.antlr4 \
+        -visitor -no-listener GroovyLexer.g4 GroovyParser.g4
+)
+find src/main/java generated -name '*.java' | sort > java.list
+javac --release 17 -proc:none -encoding UTF-8 -cp "$cp" -d "$out" @java.list
+cp -a src/resources/. "$out/"
 epoch=${SOURCE_DATE_EPOCH:-$(stat -c %%Y gradle.properties)}
-sed -i -e 's/#ImplementationVersion#/%{version}/;s/#BundleVersion#/%{version}/' \
-    -e "s/#BuildDate#/$(date -u -d "@$epoch" +%%d-%%b-%%Y)/" \
-    -e "s/#BuildTime#/$(date -u -d "@$epoch" +'%%I:%%M %%p')/" \
-    "$out/META-INF/groovy-release-info.properties"
+cat > "$out/META-INF/groovy-release-info.properties" <<EOF
+ImplementationVersion=%{version}
+BundleVersion=%{version}
+BuildDate=$(date -u -d "@$epoch" +%%d-%%b-%%Y)
+BuildTime=$(date -u -d "@$epoch" +'%%I:%%M %%p')
+EOF
 java -cp "$out:$cp" org.codehaus.groovy.tools.DgmConverter --info "$out"
-find src/main -name '*.groovy' | sort > target/groovy.list
-java -cp "$out:$cp" org.codehaus.groovy.tools.FileSystemCompiler -d "$out" @target/groovy.list
+find src/main/groovy -name '*.groovy' | sort > core.list
+java -cp "$out:$cp" org.codehaus.groovy.tools.FileSystemCompiler \
+    -classpath "$out:$cp" -d "$out" @core.list
 
-# Exclude tests, the BSF adapter and the QDox 1 documentation generator.
-# The Groovydoc API and the Ant tasks are built with the other modules.
-modules=(subprojects/groovy-{ant,console,groovydoc,groovysh,jmx,json,jsr223,nio,servlet,sql,swing,templates,xml}/src/main)
-find "${modules[@]}" ! -path '*/resources/*' \( -name '*.java' -o -name '*.groovy' \) \
-    | sort > target/groovy-modules.list
-api=$(xmvn-resolve -c javax.servlet:javax.servlet-api javax.servlet.jsp:javax.servlet.jsp-api)
-java -cp "$out:$cp:$api" org.codehaus.groovy.tools.FileSystemCompiler \
-    -classpath "$out:$cp:$api" -j -Jsource=8 -Jtarget=8 -d "$out" @target/groovy-modules.list
-for module in "${modules[@]}"; do
-    if [ -d "$module/resources" ]; then
-        cp -pr "$module/resources/." "$out/"
+modules=(ant astbuilder cli-commons cli-picocli console datetime dateutil grape-ivy \
+    groovydoc groovysh jmx json jsr223 macro macro-library nio servlet sql swing \
+    templates xml)
+for m in "${modules[@]}"; do
+    find "subprojects/groovy-$m/src/main" ! -path '*/resources/*' \
+        \( -name '*.java' -o -name '*.groovy' \)
+done | sort > modules.list
+java -cp "$out:$cp" org.codehaus.groovy.tools.FileSystemCompiler \
+    -classpath "$out:$cp" -j -Jsource=17 -Jtarget=17 -d "$out" @modules.list
+
+# Merge service registrations from the individual Gradle modules.
+for m in "${modules[@]}"; do
+    res=subprojects/groovy-$m/src/main/resources
+    [ -d "$res" ] || continue
+    if [ -d "$res/META-INF/services" ]; then
+        for f in "$res"/META-INF/services/*; do
+            cat "$f" >> "$out/META-INF/services/$(basename "$f")"
+            echo >> "$out/META-INF/services/$(basename "$f")"
+        done
+        rm -r "$res/META-INF/services"
     fi
+    cp -a "$res/." "$out/"
 done
-
-# Merge the individual extension points as in gradle/assemble.gradle.
 {
     echo 'moduleName=groovy-all'
     echo 'moduleVersion=%{version}'
     for key in extensionClasses staticExtensionClasses; do
-        list=$(sed -n "s/^ *$key = '\([^']*\)'.*/\1/p" subprojects/groovy-{jsr223,nio,sql,swing,xml}/build.gradle | paste -sd,)
+        list=$(for m in "${modules[@]}"; do
+            sed -n "s/^ *$key = '\([^']*\)'.*/\1/p" "subprojects/groovy-$m/build.gradle"
+        done | paste -sd,)
         echo "$key=$list"
     done
-} > "$out/META-INF/services/org.codehaus.groovy.runtime.ExtensionModule"
+} > "$out/META-INF/groovy/org.codehaus.groovy.runtime.ExtensionModule"
 cp LICENSE NOTICE "$out/META-INF/"
-mkdir -p "$out/META-INF/licenses"
-cp licenses/{jline2,jsr223,normalize-stylesheet}-license.txt "$out/META-INF/licenses/"
-echo "$cp" > target/runtime.classpath
+cp -p %{_licensedir}/antlr4-groovy/LICENSE.txt LICENSE.antlr4
+xmvn --offline --batch-mode -f repack/pom.xml -Dmaven.test.skip=true package
 
-%install -a
-# Resolve the architecture-specific Jansi jar at build time.
-libraries=%{_javadir}/%{name}/groovy-all.jar:$(cat target/runtime.classpath)
+%install
+%mvn_artifact -Dtype=pom bom.xml
+%mvn_artifact pom.xml repack/target/groovy-%{version}.jar
+%mvn_install
+libraries=%{_javadir}/%{name}/groovy-all.jar:$(cat runtime.classpath)
 install -d %{buildroot}%{_bindir}
 while read command main; do
     cat > "%{buildroot}%{_bindir}/$command" <<SCRIPT
@@ -174,14 +247,14 @@ done <<'COMMANDS'
 groovy groovy.ui.GroovyMain
 groovyc org.codehaus.groovy.tools.FileSystemCompiler
 grape org.codehaus.groovy.tools.GrapeMain
-groovysh org.codehaus.groovy.tools.shell.Main
+groovysh org.apache.groovy.groovysh.Main
 groovydoc org.codehaus.groovy.tools.groovydoc.Main
-groovyConsole groovy.ui.Console
+groovyConsole groovy.console.ui.Console
 COMMANDS
 
 %files -f .mfiles
 %doc README.adoc
-%license LICENSE NOTICE licenses/{jline2,jsr223,normalize-stylesheet}-license.txt
+%license LICENSE NOTICE LICENSE.antlr4
 %{_bindir}/groovy
 %{_bindir}/groovyc
 %{_bindir}/grape
