@@ -7,20 +7,21 @@
 %global artifact %{name}_2.13
 
 Name:           scala-parser-combinators
-Version:        2.4.0
+Version:        2.5.0
 Release:        %autorelease
 Summary:        Combinator library for building parsers in Scala
 License:        Apache-2.0
 URL:            https://github.com/scala/scala-parser-combinators
 VCS:            git:https://github.com/scala/scala-parser-combinators.git
-#!RemoteAsset:  sha256:7d0bdc4e13f3e8d0ad3e0dba33408e59b8e5b288aec6b6e28a37ed21144bf41e
+#!RemoteAsset:  sha256:c8e795b834634fbc6ef4c4c32faac42fa9c0a4aef28cba8bb07a85ba70b9bee2
 Source0:        https://codeload.github.com/scala/%{name}/tar.gz/refs/tags/v%{version}#/%{name}-v%{version}.tar.gz
 # The SBT build publishes the POM for each Scala binary interface.
-#!RemoteAsset:  sha256:689b457b007c67d03d9f2e1f3adc6026ed53a38ffa085481111057f6f9293ff5
+#!RemoteAsset:  sha256:b9a6e9645929297f8366b22e5209135f36e9786ed318e9cd5f6bbb50d0e037d2
 Source1:        https://maven.aliyun.com/repository/central/org/scala-lang/modules/%{artifact}/%{version}/%{artifact}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
