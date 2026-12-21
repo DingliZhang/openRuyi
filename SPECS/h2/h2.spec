@@ -22,7 +22,7 @@ BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
-BuildRequires:  mvn(org.apache.lucene:lucene-analyzers-common)
+BuildRequires:  mvn(org.apache.lucene:lucene-analysis-common)
 BuildRequires:  mvn(org.apache.lucene:lucene-core)
 BuildRequires:  mvn(org.apache.lucene:lucene-queryparser)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
@@ -40,8 +40,6 @@ BuildRequires:  mvn(org.slf4j:slf4j-api)
 2001-drop-schema-domains.patch
 # Lock tables before DROP ALL OBJECTS removes persistent maps.
 2002-lock-before-drop-all.patch
-# Keep the full-text integration compatible with the system Lucene API.
-2003-use-index-reader-with-lucene-8.patch
 
 %description
 H2 is a relational database engine with a JDBC API, embedded and server
@@ -51,7 +49,6 @@ modes, full-text search, spatial data types and a browser-based console.
 %autosetup -p1 -n h2database-version-%{version}
 rm -f h2/.mvn/wrapper/maven-wrapper.jar h2/service/wrapper.jar
 mv h2/pom.xml h2/src .
-%pom_change_dep org.apache.lucene:lucene-analysis-common :lucene-analyzers-common:any
 # These integrations are loaded on demand, as specified by the OSGi manifest.
 %pom_xpath_inject 'pom:project/pom:dependencies/pom:dependency[not(pom:scope)]' '<optional>true</optional>'
 
