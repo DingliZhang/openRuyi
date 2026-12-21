@@ -4,26 +4,23 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           asm-jdk-bridge
-Version:        0.0.13
+Version:        0.0.14
 Release:        %autorelease
 Summary:        Adapters between ASM and the Java class-file API
 License:        Apache-2.0
 URL:            https://github.com/raphw/asm-jdk-bridge
 VCS:            git:https://github.com/raphw/asm-jdk-bridge.git
-#!RemoteAsset:  sha256:799034b4a7aca1674bf0448e6a1c5866a48d58b2d8d7f1adfb91a3e723172b3d
+#!RemoteAsset:  sha256:dbb6f838e4564b311c90a48fc4a447951577b025479fa1099acecde0a4f7782d
 Source0:        %{url}/archive/refs/tags/asm-jdk-bridge-parent-%{version}.tar.gz#/asm-jdk-bridge-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 
-# Backport upstream handling of JDK 25 custom Code attributes.
-# https://github.com/raphw/asm-jdk-bridge/commit/b837bcf1c4dc025a0845a3b6cb9930b8181c1ba1
-Patch0:         1000-handle-jdk25-custom-code-attributes.patch
-
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.ow2.asm:asm)
+BuildRequires:  mvn(org.ow2.asm:asm) >= 9.11
 BuildRequires:  mvn(org.ow2.asm:asm-util)
 
 %description
@@ -32,14 +29,14 @@ the OpenJDK class-file API. The JAR contains the Java 24 implementation
 and a module descriptor for Java 9 and later.
 
 %prep
-%autosetup -n asm-jdk-bridge-asm-jdk-bridge-parent-%{version} -p1
+%autosetup -n asm-jdk-bridge-asm-jdk-bridge-parent-%{version}
 # Remove the external publication parent and its release-only targets.
 %pom_remove_parent
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_remove_plugin :maven-gpg-plugin
 %pom_remove_plugin org.sonatype.central:central-publishing-maven-plugin
 %pom_remove_plugin :maven-source-plugin asm-jdk-bridge
-%mvn_compat_version 'codes.rafael.asmjdkbridge:*' "" %{version}
+%mvn_compat_version 'codes.rafael.asmjdkbridge:*' "" %{version} 0.0.13
 %mvn_package :asm-jdk-bridge-test __noinstall
 
 %files -f .mfiles
