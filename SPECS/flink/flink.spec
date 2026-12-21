@@ -99,6 +99,7 @@ BuildRequires:  mvn(joda-time:joda-time)
 BuildRequires:  mvn(kr.motd.maven:os-maven-plugin)
 BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
 BuildRequires:  mvn(net.java.dev.javacc:javacc)
+BuildRequires:  mvn(net.razorvine:pickle)
 BuildRequires:  mvn(net.razorvine:pyrolite)
 BuildRequires:  mvn(net.sf.py4j:py4j)
 BuildRequires:  mvn(org.antlr:antlr4-maven-plugin)
@@ -328,6 +329,8 @@ done
 # Use the distribution compiler for the Python bridge's Protobuf messages.
 protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
 %pom_xpath_set pom:properties/pom:protoc.version "$protobuf_version"
+# Pyrolite 5 split its pickle implementation into a separate artifact.
+%pom_add_dep net.razorvine:pickle flink-python
 %pom_remove_plugin io.github.ascopes:protobuf-maven-plugin flink-python
 protoc -I flink-python/pyflink/proto --java_out=flink-python/src/main/java \
     flink-python/pyflink/proto/flink-fn-execution.proto
