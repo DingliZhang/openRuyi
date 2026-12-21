@@ -36,11 +36,12 @@ Requires:       mvn(org.apache:apache:pom:21)
 Apache HttpClient provides HTTP transport for Java applications.
 
 %package extras
-Summary:        Fluent requests and multipart entities for Apache HttpClient
+Summary:        Caching, fluent requests and multipart entities for Apache HttpClient
 
 %description extras
 The Fluent API simplifies HTTP requests. The MIME module builds multipart
-request bodies from files, streams and text.
+request bodies from files, streams and text. The cache supports in-memory
+and file-backed HTTP responses.
 
 %prep
 %autosetup -n httpcomponents-client-rel-v%{version}
@@ -50,7 +51,13 @@ cp -p %{SOURCE1} parent/pom.xml
 %pom_xpath_inject pom:project/pom:parent '<relativePath>parent/pom.xml</relativePath>'
 %pom_xpath_inject pom:project/pom:modules '<module>parent</module>'
 
-%pom_disable_module httpclient-cache
+# Shibboleth uses the file and memory stores. Keep the bootstrap
+# independent of the optional Ehcache 2 and Memcached adapters.
+%pom_remove_dep :ehcache-core httpclient-cache
+%pom_remove_dep :slf4j-jcl httpclient-cache
+%pom_remove_dep :spymemcached httpclient-cache
+rm -r httpclient-cache/src/main/java/org/apache/http/impl/client/cache/{ehcache,memcached}
+%mvn_package :httpclient-cache extras
 %pom_disable_module httpclient-win
 %pom_disable_module httpclient-osgi
 %mvn_package :httpmime extras
