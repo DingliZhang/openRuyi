@@ -140,7 +140,8 @@ javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -sourcepath opentelemetr
 javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -sourcepath opentelemetry-java-1.37.0/api/all/src/main/java -d out/incubator37 \
     opentelemetry-java-1.37.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/metrics/*.java
 javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -d out/incubator42 \
-    opentelemetry-java-1.42.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/{trace/ExtendedTracer,logs/ExtendedLogger}.java
+    opentelemetry-java-1.42.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/{trace/ExtendedTracer,logs/ExtendedLogger}.java \
+    opentelemetry-java-1.42.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/metrics/Extended{Double,Long}{Gauge,Histogram,Counter,UpDownCounter}.java
 java -Dapplication.output=out/api42 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator42
 api=$(xmvn-resolve -c io.opentelemetry:opentelemetry-{api,api-incubator,context,common})
 java -cp "out/tools:out/core:$cp" AgentAssembler application out/core "$api"
