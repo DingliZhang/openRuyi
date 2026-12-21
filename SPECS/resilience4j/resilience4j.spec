@@ -4,25 +4,23 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           resilience4j
-Version:        2.2.0
+Version:        2.4.0
 Release:        %autorelease
 Summary:        Circuit breaker and resilience utilities for Java
 License:        Apache-2.0
 URL:            https://github.com/resilience4j/resilience4j
 VCS:            git:https://github.com/resilience4j/resilience4j.git
-#!RemoteAsset:  sha256:7ef2bae4c337b124abe567cda36b6698338b604382309744bd22226d80bab53d
+#!RemoteAsset:  sha256:5ff3504e8274d6931e4112c4cbd7dc41a40e7b90df72208891fcf505e7fb418b
 Source0:        https://codeload.github.com/resilience4j/resilience4j/tar.gz/refs/tags/v%{version}#/resilience4j-%{version}.tar.gz
-#!RemoteAsset:  sha256:59dca1809c5fbc6ddd84e92b41938cb451a70109b1617826a1db1c46f16eaf70
+#!RemoteAsset:  sha256:a455d9d4ea295dfacd799f5122dfbe0ba263dd66a349717a9ec093fe112b583a
 Source1:        https://maven.aliyun.com/repository/central/io/github/resilience4j/resilience4j-core/%{version}/resilience4j-core-%{version}.pom
-#!RemoteAsset:  sha256:eb9b9fedc964dbc7ffaab990c92441be432fbc79387b0414879e0995ae55453d
+#!RemoteAsset:  sha256:e44f350e74b7710a36b8db281af45e65092d1ed539de046de31e650f3e053c2e
 Source2:        https://maven.aliyun.com/repository/central/io/github/resilience4j/resilience4j-circuitbreaker/%{version}/resilience4j-circuitbreaker-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -DskipTests
-BuildOption(build):  -Dmaven.test.skip=true
 BuildOption(build):  -Dmaven.compiler.release=17
 
 BuildRequires:  java-devel
