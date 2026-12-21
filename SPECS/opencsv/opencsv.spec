@@ -4,18 +4,18 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# Release5.10 in the upstream SourceForge repository.
-%global commit e07072b007845c76e1122411a16b35be42ded39b
+# opencsv5.12.0 in the upstream SourceForge repository.
+%global commit 66171503e62056833297e9192830f8a9b83659c7
 
 Name:           opencsv
-Version:        5.10
+Version:        5.12.0
 Release:        %autorelease
 Summary:        CSV parser and writer for Java
 License:        Apache-2.0
 URL:            https://opencsv.sourceforge.net/
 VCS:            git:https://git.code.sf.net/p/opencsv/source
-#!RemoteAsset:  sha256:d072968c238a9eb57837d8409a289006c850a6d2ea9abd80ebe9fd80b2bdf9c9
-Source0:        https://sourceforge.net/code-snapshots/git/o/op/opencsv/source.git/opencsv-source-%{commit}.zip?download=1#/opencsv-%{version}.zip
+#!RemoteAsset:  sha256:4be1864f9a9e8f236d7b56e51d012cef5d242c8e6b9bcfb80095a3883f40b3b6
+Source0:        https://sourceforge.net/code-snapshots/git/o/op/opencsv/source.git/opencsv-source-%{commit}.zip?version=%{version}#/opencsv-%{version}.zip
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
