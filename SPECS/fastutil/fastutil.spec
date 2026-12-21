@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           fastutil
-Version:        8.5.15
+Version:        8.5.19
 Release:        %autorelease
 Summary:        Type-specific Java collections and utilities
 License:        Apache-2.0
 URL:            https://fastutil.di.unimi.it/
 VCS:            git:https://github.com/vigna/fastutil.git
-#!RemoteAsset:  sha256:64fa5ab241f07c1b943e8944c0c56f5c72036ed5db7d67588bab290d2b3a8ed5
+#!RemoteAsset:  sha256:7f7578c0aff1bfc96f0b3838a1e681eeafefc0616389b2a21c6dbae95a3570a9
 Source0:        https://codeload.github.com/vigna/fastutil/tar.gz/refs/tags/%{version}#/fastutil-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
