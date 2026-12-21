@@ -8,13 +8,13 @@
 %bcond bootstrap 1
 
 Name:           google-gson
-Version:        2.13.2
+Version:        2.15.0
 Release:        %autorelease
 Summary:        Conversion between Java objects and JSON
 License:        Apache-2.0
 URL:            https://github.com/google/gson
 VCS:            git:https://github.com/google/gson.git
-#!RemoteAsset:  sha256:cd766ae605d73e1a2f057fd4469f0b8bc0aa112140d11a817f599f68beefb168
+#!RemoteAsset:  sha256:2dc67c9bd81d702bdc34e98f812e67c924da4727376c04660b041532f52bf63c
 Source0:        https://codeload.github.com/google/gson/tar.gz/refs/tags/gson-parent-%{version}#/gson-gson-parent-%{version}.tar.gz
 BuildArch:      noarch
 
