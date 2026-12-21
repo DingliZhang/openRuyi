@@ -1,41 +1,73 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+%global kotlin_version 2.3.0
+
 Name:           okio
-Version:        1.17.6
+Version:        3.18.2
 Release:        %autorelease
-Summary:        Byte and character I/O library for Java
+Summary:        Byte and character I/O library for Java and Kotlin
 License:        Apache-2.0
 URL:            https://github.com/square/okio
 VCS:            git:https://github.com/square/okio.git
-#!RemoteAsset:  sha256:a2dc5afe3c511753ecfe33a042046e59d7c7c00a1d43e4d26ee30d7ae5f82f31
-Source0:        https://codeload.github.com/square/okio/tar.gz/refs/tags/okio-parent-%{version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:d327ed5e1074a7f9ddd2bc5e4230040164aa4a4c916e033d2a2ba66bd19023b9
+Source0:        https://codeload.github.com/square/okio/tar.gz/refs/tags/parent-%{version}#/%{name}-%{version}.tar.gz
+%if %{with bootstrap}
+# Keep the bootstrap compiler private to the build directory.
+#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+Source1:        https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
+%endif
+#!RemoteAsset:  sha256:94ef678c6c26f04c380a902951174f216bbae4d3f1bfc421e1830f9aac556d28
+Source2:        https://maven.aliyun.com/repository/central/com/squareup/okio/okio-jvm/%{version}/okio-jvm-%{version}.pom
 BuildArch:      noarch
-BuildSystem:    maven
-BuildOption(build):  -j
-BuildOption(build):  -f
-BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.code.findbugs:jsr305)
-BuildRequires:  mvn(org.codehaus.mojo:animal-sniffer-annotations)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
+BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib)
+BuildRequires:  mvn(org.jetbrains:annotations)
+%if %{with bootstrap}
+BuildRequires:  unzip
+%else
+BuildRequires:  /usr/bin/kotlinc
+%endif
 
 %description
-Okio offers buffered sources, sinks and immutable byte strings for Java
-streams, files, sockets and HTTP clients.
+Okio provides buffered sources, sinks and immutable byte strings for Java
+and Kotlin streams, files, sockets and HTTP clients.
 
 %prep
-%autosetup -n okio-okio-parent-%{version}
-%pom_disable_module benchmarks
-%pom_disable_module samples
-# Use the system javac and omit upstream release checks.
-%pom_remove_plugin :maven-compiler-plugin
-%pom_remove_plugin :maven-checkstyle-plugin
-%pom_remove_plugin :animal-sniffer-maven-plugin okio
+%autosetup -n okio-parent-%{version}
+%if %{with bootstrap}
+unzip -q %{SOURCE1} 'kotlinc/lib/*'
+%endif
+
+%build
+base=$PWD
+%if %{with bootstrap}
+compiler=(java -Xmx3g -XX:ActiveProcessorCount=4 -cp "$base/kotlinc/lib/*"
+          org.jetbrains.kotlin.cli.jvm.K2JVMCompiler)
+%else
+compiler=(kotlinc)
+%endif
+compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.2)
+classpath=$(xmvn-resolve -c org.jetbrains.kotlin:kotlin-stdlib org.jetbrains:annotations)
+pushd okio
+find src/{commonMain,nonJsMain,systemFileSystemMain,zlibMain}/kotlin -name '*.kt' | sort > common.sources
+find src/jvmMain/kotlin -name '*.kt' | sort > jvm.sources
+"${compiler[@]}" -module-name okio -Xmulti-platform -Xexpect-actual-classes \
+    -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.time.ExperimentalTime \
+    -Xcommon-sources="$(paste -sd, common.sources)" -classpath "$classpath" \
+    @common.sources @jvm.sources -d "$base/okio-jvm.jar"
+popd
+%mvn_artifact %{SOURCE2} okio-jvm.jar
+%mvn_alias com.squareup.okio:okio-jvm com.squareup.okio:okio
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %doc README.md
