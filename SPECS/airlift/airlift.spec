@@ -30,7 +30,6 @@ BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.google.inject:guice)
 BuildRequires:  mvn(io.airlift:slice)
-BuildRequires:  mvn(io.airlift:units)
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api:3)
 BuildRequires:  mvn(jakarta.inject:jakarta.inject-api)
 BuildRequires:  mvn(jakarta.validation:jakarta.validation-api:3)
@@ -53,7 +52,7 @@ logging and statistical counters used in Presto storage connectors.
 %pom_remove_plugin :takari-lifecycle-plugin drift/drift-javadoc drift/drift-maven-plugin
 %pom_remove_plugin :modernizer-maven-plugin configuration
 %pom_remove_plugin :maven-dependency-plugin configuration
-%pom_change_dep jakarta.validation:jakarta.validation-api ::3 configuration
+%pom_change_dep jakarta.validation:jakarta.validation-api ::3 configuration units
 %pom_change_dep org.hibernate.validator:hibernate-validator ::9 configuration
 %pom_change_dep org.glassfish:jakarta.el org.apache.tomcat:tomcat-jasper-el:any configuration
 %pom_change_dep jakarta.annotation:jakarta.annotation-api ::3 configuration stats concurrent
