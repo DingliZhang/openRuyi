@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           aws-s3-accessgrants-java-plugin
-Version:        2.1.0
+Version:        2.5.0
 Release:        %autorelease
 Summary:        Access Grants client plugin for Amazon S3
 License:        Apache-2.0
