@@ -52,6 +52,7 @@ Patch5:         2005-support-hbase-3.patch
 Patch6:         2006-match-path-varargs-with-mockito-5.patch
 # Keep resource allocation indices stable with model-owned variables.
 Patch7:         2007-register-solver-variables-with-the-model.patch
+Patch8:         2008-use-solrj-jdk-client.patch
 
 %if "%{flavor}" == "timeline-hbase"
 BuildOption(build):  -j
