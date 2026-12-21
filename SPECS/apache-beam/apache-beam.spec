@@ -101,6 +101,7 @@ BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.json:json)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
+BuildRequires:  mvn(org.yaml:snakeyaml)
 BuildRequires:  protobuf-devel
 Requires:       apr%{?_isa}
 Requires:       libstdc++%{?_isa}
@@ -287,6 +288,10 @@ sdk=sdks/java/core
 # The distro's Aircompressor uses the Hadoop API from hadoop-common.
 %pom_change_dep :hadoop-apache2 org.apache.hadoop:hadoop-common:any:provided "$sdk"
 %pom_add_dep org.antlr:antlr4-runtime "$sdk"
+# The Gradle build bundles these libraries into the SDK instead of
+# exporting them through the published POM.
+%pom_add_dep com.github.erosb:everit-json-schema "$sdk"
+%pom_add_dep org.yaml:snakeyaml "$sdk"
 %pom_add_dep org.checkerframework:checker-qual "$sdk"
 %pom_add_dep com.google.code.findbugs:jsr305:any:provided sdks/java/transform-service/launcher
 # The Java harness uses only the gRPC stack from the cloud platform BOM.
