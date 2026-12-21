@@ -92,7 +92,6 @@ cp format/NOTICE NOTICE-format
 %pom_xpath_set pom:properties/pom:parquet.format.version %{format_version}
 %pom_remove_plugin :thrift-maven-plugin parquet-format-structures
 
-# The Thrift module requires Pig and is built after Hive in apache-parquet-thrift.
 %pom_xpath_remove "pom:modules/pom:module[.='parquet-benchmarks' or .='parquet-thrift']"
 %pom_xpath_remove pom:profiles . parquet-format-structures parquet-hadoop
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" . parquet-arrow parquet-cli parquet-common parquet-encoding parquet-column parquet-hadoop parquet-avro parquet-variant parquet-protobuf
@@ -113,7 +112,7 @@ cp format/NOTICE NOTICE-format
 
 # Keep the encoding, filter and version generators in the reactor. The
 # release tag's commit supplies the version stamp without a Git checkout.
-%pom_xpath_inject pom:properties '<buildNumber>78a8d3230eb4769db93de5f2f2e18363c04cae81</buildNumber>'
+%pom_xpath_inject pom:properties '<buildNumber>74cdf619d5a14795e037053896376a3a3379567c</buildNumber>'
 %mvn_package :parquet-generator __noinstall
 
 # The runtime classifier is used by hadoop jar. Keep architecture-specific
