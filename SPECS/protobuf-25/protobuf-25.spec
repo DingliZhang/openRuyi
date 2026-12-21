@@ -4,7 +4,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global protobuf_version 25.5
+%global protobuf_version 25.9
 %global java_version 3.%{protobuf_version}
 %global protoc_dir   %{_libdir}/protobuf-25
 
@@ -15,7 +15,7 @@ Summary:        Protocol Buffers 25 compiler and Java runtime
 License:        BSD-3-Clause
 URL:            https://protobuf.dev/
 VCS:            git:https://github.com/protocolbuffers/protobuf.git
-#!RemoteAsset:  sha256:3cf7d5b17c4ff04fe9f038104e9d0cae6da09b8ce271c13e44f8ac69f51e4e0f
+#!RemoteAsset:  sha256:7455a65be7c6035c91e5f2b03b1df88009b25ffdd5b95c1283d289e485ac8f4d
 Source0:        https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v%{protobuf_version}#/protobuf-%{protobuf_version}.tar.gz
 
 BuildSystem:    maven
@@ -99,7 +99,8 @@ sed -i '/^#include <cstdint>/a #include <cstring>' third_party/utf8_range/utf8_v
     -Dprotobuf_BUILD_SHARED_LIBS=OFF
 %cmake_build
 ln -s %{__cmake_builddir}/protoc protoc
-%mvn_compat_version 'com.google.protobuf:*' %{java_version}
+# Keep the 3.25.5 coordinate used by existing consumers in the 3.25 line.
+%mvn_compat_version 'com.google.protobuf:*' 3.25 %{java_version} 3.25.5
 %mvn_package 'com.google.protobuf:*' java
 
 %install -a
