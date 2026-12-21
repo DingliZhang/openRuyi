@@ -78,6 +78,7 @@ Mojo annotations and source metadata.
 %autosetup
 
 %pom_remove_plugin com.diffplug.spotless:spotless-maven-plugin
+%pom_remove_plugin org.eclipse.sisu:sisu-maven-plugin
 generators=maven-plugin-tools-generators
 plugin=maven-plugin-plugin
 
