@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hppc
-Version:        0.8.2
+Version:        0.13.0
 Release:        %autorelease
 Summary:        High performance collections for Java primitives
 License:        Apache-2.0
 URL:            https://github.com/carrotsearch/hppc
 VCS:            git:https://github.com/carrotsearch/hppc.git
-#!RemoteAsset:  sha256:96b248652c6acd0b395f753e723b1955bc6cddfc515bfd53218bea61e5e86008
+#!RemoteAsset:  sha256:d5526ed9e84d89dd447a87cbe7359b4d108a552c12df1f4996e20453a252a1af
 Source0:        https://codeload.github.com/carrotsearch/hppc/tar.gz/refs/tags/%{version}#/hppc-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
