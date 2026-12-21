@@ -4,18 +4,18 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global proto_version 1.5.0
+%global proto_version 1.12.0
 
 Name:           opentelemetry-proto
-Version:        1.5.0~alpha
+Version:        1.12.0~alpha
 Release:        %autorelease
 Summary:        Java bindings for OpenTelemetry protocol messages and services
 License:        Apache-2.0
 URL:            https://github.com/open-telemetry/opentelemetry-proto-java
 VCS:            git:https://github.com/open-telemetry/opentelemetry-proto.git
-#!RemoteAsset:  sha256:08f40636adbc5f33d2084bd8e7b64e491dd0239d1a95021dbffbdf1ca8cea454
+#!RemoteAsset:  sha256:18435f60c0e9b4224161c392a52255609c46f533e7fe3a0dafc3214e48f13aaf
 Source0:        https://codeload.github.com/open-telemetry/opentelemetry-proto/tar.gz/refs/tags/v%{proto_version}#/%{name}-v%{proto_version}.tar.gz
-#!RemoteAsset:  sha256:44f33356298f881a0db4f895000adf683fd8e4da52d9bd712c90c50f803431b9
+#!RemoteAsset:  sha256:a5aad301d2f3041fb7e8b5187d703f447e5f8fd02f1b9e2be4e1b724a3fec949
 Source1:        https://maven.aliyun.com/repository/central/io/opentelemetry/proto/opentelemetry-proto/%{proto_version}-alpha/opentelemetry-proto-%{proto_version}-alpha.pom
 BuildArch:      noarch
 BuildSystem:    maven
