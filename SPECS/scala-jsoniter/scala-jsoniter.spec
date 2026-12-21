@@ -40,9 +40,8 @@ cp -p %{SOURCE1} core-jvm/pom.xml
 mkdir -p macros-jvm/src/main/scala
 cp -p %{SOURCE2} macros-jvm/pom.xml
 cp -a jsoniter-scala-core/shared/src/main/scala/. core-jvm/src/main/scala/
-cp -a jsoniter-scala-core/jvm/src/main/scala/. core-jvm/src/main/scala/
+cp -a jsoniter-scala-core/jvm-native/src/main/scala/. core-jvm/src/main/scala/
 cp -a jsoniter-scala-macros/shared/src/main/scala-2/. macros-jvm/src/main/scala/
-cp -a jsoniter-scala-macros/jvm/src/main/scala/. macros-jvm/src/main/scala/
 
 %pom_xpath_remove "pom:dependency[pom:scope='test']" core-jvm macros-jvm
 
