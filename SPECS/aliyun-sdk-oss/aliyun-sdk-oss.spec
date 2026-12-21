@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           aliyun-sdk-oss
-Version:        3.18.5
+Version:        3.18.0
 Release:        %autorelease
 Summary:        Java SDK for Alibaba Cloud Object Storage Service
 License:        Apache-2.0
 URL:            https://github.com/aliyun/aliyun-oss-java-sdk
 VCS:            git:https://github.com/aliyun/aliyun-oss-java-sdk.git
-#!RemoteAsset:  sha256:ba0abd402c92140f2540566ad56a586d0dac8be138860a93079475fcd72464a8
+#!RemoteAsset:  sha256:c1d77956e92280175e6f5a873abf6f6859e962afcd1b60149975d8d83f01ccaf
 Source0:        https://codeload.github.com/aliyun/aliyun-oss-java-sdk/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -38,7 +38,7 @@ transfer operations for the Hadoop Alibaba Cloud filesystem.
 # The system compiler supports Java 8 as its oldest target.
 %pom_xpath_set "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:source" 8
 %pom_xpath_set "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:target" 8
-%pom_remove_plugin :central-publishing-maven-plugin
+%pom_remove_plugin :nexus-staging-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-gpg-plugin
