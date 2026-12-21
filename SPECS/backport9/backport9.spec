@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           backport9
-Version:        1.12
+Version:        1.13
 Release:        %autorelease
 Summary:        Compatibility utilities for Java 9 APIs
 License:        Apache-2.0
 URL:            https://github.com/headius/backport9
 VCS:            git:https://github.com/headius/backport9.git
-#!RemoteAsset:  sha256:5308519f5712057cdacf94c6633bbafbcef035b669e6ec66e8a4d9cca937521a
+#!RemoteAsset:  sha256:f3325f1226f90a21550e1eefffdd0264610f9be9f178d76e1d462df094242e0d
 Source0:        https://codeload.github.com/headius/backport9/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
