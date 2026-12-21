@@ -6,23 +6,19 @@
 
 # This library is required to bring up the regular Maven build environment.
 %bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
 
 Name:           jansi
-Version:        2.4.0
+Version:        2.4.3
 Release:        %autorelease
 Summary:        ANSI terminal output for Java applications
 License:        Apache-2.0
 URL:            https://fusesource.github.io/jansi/
 VCS:            git:https://github.com/fusesource/jansi.git
-# Use the same source archive and version as the bootstrap toolchain.
-#!RemoteAsset:  sha256:d7f3886fde937ade724796a9d5690ac08b4a3a490387668585e70f0793ff83fa
-Source0:        %{fedora_source}/jansi.tar.zst/sha512/fb0c49496fd3f1ec493ffa5e24fd9da951c6b4af0e3193274338e2993ec77e03835db845b2d25cec899d5acd77f93ab19f7bc4667b9b0c4213376f267f99da7e/jansi.tar.zst
-BuildArch:      noarch
-# JPB downstream patch for the Java fallback.
-# https://github.com/fedora-java/javapackages-bootstrap/blob/1.28.0/patches/jansi/0001-Remove-native-code.patch
-Patch0:         2000-build-java-fallback.patch
+#!RemoteAsset:  sha256:2a1f5db720a179c7d6c447d1aa871633f0d63158d19ee3b396eadd600952e588
+Source0:        https://codeload.github.com/fusesource/jansi/tar.gz/refs/tags/jansi-%{version}#/%{name}-%{version}.tar.gz
 
+BuildRequires:  gcc
+BuildRequires:  java-devel
 %if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
 %else
@@ -30,32 +26,45 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
 BuildRequires:  mvn(org.fusesource:fusesource-pom:pom:)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
 %endif
 
 %description
 ANSI terminal output for Java applications.
 
 %prep
-%autosetup -n downstream/jansi -p1
+%autosetup -n jansi-jansi-%{version}
+# Load the locally built JNI library from java.library.path.
+rm -r src/main/resources/org/fusesource/jansi/internal/native
 
-# The offline Maven toolchain uses Jansi's Java fallback.
 %pom_xpath_remove "pom:build/pom:extensions"
-%pom_remove_plugin :nexus-staging-maven-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
+%pom_remove_plugin :moditect-maven-plugin
 %pom_remove_plugin :exec-maven-plugin
-%pom_remove_dep info.picocli:picocli-codegen
 %pom_remove_plugin :maven-gpg-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 
 %build
-%mvn_build -j -- -Dmaven.compiler.release=8
+%mvn_build -j -f
+# Use the JDK module compiler for the upstream Moditect descriptor.
+cat > module-info.java <<'EOF'
+module org.fusesource.jansi {
+    exports org.fusesource.jansi;
+    exports org.fusesource.jansi.io;
+}
+EOF
+javac --release 9 --patch-module org.fusesource.jansi=target/classes -d modules module-info.java
+jar --update --file target/jansi-%{version}.jar --release 9 -C modules module-info.class
+%{__cc} %{optflags} -I%{java_home}/include -I%{java_home}/include/linux -fPIC -shared \
+    %{build_ldflags} -Wl,-soname,libjansi.so -o libjansi.so src/main/native/*.c
 
 %install
 %mvn_install
+install -Dpm 0755 libjansi.so %{buildroot}%{_libdir}/libjansi.so
 
 %files -f .mfiles
+%doc readme.md
 %license license.txt
+%{_libdir}/libjansi.so
 
 %changelog
 %autochangelog
