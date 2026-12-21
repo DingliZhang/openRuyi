@@ -7,13 +7,13 @@
 %global failureaccess_version 1.0.3
 
 Name:           guava
-Version:        33.4.8
+Version:        33.8.0
 Release:        %autorelease
 Summary:        Google core Java libraries, version 33
 License:        Apache-2.0 AND CC0-1.0
 URL:            https://github.com/google/guava
 VCS:            git:https://github.com/google/guava.git
-#!RemoteAsset:  sha256:9f0e1452af74b3d48c9b08b1ad963e7340dc40c12de6655ead17c031719329c7
+#!RemoteAsset:  sha256:051b81386baa644dab1a88555f74c301f271f8f496a5f6ff9530ca6bb7fe181f
 Source0:        https://codeload.github.com/google/guava/tar.gz/refs/tags/v%{version}#/guava-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -52,6 +52,7 @@ and concurrency interfaces.
 
 %prep
 %autosetup -n guava-%{guava_version}
+%pom_remove_plugin :central-publishing-maven-plugin
 
 # Build the JRE artifacts and generate the same multi-release JAR layouts.
 %pom_disable_module guava-gwt
@@ -81,7 +82,7 @@ sed -i '/<arg>-Xplugin:ErrorProne /d' pom.xml
 %pom_xpath_remove "pom:execution[pom:id='gradle-module-metadata']" guava
 
 %build -p
-%mvn_compat_version :guava %{guava_version}-jre
+%mvn_compat_version :guava %{guava_version}-jre 33.4.8-jre
 %mvn_compat_version :guava-bom %{guava_version}-jre
 %mvn_compat_version :guava-parent %{guava_version}-jre
 %mvn_compat_version :guava-testlib "" %{guava_version}-jre
