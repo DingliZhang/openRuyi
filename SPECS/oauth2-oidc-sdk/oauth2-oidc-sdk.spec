@@ -16,6 +16,8 @@ URL:            https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-conne
 VCS:            git:https://bitbucket.org/connect2id/%{upstream}.git
 #!RemoteAsset:  sha256:4001896ba7ae89b34539a51f34f4951f08fcc8826aa3d2905dd9a8b11da17acc
 Source0:        https://bitbucket.org/connect2id/%{upstream}/get/%{version}.tar.gz#/%{name}-%{version}.tar.gz
+# OpenSAML 4 uses java.time.Instant for assertion timestamps.
+Patch2000:      2000-use-instant-for-opensaml-assertion-times.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -41,7 +43,7 @@ BuildRequires:  mvn(org.apache.santuario:xmlsec)
 BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.cryptomator:siv-mode)
-BuildRequires:  mvn(org.opensaml:opensaml-core)
+BuildRequires:  mvn(org.opensaml:opensaml-core) >= 4
 BuildRequires:  mvn(org.opensaml:opensaml-saml-api)
 BuildRequires:  mvn(org.opensaml:opensaml-saml-impl)
 
@@ -55,7 +57,7 @@ both Java EE and Jakarta servlet integrations and the OpenSAML assertion
 helpers.
 
 %prep
-%autosetup -n connect2id-%{upstream}-%{revision}
+%autosetup -p1 -n connect2id-%{upstream}-%{revision}
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-release-plugin
 %pom_remove_plugin :maven-deploy-plugin
