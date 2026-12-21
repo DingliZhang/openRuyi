@@ -181,11 +181,11 @@ done
 %pom_add_dep com.fasterxml.jackson.core:jackson-databind:any:provided api/incubator
 %pom_add_dep org.codehaus.mojo:animal-sniffer-annotations:any:provided sdk/metrics
 for part in sdk/{trace,metrics,logs,all} sdk-extensions/{autoconfigure,autoconfigure-spi,incubator,declarative-config} \
-            exporters/{logging,common,otlp/all}; do
+            exporters/{logging,common,otlp/{all,common}}; do
     %pom_add_dep io.opentelemetry:opentelemetry-api-incubator:%{version}-alpha:provided "$part"
 done
 for part in api/all sdk/{common,trace,metrics,logs,all,testing} sdk-extensions/{autoconfigure,incubator,declarative-config} \
-            exporters/{common,otlp/common}; do
+            exporters/{common,otlp/{common,all},sender/{jdk,grpc-managed-channel}}; do
     %pom_add_dep com.google.auto.value:auto-value-annotations:any:provided "$part"
     %pom_add_dep com.google.auto.value:auto-value:any:provided "$part"
     %pom_add_plugin :maven-compiler-plugin "$part" '
@@ -204,7 +204,7 @@ sed 's/^package io.opentelemetry.sdk.autoconfigure;$/package io.opentelemetry.sd
 
 # Match the Gradle compile-only classpath for declarative configuration.
 %pom_add_dep io.opentelemetry:opentelemetry-sdk-extension-declarative-config:%{version}-alpha:provided sdk-extensions/autoconfigure
-%pom_add_dep io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi:%{version}:provided sdk-extensions/{incubator,declarative-config}
+%pom_add_dep io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi:%{version}:provided sdk-extensions/{incubator,declarative-config} exporters/{logging,common,otlp/all}
 %pom_xpath_set "pom:dependency/pom:scope[.='runtime']" compile sdk-extensions/declarative-config-{jackson2,snakeyaml-engine2}
 %pom_xpath_set "pom:dependency[pom:artifactId='opentelemetry-sdk-extension-incubator']/pom:scope" compile sdk-extensions/declarative-config
 
@@ -223,9 +223,8 @@ for sdk in metrics trace logs; do
     %pom_add_dep io.opentelemetry:opentelemetry-sdk-$sdk:%{version}:provided exporters/otlp/common
 done
 # Java 11 exposes the HTTP client and jdk.unsupported through --release.
-%pom_add_plugin :maven-compiler-plugin exporters/sender/jdk '<configuration><release>11</release></configuration>'
 %pom_xpath_inject "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" \
-    '<release>11</release>' exporters/common
+    '<release>11</release>' exporters/{common,sender/jdk}
 
 # Use the upstream version class template without running Gradle.
 mkdir -p sdk/common/src/main/java/io/opentelemetry/sdk/common/internal
