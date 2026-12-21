@@ -32,6 +32,8 @@ Patch2000:      2000-flink-calcite-decimal.patch
 Patch2001:      2001-rebase-planner-overrides-on-calcite-1.42.patch
 # Keep the planner loader compatible with Calcite subquery rules.
 Patch2002:      2002-align-subquery-rules-with-calcite-1.42.patch
+# Swagger 3 exposes the Jackson 3 mapper API.
+Patch2005:      2005-use-jackson3-for-swagger-models.patch
 BuildSystem:    maven
 
 BuildOption(build):  -j
@@ -201,6 +203,7 @@ BuildRequires:  mvn(software.amazon.awssdk:netty-nio-client)
 BuildRequires:  mvn(software.amazon.awssdk:s3)
 BuildRequires:  mvn(software.amazon.awssdk:s3-transfer-manager)
 BuildRequires:  mvn(software.amazon.awssdk:sts)
+BuildRequires:  mvn(tools.jackson.core:jackson-databind)
 BuildRequires:  mvn(tools.profiler:async-profiler)
 BuildRequires:  protobuf-devel
 
@@ -333,6 +336,7 @@ for helper in \
     install -Dpm 0644 "$helper" "$docs/${helper#*/org/apache/flink/}"
 done
 %pom_xpath_remove "pom:dependency[pom:type='test-jar']" flink-docs
+%pom_add_dep tools.jackson.core:jackson-databind flink-docs
 
 # These supplemental programs are consumed only by the Web, Avro and
 # client test suites. Their jar goals otherwise run with no test classes.
