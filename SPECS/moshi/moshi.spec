@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond bootstrap 1
-%global kotlin_version 2.3.0
+%global kotlin_version 2.5.0
 
 Name:           moshi
 Version:        1.15.2
@@ -18,7 +18,7 @@ VCS:            git:https://github.com/square/moshi.git
 Source0:        https://codeload.github.com/square/moshi/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 %if %{with bootstrap}
 # Keep the bootstrap compiler private to the build directory.
-#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+#!RemoteAsset:  sha256:eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
 Source1:        https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
 %endif
 #!RemoteAsset:  sha256:317a1d3fb7054031bfe90cca89b1024901fd9b9fcca99166c2ce7853b5fc7bd9
