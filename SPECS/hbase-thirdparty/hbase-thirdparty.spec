@@ -7,20 +7,20 @@
 # Netty native libraries are already packaged inside the relocated JARs.
 %global debug_package %{nil}
 %global protobuf_version 36.2
-%global thrift_version 0.23.0
+%global thrift_version 0.24.0
 
 Name:           hbase-thirdparty
-Version:        4.1.14
+Version:        4.1.15
 Release:        %autorelease
 Summary:        Relocated Java libraries for Apache HBase
 License:        Apache-2.0 AND BSD-3-Clause AND EPL-2.0 AND MIT
 URL:            https://hbase.apache.org/
 VCS:            git:https://github.com/apache/hbase-thirdparty.git
-#!RemoteAsset:  sha256:6e0c6cc3d685a5c6e85acaae555127a846a8c3c136c55fc0d314418df0b1f290
+#!RemoteAsset:  sha256:1b917a8c8a6554f0fb520ab1d4ce2f9e6d7563acaeb01284fe24a6a1d3d20da0
 Source0:        https://archive.apache.org/dist/hbase/hbase-thirdparty-%{version}/hbase-thirdparty-%{version}-src.tar.gz
 #!RemoteAsset:  sha256:7e7eaf580ec77f1a392ff1ab1013c13d3b04a6716f002f697f67f3c1113f0530
 Source1:        https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v%{protobuf_version}#/protobuf-v%{protobuf_version}.tar.gz
-#!RemoteAsset:  sha256:087ba9517063c8252e9e7fb4e3891a9fd85e20af80e0309e2276eff16791d75c
+#!RemoteAsset:  sha256:d3a60676b1df3fb9850f6ce1e8a3df9a0efac036ceb4bce8ce46ee3eca735d2d
 Source2:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{thrift_version}#/thrift-v%{thrift_version}.tar.gz
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -33,6 +33,7 @@ BuildOption(build):  -Dmaven.compiler.release=
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  patch
+BuildRequires:  unzip
 # Generated messages check their runtime against the compiler version.
 BuildRequires:  protobuf-devel = %{protobuf_version}
 BuildRequires:  mvn(org.apache:apache:pom:30)
@@ -93,12 +94,6 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-xml:12)
 
 %patchlist
-# Adapt HBase's ByteInput patch to the current Protobuf Java implementation.
-2000-adapt-hbase-byte-input-to-protobuf.patch
-# Implement the Protobuf ByteString slicing and CodedInputStream read APIs.
-2001-implement-protobuf-byte-input-methods.patch
-# Relocate the Linux Netty libraries packaged by the distribution.
-2002-relocate-system-netty-libraries.patch
 # Remove unused class initialization wrappers for JDK 25.
 2003-drop-unused-unsafe-initialization-methods.patch
 
@@ -118,8 +113,6 @@ applications that use a different servlet container.
 %prep
 %setup -q -n hbase-thirdparty-%{version} -a 1 -a 2
 %patch -P 0 -p1
-%patch -P 2 -p1
-%patch -P 3 -p1
 
 # Prepare the two upstream source trees directly for HBase's relocation patches.
 %pom_remove_plugin -r :maven-source-plugin
@@ -152,8 +145,6 @@ for module in hbase-shaded-protobuf hbase-shaded-thrift; do
         patch -d "$module" -p1 < "$change"
     done
 done
-
-%patch -P 1 -p1
 
 # Use the installed JDK and skip upstream release validation and formatting.
 %pom_remove_plugin :maven-enforcer-plugin
@@ -194,6 +185,12 @@ done
 
 %build -p
 %mvn_package ':hbase-shaded-jetty-12-plus-*' jetty12
+
+%build -a
+# Embedded Jetty needs the relocated service providers to load WEB-INF/web.xml.
+unzip -p hbase-shaded-jetty-12-plus-ee8/target/hbase-shaded-jetty-12-plus-ee8-%{version}.jar \
+    META-INF/services/org.apache.hbase.thirdparty.org.eclipse.jetty.ee8.webapp.Configuration | \
+    grep -Fx 'org.apache.hbase.thirdparty.org.eclipse.jetty.ee8.webapp.WebXmlConfiguration'
 
 %files -f .mfiles
 %doc README.md
