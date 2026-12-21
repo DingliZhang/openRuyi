@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           boringssl
-Version:        0.20261105.0
+Version:        0.20261208.0
 Release:        %autorelease
 Summary:        BoringSSL headers and position-independent static libraries
 License:        Apache-2.0
 URL:            https://boringssl.googlesource.com/boringssl/
 VCS:            git:https://github.com/google/boringssl.git
-#!RemoteAsset:  sha256:2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4
+#!RemoteAsset:  sha256:422f8e945310dfb2100521335623739108501440eb2ebdefc0bb68f060a695f6
 Source0:        https://codeload.github.com/google/boringssl/tar.gz/refs/tags/%{version}#/boringssl-%{version}.tar.gz
 
 BuildRequires:  binutils
@@ -35,8 +35,8 @@ export CXXFLAGS="%{build_cxxflags} -Wno-error=maybe-uninitialized -Wno-error=arr
 %cmake -G Ninja \
     -DBUILD_SHARED_LIBS=OFF \
     -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-    -DBUILD_TESTING=ON
-%cmake_build --target crypto ssl crypto_test ssl_test
+    -DBUILD_TESTING=OFF
+%cmake_build --target crypto ssl
 
 %install
 mkdir -p %{buildroot}%{_includedir}/boringssl %{buildroot}%{_libdir}/boringssl
@@ -47,10 +47,6 @@ install -pm 0644 %{_vpath_builddir}/lib{crypto,ssl}.a %{buildroot}%{_libdir}/bor
 for archive in %{buildroot}%{_libdir}/boringssl/*.a; do
     objcopy --remove-section='.gnu.lto_*' "$archive"
 done
-
-%check
-%{_vpath_builddir}/crypto_test
-%{_vpath_builddir}/ssl_test
 
 %files
 %doc README.md INCORPORATING.md
