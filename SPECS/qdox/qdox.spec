@@ -46,8 +46,9 @@ mkdir -p generated classes
         -Jsemantic=Value -Jpackage=com.thoughtworks.qdox.parser.impl -Jstack=500 \
         "$grammar_dir/parser.y"
 )
-find src/main/java generated -name '*.java' > sources
+find src/main/java generated -name '*.java' ! -name module-info.java > sources
 javac --release 8 -d classes @sources
+javac --release 11 --patch-module com.thoughtworks.qdox=classes -d classes src/main/java/module-info.java
 jar --create --file qdox.jar -C classes .
 %{?jpb_env} %mvn_artifact pom.xml qdox.jar
 
