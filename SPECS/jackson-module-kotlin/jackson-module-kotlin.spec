@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond bootstrap 1
-%global kotlin_version 2.3.0
+%global kotlin_version 2.5.0
 
 Name:           jackson-module-kotlin
 Version:        2.23.1
@@ -17,7 +17,7 @@ VCS:            git:https://github.com/FasterXML/jackson-module-kotlin.git
 Source0:        https://codeload.github.com/FasterXML/jackson-module-kotlin/tar.gz/refs/tags/jackson-module-kotlin-%{version}#/%{name}-%{version}.tar.gz
 %if %{with bootstrap}
 # Only the compiler is run from the release archive.
-#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+#!RemoteAsset:  sha256:eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
 Source1:        https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
 %endif
 #!RemoteAsset:  sha256:a98e05b72ab61ccc996f059650c2ac4cd5b75d5b2f636edb0852a22c8b5ab7ae
