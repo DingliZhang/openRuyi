@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           batik
-Version:        1.19
+Version:        1.20
 Release:        %autorelease
 Summary:        SVG toolkit and rasterizer for Java
 License:        Apache-2.0
 URL:            https://xmlgraphics.apache.org/batik/
 VCS:            git:https://github.com/apache/xmlgraphics-batik.git
-#!RemoteAsset:  sha256:dbb8fa989e1167706f55bf9d757925d4cecd43007557954ab3b23037bfff1fb8
+#!RemoteAsset:  sha256:95d46a238ecbbe8abe1c2957b0bdf09bf7d60cb844fa23dec0cf7b35525bfd53
 Source0:        https://archive.apache.org/dist/xmlgraphics/batik/source/batik-src-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
