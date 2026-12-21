@@ -16,13 +16,13 @@
 %endif
 
 Name:           lz4-java
-Version:        1.14.1
+Version:        1.16.0
 Release:        %autorelease
 Summary:        LZ4 compression and XXHash hashing for Java
 License:        Apache-2.0 AND BSD-2-Clause
 URL:            https://github.com/yawkat/lz4-java
 VCS:            git:https://github.com/yawkat/lz4-java.git
-#!RemoteAsset:  sha256:2b6142434b9f9dc24535d661cdf71f773d1a96fd4bbf04bca73347ed44f920c3
+#!RemoteAsset:  sha256:3fcb194605372a8bf6e45e018f7b58bb137807ee12a8d709892cbda929bbe5bc
 Source0:        https://codeload.github.com/yawkat/lz4-java/tar.gz/refs/tags/v%{version}#/lz4-java-%{version}.tar.gz
 #!RemoteAsset:  sha256:d3690dcdd05d0f6762e1494379f323cad6bc161e1fd0bff16ee3592cb4bd1ecb
 Source1:        https://codeload.github.com/lz4/lz4/tar.gz/%{lz4_commit}#/lz4-%{lz4_commit}.tar.gz
