@@ -32,7 +32,7 @@ BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-model)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.codehaus.mojo:mojo-parent:pom:)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-utils:4.3.0)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-utils:4)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-xml)
 BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.ow2.asm:asm)
@@ -47,7 +47,7 @@ a Maven build.
 %autosetup
 %pom_remove_plugin :animal-sniffer-maven-plugin
 %pom_remove_plugin :maven-dependency-plugin
-%pom_change_dep :plexus-utils org.codehaus.plexus:plexus-utils:4.3.0
+%pom_change_dep :plexus-utils org.codehaus.plexus:plexus-utils:4
 
 # Disable the parent POM release policy and source formatter.
 %pom_add_plugin org.apache.maven.plugins:maven-enforcer-plugin . \
