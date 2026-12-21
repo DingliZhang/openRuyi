@@ -33,7 +33,7 @@ BuildSystem:    maven
 
 # Oracle users supply the optional JDBC driver at runtime.
 Patch0:         2000-metastore-optional-oracle-jdbc.patch
-# Adapt the Hive producer to Kafka 3.9.
+# Adapt transaction recovery and metric subscriptions to the Kafka 4 client.
 Patch1:         2001-delegate-kafka-client-instance-id.patch
 # Adapt Pig to the packaged Java APIs and backport its JLine 2 input reader.
 Patch2:         2002-pig-system-libraries.patch
