@@ -5,14 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jboss-logmanager
-Version:        2.1.9.Final
+Version:        3.2.2.Final
 Release:        %autorelease
 Summary:        Extensible Java logging manager for JBoss
 License:        Apache-2.0
 URL:            https://github.com/jboss-logging/jboss-logmanager
 VCS:            git:https://github.com/jboss-logging/jboss-logmanager.git
-#!RemoteAsset:  sha256:26a72d5d6efc2d39df6d492f04494d1cf5951b50513c555d72e7350ed7c2f500
-Source0:        https://codeload.github.com/jboss-logging/jboss-logmanager/tar.gz/refs/tags/%{version}#/jboss-logmanager-%{version}.tar.gz
+#!RemoteAsset:  sha256:d0ecb426b5df4dd4107b7aa7237fe6ca5410b18d113a139a91dd25cda5010b8a
+Source0:        https://codeload.github.com/jboss-logging/jboss-logmanager/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -20,33 +20,44 @@ BuildOption(build):  -f
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(javax.json:javax.json-api)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-bom:pom:)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-constraint)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-cpu)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-expression)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-net)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-os)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-ref)
+BuildRequires:  mvn(jakarta.json:jakarta.json-api)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.glassfish:javax.json)
+BuildRequires:  mvn(org.eclipse.parsson:parsson)
+BuildRequires:  mvn(org.jboss.logging:jboss-logging)
 BuildRequires:  mvn(org.jboss.modules:jboss-modules)
 BuildRequires:  mvn(org.jboss:jboss-parent:pom:)
+BuildRequires:  mvn(org.junit:junit-bom:pom:6.1.3)
 
 %description
 JBoss LogManager extends java.util.logging with isolated logging contexts,
 handlers, filters and structured formatters.
 
 %prep
-%autosetup
-%pom_remove_plugin :maven-source-plugin
-# JBoss Modules 2 accepts the module name directly.
-sed -i -e '/^import org.jboss.modules.ModuleIdentifier;$/d' \
-    -e 's/ModuleIdentifier.fromString(moduleName)/moduleName/' \
-    src/main/java/org/jboss/logmanager/config/AbstractPropertyConfiguration.java
+%autosetup -n jboss-logmanager-%{version}
+%pom_xpath_set pom:properties/pom:version.org.junit 6.1.3
+%pom_remove_plugin :maven-enforcer-plugin
+%pom_remove_plugin :formatter-maven-plugin
+%pom_remove_plugin :impsort-maven-plugin
+%pom_remove_plugin :exec-maven-plugin
+%pom_remove_plugin :maven-failsafe-plugin
 
-# This upstream release has self-contained host and process helpers. Keep
-# them private so they cannot shadow wildfly-common on the class path.
-base=src/main/java/org
-mv "$base/wildfly/common" "$base/jboss/logmanager/internal"
-find "$base/jboss/logmanager" -name '*.java' -exec sed -i \
-    's/org\.wildfly\.common\./org.jboss.logmanager.internal./g' {} +
-%pom_xpath_set pom:Export-Package '!org.jboss.logmanager.internal.*,org.jboss.logmanager.*;version=${project.version}'
+# Mirror the module descriptor for class path consumers. The upstream
+# generator excludes the module-only java.util.logging.LogManager provider.
+%pom_remove_plugin :module-services-plugin
+services=src/main/resources/META-INF/services
+mkdir -p "$services"
+echo org.jboss.logmanager.JBossLoggerFinder > "$services/java.lang.System\$LoggerFinder"
+echo org.jboss.logmanager.configuration.DefaultConfiguratorFactory > "$services/org.jboss.logmanager.ConfiguratorFactory"
 
 %files -f .mfiles
+%doc README.adoc
 %license LICENSE.txt
 
 %changelog
