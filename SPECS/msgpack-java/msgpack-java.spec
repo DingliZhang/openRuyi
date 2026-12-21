@@ -4,15 +4,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           msgpack-java
-Version:        0.9.9
+Version:        0.9.12
 Release:        %autorelease
 Summary:        MessagePack serialization API for Java
 License:        Apache-2.0
 URL:            https://github.com/msgpack/msgpack-java
 VCS:            git:https://github.com/msgpack/msgpack-java.git
-#!RemoteAsset:  sha256:0d12ffc10b26c3fc4c42e1aa4eddf79af617102e62e75aed2e47d153c03ee592
+#!RemoteAsset:  sha256:261c85763eab999645bf5dcd30b180f0c36b31482a9df28d782a191a935bdeb9
 Source0:        https://codeload.github.com/msgpack/msgpack-java/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:f1d4dafd7353959c99c6b85fa427493363a7bbb9cbf54ae157d26b1430f827e0
+#!RemoteAsset:  sha256:40ecb7cf1849100d76595c407335e37f518a2c5d4cc1e8b9b36282f395c5ed1d
 Source1:        https://maven.aliyun.com/repository/central/org/msgpack/msgpack-core/%{version}/msgpack-core-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
