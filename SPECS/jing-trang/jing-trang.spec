@@ -59,7 +59,8 @@ ln -s "$(xmvn-resolve net.java.dev.javacc:javacc)" lib/javacc.jar
 ln -s "$(xmvn-resolve net.sf.saxon:Saxon-HE)" lib/saxon9.jar
 # Each Ant XSLT task creates its own class loader.
 ln -s "$(xmvn-resolve org.xmlresolver:xmlresolver)" lib/xmlresolver.jar
-sed -i '/<filename name="saxon9.jar"\/>/a\        <filename name="xmlresolver.jar"/>' build.xml build.xsl
+sed -i 's|<filename name="saxon9.jar"/>|<include name="saxon9.jar"/><include name="xmlresolver.jar"/>|' \
+    build.xml build.xsl
 ln -s "$(xmvn-resolve isorelax:isorelax)" lib/isorelax.jar
 ln -s "$(xmvn-resolve xml-resolver:xml-resolver)" lib/resolver.jar
 ln -s "$(xmvn-resolve xerces:xercesImpl)" lib/xercesImpl.jar
