@@ -54,6 +54,7 @@ together with the tracing interfaces used by the Alibaba Cloud OSS SDK.
 cp -p %{SOURCE5} LICENSE
 cp -p %{SOURCE2} pom.xml
 # Recreate the two source trees from the published source archives.
+mkdir -p %{name}/src/main/java java-trace-api/src/main/java
 unzip -q %{SOURCE0} '*.java' -d %{name}/src/main/java
 unzip -q %{SOURCE1} '*.java' -d java-trace-api/src/main/java
 cp -p %{SOURCE3} %{name}/pom.xml
