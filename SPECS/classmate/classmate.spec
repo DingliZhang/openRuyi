@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           classmate
-Version:        1.7.3
+Version:        1.8.0
 Release:        %autorelease
 Summary:        Java type introspection with generic parameter resolution
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/java-classmate
 VCS:            git:https://github.com/FasterXML/java-classmate.git
-#!RemoteAsset:  sha256:29977c31b2dfeb79f79b5c212ecbae313ce7081fb01ec03a4eaacee347c8ef35
+#!RemoteAsset:  sha256:691ca8955d79f69234478c11cd984ad9decf87977d0e976b60c2995042f095dc
 Source0:        https://codeload.github.com/FasterXML/java-classmate/tar.gz/refs/tags/classmate-%{version}#/java-classmate-classmate-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
