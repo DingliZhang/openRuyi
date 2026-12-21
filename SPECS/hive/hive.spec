@@ -45,6 +45,8 @@ Patch5:         2005-hive-calcite-decimal.patch
 Patch6:         2006-hive-calcite-visitors.patch
 # Keep the query and task attributes independent of SDK internals.
 Patch7:         2007-hive-use-public-opentelemetry-attributes.patch
+# Caffeine 3 requires a CacheKey in getIfPresent.
+Patch8:         2008-type-metastore-cache-lookups.patch
 # Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
 Patch1000:      1000-support-thrift-uuid.patch
 # Backport the Calcite planner fix from HIVE-29641.
