@@ -22,8 +22,10 @@ BuildOption(build):  -f
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(biz.aQute.bnd:bnd-maven-plugin)
-BuildRequires:  mvn(net.java.dev.jna:jna)
-BuildRequires:  mvn(net.java.dev.jna:jna-platform)
+BuildRequires:  mvn(io.micrometer:micrometer-core)
+BuildRequires:  mvn(net.java.dev.jna:jna-jpms)
+BuildRequires:  mvn(net.java.dev.jna:jna-platform-jpms)
+BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
@@ -39,14 +41,11 @@ from Java. This package contains the shared API and JNA implementation.
 sed -i 's/Export-Package: oshi\.\*;-noimport:=true;-split-package:=merge-first/-exportcontents: oshi.*/' pom.xml
 # The Maven profiler only collects build timings.
 rm .mvn/extensions.xml
-# The JNA implementation uses the common API. Other profiles add alternative
-# backends, a repackaged Java 11 library, benchmarks and a distribution.
+# Build both implementations and the metrics adapter without benchmarks,
+# the demo application or the binary distribution assembly.
 %pom_disable_module oshi-demo
-%pom_xpath_remove "pom:profile[pom:id='java11']/pom:modules"
-%pom_xpath_remove "pom:profile[pom:id='java25']"
-
-# Windows sensor support probes this optional provider through reflection.
-%pom_remove_dep io.github.pandalxb:jLibreHardwareMonitor oshi-core
+%pom_disable_module oshi-benchmark
+%pom_disable_module oshi-dist
 # The upstream OSGi metadata supports SLF4J 1.7 through 2.x.
 %pom_xpath_set pom:properties/pom:slf4j.version any
 %pom_xpath_remove -r "pom:dependency[pom:scope='test']"
