@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           pemja
-Version:        0.5.8
+Version:        0.6.3
 Release:        %autorelease
 Summary:        Java interface for calling Python code with PemJa
 License:        Apache-2.0
 URL:            https://github.com/alibaba/pemja
 VCS:            git:https://github.com/alibaba/pemja.git
-#!RemoteAsset:  sha256:58e68f95b634aba93fbff901a80d8e099e3c692f39d35449d9b649c4c694bb1b
+#!RemoteAsset:  sha256:edf32b874c17f8b0d3d392fc37fdbc6d680591d68b40d60483f1ca5cf1e53755
 Source0:        https://codeload.github.com/alibaba/pemja/tar.gz/refs/tags/release-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
