@@ -45,13 +45,17 @@ public final class AgentAssembler extends Remapper {
         if (name.startsWith("application/io/opentelemetry/") || name.startsWith("application/java/util/logging/")) {
             return name.substring("application/".length());
         }
+        if (name.equals(AGENT + "bootstrap/internal/classloader/stub/ClassLoader")) {
+            return "java/lang/ClassLoader";
+        }
         if (name.equals("java/util/logging/Logger")) {
             return AGENT + "bootstrap/PatchLogger";
         }
         if (name.startsWith(OTEL + "instrumentation/") && !name.startsWith(OTEL + "instrumentation/resources/")) {
             return AGENT + "shaded/" + name.substring(OTEL.length());
         }
-        if (name.startsWith(OTEL + "api/") || name.startsWith(OTEL + "semconv/") || name.startsWith(OTEL + "context/")) {
+        if (name.startsWith(OTEL + "api/") || name.startsWith(OTEL + "common/")
+                || name.startsWith(OTEL + "semconv/") || name.startsWith(OTEL + "context/")) {
             return AGENT + "shaded/" + name;
         }
         if (name.startsWith("org/slf4j/")) {
@@ -98,7 +102,8 @@ public final class AgentAssembler extends Remapper {
         }
         ClassReader reader = new ClassReader(bytes);
         String type = reader.getClassName();
-        boolean api = type.startsWith(OTEL + "api/") || type.startsWith(OTEL + "context/")
+        boolean api = type.startsWith(OTEL + "api/") || type.startsWith(OTEL + "common/")
+            || type.startsWith(OTEL + "context/")
             || type.startsWith(OTEL + "instrumentation/api/") || type.startsWith(OTEL + "instrumentation/annotations/");
         if (application && !api && !type.startsWith(OTEL + "extension/incubator/metrics/")) {
             return;

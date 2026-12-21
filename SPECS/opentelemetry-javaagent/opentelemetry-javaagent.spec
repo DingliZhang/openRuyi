@@ -24,6 +24,8 @@ Source3:        https://codeload.github.com/open-telemetry/opentelemetry-java/ta
 #!RemoteAsset:  sha256:2e6c06a8b88223caeed59aee1d6e8ef5a3a464597962165a2a7f6d64c79ace61
 Source4:        https://codeload.github.com/open-telemetry/opentelemetry-java/tar.gz/refs/tags/v1.42.0#/opentelemetry-java-1.42.0.tar.gz
 Source5:        AgentAssembler.java
+#!RemoteAsset:  sha256:dcf44dbf6b584381e9233c3dddc405728b972740c31e9ea1b4e78a63d481b9ce
+Source6:        https://codeload.github.com/open-telemetry/opentelemetry-java/tar.gz/refs/tags/v1.50.0#/opentelemetry-java-1.50.0.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  java-devel
@@ -91,6 +93,7 @@ cp -p %{SOURCE1} pom.xml
 cp -p %{SOURCE5} .
 tar -xf %{SOURCE2} --wildcards '*/api/all/src/main/java/*' '*/extensions/incubator/src/main/java/*'
 tar -xf %{SOURCE3} --wildcards '*/api/all/src/main/java/*' '*/api/incubator/src/main/java/*'
+tar -xf %{SOURCE6} --wildcards '*/api/incubator/src/main/java/*' '*/api/all/src/main/java/*'
 tar -xf %{SOURCE4} --wildcards '*/api/incubator/src/main/java/*'
 
 # In SDK 1.69 the declarative properties and exception are stable API
@@ -143,6 +146,12 @@ javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -d out/incubator42 \
     opentelemetry-java-1.42.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/{trace/ExtendedTracer,logs/ExtendedLogger}.java \
     opentelemetry-java-1.42.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/metrics/Extended{Double,Long}{Gauge,Histogram,Counter,UpDownCounter}.java
 java -Dapplication.output=out/api42 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator42
+javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -d out/incubator50 \
+    -sourcepath opentelemetry-java-1.50.0/api/incubator/src/main/java:opentelemetry-java-1.50.0/api/all/src/main/java \
+    opentelemetry-java-1.50.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/logs/ExtendedLogRecordBuilder.java
+java -Dapplication.output=out/api50 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator50
+# Shadow rewrites this compile-only placeholder to java.lang.ClassLoader.
+javac --release 8 -d out/stubs $(find instrumentation/internal/internal-class-loader/compile-stub/src/main/java -name '*.java')
 api=$(xmvn-resolve -c io.opentelemetry:opentelemetry-{api,api-incubator,context,common})
 java -cp "out/tools:out/core:$cp" AgentAssembler application out/core "$api"
 java -Dapplication.output=out/api31 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator
@@ -159,14 +168,15 @@ bridge=instrumentation/opentelemetry-api/opentelemetry-api-1
 build_modules out/api31 "$bridge".{0,4,10,15,27,31}/javaagent/src/main/java
 build_modules out/api37:out/api31 "$bridge".{32,37}/javaagent/src/main/java
 build_modules out/api42 "$bridge".{38,40,42}/javaagent/src/main/java
-build_modules out/application "$bridge".{47,50,56,57,59,63,65}/javaagent/src/main/java \
+build_modules out/api50 "$bridge".{47,50}/javaagent/src/main/java
+build_modules out/stubs "$bridge".{56,57,59,63,65}/javaagent/src/main/java \
     instrumentation/{executors,internal/internal-*,opentelemetry-instrumentation-api/opentelemetry-instrumentation-api-1.14,opentelemetry-instrumentation-annotations-1.16}/javaagent/src/main/java
 
 # The upstream Muzzle plugin records API references and helper classes.
 # Preserve the bootstrap and private class loader layout of baseJavaagentJar.
 mkdir -p out/instrumented
 cp -a out/modules/. out/instrumented/
-java -cp "out/tools:out/core:out/modules:out/application:out/api31:$cp" AgentAssembler muzzle out/instrumented
+java -cp "out/tools:out/core:out/modules:out/application:out/api31:out/api50:out/stubs:$cp" AgentAssembler muzzle out/instrumented
 deps=$(xmvn-resolve -c \
     io.opentelemetry:opentelemetry-{api,api-incubator,context,sdk,sdk-logs,sdk-common,sdk-trace,sdk-metrics,sdk-extension-autoconfigure,sdk-extension-autoconfigure-spi} \
     io.opentelemetry:opentelemetry-exporter-{logging,common,otlp,otlp-common,sender-jdk} \
