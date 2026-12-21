@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           amazon-s3-encryption-client-java
-Version:        4.0.0
+Version:        4.0.4
 Release:        %autorelease
 Summary:        Client-side encryption library for Amazon S3
 License:        Apache-2.0
 URL:            https://github.com/aws/amazon-s3-encryption-client-java
 VCS:            git:https://github.com/aws/amazon-s3-encryption-client-java.git
-#!RemoteAsset:  sha256:9574c40ae4f6360adbb1c19ecb7f32cfadbf17d3c2b1529ff851b422fae3ce7e
+#!RemoteAsset:  sha256:b9d32637f8c5f05f157ec5b4e83058c54b8c2f87ac56205a2306b6b8bda404ed
 Source0:        https://codeload.github.com/aws/amazon-s3-encryption-client-java/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
