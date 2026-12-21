@@ -71,7 +71,7 @@ find .mvn -maxdepth 1 -name extensions.xml -delete
 %pom_xpath_set pom:properties/pom:maven.compiler.target 8
 %pom_xpath_remove "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:executions/pom:execution[pom:id='default-compile']/pom:configuration/pom:jdkToolchain"
 
-cp -p %{SOURCE2} bundle.mf
+sed 's/@VERSION@/%{version}/g' %{SOURCE2} > bundle.mf
 %pom_xpath_set "//pom:plugin[pom:artifactId='maven-jar-plugin']/pom:configuration/pom:archive/pom:manifestFile" bundle.mf
 install -Dpm 0644 LICENSE.txt src/main/resources/META-INF/LICENSE.txt
 install -Dpm 0644 LICENSE-lz4.txt src/main/resources/META-INF/LICENSE-lz4.txt

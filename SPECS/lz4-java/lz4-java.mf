@@ -7,9 +7,9 @@ Bundle-License: https://www.apache.org/licenses/LICENSE-2.0
 Bundle-ManifestVersion: 2
 Bundle-Name: LZ4 Java Compression
 Bundle-SymbolicName: lz4-java
-Bundle-Version: 1.14.1
-Export-Package: net.jpountz.lz4;version="1.14.1";uses:="net.jpountz.xxhash"
- ,net.jpountz.util;version="1.14.1",net.jpountz.xxhash;version="1.14.1"
+Bundle-Version: @VERSION@
+Export-Package: net.jpountz.lz4;version="@VERSION@";uses:="net.jpountz.xxhash"
+ ,net.jpountz.util;version="@VERSION@",net.jpountz.xxhash;version="@VERSION@"
 Import-Package: java.io,java.lang,java.lang.reflect,java.nio,java.util,
  java.util.concurrent.locks,java.util.zip,sun.misc
 SPDX-License-Identifier: Apache-2.0
