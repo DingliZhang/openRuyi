@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           wildfly-common
-Version:        1.5.4.Final
+Version:        2.0.1
 Release:        %autorelease
 Summary:        Common utility classes for WildFly
 License:        Apache-2.0
 URL:            https://github.com/wildfly/wildfly-common
 VCS:            git:https://github.com/wildfly/wildfly-common.git
-#!RemoteAsset:  sha256:38e23b25535bbba09c75dd14391d7130c0bd9473c135648315b77ada503b93a1
+#!RemoteAsset:  sha256:c1255ceccc2bc1633e61814a04eda5995e7ecef7c60fa0bd57e8704c4e7f9105
 Source0:        https://codeload.github.com/wildfly/wildfly-common/tar.gz/refs/tags/%{version}#/wildfly-common-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
