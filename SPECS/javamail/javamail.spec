@@ -39,7 +39,6 @@ and a logging handler.
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :directory-maven-plugin
 %pom_xpath_inject pom:project/pom:properties '<main.basedir>${maven.multiModuleProjectDirectory}</main.basedir>'
-%pom_xpath_remove "pom:compilerArgs/pom:arg[text()='-Werror']"
 # Upstream renamed the API before switching namespaces. Keep the 1.x
 # artifacts distinct from the Jakarta Mail 2 API on the same system.
 %pom_xpath_set pom:project/pom:groupId javax.mail mailapijar
