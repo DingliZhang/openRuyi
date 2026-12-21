@@ -61,6 +61,7 @@ handling in the OSGi framework.
 %pom_xpath_set pom:project/pom:parent/pom:relativePath ''
 %pom_xpath_set pom:project/pom:packaging jar
 %pom_remove_plugin :maven-bundle-plugin
+%pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :apache-rat-plugin
 %pom_remove_dep org.osgi:org.osgi.compendium
 %pom_add_dep org.osgi:org.osgi.service.log
