@@ -23,7 +23,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(io.github.beanshell:bsh)
 BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:50)
-BuildRequires:  mvn(org.codehaus.groovy:groovy-all)
+BuildRequires:  mvn(org.apache.groovy:groovy)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
@@ -34,7 +34,6 @@ project variables and a shared output stream.
 %autosetup -n %{name}-%{name}-%{version}
 # The dependency plugin only copies the WireMock fixture for the tests.
 %pom_remove_plugin :maven-dependency-plugin
-%pom_change_dep org.apache.groovy:groovy org.codehaus.groovy:groovy-all:any
 %pom_change_dep org.apache-extras.beanshell:bsh io.github.beanshell:bsh:any
 
 %files -f .mfiles
