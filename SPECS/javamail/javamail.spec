@@ -17,6 +17,9 @@ BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
+# Keep the library and provider reactor. The upstream build-only profile adds web demos and publication modules.
+BuildOption(build):  --
+BuildOption(build):  -P!build-only
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
