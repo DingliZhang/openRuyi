@@ -225,6 +225,9 @@ cp -p "$kafka/LICENSE" LICENSE-kafka
 cp -p "$kafka/NOTICE" NOTICE-kafka
 %pom_xpath_inject /pom:project/pom:modules "<module>$kafka</module>"
 %pom_xpath_set pom:properties/pom:flink.version %{version} "$kafka"
+# Kafka 4.4 requires an explicit wait limit, just as in commitTransaction.
+sed -i 's/result.await();/result.await((long) getField("maxBlockTimeMs"), java.util.concurrent.TimeUnit.MILLISECONDS, "flushing new partitions");/' \
+    "$kafka"/flink-connector-kafka/src/main/java/org/apache/flink/connector/kafka/sink/internal/FlinkKafkaInternalProducer.java
 # The connector and Flink share the same JUnit BOM in this reactor.
 %pom_xpath_set pom:properties/pom:junit5.version 5.11.4 "$kafka"
 %pom_xpath_set "pom:dependency[pom:artifactId='flink-connector-kafka']/pom:version" \
