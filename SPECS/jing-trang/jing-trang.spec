@@ -33,6 +33,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(isorelax:isorelax)
 BuildRequires:  mvn(net.java.dev.javacc:javacc)
 BuildRequires:  mvn(net.sf.saxon:Saxon-HE)
+BuildRequires:  mvn(org.xmlresolver:xmlresolver)
 BuildRequires:  mvn(xalan:serializer)
 BuildRequires:  mvn(xalan:xalan)
 BuildRequires:  mvn(xerces:xercesImpl)
@@ -56,6 +57,9 @@ rm lib/*.jar
 ln -s "$(xmvn-resolve org.apache.ant:ant)" lib/ant.jar
 ln -s "$(xmvn-resolve net.java.dev.javacc:javacc)" lib/javacc.jar
 ln -s "$(xmvn-resolve net.sf.saxon:Saxon-HE)" lib/saxon9.jar
+# Each Ant XSLT task creates its own class loader.
+ln -s "$(xmvn-resolve org.xmlresolver:xmlresolver)" lib/xmlresolver.jar
+sed -i '/<filename name="saxon9.jar"\/>/a\        <filename name="xmlresolver.jar"/>' build.xml build.xsl
 ln -s "$(xmvn-resolve isorelax:isorelax)" lib/isorelax.jar
 ln -s "$(xmvn-resolve xml-resolver:xml-resolver)" lib/resolver.jar
 ln -s "$(xmvn-resolve xerces:xercesImpl)" lib/xercesImpl.jar
