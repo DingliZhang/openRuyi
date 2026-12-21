@@ -57,6 +57,9 @@ logging and statistical counters used in Presto storage connectors.
 %pom_change_dep org.glassfish:jakarta.el org.apache.tomcat:tomcat-jasper-el:any configuration
 %pom_change_dep jakarta.annotation:jakarta.annotation-api ::3 configuration stats concurrent
 
+# JOL now reports object sizes as long.
+sed -E -i 's/(ClassLayout[.]parseClass[(][^;]+[)][.]instanceSize[(][)])/Math.toIntExact(\1)/g' stats/src/main/java/com/facebook/airlift/stats/{,cardinality/}*.java
+
 %files -f .mfiles
 %doc README.md
 %license LICENSE
