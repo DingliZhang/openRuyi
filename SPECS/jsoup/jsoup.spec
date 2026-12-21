@@ -27,6 +27,7 @@ BuildOption(build):  -j
 %endif
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(com.google.re2j:re2j)
 BuildRequires:  mvn(org.jspecify:jspecify)
 %if %{without parser_stage}
