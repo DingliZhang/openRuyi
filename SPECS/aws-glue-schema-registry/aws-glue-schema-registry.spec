@@ -19,7 +19,6 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=11
-BuildOption(build):  -Dmaven.compiler.proc=full
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -61,6 +60,12 @@ done
 # interface alongside Schema without advertising the full codec module.
 api=com/amazonaws/services/schemaregistry/deserializers/GlueSchemaRegistryDeserializer.java
 install -Dpm0644 "serializer-deserializer/src/main/java/$api" "common/src/main/java/$api"
+
+# JDK 23 and later require explicit annotation processing.
+%pom_xpath_inject "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" '
+  <annotationProcessors>
+    <annotationProcessor>lombok.launch.AnnotationProcessorHider$AnnotationProcessor</annotationProcessor>
+  </annotationProcessors>'
 
 %files -f .mfiles
 %doc README.md
