@@ -6,16 +6,15 @@
 
 # XMvn installs the Maven metadata and also uses this library.
 %bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
 
 Name:           qdox
-Version:        2.1.0
+Version:        2.2.0
 Release:        %autorelease
 Summary:        Java source parser for build tools
 License:        Apache-2.0
 URL:            https://github.com/paul-hammant/qdox
-#!RemoteAsset:  sha256:e71b10a7ea98046dbc59e4e15ff2c65120c27610dfcdc91661054736adaebc2c
-Source0:        %{fedora_source}/qdox.tar.zst/sha512/df4dabd19cae02c8c222575e5521d131da01163067b42e6989503f6330f65ef9a8a3aaaa7e798d8fb215b09243ee2b9fae66eb1a40f78a3665dfa3014527da12/qdox.tar.zst
+#!RemoteAsset:  sha256:cccdd7bce4c71628384af06ced8a65d7864df1f318871d7974b6a770e7d020f8
+Source0:        https://codeload.github.com/paul-hammant/qdox/tar.gz/refs/tags/qdox-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  java-devel
@@ -32,7 +31,7 @@ BuildRequires:  xmvn
 Java source parser for build tools.
 
 %prep
-%autosetup -n downstream/qdox
+%autosetup -n qdox-qdox-%{version}
 %pom_remove_parent
 
 %build
