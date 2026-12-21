@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jodd-util
-Version:        6.0.0
+Version:        6.3.0
 Release:        %autorelease
 Summary:        Common Java utilities from the Jodd framework
 License:        BSD-2-Clause
 URL:            https://github.com/oblac/jodd-util
 VCS:            git:https://github.com/oblac/jodd-util.git
-#!RemoteAsset:  sha256:fdf19650bb7b19b88c5e0a029690776d8bbc0b8063c77276fc4884e44d7cde14
+#!RemoteAsset:  sha256:eef0f0210dc500f529c7415ec5ae0c4bf50c91d177c8349fbce00ac55cf273cf
 Source0:        https://codeload.github.com/oblac/jodd-util/tar.gz/refs/tags/v%{version}#/jodd-util-v%{version}.tar.gz
-#!RemoteAsset:  sha256:9978ae129729cca3631c6357f7f89dada8f02b5a529588c44c75ba6517b9a959
+#!RemoteAsset:  sha256:85a8766df2aa194f2f31517e80d51a059ce98895677b18212fac92a3c21974d6
 Source1:        https://maven.aliyun.com/repository/central/org/jodd/jodd-util/%{version}/jodd-util-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
