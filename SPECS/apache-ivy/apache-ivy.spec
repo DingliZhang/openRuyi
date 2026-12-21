@@ -5,18 +5,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           apache-ivy
-Version:        2.5.3
+Version:        2.6.0
 Release:        %autorelease
 Summary:        Apache Ivy dependency manager and Ant tasks
 License:        Apache-2.0
 URL:            https://ant.apache.org/ivy/
 VCS:            git:https://github.com/apache/ant-ivy.git
-#!RemoteAsset:  sha256:a3a842698e67e08e156889c26cbfbe49753cdc547ad93ee93368fc8808208cf0
+#!RemoteAsset:  sha256:7f1672308700c9325649edfdc36879b733852f296b2b1c09e647bd5edfe2ebbd
 Source0:        https://codeload.github.com/apache/ant-ivy/tar.gz/refs/tags/rel/%{version}#/ant-ivy-rel-%{version}.tar.gz
-#!RemoteAsset:  sha256:bb05f966db21e05d11ab9d80168501f137f4496b31e0fc20805434138ab65b53
+#!RemoteAsset:  sha256:52d6c471dabe9a53d0e448e6cc1a7327bb4faf1909278302d76c8f367bd89d93
 Source1:        https://maven.aliyun.com/repository/central/org/apache/ivy/ivy/%{version}/ivy-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
+BuildOption(build):  -f
 
 # Use the SSH agent support built into the system JSch library.
 Patch0:         2000-use-jsch-agent-connector.patch
