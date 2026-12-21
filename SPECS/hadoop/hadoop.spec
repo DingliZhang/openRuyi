@@ -479,11 +479,13 @@ sed -i 's/find_package(JNI REQUIRED)/find_package(JNI REQUIRED COMPONENTS JVM)/'
 %pom_change_dep org.wildfly.openssl:wildfly-openssl org.wildfly.openssl:wildfly-openssl-java:any \
     hadoop-tools/{hadoop-aws,hadoop-azure,hadoop-azure-datalake}
 
-# The checked-in 2.5 code calls the removed GeneratedMessage.hashLong.
-# Regenerate only this RPC binding with the matching Protobuf 2 compiler.
-common_src=hadoop-common-project/hadoop-common/src/main
-%{_libexecdir}/protobuf-2/protoc -I"$common_src/proto" \
-    --java_out="$common_src/proto2-generated" "$common_src/proto/ProtobufRpcEngine.proto"
+# The 2.5 bindings call hashLong and hashBoolean removed from GeneratedMessage.
+# Downstream builds also consume the Hadoop test JAR, including the RPC services.
+common_src=hadoop-common-project/hadoop-common/src
+%{_libexecdir}/protobuf-2/protoc -I"$common_src/main/proto" \
+    --java_out="$common_src/main/proto2-generated" "$common_src/main/proto/ProtobufRpcEngine.proto"
+%{_libexecdir}/protobuf-2/protoc -I"$common_src/test/proto" \
+    --java_out="$common_src/test/proto2-generated" "$common_src"/test/proto/*_legacy.proto
 
 # Use protoc and the gRPC generator built for the host. The CSI build-helper
 # execution registers this directory as a source root in generate-sources.
