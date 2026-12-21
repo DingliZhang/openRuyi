@@ -46,7 +46,6 @@ pattern matching and substitution with run time linear in the input size.
 %prep
 %autosetup -n re2j-re2j-%{version}
 cp -p %{SOURCE1} pom.xml
-%pom_add_dep junit:junit:4.13.2:test
 %pom_xpath_inject pom:project '
 <build>
   <sourceDirectory>java</sourceDirectory>
