@@ -27,11 +27,9 @@ BuildOption(build):  -Dproject.target.release=8
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.guava:guava)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.jetbrains:annotations)
 
@@ -46,6 +44,7 @@ byte array for each input.
 %pom_xpath_inject pom:project "<groupId>net.openhft</groupId>"
 %pom_change_dep com.intellij:annotations org.jetbrains:annotations
 %pom_remove_plugin :maven-javadoc-plugin
+%pom_remove_plugin :maven-failsafe-plugin
 
 %files -f .mfiles
 %doc README.adoc
