@@ -4,23 +4,24 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global upstream_version 9.9.0-scala-1
+%global upstream_version 9.11.1-scala-1
 
 Name:           scala-asm
-Version:        9.9.0.scala.1
+Version:        9.11.1.scala.1
 Release:        %autorelease
 Summary:        ASM bytecode library for the Scala compiler
 License:        BSD-3-Clause
 URL:            https://github.com/scala/scala-asm
 VCS:            git:https://github.com/scala/scala-asm.git
-#!RemoteAsset:  sha256:58b09df692a888634eb0c174e656adc3d4ecddc42f8cb6076b2b114fe9b12576
+#!RemoteAsset:  sha256:2031155a744dabdbe255a67af3fb7a05afd015cdc1c761be75d689281de686dd
 Source0:        https://codeload.github.com/scala/scala-asm/tar.gz/refs/tags/v%{upstream_version}#/%{name}-v%{upstream_version}.tar.gz
 # The project publishes its Maven metadata from build.sbt.
-#!RemoteAsset:  sha256:959b6da9867fbf2e687976ad572052fee22c1dbb3da95fcb16228d05544dfdc1
+#!RemoteAsset:  sha256:6ee3e80e67a72c3a70d253d249cd46f18104d780549d5d648b75ff21d47cf5a4
 Source1:        https://maven.aliyun.com/repository/central/org/scala-lang/modules/%{name}/%{upstream_version}/%{name}-%{upstream_version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildOption(build):  -Dmaven.compiler.parameters=true
