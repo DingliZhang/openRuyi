@@ -28,8 +28,8 @@ provides their version selection rules as a resource archive.
 %autosetup -n parent-%{version}
 # Drop upstream publication and policy executions, leaving plugin management intact.
 for plugin in maven-enforcer-plugin maven-javadoc-plugin maven-source-plugin \
-              maven-site-plugin sign-maven-plugin sitemapxml-maven-plugin \
-              nexus-staging-maven-plugin maven-assembly-plugin; do
+              maven-site-plugin maven-gpg-plugin sitemapxml-maven-plugin \
+              maven-scm-publish-plugin maven-assembly-plugin; do
     %pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='$plugin']"
 done
 
