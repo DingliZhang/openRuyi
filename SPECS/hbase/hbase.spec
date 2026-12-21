@@ -9,13 +9,13 @@
 %global hbase_home %{_libexecdir}/hbase
 
 Name:           hbase
-Version:        2.6.7
+Version:        3.0.0
 Release:        %autorelease
 Summary:        Distributed column-family data store
 License:        Apache-2.0 AND BSD-3-Clause AND MIT
 URL:            https://hbase.apache.org/
 VCS:            git:https://github.com/apache/hbase.git
-#!RemoteAsset:  sha256:c452b472439cc254925e42876b510d942af2fdcbf925c70eec9e1506d2c77374
+#!RemoteAsset:  sha256:6d5dec3a220d9234136808ece3e77f3f89b168b8c8f1336ca8f85e61844b7f55
 Source0:        https://downloads.apache.org/hbase/%{version}/hbase-%{version}-src.tar.gz
 Source1:        hbase-launcher
 # Published web assets corresponding to the versions in the HBase POM.
@@ -31,8 +31,6 @@ Source5:        https://registry.npmjs.org/vega/-/vega-5.32.0.tgz
 Source6:        https://registry.npmjs.org/vega-embed/-/vega-embed-6.29.0.tgz
 #!RemoteAsset:  sha256:e4cbfdd8f6f1abe381c59cd558fd6a559c12b1496bfdf2e0c3295263a40fe4da
 Source7:        https://registry.npmjs.org/vega-lite/-/vega-lite-5.23.0.tgz
-# Keep test-only LDAP servers out of the load-test and integration tools.
-Patch2001:      2001-hbase-test-fixtures.patch
 # Use Java buffer access when Netty cannot obtain a direct buffer address.
 Patch2002:      2002-hbase-netty-direct-buffers.patch
 # Initialize Jasper before Jetty loads the precompiled JSP pages.
@@ -42,14 +40,12 @@ BuildOption(build):  -j
 BuildOption(build):  -G
 BuildOption(build):  assembly:single
 BuildOption(build):  --
-BuildOption(build):  -Dhadoop.profile=3.0
 BuildOption(build):  -Dos.detected.classifier=linux-%{_arch}
 # The assembly needs test classifiers for integration and load-test commands.
 BuildOption(build):  -DskipTests
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  protobuf-2-compiler
 BuildRequires:  protobuf-devel
 BuildRequires:  mvn(at.yawk.lz4:lz4-java)
 BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
@@ -63,7 +59,6 @@ BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations)
 BuildRequires:  mvn(com.github.stephenc.jcip:jcip-annotations)
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
-BuildRequires:  mvn(com.google.protobuf:protobuf-java:2.5.0)
 BuildRequires:  mvn(com.lmax:disruptor)
 BuildRequires:  mvn(com.sun.activation:javax.activation)
 BuildRequires:  mvn(com.sun.xml.ws:jaxws-rt)
@@ -188,6 +183,18 @@ their own Hadoop libraries.
 %prep
 %autosetup -p1 -n hbase-%{version}
 
+# Build the fixtures needed by the integration tools without starting an
+# embedded directory server for the excluded HTTP authentication tests.
+%pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test' and starts-with(pom:groupId,'org.apache.directory.')]" hbase-http
+%pom_add_plugin :maven-compiler-plugin hbase-http '
+  <configuration>
+    <testExcludes>
+      <testExclude>**/http/TestLdapHttpServer.java</testExclude>
+      <testExclude>**/http/LdapServerTestBase.java</testExclude>
+      <testExclude>**/http/TestLdapAdminACL.java</testExclude>
+    </testExcludes>
+  </configuration>'
+
 # The info server uses Jetty 9 and the javax.servlet JSP API.
 %pom_xpath_set 'pom:properties/pom:tomcat.jasper.version' 9
 
@@ -208,16 +215,13 @@ agent_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(io.opentelemetry.
 %pom_remove_plugin -r :spotbugs-maven-plugin
 %pom_remove_plugin -r :spotless-maven-plugin
 %pom_remove_plugin -r :warbucks-maven-plugin
-# RSGroup is activated by a profile outside the default module list.
-%pom_remove_plugin :warbucks-maven-plugin hbase-rsgroup
-%pom_remove_plugin :maven-checkstyle-plugin hbase-rsgroup
 # The upstream timestamp goal supplies the copyright year for NOTICE files.
 %pom_remove_plugin :buildnumber-maven-plugin
 year=$(date -u -r NOTICE.txt +%%Y)
 %pom_xpath_inject pom:project/pom:properties "<build.year>$year</build.year>"
 
 # SpotBugs provides the edu.umd.cs.findbugs.annotations API.
-%pom_change_dep -r com.github.stephenc.findbugs:findbugs-annotations com.github.spotbugs:spotbugs-annotations:any . hbase-rsgroup
+%pom_change_dep -r com.github.stephenc.findbugs:findbugs-annotations com.github.spotbugs:spotbugs-annotations:any
 
 # Supply the same UI assets that the upstream build extracts from WebJars.
 %pom_xpath_remove "pom:execution[starts-with(pom:id,'unpack-ui-resources-')]" hbase-server
@@ -240,12 +244,10 @@ tar -xOf %{SOURCE5} package/LICENSE > web-licenses/vega
 tar -xOf %{SOURCE6} package/LICENSE > web-licenses/vega-embed
 tar -xOf %{SOURCE7} package/LICENSE > web-licenses/vega-lite
 
-# Use the installed compilers for both protobuf API generations.
+# All three code generators use the shaded protocol in HBase 3.
 %pom_xpath_remove "pom:build/pom:extensions/pom:extension[pom:artifactId='os-maven-plugin']"
 %pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']//pom:protocArtifact" \
-    '<protocExecutable>%{_libexecdir}/protobuf-2/protoc</protocExecutable>'
-%pom_xpath_replace "pom:plugin[pom:artifactId='protobuf-maven-plugin']//pom:protocArtifact" \
-    '<protocExecutable>%{_bindir}/protoc</protocExecutable>' hbase-protocol-shaded
+    '<protocExecutable>%{_bindir}/protoc</protocExecutable>' hbase-protocol-shaded hbase-examples hbase-rest
 
 # Keep Jersey 2, JCTools and the XML libraries private in the shaded clients.
 # As with the other relocations, the shade plugin also rewrites service names.
