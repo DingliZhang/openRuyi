@@ -8,13 +8,13 @@
 %bcond bootstrap 1
 
 Name:           apache-commons-io
-Version:        2.20.0
+Version:        2.22.0
 Release:        %autorelease
 Summary:        Java utilities for input and output
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-io/
 VCS:            git:https://github.com/apache/commons-io.git
-#!RemoteAsset:  sha256:301f655a687bc7cbc0c43b69fef807aba00e6c3bea4a4f7512c957faa379a33c
+#!RemoteAsset:  sha256:9a8e6d731e06edb10a35e2221aeea7f539b3ff4d5b90538bf119726e72644ff4
 Source0:        https://archive.apache.org/dist/commons/io/source/commons-io-%{version}-src.tar.gz
 BuildArch:      noarch
 
