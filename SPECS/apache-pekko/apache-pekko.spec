@@ -8,26 +8,26 @@
 %global pekko_repo https://maven.aliyun.com/repository/central/org/apache/pekko
 
 Name:           apache-pekko
-Version:        1.4.0
+Version:        1.7.1
 Release:        %autorelease
 Summary:        Apache Pekko actors, streams and remoting for Scala 2.12
 License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND Unlicense
 URL:            https://pekko.apache.org/
 VCS:            git:https://github.com/apache/pekko.git
-#!RemoteAsset:  sha256:1bf127db5bf4424262612e2bd6836191b015ddf46bbea325891a3d5e4c37fa3b
+#!RemoteAsset:  sha256:cf54a44153ff286a304cdb86c4c4c63e6e788091bd720bed754a563cae4f0176
 Source0:        https://codeload.github.com/apache/pekko/tar.gz/refs/tags/v%{version}#/pekko-%{version}.tar.gz
 # Use the POMs published by the upstream sbt build.
-#!RemoteAsset:  sha256:0d1f4de3fd116ef38b9bd934d5a5c5bfe302a76199148e559d12958fb591eda8
+#!RemoteAsset:  sha256:84875a362cc17808537091477ca1e03cc88ee8b88b9a58f37d08bee9fb0f04e2
 Source1:        %{pekko_repo}/pekko-actor_2.12/%{version}/pekko-actor_2.12-%{version}.pom
-#!RemoteAsset:  sha256:71fd7dc20d52ab1131b3b0b45ef633edb165b799dead78a4728ce71e8f8f8a91
+#!RemoteAsset:  sha256:11630fd1167bca0ea8589bff6e0d63be8b514e7d312a665d54ea265918878a7d
 Source2:        %{pekko_repo}/pekko-protobuf-v3_2.12/%{version}/pekko-protobuf-v3_2.12-%{version}.pom
-#!RemoteAsset:  sha256:081ef5a6150cdccee513c10646d5970ed0b30aa6283ff8a9f5bbeb6cca92d51d
+#!RemoteAsset:  sha256:b0cee34fcd31a7146a0b4fc648237ef9dc0663c4fdb0ed26af88a00d157e018c
 Source3:        %{pekko_repo}/pekko-stream_2.12/%{version}/pekko-stream_2.12-%{version}.pom
-#!RemoteAsset:  sha256:87fbefb1e3bf4f4021437da4fb286ae0aa5ebc900dde4935b30364a823c73741
+#!RemoteAsset:  sha256:5415fc433c8c3ffe516c45f108188ddaab567f267fa81393104445ac782cb16a
 Source4:        %{pekko_repo}/pekko-pki_2.12/%{version}/pekko-pki_2.12-%{version}.pom
-#!RemoteAsset:  sha256:af3f992ce6f5a1db2124548c4b2586132b1abd59c06b2d7a19e53f1f120e2350
+#!RemoteAsset:  sha256:2cd5de6e2db566c8c834a47b3a4a8d098efc71a26c1a9c909cb125262afd40f2
 Source5:        %{pekko_repo}/pekko-remote_2.12/%{version}/pekko-remote_2.12-%{version}.pom
-#!RemoteAsset:  sha256:15f907720623fad83a4332827a529e2e8c54bad093c7e05efd14224544820269
+#!RemoteAsset:  sha256:95f2459492b0fe66bab9882e2b39d85869da49936105ced4f0928da19b1ed362
 Source6:        %{pekko_repo}/pekko-slf4j_2.12/%{version}/pekko-slf4j_2.12-%{version}.pom
 # Pekko uses this source generator for functions, tuples and stream stages.
 #!RemoteAsset:  sha256:34edd20544cde3625938b76354e6242a023b5517adde183c013712b25260a2c2
