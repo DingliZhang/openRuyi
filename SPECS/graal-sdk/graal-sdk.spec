@@ -197,10 +197,7 @@ done
 echo 'Multi-Release: true' > truffle.mf
 mkdir -p "$api/META-INF/graalvm/org.graalvm.truffle"
 echo %{version} > "$api/META-INF/graalvm/org.graalvm.truffle/version"
-# Include the virtual-thread implementation in the multi-release JAR.
-javac --release 21 -d truffle-api/java21 \
-    truffle/src/com.oracle.truffle.api.jdk21/src/com/oracle/truffle/api/impl/JDKAccessor.java
-jar --create --manifest truffle.mf --file truffle-api.jar -C "$api" . --release 21 -C truffle-api/java21 .
+jar --create --manifest truffle.mf --file truffle-api.jar -C "$api" .
 jar --create --file truffle-processor.jar -C "$processor" .
 
 src=regex/src/com.oracle.truffle.regex/src
