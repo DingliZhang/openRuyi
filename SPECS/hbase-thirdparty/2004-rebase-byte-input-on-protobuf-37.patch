@@ -1,0 +1,53 @@
+From 53e3fab0d6b179c4672b3ff61db7d0c76ca36b5c Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 00:25:56 +0800
+Subject: [PATCH] Rebase the HBase ByteInput integration on Protobuf 37
+
+Upstream: https://github.com/apache/hbase-thirdparty/tree/4.1.15
+Status: Adapt HBASE-15789 and HBASE-17239 to the distribution Protobuf.
+
+Protobuf now constructs ArrayDecoder directly. Drop the hunk that
+used to bypass the varint experiment, and match the new ByteBuffer
+overload while retaining the ByteInput accessor.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/hbase-shaded-protobuf/src/main/patches/HBASE-15789.patch
++++ b/hbase-shaded-protobuf/src/main/patches/HBASE-15789.patch
+@@ -369,29 +369,2 @@
+ +++ b/src/main/java/com/google/protobuf/CodedInputStream.java
+-@@ -127,20 +127,12 @@ public abstract class CodedInputStream {
+-   /** Create a new CodedInputStream wrapping the given byte array slice. */
+-   static CodedInputStream newInstance(
+-       final byte[] buf, final int off, final int len, final boolean bufferIsImmutable) {
+--    final ArrayDecoder result;
+--    switch (varintExperiment) {
+--      case NEW_ALL_CASES:
+--        result = new ArrayDecoderNewVarintAllCases(buf, off, len, bufferIsImmutable);
+--        break;
+--      case NEW_TAGS_LENGTHS_UNSIGNED_ONLY:
+--        result = new ArrayDecoderNewVarintTagsLengthsOnly(buf, off, len, bufferIsImmutable);
+--        break;
+--      case CONTROL:
+--      default:
+--        result = new ArrayDecoderOldVarint(buf, off, len, bufferIsImmutable);
+--        break;
+--    }
+--
+-+    // Using VarintExperiment here may cause class loading error because of recursive loading, as
+-+    // the initialization for ByteString.EMPTY will call this method and loading CodedInputStream
+-+    // also needs ByteString.EMPTY. So here we just simply the code to always use the old varint
+-+    // implementation. Should be changed to other implementation if future protobuf release changes
+-+    // the default implementation.
+-+    final ArrayDecoder result = new ArrayDecoderOldVarint(buf, off, len, bufferIsImmutable);
+-     try {
+-       // Some uses of CodedInputStream can be more efficient if they know
+-       // exactly how many bytes are available.  By pushing the end point of the
+ @@ -205,6 +197,15 @@ public abstract class CodedInputStream {
+--- a/hbase-shaded-protobuf/src/main/patches/HBASE-17239.patch
++++ b/hbase-shaded-protobuf/src/main/patches/HBASE-17239.patch
+@@ -22,3 +22,3 @@
+ @@ -74,6 +74,17 @@ public final class UnsafeByteOperations {
+-     return ByteString.wrap(buffer);
++     return ByteString.wrap(buffer, /* copyOffHeap= */ true);
+    }

@@ -96,6 +96,7 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-xml:12)
 %patchlist
 # Remove unused class initialization wrappers for JDK 25.
 2003-drop-unused-unsafe-initialization-methods.patch
+2004-rebase-byte-input-on-protobuf-37.patch
 
 %description
 Apache HBase uses these relocated libraries to isolate their classes from
@@ -113,6 +114,7 @@ applications that use a different servlet container.
 %prep
 %setup -q -n hbase-thirdparty-%{version} -a 1 -a 2
 %patch -P 0 -p1
+%patch -P 1 -p1
 
 # Prepare the two upstream source trees directly for HBase's relocation patches.
 %pom_remove_plugin -r :maven-source-plugin
