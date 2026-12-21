@@ -37,6 +37,7 @@ older Java APIs. They can be used independently of the Maven plugin.
 %pom_remove_parent modernizer-maven-annotations
 %pom_xpath_inject pom:project '<groupId>org.gaul</groupId><version>%{version}</version>' modernizer-maven-annotations
 %pom_remove_plugin :maven-checkstyle-plugin modernizer-maven-annotations
+%pom_remove_plugin :modulemaker-maven-plugin modernizer-maven-annotations
 
 %files -f .mfiles
 %doc README.md
