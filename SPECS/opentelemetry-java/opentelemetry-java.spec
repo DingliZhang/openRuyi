@@ -78,7 +78,7 @@ BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(io.grpc:grpc-stub)
-BuildRequires:  mvn(io.opentelemetry.proto:opentelemetry-proto)
+BuildRequires:  mvn(io.opentelemetry.proto:opentelemetry-proto) >= 1.11.1
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.codehaus.mojo:animal-sniffer-annotations)
