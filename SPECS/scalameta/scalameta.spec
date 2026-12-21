@@ -39,7 +39,8 @@ BuildRequires:  java-devel
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.lihaoyi:fastparse_2.13)
 BuildRequires:  mvn(com.lihaoyi:sourcecode_2.13)
-BuildRequires:  mvn(com.thesamet.scalapb:compilerplugin_2.13)
+# Older generators call FileDescriptor.getSyntax(), removed in Protobuf 4.
+BuildRequires:  mvn(com.thesamet.scalapb:compilerplugin_2.13) >= 1.0
 BuildRequires:  mvn(com.thesamet.scalapb:protoc-gen_2.13)
 BuildRequires:  mvn(com.thesamet.scalapb:scalapb-runtime_2.13)
 BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
