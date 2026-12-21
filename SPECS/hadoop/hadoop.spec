@@ -46,6 +46,8 @@ Patch2:         2002-update-libhdfspp-for-boost-asio.patch
 Patch3:         2003-build-timeline-hbase-separately.patch
 # Use the OpenSSL runtime library for native ciphers and secure random.
 Patch4:         2004-support-openssl-without-engine.patch
+# Adapt both timeline clients and the region observer to HBase 3.
+Patch5:         2005-support-hbase-3.patch
 
 %if "%{flavor}" == "timeline-hbase"
 BuildOption(build):  -j

@@ -1,0 +1,1306 @@
+From 72710f00d72ffd09268a257a3a93966e26d8ac99 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 19:40:11 +0800
+Subject: [PATCH] Port the YARN timeline reader and coprocessor to HBase 3
+
+Upstream: https://downloads.apache.org/hadoop/common/hadoop-3.5.0/hadoop-3.5.0-src.tar.gz
+Status: Downstream compatibility with the distribution HBase 3 API.
+
+Use table and column family builders, including the coprocessor descriptor,
+and preserve the scan version limits and filter semantics. Use ExtendedCell
+in server-side scanners. Keep the original tag bytes and timestamps when
+rewriting puts and emitting aggregated cells.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/reader/filter/TimelineFilterUtils.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/reader/filter/TimelineFilterUtils.java
+@@ -25,7 +25,7 @@
+ import org.apache.hadoop.hbase.filter.BinaryComparator;
+ import org.apache.hadoop.hbase.filter.BinaryPrefixComparator;
+ import org.apache.hadoop.hbase.filter.FamilyFilter;
+-import org.apache.hadoop.hbase.filter.CompareFilter.CompareOp;
++import org.apache.hadoop.hbase.CompareOperator;
+ import org.apache.hadoop.hbase.filter.Filter;
+ import org.apache.hadoop.hbase.filter.FilterList;
+ import org.apache.hadoop.hbase.filter.FilterList.Operator;
+@@ -67,26 +67,26 @@
+   }
+
+   /**
+-   * Returns the equivalent HBase compare filter's {@link CompareOp}.
++   * Returns the equivalent HBase compare filter's {@link CompareOperator}.
+    *
+    * @param op timeline compare op.
+-   * @return HBase compare filter's CompareOp.
+-   */
+-  private static CompareOp getHBaseCompareOp(
++   * @return HBase compare filter's CompareOperator.
++   */
++  private static CompareOperator getHBaseCompareOp(
+       TimelineCompareOp op) {
+     switch (op) {
+     case LESS_THAN:
+-      return CompareOp.LESS;
++      return CompareOperator.LESS;
+     case LESS_OR_EQUAL:
+-      return CompareOp.LESS_OR_EQUAL;
++      return CompareOperator.LESS_OR_EQUAL;
+     case EQUAL:
+-      return CompareOp.EQUAL;
++      return CompareOperator.EQUAL;
+     case NOT_EQUAL:
+-      return CompareOp.NOT_EQUAL;
++      return CompareOperator.NOT_EQUAL;
+     case GREATER_OR_EQUAL:
+-      return CompareOp.GREATER_OR_EQUAL;
++      return CompareOperator.GREATER_OR_EQUAL;
+     case GREATER_THAN:
+-      return CompareOp.GREATER;
++      return CompareOperator.GREATER;
+     default:
+       throw new IllegalArgumentException("Invalid compare operator");
+     }
+@@ -116,7 +116,7 @@
+    * @return a column qualifier filter.
+    */
+   public static <T extends BaseTable<T>> Filter createHBaseQualifierFilter(
+-      CompareOp compareOp, ColumnPrefix<T> columnPrefix) {
++      CompareOperator compareOp, ColumnPrefix<T> columnPrefix) {
+     return new QualifierFilter(compareOp,
+         new BinaryPrefixComparator(
+             columnPrefix.getColumnPrefixBytes("")));
+@@ -138,7 +138,7 @@
+       createFilterForConfsOrMetricsToRetrieve(
+       TimelineFilterList confsOrMetricToRetrieve, ColumnFamily<T> columnFamily,
+       ColumnPrefix<T> columnPrefix) throws IOException {
+-    Filter familyFilter = new FamilyFilter(CompareOp.EQUAL,
++    Filter familyFilter = new FamilyFilter(CompareOperator.EQUAL,
+         new BinaryComparator(columnFamily.getBytes()));
+     if (confsOrMetricToRetrieve != null &&
+         !confsOrMetricToRetrieve.getFilterList().isEmpty()) {
+@@ -173,13 +173,13 @@
+     Filter singleColValFilterStart = createHBaseSingleColValueFilter(
+         column.getColumnFamilyBytes(), column.getColumnQualifierBytes(),
+         column.getValueConverter().encodeValue(startValue),
+-        CompareOp.GREATER_OR_EQUAL, true);
++        CompareOperator.GREATER_OR_EQUAL, true);
+     list.addFilter(singleColValFilterStart);
+
+     Filter singleColValFilterEnd = createHBaseSingleColValueFilter(
+         column.getColumnFamilyBytes(), column.getColumnQualifierBytes(),
+         column.getValueConverter().encodeValue(endValue),
+-        CompareOp.LESS_OR_EQUAL, true);
++        CompareOperator.LESS_OR_EQUAL, true);
+     list.addFilter(singleColValFilterEnd);
+     return list;
+   }
+@@ -195,7 +195,7 @@
+    */
+   public static <T extends BaseTable<T>> Filter
+       createHBaseSingleColValueFilter(Column<T> column,
+-          Object value, CompareOp op) throws IOException {
++          Object value, CompareOperator op) throws IOException {
+     Filter singleColValFilter = createHBaseSingleColValueFilter(
+         column.getColumnFamilyBytes(), column.getColumnQualifierBytes(),
+         column.getValueConverter().encodeValue(value), op, true);
+@@ -217,7 +217,7 @@
+    */
+   private static SingleColumnValueFilter createHBaseSingleColValueFilter(
+       byte[] columnFamily, byte[] columnQualifier, byte[] value,
+-      CompareOp compareOp, boolean filterIfMissing) throws IOException {
++      CompareOperator compareOp, boolean filterIfMissing) throws IOException {
+     SingleColumnValueFilter singleColValFilter =
+         new SingleColumnValueFilter(columnFamily, columnQualifier, compareOp,
+         new BinaryComparator(value));
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/application/ApplicationTableRW.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/application/ApplicationTableRW.java
+@@ -20,8 +20,8 @@
+ import java.io.IOException;
+
+ import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hbase.HColumnDescriptor;
+-import org.apache.hadoop.hbase.HTableDescriptor;
++import org.apache.hadoop.hbase.client.ColumnFamilyDescriptorBuilder;
++import org.apache.hadoop.hbase.client.TableDescriptorBuilder;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.client.Admin;
+ import org.apache.hadoop.hbase.regionserver.BloomType;
+@@ -93,21 +93,20 @@
+           + " already exists.");
+     }
+
+-    HTableDescriptor applicationTableDescp = new HTableDescriptor(table);
+-    HColumnDescriptor infoCF =
+-        new HColumnDescriptor(ApplicationColumnFamily.INFO.getBytes());
++    TableDescriptorBuilder applicationTableDescp = TableDescriptorBuilder.newBuilder(table);
++    ColumnFamilyDescriptorBuilder infoCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(ApplicationColumnFamily.INFO.getBytes());
+     infoCF.setBloomFilterType(BloomType.ROWCOL);
+-    applicationTableDescp.addFamily(infoCF);
++    applicationTableDescp.setColumnFamily(infoCF.build());
+
+-    HColumnDescriptor configCF =
+-        new HColumnDescriptor(ApplicationColumnFamily.CONFIGS.getBytes());
++    ColumnFamilyDescriptorBuilder configCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(ApplicationColumnFamily.CONFIGS.getBytes());
+     configCF.setBloomFilterType(BloomType.ROWCOL);
+     configCF.setBlockCacheEnabled(true);
+-    applicationTableDescp.addFamily(configCF);
++    applicationTableDescp.setColumnFamily(configCF.build());
+
+-    HColumnDescriptor metricsCF =
+-        new HColumnDescriptor(ApplicationColumnFamily.METRICS.getBytes());
+-    applicationTableDescp.addFamily(metricsCF);
++    ColumnFamilyDescriptorBuilder metricsCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(ApplicationColumnFamily.METRICS.getBytes());
+     metricsCF.setBlockCacheEnabled(true);
+     // always keep 1 version (the latest)
+     metricsCF.setMinVersions(1);
+@@ -115,11 +114,12 @@
+         hbaseConf.getInt(METRICS_MAX_VERSIONS, DEFAULT_METRICS_MAX_VERSIONS));
+     metricsCF.setTimeToLive(hbaseConf.getInt(METRICS_TTL_CONF_NAME,
+         DEFAULT_METRICS_TTL));
++    applicationTableDescp.setColumnFamily(metricsCF.build());
+     applicationTableDescp.setRegionSplitPolicyClassName(
+         "org.apache.hadoop.hbase.regionserver.KeyPrefixRegionSplitPolicy");
+     applicationTableDescp.setValue("KeyPrefixRegionSplitPolicy.prefix_length",
+         TimelineHBaseSchemaConstants.USERNAME_SPLIT_KEY_PREFIX_LENGTH);
+-    admin.createTable(applicationTableDescp,
++    admin.createTable(applicationTableDescp.build(),
+         TimelineHBaseSchemaConstants.getUsernameSplits());
+     LOG.info("Status of table creation for " + table.getNameAsString() + "="
+         + admin.tableExists(table));
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/apptoflow/AppToFlowTableRW.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/apptoflow/AppToFlowTableRW.java
+@@ -19,8 +19,8 @@
+
+
+ import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hbase.HColumnDescriptor;
+-import org.apache.hadoop.hbase.HTableDescriptor;
++import org.apache.hadoop.hbase.client.ColumnFamilyDescriptorBuilder;
++import org.apache.hadoop.hbase.client.TableDescriptorBuilder;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.client.Admin;
+ import org.apache.hadoop.hbase.regionserver.BloomType;
+@@ -73,13 +73,13 @@
+           + " already exists.");
+     }
+
+-    HTableDescriptor appToFlowTableDescp = new HTableDescriptor(table);
+-    HColumnDescriptor mappCF =
+-        new HColumnDescriptor(AppToFlowColumnFamily.MAPPING.getBytes());
++    TableDescriptorBuilder appToFlowTableDescp = TableDescriptorBuilder.newBuilder(table);
++    ColumnFamilyDescriptorBuilder mappCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(AppToFlowColumnFamily.MAPPING.getBytes());
+     mappCF.setBloomFilterType(BloomType.ROWCOL);
+-    appToFlowTableDescp.addFamily(mappCF);
++    appToFlowTableDescp.setColumnFamily(mappCF.build());
+
+-    admin.createTable(appToFlowTableDescp);
++    admin.createTable(appToFlowTableDescp.build());
+     LOG.info("Status of table creation for " + table.getNameAsString() + "="
+         + admin.tableExists(table));
+   }
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/domain/DomainTableRW.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/domain/DomainTableRW.java
+@@ -21,8 +21,8 @@
+ import java.io.IOException;
+
+ import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hbase.HColumnDescriptor;
+-import org.apache.hadoop.hbase.HTableDescriptor;
++import org.apache.hadoop.hbase.client.ColumnFamilyDescriptorBuilder;
++import org.apache.hadoop.hbase.client.TableDescriptorBuilder;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.client.Admin;
+ import org.apache.hadoop.hbase.regionserver.BloomType;
+@@ -73,18 +73,18 @@
+           + " already exists.");
+     }
+
+-    HTableDescriptor domainTableDescp = new HTableDescriptor(table);
+-    HColumnDescriptor mappCF =
+-        new HColumnDescriptor(DomainColumnFamily.INFO.getBytes());
++    TableDescriptorBuilder domainTableDescp = TableDescriptorBuilder.newBuilder(table);
++    ColumnFamilyDescriptorBuilder mappCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(DomainColumnFamily.INFO.getBytes());
+     mappCF.setBloomFilterType(BloomType.ROWCOL);
+-    domainTableDescp.addFamily(mappCF);
++    domainTableDescp.setColumnFamily(mappCF.build());
+
+     domainTableDescp
+         .setRegionSplitPolicyClassName(
+             "org.apache.hadoop.hbase.regionserver.KeyPrefixRegionSplitPolicy");
+     domainTableDescp.setValue("KeyPrefixRegionSplitPolicy.prefix_length",
+         TimelineHBaseSchemaConstants.USERNAME_SPLIT_KEY_PREFIX_LENGTH);
+-    admin.createTable(domainTableDescp,
++    admin.createTable(domainTableDescp.build(),
+         TimelineHBaseSchemaConstants.getUsernameSplits());
+     LOG.info("Status of table creation for " + table.getNameAsString() + "="
+         + admin.tableExists(table));
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/entity/EntityTableRW.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/entity/EntityTableRW.java
+@@ -20,8 +20,8 @@
+ import java.io.IOException;
+
+ import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hbase.HColumnDescriptor;
+-import org.apache.hadoop.hbase.HTableDescriptor;
++import org.apache.hadoop.hbase.client.ColumnFamilyDescriptorBuilder;
++import org.apache.hadoop.hbase.client.TableDescriptorBuilder;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.client.Admin;
+ import org.apache.hadoop.hbase.regionserver.BloomType;
+@@ -92,21 +92,20 @@
+           + " already exists.");
+     }
+
+-    HTableDescriptor entityTableDescp = new HTableDescriptor(table);
+-    HColumnDescriptor infoCF =
+-        new HColumnDescriptor(EntityColumnFamily.INFO.getBytes());
++    TableDescriptorBuilder entityTableDescp = TableDescriptorBuilder.newBuilder(table);
++    ColumnFamilyDescriptorBuilder infoCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(EntityColumnFamily.INFO.getBytes());
+     infoCF.setBloomFilterType(BloomType.ROWCOL);
+-    entityTableDescp.addFamily(infoCF);
++    entityTableDescp.setColumnFamily(infoCF.build());
+
+-    HColumnDescriptor configCF =
+-        new HColumnDescriptor(EntityColumnFamily.CONFIGS.getBytes());
++    ColumnFamilyDescriptorBuilder configCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(EntityColumnFamily.CONFIGS.getBytes());
+     configCF.setBloomFilterType(BloomType.ROWCOL);
+     configCF.setBlockCacheEnabled(true);
+-    entityTableDescp.addFamily(configCF);
++    entityTableDescp.setColumnFamily(configCF.build());
+
+-    HColumnDescriptor metricsCF =
+-        new HColumnDescriptor(EntityColumnFamily.METRICS.getBytes());
+-    entityTableDescp.addFamily(metricsCF);
++    ColumnFamilyDescriptorBuilder metricsCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(EntityColumnFamily.METRICS.getBytes());
+     metricsCF.setBlockCacheEnabled(true);
+     // always keep 1 version (the latest)
+     metricsCF.setMinVersions(1);
+@@ -114,11 +113,12 @@
+         hbaseConf.getInt(METRICS_MAX_VERSIONS, DEFAULT_METRICS_MAX_VERSIONS));
+     metricsCF.setTimeToLive(hbaseConf.getInt(METRICS_TTL_CONF_NAME,
+         DEFAULT_METRICS_TTL));
++    entityTableDescp.setColumnFamily(metricsCF.build());
+     entityTableDescp.setRegionSplitPolicyClassName(
+         "org.apache.hadoop.hbase.regionserver.KeyPrefixRegionSplitPolicy");
+     entityTableDescp.setValue("KeyPrefixRegionSplitPolicy.prefix_length",
+         TimelineHBaseSchemaConstants.USERNAME_SPLIT_KEY_PREFIX_LENGTH);
+-    admin.createTable(entityTableDescp,
++    admin.createTable(entityTableDescp.build(),
+         TimelineHBaseSchemaConstants.getUsernameSplits());
+     LOG.info("Status of table creation for " + table.getNameAsString() + "="
+         + admin.tableExists(table));
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/FlowActivityTableRW.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/FlowActivityTableRW.java
+@@ -20,8 +20,8 @@
+ import java.io.IOException;
+
+ import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hbase.HColumnDescriptor;
+-import org.apache.hadoop.hbase.HTableDescriptor;
++import org.apache.hadoop.hbase.client.ColumnFamilyDescriptorBuilder;
++import org.apache.hadoop.hbase.client.TableDescriptorBuilder;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.client.Admin;
+ import org.apache.hadoop.hbase.regionserver.BloomType;
+@@ -75,16 +75,16 @@
+           + " already exists.");
+     }
+
+-    HTableDescriptor flowActivityTableDescp = new HTableDescriptor(table);
+-    HColumnDescriptor infoCF =
+-        new HColumnDescriptor(FlowActivityColumnFamily.INFO.getBytes());
++    TableDescriptorBuilder flowActivityTableDescp = TableDescriptorBuilder.newBuilder(table);
++    ColumnFamilyDescriptorBuilder infoCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(FlowActivityColumnFamily.INFO.getBytes());
+     infoCF.setBloomFilterType(BloomType.ROWCOL);
+-    flowActivityTableDescp.addFamily(infoCF);
+     infoCF.setMinVersions(1);
+     infoCF.setMaxVersions(DEFAULT_METRICS_MAX_VERSIONS);
++    flowActivityTableDescp.setColumnFamily(infoCF.build());
+
+     // TODO: figure the split policy before running in production
+-    admin.createTable(flowActivityTableDescp);
++    admin.createTable(flowActivityTableDescp.build());
+     LOG.info("Status of table creation for " + table.getNameAsString() + "="
+         + admin.tableExists(table));
+   }
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/FlowRunTableRW.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/FlowRunTableRW.java
+@@ -20,8 +20,9 @@
+ import java.io.IOException;
+
+ import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hbase.HColumnDescriptor;
+-import org.apache.hadoop.hbase.HTableDescriptor;
++import org.apache.hadoop.hbase.client.ColumnFamilyDescriptorBuilder;
++import org.apache.hadoop.hbase.client.CoprocessorDescriptorBuilder;
++import org.apache.hadoop.hbase.client.TableDescriptorBuilder;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.client.Admin;
+ import org.apache.hadoop.hbase.regionserver.BloomType;
+@@ -76,13 +77,13 @@
+           + " already exists.");
+     }
+
+-    HTableDescriptor flowRunTableDescp = new HTableDescriptor(table);
+-    HColumnDescriptor infoCF =
+-        new HColumnDescriptor(FlowRunColumnFamily.INFO.getBytes());
++    TableDescriptorBuilder flowRunTableDescp = TableDescriptorBuilder.newBuilder(table);
++    ColumnFamilyDescriptorBuilder infoCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(FlowRunColumnFamily.INFO.getBytes());
+     infoCF.setBloomFilterType(BloomType.ROWCOL);
+-    flowRunTableDescp.addFamily(infoCF);
+     infoCF.setMinVersions(1);
+     infoCF.setMaxVersions(DEFAULT_METRICS_MAX_VERSIONS);
++    flowRunTableDescp.setColumnFamily(infoCF.build());
+
+     // TODO: figure the split policy
+     String coprocessorJarPathStr = hbaseConf.get(
+@@ -91,11 +92,13 @@
+
+     Path coprocessorJarPath = new Path(coprocessorJarPathStr);
+     LOG.info("CoprocessorJarPath=" + coprocessorJarPath.toString());
+-    flowRunTableDescp.addCoprocessor(
+-        "org.apache.hadoop.yarn.server.timelineservice.storage." +
+-            "flow.FlowRunCoprocessor", coprocessorJarPath,
+-        Coprocessor.PRIORITY_USER, null);
+-    admin.createTable(flowRunTableDescp);
++    flowRunTableDescp.setCoprocessor(CoprocessorDescriptorBuilder.newBuilder(
++        "org.apache.hadoop.yarn.server.timelineservice.storage."
++            + "flow.FlowRunCoprocessor")
++        .setJarPath(coprocessorJarPath.toString())
++        .setPriority(Coprocessor.PRIORITY_USER)
++        .build());
++    admin.createTable(flowRunTableDescp.build());
+     LOG.info("Status of table creation for " + table.getNameAsString() + "="
+         + admin.tableExists(table));
+   }
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/ApplicationEntityReader.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/ApplicationEntityReader.java
+@@ -29,7 +29,7 @@
+ import org.apache.hadoop.hbase.client.ResultScanner;
+ import org.apache.hadoop.hbase.client.Scan;
+ import org.apache.hadoop.hbase.filter.BinaryComparator;
+-import org.apache.hadoop.hbase.filter.CompareFilter.CompareOp;
++import org.apache.hadoop.hbase.CompareOperator;
+ import org.apache.hadoop.hbase.filter.FamilyFilter;
+ import org.apache.hadoop.hbase.filter.FilterList;
+ import org.apache.hadoop.hbase.filter.FilterList.Operator;
+@@ -136,7 +136,7 @@
+   @Override
+   protected void updateFixedColumns(FilterList list) {
+     for (ApplicationColumn column : ApplicationColumn.values()) {
+-      list.addFilter(new QualifierFilter(CompareOp.EQUAL,
++      list.addFilter(new QualifierFilter(CompareOperator.EQUAL,
+           new BinaryComparator(column.getColumnQualifierBytes())));
+     }
+   }
+@@ -159,7 +159,7 @@
+     if (hasField(fieldsToRetrieve, Field.INFO)) {
+       infoFamilyColsFilter.addFilter(
+           TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.EQUAL, ApplicationColumnPrefix.INFO));
++              CompareOperator.EQUAL, ApplicationColumnPrefix.INFO));
+     }
+     TimelineFilterList relatesTo = getFilters().getRelatesTo();
+     if (hasField(fieldsToRetrieve, Field.RELATES_TO)) {
+@@ -167,7 +167,7 @@
+       // columns with RELATES_TO column prefix.
+       infoFamilyColsFilter.addFilter(
+           TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.EQUAL, ApplicationColumnPrefix.RELATES_TO));
++              CompareOperator.EQUAL, ApplicationColumnPrefix.RELATES_TO));
+     } else if (relatesTo != null && !relatesTo.getFilterList().isEmpty()) {
+       // Even if fields to retrieve does not contain RELATES_TO, we still
+       // need to have a filter to fetch some of the column qualifiers if
+@@ -184,7 +184,7 @@
+       // columns with IS_RELATED_TO column prefix.
+       infoFamilyColsFilter.addFilter(
+           TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.EQUAL, ApplicationColumnPrefix.IS_RELATED_TO));
++              CompareOperator.EQUAL, ApplicationColumnPrefix.IS_RELATED_TO));
+     } else if (isRelatedTo != null && !isRelatedTo.getFilterList().isEmpty()) {
+       // Even if fields to retrieve does not contain IS_RELATED_TO, we still
+       // need to have a filter to fetch some of the column qualifiers if
+@@ -201,7 +201,7 @@
+       // with EVENT column prefix.
+       infoFamilyColsFilter.addFilter(
+           TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.EQUAL, ApplicationColumnPrefix.EVENT));
++              CompareOperator.EQUAL, ApplicationColumnPrefix.EVENT));
+     } else if (eventFilters != null && !eventFilters.getFilterList().isEmpty()){
+       // Even if fields to retrieve does not contain EVENTS, we still need to
+       // have a filter to fetch some of the column qualifiers on the basis of
+@@ -228,25 +228,25 @@
+     if (!hasField(fieldsToRetrieve, Field.EVENTS)) {
+       infoColFamilyList.addFilter(
+           TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.NOT_EQUAL, ApplicationColumnPrefix.EVENT));
++              CompareOperator.NOT_EQUAL, ApplicationColumnPrefix.EVENT));
+     }
+     // info not required.
+     if (!hasField(fieldsToRetrieve, Field.INFO)) {
+       infoColFamilyList.addFilter(
+           TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.NOT_EQUAL, ApplicationColumnPrefix.INFO));
++              CompareOperator.NOT_EQUAL, ApplicationColumnPrefix.INFO));
+     }
+     // is related to not required.
+     if (!hasField(fieldsToRetrieve, Field.IS_RELATED_TO)) {
+       infoColFamilyList.addFilter(
+           TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.NOT_EQUAL, ApplicationColumnPrefix.IS_RELATED_TO));
++              CompareOperator.NOT_EQUAL, ApplicationColumnPrefix.IS_RELATED_TO));
+     }
+     // relates to not required.
+     if (!hasField(fieldsToRetrieve, Field.RELATES_TO)) {
+       infoColFamilyList.addFilter(
+           TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.NOT_EQUAL, ApplicationColumnPrefix.RELATES_TO));
++              CompareOperator.NOT_EQUAL, ApplicationColumnPrefix.RELATES_TO));
+     }
+   }
+
+@@ -296,7 +296,7 @@
+     FilterList infoColFamilyList = new FilterList();
+     // By default fetch everything in INFO column family.
+     FamilyFilter infoColumnFamily =
+-        new FamilyFilter(CompareOp.EQUAL,
++        new FamilyFilter(CompareOperator.EQUAL,
+             new BinaryComparator(ApplicationColumnFamily.INFO.getBytes()));
+     infoColFamilyList.addFilter(infoColumnFamily);
+     if (!isSingleEntityRead() && fetchPartialColsFromInfoFamily()) {
+@@ -325,7 +325,7 @@
+     Get get = new Get(rowKey);
+     // Set time range for metric values.
+     setMetricsTimeRange(get);
+-    get.setMaxVersions(getDataToRetrieve().getMetricsLimit());
++    get.readVersions(getDataToRetrieve().getMetricsLimit());
+     if (filterList != null && !filterList.getFilters().isEmpty()) {
+       get.setFilter(filterList);
+     }
+@@ -434,7 +434,7 @@
+
+     // Set time range for metric values.
+     setMetricsTimeRange(scan);
+-    scan.setMaxVersions(getDataToRetrieve().getMetricsLimit());
++    scan.readVersions(getDataToRetrieve().getMetricsLimit());
+     return getTable().getResultScanner(hbaseConf, conn, scan);
+   }
+
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/EntityTypeReader.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/EntityTypeReader.java
+@@ -162,7 +162,7 @@
+         .withStartRow(startPrefix)
+         .withStopRow(endPrefix)
+         .setFilter(filterList)
+-        .setSmall(true);
++        .setReadType(Scan.ReadType.PREAD);
+     return ENTITY_TABLE.getResultScanner(hbaseConf, conn, scan);
+   }
+
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/FlowRunEntityReader.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/FlowRunEntityReader.java
+@@ -29,7 +29,7 @@
+ import org.apache.hadoop.hbase.client.Scan;
+ import org.apache.hadoop.hbase.filter.BinaryComparator;
+ import org.apache.hadoop.hbase.filter.BinaryPrefixComparator;
+-import org.apache.hadoop.hbase.filter.CompareFilter.CompareOp;
++import org.apache.hadoop.hbase.CompareOperator;
+ import org.apache.hadoop.hbase.filter.FamilyFilter;
+ import org.apache.hadoop.hbase.filter.FilterList;
+ import org.apache.hadoop.hbase.filter.FilterList.Operator;
+@@ -152,7 +152,7 @@
+   private FilterList updateFixedColumns() {
+     FilterList columnsList = new FilterList(Operator.MUST_PASS_ONE);
+     for (FlowRunColumn column : FlowRunColumn.values()) {
+-      columnsList.addFilter(new QualifierFilter(CompareOp.EQUAL,
++      columnsList.addFilter(new QualifierFilter(CompareOperator.EQUAL,
+           new BinaryComparator(column.getColumnQualifierBytes())));
+     }
+     return columnsList;
+@@ -164,7 +164,7 @@
+     FilterList list = new FilterList(Operator.MUST_PASS_ONE);
+     // By default fetch everything in INFO column family.
+     FamilyFilter infoColumnFamily =
+-        new FamilyFilter(CompareOp.EQUAL, new BinaryComparator(
++        new FamilyFilter(CompareOperator.EQUAL, new BinaryComparator(
+             FlowRunColumnFamily.INFO.getBytes()));
+     TimelineDataToRetrieve dataToRetrieve = getDataToRetrieve();
+     // If multiple entities have to be retrieved, check if metrics have to be
+@@ -175,7 +175,7 @@
+       FilterList infoColFamilyList = new FilterList(Operator.MUST_PASS_ONE);
+       infoColFamilyList.addFilter(infoColumnFamily);
+       cfsInFields.add(Bytes.toString(FlowRunColumnFamily.INFO.getBytes()));
+-      infoColFamilyList.addFilter(new QualifierFilter(CompareOp.NOT_EQUAL,
++      infoColFamilyList.addFilter(new QualifierFilter(CompareOperator.NOT_EQUAL,
+           new BinaryPrefixComparator(FlowRunColumnPrefix.METRIC
+               .getColumnPrefixBytes(""))));
+       list.addFilter(infoColFamilyList);
+@@ -211,7 +211,7 @@
+             context.getFlowName(), context.getFlowRunId());
+     byte[] rowKey = flowRunRowKey.getRowKey();
+     Get get = new Get(rowKey);
+-    get.setMaxVersions(Integer.MAX_VALUE);
++    get.readVersions(Integer.MAX_VALUE);
+     if (filterList != null && !filterList.getFilters().isEmpty()) {
+       get.setFilter(filterList);
+     }
+@@ -259,7 +259,7 @@
+       newList.addFilter(filterList);
+     }
+     scan.setFilter(newList);
+-    scan.setMaxVersions(Integer.MAX_VALUE);
++    scan.readVersions(Integer.MAX_VALUE);
+     return getTable().getResultScanner(hbaseConf, conn, scan);
+   }
+
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/GenericEntityReader.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/GenericEntityReader.java
+@@ -31,7 +31,7 @@
+ import org.apache.hadoop.hbase.client.ResultScanner;
+ import org.apache.hadoop.hbase.client.Scan;
+ import org.apache.hadoop.hbase.filter.BinaryComparator;
+-import org.apache.hadoop.hbase.filter.CompareFilter.CompareOp;
++import org.apache.hadoop.hbase.CompareOperator;
+ import org.apache.hadoop.hbase.filter.FamilyFilter;
+ import org.apache.hadoop.hbase.filter.FilterList;
+ import org.apache.hadoop.hbase.filter.PageFilter;
+@@ -225,7 +225,7 @@
+    */
+   protected void updateFixedColumns(FilterList list) {
+     for (EntityColumn column : EntityColumn.values()) {
+-      list.addFilter(new QualifierFilter(CompareOp.EQUAL, new BinaryComparator(
++      list.addFilter(new QualifierFilter(CompareOperator.EQUAL, new BinaryComparator(
+           column.getColumnQualifierBytes())));
+     }
+   }
+@@ -249,14 +249,14 @@
+     if (hasField(fieldsToRetrieve, Field.INFO)) {
+       infoFamilyColsFilter
+           .addFilter(TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.EQUAL, EntityColumnPrefix.INFO));
++              CompareOperator.EQUAL, EntityColumnPrefix.INFO));
+     }
+     TimelineFilterList relatesTo = getFilters().getRelatesTo();
+     if (hasField(fieldsToRetrieve, Field.RELATES_TO)) {
+       // If RELATES_TO field has to be retrieved, add a filter for fetching
+       // columns with RELATES_TO column prefix.
+       infoFamilyColsFilter.addFilter(TimelineFilterUtils
+-          .createHBaseQualifierFilter(CompareOp.EQUAL,
++          .createHBaseQualifierFilter(CompareOperator.EQUAL,
+               EntityColumnPrefix.RELATES_TO));
+     } else if (relatesTo != null && !relatesTo.getFilterList().isEmpty()) {
+       // Even if fields to retrieve does not contain RELATES_TO, we still
+@@ -273,7 +273,7 @@
+       // If IS_RELATED_TO field has to be retrieved, add a filter for fetching
+       // columns with IS_RELATED_TO column prefix.
+       infoFamilyColsFilter.addFilter(TimelineFilterUtils
+-          .createHBaseQualifierFilter(CompareOp.EQUAL,
++          .createHBaseQualifierFilter(CompareOperator.EQUAL,
+               EntityColumnPrefix.IS_RELATED_TO));
+     } else if (isRelatedTo != null && !isRelatedTo.getFilterList().isEmpty()) {
+       // Even if fields to retrieve does not contain IS_RELATED_TO, we still
+@@ -291,7 +291,7 @@
+       // with EVENT column prefix.
+       infoFamilyColsFilter
+           .addFilter(TimelineFilterUtils.createHBaseQualifierFilter(
+-              CompareOp.EQUAL, EntityColumnPrefix.EVENT));
++              CompareOperator.EQUAL, EntityColumnPrefix.EVENT));
+     } else if (eventFilters != null &&
+         !eventFilters.getFilterList().isEmpty()) {
+       // Even if fields to retrieve does not contain EVENTS, we still need to
+@@ -318,25 +318,25 @@
+     // Events not required.
+     if (!hasField(fieldsToRetrieve, Field.EVENTS)) {
+       infoColFamilyList.addFilter(TimelineFilterUtils
+-          .createHBaseQualifierFilter(CompareOp.NOT_EQUAL,
++          .createHBaseQualifierFilter(CompareOperator.NOT_EQUAL,
+               EntityColumnPrefix.EVENT));
+     }
+     // info not required.
+     if (!hasField(fieldsToRetrieve, Field.INFO)) {
+       infoColFamilyList.addFilter(TimelineFilterUtils
+-          .createHBaseQualifierFilter(CompareOp.NOT_EQUAL,
++          .createHBaseQualifierFilter(CompareOperator.NOT_EQUAL,
+               EntityColumnPrefix.INFO));
+     }
+     // is related to not required.
+     if (!hasField(fieldsToRetrieve, Field.IS_RELATED_TO)) {
+       infoColFamilyList.addFilter(TimelineFilterUtils
+-          .createHBaseQualifierFilter(CompareOp.NOT_EQUAL,
++          .createHBaseQualifierFilter(CompareOperator.NOT_EQUAL,
+               EntityColumnPrefix.IS_RELATED_TO));
+     }
+     // relates to not required.
+     if (!hasField(fieldsToRetrieve, Field.RELATES_TO)) {
+       infoColFamilyList.addFilter(TimelineFilterUtils
+-          .createHBaseQualifierFilter(CompareOp.NOT_EQUAL,
++          .createHBaseQualifierFilter(CompareOperator.NOT_EQUAL,
+               EntityColumnPrefix.RELATES_TO));
+     }
+   }
+@@ -385,7 +385,7 @@
+     FilterList infoColFamilyList = new FilterList();
+     // By default fetch everything in INFO column family.
+     FamilyFilter infoColumnFamily =
+-        new FamilyFilter(CompareOp.EQUAL, new BinaryComparator(
++        new FamilyFilter(CompareOperator.EQUAL, new BinaryComparator(
+             EntityColumnFamily.INFO.getBytes()));
+     infoColFamilyList.addFilter(infoColumnFamily);
+     if (!isSingleEntityRead() && fetchPartialColsFromInfoFamily()) {
+@@ -450,7 +450,7 @@
+           context.getEntityIdPrefix(), context.getEntityId()).getRowKey();
+       Get get = new Get(rowKey);
+       setMetricsTimeRange(get);
+-      get.setMaxVersions(getDataToRetrieve().getMetricsLimit());
++      get.readVersions(getDataToRetrieve().getMetricsLimit());
+       if (filterList != null && !filterList.getFilters().isEmpty()) {
+         get.setFilter(filterList);
+       }
+@@ -465,7 +465,7 @@
+       }
+       FilterList newFilter = new FilterList();
+       newFilter.addFilter(TimelineFilterUtils.createHBaseSingleColValueFilter(
+-          EntityColumn.ID, context.getEntityId(), CompareOp.EQUAL));
++          EntityColumn.ID, context.getEntityId(), CompareOperator.EQUAL));
+       newFilter.addFilter(new PageFilter(1));
+       filter.addFilter(newFilter);
+
+@@ -536,7 +536,7 @@
+       filterList.addFilter(new PageFilter(getFilters().getLimit()));
+     }
+     setMetricsTimeRange(scan);
+-    scan.setMaxVersions(getDataToRetrieve().getMetricsLimit());
++    scan.readVersions(getDataToRetrieve().getMetricsLimit());
+     if (filterList != null && !filterList.getFilters().isEmpty()) {
+       scan.setFilter(filterList);
+     }
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/SubApplicationEntityReader.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/SubApplicationEntityReader.java
+@@ -28,7 +28,7 @@
+ import org.apache.hadoop.hbase.client.ResultScanner;
+ import org.apache.hadoop.hbase.client.Scan;
+ import org.apache.hadoop.hbase.filter.BinaryComparator;
+-import org.apache.hadoop.hbase.filter.CompareFilter.CompareOp;
++import org.apache.hadoop.hbase.CompareOperator;
+ import org.apache.hadoop.hbase.filter.FamilyFilter;
+ import org.apache.hadoop.hbase.filter.FilterList;
+ import org.apache.hadoop.hbase.filter.FilterList.Operator;
+@@ -123,7 +123,7 @@
+    */
+   protected void updateFixedColumns(FilterList list) {
+     for (SubApplicationColumn column : SubApplicationColumn.values()) {
+-      list.addFilter(new QualifierFilter(CompareOp.EQUAL,
++      list.addFilter(new QualifierFilter(CompareOperator.EQUAL,
+           new BinaryComparator(column.getColumnQualifierBytes())));
+     }
+   }
+@@ -146,7 +146,7 @@
+     // with INFO column prefix.
+     if (hasField(fieldsToRetrieve, Field.INFO)) {
+       infoFamilyColsFilter.addFilter(
+-          TimelineFilterUtils.createHBaseQualifierFilter(CompareOp.EQUAL,
++          TimelineFilterUtils.createHBaseQualifierFilter(CompareOperator.EQUAL,
+               SubApplicationColumnPrefix.INFO));
+     }
+     TimelineFilterList relatesTo = getFilters().getRelatesTo();
+@@ -154,7 +154,7 @@
+       // If RELATES_TO field has to be retrieved, add a filter for fetching
+       // columns with RELATES_TO column prefix.
+       infoFamilyColsFilter.addFilter(
+-          TimelineFilterUtils.createHBaseQualifierFilter(CompareOp.EQUAL,
++          TimelineFilterUtils.createHBaseQualifierFilter(CompareOperator.EQUAL,
+               SubApplicationColumnPrefix.RELATES_TO));
+     } else if (relatesTo != null && !relatesTo.getFilterList().isEmpty()) {
+       // Even if fields to retrieve does not contain RELATES_TO, we still
+@@ -171,7 +171,7 @@
+       // If IS_RELATED_TO field has to be retrieved, add a filter for fetching
+       // columns with IS_RELATED_TO column prefix.
+       infoFamilyColsFilter.addFilter(
+-          TimelineFilterUtils.createHBaseQualifierFilter(CompareOp.EQUAL,
++          TimelineFilterUtils.createHBaseQualifierFilter(CompareOperator.EQUAL,
+               SubApplicationColumnPrefix.IS_RELATED_TO));
+     } else if (isRelatedTo != null && !isRelatedTo.getFilterList().isEmpty()) {
+       // Even if fields to retrieve does not contain IS_RELATED_TO, we still
+@@ -188,7 +188,7 @@
+       // If EVENTS field has to be retrieved, add a filter for fetching columns
+       // with EVENT column prefix.
+       infoFamilyColsFilter.addFilter(
+-          TimelineFilterUtils.createHBaseQualifierFilter(CompareOp.EQUAL,
++          TimelineFilterUtils.createHBaseQualifierFilter(CompareOperator.EQUAL,
+               SubApplicationColumnPrefix.EVENT));
+     } else if (eventFilters != null
+         && !eventFilters.getFilterList().isEmpty()) {
+@@ -216,25 +216,25 @@
+     // Events not required.
+     if (!hasField(fieldsToRetrieve, Field.EVENTS)) {
+       infoColFamilyList.addFilter(
+-          TimelineFilterUtils.createHBaseQualifierFilter(CompareOp.NOT_EQUAL,
++          TimelineFilterUtils.createHBaseQualifierFilter(CompareOperator.NOT_EQUAL,
+               SubApplicationColumnPrefix.EVENT));
+     }
+     // info not required.
+     if (!hasField(fieldsToRetrieve, Field.INFO)) {
+       infoColFamilyList.addFilter(
+-          TimelineFilterUtils.createHBaseQualifierFilter(CompareOp.NOT_EQUAL,
++          TimelineFilterUtils.createHBaseQualifierFilter(CompareOperator.NOT_EQUAL,
+               SubApplicationColumnPrefix.INFO));
+     }
+     // is related to not required.
+     if (!hasField(fieldsToRetrieve, Field.IS_RELATED_TO)) {
+       infoColFamilyList.addFilter(
+-          TimelineFilterUtils.createHBaseQualifierFilter(CompareOp.NOT_EQUAL,
++          TimelineFilterUtils.createHBaseQualifierFilter(CompareOperator.NOT_EQUAL,
+               SubApplicationColumnPrefix.IS_RELATED_TO));
+     }
+     // relates to not required.
+     if (!hasField(fieldsToRetrieve, Field.RELATES_TO)) {
+       infoColFamilyList.addFilter(
+-          TimelineFilterUtils.createHBaseQualifierFilter(CompareOp.NOT_EQUAL,
++          TimelineFilterUtils.createHBaseQualifierFilter(CompareOperator.NOT_EQUAL,
+               SubApplicationColumnPrefix.RELATES_TO));
+     }
+   }
+@@ -286,7 +286,7 @@
+     FilterList listBasedOnFields = new FilterList(Operator.MUST_PASS_ONE);
+     FilterList infoColFamilyList = new FilterList();
+     // By default fetch everything in INFO column family.
+-    FamilyFilter infoColumnFamily = new FamilyFilter(CompareOp.EQUAL,
++    FamilyFilter infoColumnFamily = new FamilyFilter(CompareOperator.EQUAL,
+         new BinaryComparator(SubApplicationColumnFamily.INFO.getBytes()));
+     infoColFamilyList.addFilter(infoColumnFamily);
+     if (fetchPartialColsFromInfoFamily()) {
+@@ -389,7 +389,7 @@
+       filterList.addFilter(new PageFilter(getFilters().getLimit()));
+     }
+     setMetricsTimeRange(scan);
+-    scan.setMaxVersions(getDataToRetrieve().getMetricsLimit());
++    scan.readVersions(getDataToRetrieve().getMetricsLimit());
+     if (filterList != null && !filterList.getFilters().isEmpty()) {
+       scan.setFilter(filterList);
+     }
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/TimelineEntityReader.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/reader/TimelineEntityReader.java
+@@ -32,7 +32,7 @@
+ import org.apache.hadoop.hbase.client.ResultScanner;
+ import org.apache.hadoop.hbase.filter.BinaryComparator;
+ import org.apache.hadoop.hbase.filter.BinaryPrefixComparator;
+-import org.apache.hadoop.hbase.filter.CompareFilter.CompareOp;
++import org.apache.hadoop.hbase.CompareOperator;
+ import org.apache.hadoop.hbase.filter.FamilyFilter;
+ import org.apache.hadoop.hbase.filter.Filter;
+ import org.apache.hadoop.hbase.filter.FilterList;
+@@ -183,7 +183,7 @@
+
+       if (!cfsInListBasedOnFilters.isEmpty()) {
+         for (String cf: cfsInListBasedOnFilters) {
+-          listBasedOnFields.addFilter(new FamilyFilter(CompareOp.EQUAL,
++          listBasedOnFields.addFilter(new FamilyFilter(CompareOperator.EQUAL,
+               new BinaryComparator(Bytes.toBytes(cf))));
+         }
+       }
+@@ -415,7 +415,7 @@
+       // For columns which have compound column qualifiers (eg. events), we need
+       // to include the required separator.
+       byte[] compoundColQual = createColQualifierPrefix(colPrefix, column);
+-      list.addFilter(new QualifierFilter(CompareOp.EQUAL,
++      list.addFilter(new QualifierFilter(CompareOperator.EQUAL,
+           new BinaryPrefixComparator(colPrefix
+               .getColumnPrefixBytes(compoundColQual))));
+     }
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/subapplication/SubApplicationTableRW.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-client/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/subapplication/SubApplicationTableRW.java
+@@ -20,8 +20,8 @@
+ import java.io.IOException;
+
+ import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hbase.HColumnDescriptor;
+-import org.apache.hadoop.hbase.HTableDescriptor;
++import org.apache.hadoop.hbase.client.ColumnFamilyDescriptorBuilder;
++import org.apache.hadoop.hbase.client.TableDescriptorBuilder;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.client.Admin;
+ import org.apache.hadoop.hbase.regionserver.BloomType;
+@@ -93,21 +93,20 @@
+           + " already exists.");
+     }
+
+-    HTableDescriptor subAppTableDescp = new HTableDescriptor(table);
+-    HColumnDescriptor infoCF =
+-        new HColumnDescriptor(SubApplicationColumnFamily.INFO.getBytes());
++    TableDescriptorBuilder subAppTableDescp = TableDescriptorBuilder.newBuilder(table);
++    ColumnFamilyDescriptorBuilder infoCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(SubApplicationColumnFamily.INFO.getBytes());
+     infoCF.setBloomFilterType(BloomType.ROWCOL);
+-    subAppTableDescp.addFamily(infoCF);
++    subAppTableDescp.setColumnFamily(infoCF.build());
+
+-    HColumnDescriptor configCF =
+-        new HColumnDescriptor(SubApplicationColumnFamily.CONFIGS.getBytes());
++    ColumnFamilyDescriptorBuilder configCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(SubApplicationColumnFamily.CONFIGS.getBytes());
+     configCF.setBloomFilterType(BloomType.ROWCOL);
+     configCF.setBlockCacheEnabled(true);
+-    subAppTableDescp.addFamily(configCF);
++    subAppTableDescp.setColumnFamily(configCF.build());
+
+-    HColumnDescriptor metricsCF =
+-        new HColumnDescriptor(SubApplicationColumnFamily.METRICS.getBytes());
+-    subAppTableDescp.addFamily(metricsCF);
++    ColumnFamilyDescriptorBuilder metricsCF =
++        ColumnFamilyDescriptorBuilder.newBuilder(SubApplicationColumnFamily.METRICS.getBytes());
+     metricsCF.setBlockCacheEnabled(true);
+     // always keep 1 version (the latest)
+     metricsCF.setMinVersions(1);
+@@ -115,11 +114,12 @@
+         hbaseConf.getInt(METRICS_MAX_VERSIONS, DEFAULT_METRICS_MAX_VERSIONS));
+     metricsCF.setTimeToLive(hbaseConf.getInt(METRICS_TTL_CONF_NAME,
+         DEFAULT_METRICS_TTL));
++    subAppTableDescp.setColumnFamily(metricsCF.build());
+     subAppTableDescp.setRegionSplitPolicyClassName(
+         "org.apache.hadoop.hbase.regionserver.KeyPrefixRegionSplitPolicy");
+     subAppTableDescp.setValue("KeyPrefixRegionSplitPolicy.prefix_length",
+         TimelineHBaseSchemaConstants.USERNAME_SPLIT_KEY_PREFIX_LENGTH);
+-    admin.createTable(subAppTableDescp,
++    admin.createTable(subAppTableDescp.build(),
+         TimelineHBaseSchemaConstants.getUsernameSplits());
+     LOG.info("Status of table creation for " + table.getNameAsString() + "="
+         + admin.tableExists(table));
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/common/HBaseTimelineServerUtils.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/common/HBaseTimelineServerUtils.java
+@@ -20,7 +20,9 @@
+ import org.apache.hadoop.hbase.ArrayBackedTag;
+ import org.apache.hadoop.hbase.Cell;
+ import org.apache.hadoop.hbase.CellUtil;
++import org.apache.hadoop.hbase.ExtendedCell;
+ import org.apache.hadoop.hbase.KeyValue;
++import org.apache.hadoop.hbase.PrivateCellUtil;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.Tag;
+ import org.apache.hadoop.hbase.TagUtil;
+@@ -77,11 +79,11 @@
+    * @return cell
+    * @throws IOException while creating new cell.
+    */
+-  public static Cell createNewCell(Cell origCell, byte[] newValue)
++  public static ExtendedCell createNewCell(Cell origCell, byte[] newValue)
+       throws IOException {
+-    return CellUtil.createCell(CellUtil.cloneRow(origCell),
++    return new KeyValue(CellUtil.cloneRow(origCell),
+         CellUtil.cloneFamily(origCell), CellUtil.cloneQualifier(origCell),
+-        origCell.getTimestamp(), KeyValue.Type.Put.getCode(), newValue);
++        origCell.getTimestamp(), KeyValue.Type.Put, newValue);
+   }
+
+   /**
+@@ -96,9 +98,9 @@
+    * @return cell
+    * @throws IOException while creating the cell.
+    */
+-  public static Cell createNewCell(byte[] row, byte[] family, byte[] qualifier,
++  public static ExtendedCell createNewCell(byte[] row, byte[] family, byte[] qualifier,
+       long ts, byte[] newValue, byte[] tags) throws IOException {
+-    return CellUtil.createCell(row, family, qualifier, ts, KeyValue.Type.Put,
++    return new KeyValue(row, family, qualifier, ts, KeyValue.Type.Put,
+         newValue, tags);
+   }
+
+@@ -128,8 +130,7 @@
+    * @return a list of tags
+    */
+   public static List<Tag> convertCellAsTagList(Cell cell) {
+-    return TagUtil.asList(
+-        cell.getTagsArray(), cell.getTagsOffset(), cell.getTagsLength());
++    return PrivateCellUtil.getTags(PrivateCellUtil.ensureExtendedCell(cell));
+   }
+
+   /**
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/FlowRunCoprocessor.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/FlowRunCoprocessor.java
+@@ -99,7 +99,7 @@
+    * org.apache.hadoop.hbase.client.Durability)
+    */
+   @Override
+-  public void prePut(ObserverContext<RegionCoprocessorEnvironment> e, Put put,
++  public void prePut(ObserverContext<? extends RegionCoprocessorEnvironment> e, Put put,
+                      WALEdit edit, Durability durability) throws IOException {
+     Map<String, byte[]> attributes = put.getAttributesMap();
+     // Assumption is that all the cells in a put are the same operation.
+@@ -125,7 +125,7 @@
+           // also, get a unique cell timestamp for non-metric cells
+           // this way we don't inadvertently overwrite cell versions
+           long cellTimestamp = getCellTimestamp(cell.getTimestamp(), tags);
+-          newCells.add(CellUtil.createCell(CellUtil.cloneRow(cell),
++          newCells.add(new KeyValue(CellUtil.cloneRow(cell),
+               CellUtil.cloneFamily(cell), CellUtil.cloneQualifier(cell),
+               cellTimestamp, KeyValue.Type.Put, CellUtil.cloneValue(cell),
+               tagByteArray));
+@@ -133,7 +133,8 @@
+         newFamilyMap.put(entry.getKey(), newCells);
+       } // for each entry
+       // Update the family map for the Put
+-      put.setFamilyCellMap(newFamilyMap);
++      put.getFamilyCellMap().clear();
++      put.getFamilyCellMap().putAll(newFamilyMap);
+     }
+   }
+
+@@ -170,10 +171,10 @@
+    * org.apache.hadoop.hbase.client.Get, java.util.List)
+    */
+   @Override
+-  public void preGetOp(ObserverContext<RegionCoprocessorEnvironment> e,
++  public void preGetOp(ObserverContext<? extends RegionCoprocessorEnvironment> e,
+                        Get get, List<Cell> results) throws IOException {
+     Scan scan = new Scan(get);
+-    scan.setMaxVersions();
++    scan.readAllVersions();
+     RegionScanner scanner = null;
+     try {
+       scanner = new FlowScanner(e.getEnvironment(), scan,
+@@ -200,11 +201,11 @@
+    */
+   @Override
+   public void preScannerOpen(
+-      ObserverContext<RegionCoprocessorEnvironment> e, Scan scan)
++      ObserverContext<? extends RegionCoprocessorEnvironment> e, Scan scan)
+       throws IOException {
+     // set max versions for scan to see all
+     // versions to aggregate for metrics
+-    scan.setMaxVersions();
++    scan.readAllVersions();
+   }
+
+   /*
+@@ -221,7 +222,7 @@
+    */
+   @Override
+   public RegionScanner postScannerOpen(
+-      ObserverContext<RegionCoprocessorEnvironment> e, Scan scan,
++      ObserverContext<? extends RegionCoprocessorEnvironment> e, Scan scan,
+       RegionScanner scanner) throws IOException {
+     return new FlowScanner(e.getEnvironment(), scan,
+         scanner, FlowScannerOperation.READ);
+@@ -229,7 +230,7 @@
+
+   @Override
+   public InternalScanner preFlush(
+-      ObserverContext<RegionCoprocessorEnvironment> c, Store store,
++      ObserverContext<? extends RegionCoprocessorEnvironment> c, Store store,
+       InternalScanner scanner, FlushLifeCycleTracker cycleTracker)
+       throws IOException {
+     if (LOG.isDebugEnabled()) {
+@@ -249,7 +250,7 @@
+   }
+
+   @Override
+-  public void postFlush(ObserverContext<RegionCoprocessorEnvironment> c,
++  public void postFlush(ObserverContext<? extends RegionCoprocessorEnvironment> c,
+       Store store, StoreFile resultFile, FlushLifeCycleTracker tracker) {
+     if (LOG.isDebugEnabled()) {
+       if (store != null) {
+@@ -267,7 +268,7 @@
+
+   @Override
+   public InternalScanner preCompact(
+-      ObserverContext<RegionCoprocessorEnvironment> e, Store store,
++      ObserverContext<? extends RegionCoprocessorEnvironment> e, Store store,
+       InternalScanner scanner, ScanType scanType,
+       CompactionLifeCycleTracker tracker, CompactionRequest request)
+       throws IOException {
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/FlowScanner.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-timelineservice-hbase/hadoop-yarn-server-timelineservice-hbase-server/hadoop-yarn-server-timelineservice-hbase-server-2/src/main/java/org/apache/hadoop/yarn/server/timelineservice/storage/flow/FlowScanner.java
+@@ -28,10 +28,10 @@
+ import java.util.TreeSet;
+
+ import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hbase.Cell;
++import org.apache.hadoop.hbase.ExtendedCell;
+ import org.apache.hadoop.hbase.CellUtil;
+-import org.apache.hadoop.hbase.HRegionInfo;
+-import org.apache.hadoop.hbase.KeyValue;
++import org.apache.hadoop.hbase.client.RegionInfo;
++import org.apache.hadoop.hbase.CellComparator;
+ import org.apache.hadoop.hbase.Tag;
+ import org.apache.hadoop.hbase.client.Scan;
+ import org.apache.hadoop.hbase.coprocessor.RegionCoprocessorEnvironment;
+@@ -78,7 +78,7 @@
+   private RegionScanner regionScanner;
+   private boolean hasMore;
+   private byte[] currentRow;
+-  private List<Cell> availableCells = new ArrayList<>();
++  private List<ExtendedCell> availableCells = new ArrayList<>();
+   private int currentIndex;
+   private FlowScannerOperation action = FlowScannerOperation.READ;
+
+@@ -117,28 +117,28 @@
+    * @see org.apache.hadoop.hbase.regionserver.RegionScanner#getRegionInfo()
+    */
+   @Override
+-  public HRegionInfo getRegionInfo() {
+-    return new HRegionInfo(region.getRegionInfo());
+-  }
+-
+-  @Override
+-  public boolean nextRaw(List<Cell> cells) throws IOException {
++  public RegionInfo getRegionInfo() {
++    return region.getRegionInfo();
++  }
++
++  @Override
++  public boolean nextRaw(List<? super ExtendedCell> cells) throws IOException {
+     return nextRaw(cells, ScannerContext.newBuilder().build());
+   }
+
+   @Override
+-  public boolean nextRaw(List<Cell> cells, ScannerContext scannerContext)
++  public boolean nextRaw(List<? super ExtendedCell> cells, ScannerContext scannerContext)
+       throws IOException {
+     return nextInternal(cells, scannerContext);
+   }
+
+   @Override
+-  public boolean next(List<Cell> cells) throws IOException {
++  public boolean next(List<? super ExtendedCell> cells) throws IOException {
+     return next(cells, ScannerContext.newBuilder().build());
+   }
+
+   @Override
+-  public boolean next(List<Cell> cells, ScannerContext scannerContext)
++  public boolean next(List<? super ExtendedCell> cells, ScannerContext scannerContext)
+       throws IOException {
+     return nextInternal(cells, scannerContext);
+   }
+@@ -182,9 +182,9 @@
+    * @return true if next row is available for the scanner, false otherwise
+    * @throws IOException
+    */
+-  private boolean nextInternal(List<Cell> cells, ScannerContext scannerContext)
++  private boolean nextInternal(List<? super ExtendedCell> cells, ScannerContext scannerContext)
+       throws IOException {
+-    Cell cell = null;
++    ExtendedCell cell = null;
+     startNext();
+     // Loop through all the cells in this row
+     // For min/max/metrics we do need to scan the entire set of cells to get the
+@@ -197,7 +197,7 @@
+     ByteArrayComparator comp = new ByteArrayComparator();
+     byte[] previousColumnQualifier = Separator.EMPTY_BYTES;
+     AggregationOperation currentAggOp = null;
+-    SortedSet<Cell> currentColumnCells = new TreeSet<>(KeyValue.COMPARATOR);
++    SortedSet<ExtendedCell> currentColumnCells = new TreeSet<>(CellComparator.getInstance());
+     Set<String> alreadySeenAggDim = new HashSet<>();
+     int addedCnt = 0;
+     long currentTimestamp = System.currentTimeMillis();
+@@ -235,7 +235,7 @@
+         if (addedCnt > 0) {
+           LOG.debug("emitted cells. " + addedCnt + " for " + this.action
+               + " rowKey="
+-              + FlowRunRowKey.parseRowKey(CellUtil.cloneRow(cells.get(0))));
++              + FlowRunRowKey.parseRowKey(currentRow));
+         } else {
+           LOG.debug("emitted no cells for " + this.action);
+         }
+@@ -244,7 +244,7 @@
+     return hasMore();
+   }
+
+-  private AggregationOperation getCurrentAggOp(Cell cell) {
++  private AggregationOperation getCurrentAggOp(ExtendedCell cell) {
+     List<Tag> tags = HBaseTimelineServerUtils.convertCellAsTagList(cell);
+     // We assume that all the operations for a particular column are the same
+     return HBaseTimelineServerUtils.getAggregationOperationFromTagsList(tags);
+@@ -253,14 +253,14 @@
+   /**
+    * resets the parameters to an initialized state for next loop iteration.
+    */
+-  private void resetState(SortedSet<Cell> currentColumnCells,
++  private void resetState(SortedSet<ExtendedCell> currentColumnCells,
+       Set<String> alreadySeenAggDim) {
+     currentColumnCells.clear();
+     alreadySeenAggDim.clear();
+   }
+
+-  private void collectCells(SortedSet<Cell> currentColumnCells,
+-      AggregationOperation currentAggOp, Cell cell,
++  private void collectCells(SortedSet<ExtendedCell> currentColumnCells,
++      AggregationOperation currentAggOp, ExtendedCell cell,
+       Set<String> alreadySeenAggDim, ValueConverter converter,
+       ScannerContext scannerContext) throws IOException {
+
+@@ -275,8 +275,8 @@
+       if (currentColumnCells.size() == 0) {
+         currentColumnCells.add(cell);
+       } else {
+-        Cell currentMinCell = currentColumnCells.first();
+-        Cell newMinCell = compareCellValues(currentMinCell, cell, currentAggOp,
++        ExtendedCell currentMinCell = currentColumnCells.first();
++        ExtendedCell newMinCell = compareCellValues(currentMinCell, cell, currentAggOp,
+             (NumericValueConverter) converter);
+         if (!currentMinCell.equals(newMinCell)) {
+           currentColumnCells.remove(currentMinCell);
+@@ -288,8 +288,8 @@
+       if (currentColumnCells.size() == 0) {
+         currentColumnCells.add(cell);
+       } else {
+-        Cell currentMaxCell = currentColumnCells.first();
+-        Cell newMaxCell = compareCellValues(currentMaxCell, cell, currentAggOp,
++        ExtendedCell currentMaxCell = currentColumnCells.first();
++        ExtendedCell newMaxCell = compareCellValues(currentMaxCell, cell, currentAggOp,
+             (NumericValueConverter) converter);
+         if (!currentMaxCell.equals(newMaxCell)) {
+           currentColumnCells.remove(currentMaxCell);
+@@ -335,10 +335,10 @@
+
+   /*
+    * Processes the cells in input param currentColumnCells and populates
+-   * List<Cell> cells as the output based on the input AggregationOperation
++   * List<ExtendedCell> cells as the output based on the input AggregationOperation
+    * parameter.
+    */
+-  private int emitCells(List<Cell> cells, SortedSet<Cell> currentColumnCells,
++  private int emitCells(List<? super ExtendedCell> cells, SortedSet<ExtendedCell> currentColumnCells,
+       AggregationOperation currentAggOp, ValueConverter converter,
+       long currentTimestamp) throws IOException {
+     if ((currentColumnCells == null) || (currentColumnCells.size() == 0)) {
+@@ -366,12 +366,12 @@
+         cells.addAll(currentColumnCells);
+         return currentColumnCells.size();
+       case READ:
+-        Cell sumCell = processSummation(currentColumnCells,
++        ExtendedCell sumCell = processSummation(currentColumnCells,
+             (NumericValueConverter) converter);
+         cells.add(sumCell);
+         return 1;
+       case MAJOR_COMPACTION:
+-        List<Cell> finalCells = processSummationMajorCompaction(
++        List<ExtendedCell> finalCells = processSummationMajorCompaction(
+             currentColumnCells, (NumericValueConverter) converter,
+             currentTimestamp);
+         cells.addAll(finalCells);
+@@ -392,14 +392,14 @@
+    * sum of a metric for a flow run is the summation at the point of the last
+    * metric update in that flow till that time.
+    */
+-  private Cell processSummation(SortedSet<Cell> currentColumnCells,
++  private ExtendedCell processSummation(SortedSet<ExtendedCell> currentColumnCells,
+       NumericValueConverter converter) throws IOException {
+     Number sum = 0;
+     Number currentValue = 0;
+     long ts = 0L;
+     long mostCurrentTimestamp = 0L;
+-    Cell mostRecentCell = null;
+-    for (Cell cell : currentColumnCells) {
++    ExtendedCell mostRecentCell = null;
++    for (ExtendedCell cell : currentColumnCells) {
+       currentValue = (Number) converter.decodeValue(CellUtil.cloneValue(cell));
+       ts = cell.getTimestamp();
+       if (mostCurrentTimestamp < ts) {
+@@ -409,7 +409,7 @@
+       sum = converter.add(sum, currentValue);
+     }
+     byte[] sumBytes = converter.encodeValue(sum);
+-    Cell sumCell =
++    ExtendedCell sumCell =
+         HBaseTimelineServerUtils.createNewCell(mostRecentCell, sumBytes);
+     return sumCell;
+   }
+@@ -428,15 +428,15 @@
+    * metric update in that flow till that time.
+    */
+   @VisibleForTesting
+-  List<Cell> processSummationMajorCompaction(
+-      SortedSet<Cell> currentColumnCells, NumericValueConverter converter,
++  List<ExtendedCell> processSummationMajorCompaction(
++      SortedSet<ExtendedCell> currentColumnCells, NumericValueConverter converter,
+       long currentTimestamp)
+       throws IOException {
+     Number sum = 0;
+     Number currentValue = 0;
+     long ts = 0L;
+     boolean summationDone = false;
+-    List<Cell> finalCells = new ArrayList<Cell>();
++    List<ExtendedCell> finalCells = new ArrayList<ExtendedCell>();
+     if (currentColumnCells == null) {
+       return finalCells;
+     }
+@@ -445,7 +445,7 @@
+         + " than {} CurrentColumnCells size={}", currentTimestamp,
+         currentColumnCells.size());
+
+-    for (Cell cell : currentColumnCells) {
++    for (ExtendedCell cell : currentColumnCells) {
+       AggregationOperation cellAggOp = getCurrentAggOp(cell);
+       // if this is the existing flow sum cell
+       List<Tag> tags = HBaseTimelineServerUtils.convertCellAsTagList(cell);
+@@ -482,7 +482,7 @@
+       }
+     }
+     if (summationDone) {
+-      Cell anyCell = currentColumnCells.first();
++      ExtendedCell anyCell = currentColumnCells.first();
+       List<Tag> tags = new ArrayList<Tag>();
+       Tag t = HBaseTimelineServerUtils.createTag(
+           AggregationOperation.SUM_FINAL.getTagType(),
+@@ -494,7 +494,7 @@
+       tags.add(t);
+       byte[] tagByteArray =
+           HBaseTimelineServerUtils.convertTagListToByteArray(tags);
+-      Cell sumCell = HBaseTimelineServerUtils.createNewCell(
++      ExtendedCell sumCell = HBaseTimelineServerUtils.createNewCell(
+           CellUtil.cloneRow(anyCell),
+           CellUtil.cloneFamily(anyCell),
+           CellUtil.cloneQualifier(anyCell),
+@@ -536,7 +536,7 @@
+    * @return the cell which is the min (or max) cell
+    * @throws IOException
+    */
+-  private Cell compareCellValues(Cell previouslyChosenCell, Cell currentCell,
++  private ExtendedCell compareCellValues(ExtendedCell previouslyChosenCell, ExtendedCell currentCell,
+       AggregationOperation currentAggOp, NumericValueConverter converter)
+       throws IOException {
+     if (previouslyChosenCell == null) {
+@@ -609,8 +609,8 @@
+    *         the current row
+    * @throws IOException
+    */
+-  public Cell nextCell(ScannerContext scannerContext) throws IOException {
+-    Cell cell = peekAtNextCell(scannerContext);
++  public ExtendedCell nextCell(ScannerContext scannerContext) throws IOException {
++    ExtendedCell cell = peekAtNextCell(scannerContext);
+     if (cell != null) {
+       currentIndex++;
+     }
+@@ -629,19 +629,19 @@
+    * @throws IOException if any problem is encountered while grabbing the next
+    *     cell.
+    */
+-  public Cell peekAtNextCell(ScannerContext scannerContext) throws IOException {
++  public ExtendedCell peekAtNextCell(ScannerContext scannerContext) throws IOException {
+     if (currentIndex >= availableCells.size()) {
+       // done with current batch
+       availableCells.clear();
+       currentIndex = 0;
+       hasMore = flowRunScanner.next(availableCells, scannerContext);
+     }
+-    Cell cell = null;
++    ExtendedCell cell = null;
+     if (currentIndex < availableCells.size()) {
+       cell = availableCells.get(currentIndex);
+       if (currentRow == null) {
+         currentRow = CellUtil.cloneRow(cell);
+-      } else if (!CellUtil.matchingRow(cell, currentRow)) {
++      } else if (!CellUtil.matchingRows(cell, currentRow)) {
+         // moved on to the next row
+         // don't use the current cell
+         // also signal no more cells for this row
