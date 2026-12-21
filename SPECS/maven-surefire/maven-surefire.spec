@@ -87,6 +87,9 @@ find . -path '*/src/main/java/*.java' -exec sed -i \
 %pom_add_dep org.apache.maven.shared:maven-shared-utils
 # Test providers for JUnit Platform and TestNG are built after this
 # plugin and their frameworks. Keep JUnit 4 grouping in the base build.
+# The shipped test plugin references the previous release of the
+# bootstrap provider even when Maven skips test execution.
+%pom_remove_dep -r :surefire-shadefire
 %pom_remove_plugin -r :jacoco-maven-plugin
 %pom_remove_plugin -r :animal-sniffer-maven-plugin
 %pom_remove_plugin -r :apache-rat-plugin
