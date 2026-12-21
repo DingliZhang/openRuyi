@@ -8,12 +8,12 @@
 %bcond bootstrap 1
 
 Name:           plexus-interpolation
-Version:        1.27
+Version:        1.30.2
 Release:        %autorelease
 Summary:        String interpolation library for Plexus
 License:        Apache-2.0 AND Apache-1.1 AND MIT
 URL:            https://github.com/codehaus-plexus/plexus-interpolation
-#!RemoteAsset:  sha256:7a5769edbad9a70758dfe68aa4970243088942b136b5f54835f7ccabbd53c5df
+#!RemoteAsset:  sha256:a2f151d27001895bf1302645309e2830b07567a03866aae397b332f0627cf023
 Source0:        https://github.com/codehaus-plexus/plexus-interpolation/archive/refs/tags/plexus-interpolation-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
@@ -36,13 +36,12 @@ Implements expressions and string interpolation for Plexus components.
 %autosetup -n plexus-interpolation-plexus-interpolation-%{version}
 
 cp -p %{SOURCE1} .
-%pom_add_dep junit:junit:4.13.2:test
 %pom_remove_plugin :maven-release-plugin
 %pom_remove_plugin :maven-scm-publish-plugin
 
 %build
 export JAVA_HOME=%{java_home}
-%mvn_build -j
+%mvn_build -j -f
 
 %install
 %mvn_install
