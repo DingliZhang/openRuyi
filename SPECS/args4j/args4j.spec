@@ -29,6 +29,9 @@ methods of a Java object.
 %prep
 %autosetup -n args4j-args4j-site-%{version}
 %pom_remove_parent
+# Source and Javadoc attachments are published by the upstream release build.
+%pom_remove_plugin :maven-javadoc-plugin
+%pom_remove_plugin :maven-source-plugin
 %pom_xpath_remove "pom:modules/pom:module[.!='args4j']"
 
 %files -f .mfiles
