@@ -30,7 +30,8 @@ The Plexus Utils 4 API used by newer Maven plugins.
 
 %prep
 %autosetup -n plexus-utils-plexus-utils-%{version}
-%mvn_compat_version : %{version} 4.0.2 4.0.1
+# Spark Connect and existing plugins resolve older coordinates in this series.
+%mvn_compat_version : 4 %{version} 4.0.2 4.0.1
 
 %build
 %mvn_build -j -f
