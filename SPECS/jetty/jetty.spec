@@ -36,6 +36,7 @@ BuildRequires:  mvn(jakarta.inject:jakarta.inject-api)
 BuildRequires:  mvn(jakarta.interceptor:jakarta.interceptor-api)
 BuildRequires:  mvn(jakarta.transaction:jakarta.transaction-api:2)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(org.apache.tomcat:tomcat-servlet-api)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
@@ -116,7 +117,8 @@ ee11ws=(jetty-ee11-websocket-{jetty-server,servlet})
 # Resolve the EE APIs directly. The default Servlet API package is still
 # for Servlet 5, while Tomcat 11 exports the Jakarta Servlet 6.1 module.
 %pom_remove_dep jakarta.platform:jakarta.jakartaee-bom jetty-ee8 jetty-ee10 jetty-ee11
-%pom_change_dep -r jakarta.servlet:jakarta.servlet-api org.apache.tomcat:tomcat-servlet-api:any jetty-ee10 jetty-ee11
+# EE10 implements Servlet 6.0. EE11 needs the new 6.1 methods from Tomcat 11.
+%pom_change_dep -r jakarta.servlet:jakarta.servlet-api org.apache.tomcat:tomcat-servlet-api:any jetty-ee11
 %pom_change_dep jakarta.annotation:jakarta.annotation-api ::3 jetty-ee10/jetty-ee10-annotations jetty-ee11/jetty-ee11-annotations
 %pom_change_dep jakarta.transaction:jakarta.transaction-api ::2 jetty-ee10/jetty-ee10-plus jetty-ee11/jetty-ee11-plus
 %pom_change_dep jakarta.el:jakarta.el-api ::any jetty-ee11/jetty-ee11-plus
