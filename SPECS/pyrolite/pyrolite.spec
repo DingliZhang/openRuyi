@@ -36,7 +36,7 @@ mv java/{pom.xml,src} .
 %pom_add_dep javax.xml.bind:jaxb-api
 
 %files -f .mfiles
-%doc README.txt
+%doc README.md
 %license LICENSE
 
 %changelog
