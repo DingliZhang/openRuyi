@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jersey-2
-Version:        2.47
+Version:        2.48
 Release:        %autorelease
 Summary:        JAX-RS reference implementation and servlet integration
 License:        EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0
 URL:            https://eclipse-ee4j.github.io/jersey/
 VCS:            git:https://github.com/eclipse-ee4j/jersey.git
-#!RemoteAsset:  sha256:1ab25c541cc3ef3761f33941744167e41f813e0cc9fe733d758fc83af9477d70
+#!RemoteAsset:  sha256:5e272e0a726cc054761507280c550fa903b2533d9091ea69c1240d906f2ab19f
 Source0:        https://codeload.github.com/eclipse-ee4j/jersey/tar.gz/refs/tags/%{version}#/jersey-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
