@@ -72,6 +72,7 @@ sed -i 's/bcprov-jdk15on/bcprov-jdk18on/g' bundle/pom.xml
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :maven-gpg-plugin
 %pom_remove_plugin :cobertura-maven-plugin sdk
+%pom_remove_plugin :jacoco-maven-plugin sdk
 %pom_remove_plugin :maven-assembly-plugin sdk
 
 %files -f .mfiles
