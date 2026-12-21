@@ -29,6 +29,7 @@ how to generate Objective-C from Java code.
 %prep
 %autosetup -n j2objc-%{version}
 %pom_xpath_set pom:project/pom:version %{version} annotations
+%pom_remove_plugin :central-publishing-maven-plugin annotations
 %pom_remove_plugin :maven-gpg-plugin annotations
 %pom_remove_plugin :maven-javadoc-plugin annotations
 %pom_remove_plugin :maven-source-plugin annotations
