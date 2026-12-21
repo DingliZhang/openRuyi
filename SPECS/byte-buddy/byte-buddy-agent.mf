@@ -16,11 +16,11 @@ Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
 Can-Set-Native-Method-Prefix: true
 Export-Package: net.bytebuddy.agent;uses:="com.sun.jna,com.sun.jna.pla
  tform.win32,com.sun.jna.ptr,com.sun.jna.win32,net.bytebuddy.agent.uti
- lity.nullability";version="1.18.12",net.bytebuddy.agent.utility.nulla
- bility;version="1.18.12"
+ lity.nullability";version="1.18.17",net.bytebuddy.agent.utility.nulla
+ bility;version="1.18.17"
 Premain-Class: net.bytebuddy.agent.Installer
 Bundle-Name: Byte Buddy agent
-Bundle-Version: 1.18.12
+Bundle-Version: 1.18.17
 Multi-Release: true
 Can-Retransform-Classes: true
 SPDX-License-Identifier: Apache-2.0

@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           byte-buddy
-Version:        1.18.12
+Version:        1.18.17
 Release:        %autorelease
 Summary:        Java library for creating and modifying classes at runtime
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://bytebuddy.net/
 VCS:            git:https://github.com/raphw/byte-buddy.git
-#!RemoteAsset:  sha256:d942cde4fb0ef51622b542f92b280d0c2029931582122a1d6bc7821890669265
+#!RemoteAsset:  sha256:8b697e7cd25d723475aaa1357587d82052aae19fe49c50356ff0d35fbb9750aa
 Source0:        https://codeload.github.com/raphw/byte-buddy/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
 Source1:        byte-buddy.mf
 Source2:        byte-buddy-agent.mf
@@ -23,9 +23,9 @@ BuildSystem:    maven
 
 # The full upstream test reactor depends on Mockito, which consumes Byte Buddy.
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
-BuildOption(build):  -Dmaven.test.skip=true
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(codes.rafael.asmjdkbridge:asm-jdk-bridge)
