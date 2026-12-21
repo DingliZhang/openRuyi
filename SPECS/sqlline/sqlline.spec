@@ -25,7 +25,6 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(org.jline:jline-builtins)
 BuildRequires:  mvn(org.jline:jline-reader)
 BuildRequires:  mvn(org.jline:jline-terminal)
-BuildRequires:  mvn(org.jline:jline-terminal-jna)
 BuildRequires:  mvn(org.jline:jline-terminal-jni)
 
 Requires:       javapackages-tools
@@ -45,10 +44,12 @@ interactive sessions, scripts, metadata queries and tabular output.
 %pom_remove_plugin :maven-dependency-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-assembly-plugin
+# JLine 4 provides the system terminal through JNI.
 %pom_change_dep :jline-terminal-jansi :jline-terminal-jni:any
+%pom_remove_dep :jline-terminal-jna
 
 %install -a
-%jpackage_script sqlline.SqlLine "" "" sqlline/sqlline:jline:jna sqlline
+%jpackage_script sqlline.SqlLine "" "" sqlline/sqlline:jline sqlline
 
 %files -f .mfiles
 %doc README.md HOWTO.md
