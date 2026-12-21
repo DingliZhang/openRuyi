@@ -8,14 +8,14 @@
 %bcond bootstrap 1
 
 Name:           maven-compiler-plugin
-Version:        3.12.1
+Version:        3.16.0
 Release:        %autorelease
 Summary:        Maven plugin for compiling Java sources
 License:        Apache-2.0
 URL:            https://maven.apache.org/plugins/maven-compiler-plugin/
 VCS:            git:https://github.com/apache/maven-compiler-plugin.git
 # Use the Aliyun mirror of Maven Central for OBS source downloads.
-#!RemoteAsset:  sha256:5d1fd38ee713684b991d6551b4fc305b12ef51731e8498bf1b40668e4e24c0e6
+#!RemoteAsset:  sha256:b8007adbeebecd8915afa2cab05cd41ada00515b4c00e7e4deba3262959e5466
 Source0:        https://maven.aliyun.com/repository/central/org/apache/maven/plugins/%{name}/%{version}/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 
@@ -54,7 +54,7 @@ build.
 
 %build
 export JAVA_HOME=%{java_home}
-%mvn_build -j
+%mvn_build -j -f
 
 %install
 %mvn_install
