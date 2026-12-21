@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           azure-data-lake-store-sdk
-Version:        2.3.9
+Version:        2.3.10
 Release:        %autorelease
 Summary:        Java SDK for Azure Data Lake Storage Gen1
 License:        MIT
 URL:            https://github.com/Azure/azure-data-lake-store-java
 VCS:            git:https://github.com/Azure/azure-data-lake-store-java.git
-#!RemoteAsset:  sha256:755361ddfbc1b3319847f834164b939b9964a8c0bd112544c4310f6a58b52840
+#!RemoteAsset:  sha256:08a18a504739986d51fa40b2f2fdb16c89c236532fd0e1f8105163c83a9217d3
 Source0:        https://codeload.github.com/Azure/azure-data-lake-store-java/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
