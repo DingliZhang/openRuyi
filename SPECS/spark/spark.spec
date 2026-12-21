@@ -138,6 +138,7 @@ BuildRequires:  mvn(org.apache.commons:commons-pool2)
 BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
 BuildRequires:  mvn(org.apache.datasketches:datasketches-java)
+BuildRequires:  mvn(org.apache.datasketches:datasketches-memory-java17_25)
 BuildRequires:  mvn(org.apache.derby:derby)
 BuildRequires:  mvn(org.apache.derby:derbytools)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
@@ -277,6 +278,9 @@ Kinesis streaming and Hadoop cloud storage integrations.
 
 %prep
 %autosetup -p1 -n spark-%{version}
+# The packaged Memory 7 implementation already supports Java 25. Spark's
+# copy targets the older Memory API and would shadow the system class.
+rm sql/catalyst/src/main/java/org/apache/datasketches/memory/internal/ResourceImpl.java
 
 # The release archive has no Git metadata. Use the upstream release tag.
 sed -i -e 's|^  echo revision=.*|  echo revision=98bc0212c94705434471627068f41e374ccab143|' \
