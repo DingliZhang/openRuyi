@@ -70,7 +70,8 @@ cp -p %{SOURCE1} shared-config/pom.xml
 %pom_remove_plugin :fmt-maven-plugin
 %pom_remove_plugin -r :nexus-staging-maven-plugin
 
-# Keep the direct grpc-context dependency aligned with OpenCensus.
+# Use the platform BOM for the direct context dependency and for OpenCensus.
+%pom_xpath_remove "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:artifactId='grpc-context']"
 %pom_add_dep_mgmt io.grpc:grpc-bom:any:import . '<type>pom</type>'
 
 %pom_remove_plugin -r :build-helper-maven-plugin
