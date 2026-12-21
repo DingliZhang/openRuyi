@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           esdk-obs-java
-Version:        3.22.3
+Version:        3.26.9
 Release:        %autorelease
 Summary:        Java SDK for Huawei Cloud Object Storage Service
 License:        Apache-2.0
 URL:            https://github.com/huaweicloud/huaweicloud-sdk-java-obs
 VCS:            git:https://github.com/huaweicloud/huaweicloud-sdk-java-obs.git
-#!RemoteAsset:  sha256:2f3ac9345e71bc961c0da07a407702d7729c28f30ec911ff8c6a7f4be10b4162
+#!RemoteAsset:  sha256:e1e440b79e4643af2b4b8804dac37c86bc6623a43f2d7e4f62ec19301392bfcc
 Source0:        https://codeload.github.com/huaweicloud/huaweicloud-sdk-java-obs/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
