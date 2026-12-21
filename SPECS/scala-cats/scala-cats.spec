@@ -70,7 +70,7 @@ for module in kernel algebra-core; do
     %pom_add_plugin net.alchim31.maven:scala-maven-plugin "$module" '
         <configuration>
             <recompileMode>all</recompileMode>
-            <args><arg>-Xsource:3</arg></args>
+            <args><arg>-Xsource:3</arg><arg>-Wconf:cat=scala3-migration:warning</arg></args>
         </configuration>
         <executions>
             <execution>
