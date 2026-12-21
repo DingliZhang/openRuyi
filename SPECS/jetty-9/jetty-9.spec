@@ -15,6 +15,7 @@ VCS:            git:https://github.com/jetty/jetty.project.git
 Source0:        https://codeload.github.com/jetty/jetty.project/tar.gz/refs/tags/jetty-%{version}#/jetty.project-jetty-%{version}.tar.gz
 #!RemoteAsset:  sha256:2ff71bb69655c15257b64a8f60fafa03afdcddc63c427e5cc9bad6f013ae0728
 Source1:        https://codeload.github.com/jetty/jetty.toolchain/tar.gz/refs/tags/jetty-artifact-remote-resources-1.2#/jetty.toolchain-jetty-artifact-remote-resources-1.2.tar.gz
+Patch2000:      2000-support-typed-websocket-message-handlers.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -29,8 +30,8 @@ BuildRequires:  mvn(com.sun.mail:javax.mail)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api:3.1.0)
 BuildRequires:  mvn(javax.transaction:javax.transaction-api)
-BuildRequires:  mvn(javax.websocket:javax.websocket-api)
-BuildRequires:  mvn(javax.websocket:javax.websocket-client-api)
+BuildRequires:  mvn(javax.websocket:javax.websocket-api) >= 1.1
+BuildRequires:  mvn(javax.websocket:javax.websocket-client-api) >= 1.1
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.tomcat:tomcat-jasper:9)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
@@ -74,7 +75,7 @@ WebSocket clients, servlet integration and server implementations for
 Jetty and the javax.websocket API.
 
 %prep
-%autosetup -n jetty.project-jetty-%{version}
+%autosetup -n jetty.project-jetty-%{version} -p1
 modules=(
     jetty-util jetty-util-ajax jetty-io jetty-http jetty-xml jetty-jmx jetty-server
     jetty-security jetty-continuation jetty-servlet jetty-webapp jetty-servlets
