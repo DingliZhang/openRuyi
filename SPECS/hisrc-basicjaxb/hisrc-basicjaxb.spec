@@ -14,6 +14,7 @@ VCS:            git:https://github.com/patrodyne/hisrc-basicjaxb.git
 #!RemoteAsset:  sha256:a03a745cc73b4abac4ad1a67e713b9d947d59cb8d62dba0b8d43f8bf44d3bcda
 Source0:        https://codeload.github.com/patrodyne/hisrc-basicjaxb/tar.gz/refs/tags/%{version}#/hisrc-basicjaxb-%{version}.tar.gz
 Patch2001:      2001-use-javaparser3.patch
+Patch2002:      2002-use-jakarta-el-6-in-swixml.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
