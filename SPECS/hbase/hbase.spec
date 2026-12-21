@@ -153,8 +153,7 @@ BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
 BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.4)
 BuildRequires:  mvn(org.mockito:mockito-bom:pom:)
-BuildRequires:  mvn(org.mockito:mockito-core)
-BuildRequires:  mvn(org.mockito:mockito-inline)
+BuildRequires:  mvn(org.mockito:mockito-core) >= 5
 BuildRequires:  mvn(org.mockito:mockito-junit-jupiter)
 BuildRequires:  mvn(org.skyscreamer:jsonassert)
 BuildRequires:  mvn(org.slf4j:jcl-over-slf4j)
@@ -184,6 +183,11 @@ their own Hadoop libraries.
 
 %prep
 %autosetup -p1 -n hbase-%{version}
+
+# Mockito 5 enables the inline mock maker in mockito-core. The other
+# three modules already declare mockito-core as a test dependency.
+%pom_change_dep org.mockito:mockito-inline :mockito-core hbase-server
+%pom_remove_dep org.mockito:mockito-inline hbase-{asyncfs,client,common}
 
 # Build the fixtures needed by the integration tools without starting an
 # embedded directory server for the excluded HTTP authentication tests.
