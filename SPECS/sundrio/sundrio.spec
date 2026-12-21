@@ -37,6 +37,9 @@ annotations, and a template-based generator for fluent interfaces.
 
 %prep
 %autosetup
+# The OpenRewrite BOM is used only by the separate Mockito migration recipes.
+%pom_disable_module rewrite
+%pom_remove_dep org.openrewrite:rewrite-bom
 # The builder's invoker runs the integration-test projects.
 %pom_remove_plugin :maven-invoker-plugin annotations/builder
 %pom_change_dep jakarta.validation:jakarta.validation-api ::3 annotations/builder
