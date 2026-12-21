@@ -41,12 +41,18 @@ Sonatype build context for compatibility with existing integrations.
 # Use the Sisu annotation processor to bootstrap the component index.
 %pom_remove_plugin :sisu-maven-plugin
 %pom_add_dep org.eclipse.sisu:org.eclipse.sisu.inject::provided
-%pom_add_plugin :maven-compiler-plugin . '
+processor_path=$(xmvn-resolve -c org.eclipse.sisu:org.eclipse.sisu.inject javax.inject:javax.inject)
+%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . "
   <configuration>
+    <proc>full</proc>
+    <compilerArgs><arg>-processorpath</arg><arg>$processor_path</arg></compilerArgs>
     <annotationProcessors>
       <annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor>
     </annotationProcessors>
-  </configuration>'
+  </configuration>"
+
+%build -a
+test -s target/classes/META-INF/sisu/javax.inject.Named
 
 %files -f .mfiles
 %doc README.md
