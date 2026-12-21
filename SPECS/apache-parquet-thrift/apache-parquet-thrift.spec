@@ -5,13 +5,13 @@
 
 # Pig needs Hive and Parquet. Build the Thrift adapter after both.
 Name:           apache-parquet-thrift
-Version:        1.17.1
+Version:        1.18.2
 Release:        %autorelease
 Summary:        Apache Parquet support for Thrift objects
 License:        Apache-2.0
 URL:            https://parquet.apache.org/
 VCS:            git:https://github.com/apache/parquet-java.git
-#!RemoteAsset:  sha256:bf68ed249a828213e4b18de8de3865e2f4edbb856cd19057b2f559a7c9e8f1e5
+#!RemoteAsset:  sha256:713252b84a1a1efb19bdaef1a36e8c2f49b7f2b4edc881f63f37e081a31c0938
 Source0:        https://codeload.github.com/apache/parquet-java/tar.gz/refs/tags/apache-parquet-%{version}#/apache-parquet-%{version}.tar.gz
 # Match the Java enum metadata value used by THRIFT-5653.
 Patch0:         2000-map-thrift-enum-id.patch
@@ -45,7 +45,7 @@ BuildRequires:  mvn(org.apache.parquet:parquet-jackson)
 BuildRequires:  mvn(org.apache.pig:pig)
 BuildRequires:  mvn(org.apache.pig:pig::h2:)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
-BuildRequires:  mvn(org.apache:apache:pom:33)
+BuildRequires:  mvn(org.apache:apache:pom:39)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  thrift-java
