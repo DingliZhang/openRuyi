@@ -7,15 +7,15 @@
 %global artifact %{name}_2.13
 
 Name:           scala-parallel-collections
-Version:        1.2.0
+Version:        1.3.0
 Release:        %autorelease
 Summary:        Parallel collections for Scala
 License:        Apache-2.0
 URL:            https://github.com/scala/scala-parallel-collections
 VCS:            git:https://github.com/scala/scala-parallel-collections.git
-#!RemoteAsset:  sha256:c3de71915ff35e48d5ce47c704cc716f56d4cb329b8ecc064b7631b9a9f0f9f5
+#!RemoteAsset:  sha256:ca300a5637400fd272af6d02c3a2d153cb481f98fc5c2f7bd92c21e97d663a28
 Source0:        https://codeload.github.com/scala/%{name}/tar.gz/refs/tags/v%{version}#/%{name}-v%{version}.tar.gz
-#!RemoteAsset:  sha256:8f32bc145017101431b35d58a4ef37740f4e97d1351272dbb73f682a4f2e4c9e
+#!RemoteAsset:  sha256:6d20f881c0105e0c5a53ba13fb323058799863ef98d1359ad73e9e66ddd5696b
 Source1:        https://maven.aliyun.com/repository/central/org/scala-lang/modules/%{artifact}/%{version}/%{artifact}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
