@@ -5,23 +5,23 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-upickle
-Version:        4.3.2
+Version:        4.4.3
 Release:        %autorelease
 Summary:        Scala serialization for JSON and MessagePack
 License:        MIT
 URL:            https://github.com/com-lihaoyi/upickle
 VCS:            git:https://github.com/com-lihaoyi/upickle.git
-#!RemoteAsset:  sha256:d26ea050078e0314f0717be5006ea210af19b6d4a8ebddf54cacb54aff4363b9
+#!RemoteAsset:  sha256:a3b6ed11b7e616046b05a11e0e0f4546d3536f07403d5ff148218109516b460d
 Source0:        https://codeload.github.com/com-lihaoyi/upickle/tar.gz/refs/tags/%{version}#/scala-upickle-%{version}.tar.gz
-#!RemoteAsset:  sha256:ca55a28216137cc114d0f7e424b1fc3e5b10fcd39afd3a4f39f3a7819b6bd250
+#!RemoteAsset:  sha256:676e243d6be6f278d4118afda1e18c451efde1434c0c175cad39a86ff97d23fe
 Source1:        https://maven.aliyun.com/repository/central/com/lihaoyi/upickle-core_2.13/%{version}/upickle-core_2.13-%{version}.pom
-#!RemoteAsset:  sha256:9873e11d38081eecc600fe53a071d00ee531aedced466180812b484e848b4402
+#!RemoteAsset:  sha256:1e6490c68b0a04826f7b6ebcbfb4c2daf8dfbb5d9ea7bd9a6105edd4e3087c60
 Source2:        https://maven.aliyun.com/repository/central/com/lihaoyi/ujson_2.13/%{version}/ujson_2.13-%{version}.pom
-#!RemoteAsset:  sha256:d56a85c23e70e54c4ab234c7885ab8d4279535ff820c8a78ee26e916522dc622
+#!RemoteAsset:  sha256:e63cf4653daaafb7609ace40d65f0262b1d4ada5b846934c0e9515be5cba2838
 Source3:        https://maven.aliyun.com/repository/central/com/lihaoyi/upack_2.13/%{version}/upack_2.13-%{version}.pom
-#!RemoteAsset:  sha256:45490009906a461608b0d3b35af8c9f1eea23a83ffa4b10ad135a6ad66ed1aaa
+#!RemoteAsset:  sha256:b3541ca65b6fb164cd5c7ed436ed686d70f56678c78919ff6880073ead967e5e
 Source4:        https://maven.aliyun.com/repository/central/com/lihaoyi/upickle-implicits_2.13/%{version}/upickle-implicits_2.13-%{version}.pom
-#!RemoteAsset:  sha256:99a8eca25bf9c999b95bd18f5cf34266d37ffe6ba1bd252caa66fcc1f1a9e982
+#!RemoteAsset:  sha256:a320ba7947fe8b2716d8042e93c476c78ec8ca9d5e7b4ba20b38940b600293bf
 Source5:        https://maven.aliyun.com/repository/central/com/lihaoyi/upickle_2.13/%{version}/upickle_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
