@@ -48,6 +48,7 @@ cp -p console-ui/LICENSE.txt LICENSE-APACHE.txt
 rm -r native/src/main/resources/org/jline/nativ/*/
 find . -name '*.jar' -delete
 %pom_change_dep -r com.googlecode.juniversalchardet:juniversalchardet com.github.albfernandez:juniversalchardet
+sed -i 's/requires static juniversalchardet;/requires static com.github.albfernandez.juniversalchardet;/' builtins/src/main/java/module-info.java
 # Use the GraalVM configuration files shipped in native/src/main/resources.
 %pom_remove_plugin :exec-maven-plugin native
 %pom_remove_dep :picocli-codegen native
