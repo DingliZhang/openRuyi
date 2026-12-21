@@ -26,6 +26,7 @@ provides their version selection rules as a resource archive.
 
 %prep
 %autosetup -n parent-%{version}
+%pom_xpath_remove pom:build/pom:extensions
 # Drop upstream publication and policy executions, leaving plugin management intact.
 for plugin in maven-enforcer-plugin maven-javadoc-plugin maven-source-plugin \
               maven-site-plugin maven-gpg-plugin sitemapxml-maven-plugin \
