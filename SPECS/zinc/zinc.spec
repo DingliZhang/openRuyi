@@ -7,19 +7,19 @@
 %global maven_repo https://maven.aliyun.com/repository/central/org/scala-sbt
 
 Name:           zinc
-Version:        2.1.2
+Version:        2.1.3
 Release:        %autorelease
 Summary:        Compiler interfaces and bridges for Zinc
 License:        Apache-2.0
 URL:            https://github.com/sbt/zinc
 VCS:            git:https://github.com/sbt/zinc.git
-#!RemoteAsset:  sha256:a17067c1898e2878d51b2831e00dd71f613a138d8b097b6ec470a2078c66376e
+#!RemoteAsset:  sha256:a22508b68b6db4658762471d3b6a7156ad16d7b652148be967e385f8bcca61c8
 Source0:        https://codeload.github.com/sbt/zinc/tar.gz/refs/tags/v%{version}#/zinc-v%{version}.tar.gz
-#!RemoteAsset:  sha256:362a73a151fec71875103cf9397b2790eed240f1cf94bc60185344c9bef32a04
+#!RemoteAsset:  sha256:f870c69b0f18138dde16e410295e2cdfb9fd94c79933ef168d51a985ca7f6978
 Source1:        %{maven_repo}/compiler-interface/%{version}/compiler-interface-%{version}.pom
-#!RemoteAsset:  sha256:6f497a2e60aacd6e290f8e145487dee277ffe37d5cfa97833fd01f68d01b8471
+#!RemoteAsset:  sha256:bb3643f8b1d84de54438c12c579ae2410b88c091d174e57d641b01df8c6d2024
 Source2:        %{maven_repo}/compiler-bridge_2.13/%{version}/compiler-bridge_2.13-%{version}.pom
-#!RemoteAsset:  sha256:5969b7dd58c792226354a667558be7ca24e3019c3c6761d6aa01f33d853c90f2
+#!RemoteAsset:  sha256:30802734712c741ef411c5a69d651c5f8d567ea559d3ecb9020b0fd14588c1e7
 Source3:        %{maven_repo}/compiler-bridge_2.12/%{version}/compiler-bridge_2.12-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
