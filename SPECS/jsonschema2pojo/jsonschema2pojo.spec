@@ -59,6 +59,8 @@ for integrating source generation into a build.
 
 %pom_xpath_remove "pom:modules/pom:module[not(.='jsonschema2pojo-core' or .='jsonschema2pojo-maven-plugin')]"
 %pom_remove_plugin :central-publishing-maven-plugin
+# Only the plugin tests import JUnit and Hamcrest.
+%pom_xpath_inject "pom:dependency[pom:artifactId='junit-jupiter' or pom:artifactId='hamcrest']" '<scope>test</scope>' jsonschema2pojo-maven-plugin
 # Keep the two Jackson imports used by the generator. The remaining BOMs
 # manage the upstream test harness and the Gradle and Groovy modules.
 %pom_xpath_remove "pom:dependency[pom:scope='import' and pom:artifactId!='jackson-bom']"
