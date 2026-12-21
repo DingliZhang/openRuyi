@@ -41,7 +41,9 @@ XSLT stylesheets and resolves external resources through XML catalogs.
 %prep
 %autosetup -n xml-maven-plugin-%{version}
 
-# Keep the parent formatter out of the packaging build.
+# Skip the parent release checks and formatter during offline packaging.
+%pom_add_plugin org.apache.maven.plugins:maven-enforcer-plugin . \
+    '<executions><execution><id>mojo-enforcer-rules</id><phase>none</phase></execution></executions>'
 %pom_add_plugin com.diffplug.spotless:spotless-maven-plugin . '
   <executions><execution><id>spotless-check</id><phase>none</phase></execution></executions>'
 
