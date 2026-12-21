@@ -98,12 +98,12 @@ serialization libraries.
 
 %build -a
 # Hadoop's ClientBaseWithFixes uses the upstream ZooKeeper test fixtures.
-# Only these two classes are needed to compile the mini-cluster library.
+# ZKTestCase also uses MetricsUtils to read server metrics.
 mkdir -p fixtures
 classpath=zookeeper-server/target/classes:zookeeper-jute/target/classes
 classpath="$classpath:$(build-classpath junit/junit-jupiter-api apiguardian-api/apiguardian-api hamcrest slf4j/slf4j-api-2)"
 javac --release 17 -cp "$classpath" -d fixtures \
-    zookeeper-server/src/test/java/org/apache/zookeeper/{ZKTestCase,TestableZooKeeper}.java
+    zookeeper-server/src/test/java/org/apache/zookeeper/{ZKTestCase,TestableZooKeeper,metrics/MetricsUtils}.java
 jar --create --file zookeeper-tests.jar -C fixtures .
 %mvn_artifact org.apache.zookeeper:zookeeper:jar:tests:%{version} zookeeper-tests.jar
 
