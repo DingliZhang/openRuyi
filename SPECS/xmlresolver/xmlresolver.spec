@@ -107,6 +107,8 @@ java -cp "$cp" net.sf.saxon.Transform -s:xmlresolverdata/src/data/manifest.xml \
     -xsl:xmlresolverdata/tools/make-catalog.xsl -o:"$data/catalog.xml"
 echo 'Automatic-Module-Name: org.xmlresolver.xmlresolver_data' > data.mf
 jar --create --file xmlresolver-data.jar --manifest data.mf -C data-jar .
+# XMvn skips classified JARs unless they are explicitly assigned to a package.
+%mvn_package :xmlresolver:jar:data: __default
 %mvn_artifact %{SOURCE2} xmlresolver.jar
 %mvn_artifact org.xmlresolver:xmlresolver:jar:data:%{version} xmlresolver-data.jar
 
