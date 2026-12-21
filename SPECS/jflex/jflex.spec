@@ -91,6 +91,7 @@ done
 
 # The benchmarks require JMH. Seed LexScan with the bootstrap generator.
 %pom_disable_module benchmark
+%pom_xpath_set "pom:plugin[pom:artifactId='cup-maven-plugin']/pom:version" 1.3
 %pom_remove_plugin :jflex-maven-plugin jflex
 %pom_remove_plugin :maven-shade-plugin jflex
 %pom_remove_plugin :maven-enforcer-plugin jflex-maven-plugin
