@@ -8,14 +8,14 @@
 %bcond bootstrap 1
 
 Name:           maven-filtering
-Version:        3.3.2
+Version:        3.5.1
 Release:        %autorelease
 Summary:        Resource filtering library for Maven
 License:        Apache-2.0
 URL:            https://maven.apache.org/shared/maven-filtering/index.html
 VCS:            git:https://github.com/apache/maven-filtering.git
 # Use the Aliyun mirror of Maven Central for OBS source downloads.
-#!RemoteAsset:  sha256:ab8a1ca83aeaf57360023ac6e7fcfff531b99dbc197181a22a9ea14982c0e828
+#!RemoteAsset:  sha256:3c4159ca51edee73e324bbd11ae1f9e3a3c7acf9eb8ebff43e00784311d8e10a
 Source0:        https://maven.aliyun.com/repository/central/org/apache/maven/shared/maven-filtering/%{version}/maven-filtering-%{version}-source-release.zip
 BuildArch:      noarch
 
@@ -53,7 +53,7 @@ Implements resource filtering and interpolation for Maven plugins.
 %autosetup -n maven-filtering-%{version}
 
 %build
-%mvn_build -j
+%mvn_build -j -f
 
 %install
 %mvn_install
