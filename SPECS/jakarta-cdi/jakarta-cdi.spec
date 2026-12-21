@@ -44,6 +44,12 @@ Language integration.
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_remove_plugin -r :maven-source-plugin
 
+# Mirror the upstream relocation POMs for users of the CDI 4 coordinates.
+%mvn_alias jakarta.cdi:jakarta.cdi-api jakarta.enterprise:jakarta.enterprise.cdi-api
+%mvn_alias jakarta.cdi:jakarta.cdi-el-api jakarta.enterprise:jakarta.enterprise.cdi-el-api
+%mvn_alias jakarta.cdi:jakarta.cdi-lang-model-api jakarta.enterprise:jakarta.enterprise.lang-model
+%mvn_alias jakarta.cdi:jakarta.cdi-parent jakarta.enterprise:jakarta.enterprise.cdi-parent
+
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt NOTICE.md
