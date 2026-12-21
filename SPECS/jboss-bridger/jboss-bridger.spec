@@ -5,20 +5,21 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jboss-bridger
-Version:        1.6.Final
+Version:        1.8
 Release:        %autorelease
 Summary:        Maven plugin for generating Java bridge methods
 # Both implementation classes and the POM carry LGPL notices.
 License:        LGPL-2.1-or-later
 URL:            https://github.com/dmlloyd/bridger
 VCS:            git:https://github.com/dmlloyd/bridger.git
-#!RemoteAsset:  sha256:3bc0df67076331a77a9e8feb9cd735c578d71c29073aecb5461c6b37c676095b
+#!RemoteAsset:  sha256:88fcc80af0cfdd1de835cff3361564bd0e313eeaa6e112f3893cd266f2be0c70
 Source0:        https://codeload.github.com/dmlloyd/bridger/tar.gz/refs/tags/%{version}#/bridger-%{version}.tar.gz
 #!RemoteAsset:  sha256:20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95
 Source1:        https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
