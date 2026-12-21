@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           pyrolite
-Version:        4.13
+Version:        5.1
 Release:        %autorelease
 Summary:        Java implementation of the Pyro and Python pickle protocols
 License:        MIT
 URL:            https://github.com/irmen/Pyrolite
 VCS:            git:https://github.com/irmen/Pyrolite.git
-#!RemoteAsset:  sha256:805543dc74d0f58f30342c743509c7a7d391a2ef847545b002a44ab0a5be48fe
+#!RemoteAsset:  sha256:5b76a98419adcd2e4ee7aad855d5725792eb001e7c2884096f19576ed7eb5326
 Source0:        https://codeload.github.com/irmen/Pyrolite/tar.gz/refs/tags/pyrolite-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
