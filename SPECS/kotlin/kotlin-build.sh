@@ -26,9 +26,9 @@ common=$(paste -sd, common.sources)
 "${compiler[@]}" -module-name kotlin-stdlib -Xjdk-release=8 -jvm-default=disable \
     -Xallow-kotlin-package -Xexpect-actual-classes -Xmultifile-parts-inherit \
     -Xuse-14-inline-classes-mangling-scheme -Xno-new-java-annotation-targets \
-    -Xoutput-builtins-metadata -Xcompile-builtins-as-part-of-stdlib \
+    -Xoutput-builtins-metadata \
     -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform \
-    -Xstdlib-compilation -Xdont-warn-on-error-suppression -Xcontext-parameters \
+    -Xstdlib-compilation -Xcompanion-blocks -Xcollection-literals -Xdont-warn-on-error-suppression \
     -Xreturn-value-checker=full -Xmulti-platform "-Xcommon-sources=$common" \
     -no-stdlib -no-reflect -cp "$annotations" -d target/classes @common.sources @platform.sources
 grep '\.java$' platform.sources > java.sources
@@ -60,17 +60,18 @@ done < lite.list
 javac --release 8 -d reflect-classes proto/*.java
 
 # Match the embedded modules and relocated package names in libraries/reflect.
-parts=(core/{metadata,metadata.jvm,compiler.common,compiler.common.jvm,deserialization.common}
+parts=(core/{names,language.model,language.targets,metadata,metadata.jvm,compiler.common,compiler.common.jvm,deserialization.common}
        core/{deserialization.common.jvm,descriptors,descriptors.jvm,deserialization}
-       core/{descriptors.runtime,util.runtime,reflection.jvm} libraries/kotlinx-metadata{,/jvm})
+       core/{descriptors.runtime,reflection.common.jvm,util.runtime,reflection.jvm} libraries/kotlinx-metadata{,/jvm})
 for part in "${parts[@]}"; do
     find "$part/src" \( -name '*.kt' -o -name '*.java' \)
 done | sort > reflect.list
 relocate='s/org\.jetbrains\.kotlin/kotlin.reflect.jvm.internal.impl/g;s/kotlin\.metadata/kotlin.reflect.jvm.internal.impl.km/g'
 xargs -d '\n' sed -i "$relocate" < reflect.list
 classpath="reflect-classes:$base/kotlin-stdlib.jar:$annotations:$inject"
-"${compiler[@]}" -module-name kotlin-reflection -Xjdk-release=8 \
-    -Xallow-kotlin-package -Xcontext-parameters -Xno-new-java-annotation-targets \
+"${compiler[@]}" -module-name kotlin-reflection -Xcontext-sensitive-resolution -Xjdk-release=8 \
+    -opt-in=kotlin.ExperimentalContextParameters -opt-in=kotlin.reflect.jvm.internal.impl.K1Deprecation \
+    -Xallow-kotlin-package -Xno-new-java-annotation-targets \
     -Xdont-warn-on-error-suppression -no-stdlib -no-reflect -cp "$classpath" \
     -d reflect-classes @reflect.list
 grep '\.java$' reflect.list > reflect-java.list
