@@ -9,13 +9,13 @@
 %global javapoet_version 1.13.0
 
 Name:           auto
-Version:        1.11.0
+Version:        1.11.1
 Release:        %autorelease
 Summary:        Java code generation utilities
 License:        Apache-2.0
 URL:            https://github.com/google/auto
 VCS:            git:https://github.com/google/auto.git
-#!RemoteAsset:  sha256:d285d0638f62f8b87012bd2f608e8f06fd0133b24673a58c13a4b7ec393743d3
+#!RemoteAsset:  sha256:5a34ea7fb81838c34ef4a9eab26a22f43afbb1e939b3cde7dedd3bf5171bdfb2
 Source0:        https://codeload.github.com/google/auto/tar.gz/refs/tags/auto-value-%{version}#/auto-auto-value-%{version}.tar.gz
 # Auto modules have separate release tags.
 #!RemoteAsset:  sha256:d90a05fdb1a5f39582ad7cb314823a6cdd9fde55d302ec67e91cd30c3e8583bf
