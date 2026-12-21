@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           modernizer-maven-annotations
-Version:        1.8.0
+Version:        3.5.0
 Release:        %autorelease
 Summary:        Java annotations for suppressing Modernizer diagnostics
 License:        Apache-2.0
 URL:            https://github.com/gaul/modernizer-maven-plugin
 VCS:            git:https://github.com/gaul/modernizer-maven-plugin.git
-#!RemoteAsset:  sha256:52638b79e6c3b12ac963a47b63cc09bea8c08fa31c946fc14cb94b4236ea122f
+#!RemoteAsset:  sha256:f3f4743aa4ecec18c766d5cfc2842b482c0441eec97260219668b2fe629c3ff9
 Source0:        https://codeload.github.com/gaul/modernizer-maven-plugin/tar.gz/refs/tags/modernizer-maven-plugin-%{version}#/modernizer-maven-annotations-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
