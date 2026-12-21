@@ -33,6 +33,7 @@ Class loader management for Plexus.
 
 %mvn_alias : classworlds:classworlds
 %pom_remove_plugin :maven-dependency-plugin
+%pom_remove_plugin :jacoco-maven-plugin
 
 %build
 %mvn_build -j -f
