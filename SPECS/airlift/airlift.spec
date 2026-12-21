@@ -52,6 +52,7 @@ logging and statistical counters used in Presto storage connectors.
 # Maven reads extension declarations even in unselected generator modules.
 %pom_remove_plugin :takari-lifecycle-plugin drift/drift-javadoc drift/drift-maven-plugin
 %pom_remove_plugin :modernizer-maven-plugin configuration
+%pom_remove_plugin :maven-dependency-plugin configuration
 %pom_change_dep jakarta.validation:jakarta.validation-api ::3 configuration
 %pom_change_dep org.hibernate.validator:hibernate-validator ::9 configuration
 %pom_change_dep org.glassfish:jakarta.el org.apache.tomcat:tomcat-jasper-el:any configuration
