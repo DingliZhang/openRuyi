@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           spec-version-maven-plugin
-Version:        2.1
+Version:        2.2
 Release:        %autorelease
 Summary:        Maven plugin for deriving Java specification metadata
 License:        EPL-2.0 OR (GPL-2.0-only WITH Classpath-exception-2.0)
 URL:            https://github.com/eclipse-ee4j/glassfish-spec-version-maven-plugin
 VCS:            git:https://github.com/eclipse-ee4j/glassfish-spec-version-maven-plugin.git
-#!RemoteAsset:  sha256:cbaadf3f4d385de31079d7febb5d4e8bb5293263c9302fcb90feac7648252030
+#!RemoteAsset:  sha256:53c9a72d4e4e792d72dc39195783094eb92e9558d550958ffc68f9a91bcd0430
 Source0:        https://codeload.github.com/eclipse-ee4j/glassfish-spec-version-maven-plugin/tar.gz/refs/tags/%{version}#/glassfish-spec-version-maven-plugin-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -24,7 +24,7 @@ BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
-BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.6)
+BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.9)
 
 %description
 This plugin calculates specification and implementation versions for
