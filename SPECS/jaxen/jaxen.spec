@@ -78,6 +78,8 @@ tar -xf %{SOURCE2}
 # module requires the bundle lifecycle that the DOM stage cannot load.
 %pom_disable_module integration-tests
 %pom_remove_plugin -r org.apache.felix:maven-bundle-plugin
+# The bundle plugin generates this file. Keep the automatic module name.
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:configuration/pom:archive/pom:manifestFile" core
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_xpath_set pom:project/pom:packaging jar core
 %pom_remove_dep xom:xom core
