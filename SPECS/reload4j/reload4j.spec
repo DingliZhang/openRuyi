@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           reload4j
-Version:        1.2.26
+Version:        1.2.27
 Release:        %autorelease
 Summary:        Logging library compatible with the Log4j 1.2 API
 License:        Apache-2.0
 URL:            https://reload4j.qos.ch/
 VCS:            git:https://github.com/qos-ch/reload4j.git
-#!RemoteAsset:  sha256:5792ba331e481b6eebeab18e6c456a52f3125a6d939326d85ddb9c55b7fb508e
+#!RemoteAsset:  sha256:cbe8d6aea358da26d23f76ca7935eb1835d419df3578ebbee2985350f02e3631
 Source0:        https://codeload.github.com/qos-ch/reload4j/tar.gz/refs/tags/v_%{version}#/%{name}-v_%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -31,6 +31,7 @@ files, sockets, JDBC, JMS and SMTP.
 %autosetup -n %{name}-v_%{version}
 %pom_xpath_set pom:properties/pom:jdk.version 8
 %pom_remove_plugin :maven-toolchains-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
 %pom_xpath_remove 'pom:profile[pom:id="toolchains"]'
 %pom_remove_plugin :maven-source-plugin
 
