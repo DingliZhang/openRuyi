@@ -27,6 +27,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.9)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.11.4)
 BuildRequires:  mvn(org.osgi:org.osgi.framework)
 
 %description
