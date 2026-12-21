@@ -5,19 +5,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           flogger
-Version:        0.7.4
+Version:        0.9
 Release:        %autorelease
 Summary:        Fluent logging API for Java
 License:        Apache-2.0
 URL:            https://github.com/google/flogger
 VCS:            git:https://github.com/google/flogger.git
-#!RemoteAsset:  sha256:47a29187990f48e86006be80006456c379ba03358f21bcb6399d5e6b1f53ac5f
+#!RemoteAsset:  sha256:a61101a34de9ef4964d45dca0cd9000c20e268a0098e7c73793daf286348b0ce
 Source0:        https://codeload.github.com/google/flogger/tar.gz/refs/tags/flogger-%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:ec46866e0a66cfe0e97a3abfa7d8178f1d44c2882166c82de3f8b4b7a5023d8f
+#!RemoteAsset:  sha256:7c88ae712446bfb0505b6ee8c2599e0edd2541414c9d7fb3cd692f46ec1d147d
 Source1:        https://maven.aliyun.com/repository/central/com/google/flogger/flogger/%{version}/flogger-%{version}.pom
-#!RemoteAsset:  sha256:2e6e24cd66de824146e3a0b98e5bff9aea2e176d3ba888a18df06c8cb7e5f025
+#!RemoteAsset:  sha256:0cc7895ef3d45b209f6a641b0a0ed457c1e6c9ddc31eb31d84a833e2ec6627c9
 Source2:        https://maven.aliyun.com/repository/central/com/google/flogger/flogger-system-backend/%{version}/flogger-system-backend-%{version}.pom
-#!RemoteAsset:  sha256:b19f3632b97e23e4de579c33a24585fa654e915443550a23413fe9ec58871aee
+#!RemoteAsset:  sha256:2eeddffc0f2e5e07f9fae9e40f02b9dc01c92597c4ad80c036f84891528e0920
 Source3:        https://maven.aliyun.com/repository/central/com/google/flogger/google-extensions/%{version}/google-extensions-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
