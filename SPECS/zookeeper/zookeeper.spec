@@ -32,6 +32,7 @@ BuildRequires:  mvn(dnsjava:dnsjava)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(io.netty:netty-handler)
 BuildRequires:  mvn(io.netty:netty-tcnative-boringssl-static)
+BuildRequires:  mvn(io.netty:netty-transport-classes-epoll)
 BuildRequires:  mvn(io.netty:netty-transport-native-epoll)
 BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
@@ -83,6 +84,10 @@ serialization libraries.
 %pom_remove_plugin :spotbugs-maven-plugin zookeeper-jute
 %pom_remove_plugin :maven-dependency-plugin zookeeper-server
 %pom_remove_plugin :maven-jar-plugin zookeeper-server
+# The classifier JAR contains only the native library for one architecture.
+# Use the transport classes and let the system Netty package supply the JNI code.
+%pom_xpath_remove "pom:dependency[pom:artifactId='netty-transport-native-epoll']/pom:classifier" zookeeper-server
+%pom_add_dep io.netty:netty-transport-classes-epoll:any zookeeper-server '<optional>true</optional>'
 %pom_xpath_set pom:properties/pom:slf4j.version 2
 %pom_change_dep org.eclipse.jetty:jetty-client ::12 zookeeper-server
 %pom_change_dep org.eclipse.jetty:jetty-server ::12 zookeeper-server
