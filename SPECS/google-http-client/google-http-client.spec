@@ -5,16 +5,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           google-http-client
-Version:        1.47.1
+Version:        2.2.1
 Release:        %autorelease
 Summary:        Google HTTP client library for Java
 License:        Apache-2.0
 URL:            https://googleapis.github.io/google-http-java-client/
 VCS:            git:https://github.com/googleapis/google-http-java-client.git
-#!RemoteAsset:  sha256:bf19f40c88f976e9e5dd916a3fd6f3879a1d1fe7c0b41ab503f62b09894056c3
+#!RemoteAsset:  sha256:da951cce9ac9eed2373bdc4fff010e11bb8f496a4ecca3c1ad0359b6da926b2f
 Source0:        https://codeload.github.com/googleapis/google-http-java-client/tar.gz/refs/tags/v%{version}#/google-http-java-client-%{version}.tar.gz
-#!RemoteAsset:  sha256:a02f5d986b8713dce802179ddfc8c4ddf85486912cdb280a98b2a60742846e26
-Source1:        https://maven.aliyun.com/repository/central/com/google/cloud/native-image-shared-config/1.16.0/native-image-shared-config-1.16.0.pom
+#!RemoteAsset:  sha256:a08fbd84730027fc754ae28d027386fae8728064dd4a1b6428f9e821fe1129fb
+Source1:        https://maven.aliyun.com/repository/central/com/google/cloud/native-image-shared-config/1.17.0/native-image-shared-config-1.17.0.pom
 BuildArch:      noarch
 BuildSystem:    maven
 # Use the offline profiles without baseline downloads or style checks.
@@ -71,11 +71,9 @@ cp -p %{SOURCE1} shared-config/pom.xml
 %pom_remove_plugin -r :nexus-staging-maven-plugin
 
 # Keep the direct grpc-context dependency aligned with OpenCensus.
-%pom_remove_dep io.grpc:grpc-context
 %pom_add_dep_mgmt io.grpc:grpc-bom:any:import . '<type>pom</type>'
 
 %pom_remove_plugin -r :build-helper-maven-plugin
-%pom_xpath_remove -r "pom:dependencies/pom:dependency[pom:scope='test']"
 
 # XmlPullParserFactory needs both a parser and a serializer.
 %pom_change_dep xpp3:xpp3 xpp3:xpp3_min:any . google-http-client-xml
