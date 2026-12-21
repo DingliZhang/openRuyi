@@ -4,16 +4,16 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global revision 62d00fcf1eda
+%global revision d51aeeef3c6a
 
 Name:           nimbus-jose-jwt
-Version:        10.9.1
+Version:        10.11.1
 Release:        %autorelease
 Summary:        Java implementation of JSON Object Signing and Encryption and JSON Web Tokens
 License:        Apache-2.0
 URL:            https://connect2id.com/products/nimbus-jose-jwt
 VCS:            git:https://bitbucket.org/connect2id/nimbus-jose-jwt.git
-#!RemoteAsset:  sha256:430d0895e30272403924a590c9e9a9e47dbf1459660699bb405bbef18d66fa35
+#!RemoteAsset:  sha256:f7af0e1e927b853afa945b40101baf41a4d191451ed583856aecfe524cf49500
 Source0:        https://bitbucket.org/connect2id/%{name}/get/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
