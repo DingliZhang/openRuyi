@@ -25,8 +25,6 @@ BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -f
 
-# Build XPath and XQuery against the distribution Saxon-HE.
-Patch2000:      2000-use-saxon-10-apis.patch
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -51,9 +49,7 @@ schemas. It also supplies runtime support for processing and validating
 XML documents, including XPath and XQuery integration.
 
 %prep
-%autosetup -n poi-xmlbeans-%{tag} -N
-sed -i 's/\r$//' src/main/java/org/apache/xmlbeans/impl/xpath/saxon/SaxonX{Path,Query}.java
-%autopatch -p1
+%autosetup -n poi-xmlbeans-%{tag}
 # Select the upstream resolver for the standard Java XML catalog API.
 cp -p src/main/java9/org/apache/xmlbeans/impl/tool/MavenPluginResolver.java \
     src/main/java/org/apache/xmlbeans/impl/tool/
