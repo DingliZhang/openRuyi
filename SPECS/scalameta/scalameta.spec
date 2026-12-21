@@ -34,9 +34,9 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 
 BuildRequires:  maven-local
-BuildRequires:  protobuf-25-compiler
+BuildRequires:  protobuf-devel
 BuildRequires:  java-devel
-BuildRequires:  mvn(com.google.protobuf:protobuf-java:3.25.5)
+BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.lihaoyi:fastparse_2.13)
 BuildRequires:  mvn(com.lihaoyi:sourcecode_2.13)
 BuildRequires:  mvn(com.thesamet.scalapb:compilerplugin_2.13)
@@ -110,11 +110,10 @@ schema=semanticdb/semanticdb/shared/src/main/proto
 jar xf %{_javadir}/scalapb/scalapb-runtime_2.13.jar scalapb/scalapb.proto
 cat > protoc-gen-scala <<'SCRIPT'
 #!/bin/sh
-exec %{_bindir}/java -cp '%{_javadir}/scalapb/*:%{_javadir}/scala/*:%{_javadir}/scala-collection-compat/*:%{_javadir}/protoc-bridge/*:%{_javadir}/protobuf-25/*' scalapb.ScalaPbCodeGenerator
+exec %{_bindir}/java -cp '%{_javadir}/scalapb/*:%{_javadir}/scala/*:%{_javadir}/scala-collection-compat/*:%{_javadir}/protoc-bridge/*:%{_javadir}/protobuf-java/*' scalapb.ScalaPbCodeGenerator
 SCRIPT
 chmod +x protoc-gen-scala
-proto_root=$(dirname "$(readlink -f %{_libexecdir}/protobuf-25/protoc)")/..
-%{_libexecdir}/protobuf-25/protoc -I "$schema" -I . -I "$proto_root/include" \
+%{_bindir}/protoc -I "$schema" -I . -I %{_includedir} \
     --plugin=protoc-gen-scala=./protoc-gen-scala \
     --scala_out=flat_package:semanticdb-shared/src/main/scala "$schema"/*.proto
 cp -p %{SOURCE1} common/pom.xml
