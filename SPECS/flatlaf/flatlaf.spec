@@ -32,6 +32,10 @@ The extras module supplies SVG icons and additional components.
 
 %package native
 Summary:        GTK and X11 integration for FlatLaf
+# OpenJDK ships libjawt.so privately in its desktop runtime and does not
+# expose the SONAME as a system library capability.
+%global __requires_exclude ^libjawt[.]so[(]
+Requires:       java-openjdk
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 
 %description native
