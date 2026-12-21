@@ -47,6 +47,7 @@ applications. It includes both DOM and streaming XML security APIs.
 %prep
 %autosetup -n santuario-xml-security-java-xmlsec-%{version}
 %pom_remove_plugin :maven-pmd-plugin
+%pom_remove_plugin :maven-failsafe-plugin
 %pom_remove_plugin :modernizer-maven-plugin
 %pom_remove_plugin :jaxb30-maven-plugin
 %pom_remove_plugin :replacer
