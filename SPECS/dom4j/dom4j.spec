@@ -5,20 +5,21 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           dom4j
-Version:        2.1.4
+Version:        2.2.0
 Release:        %autorelease
 Summary:        Java framework for reading, writing and querying XML
 License:        LicenseRef-openRuyi-DOM4J
 URL:            https://dom4j.github.io/
 VCS:            git:https://github.com/dom4j/dom4j.git
-#!RemoteAsset:  sha256:a908e65bf3695cca03041fee27a62087ef5d3f07dce7690b724ae1e058da798e
-Source0:        https://codeload.github.com/dom4j/dom4j/tar.gz/refs/tags/version-%{version}#/dom4j-version-%{version}.tar.gz
-#!RemoteAsset:  sha256:eb70b1955591738da98569744cbdae702cffad48558d2d8b42a68640f71aa4aa
+#!RemoteAsset:  sha256:12479ae45111846eeecff25db5e7a58fc5268e8064f9e998c68322a60eb671f7
+Source0:        https://codeload.github.com/dom4j/dom4j/tar.gz/refs/tags/version/%{version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:e7fdd028dc3dc995d7ea7b9b4c4e23c467cc53114f3a322610c4ca46035c49dc
 Source1:        https://maven.aliyun.com/repository/central/org/dom4j/dom4j/%{version}/dom4j-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 BuildOption(build):  -Dmaven.compiler.release=8
