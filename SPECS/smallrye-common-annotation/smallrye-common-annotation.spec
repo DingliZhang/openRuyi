@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           smallrye-common-annotation
-Version:        2.14.0
+Version:        2.22.2
 Release:        %autorelease
 Summary:        Shared annotations for SmallRye libraries
 License:        Apache-2.0
 URL:            https://github.com/smallrye/smallrye-common
 VCS:            git:https://github.com/smallrye/smallrye-common.git
-#!RemoteAsset:  sha256:400d6002c5336390c1ebfb0fb0501b52a36892434d704c42b1c65df7839141b1
+#!RemoteAsset:  sha256:0c6cffeebd1b5cc0ed443057e46814a309c4242f43e2469a8c96c656744b73d4
 Source0:        https://codeload.github.com/smallrye/smallrye-common/tar.gz/refs/tags/%{version}#/smallrye-common-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
