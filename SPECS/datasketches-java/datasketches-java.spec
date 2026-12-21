@@ -12,7 +12,7 @@ License:        Apache-2.0
 URL:            https://datasketches.apache.org/
 VCS:            git:https://github.com/apache/datasketches-java.git
 #!RemoteAsset:  sha256:d992a9c42cbb2f7431b4e613a57ff2e3fddda3b03d726f1f807af7dc8454fb8b
-Source0:        https://archive.apache.org/dist/datasketches/java/%{version}/apache-%{name}-%{version}-src.zip
+Source0:        https://codeload.github.com/apache/datasketches-java/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 # Memory 7 supports multiple Java releases through its public region API.
@@ -32,7 +32,7 @@ Apache DataSketches provides compact data structures for estimating
 distinct counts, frequencies and quantiles in streaming data.
 
 %prep
-%autosetup -p1 -n apache-%{name}-%{version}-src
+%autosetup -p1 -n datasketches-java-%{version}
 %pom_remove_parent
 # JDK 22 finalized the foreign memory API. No preview flags are needed.
 %pom_remove_plugin :maven-toolchains-plugin
