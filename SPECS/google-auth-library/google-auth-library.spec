@@ -4,17 +4,19 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global suite_version 1.100.1
+
 Name:           google-auth-library
-Version:        1.37.1
+Version:        1.61.0
 Release:        %autorelease
 Summary:        Google authentication and credentials for Java
 License:        Apache-2.0
-URL:            https://github.com/googleapis/google-auth-library-java
-VCS:            git:https://github.com/googleapis/google-auth-library-java.git
-#!RemoteAsset:  sha256:90876257fceedc7b6cd285b43f958c3ec22f65e9730b79d0f11b7a19e2a04891
-Source0:        https://codeload.github.com/googleapis/google-auth-library-java/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:3174fb48d88917a54206883fcc879c46a04159727766edb8d2a749d120a79ee7
-Source1:        https://maven.aliyun.com/repository/central/com/google/cloud/google-cloud-shared-config/1.16.1/google-cloud-shared-config-1.16.1.pom
+URL:            https://github.com/googleapis/google-cloud-java/tree/main/google-auth-library-java
+VCS:            git:https://github.com/googleapis/google-cloud-java.git
+#!RemoteAsset:  sha256:5df169f496f8eabad5bcd18f35a375983dde79f4b160edfc56a018a9d603d83f
+Source0:        https://codeload.github.com/googleapis/google-cloud-java/tar.gz/refs/tags/v%{suite_version}#/google-cloud-java-v%{suite_version}.tar.gz
+#!RemoteAsset:  sha256:1bafae72e2be7950d5956b39385cb967b23ae1e9d6f52f28a46a5fa44b2f83b0
+Source1:        https://maven.aliyun.com/repository/central/com/google/cloud/google-cloud-shared-config/1.17.0/google-cloud-shared-config-1.17.0.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -44,7 +46,10 @@ The Google Auth Library handles application default credentials, service
 accounts and user authentication for Google Cloud client libraries.
 
 %prep
-%autosetup -n google-auth-library-java-%{version}
+%autosetup -c -T
+archive=google-cloud-java-%{suite_version}
+tar -xf %{SOURCE0} --strip-components=1 "$archive"/{LICENSE,google-auth-library-java}
+cp -a google-auth-library-java/. .
 mkdir shared-config
 cp -p %{SOURCE1} shared-config/pom.xml
 %pom_xpath_inject pom:parent '<relativePath>shared-config/pom.xml</relativePath>'
