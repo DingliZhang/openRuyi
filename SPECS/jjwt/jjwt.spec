@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jjwt
-Version:        0.12.6
+Version:        0.13.0
 Release:        %autorelease
 Summary:        Java library for JSON Web Tokens
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://github.com/jwtk/jjwt
 VCS:            git:https://github.com/jwtk/jjwt.git
-#!RemoteAsset:  sha256:1023282268572528d0f35b24b226fc26e022e584ad53f2d9ac115c835caa9280
+#!RemoteAsset:  sha256:fabec79b7c3edd2212fc660b7511702a5979a062ab585597c3cfcb4a32c459e6
 Source0:        https://codeload.github.com/jwtk/jjwt/tar.gz/refs/tags/%{version}#/jjwt-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
