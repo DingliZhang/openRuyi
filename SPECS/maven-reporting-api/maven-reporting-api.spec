@@ -5,24 +5,25 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           maven-reporting-api
-Version:        3.1.1
+Version:        4.1.0
 Release:        %autorelease
 Summary:        Report generation API for Apache Maven
 License:        Apache-2.0
 URL:            https://maven.apache.org/shared/maven-reporting-api/
 VCS:            git:https://github.com/apache/maven-reporting-api.git
-#!RemoteAsset:  sha256:3ce3604002dd5f4698ed4068ea74254f95e2988007486f4e05cecd5ae55dd586
+#!RemoteAsset:  sha256:4811844a112ebb88efc91ab06d5a572519e3effe4327c5bf89cda6352063da86
 Source0:        https://archive.apache.org/dist/maven/reporting/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -DjavaVersion=8
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api)
-BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:34)
+BuildRequires:  mvn(org.apache.maven.shared:maven-shared-components:pom:50)
 BuildRequires:  unzip
 
 %description
