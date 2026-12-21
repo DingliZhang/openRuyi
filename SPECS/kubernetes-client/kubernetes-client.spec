@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           kubernetes-client
-Version:        7.4.1
+Version:        8.0.0
 Release:        %autorelease
 Summary:        Fabric8 Java client for Kubernetes
 License:        Apache-2.0
 URL:            https://github.com/fabric8io/kubernetes-client
 VCS:            git:https://github.com/fabric8io/kubernetes-client.git
-#!RemoteAsset:  sha256:330efb3b978ebdbb77952bc59966f8c13cf5daba23fb14a611d690a76a06b575
+#!RemoteAsset:  sha256:02085d826a0b823e075e3d9aadee7b5024ca827e81ca34374123df65459e7120
 Source0:        https://codeload.github.com/fabric8io/kubernetes-client/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -23,13 +23,10 @@ BuildOption(build):  :kubernetes-client,:kubernetes-httpclient-okhttp,:kubernete
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
-BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
-BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-yaml)
-BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jsr310)
-BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.squareup.okhttp3:logging-interceptor)
 BuildRequires:  mvn(com.squareup.okhttp3:okhttp)
+BuildRequires:  mvn(com.squareup.okhttp3:okhttp-bom:pom:)
+BuildRequires:  mvn(com.squareup.okhttp3:okhttp-jvm)
 BuildRequires:  mvn(com.squareup.okio:okio)
 BuildRequires:  mvn(io.smallrye:jandex-maven-plugin)
 BuildRequires:  mvn(io.sundr:builder-annotations)
@@ -49,6 +46,10 @@ BuildRequires:  mvn(org.osgi:org.osgi.service.component.annotations)
 BuildRequires:  mvn(org.projectlombok:lombok)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.snakeyaml:snakeyaml-engine)
+BuildRequires:  mvn(tools.jackson.core:jackson-core)
+BuildRequires:  mvn(tools.jackson.core:jackson-databind)
+BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-yaml)
+BuildRequires:  mvn(tools.jackson:jackson-bom:pom:)
 
 %description
 Fabric8 provides a Java API for Kubernetes resources, a generated object
@@ -56,7 +57,7 @@ model, the Volcano scheduling extension, and HTTP clients using the JDK, OkHttp 
 
 %prep
 %autosetup
-# Keep the checked-in OpenAPI models and generate their fluent builders.
+# Use the committed model builders and run annotation processing for the client.
 %pom_xpath_inject "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" '<proc>full</proc>'
 %pom_remove_plugin :buildnumber-maven-plugin kubernetes-model-generator
 # Maven scans the separate Gradle plugin before narrowing the reactor.
@@ -69,8 +70,8 @@ sed 's/${project.version}/%{version}/g' kubernetes-client-api/src/main/java-temp
     > kubernetes-client-api/src/main/java/"$version"
 
 # These plugins run code coverage, test programs and source-format checks.
-%pom_remove_plugin :jacoco-maven-plugin . httpclient-{jdk,okhttp,vertx}
-%pom_remove_plugin :exec-maven-plugin httpclient-{jdk,okhttp,vertx}
+%pom_remove_plugin :jacoco-maven-plugin . httpclient-{jdk,okhttp,vertx-5}
+%pom_remove_plugin :exec-maven-plugin httpclient-{jdk,okhttp,vertx-5}
 %pom_remove_plugin :spotless-maven-plugin
 %pom_remove_plugin :license-maven-plugin
 
