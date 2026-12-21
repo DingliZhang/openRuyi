@@ -50,6 +50,8 @@ Source34:       %{parent_url}/apache-34-source-release.zip
 Source35:       %{parent_url}/apache-35-source-release.zip
 #!RemoteAsset:  sha256:b764d1ee2ad137f729c95a01e8e3202a25eeb3ea650eda42143864454efd43a2
 Source37:       %{parent_url}/apache-37-source-release.zip
+#!RemoteAsset:  sha256:cbea1749e8d5b3349fef91569d330d732b66e676648fb0874b798a5ab73d695a
+Source39:       %{parent_url}/apache-39-source-release.zip
 BuildArch:      noarch
 
 # Preserve the offline build configuration used by Velocity Master 7.
@@ -74,7 +76,7 @@ Apache projects inherit Maven build settings from these parent POMs.
 Each project selects the parent version specified in its own POM.
 
 %prep
-%setup -q -c -a 14 -a 18 -a 20 -a 21 -a 23 -a 27 -a 29 -a 30 -a 31 -a 33 -a 34 -a 35 -a 37
+%setup -q -c -a 14 -a 18 -a 20 -a 21 -a 23 -a 27 -a 29 -a 30 -a 31 -a 33 -a 34 -a 35 -a 37 -a 39
 install -Dpm 0644 %{SOURCE7} apache-7/pom.xml
 install -Dpm 0644 %{SOURCE16} apache-16/pom.xml
 cp -p %{SOURCE1} LICENSE-2.0.txt
@@ -84,7 +86,7 @@ pushd apache-33
 popd
 
 # Retain pluginManagement. Offline builds install their own license resources.
-for v in 14 18 20 21 23 27 29 30 31 34 35 37 %{version}; do
+for v in 14 18 20 21 23 27 29 30 31 34 35 37 39 %{version}; do
     for plugin in maven-remote-resources-plugin maven-enforcer-plugin maven-site-plugin; do
         %pom_xpath_remove -f "pom:build/pom:plugins/pom:plugin[pom:artifactId='$plugin']" "apache-$v"
     done
