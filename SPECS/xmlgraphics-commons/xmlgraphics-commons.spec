@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           xmlgraphics-commons
-Version:        2.11
+Version:        2.12
 Release:        %autorelease
 Summary:        Shared graphics library for Apache Batik and FOP
 License:        Apache-2.0
 URL:            https://xmlgraphics.apache.org/commons/
 VCS:            git:https://github.com/apache/xmlgraphics-commons.git
-#!RemoteAsset:  sha256:6cb4b78bbd4b56e2b0b0110e8f78da8dd7f029ba18ef0ca8055308397be170ee
+#!RemoteAsset:  sha256:5d6e8ead658006746769a44ac6f0f8744cda1610a1573be037da6eb84c308f29
 Source0:        https://archive.apache.org/dist/xmlgraphics/commons/source/xmlgraphics-commons-%{version}-src.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
