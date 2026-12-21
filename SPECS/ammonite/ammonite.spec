@@ -43,6 +43,7 @@ BuildSystem:    maven
 Patch2001:      2001-disable-standalone-bsp-server.patch
 # Use JavaParser's current token range API for Java source highlighting.
 Patch2002:      2002-use-javaparser-token-range.patch
+Patch2003:      2003-pass-raw-word-bounds-to-jline.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
