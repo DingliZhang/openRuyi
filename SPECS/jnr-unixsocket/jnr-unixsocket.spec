@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jnr-unixsocket
-Version:        0.38.22
+Version:        0.39.10
 Release:        %autorelease
 Summary:        Unix domain sockets for Java NIO
 License:        Apache-2.0
 URL:            https://github.com/jnr/jnr-unixsocket
 VCS:            git:https://github.com/jnr/jnr-unixsocket.git
-#!RemoteAsset:  sha256:e5850ab9368a25527db61bd385b094214a776e80315f51428eb69539fa0c7e9b
+#!RemoteAsset:  sha256:37f8c63ef880f3a9f26d5d18ed5348fb6945e7dd0a79e019cf5fcaea1262454f
 Source0:        https://codeload.github.com/jnr/jnr-unixsocket/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
