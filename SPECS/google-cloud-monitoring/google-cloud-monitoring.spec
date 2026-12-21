@@ -4,17 +4,17 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global suite_version 1.45.0
+%global suite_version 1.100.1
 
 Name:           google-cloud-monitoring
-Version:        3.52.0
+Version:        3.107.0
 Release:        %autorelease
 Summary:        Google Cloud Monitoring client for Java
 License:        Apache-2.0
-URL:            https://github.com/googleapis/google-cloud-java
+URL:            https://github.com/googleapis/google-cloud-java/tree/main/java-monitoring
 VCS:            git:https://github.com/googleapis/google-cloud-java.git
-#!RemoteAsset:  sha256:4c6e2dc6941fb75779568c000eae1f6c34ceb819324d0243d17e52aca556c365
-Source0:        https://codeload.github.com/googleapis/google-cloud-java/tar.gz/refs/tags/v%{suite_version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:5df169f496f8eabad5bcd18f35a375983dde79f4b160edfc56a018a9d603d83f
+Source0:        https://codeload.github.com/googleapis/google-cloud-java/tar.gz/refs/tags/v%{suite_version}#/google-cloud-java-v%{suite_version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -68,7 +68,7 @@ EOF
 %pom_xpath_remove -r -f pom:build/pom:pluginManagement
 %pom_xpath_set -r -f 'pom:dependencies/pom:dependency/pom:version[starts-with(., "$")]' any
 %pom_xpath_inject 'pom:dependencies/pom:dependency[not(pom:version)]' '<version>any</version>' java-monitoring/proto-google-cloud-monitoring-v3 java-monitoring/grpc-google-cloud-monitoring-v3 java-monitoring/google-cloud-monitoring
-%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='proto-google-cloud-monitoring-v3']/pom:version" 3.52.0
+%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='proto-google-cloud-monitoring-v3']/pom:version" %{version}
 
 cp -a java-monitoring/proto-google-cloud-monitoring-v3/src/main/proto \
     java-monitoring/proto-google-cloud-monitoring-v3/src/main/resources
