@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           apache-xmlschema
-Version:        2.3.1
+Version:        2.3.3
 Release:        %autorelease
 Summary:        Apache XML Schema object model for Java
 License:        Apache-2.0
 URL:            https://github.com/apache/ws-xmlschema
 VCS:            git:https://github.com/apache/ws-xmlschema.git
-#!RemoteAsset:  sha256:97da8bb0f0ceba23aeec0febc262fd73d31c22362a2c3fc381ec72686c921aea
+#!RemoteAsset:  sha256:6c4b136890084ee8945c76dc30fa5a8052984feba6517cf1ed168a6a24c8ab3e
 Source0:        https://codeload.github.com/apache/ws-xmlschema/tar.gz/refs/tags/xmlschema-%{version}#/ws-xmlschema-xmlschema-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -25,7 +25,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache:apache-jar-resource-bundle)
-BuildRequires:  mvn(org.apache:apache:pom:23)
+BuildRequires:  mvn(org.apache:apache:pom:40)
 
 %description
 Apache XmlSchema provides a Java object model for reading, writing
