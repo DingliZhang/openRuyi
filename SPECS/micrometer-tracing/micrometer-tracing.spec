@@ -5,17 +5,17 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           micrometer-tracing
-Version:        1.8.0
+Version:        1.8.1
 Release:        %autorelease
 Summary:        Distributed tracing API for Micrometer
 License:        Apache-2.0
 URL:            https://github.com/micrometer-metrics/tracing
 VCS:            git:https://github.com/micrometer-metrics/tracing.git
-#!RemoteAsset:  sha256:aaf2edea5d92b99dfabacf542e4ce94ca298813cdca578639388ba8ea05aac7c
+#!RemoteAsset:  sha256:6e6b39134e899e328ac7a538e2b4f2a04f9de11215365bb2616b7f809fe834e2
 Source0:        https://codeload.github.com/micrometer-metrics/tracing/tar.gz/refs/tags/v%{version}#/micrometer-tracing-v%{version}.tar.gz
-#!RemoteAsset:  sha256:ee6b9ebeb655fdd03417e3315f73606e81e997d70c15ee35edb0fca8177c6a74
+#!RemoteAsset:  sha256:00af2c936c0ac1a9e00317f77f9f08cc715dfb128696309dacf17daf294226b5
 Source1:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-tracing/%{version}/micrometer-tracing-%{version}.pom
-#!RemoteAsset:  sha256:e60a31674ca72de80238a23e3d740a820c9ce736916d9092153f604c57160fef
+#!RemoteAsset:  sha256:5d1382e5e8a2052e9901484d5c863350c19f065fa4f4f415f97d7c90e43eb28c
 Source2:        https://maven.aliyun.com/repository/central/io/micrometer/micrometer-tracing-bom/%{version}/micrometer-tracing-bom-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
