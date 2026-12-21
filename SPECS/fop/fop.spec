@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           fop
-Version:        2.11
+Version:        2.12
 Release:        %autorelease
 Summary:        Apache XSL-FO formatter and graphics transcoder
 License:        Apache-2.0
 URL:            https://xmlgraphics.apache.org/fop/
 VCS:            git:https://github.com/apache/xmlgraphics-fop.git
-#!RemoteAsset:  sha256:b98e9c5239b2b9e9df2b78c05afba0b186b9aa0f2b6e7bd1659eaa03f8367d93
+#!RemoteAsset:  sha256:5511adf985e53ed8c0a3dff0b9d7777e0a3ae3fd75376554a2a31d3aca308190
 Source0:        https://archive.apache.org/dist/xmlgraphics/fop/source/fop-%{version}-src.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
