@@ -5,14 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jitescript
-Version:        0.4.1
+Version:        0.4.3
 Release:        %autorelease
 Summary:        Java bytecode generation API based on ASM
 License:        Apache-2.0
 URL:            https://github.com/qmx/jitescript
 VCS:            git:https://github.com/qmx/jitescript.git
-#!RemoteAsset:  sha256:4331152978bfe3afb69c364db34c083563a4eca91c88a9e75977f60628408813
-Source0:        https://codeload.github.com/qmx/jitescript/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:db78bdbea0aac0da905b6da159868e68c20ee6966f8d4c828f65c537c55b0933
+Source0:        https://codeload.github.com/qmx/jitescript/tar.gz/refs/tags/jitescript-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -29,7 +29,7 @@ JiteScript provides a Java API for defining classes and emitting JVM
 bytecode. It builds on the ASM bytecode library and its tree API.
 
 %prep
-%autosetup
+%autosetup -n jitescript-jitescript-%{version}
 # WebDAV is only used for publishing releases.
 %pom_xpath_remove pom:build/pom:extensions
 %pom_remove_plugin :maven-source-plugin
