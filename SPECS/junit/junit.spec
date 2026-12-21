@@ -3,52 +3,54 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global platform_version 1.14.2
-%global jte_version 3.2.1
+%bcond bootstrap 1
+%global kotlin_version 2.3.0
+%global jte_version 3.2.4
 
 Name:           junit
-Version:        5.14.2
+Version:        6.1.3
 Release:        %autorelease
 Summary:        JUnit Jupiter, Platform, and Vintage Java test framework
 License:        EPL-2.0
 URL:            https://github.com/junit-team/junit-framework
 VCS:            git:https://github.com/junit-team/junit-framework.git
-#!RemoteAsset:  sha256:b7a51410ee850e6af38d08a6e5d05ff345f661575b0f2c84c25955af380ee834
+#!RemoteAsset:  sha256:f5a6c56c1575bf9f51313d89b3e2901a7be0dd3073ac14792838952c58853ae4
 Source0:        https://codeload.github.com/junit-team/junit-framework/tar.gz/refs/tags/r%{version}#/junit-framework-r%{version}.tar.gz
-#!RemoteAsset:  sha256:6faa6714bb8b6f857b1b3ed3b61cf910ebfdad93f2583279d3a4fd45655af9c5
-Source1:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-commons/1.14.2/junit-platform-commons-1.14.2.pom
-#!RemoteAsset:  sha256:936aa5a7b1df583973a3227fcbdb95ea74e31e1beb18ea86992ec90653f0a86a
-Source2:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-engine/1.14.2/junit-platform-engine-1.14.2.pom
-#!RemoteAsset:  sha256:0459fc35a3343ebfea78eb7932fa41ece76d832437035300b048e7a42e80e709
-Source3:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-launcher/1.14.2/junit-platform-launcher-1.14.2.pom
-#!RemoteAsset:  sha256:83059a0d1db0174b10620443d42a61d63fe2b27dc5f88319b25a2a819ee84de4
-Source4:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-suite-api/1.14.2/junit-platform-suite-api-1.14.2.pom
-#!RemoteAsset:  sha256:16c4ac8c13d9269c1545b6a1cbb36e220d834141278dec9adda8bc7c0fccffa4
-Source5:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-suite-commons/1.14.2/junit-platform-suite-commons-1.14.2.pom
-#!RemoteAsset:  sha256:37801229ea0ec38d41affd5e890d3cfe92478867afe5196e85a1466ce9f7417f
-Source6:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-suite-engine/1.14.2/junit-platform-suite-engine-1.14.2.pom
-#!RemoteAsset:  sha256:6f4e8cb814e924a7311a554bd08117856fc519f38c04d11ee6f9a892bd9fedd2
-Source7:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-suite/1.14.2/junit-platform-suite-1.14.2.pom
-#!RemoteAsset:  sha256:88639944fd3b4e5e26c1fa7a708114ac8bc8727d70fa018977571dfafad2d09d
-Source8:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-runner/1.14.2/junit-platform-runner-1.14.2.pom
-#!RemoteAsset:  sha256:357bea0adf15e03ac2c8eadf2045b934250faf84809409963599bcf475deb338
-Source9:        https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter-api/5.14.2/junit-jupiter-api-5.14.2.pom
-#!RemoteAsset:  sha256:da3fd80cc1e16225902880c3c1707f3b895a11da9c6233084a04b395c0e1fd01
-Source10:       https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter-engine/5.14.2/junit-jupiter-engine-5.14.2.pom
-#!RemoteAsset:  sha256:0ae28b9bde4c5bd60255e09beef1915c07ef2f981d3b8f47c8b48879518916e6
-Source11:       https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter-params/5.14.2/junit-jupiter-params-5.14.2.pom
-#!RemoteAsset:  sha256:28f033ecd8bb5b73889e7cff83b771cfebd177ca3498265af59f5858712fa046
-Source12:       https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter-migrationsupport/5.14.2/junit-jupiter-migrationsupport-5.14.2.pom
-#!RemoteAsset:  sha256:2abca2be146e219d74da39806d298f7b65de187b9a99792ecedb845904de13dd
-Source13:       https://maven.aliyun.com/repository/central/org/junit/vintage/junit-vintage-engine/5.14.2/junit-vintage-engine-5.14.2.pom
-#!RemoteAsset:  sha256:e882bc8925bef49b289c6ae7fc670a774ce64f779eafd747b8aa3d8a8a867e3a
-Source14:       https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter/5.14.2/junit-jupiter-5.14.2.pom
+#!RemoteAsset:  sha256:a5a3a1aec96113b1e953545c3d8c5117ff0220c56f7293c6fff7d35b1cd37c14
+Source1:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-commons/%{version}/junit-platform-commons-%{version}.pom
+#!RemoteAsset:  sha256:5194dad25d878985646a49df71bd985e8d2dd4c6b6765717093ac8a31bdb32e4
+Source2:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-engine/%{version}/junit-platform-engine-%{version}.pom
+#!RemoteAsset:  sha256:2daf3b4360ba9e07344210ccf29b6be9703d0abc66de4121f65d90119fe996ca
+Source3:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-launcher/%{version}/junit-platform-launcher-%{version}.pom
+#!RemoteAsset:  sha256:5e81d93a48869c58631bd967818cb530afd345137fc5e079f8a14914c41a8bbf
+Source4:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-suite-api/%{version}/junit-platform-suite-api-%{version}.pom
+#!RemoteAsset:  sha256:6ed31c56cf98efe0b5d172f1bf7b4e74a50eb66b745c71cd3379a2ede897dd45
+Source5:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-suite-engine/%{version}/junit-platform-suite-engine-%{version}.pom
+#!RemoteAsset:  sha256:aa3fabb0db9cacdd1201ae4f4eee14a92df7ee9600675ec0191937e1dd289683
+Source6:        https://maven.aliyun.com/repository/central/org/junit/platform/junit-platform-suite/%{version}/junit-platform-suite-%{version}.pom
+#!RemoteAsset:  sha256:a9d6347da0329bf118e9878617e50b5537eb9ec3c5fcd08852650713832d1ac1
+Source7:        https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter-api/%{version}/junit-jupiter-api-%{version}.pom
+#!RemoteAsset:  sha256:051fc65d97c15e7cd646831368af8afec590b008c804d293aff114c74a1e2530
+Source8:        https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter-engine/%{version}/junit-jupiter-engine-%{version}.pom
+#!RemoteAsset:  sha256:10f7e85b5ce53014c946b14c750b09097bed1892ecaf2cea05d12aab6e8677d2
+Source9:        https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter-params/%{version}/junit-jupiter-params-%{version}.pom
+#!RemoteAsset:  sha256:44cd3fdee9283d7b2e6a0990e518fe1e55df911879b04a3fc6bba1e86f14fc19
+Source10:       https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter-migrationsupport/%{version}/junit-jupiter-migrationsupport-%{version}.pom
+#!RemoteAsset:  sha256:1e16275273bc5bbee2a248f563f977d4177203a1624a7992cb842af0d800078b
+Source11:       https://maven.aliyun.com/repository/central/org/junit/vintage/junit-vintage-engine/%{version}/junit-vintage-engine-%{version}.pom
+#!RemoteAsset:  sha256:ebfffb41861ab1ccc989de2c9c2d11924e5ddded2728b053f5f2fddc8409c0e1
+Source12:       https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter/%{version}/junit-jupiter-%{version}.pom
 Source15:       reactor-pom.xml
 Source16:       modules.list
 # The upstream generator uses JTE. Its own unit tests require JUnit Jupiter.
-#!RemoteAsset:  sha256:4e3736a04d7056452ac99e2b989bdd3d86bda279b8ed3d466ac4ee242b0be3ea
+#!RemoteAsset:  sha256:e806d2945ea46b7b2cf9fa94c3f29676d488750094567ad114a13d4ea69c7b9b
 Source17:       https://codeload.github.com/casid/jte/tar.gz/refs/tags/%{jte_version}#/jte-%{jte_version}.tar.gz
 Source18:       JRE.java
+%if %{with bootstrap}
+# Keep the bootstrap compiler private to the build directory.
+#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+Source19:       https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
+%endif
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -57,15 +59,25 @@ BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -Dmaven.compiler.release=17
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
+BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.univocity:univocity-parsers)
+BuildRequires:  mvn(de.siegmar:fastcsv)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apiguardian:apiguardian-api)
-BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.2)
+BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-reflect)
+BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib)
+BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm)
+BuildRequires:  mvn(org.jspecify:jspecify)
+BuildRequires:  mvn(org.junit:junit-bom:pom:%{version})
 BuildRequires:  mvn(org.opentest4j:opentest4j)
 BuildRequires:  mvn(org.yaml:snakeyaml)
+%if %{with bootstrap}
+BuildRequires:  unzip
+%else
+BuildRequires:  /usr/bin/kotlinc
+%endif
 
 %description
 JUnit Jupiter provides Java test APIs and execution, JUnit Platform discovers
@@ -73,7 +85,9 @@ and launches tests, and JUnit Vintage executes existing JUnit 4 suites.
 
 %prep
 %autosetup -n junit-framework-r%{version}
-rm -f gradle/wrapper/gradle-wrapper.jar
+%if %{with bootstrap}
+unzip -q %{SOURCE19} 'kotlinc/lib/*'
+%endif
 install -pm 0644 %{SOURCE15} pom.xml
 
 # Generate the public enum from the same template and YAML as Gradle.
@@ -88,6 +102,9 @@ java -cp "target/generator:$yaml" junitbuild.generator.model.JRE
 # Reuse Gradle's published artifact POMs, preserving the module dependencies.
 while read -r artifact release module_name; do
     case "$artifact" in '#'*) continue ;; esac
+    # The original descriptors target the Gradle-shaded dependencies.
+    # Publish automatic module names and link distribution libraries.
+    rm -f "$artifact/src/main/java/module-info.java"
     install -pm 0644 "%{_sourcedir}/$artifact-$release.pom" "$artifact/pom.xml"
     install -Dpm 0644 LICENSE.md "$artifact/src/main/resources/META-INF/LICENSE.md"
     %pom_xpath_inject 'pom:project' "
@@ -111,36 +128,29 @@ while read -r artifact release module_name; do
 </build>" "$artifact"
 done < %{SOURCE16}
 
-# Link the packaged CSV parser instead of embedding a second copy.
-%pom_add_dep com.univocity:univocity-parsers junit-jupiter-params
+%pom_add_dep de.siegmar:fastcsv junit-jupiter-params
+%pom_xpath_set "pom:dependency[pom:artifactId='junit-platform-launcher']/pom:scope" compile junit-platform-suite-engine
+# The Kotlin integration is loaded only when the target application uses it.
+%pom_add_dep org.jetbrains.kotlin:kotlin-stdlib:any:provided junit-platform-commons
+%pom_add_dep org.jetbrains.kotlin:kotlin-reflect:any:provided junit-platform-commons
+%pom_add_dep org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:any:provided junit-platform-commons
+%mvn_package :junit-reactor __noinstall
 
-# Gradle's publication POMs mark implementation dependencies as runtime.
-# Maven needs these APIs on the compile classpath for the suite sources.
-%pom_xpath_set "pom:dependency[pom:artifactId='junit-platform-engine']/pom:scope" compile junit-platform-suite-commons
-%pom_xpath_set "pom:dependency[pom:artifactId='junit-platform-suite-api']/pom:scope" compile junit-platform-suite-commons
-%pom_xpath_set "pom:dependency[pom:artifactId='junit-platform-suite-commons']/pom:scope" compile junit-platform-suite-engine
-%pom_xpath_set "pom:dependency[pom:artifactId='junit-platform-suite-commons']/pom:scope" compile junit-platform-runner
-
-# Preserve the Java 9 module discovery implementation in the multi-release JAR.
-%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin:any junit-platform-commons '
-<executions>
-  <execution>
-    <id>compile-java9</id>
-    <phase>process-classes</phase>
-    <goals><goal>compile</goal></goals>
-    <configuration>
-      <release>9</release>
-      <multiReleaseOutput>true</multiReleaseOutput>
-      <compileSourceRoots>
-        <compileSourceRoot>${project.basedir}/src/main/java9</compileSourceRoot>
-      </compileSourceRoots>
-    </configuration>
-  </execution>
-</executions>'
-
-%pom_xpath_inject pom:manifestEntries '<Multi-Release>true</Multi-Release>' junit-platform-commons
-
-%mvn_package :junit5-reactor __noinstall
+%build -a
+%if %{with bootstrap}
+compiler=(java -Xmx2g -XX:ActiveProcessorCount=4 -cp "$PWD/kotlinc/lib/*"
+          org.jetbrains.kotlin.cli.jvm.K2JVMCompiler)
+%else
+compiler=(kotlinc)
+%endif
+cp=$(xmvn-resolve -c org.jetbrains.kotlin:kotlin-stdlib org.jetbrains.kotlin:kotlin-reflect \
+    org.apiguardian:apiguardian-api org.opentest4j:opentest4j org.jspecify:jspecify)
+cp="$cp:junit-platform-commons/target/classes:junit-jupiter-api/target/classes"
+for part in junit-jupiter-api junit-jupiter-params; do
+    "${compiler[@]}" -no-stdlib -no-reflect -jvm-target 17 -module-name "$part" \
+        -cp "$cp:$part/target/classes" -d "$part/target/kotlin" "$part/src/main/kotlin"
+    jar --update --file "$part/target/$part-%{version}.jar" -C "$part/target/kotlin" .
+done
 
 %files -f .mfiles
 %doc README.md

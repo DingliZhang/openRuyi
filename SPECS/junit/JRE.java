@@ -38,7 +38,8 @@ public record JRE(int version, String since) {
         var engine = TemplateEngine.create(resolver, Path.of("target/templates"), ContentType.Plain);
         var file = "org/junit/jupiter/api/condition/JRE.java";
         try (var output = new FileOutput(source.resolve("main/java").resolve(file))) {
-            engine.render(file + ".jte", Map.of("jres", jres, "licenseHeader", header.stripTrailing() + "\n"), output);
+            engine.render(file + ".jte", Map.of("allJres", jres, "minRuntimeVersion", 17,
+                    "licenseHeader", header.stripTrailing() + "\n"), output);
         }
     }
 }
