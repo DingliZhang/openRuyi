@@ -31,13 +31,12 @@ Its algorithm library includes the Monte Carlo algorithm used by Calcite.
 
 %prep
 %autosetup -n %{name}-%{name}-%{version}
-# Calcite supplies its own schema model and uses the stand-alone algorithms.
-%pom_disable_module pentaho-aggdesigner-core
 %pom_xpath_remove "pom:dependency[pom:scope='test']" pentaho-aggdesigner-algorithm
 %pom_remove_plugin :maven-dependency-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-release-plugin
-%pom_remove_plugin :properties-maven-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
+%pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :maven-surefire-plugin
 %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']"
 %pom_remove_plugin :maven-compiler-plugin
