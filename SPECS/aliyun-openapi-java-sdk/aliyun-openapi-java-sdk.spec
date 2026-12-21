@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global commit 1e8bb8884210e49664a5799dc979c89d88a02cf8
+%global ram_commit 994081fa76c448b3dc4f74efc90403a9577ea282
 
 Name:           aliyun-openapi-java-sdk
 Version:        4.8.0
@@ -15,6 +16,11 @@ URL:            https://github.com/aliyun/aliyun-openapi-java-sdk
 VCS:            git:https://github.com/aliyun/aliyun-openapi-java-sdk.git
 #!RemoteAsset:  sha256:3826f540efbed4ca5a1f221a3ddc086cea6775c7f15fda8c4dbdd7b7ed0c6eec
 Source0:        https://codeload.github.com/aliyun/aliyun-openapi-java-sdk/tar.gz/%{commit}#/%{name}-%{version}.tar.gz
+# RAM 3.3 removed the public key request and response models that the
+# OSS SDK still calls. Restore only those generated Java sources from
+# the last packaged RAM 3.2.0 tree, keeping Core 4.8 and RAM 3.3.3.
+#!RemoteAsset:  sha256:384fa63ccac13cc12a0cd83579c8fc3d3faeb78d7da1b6b4112bf2733f42194d
+Source1:        https://codeload.github.com/aliyun/aliyun-openapi-java-sdk/tar.gz/%{ram_commit}#/%{name}-ram-3.2.0.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -24,6 +30,7 @@ BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  tar
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  mvn(io.opentracing:opentracing-api)
@@ -44,6 +51,9 @@ clients for Java applications.
 
 %prep
 %autosetup -n aliyun-openapi-java-sdk-%{commit}
+tar -xf %{SOURCE1} --strip-components=1 --keep-old-files --wildcards \
+    '%{name}-%{ram_commit}/aliyun-java-sdk-ram/src/main/java/com/aliyuncs/ram/model/v20150501/*PublicKey*.java' \
+    '%{name}-%{ram_commit}/aliyun-java-sdk-ram/src/main/java/com/aliyuncs/ram/transform/v20150501/*PublicKey*.java'
 # Upstream releases each service separately from this source tree. Keep
 # their own versions and dependency declarations in a common reactor.
 cat > pom.xml <<'EOF'
