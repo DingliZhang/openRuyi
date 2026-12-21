@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           json-simple-cliftonlabs
-Version:        3.0.2
+Version:        4.0.1
 Release:        %autorelease
 Summary:        JSON parser and serializer for Java
 License:        Apache-2.0
 URL:            https://github.com/cliftonlabs/json-simple
 VCS:            git:https://github.com/cliftonlabs/json-simple.git
-#!RemoteAsset:  sha256:c46cfd891cf79bdaa255d047a4604cd0608d3f8d04cfef4f16dec166587391e1
+#!RemoteAsset:  sha256:fe883fe43b1c872f16ddfcb40fb8911ec47da528ddd13dcff1413a23f35bc47f
 Source0:        https://codeload.github.com/cliftonlabs/json-simple/tar.gz/refs/tags/json-simple-%{version}#/json-simple-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
