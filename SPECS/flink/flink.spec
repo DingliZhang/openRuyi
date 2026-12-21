@@ -4,27 +4,24 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global kafka_connector_version 4.0.1
+%global kafka_connector_version 5.1.0
 # Shaded JNI libraries are architecture specific and already stripped.
 %global debug_package %{nil}
 %global flink_home %{_libexecdir}/flink
 
 Name:           flink
-Version:        2.3.1
+Version:        2.4.0
 Release:        %autorelease
 Summary:        Distributed stream and batch processing engine
 License:        Apache-2.0 AND BSD-3-Clause AND MIT
 URL:            https://flink.apache.org/
 VCS:            git:https://github.com/apache/flink.git
-#!RemoteAsset:  sha256:1b0218f25ac8b0c5789cd6955140e5557201980899f977ba14b695e27edba214
+#!RemoteAsset:  sha256:ca8c42a19284e10e85f2cc1db793fee776843a9b2ef3fe82ff85a5abf0abf42f
 Source0:        https://archive.apache.org/dist/flink/flink-%{version}/flink-%{version}-src.tgz
 Source1:        flink-launcher.sh
-# Build the connector against the reactor's Flink API and Kafka 3.9.
-#!RemoteAsset:  sha256:036eeb15d14ee3ae992c22ea00e716060273e68a1acca2d12ce070cfc334b0c1
+# Build the connector against the reactor's Flink API and the system Kafka client.
+#!RemoteAsset:  sha256:baca4c59e456fc77eeea301c19e32f373c8c169f343856b3e2ca79aefc7203c6
 Source2:        https://codeload.github.com/apache/flink-connector-kafka/tar.gz/refs/tags/v%{kafka_connector_version}#/flink-connector-kafka-%{kafka_connector_version}.tar.gz
-# Use the connector's replacement for the Flink 2.2 row prefix API.
-#!RemoteAsset:  sha256:ff4270aa3d753313d2c2ccc45e10bb86dccf7d4a94db7af5f8533accfe418103
-Source3:        https://raw.githubusercontent.com/apache/flink-connector-kafka/v5.1.0/flink-connector-kafka/src/main/java/org/apache/flink/streaming/connectors/kafka/table/TableDataTypeUtils.java
 BuildSystem:    maven
 
 BuildOption(build):  -j
@@ -203,9 +200,6 @@ Requires:       mvn(org.apache.hadoop:hadoop-client-runtime)
 Requires:       mvn(org.openjdk.jol:jol-core)
 
 %patchlist
-# Upstream launcher sets a Security Manager option removed by OpenJDK.
-# https://openjdk.org/jeps/486
-2000-support-current-jdks.patch
 # Default to a user-writable location for Flink logs.
 2001-use-user-state-for-logs.patch
 # Use the Zstandard stream from the system JNI provider.
@@ -230,9 +224,6 @@ kafka=flink-connector-kafka-%{kafka_connector_version}
 # Keep the two Apache notices distinct in the license directory.
 cp -p "$kafka/LICENSE" LICENSE-kafka
 cp -p "$kafka/NOTICE" NOTICE-kafka
-table="$kafka/flink-connector-kafka/src/main/java/org/apache/flink/streaming/connectors/kafka/table"
-cp -p %{SOURCE3} "$table/"
-sed -i 's/DataTypeUtils.stripRowPrefix/TableDataTypeUtils.stripRowPrefix/' "$table"/KafkaDynamic{Sink,Source}.java
 %pom_xpath_inject /pom:project/pom:modules "<module>$kafka</module>"
 %pom_xpath_set pom:properties/pom:flink.version %{version} "$kafka"
 # The connector and Flink share the same JUnit BOM in this reactor.
