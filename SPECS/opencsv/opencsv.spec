@@ -28,6 +28,7 @@ BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.13.4)
 BuildRequires:  unzip
 
 %description
@@ -38,6 +39,8 @@ embedded line breaks and mappings between columns and Java beans.
 %autosetup -n opencsv-source-%{commit}
 # BeanUtils now supplies an explicit Java module descriptor.
 sed -i 's/requires commons.beanutils;.*/requires org.apache.commons.beanutils;/' src/main/java9/module-info.java
+# Select the packaged maintenance release of the imported JUnit BOM.
+%pom_xpath_set pom:properties/pom:dep.junit.version 5.13.4
 %pom_xpath_remove "pom:profile[pom:id!='jpms']"
 %pom_xpath_remove pom:build/pom:extensions
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']"
