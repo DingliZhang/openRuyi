@@ -36,6 +36,8 @@ The Maven parent project used by MojoHaus plugins and components.
 %prep
 %autosetup -n mojo-parent-%{version} -a 80
 cp -p %{SOURCE1} LICENSE
+# Njord stages releases in remote Maven repositories.
+%pom_xpath_remove pom:project/pom:build/pom:extensions
 
 %build
 # Install the upstream parent without running its distribution goals.
