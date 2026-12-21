@@ -65,7 +65,7 @@ cp -p %{SOURCE3} google/pom.xml
 # Current JDKs expose the upstream StackWalker implementation in place
 # of the Java 8 implementation built against sun.misc.SharedSecrets.
 rm api/src/main/java/com/google/common/flogger/util/JavaLangAccessStackGetter.java
-%pom_add_dep com.google.errorprone:error_prone_annotations:any:provided api google
+%pom_add_dep com.google.errorprone:error_prone_annotations:any:provided api system-backend google
 
 %build -p
 # Use the upstream Bazel code generator for runtime provider selection.
