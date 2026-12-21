@@ -47,6 +47,7 @@ Logback Core provides layouts, encoders, configuration and appender support.
 %autosetup -n %{name}-v_%{version}
 %pom_xpath_set pom:properties/pom:slf4j.version 2
 %pom_xpath_set pom:properties/pom:jakarta.activation.version 2
+%pom_xpath_remove pom:build/pom:extensions
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :central-publishing-maven-plugin
