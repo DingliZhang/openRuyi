@@ -46,10 +46,8 @@ use to access Kudu tables.
 %prep
 %autosetup -n kudu-%{version}
 
-# Kudu generates the client POM from Gradle. The published POM lists
-# annotation-only dependencies with a nonstandard "optional" scope.
+# Kudu generates the client POM from Gradle.
 cp -p %{SOURCE1} pom.xml
-%pom_xpath_set "pom:dependency/pom:scope[.='optional']" provided
 # Link the libraries that Gradle's Shadow plugin would otherwise embed.
 %pom_add_dep com.google.guava:guava:any
 %pom_add_dep com.google.protobuf:protobuf-java:3.25.5
