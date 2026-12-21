@@ -241,6 +241,8 @@ rm -rf .mvn
 %pom_xpath_remove pom:repositories
 %pom_xpath_remove pom:pluginRepositories
 %pom_xpath_remove pom:reporting
+# No deployment to Maven Central from the offline RPM build.
+%pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-site-plugin
 %pom_remove_plugin :maven-scm-publish-plugin
 %pom_remove_plugin :buildnumber-maven-plugin core
