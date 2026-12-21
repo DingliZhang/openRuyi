@@ -19,6 +19,8 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -DskipSBOM
+# JDK 21 and later also activate a separate Helidon transport.
+BuildOption(build):  -P=-helidon-container
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
