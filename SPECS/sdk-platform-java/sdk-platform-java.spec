@@ -54,6 +54,7 @@ BuildRequires:  mvn(io.opencensus:opencensus-contrib-http-util)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
+BuildRequires:  mvn(org.conscrypt:conscrypt-openjdk)
 BuildRequires:  mvn(org.slf4j:slf4j-api:2)
 BuildRequires:  mvn(org.threeten:threetenbp)
 
@@ -106,6 +107,7 @@ EOF
 %pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='google-cloud-core']/pom:version" 2.84.0
 %pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='proto-google-iam-v1']/pom:version" 1.80.0
 %pom_change_dep -r io.grpc:grpc-netty-shaded io.grpc:grpc-netty
+%pom_change_dep org.conscrypt:conscrypt-openjdk-uber org.conscrypt:conscrypt-openjdk:any gax-java/gax-httpjson
 %pom_xpath_set -r "pom:dependency[pom:artifactId='slf4j-api']/pom:version" 2
 for part in gax-java/gax gax-java/gax-httpjson gax-java/gax-grpc java-core/google-cloud-core; do
     %pom_add_dep com.google.auto.value:auto-value:any:provided "$part"
