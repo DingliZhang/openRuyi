@@ -4,15 +4,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           opentelemetry-javaagent
-Version:        2.15.0
+Version:        2.34.0
 Release:        %autorelease
 Summary:        OpenTelemetry base Java agent for JVM applications
 License:        Apache-2.0 AND BSD-3-Clause AND MIT
 URL:            https://opentelemetry.io/docs/zero-code/java/agent/
 VCS:            git:https://github.com/open-telemetry/opentelemetry-java-instrumentation.git
-#!RemoteAsset:  sha256:558e5e1d47716647825a0a2576d87e3209607b5a0fd7790b73bda2679af3fb39
+#!RemoteAsset:  sha256:6cfb3a653ea934b8815e371a318ce1f653d10373906e9e342c65fc20c187fb65
 Source0:        https://codeload.github.com/open-telemetry/opentelemetry-java-instrumentation/tar.gz/refs/tags/v%{version}#/opentelemetry-java-instrumentation-%{version}.tar.gz
-#!RemoteAsset:  sha256:28f8ae5a754ad926f0f916e8cad85c65e1d7aec950163e6a45eea63eae855da5
+#!RemoteAsset:  sha256:1a8c6b9410b1226d18f799ef2b1551a738c80e3cf5162c4954fdc0766aff1e41
 Source1:        https://maven.aliyun.com/repository/central/io/opentelemetry/javaagent/%{name}/%{version}/%{name}-%{version}.pom
 # Compile-only application APIs for the historical instrumentation bridges.
 # The incubating gauges moved packages twice. ExtendedTracer and ExtendedLogger
@@ -84,14 +84,8 @@ tar -xf %{SOURCE2} --wildcards '*/api/all/src/main/java/*' '*/extensions/incubat
 tar -xf %{SOURCE3} --wildcards '*/api/all/src/main/java/*' '*/api/incubator/src/main/java/*'
 tar -xf %{SOURCE4} --wildcards '*/api/incubator/src/main/java/*'
 
-# The distribution semantic conventions expose these keys under their earlier names.
-tooling=javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling
-sed -i 's/semconv.incubating.ThreadIncubatingAttributes/semconv.SemanticAttributes/;s/ThreadIncubatingAttributes\./SemanticAttributes./' \
-    "$tooling/AddThreadDetailsSpanProcessor.java"
-sed -i 's/semconv.incubating.TelemetryIncubatingAttributes/semconv.ResourceAttributes/' \
-    "$tooling/DistroVersionResourceProvider.java"
 # JFlex 1.7 exposes the EOF flag directly in its generated scanner.
-sed -i 's/sanitizer.yyatEOF()/sanitizer.zzAtEOF/' instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex
+sed -i 's/sanitizer.yyatEOF()/sanitizer.zzAtEOF/' instrumentation-api-incubator/src/main/jflex/SqlSanitizer*.jflex
 
 # Preserve the notices accompanying the classes isolated inside the agent.
 cp -p %{_datadir}/licenses/byte-buddy-dep/NOTICE NOTICE-byte-buddy
@@ -101,7 +95,7 @@ cp -p %{_datadir}/licenses/slf4j/LICENSE.txt LICENSE-slf4j
 %build
 mkdir -p out/{core,generated,tools,modules}
 java -cp "$(xmvn-resolve -c de.jflex:jflex de.jflex:cup_runtime)" jflex.Main -d out/generated \
-    instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex
+    instrumentation-api-incubator/src/main/jflex/SqlSanitizer*.jflex
 
 # Compile the agent bootstrap, tools and autoconfiguration using the system SDK.
 # Keep the JPMS helpers at Java 9 so Byte Buddy can move the virtual field
@@ -146,8 +140,8 @@ bridge=instrumentation/opentelemetry-api/opentelemetry-api-1
 build_modules out/api31 "$bridge".{0,4,10,15,27,31}/javaagent/src/main/java
 build_modules out/api37:out/api31 "$bridge".{32,37}/javaagent/src/main/java
 build_modules out/api42 "$bridge".{38,40,42}/javaagent/src/main/java
-build_modules out/application "$bridge".47/javaagent/src/main/java \
-    instrumentation/{executors,internal/internal-*,opentelemetry-instrumentation-api,opentelemetry-instrumentation-annotations-1.16}/javaagent/src/main/java
+build_modules out/application "$bridge".{47,50,56,57,59,63,65}/javaagent/src/main/java \
+    instrumentation/{executors,internal/internal-*,opentelemetry-instrumentation-api/opentelemetry-instrumentation-api-1.14,opentelemetry-instrumentation-annotations-1.16}/javaagent/src/main/java
 
 # The upstream Muzzle plugin records API references and helper classes.
 # Preserve the bootstrap and private class loader layout of baseJavaagentJar.
