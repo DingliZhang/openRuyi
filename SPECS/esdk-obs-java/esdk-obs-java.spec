@@ -13,8 +13,6 @@ URL:            https://github.com/huaweicloud/huaweicloud-sdk-java-obs
 VCS:            git:https://github.com/huaweicloud/huaweicloud-sdk-java-obs.git
 #!RemoteAsset:  sha256:e1e440b79e4643af2b4b8804dac37c86bc6623a43f2d7e4f62ec19301392bfcc
 Source0:        https://codeload.github.com/huaweicloud/huaweicloud-sdk-java-obs/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-# Retain the Java HTTP stack used by the Hadoop cloud connectors.
-Patch0:         2000-okhttp-3-compatibility.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -28,8 +26,8 @@ BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.jamesmurty.utils:java-xmlbuilder)
-BuildRequires:  mvn(com.squareup.okhttp3:okhttp)
-BuildRequires:  mvn(com.squareup.okio:okio)
+BuildRequires:  mvn(com.squareup.okhttp3:okhttp-jvm)
+BuildRequires:  mvn(com.squareup.okio:okio-jvm)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-api)
 BuildRequires:  mvn(org.apache.logging.log4j:log4j-core)
 
@@ -38,14 +36,11 @@ The OBS SDK provides object and bucket operations, authentication and
 multipart transfers for the Hadoop Huawei Cloud filesystem.
 
 %prep
-%autosetup -p1 -n huaweicloud-sdk-java-obs-%{version}
+%autosetup -n huaweicloud-sdk-java-obs-%{version}
 # Use the Maven artifact instead of repackaging the dependencies as a second archive.
 %pom_remove_plugin :maven-assembly-plugin
 %pom_remove_plugin :maven-shade-plugin
 %pom_remove_plugin :maven-javadoc-plugin
-# Use the Java implementations already packaged for Hadoop.
-%pom_change_dep com.squareup.okhttp3:okhttp-jvm :okhttp:any
-%pom_change_dep com.squareup.okio:okio-jvm :okio:any
 
 %files -f .mfiles
 %doc README.MD README-Java.md
