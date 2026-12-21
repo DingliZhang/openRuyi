@@ -43,6 +43,7 @@ connection validation and metrics integrations for Dropwizard and Prometheus.
 %pom_remove_plugin :docker-maven-plugin
 %pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :maven-failsafe-plugin
+%pom_remove_plugin :maven-javadoc-plugin
 
 # HikariCP's legacy provider targets Hibernate 5. The ORM source package
 # ships the supported integration as hibernate-hikaricp and requires HikariCP.
