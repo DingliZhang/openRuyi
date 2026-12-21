@@ -4,16 +4,16 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global commit  4681af82a4790f77cfc0b9e8ed3877bff272ea9f
+%global commit d6a174801e04c8078bb0f15c05ab27452bb67368
 
 Name:           google-api-services
-Version:        1.20250420
+Version:        1.20261117
 Release:        %autorelease
 Summary:        Google Cloud Storage and IAM Credentials REST clients for Java
 License:        Apache-2.0
 URL:            https://github.com/googleapis/google-api-java-client-services
 VCS:            git:https://github.com/googleapis/google-api-java-client-services.git
-#!RemoteAsset:  sha256:c26c7f33c0b8362acaf42e7b3fa710302720ac1deddabb3a98b9808d98915c6d
+#!RemoteAsset:  sha256:bda330633e25a6c36b45a626bd3af24cb107824b2faed1ee7522b9f0c33d13de
 Source0:        https://codeload.github.com/googleapis/google-api-java-client-services/tar.gz/%{commit}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
