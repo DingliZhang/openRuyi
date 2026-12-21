@@ -5,17 +5,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-modules-base
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson modules for XML Binding and Guice
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-modules-base
 VCS:            git:https://github.com/FasterXML/jackson-modules-base.git
-#!RemoteAsset:  sha256:c6e7d240f5900f76b67e521b80093ad59b751485c6d3a3eb51b21f32603f326d
+#!RemoteAsset:  sha256:65e2631ee3410be8269b847641ddf40d632ea027e3020bdd6ba8c5402a02a595
 Source0:        https://codeload.github.com/FasterXML/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildOption(build):  -pl
@@ -35,10 +36,8 @@ BuildRequires:  mvn(jakarta.activation:jakarta.activation-api:2)
 BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(javax.xml.bind:jaxb-api)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime:4)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 
 %description
 Jackson base module metadata for the XML Binding annotation processors and Guice.
