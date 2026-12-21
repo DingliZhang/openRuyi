@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-dataformats-binary
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson streaming and data binding for Smile and CBOR
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-dataformats-binary
 VCS:            git:https://github.com/FasterXML/jackson-dataformats-binary.git
-#!RemoteAsset:  sha256:3df71374d78d9b98e34023833348d6cbed063cd978408a2891bbb9b8e5056386
+#!RemoteAsset:  sha256:377450218a6d29d66202e8f59d0f786c2bc13d07fb3f47b209fda12a71d2c755
 Source0:        https://codeload.github.com/FasterXML/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
