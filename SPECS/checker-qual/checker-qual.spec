@@ -5,19 +5,20 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           checker-qual
-Version:        3.55.1
+Version:        4.5.0
 Release:        %autorelease
 Summary:        Type qualifier annotations for the Checker Framework
 License:        MIT
 URL:            https://checkerframework.org/
 VCS:            git:https://github.com/typetools/checker-framework.git
-#!RemoteAsset:  sha256:366ab51ba1da0bcd6dacf57a18270802465e3aed8b6f7ecf4b6ae8064fc3741f
+#!RemoteAsset:  sha256:58d16e1e1508d84ee253557f1652ee1872f0b6d0dc63b138bc45ab944cc6799f
 Source0:        https://codeload.github.com/typetools/checker-framework/tar.gz/refs/tags/checker-framework-%{version}#/checker-framework-checker-framework-%{version}.tar.gz
-#!RemoteAsset:  sha256:627d92aa92fd4d6bb8c2b56bcbb38543417f49d38b5a62fbdb4aeff551e7b760
+#!RemoteAsset:  sha256:1be9b79c4ea5ce9fd606ec8b9678077b8b8157b8f4c7d4305d16052a6410b382
 Source1:        https://maven.aliyun.com/repository/central/org/checkerframework/%{name}/%{version}/%{name}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
