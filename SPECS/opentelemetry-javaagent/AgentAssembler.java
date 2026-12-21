@@ -108,7 +108,10 @@ public final class AgentAssembler extends Remapper {
         if (application && !api && !type.startsWith(OTEL + "extension/incubator/metrics/")) {
             return;
         }
-        boolean boot = api || type.startsWith(AGENT + "bootstrap/") || type.startsWith(OTEL + "semconv/")
+        // The bootstrap module also defines MethodHandles.Lookup suppliers
+        // in instrumentation packages. Injected helpers use their loader.
+        boolean lookup = type.startsWith(AGENT + "instrumentation/") && type.endsWith("LookupSupplier");
+        boolean boot = api || lookup || type.startsWith(AGENT + "bootstrap/") || type.startsWith(OTEL + "semconv/")
             || type.startsWith(AGENT + "OpenTelemetryAgent");
         ClassWriter writer = new ClassWriter(0);
         reader.accept(new ClassRemapper(writer, this), 0);
