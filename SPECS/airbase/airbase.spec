@@ -29,6 +29,8 @@ Airlift libraries and their counterparts maintained by the Presto project.
 cp -p %{SOURCE0} airbase.pom
 cp -p %{SOURCE1} presto-airbase.pom
 cp -p %{SOURCE2} LICENSE
+# Let Surefire select its own provider when tests are enabled.
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-surefire-plugin']/pom:dependencies" airbase.pom
 # Keep the upstream quality profiles out of offline consumer builds.
 %pom_xpath_remove "/pom:project/pom:profiles/pom:profile[pom:activation/pom:property/pom:name='air.check.skip-all']" airbase.pom
 # Consumers use the managed Airlift versions. Unrelated platform imports
