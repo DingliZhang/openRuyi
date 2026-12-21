@@ -68,7 +68,10 @@ for module in kernel algebra-core; do
     %pom_xpath_remove "pom:dependency[pom:scope='test']" "$module"
     %pom_xpath_set "pom:dependency[pom:groupId='org.scala-lang']/pom:version" "$scala_version" "$module"
     %pom_add_plugin net.alchim31.maven:scala-maven-plugin "$module" '
-        <configuration><recompileMode>all</recompileMode></configuration>
+        <configuration>
+            <recompileMode>all</recompileMode>
+            <args><arg>-Xsource:3</arg></args>
+        </configuration>
         <executions>
             <execution>
                 <phase>compile</phase>
