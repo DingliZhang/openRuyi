@@ -25,6 +25,8 @@ BuildOption(build):  -Dmaven.compiler.release=8
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-xml)
+BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jsr310)
 BuildRequires:  mvn(com.google.api-client:google-api-client)
 BuildRequires:  mvn(com.google.api.grpc:proto-google-common-protos)
 BuildRequires:  mvn(com.google.api.grpc:proto-google-iam-v1)
