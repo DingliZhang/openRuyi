@@ -26,6 +26,7 @@ formatting services. It provides the java.measure module.
 %autosetup
 # The version comes from the release parent and there are no runtime dependencies.
 %pom_remove_parent
+%pom_xpath_inject /pom:project '<version>%{version}</version>'
 
 %build
 # Compile the modular implementation of ServiceProvider from the Java 9 tree.
