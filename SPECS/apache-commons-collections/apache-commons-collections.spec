@@ -39,26 +39,7 @@ org.apache.commons.collections4 namespace.
 
 %prep
 %autosetup -n %{srcname}-%{version}-src
-# Parent 48 sets the compiler encoding independently of the source
-# encoding declared by Collections 4. Honor the module's UTF-8 sources.
-%pom_xpath_inject pom:properties '
-  <maven.compiler.release>8</maven.compiler.release>
-  <commons.encoding>${project.build.sourceEncoding}</commons.encoding>'
-%pom_add_plugin :maven-source-plugin . \
-    '<executions><execution><id>create-source-jar</id><phase>none</phase></execution></executions>'
 %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']"
-%pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='apache-rat-plugin']" \
-    '<executions><execution><id>rat-check</id><phase>none</phase></execution></executions>'
-%pom_add_plugin :maven-antrun-plugin . \
-    '<executions><execution><id>javadoc.resources</id><phase>none</phase></execution></executions>'
-
-%pom_add_plugin :maven-enforcer-plugin . \
-    '<executions><execution><id>enforce-maven-3</id><phase>none</phase></execution></executions>'
-%pom_remove_plugin :maven-site-plugin
-%pom_add_plugin :maven-site-plugin . \
-    '<executions><execution><id>attach-descriptor</id><phase>none</phase></execution></executions>'
-%pom_add_plugin :maven-remote-resources-plugin . \
-    '<executions><execution><id>default</id><phase>none</phase></execution></executions>'
 install -Dpm 0644 LICENSE.txt src/main/resources/META-INF/LICENSE.txt
 install -Dpm 0644 NOTICE.txt src/main/resources/META-INF/NOTICE.txt
 
