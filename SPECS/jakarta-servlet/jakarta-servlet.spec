@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jakarta-servlet
-Version:        5.0.0
+Version:        6.0.0
 Release:        %autorelease
 Summary:        Jakarta Servlet API
 License:        (EPL-2.0 OR (GPL-2.0-only WITH Classpath-exception-2.0)) AND Apache-2.0
-URL:            https://jakarta.ee/specifications/servlet/5.0/
+URL:            https://jakarta.ee/specifications/servlet/6.0/
 VCS:            git:https://github.com/jakartaee/servlet.git
-#!RemoteAsset:  sha256:afb0cd16dce07c45ff3fb4388f9b3f32704e665f2fdbad2f18a8b29fdd46fd43
+#!RemoteAsset:  sha256:350a1beacc8a626a1773ec8e2c4bc1824ac75de0c38a8f2c0b9128d6f9a30bd9
 Source0:        https://codeload.github.com/jakartaee/servlet/tar.gz/refs/tags/%{version}-RELEASE#/servlet-%{version}-RELEASE.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
