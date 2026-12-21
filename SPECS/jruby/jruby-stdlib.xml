@@ -42,6 +42,11 @@
                   <src path="../gems/json/java/src"/>
                   <src path="../gems/psych/ext/java"/>
                   <src path="../gems/racc/ext/racc"/>
+                  <src path="../gems/cgi/ext/java"/>
+                  <src path="../gems/io-wait/ext/java"/>
+                  <src path="../gems/stringio/ext/java"/>
+                  <src path="../gems/strscan/ext/jruby"/>
+                  <src path="../gems/nkf/ext/java"/>
                 </javac>
                 <jar destfile="${stdlib}/readline.jar" basedir="${classes}" includes="org/jruby/ext/readline/**,org/jruby/demo/readline/**"/>
                 <jar destfile="${stdlib}/jopenssl.jar" basedir="${classes}" includes="org/jruby/ext/openssl/**"/>
@@ -64,6 +69,11 @@
                   <include name="json/ext/StringEncoder*.class"/>
                   <include name="json/ext/Utils*.class"/>
                 </jar>
+                <jar destfile="${stdlib}/cgi/escape.jar" basedir="${classes}" includes="org/jruby/ext/cgi/escape/**"/>
+                <jar destfile="${stdlib}/io/wait.jar" basedir="${classes}" includes="org/jruby/ext/io/wait/**"/>
+                <jar destfile="${stdlib}/stringio.jar" basedir="${classes}" includes="org/jruby/ext/stringio/**"/>
+                <jar destfile="${stdlib}/strscan.jar" basedir="${classes}" includes="org/jruby/ext/strscan/**"/>
+                <jar destfile="${stdlib}/nkf.jar" basedir="${classes}" includes="org/jruby/ext/nkf/**"/>
                 <java classname="org.jruby.Main" fork="true" failonerror="true" classpathref="maven.compile.classpath">
                   <jvmarg value="-Djruby.home=${jruby.home}"/>
                   <arg value="--disable-gems"/>
