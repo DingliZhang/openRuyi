@@ -30,7 +30,7 @@ ranges. Solr uses it to check API compatibility.
 %autosetup
 # The release job sets the project version after checkout.
 %pom_xpath_set /pom:project/pom:version %{version}
-%pom_remove_plugin :nexus-staging-maven-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :spotless-maven-plugin
 %pom_remove_plugin :forbiddenapis
