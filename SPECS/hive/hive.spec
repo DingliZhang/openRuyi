@@ -41,6 +41,7 @@ Patch2:         2002-pig-system-libraries.patch
 Patch3:         2003-pig-use-hive-shim-loader.patch
 # Use the distribution HBase client and MapReduce APIs.
 Patch4:         2004-support-hbase-3.patch
+Patch5:         2005-hive-calcite-decimal.patch
 # Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
 Patch1000:      1000-support-thrift-uuid.patch
 # Backport the Calcite planner fix from HIVE-29641.
