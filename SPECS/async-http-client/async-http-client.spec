@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           async-http-client
-Version:        2.12.4
+Version:        3.0.15
 Release:        %autorelease
 Summary:        Asynchronous HTTP client for Java
 License:        Apache-2.0
 URL:            https://github.com/AsyncHttpClient/async-http-client
 VCS:            git:https://github.com/AsyncHttpClient/async-http-client.git
-#!RemoteAsset:  sha256:4a3cc955acb0f83504132ddf0a8ae1825ffc246e348dc706e7c21b624c459f0c
+#!RemoteAsset:  sha256:b8c05f89e4c2559484a35678cdb7ae8d6b10d9485f0bb9c803132d550978a191
 Source0:        https://codeload.github.com/AsyncHttpClient/async-http-client/tar.gz/refs/tags/async-http-client-project-%{version}#/async-http-client-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
