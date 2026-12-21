@@ -65,7 +65,6 @@ Buffers to isolate their classes from applications that use the same libraries.
 
 # Both the HDFS router and the cloud connectors use the upstream relocated
 # Checker qualifiers. The other Guava annotations remain system libraries.
-%pom_add_dep org.checkerframework:checker-qual hadoop-shaded-guava
 %pom_xpath_inject '//pom:artifactSet' '
     <includes>
       <include>com.google.guava:guava</include>
