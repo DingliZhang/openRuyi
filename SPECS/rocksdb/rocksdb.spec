@@ -15,13 +15,13 @@
 %bcond tests 0
 
 Name:           rocksdb
-Version:        10.5.1
+Version:        11.14.0
 Release:        %autorelease
 Summary:        A Persistent Key-Value Store for Flash and RAM Storage
 License:        GPL-2.0-only OR Apache-2.0 AND BSD-2-Clause
 URL:            https://github.com/facebook/rocksdb
-#!RemoteAsset:  sha256:7ec942baab802b2845188d02bc5d4e42c29236e61bcbc08f5b3a6bdd92290c22
-Source:         https://github.com/facebook/rocksdb/archive/refs/tags/v10.5.1.tar.gz
+#!RemoteAsset:  sha256:a3a87c445afaa04f4ba3b3d748c2034f1d63a70ae21bcd02c072f7b30e79f5ae
+Source:         https://codeload.github.com/facebook/rocksdb/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DWITH_BZ2=ON
@@ -146,8 +146,8 @@ install -Dpm 0755 librocksdbjni.so %{buildroot}%{_libdir}/librocksdbjni.so
 %license COPYING
 %license LICENSE.Apache
 %license LICENSE.leveldb
-%{_libdir}/librocksdb.so.10
-%{_libdir}/librocksdb.so.10.5.1
+%{_libdir}/librocksdb.so.11
+%{_libdir}/librocksdb.so.%{version}
 %{_bindir}/cache_bench
 %{_bindir}/db_bench
 %{_bindir}/ldb

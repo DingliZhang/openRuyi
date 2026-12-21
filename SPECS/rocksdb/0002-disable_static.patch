@@ -1,22 +1,30 @@
+From 9a03658f07d200e61ee5821f5ac5cf5743ed2959 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 21:42:38 +0800
+Subject: [PATCH] Build and install the shared RocksDB library only
+
+Upstream: https://github.com/facebook/rocksdb/tree/v11.14.0
+Status: Refresh of the existing openRuyi shared-library patch.
+
+The distribution links tools and JNI to the shared library. Avoid
+compiling a second copy of the storage engine for the static archive.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1076,10 +1076,9 @@
-   include_directories(${BOOST_INCLUDE_DIR})
-   add_definitions(-DUSE_FOLLY -DFOLLY_NO_CONFIG)
-   list(APPEND THIRDPARTY_LIBS glog)
--endif()
-+ endif()
- 
+@@ -1244,7 +1244,6 @@
+   endif()
+ endif()
+
 -set(ROCKSDB_STATIC_LIB rocksdb${ARTIFACT_SUFFIX})
--set(ROCKSDB_SHARED_LIB rocksdb-shared${ARTIFACT_SUFFIX})
-+ set(ROCKSDB_SHARED_LIB rocksdb-shared${ARTIFACT_SUFFIX})
- 
- 
- if(WIN32)
-@@ -1147,12 +1146,6 @@
+ set(ROCKSDB_SHARED_LIB rocksdb-shared${ARTIFACT_SUFFIX})
+
+
+@@ -1313,12 +1312,6 @@
  set(BUILD_VERSION_CC ${CMAKE_BINARY_DIR}/build_version.cc)
  configure_file(util/build_version.cc.in ${BUILD_VERSION_CC} @ONLY)
- 
+
 -add_library(${ROCKSDB_STATIC_LIB} STATIC ${SOURCES} ${BUILD_VERSION_CC})
 -target_include_directories(${ROCKSDB_STATIC_LIB} PUBLIC
 -  $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>)
@@ -26,32 +34,28 @@
  if(ROCKSDB_BUILD_SHARED)
    add_library(${ROCKSDB_SHARED_LIB} SHARED ${SOURCES} ${BUILD_VERSION_CC})
    target_include_directories(${ROCKSDB_SHARED_LIB} PUBLIC
-@@ -1163,10 +1156,8 @@
-   if(WIN32)
+@@ -1330,8 +1323,6 @@
      set_target_properties(${ROCKSDB_SHARED_LIB} PROPERTIES
        COMPILE_DEFINITIONS "ROCKSDB_DLL;ROCKSDB_LIBRARY_EXPORTS")
--    if(MSVC)
+     if(MSVC)
 -      set_target_properties(${ROCKSDB_STATIC_LIB} PROPERTIES
 -        COMPILE_FLAGS "/Fd${CMAKE_CFG_INTDIR}/${ROCKSDB_STATIC_LIB}.pdb")
--      set_target_properties(${ROCKSDB_SHARED_LIB} PROPERTIES
-+     if(MSVC)
-+       set_target_properties(${ROCKSDB_SHARED_LIB} PROPERTIES
+       set_target_properties(${ROCKSDB_SHARED_LIB} PROPERTIES
          COMPILE_FLAGS "/Fd${CMAKE_CFG_INTDIR}/${ROCKSDB_SHARED_LIB}.pdb")
      endif()
-   else()
-@@ -1180,8 +1171,6 @@
- 
+@@ -1346,8 +1337,6 @@
+
  if(ROCKSDB_BUILD_SHARED AND NOT WIN32)
    set(ROCKSDB_LIB ${ROCKSDB_SHARED_LIB})
 -else()
 -  set(ROCKSDB_LIB ${ROCKSDB_STATIC_LIB})
  endif()
- 
+
  option(WITH_JNI "build with JNI" OFF)
-@@ -1244,17 +1233,9 @@
+@@ -1410,17 +1399,9 @@
      endforeach()
    endforeach()
- 
+
 -  install(DIRECTORY "${PROJECT_SOURCE_DIR}/cmake/modules" COMPONENT devel DESTINATION ${package_config_destination})
 -
 -  install(
@@ -61,9 +65,10 @@
 -    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
 -    INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 -  )
-+   install(DIRECTORY "${PROJECT_SOURCE_DIR}/cmake/modules" COMPONENT devel DESTINATION ${package_config_destination})
- 
+-
 -  if(ROCKSDB_BUILD_SHARED)
++   install(DIRECTORY "${PROJECT_SOURCE_DIR}/cmake/modules" COMPONENT devel DESTINATION ${package_config_destination})
++
 +   if(ROCKSDB_BUILD_SHARED)
      install(
        TARGETS ${ROCKSDB_SHARED_LIB}
