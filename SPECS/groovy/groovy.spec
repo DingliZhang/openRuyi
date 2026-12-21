@@ -66,6 +66,7 @@ BuildRequires:  mvn(org.ow2.asm:asm-analysis)
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
 BuildRequires:  mvn(org.ow2.asm:asm-tree)
 BuildRequires:  mvn(org.ow2.asm:asm-util)
+BuildRequires:  mvn(org.yaml:snakeyaml)
 
 %description
 Apache Groovy is a dynamic programming language for the JVM. The included
@@ -121,6 +122,7 @@ org.ow2.asm:asm-analysis
 org.ow2.asm:asm-commons
 org.ow2.asm:asm-tree
 org.ow2.asm:asm-util
+org.yaml:snakeyaml
 COORDS
 while read dep; do
     case "$dep" in
