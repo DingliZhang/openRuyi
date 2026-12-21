@@ -18,7 +18,6 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=17
-BuildOption(build):  -Dmaven.compiler.proc=full
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -76,6 +75,12 @@ cd amazon-kinesis-client
 # KinesisClientLibraryPackage.java only needs the release version.
 cp -a src/main/java-templates/. src/main/java/
 sed -i 's/${project.version}/%{version}/g' "$(find src/main/java -name KinesisClientLibraryPackage.java)"
+
+# JDK 23 and later require explicit annotation processing.
+%pom_add_plugin :maven-compiler-plugin . '
+  <configuration><annotationProcessors>
+    <annotationProcessor>lombok.launch.AnnotationProcessorHider$AnnotationProcessor</annotationProcessor>
+  </annotationProcessors></configuration>'
 
 %files -f .mfiles
 %doc README.md
