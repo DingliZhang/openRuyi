@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           parsson
-Version:        1.1.7
+Version:        1.1.9
 Release:        %autorelease
 Summary:        Eclipse implementation of Jakarta JSON Processing
 License:        EPL-2.0 OR (GPL-2.0-only WITH Classpath-exception-2.0)
 URL:            https://eclipse-ee4j.github.io/parsson/
 VCS:            git:https://github.com/eclipse-ee4j/parsson.git
-#!RemoteAsset:  sha256:d0193cced41b7adf7a72a64aa1419208696786e8b8313c9b66205f660fc936c7
+#!RemoteAsset:  sha256:8f70ad571ce37a0d1dcddd66c318536da74e96375c2dbee668917f29ea1e8c64
 Source0:        https://codeload.github.com/eclipse-ee4j/parsson/tar.gz/refs/tags/%{version}#/parsson-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
