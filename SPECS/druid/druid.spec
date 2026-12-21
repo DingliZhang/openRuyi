@@ -17,6 +17,7 @@ Source0:        https://codeload.github.com/apache/druid/tar.gz/refs/tags/druid-
 #!RemoteAsset:  sha256:add6bbab0cdcad5ea7aa0fa7b1a46a4016fb04c9ad13a34b7d33baabcd7a1804
 Source1:        https://codeload.github.com/apache/curator/tar.gz/refs/tags/apache-curator-%{exhibitor_version}#/apache-curator-exhibitor-%{exhibitor_version}.tar.gz
 Patch2000:      2000-use-system-libraries.patch
+Patch2001:      2001-druid-calcite-type-defaults.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
