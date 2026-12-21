@@ -4,14 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           elephant-bird-pig
-Version:        4.4
+Version:        4.17
 Release:        %autorelease
 Summary:        Pig loaders and storage adapters for Elephant Bird
 License:        Apache-2.0
 URL:            https://github.com/twitter/elephant-bird
 VCS:            git:https://github.com/twitter/elephant-bird.git
-#!RemoteAsset:  sha256:d469fcd46224622664ec4477da771bb66a565fa8950b74c48ee480b0cc92c0b7
-Source0:        https://codeload.github.com/twitter/elephant-bird/tar.gz/refs/tags/elephant-bird-%{version}#/elephant-bird-%{version}.tar.gz
+# The 4.17 release commit has no matching public tag.
+%global commit  ca329d3d7592001ed2b442c8a3ecd81c4290eab7
+#!RemoteAsset:  sha256:d3d18ce7dae937221a40d897b330a7f4244446b155b4e6de48b7e056912ba7c9
+Source0:        https://codeload.github.com/twitter/elephant-bird/tar.gz/%{commit}#/elephant-bird-%{version}.tar.gz
 # Initialize the deserializer inside the existing Thrift error handler.
 Patch0:         2000-use-thrift-transport-api.patch
 # Use the Pig 0.16 LoadCaster numeric methods.
@@ -55,8 +57,7 @@ functions for Hadoop, Protocol Buffers and Thrift.
 
 %prep
 # Pig depends on the separately built Elephant Bird core through Parquet.
-%autosetup -p1 -n elephant-bird-elephant-bird-%{version}
-rm -rf repo
+%autosetup -p1 -n elephant-bird-%{commit}
 %pom_xpath_set pom:properties/pom:apache.hadoop2.version any
 %pom_xpath_remove pom:build . pig
 %pom_xpath_remove "pom:dependencies/pom:dependency[pom:artifactId='log4j' or pom:artifactId='easymock']" pig
