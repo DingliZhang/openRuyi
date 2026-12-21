@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jnr-constants
-Version:        0.10.4
+Version:        0.11.4
 Release:        %autorelease
 Summary:        Platform constants for the Java Native Runtime
 License:        Apache-2.0 OR LGPL-3.0-or-later
 URL:            https://github.com/jnr/jnr-constants
 VCS:            git:https://github.com/jnr/jnr-constants.git
-#!RemoteAsset:  sha256:607fbef99d16a485a69b52cd6c5e07d0c9dc9f22a3ce0266c12fdfa90a15577a
+#!RemoteAsset:  sha256:62b84b343568044723a3ddbcbf2a88879d595e8192a88283014ffd60c8099c2d
 Source0:        https://codeload.github.com/jnr/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
