@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           sundrio
-Version:        0.200.5
+Version:        0.400.1
 Release:        %autorelease
 Summary:        Java annotation processors and code generators
 License:        Apache-2.0
 URL:            https://github.com/sundrio/sundrio
 VCS:            git:https://github.com/sundrio/sundrio.git
-#!RemoteAsset:  sha256:e524ccc8e8e00b3a2d3593cd4210d2cf3b3533ff89816deee6256f2370178c24
+#!RemoteAsset:  sha256:9f938ec9e63d318451e3c7782f50238224f4baa01a5e20f546197e5166bdd671
 Source0:        https://codeload.github.com/sundrio/sundrio/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -23,7 +23,7 @@ BuildOption(build):  -pl
 BuildOption(build):  :builder-annotations,:transform-annotations,:sundr-codegen-velocity-nodeps
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(javax.validation:validation-api)
+BuildRequires:  mvn(jakarta.validation:jakarta.validation-api:3)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
@@ -39,6 +39,7 @@ annotations, and a template-based generator for fluent interfaces.
 %autosetup
 # The builder's invoker runs the integration-test projects.
 %pom_remove_plugin :maven-invoker-plugin annotations/builder
+%pom_change_dep jakarta.validation:jakarta.validation-api ::3 annotations/builder
 
 # Derive the directive set from the installed Velocity API before relocation.
 directives=org/apache/velocity/runtime/defaults/directive.properties
