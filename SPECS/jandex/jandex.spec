@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jandex
-Version:        3.4.0
+Version:        3.6.1
 Release:        %autorelease
 Summary:        Java class file indexer and Maven plugin
 License:        Apache-2.0
 URL:            https://github.com/smallrye/jandex
 VCS:            git:https://github.com/smallrye/jandex.git
-#!RemoteAsset:  sha256:f6e974dbbc5750436a080283705490c696c3375f56d33ce6896c22254d617df7
+#!RemoteAsset:  sha256:4283978ccc417ff99a628ad514f2a905275abd18a2e93e3f8cb32beebea64ca9
 Source0:        https://codeload.github.com/smallrye/jandex/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
