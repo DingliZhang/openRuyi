@@ -21,7 +21,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
+BuildRequires:  mvn(com.github.jnr:jnr-parent:pom:)
 
 %description
 JNR Constants provides Java access to operating system constants, including
@@ -29,8 +29,6 @@ error numbers, socket options, and file flags.
 
 %prep
 %autosetup -n %{name}-%{name}-%{version}
-%pom_remove_plugin :maven-javadoc-plugin
-%pom_remove_plugin :maven-source-plugin
 
 %files -f .mfiles
 %doc README.md
