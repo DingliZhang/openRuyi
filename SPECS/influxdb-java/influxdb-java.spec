@@ -36,6 +36,7 @@ batch writes, MessagePack responses and annotated object mapping.
 %autosetup -n %{name}-%{name}-%{version}
 # Upstream deployment, style and coverage goals are outside the library build.
 %pom_remove_plugin :maven-checkstyle-plugin
+%pom_remove_plugin :maven-enforcer-plugin
 %pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :maven-release-plugin
 %pom_remove_plugin :maven-javadoc-plugin
