@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           java-uuid-generator
-Version:        3.1.4
+Version:        5.2.0
 Release:        %autorelease
 Summary:        Java library for generating UUIDs
 License:        Apache-2.0
 URL:            https://github.com/cowtowncoder/java-uuid-generator
 VCS:            git:https://github.com/cowtowncoder/java-uuid-generator.git
-#!RemoteAsset:  sha256:d9960599cad555fa1c07136a12cbe89cd3dd7f5c92ae8232038c45336672e5ac
+#!RemoteAsset:  sha256:d96f42b5e2d69144c3abd37680f00d00d0941757ef2e093c2f0d10bd9b8b9a75
 Source0:        https://codeload.github.com/cowtowncoder/java-uuid-generator/tar.gz/refs/tags/java-uuid-generator-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
