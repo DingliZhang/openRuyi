@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-dataformats-text
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson data binding for CSV, Java properties, TOML and YAML
 License:        Apache-2.0 AND BSD-3-Clause AND MIT
 URL:            https://github.com/FasterXML/jackson-dataformats-text
 VCS:            git:https://github.com/FasterXML/jackson-dataformats-text.git
-#!RemoteAsset:  sha256:a6121d63d63be9a36fe6260a2c91fe5e98b1bcbc408b9f0b1698460b8f509311
+#!RemoteAsset:  sha256:b1151f87dac0b078e54505abaae55ec288d2c363f531af2a91cc3a08805b08df
 Source0:        https://codeload.github.com/FasterXML/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -20,6 +20,7 @@ BuildSystem:    maven
 Patch2000:      2000-adapt-toml-skeleton-to-system-jflex.patch
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
@@ -32,11 +33,8 @@ BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
 BuildRequires:  mvn(de.jflex:jflex-maven-plugin)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
-BuildRequires:  mvn(org.assertj:assertj-core)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.jetbrains:annotations)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 BuildRequires:  mvn(org.yaml:snakeyaml)
 
 %description
