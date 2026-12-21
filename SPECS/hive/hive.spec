@@ -43,6 +43,8 @@ Patch3:         2003-pig-use-hive-shim-loader.patch
 Patch4:         2004-support-hbase-3.patch
 Patch5:         2005-hive-calcite-decimal.patch
 Patch6:         2006-hive-calcite-visitors.patch
+# Keep the query and task attributes independent of SDK internals.
+Patch7:         2007-hive-use-public-opentelemetry-attributes.patch
 # Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
 Patch1000:      1000-support-thrift-uuid.patch
 # Backport the Calcite planner fix from HIVE-29641.
