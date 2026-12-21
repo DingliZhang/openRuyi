@@ -57,10 +57,6 @@ rm lib/*.jar
 ln -s "$(xmvn-resolve org.apache.ant:ant)" lib/ant.jar
 ln -s "$(xmvn-resolve net.java.dev.javacc:javacc)" lib/javacc.jar
 ln -s "$(xmvn-resolve net.sf.saxon:Saxon-HE)" lib/saxon9.jar
-# Each Ant XSLT task creates its own class loader.
-ln -s "$(xmvn-resolve org.xmlresolver:xmlresolver)" lib/xmlresolver.jar
-sed -i 's|<filename name="saxon9.jar"/>|<include name="saxon9.jar"/><include name="xmlresolver.jar"/>|' \
-    build.xml build.xsl
 ln -s "$(xmvn-resolve isorelax:isorelax)" lib/isorelax.jar
 ln -s "$(xmvn-resolve xml-resolver:xml-resolver)" lib/resolver.jar
 ln -s "$(xmvn-resolve xerces:xercesImpl)" lib/xercesImpl.jar
@@ -81,7 +77,8 @@ cp -p %{SOURCE1} pom.xml
 %pom_add_dep xalan:xalan '<optional>true</optional>'
 
 %build
-ant ant-jar
+# Both the initial and generated Ant projects run Saxon transformations.
+ant -lib lib/saxon9.jar -lib "$(xmvn-resolve org.xmlresolver:xmlresolver)" ant-jar
 %mvn_artifact pom.xml build/jing.jar
 %mvn_artifact %{SOURCE2} build/trang.jar
 
