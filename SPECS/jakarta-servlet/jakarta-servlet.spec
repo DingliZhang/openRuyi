@@ -22,6 +22,7 @@ BuildOption(build):  api/pom.xml
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
