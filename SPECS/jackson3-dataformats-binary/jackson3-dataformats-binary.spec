@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson3-dataformats-binary
-Version:        3.1.9
+Version:        3.3.1
 Release:        %autorelease
 Summary:        CBOR and Smile support for Jackson 3
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-dataformats-binary
 VCS:            git:https://github.com/FasterXML/jackson-dataformats-binary.git
-#!RemoteAsset:  sha256:1fb2a40927a4da0a0cd7618507d45485eeaffb053dfa8a6bb866b6a1bf3435d1
+#!RemoteAsset:  sha256:0fee4d0874003ea8548d2253bc9c0deca4cbe9a13c9ff4d0f5cf6980304a1ffd
 Source0:        https://codeload.github.com/FasterXML/jackson-dataformats-binary/tar.gz/refs/tags/jackson-dataformats-binary-%{version}#/jackson-dataformats-binary-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
