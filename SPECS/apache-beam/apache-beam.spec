@@ -37,6 +37,7 @@ Source9:        https://maven.aliyun.com/repository/central/org/apache/beam/beam
 Source10:       https://maven.aliyun.com/repository/central/org/apache/beam/beam-sdks-java-harness/%{version}/beam-sdks-java-harness-%{version}.pom
 #!RemoteAsset:  sha256:07ca01cbec7ded1232704b9c1d80f86e726feb4833189d2ec467711033b8151b
 Source11:       https://maven.aliyun.com/repository/central/org/apache/beam/beam-runners-java-fn-execution/%{version}/beam-runners-java-fn-execution-%{version}.pom
+Patch2000:      2000-beam-classgraph6.patch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
@@ -69,7 +70,7 @@ BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
 BuildRequires:  mvn(io.airlift:aircompressor)
-BuildRequires:  mvn(io.github.classgraph:classgraph)
+BuildRequires:  mvn(io.github.classgraph:classgraph) >= 6
 BuildRequires:  mvn(io.grpc:grpc-bom:pom:)
 BuildRequires:  mvn(io.grpc:grpc-inprocess)
 BuildRequires:  mvn(io.grpc:grpc-netty)
@@ -113,7 +114,7 @@ pipelines. This package includes its Java SDK, Avro extension, model classes,
 runner core, transform launcher and portable function execution services.
 
 %prep
-%autosetup -n beam-%{version}
+%autosetup -n beam-%{version} -p1
 
 # Use the release POMs for the Gradle modules and build them together.
 install -pm 0644 %{SOURCE1} vendor/guava-32_1_2-jre/pom.xml
