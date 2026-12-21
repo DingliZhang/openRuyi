@@ -7,14 +7,14 @@
 %bcond bootstrap 1
 
 Name:           xmlbeans
-Version:        5.3.0
+Version:        5.4.1
 Release:        %autorelease
 Summary:        Java bindings and compiler for XML Schema
 License:        Apache-2.0
 URL:            https://xmlbeans.apache.org/
 VCS:            git:https://github.com/apache/poi-xmlbeans.git
-%global tag REL_5_3_0
-#!RemoteAsset:  sha256:48c544312b0a001281f265fe93ac8486f4bc9f0def687dbf3286b26ab3bb1027
+%global tag REL_5_4_1
+#!RemoteAsset:  sha256:0be98a945b1cfe84b0265038c4af4924470248d398e321e14515d2ff7249de1b
 Source0:        https://codeload.github.com/apache/poi-xmlbeans/tar.gz/refs/tags/%{tag}#/%{name}-%{version}.tar.gz
 %if %{with bootstrap}
 # Upstream uses the previous SchemaCompiler to generate its initial bindings.
@@ -23,6 +23,7 @@ Source1:        https://maven.aliyun.com/repository/central/org/apache/xmlbeans/
 %endif
 BuildArch:      noarch
 BuildSystem:    maven
+BuildOption(build):  -f
 
 # Build XPath and XQuery against the distribution Saxon-HE.
 Patch2000:      2000-use-saxon-10-apis.patch
