@@ -45,7 +45,8 @@ find . -name '*.jar' -delete
 %pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" slf4j-api
 %pom_xpath_remove -rf "pom:dependency[pom:scope='test']"
 %pom_remove_plugin -r :maven-javadoc-plugin
-%mvn_compat_version "org.slf4j:*" 2 %{version}
+# The installed Maven toolchain resolves the SLF4J 2.0.17 coordinates.
+%mvn_compat_version "org.slf4j:*" 2 %{version} 2.0.17
 
 %build
 %mvn_build -j -f
