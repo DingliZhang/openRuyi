@@ -6,13 +6,13 @@
 
 
 Name:           oshi
-Version:        6.12.0
+Version:        7.9.0
 Release:        %autorelease
 Summary:        Operating system and hardware information for Java
 License:        MIT
 URL:            https://www.oshi.ooo/
 VCS:            git:https://github.com/oshi/oshi.git
-#!RemoteAsset:  sha256:a5483b8d86efbe5463830c6172d365a5510c0ec6fc067e6f1c64e3b25f18aa89
+#!RemoteAsset:  sha256:0d94b246c07fb7d317e7aaf127ed97412b0ba8e50300c3dead45e3a09e7c40f1
 Source0:        https://codeload.github.com/oshi/%{name}/tar.gz/refs/tags/%{name}-parent-%{version}#/%{name}-parent-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
