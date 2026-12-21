@@ -5,21 +5,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-maven-plugin
-Version:        4.9.5
+Version:        4.10.2
 Release:        %autorelease
 Summary:        Maven plugin for compiling and running Scala applications
 License:        Unlicense
 URL:            https://github.com/davidB/scala-maven-plugin
 VCS:            git:https://github.com/davidB/scala-maven-plugin.git
-#!RemoteAsset:  sha256:a574f46051e94187703bf75d00241a73c6b0672ca531c5d0177a7fc054d4be19
+#!RemoteAsset:  sha256:06eb369fb13cf21f1703b77abba957a22d48e78bfe7af221c01b65190a08e6e5
 Source0:        https://codeload.github.com/davidB/%{name}/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 
 # Use the full scalac build for offline Maven projects.
 Patch0:         2000-compile-all-with-scalac.patch
-# Use the system Maven Reporting and Invoker APIs.
-Patch1:         2001-use-maven-3-apis.patch
 # Preserve Maven classpath order when converting paths to files.
 Patch2:         2002-preserve-maven-classpath-order.patch
 
@@ -59,7 +57,6 @@ rm src/main/java/scala_maven/ScalaCompilerLoader.java
 %pom_remove_dep org.scala-sbt:zinc_2.13
 %pom_xpath_set pom:maven.version.max 4
 %pom_change_dep :plexus-utils org.codehaus.plexus:plexus-utils:any
-%pom_change_dep :maven-reporting-api org.apache.maven.reporting:maven-reporting-api:any
 # The continuous test goal uses Maven Invoker outside the Maven core.
 %pom_change_dep :maven-invoker org.apache.maven.shared:maven-invoker:any:compile
 %pom_remove_plugin :maven-javadoc-plugin
