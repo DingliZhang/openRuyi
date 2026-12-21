@@ -24,18 +24,17 @@ BuildArch:      noarch
 # from bootstrap, and build the release with the distribution Maven stack.
 BuildRequires:  javapackages-bootstrap
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.google.auto.value:auto-value)
+BuildRequires:  mvn(com.google.auto.value:auto-value-annotations)
+BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(commons-io:commons-io)
-BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.ant:ant)
-BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-compat)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
-BuildRequires:  mvn(org.mockito:mockito-core)
 
 # Bootstrap also overrides the maven build system. Keep the regular
 # distribution macros for the entire reactor.
@@ -62,37 +61,39 @@ Generate Java scanners and parsers during the Maven generate-sources phase.
 %prep
 %autosetup -a 1
 find . -name '*.jar' -delete
-# The upstream CUP module normally unpacks a prebuilt generator.
-# Build CUP and its runtime from the same 0.11b revision. Empty productions
-# use SymbolFactory.newSymbol(String, int, Symbol, Object).
-%pom_remove_plugin :maven-install-plugin cup/cup
-%pom_remove_plugin :maven-dependency-plugin cup/cup
-%pom_add_dep 'de.jflex:cup_runtime:${project.version}' cup/cup
-%pom_add_dep org.apache.ant:ant cup/cup
-install -d cup/cup/src/main/java
-cp -a cup-%{cup_commit}/src/java_cup cup/cup/src/main/java/
-rm -r cup/cup_runtime/src/main/java/java_cup/runtime
+# JFlex 1.9 consumes a separately published CUP generator and runtime.
+# Build both from the CUP sources and preserve the distribution coordinates.
+mkdir -p cup/{cup,cup_runtime}/src/main/java/java_cup
+cp -a cup-%{cup_commit}/src/java_cup/. cup/cup/src/main/java/java_cup/
 mv cup/cup/src/main/java/java_cup/runtime cup/cup_runtime/src/main/java/java_cup/
-sed -i 's/+ version_str/+ "v0.11b 20150326 (SVN rev 65)"/' cup/cup/src/main/java/java_cup/version.java
+for part in cup cup_runtime; do
+    cat > "cup/$part/pom.xml" <<EOF
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>de.jflex</groupId>
+    <artifactId>jflex-parent</artifactId>
+    <version>%{version}</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>$part</artifactId>
+  <version>0.11b</version>
+</project>
+EOF
+done
+%pom_xpath_inject pom:modules '<module>cup/cup_runtime</module><module>cup/cup</module>'
+%pom_add_dep de.jflex:cup_runtime:0.11b cup/cup
+%pom_add_dep org.apache.ant:ant cup/cup
+%pom_change_dep -r com.github.vbmacher:java-cup-runtime de.jflex:cup_runtime:0.11b
+%pom_change_dep -r com.github.vbmacher:java-cup de.jflex:cup:0.11b
 
-# Truth would pull in JSON Simple, which uses the JFlex plugin.
-%pom_remove_dep com.google.truth:truth cup-maven-plugin
-# The JDK compiler module supplies the former tools.jar classes.
-%pom_remove_dep sun.jdk:tools testsuite/jflex-testsuite-maven-plugin
+# The benchmarks require JMH. Seed LexScan with the bootstrap generator.
+%pom_disable_module benchmark
 %pom_remove_plugin :jflex-maven-plugin jflex
 %pom_remove_plugin :maven-shade-plugin jflex
 %pom_remove_plugin :maven-enforcer-plugin jflex-maven-plugin
-# Inherit the JUnit version from the parent so Surefire selects JUnit 4.
-%pom_xpath_inject pom:project/pom:dependencies '
-  <dependency>
-    <groupId>junit</groupId>
-    <artifactId>junit</artifactId>
-    <scope>test</scope>
-  </dependency>' jflex-maven-plugin
 %pom_remove_plugin -r :maven-site-plugin
-sed -i '/^%%inputstreamctor/d' jflex/src/main/jflex/LexScan.flex
 
-%mvn_package :cup-parent java-cup
 %mvn_package :cup java-cup
 %mvn_package :cup_runtime java-cup
 %mvn_package ":*-maven-plugin" maven-plugin
@@ -105,7 +106,7 @@ dest=cup/cup/src/main/java/java_cup
 %{_libexecdir}/javapackages-bootstrap/cup -interface -nonterms -destdir "$dest" cup-%{cup_commit}/cup/parser.cup
 %{_libexecdir}/javapackages-bootstrap/jflex -d "$dest" cup-%{cup_commit}/flex/Lexer.jflex
 %{_libexecdir}/javapackages-bootstrap/jflex -d jflex/src/main/java/jflex --skel jflex/src/main/jflex/skeleton.nested jflex/src/main/jflex/LexScan.flex
-%mvn_build -j -f -- -P!error-prone,!format-java,!check-format-java -Djflex.jdk.version=1.8 -Dmaven.compiler.release=8
+%mvn_build -j -f -- -P!error-prone,!format-java -Dmaven.compiler.release=8
 
 %install
 %mvn_install
@@ -114,16 +115,16 @@ dest=cup/cup/src/main/java/java_cup
 
 %files -f .mfiles
 %doc README.md
-%license jflex/COPYRIGHT
+%license jflex/doc/COPYRIGHT
 %{_bindir}/jflex
 
 %files -n java-cup -f .mfiles-java-cup
 %doc cup-%{cup_commit}/manual.html
-%license cup-%{cup_commit}/licence.txt cup/LICENSE
+%license cup-%{cup_commit}/licence.txt
 %{_bindir}/cup
 
 %files maven-plugin -f .mfiles-maven-plugin
-%license jflex/COPYRIGHT
+%license jflex/doc/COPYRIGHT
 
 %changelog
 %autochangelog
