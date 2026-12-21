@@ -52,11 +52,28 @@ mv h2/pom.xml h2/src .
 # These integrations are loaded on demand, as specified by the OSGi manifest.
 %pom_xpath_inject 'pom:project/pom:dependencies/pom:dependency[not(pom:scope)]' '<optional>true</optional>'
 
-# Rebuild the multi-release implementations from their Java sources.
+# Lucene 10 requires Java 21 and exposes records in its search API.
+# Compile only the optional full-text adapter at that release and keep
+# the database engine compatible with the upstream Java 11 baseline.
 rm -r src/java21/precompiled
 %pom_xpath_remove 'pom:resource[starts-with(pom:directory,"src/java")]'
 %pom_add_plugin :maven-compiler-plugin . '
   <executions>
+    <execution>
+      <id>default-compile</id>
+      <configuration>
+        <excludes><exclude>org/h2/fulltext/FullTextLucene.java</exclude></excludes>
+      </configuration>
+    </execution>
+    <execution>
+      <id>compile-lucene</id>
+      <phase>process-classes</phase>
+      <goals><goal>compile</goal></goals>
+      <configuration>
+        <release>21</release>
+        <includes><include>org/h2/fulltext/FullTextLucene.java</include></includes>
+      </configuration>
+    </execution>
     <execution>
       <id>compile-java21</id>
       <phase>process-classes</phase>
