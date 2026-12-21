@@ -19,8 +19,6 @@ Source0:        https://codeload.github.com/jflex-de/jflex/tar.gz/refs/tags/v%{v
 Source1:        https://codeload.github.com/DrMichaelPetter/cup/tar.gz/%{cup_commit}#/cup-%{cup_commit}.tar.gz
 BuildArch:      noarch
 
-# Use JUnit assertions in the CUP plugin tests.
-Patch0:         2000-use-junit-in-cup-plugin-tests.patch
 
 # JFlex and CUP generate one another's parsers. Use only their generators
 # from bootstrap, and build the release with the distribution Maven stack.
@@ -62,7 +60,7 @@ Summary:        Maven plugins for generating scanners and parsers
 Generate Java scanners and parsers during the Maven generate-sources phase.
 
 %prep
-%autosetup -p1 -a 1
+%autosetup -a 1
 find . -name '*.jar' -delete
 # The upstream CUP module normally unpacks a prebuilt generator.
 # Build CUP and its runtime from the same 0.11b revision. Empty productions
