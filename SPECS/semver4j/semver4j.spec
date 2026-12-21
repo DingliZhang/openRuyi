@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           semver4j
-Version:        6.0.0
+Version:        6.2.0
 Release:        %autorelease
 Summary:        Semantic version parser and constraint evaluator for Java
 License:        MIT
 URL:            https://github.com/semver4j/semver4j
 VCS:            git:https://github.com/semver4j/semver4j.git
-#!RemoteAsset:  sha256:21ee8758d5868225b443bc2a2e3bff08bdf392a0d3540bc3ad08ac7775bf3876
+#!RemoteAsset:  sha256:d27a5e8a7e7849b4084bd2fb735e941eb038e6a6df44c0c4c956e2e39304d0eb
 Source0:        https://codeload.github.com/semver4j/semver4j/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
