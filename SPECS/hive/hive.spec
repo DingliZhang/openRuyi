@@ -198,7 +198,6 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-yarn-services-core)
 BuildRequires:  mvn(org.apache.hbase:hbase-client)
 BuildRequires:  mvn(org.apache.hbase:hbase-common)
 BuildRequires:  mvn(org.apache.hbase:hbase-hadoop-compat)
-BuildRequires:  mvn(org.apache.hbase:hbase-hadoop2-compat)
 BuildRequires:  mvn(org.apache.hbase:hbase-mapreduce)
 BuildRequires:  mvn(org.apache.hbase:hbase-server)
 BuildRequires:  mvn(org.apache.hive:hive-storage-api)
@@ -418,6 +417,9 @@ libthrift_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.th
 libfb303_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.thrift:libfb303)')"
 %pom_xpath_set 'pom:properties/pom:hadoop.version' "$hadoop_version" . standalone-metastore
 %pom_xpath_set 'pom:properties/pom:hbase.version' "$hbase_version"
+# HBASE-24169 merged hbase-hadoop2-compat into hbase-hadoop-compat.
+# Both consumers already declare the merged artifact.
+%pom_remove_dep org.apache.hbase:hbase-hadoop2-compat . hbase-handler llap-server
 %pom_xpath_set 'pom:properties/pom:libthrift.version' "$libthrift_version" . standalone-metastore
 %pom_xpath_set 'pom:properties/pom:libfb303.version' "$libfb303_version" . standalone-metastore
 kafka_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.apache.kafka:kafka-clients)')"
