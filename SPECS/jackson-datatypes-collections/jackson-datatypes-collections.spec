@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-datatypes-collections
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson support for Guava collections
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-datatypes-collections
 VCS:            git:https://github.com/FasterXML/jackson-datatypes-collections.git
-#!RemoteAsset:  sha256:ab436cbd650d7b191372f150c9889a366ec75bef62833c489a4f09925c5c27ad
+#!RemoteAsset:  sha256:9dbd1f2cf559444965d1449cd1cdc99aa1e28b1027d32a1331bbf5320a538e67
 Source0:        https://codeload.github.com/FasterXML/jackson-datatypes-collections/tar.gz/refs/tags/jackson-datatypes-collections-%{version}#/jackson-datatypes-collections-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
