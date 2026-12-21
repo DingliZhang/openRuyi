@@ -39,6 +39,8 @@ BuildRequires:  mvn(com.zaxxer:SparseBitSet)
 BuildRequires:  mvn(commons-codec:commons-codec)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(de.rototor.pdfbox:graphics2d)
+BuildRequires:  mvn(jakarta.activation:jakarta.activation-api:2)
+BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(org.apache.ant:ant)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
@@ -128,6 +130,7 @@ java -Xmx2g -cp "$compiler" org.apache.xmlbeans.impl.tool.SchemaCompiler \
 
 modules=$(xmvn-resolve -c com.github.virtuald:curvesapi com.zaxxer:SparseBitSet \
     commons-codec:commons-codec commons-io:commons-io de.rototor.pdfbox:graphics2d \
+    jakarta.activation:jakarta.activation-api:2 jakarta.xml.bind:jakarta.xml.bind-api:4 \
     org.apache.ant:ant org.apache.commons:commons-{collections4,compress,math3} \
     org.apache.logging.log4j:log4j-api org.apache.pdfbox:{fontbox,pdfbox} \
     org.apache.santuario:xmlsec org.apache.xmlbeans:xmlbeans \
