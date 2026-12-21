@@ -87,19 +87,21 @@ sed -i -e '/^import org\.apache\.maven\.shared\.filtering\.ChangeDetection;/d' \
     "$filters"/{ModFilesFiltering,ResourcesFiltering}.java
 
 pushd current
-core=(jetty-{alpn,annotations,client,compression,ee,http,io,jmx,jndi,plus,security,server,session,util,util-ajax,websocket,xml})
+core=(jetty-{alpn,annotations,bom,client,compression,ee,http,io,jmx,jndi,plus,security,server,session,util,util-ajax,websocket,xml})
 ee8=(jetty-ee8-{nested,security,servlet,webapp})
+ee10=(jetty-ee10-{annotations,bom,plus,proxy,servlet,servlets,webapp})
 ee11=(jetty-ee11-{annotations,plus,servlet,webapp,websocket})
 ws=(jetty-websocket-core-{client,common,server} jetty-websocket-jetty-{api,client,common,server})
 ee11ws=(jetty-ee11-websocket-{jetty-server,servlet})
-%pom_xpath_remove "pom:project/pom:modules/pom:module[.!='jetty-core' and .!='jetty-ee8' and .!='jetty-ee11']"
+%pom_xpath_remove "pom:project/pom:modules/pom:module[.!='jetty-core' and .!='jetty-ee8' and .!='jetty-ee10' and .!='jetty-ee11']"
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${core[*]} ',concat(' ',.,' ')))]" jetty-core
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${ee8[*]} ',concat(' ',.,' ')))]" jetty-ee8
+%pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${ee10[*]} ',concat(' ',.,' ')))]" jetty-ee10
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${ee11[*]} ',concat(' ',.,' ')))]" jetty-ee11
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${ws[*]} ',concat(' ',.,' ')))]" jetty-core/jetty-websocket
 %pom_xpath_remove "pom:project/pom:modules/pom:module[not(contains(' ${ee11ws[*]} ',concat(' ',.,' ')))]" jetty-ee11/jetty-ee11-websocket
 %pom_xpath_remove "pom:modules/pom:module[.!='jetty-alpn-client']" jetty-core/jetty-alpn
-%pom_xpath_remove "pom:modules/pom:module[.!='jetty-compression-common' and .!='jetty-compression-gzip']" jetty-core/jetty-compression
+%pom_xpath_remove "pom:modules/pom:module[.!='jetty-compression-common' and .!='jetty-compression-gzip' and .!='jetty-compression-server']" jetty-core/jetty-compression
 %pom_disable_module jetty-ee-test-resources jetty-core/jetty-ee
 %pom_xpath_remove pom:build/pom:extensions
 
@@ -112,14 +114,15 @@ ee11ws=(jetty-ee11-websocket-{jetty-server,servlet})
 
 # Resolve the EE APIs directly. The default Servlet API package is still
 # for Servlet 5, while Tomcat 11 exports the Jakarta Servlet 6.1 module.
-%pom_remove_dep jakarta.platform:jakarta.jakartaee-bom jetty-ee8 jetty-ee11
-%pom_change_dep -r jakarta.servlet:jakarta.servlet-api org.apache.tomcat:tomcat-servlet-api:any jetty-ee11
-%pom_change_dep jakarta.annotation:jakarta.annotation-api ::3 jetty-ee11/jetty-ee11-annotations
-%pom_change_dep jakarta.transaction:jakarta.transaction-api ::2 jetty-ee11/jetty-ee11-plus
-for dep in jakarta.el:jakarta.el-api jakarta.enterprise:jakarta.enterprise.cdi-api \
+%pom_remove_dep jakarta.platform:jakarta.jakartaee-bom jetty-ee8 jetty-ee10 jetty-ee11
+%pom_change_dep -r jakarta.servlet:jakarta.servlet-api org.apache.tomcat:tomcat-servlet-api:any jetty-ee10 jetty-ee11
+%pom_change_dep jakarta.annotation:jakarta.annotation-api ::3 jetty-ee10/jetty-ee10-annotations jetty-ee11/jetty-ee11-annotations
+%pom_change_dep jakarta.transaction:jakarta.transaction-api ::2 jetty-ee10/jetty-ee10-plus jetty-ee11/jetty-ee11-plus
+%pom_change_dep jakarta.el:jakarta.el-api ::any jetty-ee11/jetty-ee11-plus
+for dep in jakarta.enterprise:jakarta.enterprise.cdi-api \
            jakarta.enterprise:jakarta.enterprise.lang-model jakarta.inject:jakarta.inject-api \
            jakarta.interceptor:jakarta.interceptor-api; do
-    %pom_change_dep "$dep" ::any jetty-ee11/jetty-ee11-plus
+    %pom_change_dep "$dep" ::any jetty-ee10/jetty-ee10-plus jetty-ee11/jetty-ee11-plus
 done
 
 %pom_remove_plugin :maven-enforcer-plugin
@@ -142,10 +145,10 @@ done
 timestamp=$(stat -c %%Y VERSION.txt)000
 %pom_xpath_inject pom:project/pom:properties "<buildNumber>dce2fbc10abcc2da9f2bbbe3cebbc319102b21a8</buildNumber><timestamp>$timestamp</timestamp>"
 %pom_remove_plugin :maven-remote-resources-plugin
-for dir in "${core[@]/#/jetty-core/}" "${ee8[@]/#/jetty-ee8/}" "${ee11[@]/#/jetty-ee11/}" \
+for dir in "${core[@]/#/jetty-core/}" "${ee8[@]/#/jetty-ee8/}" "${ee10[@]/#/jetty-ee10/}" "${ee11[@]/#/jetty-ee11/}" \
            "${ws[@]/#/jetty-core/jetty-websocket/}" "${ee11ws[@]/#/jetty-ee11/jetty-ee11-websocket/}" \
            jetty-core/jetty-alpn/jetty-alpn-client jetty-core/jetty-ee/jetty-ee-webapp \
-           jetty-core/jetty-compression/jetty-compression-{common,gzip}; do
+           jetty-core/jetty-compression/jetty-compression-{common,gzip,server}; do
     mkdir -p "$dir/src/main/resources/META-INF"
     cp -p LICENSE NOTICE.txt "$dir/src/main/resources/META-INF/"
 done
