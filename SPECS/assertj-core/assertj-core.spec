@@ -42,6 +42,7 @@ includes the core and Guava modules and the release BOM and parent POMs.
 # The separate integration reactor requires external OSGi and test tooling.
 %pom_disable_module assertj-tests
 %pom_remove_plugin -r :maven-enforcer-plugin
+%pom_remove_plugin -r :spotless-maven-plugin
 %pom_remove_plugin -r :maven-javadoc-plugin
 %pom_remove_plugin -r :central-publishing-maven-plugin
 %pom_remove_plugin -r :license-maven-plugin
