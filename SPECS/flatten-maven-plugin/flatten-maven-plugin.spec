@@ -44,17 +44,11 @@ before publishing Maven project models for use by other builds.
 
 %prep
 %autosetup
-%pom_remove_plugin :maven-checkstyle-plugin
-%pom_remove_plugin :spotless-maven-plugin
 # Disable the parent POM release policy and source formatter.
 %pom_add_plugin org.apache.maven.plugins:maven-enforcer-plugin . \
     '<executions><execution><id>mojo-enforcer-rules</id><phase>none</phase></execution></executions>'
 %pom_add_plugin com.diffplug.spotless:spotless-maven-plugin . \
     '<executions><execution><id>spotless-check</id><phase>none</phase></execution></executions>'
-# Use the index goals managed by the parent for both source sets.
-%pom_xpath_remove 'pom:plugin[pom:artifactId="maven-compiler-plugin"]/pom:dependencies'
-%pom_add_plugin org.eclipse.sisu:sisu-maven-plugin
-
 %files -f .mfiles
 %doc README.md
 %license LICENSE.txt
