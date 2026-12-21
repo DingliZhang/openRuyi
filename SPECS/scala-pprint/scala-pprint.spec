@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-pprint
-Version:        0.9.0
+Version:        0.9.6
 Release:        %autorelease
 Summary:        Pretty printer for Scala values and types
 License:        MIT
 URL:            https://github.com/com-lihaoyi/PPrint
 VCS:            git:https://github.com/com-lihaoyi/PPrint.git
-#!RemoteAsset:  sha256:484c6ed7f88b2a8dbb5f92d526b96024050161e09a6dde9b5bd76c428c39dd85
+#!RemoteAsset:  sha256:8ee7c9a4ed1ad07b5e5250f83be2aa924fb8f17a5685176be07515d2c6f05d7f
 Source0:        https://codeload.github.com/com-lihaoyi/PPrint/tar.gz/refs/tags/%{version}#/scala-pprint-%{version}.tar.gz
-#!RemoteAsset:  sha256:f0c12ee363d6d75bb8d8faa379d93679b4f0c6d61cc96b4fca4c4cdf23b98ac4
+#!RemoteAsset:  sha256:7dacaaa636a47f471e87c0ac7fe8ddd67f04b56ef373175f9303fdb8242b348f
 Source1:        https://maven.aliyun.com/repository/central/com/lihaoyi/pprint_2.13/%{version}/pprint_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
