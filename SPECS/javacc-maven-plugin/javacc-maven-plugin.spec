@@ -5,20 +5,21 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           javacc-maven-plugin
-Version:        3.2.0
+Version:        3.3.1
 Release:        %autorelease
 Summary:        Maven plugin for processing JavaCC grammars
 License:        Apache-2.0
 URL:            https://www.mojohaus.org/javacc-maven-plugin/
 VCS:            git:https://github.com/mojohaus/%{name}.git
-#!RemoteAsset:  sha256:6b7632943f6f1936f06e5f6e53dda652de0932a19d8f1ddc27135788d9736145
-Source0:        https://codeload.github.com/mojohaus/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:71b2d54f6c2cbd3cd5d9f57d51225e5219e588c5bdc4b2d03845b194193bf6d7
+Source0:        https://codeload.github.com/mojohaus/javacc-maven-plugin/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
 BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
@@ -47,7 +48,7 @@ the JTB goals must supply edu.ucla.cs.compilers:jtb as a plugin
 dependency.
 
 %prep
-%autosetup -n %{name}-%{name}-%{version}
+%autosetup -n javacc-maven-plugin-%{version}
 install -pm 0644 %{SOURCE1} LICENSE
 # The two JTB goals locate the external tool through the plugin class
 # loader. Leave the choice of JTB to projects using those goals.
