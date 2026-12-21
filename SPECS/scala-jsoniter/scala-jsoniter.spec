@@ -21,6 +21,8 @@ BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -37,6 +39,7 @@ includes the common runtime and the macros that derive codecs for Scala types.
 %autosetup -n jsoniter-scala-%{version}
 mkdir -p core-jvm/src/main/scala
 cp -p %{SOURCE1} core-jvm/pom.xml
+cp -a jsoniter-scala-core/jvm/src/main/java core-jvm/src/main/
 mkdir -p macros-jvm/src/main/scala
 cp -p %{SOURCE2} macros-jvm/pom.xml
 cp -a jsoniter-scala-core/shared/src/main/scala/. core-jvm/src/main/scala/
