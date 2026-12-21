@@ -8,13 +8,13 @@
 %bcond bootstrap 1
 
 Name:           plexus-utils
-Version:        4.0.2
+Version:        4.3.0
 Release:        %autorelease
 Summary:        Version 4 utility classes for Plexus
 License:        Apache-1.1 AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-openRuyi-Public-Domain
 URL:            https://codehaus-plexus.github.io/plexus-utils/
 VCS:            git:https://github.com/codehaus-plexus/plexus-utils.git
-#!RemoteAsset:  sha256:30cd3fce310a8315db126485a5284770a6c39fa20a2e7eacdab776dc89286dde
+#!RemoteAsset:  sha256:a5bd07400c5cdf1a057581af86fa3577748e4d850e52343b2b4c42773610b239
 Source0:        https://github.com/codehaus-plexus/plexus-utils/archive/refs/tags/plexus-utils-%{version}.tar.gz
 BuildArch:      noarch
 
@@ -30,7 +30,7 @@ The Plexus Utils 4 API used by newer Maven plugins.
 
 %prep
 %autosetup -n plexus-utils-plexus-utils-%{version}
-%mvn_compat_version : %{version} 4.0.1
+%mvn_compat_version : %{version} 4.0.2 4.0.1
 
 %build
 %mvn_build -j -f
