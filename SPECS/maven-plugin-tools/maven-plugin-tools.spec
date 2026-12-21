@@ -96,6 +96,7 @@ for module in "$generators" maven-plugin-tools-api maven-plugin-tools-java maven
     %pom_remove_plugin -f org.apache.rat:apache-rat-plugin "$module"
     %pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin "$module" \
         "<configuration>
+          <proc>full</proc>
           <annotationProcessors><annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor></annotationProcessors>
           <compilerArgs><arg>-processorpath</arg><arg>$processor_path</arg></compilerArgs>
         </configuration>"
@@ -114,6 +115,8 @@ done
 sed -i 's/\r$//' README.md
 
 %build -a
+index=maven-plugin-tools-annotations/target/classes/META-INF/sisu/javax.inject.Named
+grep -Fq org.apache.maven.tools.plugin.extractor.annotations.JavaAnnotationsMojoDescriptorExtractor "$index"
 modules=maven-plugin-annotations/target/classes
 for module in maven-plugin-tools-api maven-plugin-tools-annotations maven-plugin-tools-java maven-plugin-tools-generators maven-plugin-plugin; do
     modules="$modules:$module/target/classes"
