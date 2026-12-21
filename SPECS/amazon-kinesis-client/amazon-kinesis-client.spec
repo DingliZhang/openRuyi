@@ -27,7 +27,7 @@ BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
-BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-api) >= 1.60.1
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-bom:pom:)
 BuildRequires:  mvn(io.reactivex.rxjava3:rxjava)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
