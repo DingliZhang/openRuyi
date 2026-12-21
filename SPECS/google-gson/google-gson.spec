@@ -63,7 +63,6 @@ sed 's/${project.version}/%{version}/g' gson/src/main/java-templates/com/google/
 %pom_remove_plugin :moditect-maven-plugin gson
 
 # EnumWithObfuscatedTest requires ProGuard to rewrite its compiled fixture.
-%pom_remove_plugin :copy-rename-maven-plugin gson
 %pom_remove_plugin :proguard-maven-plugin gson
 %pom_xpath_remove 'pom:execution[pom:id="post-obfuscate-class"]' gson
 %if %{with bootstrap}
