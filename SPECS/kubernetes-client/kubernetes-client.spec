@@ -19,7 +19,7 @@ BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -am
 BuildOption(build):  -pl
-BuildOption(build):  :kubernetes-client,:kubernetes-httpclient-okhttp,:kubernetes-httpclient-jdk,:kubernetes-model-kustomize
+BuildOption(build):  :kubernetes-client,:kubernetes-httpclient-okhttp,:kubernetes-httpclient-jdk,:kubernetes-model-kustomize,:volcano-client
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
@@ -52,7 +52,7 @@ BuildRequires:  mvn(org.snakeyaml:snakeyaml-engine)
 
 %description
 Fabric8 provides a Java API for Kubernetes resources, a generated object
-model, and HTTP clients using the JDK, OkHttp and Vert.x transports.
+model, the Volcano scheduling extension, and HTTP clients using the JDK, OkHttp and Vert.x transports.
 
 %prep
 %autosetup
