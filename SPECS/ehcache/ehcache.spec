@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ehcache
-Version:        3.11.1
+Version:        3.12.0
 Release:        %autorelease
 Summary:        Java caching library with JCache support
 License:        Apache-2.0
 URL:            https://github.com/ehcache/ehcache3
 VCS:            git:https://github.com/ehcache/ehcache3.git
-#!RemoteAsset:  sha256:c535af58cfa7341880637dba2f5ff38eb6ace605572f7e4ab6ed342cd75dd40c
+#!RemoteAsset:  sha256:3e67a254d0cfc03498adddcf79aab38360f65babea7b77c0b808ef0920a0e847
 Source0:        https://codeload.github.com/ehcache/ehcache3/tar.gz/refs/tags/v%{version}#/ehcache3-v%{version}.tar.gz
-#!RemoteAsset:  sha256:d8f9dc5ec3c47c23b57f1efed0e924e5144b5c02e78ce09ab04039e50cbb1a64
+#!RemoteAsset:  sha256:23b5e73205cec4308b83814aeccd360b0e32a504e97c1e06a165b120cbf977c7
 Source1:        https://maven.aliyun.com/repository/central/org/ehcache/ehcache/%{version}/ehcache-%{version}.pom
 #!RemoteAsset:  sha256:528edc243037a2f310cda1d5051512e97f061467a987a72346f4d197a8d570f4
 Source2:        https://codeload.github.com/Terracotta-OSS/statistics/tar.gz/refs/tags/v2.1.3#/statistics-v2.1.3.tar.gz
