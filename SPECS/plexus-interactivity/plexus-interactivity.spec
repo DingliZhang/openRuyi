@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           plexus-interactivity
-Version:        1.3
+Version:        1.6.1
 Release:        %autorelease
 Summary:        Interactive prompts for Plexus applications
 License:        MIT
 URL:            https://github.com/codehaus-plexus/plexus-interactivity
 VCS:            git:https://github.com/codehaus-plexus/plexus-interactivity.git
-#!RemoteAsset:  sha256:20451c05c96785fbf9a864679b293c194a0d5ccc51d4abcd30354ab89f065d23
+#!RemoteAsset:  sha256:d3d3651dd358c243ac7a465a62e48c7f097f5c51347dee3ada75ec3fe28cf294
 Source0:        https://codeload.github.com/codehaus-plexus/plexus-interactivity/tar.gz/refs/tags/plexus-interactivity-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -20,7 +20,7 @@ BuildOption(build):  -f
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.inject:guice)
 BuildRequires:  mvn(javax.inject:javax.inject)
-BuildRequires:  mvn(org.codehaus.plexus:plexus:pom:16)
+BuildRequires:  mvn(org.codehaus.plexus:plexus:pom:)
 BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
 BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
 BuildRequires:  mvn(org.jline:jline-reader)
