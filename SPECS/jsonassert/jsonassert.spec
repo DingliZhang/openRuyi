@@ -35,6 +35,7 @@ customizable handling of extra fields, ordering and value comparisons.
 %pom_change_dep com.vaadin.external.google:android-json org.json:json:any
 # SCM access is needed only when publishing an upstream release.
 %pom_xpath_remove pom:build/pom:extensions
+%pom_remove_plugin :nexus-staging-maven-plugin
 
 %files -f .mfiles
 %doc README.md
