@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-coursier-dependency
-Version:        0.3.2
+Version:        0.3.4
 Release:        %autorelease
 Summary:        Dependency coordinates and parser for Scala
 License:        Apache-2.0
 URL:            https://github.com/coursier/dependency
 VCS:            git:https://github.com/coursier/dependency.git
-#!RemoteAsset:  sha256:83f8a7a5d91ded921afc396850135e4ff405e6e83bd8ae23642c1d3da636fb6c
+#!RemoteAsset:  sha256:223875db824881e10540cd6c4d2bfc268359924389519b2b223da6a3d62e9b53
 Source0:        https://codeload.github.com/coursier/dependency/tar.gz/refs/tags/v%{version}#/scala-coursier-dependency-%{version}.tar.gz
-#!RemoteAsset:  sha256:482b1fc05ddebb9b2ea79888144785b6f912aafe6afbfda1e7dcdb0c0608ed8b
+#!RemoteAsset:  sha256:cc185e20f7c991e83faa1222927339db8c2212749d6ecd8183fb409e2d0f5173
 Source1:        https://maven.aliyun.com/repository/central/io/get-coursier/dependency_2.13/%{version}/dependency_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
