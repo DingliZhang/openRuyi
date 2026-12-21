@@ -8,13 +8,13 @@
 %global debug_package %{nil}
 
 Name:           netty-tcnative
-Version:        2.0.86.Final
+Version:        2.0.87.Final
 Release:        %autorelease
 Summary:        Native TLS transport for Netty using the system OpenSSL
 License:        Apache-2.0
 URL:            https://netty.io/wiki/forked-tomcat-native.html
 VCS:            git:https://github.com/netty/netty-tcnative.git
-#!RemoteAsset:  sha256:158335fcfa869a53f253863d7f93a17dd6cc4ab9a8ac830cd6d43b6da63f39c3
+#!RemoteAsset:  sha256:db4f47dab79f26771f01dc4fba827459e3554670bb9f3a21ec1c4cc25dcb5d2f
 Source0:        https://codeload.github.com/netty/netty-tcnative/tar.gz/refs/tags/netty-tcnative-parent-%{version}#/netty-tcnative-netty-tcnative-parent-%{version}.tar.gz
 BuildSystem:    maven
 BuildOption(build):  -j
