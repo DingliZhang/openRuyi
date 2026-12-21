@@ -97,6 +97,7 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-xml:12)
 # Remove unused class initialization wrappers for JDK 25.
 2003-drop-unused-unsafe-initialization-methods.patch
 2004-rebase-byte-input-on-protobuf-37.patch
+2005-decode-packed-fields-from-byte-input.patch
 
 %description
 Apache HBase uses these relocated libraries to isolate their classes from
@@ -147,6 +148,9 @@ for module in hbase-shaded-protobuf hbase-shaded-thrift; do
         patch -d "$module" -p1 < "$change"
     done
 done
+
+# ByteInputDecoder is introduced by the HBase patches above.
+%patch -P 2 -p1
 
 # Use the installed JDK and skip upstream release validation and formatting.
 %pom_remove_plugin :maven-enforcer-plugin
