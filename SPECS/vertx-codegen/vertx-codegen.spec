@@ -48,6 +48,8 @@ data object converters and metadata for Vert.x APIs.
 %pom_xpath_remove "pom:descriptor[not(contains(.,'/processor.xml'))]" vertx-codegen-processor
 %mvn_package :vertx-codegen-processor:jar:processor: __default
 %mvn_package :vertx-codegen:jar:processor: __default
+# The default classifier path collides with the vertx-codegen-processor artifact.
+%mvn_file :vertx-codegen:jar:processor: %{name}/vertx-codegen-apt
 
 %files -f .mfiles
 %doc README.md
