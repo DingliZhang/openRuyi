@@ -74,6 +74,7 @@ BuildRequires:  mvn(org.apache.maven:maven-repository-metadata)
 BuildRequires:  mvn(org.apache.maven:maven-settings)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-component-annotations)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
+BuildRequires:  mvn(org.eclipse.jdt:org.eclipse.jdt.annotation)
 BuildRequires:  mvn(org.osgi:org.osgi.dto)
 BuildRequires:  mvn(org.osgi:org.osgi.framework)
 BuildRequires:  mvn(org.osgi:org.osgi.namespace.contract)
@@ -236,6 +237,7 @@ cp -p felix-upstream/org.apache.felix.resolver-2.0.4/LICENSE felix-upstream/FELI
 cp -p felix-upstream/org.apache.felix.resolver-2.0.4/NOTICE felix-upstream/FELIX-NOTICE
 
 # Compile the inlined Libg constants and the released Bndlib annotations.
+%pom_add_dep org.eclipse.jdt:org.eclipse.jdt.annotation::provided %{libg} %{bndlib}
 for module in %{bndlib} %{repository} %{resolver} %{mavenlib}; do
     %pom_add_dep biz.aQute.bnd:%{libg}:%{version}:provided "$module"
 done
