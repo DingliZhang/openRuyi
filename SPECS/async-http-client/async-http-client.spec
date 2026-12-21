@@ -20,17 +20,24 @@ BuildOption(build):  -f
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.sun.activation:jakarta.activation)
-BuildRequires:  mvn(com.typesafe.netty:netty-reactive-streams)
+BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
+BuildRequires:  mvn(com.github.luben:zstd-jni)
 BuildRequires:  mvn(io.netty:netty-buffer)
+BuildRequires:  mvn(io.netty:netty-codec-base)
+BuildRequires:  mvn(io.netty:netty-codec-compression)
 BuildRequires:  mvn(io.netty:netty-codec-http)
+BuildRequires:  mvn(io.netty:netty-codec-http2)
 BuildRequires:  mvn(io.netty:netty-codec-socks)
+BuildRequires:  mvn(io.netty:netty-common)
 BuildRequires:  mvn(io.netty:netty-handler)
 BuildRequires:  mvn(io.netty:netty-handler-proxy)
+BuildRequires:  mvn(io.netty:netty-resolver-dns)
+BuildRequires:  mvn(io.netty:netty-transport)
 BuildRequires:  mvn(io.netty:netty-transport-classes-epoll)
+BuildRequires:  mvn(io.netty:netty-transport-classes-io_uring)
 BuildRequires:  mvn(io.netty:netty-transport-classes-kqueue)
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.reactivestreams:reactive-streams)
+BuildRequires:  mvn(org.jetbrains:annotations)
+BuildRequires:  mvn(org.junit:junit-bom:pom:)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
@@ -40,29 +47,23 @@ request and response bodies.
 
 %prep
 %autosetup -n async-http-client-async-http-client-project-%{version}
-%pom_disable_module extras
-%pom_xpath_remove pom:build/pom:extensions
-%pom_disable_module example
-%pom_xpath_remove "pom:dependencies/pom:dependency[pom:scope='test']" . client
-%pom_xpath_remove "pom:execution[pom:goals/pom:goal='test-jar']" client
-%pom_remove_plugin :maven-enforcer-plugin
-%pom_remove_plugin :maven-surefire-plugin
-%pom_remove_plugin :maven-release-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
-%pom_remove_plugin :nexus-staging-maven-plugin
+%pom_remove_plugin :maven-release-plugin
 %pom_remove_plugin :maven-gpg-plugin
-%pom_remove_plugin :flatten-maven-plugin bom
-
-# The Netty Java transport APIs are separate from the platform-specific
-# native libraries. The distribution Netty package supplies Linux epoll.
-%pom_xpath_remove "pom:dependency[pom:classifier]/pom:classifier" . client
-%pom_xpath_set "pom:dependency/pom:artifactId[.='netty-transport-native-epoll']" netty-transport-classes-epoll . client
-%pom_xpath_set "pom:dependency/pom:artifactId[.='netty-transport-native-kqueue']" netty-transport-classes-kqueue . client
+%pom_remove_plugin :jacoco-maven-plugin
+%pom_remove_plugin :revapi-maven-plugin
+# Netty and Brotli4j supply their native libraries for the build architecture.
+%pom_xpath_remove "pom:dependency[pom:groupId='com.aayushatharva.brotli4j' and starts-with(pom:artifactId,'native-')]"
+for transport in epoll kqueue io_uring; do
+    %pom_xpath_remove "pom:dependency[pom:artifactId='netty-transport-native-$transport']"
+    %pom_add_dep "io.netty:netty-transport-classes-$transport"
+done
 
 %files -f .mfiles
 %doc README.md
-%license LICENSE.txt
+%license LICENSE LICENSES/
 
 %changelog
 %autochangelog
