@@ -24,7 +24,6 @@ BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-core)
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-module-xhtml5)
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-api)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-api)
 BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-util)
@@ -64,6 +63,9 @@ decoration, localization, navigation, skins and publication settings.
 
 %prep
 %autosetup
+# The release-only dependency audit inherits extra-enforcer-rules from
+# maven-parent. Keep the renderer POM's Velocity exclusions in place.
+%pom_remove_plugin :maven-enforcer-plugin doxia-site-renderer
 %mvn_package :doxia-site-renderer renderer
 %mvn_file :doxia-site-renderer doxia-site-renderer/doxia-site-renderer
 %mvn_package :doxia-integration-tools integration
