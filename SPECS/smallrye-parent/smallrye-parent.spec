@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           smallrye-parent
-Version:        47
+Version:        54
 Release:        %autorelease
 Summary:        SmallRye Maven build and dependency management parents
 License:        Apache-2.0
 URL:            https://github.com/smallrye/smallrye-parent
 VCS:            git:https://github.com/smallrye/smallrye-parent.git
-#!RemoteAsset:  sha256:dd36858f2b875966b9a696e87c37bba8d4c19d3a78b9b6ebf6193d91849abcbf
+#!RemoteAsset:  sha256:bea4f21266b1597f7c10268b18186344ae7322ded1d7c5f8d35355efcdf3ecdd
 Source0:        https://codeload.github.com/smallrye/smallrye-parent/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
