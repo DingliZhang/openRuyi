@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           rome
-Version:        1.19.0
+Version:        2.1.2
 Release:        %autorelease
 Summary:        Java library for reading and writing RSS and Atom feeds
 License:        Apache-2.0
 URL:            https://github.com/rometools/rome
 VCS:            git:https://github.com/rometools/rome.git
-#!RemoteAsset:  sha256:66ae247da136c9242b32828bc07f08c6b6cb708e300f992d11b7aa23ed85f35e
+#!RemoteAsset:  sha256:4442777488d43edf00ff2a592eafcabad3277430754bb4dc3e927d1d758854c2
 Source0:        https://codeload.github.com/rometools/rome/tar.gz/refs/tags/%{version}#/rome-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
