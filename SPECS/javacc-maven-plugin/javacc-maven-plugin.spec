@@ -55,7 +55,9 @@ install -pm 0644 %{SOURCE1} LICENSE
 %pom_remove_dep edu.ucla.cs.compilers:jtb
 # The Invoker suite builds separate projects in a private repository.
 %pom_remove_plugin :maven-invoker-plugin
-# Keep the parent formatter out of the packaging build.
+# Keep the parent release checks and formatter out of the packaging build.
+%pom_add_plugin :maven-enforcer-plugin . '
+  <executions><execution><id>mojo-enforcer-rules</id><phase>none</phase></execution></executions>'
 %pom_add_plugin com.diffplug.spotless:spotless-maven-plugin . '
   <executions><execution><id>spotless-check</id><phase>none</phase></execution></executions>'
 
