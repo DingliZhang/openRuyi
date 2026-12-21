@@ -8,13 +8,13 @@
 %global debug_package %{nil}
 
 Name:           jffi
-Version:        1.3.13
+Version:        1.4.7
 Release:        %autorelease
 Summary:        Java Foreign Function Interface
 License:        Apache-2.0 OR LGPL-3.0-or-later
 URL:            https://github.com/jnr/jffi
 VCS:            git:https://github.com/jnr/jffi.git
-#!RemoteAsset:  sha256:299a1656b7ca35593623160f5bca988ea773c49480eb33d495256f46ccfc655d
+#!RemoteAsset:  sha256:be9b8369acac1baa1b08872ecfd64c7d8fe00206ad65bca830881edbb3293e52
 Source0:        https://codeload.github.com/jnr/jffi/tar.gz/refs/tags/jffi-%{version}#/jffi-%{version}-source.tar.gz
 BuildSystem:    maven
 BuildOption(build):  -j
