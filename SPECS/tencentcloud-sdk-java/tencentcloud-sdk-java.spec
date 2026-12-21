@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           tencentcloud-sdk-java
-Version:        3.2.76
+Version:        3.2.77
 Release:        %autorelease
 Summary:        Tencent Cloud Java client and Key Management Service
 License:        Apache-2.0
 URL:            https://github.com/tencentcloud/tencentcloud-sdk-java
 VCS:            git:https://github.com/tencentcloud/tencentcloud-sdk-java.git
-#!RemoteAsset:  sha256:b08857c056d675f5107a148fcf55ca5795ee7f1716467b87c80d687d8a05489c
+#!RemoteAsset:  sha256:feded9a01f6abd6004acd8274582db9713ef262fba1558c8f8024a0d63cc78ca
 Source0:        https://codeload.github.com/tencentcloud/tencentcloud-sdk-java/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:8ecf9b8ca7e31809c4dc2cc8510b736b0b5122a7155457ef3872eb70df434dcd
+#!RemoteAsset:  sha256:808894ab67665fc93c4f47de656721c3090a43efb138432ca078a9cab6a93886
 Source1:        https://maven.aliyun.com/repository/central/com/tencentcloudapi/tencentcloud-sdk-java-common/%{version}/tencentcloud-sdk-java-common-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
