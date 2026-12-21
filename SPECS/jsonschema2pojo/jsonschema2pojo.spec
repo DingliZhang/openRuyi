@@ -59,6 +59,9 @@ for integrating source generation into a build.
 
 %pom_xpath_remove "pom:modules/pom:module[not(.='jsonschema2pojo-core' or .='jsonschema2pojo-maven-plugin')]"
 %pom_remove_plugin :central-publishing-maven-plugin
+# The core POM inherits test scope for slf4j-simple from the parent.
+# Drop the reference before pruning the managed test dependencies below.
+%pom_remove_dep org.slf4j:slf4j-simple jsonschema2pojo-core
 # Only the plugin tests import JUnit and Hamcrest.
 %pom_xpath_inject "pom:dependency[pom:artifactId='junit-jupiter' or pom:artifactId='hamcrest']" '<scope>test</scope>' jsonschema2pojo-maven-plugin
 # Keep the two Jackson imports used by the generator. The remaining BOMs
