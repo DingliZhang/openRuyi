@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond bootstrap 1
-%global kotlin_version 2.3.0
+%global kotlin_version 2.5.0
 
 Name:           kotlinx-atomicfu
 Version:        0.33.0
@@ -18,7 +18,7 @@ VCS:            git:https://github.com/Kotlin/kotlinx-atomicfu.git
 Source0:        https://codeload.github.com/Kotlin/kotlinx-atomicfu/tar.gz/refs/tags/%{version}#/kotlinx-atomicfu-%{version}.tar.gz
 %if %{with bootstrap}
 # Keep the bootstrap compiler private to the build directory.
-#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+#!RemoteAsset:  sha256:eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
 Source1:        https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
 %endif
 #!RemoteAsset:  sha256:e26bdab490e39be3798b41db0cf5f2e410b7561d01c7d8774d956db9d4fc91dc
