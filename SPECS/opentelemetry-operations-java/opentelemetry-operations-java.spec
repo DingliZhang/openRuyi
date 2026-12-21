@@ -5,20 +5,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           opentelemetry-operations-java
-Version:        0.33.0
+Version:        0.37.0
 Release:        %autorelease
 Summary:        Google Cloud resource and metrics adapters for OpenTelemetry
 License:        Apache-2.0
 URL:            https://github.com/GoogleCloudPlatform/opentelemetry-operations-java
 VCS:            git:https://github.com/GoogleCloudPlatform/opentelemetry-operations-java.git
-#!RemoteAsset:  sha256:e2c541b2f683832aa8424be82348e9e65e645d274dd4dfb688346cedb619f400
+#!RemoteAsset:  sha256:27a37c2fd8201adcd57eb7535d5d45f6193ca0b70ab371874ba3ab35e10e7866
 Source0:        https://codeload.github.com/GoogleCloudPlatform/opentelemetry-operations-java/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:7ba5d1b370ff18aeab098c30969477458e8022801e4cf35c7e10ac971de76fd5
-Source1:        https://maven.aliyun.com/repository/central/com/google/cloud/opentelemetry/detector-resources-support/%{version}/detector-resources-support-%{version}.pom
-#!RemoteAsset:  sha256:afefd1b6681a2b41fc41c1b3fa6f469bc85460538d83efa4ced0661d6d16ce84
-Source2:        https://maven.aliyun.com/repository/central/com/google/cloud/opentelemetry/shared-resourcemapping/%{version}/shared-resourcemapping-%{version}.pom
-#!RemoteAsset:  sha256:c084d0c8571e2d1eb31b4147a7dce102d772b1b12115c9560568832c02b1ff86
-Source3:        https://maven.aliyun.com/repository/central/com/google/cloud/opentelemetry/exporter-metrics/%{version}/exporter-metrics-%{version}.pom
+#!RemoteAsset:  sha256:8aee62d706558036c302ad35c48505904dd925467fdc245fccd54771f2d0c4aa
+Source1:        https://maven.aliyun.com/repository/central/com/google/cloud/opentelemetry/shared-resourcemapping/%{version}/shared-resourcemapping-%{version}.pom
+#!RemoteAsset:  sha256:ba3b40b0d5748007a0ad7ddf1db6648c31bcc5ecc18698a3a43de4a5f2b70ffd
+Source2:        https://maven.aliyun.com/repository/central/com/google/cloud/opentelemetry/exporter-metrics/%{version}/exporter-metrics-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -35,6 +33,7 @@ BuildRequires:  mvn(com.google.cloud:google-cloud-core-bom:pom:)
 BuildRequires:  mvn(com.google.cloud:google-cloud-monitoring)
 BuildRequires:  mvn(com.google.cloud:google-cloud-monitoring-bom:pom:)
 BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv)
+BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv-incubating)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-bom:pom:)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-common)
@@ -42,14 +41,13 @@ BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-metrics)
 BuildRequires:  mvn(org.slf4j:slf4j-api:2)
 
 %description
-These modules detect Google Cloud resources, map their attributes to
+These modules map Google Cloud resource attributes to
 monitored resources and export OpenTelemetry metrics to Cloud Monitoring.
 
 %prep
 %autosetup -n opentelemetry-operations-java-%{version}
-cp -p %{SOURCE1} detectors/resources-support/pom.xml
-cp -p %{SOURCE2} shared/resourcemapping/pom.xml
-cp -p %{SOURCE3} exporters/metrics/pom.xml
+cp -p %{SOURCE1} shared/resourcemapping/pom.xml
+cp -p %{SOURCE2} exporters/metrics/pom.xml
 cat > pom.xml <<'EOF'
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
@@ -58,7 +56,6 @@ cat > pom.xml <<'EOF'
   <version>%{version}</version>
   <packaging>pom</packaging>
   <modules>
-    <module>detectors/resources-support</module>
     <module>shared/resourcemapping</module>
     <module>exporters/metrics</module>
   </modules>
@@ -71,6 +68,7 @@ EOF
 %pom_add_dep io.opentelemetry:opentelemetry-api shared/resourcemapping
 %pom_add_dep io.opentelemetry:opentelemetry-sdk-common shared/resourcemapping
 %pom_add_dep io.opentelemetry.semconv:opentelemetry-semconv shared/resourcemapping
+%pom_add_dep io.opentelemetry.semconv:opentelemetry-semconv-incubating shared/resourcemapping
 # The exporter uses the Cloud Core and Monitoring parts of libraries-bom.
 %pom_change_dep com.google.cloud:libraries-bom com.google.cloud:google-cloud-monitoring-bom:any exporters/metrics
 %pom_add_dep_mgmt com.google.cloud:google-cloud-core-bom:any:import exporters/metrics '<type>pom</type>'
