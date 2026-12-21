@@ -4,23 +4,21 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           kudu
-Version:        1.17.0
+Version:        1.18.3
 Release:        %autorelease
 Summary:        Java client for Apache Kudu
 License:        Apache-2.0
 URL:            https://kudu.apache.org/
 VCS:            git:https://github.com/apache/kudu.git
-#!RemoteAsset:  sha256:d96d2ad545db8f6e50a98516a76e7bd21cf9f6a29f16723c6226a97fc76cfadf
+#!RemoteAsset:  sha256:ae7b3511d6bf16c911ffe9df63f157e0b68411cd9e16dfc9986de58345ea5c83
 Source0:        https://codeload.github.com/apache/kudu/tar.gz/refs/tags/%{version}#/kudu-%{version}.tar.gz
-#!RemoteAsset:  sha256:a9db3c20076dc55e3e08d3754c2caa30ffabf468c30c7dda6fa7984267543525
+#!RemoteAsset:  sha256:2d5c4795a4c48e8788058a230142de358d465d494fce0e147350ac648b44cdac
 Source1:        https://maven.aliyun.com/repository/central/org/apache/kudu/kudu-client/%{version}/kudu-client-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -DskipTests
-BuildOption(build):  -Dmaven.test.skip=true
 BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
