@@ -5,14 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           opensaml
-Version:        3.4.6
+Version:        4.3.2
 Release:        %autorelease
 Summary:        OpenSAML Java libraries for SAML messages and profiles
 License:        Apache-2.0
 URL:            https://codeberg.org/Shibboleth/java-opensaml
 VCS:            git:https://codeberg.org/Shibboleth/java-opensaml.git
-# The mirror and Codeberg tag point to commit ab46c63f9c3d90ec80a93d3c6242d14551ecf15e.
-#!RemoteAsset:  sha256:fbe905b001f142ab83f94520e9111dc9cd1e80b9f970241f6d62704ba3856b27
+# The mirror and Codeberg tag point to commit 9f92ff8f808795c6b3d7dafc675aa0185e9b25a4.
+#!RemoteAsset:  sha256:89d6bb1e8215ab9a8526bcd16b954761cf62304e83884499a12c67fdd7374197
 Source0:        https://codeload.github.com/unofficial-shibboleth-mirror/java-opensaml/tar.gz/refs/tags/%{version}#/java-opensaml-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt#/opensaml-LICENSE.txt
@@ -23,7 +23,7 @@ BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -f
 BuildOption(build):  opensaml-parent/pom.xml
-BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -34,12 +34,13 @@ BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(jakarta.persistence:jakarta.persistence-api)
 BuildRequires:  mvn(javax.json:javax.json-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
-BuildRequires:  mvn(joda-time:joda-time)
-BuildRequires:  mvn(net.shibboleth.utilities:java-support)
+BuildRequires:  mvn(net.shibboleth.utilities:java-support) >= 8.4.2
 BuildRequires:  mvn(net.spy:spymemcached)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
+BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
 BuildRequires:  mvn(org.apache.santuario:xmlsec)
 BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
+BuildRequires:  mvn(org.bouncycastle:bcpkix-jdk18on)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
 BuildRequires:  mvn(org.cryptacular:cryptacular)
 BuildRequires:  mvn(org.glassfish:javax.json)
@@ -58,24 +59,24 @@ cp -p %{SOURCE1} LICENSE.txt
 # Keep the upstream parent, modules, service descriptors and production BOM.
 %pom_remove_parent opensaml-parent
 %pom_disable_module ../opensaml-tests-bom opensaml-parent
-%pom_xpath_remove pom:repositories opensaml-parent
-%pom_remove_plugin :maven-site-plugin opensaml-parent
+%pom_remove_plugin :maven-javadoc-plugin opensaml-parent
+%pom_xpath_remove pom:profiles opensaml-saml-impl opensaml-storage-impl
 %pom_xpath_remove -r "pom:dependency[pom:scope='test']" opensaml-parent
 %pom_remove_dep :spring-test opensaml-soap-impl
-%pom_xpath_remove pom:dependencyManagement opensaml-parent
-%pom_xpath_inject pom:properties '<httpclient.groupId>org.apache.httpcomponents</httpclient.groupId>' opensaml-parent
+%pom_xpath_inject pom:properties '
+    <slf4j.groupId>org.slf4j</slf4j.groupId>
+    <httpclient.groupId>org.apache.httpcomponents</httpclient.groupId>' opensaml-parent
 %pom_xpath_inject "pom:dependency[not(pom:version)]" '<version>any</version>' \
-    opensaml-{parent,core,messaging-*,profile-*,saml-*,security-*,soap-*,storage-*,xmlsec-impl}
-%pom_add_dep org.slf4j:slf4j-api opensaml-parent
+    opensaml-{parent,core,messaging-*,profile-*,saml-*,security-*,soap-*,storage-*,xacml-impl,xmlsec-*}
 
-%pom_change_dep :bcprov-jdk15on :bcprov-jdk18on opensaml-security-api
-%pom_change_dep org.apache.velocity:velocity :velocity-engine-core opensaml-saml-impl
+# OpenSAML 4 targets the javax namespaces. The packaged JSON-P 1.x
+# API and provider use the original pre-Jakarta coordinates.
+%pom_change_dep jakarta.json:jakarta.json-api javax.json:javax.json-api opensaml-storage-impl
+%pom_change_dep org.glassfish:jakarta.json :javax.json opensaml-storage-impl
 
-# JPAStorageService only uses the persistence API. The application supplies
-# the entity manager. Keep the other stores independent of the LDAP driver.
-%pom_change_dep :hibernate-jpa-2.1-api jakarta.persistence:jakarta.persistence-api opensaml-storage-impl
-%pom_remove_dep :hibernate-entitymanager opensaml-storage-impl
-%pom_remove_dep :spring-orm opensaml-storage-impl
+# JPAStorageService only imports the API. The application chooses the
+# entity manager. The optional LDAP store still needs the ldaptive driver.
+%pom_change_dep org.hibernate:hibernate-core jakarta.persistence:jakarta.persistence-api opensaml-storage-impl
 %pom_remove_dep :ldaptive opensaml-storage-impl
 rm opensaml-storage-impl/src/main/java/org/opensaml/storage/impl/LDAPStorageService.java
 
