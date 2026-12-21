@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           maven-clean-plugin
-Version:        3.3.2
+Version:        3.5.0
 Release:        %autorelease
 Summary:        Maven plugin for removing build output
 License:        Apache-2.0
 URL:            https://maven.apache.org/plugins/maven-clean-plugin/
 VCS:            git:https://github.com/apache/%{name}.git
-#!RemoteAsset:  sha256:505ad12d67edfa6419c09526fcbabdcd20f1f754ed45745d587ca07eeb5a2f1f
+#!RemoteAsset:  sha256:be2dbcd574c3b7425f4416843751624049ddd39d417bb8aa9c28d8b2dfadfdd1
 Source0:        https://codeload.github.com/apache/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
@@ -19,15 +19,13 @@ BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugins:pom:)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.apache.maven:maven-compat)
+BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-api)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
