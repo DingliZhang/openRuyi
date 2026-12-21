@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond bootstrap 1
-%global kotlin_version 2.3.0
+%global kotlin_version 2.5.0
 
 Name:           okhttp
 Version:        5.5.1
@@ -18,7 +18,7 @@ VCS:            git:https://github.com/square/okhttp.git
 Source0:        https://codeload.github.com/square/okhttp/tar.gz/refs/tags/parent-%{version}#/%{name}-%{version}.tar.gz
 %if %{with bootstrap}
 # Keep the bootstrap compiler private to the build directory.
-#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+#!RemoteAsset:  sha256:eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
 Source1:        https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
 %endif
 #!RemoteAsset:  sha256:146234d3d3554709dc77e99d25dcd74c6e1dc00d9a33aa55010090b566a7bfd2
