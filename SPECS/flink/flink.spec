@@ -53,7 +53,6 @@ BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jdk8)
 BuildRequires:  mvn(com.fasterxml.jackson.datatype:jackson-datatype-jsr310)
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
-BuildRequires:  mvn(com.github.os72:protoc-jar-maven-plugin)
 BuildRequires:  mvn(com.github.oshi:oshi-core)
 BuildRequires:  mvn(com.google.cloud.bigdataoss:gcs-connector)
 BuildRequires:  mvn(com.google.cloud:google-cloud-storage)
@@ -309,15 +308,15 @@ done
 
 # The format modules and state API generate schemas only for their tests.
 %pom_remove_plugin :avro-maven-plugin flink-formats/flink-{avro,parquet} flink-libraries/flink-state-processing-api
-%pom_remove_plugin :protobuf-maven-plugin flink-formats/flink-parquet
-%pom_remove_plugin :protoc-jar-maven-plugin flink-formats/flink-protobuf
+%pom_remove_plugin :protobuf-maven-plugin flink-formats/flink-{parquet,protobuf}
 %pom_xpath_remove -f "pom:dependency[pom:scope='test']" flink-formats/flink-sql-*
 
 # Use the distribution compiler for the Python bridge's Protobuf messages.
 protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
 %pom_xpath_set pom:properties/pom:protoc.version "$protobuf_version"
-%pom_xpath_replace "pom:plugin[pom:artifactId='protoc-jar-maven-plugin']//pom:protocArtifact" \
-    '<protocCommand>%{_bindir}/protoc</protocCommand>' flink-python
+%pom_remove_plugin io.github.ascopes:protobuf-maven-plugin flink-python
+protoc -I flink-python/pyflink/proto --java_out=flink-python/src/main/java \
+    flink-python/pyflink/proto/flink-fn-execution.proto
 
 # These package-phase executions only stage the Python integration tests.
 %pom_xpath_remove "pom:execution[pom:id='build-test-jars']" flink-python
