@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-sourcecode
-Version:        0.4.4
+Version:        0.4.6
 Release:        %autorelease
 Summary:        Scala macros for source locations and names
 License:        MIT
 URL:            https://github.com/com-lihaoyi/sourcecode
 VCS:            git:https://github.com/com-lihaoyi/sourcecode.git
-#!RemoteAsset:  sha256:5b88e8d9885d5968d360acabfa05c0b0d602dec70e495efda5482d2cc0ad3d1f
+#!RemoteAsset:  sha256:e1cc5a8bf2db339f648b5cc5202579251679bc3f4b8d2a588bdbfe6b62fc081b
 Source0:        https://codeload.github.com/com-lihaoyi/sourcecode/tar.gz/refs/tags/%{version}#/scala-sourcecode-%{version}.tar.gz
-#!RemoteAsset:  sha256:4220d9574f0c6b6a8e2374bd2d704d49dceade23f84954557a808a003a45fd99
+#!RemoteAsset:  sha256:03e004d5a2f4150b2b3228c0a99f0221ad1efae463ba0de3b6cf539a087d15fc
 Source1:        https://maven.aliyun.com/repository/central/com/lihaoyi/sourcecode_2.13/%{version}/sourcecode_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
