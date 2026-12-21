@@ -6,17 +6,18 @@
 
 
 Name:           maven-source-plugin
-Version:        3.3.1
+Version:        3.4.0
 Release:        %autorelease
 Summary:        Maven plugin for archiving project sources
 License:        Apache-2.0
 URL:            https://maven.apache.org/plugins/maven-source-plugin/
 VCS:            git:https://github.com/apache/maven-source-plugin.git
-#!RemoteAsset:  sha256:fd4949e15b04a37e5e82a3a2fa2651c2f9fdf2a2bd33b5e0a521f4edcd09de31
+#!RemoteAsset:  sha256:43d8786df14af2b45c7b6efcd59280fc105dfc1dbaba943beb50967158b2bbae
 Source0:        https://archive.apache.org/dist/maven/plugins/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  unzip
@@ -25,7 +26,7 @@ BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-plugins:pom:41)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-plugins:pom:45)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-archiver)
 BuildRequires:  mvn(org.apache.maven:maven-artifact)
