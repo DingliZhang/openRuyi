@@ -31,14 +31,6 @@ Source5:        https://registry.npmjs.org/vega/-/vega-5.32.0.tgz
 Source6:        https://registry.npmjs.org/vega-embed/-/vega-embed-6.29.0.tgz
 #!RemoteAsset:  sha256:e4cbfdd8f6f1abe381c59cd558fd6a559c12b1496bfdf2e0c3295263a40fe4da
 Source7:        https://registry.npmjs.org/vega-lite/-/vega-lite-5.23.0.tgz
-# Use Java buffer access when Netty cannot obtain a direct buffer address.
-Patch2002:      2002-hbase-netty-direct-buffers.patch
-# Initialize Jasper before Jetty loads the precompiled JSP pages.
-Patch2003:      2003-hbase-initialize-jasper.patch
-# Check individual WAL slots through the Disruptor 4 API.
-Patch2004:      2004-check-published-wal-events-with-disruptor-4.patch
-# Keep the HBase trace schema and locate the current semconv JAR for MapReduce.
-Patch2005:      2005-preserve-hbase-trace-keys.patch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -G
@@ -150,6 +142,8 @@ BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:xml-maven-plugin)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
+BuildRequires:  mvn(org.jline:jline-reader)
+BuildRequires:  mvn(org.jline:jline-terminal)
 BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.jruby.joni:joni)
 BuildRequires:  mvn(org.jruby:jruby-complete)
@@ -176,6 +170,16 @@ Requires:       mvn(io.opentelemetry:opentelemetry-common)
 Requires:       mvn(dnsjava:dnsjava)
 Requires:       mvn(jakarta.el:jakarta.el-api:3)
 
+%patchlist
+# Use Java buffer access when Netty cannot obtain a direct buffer address.
+2002-hbase-netty-direct-buffers.patch
+# Initialize Jasper before Jetty loads the precompiled JSP pages.
+2003-hbase-initialize-jasper.patch
+# Check individual WAL slots through the Disruptor 4 API.
+2004-check-published-wal-events-with-disruptor-4.patch
+# Keep the HBase trace schema and locate the current semconv JAR for MapReduce.
+2005-preserve-hbase-trace-keys.patch
+
 %description
 Apache HBase provides random, real-time read and write access to large
 datasets. It supports a standalone mode as well as distributed operation
@@ -190,6 +194,13 @@ their own Hadoop libraries.
 
 %prep
 %autosetup -p1 -n hbase-%{version}
+
+# zkcli uses the same reader and terminal as the system ZooKeeper.
+# Keep them in lib/zkcli so the JRuby shell can continue using JLine 2.
+%pom_xpath_remove "pom:dependency[pom:groupId='org.jline' and pom:artifactId='jline']/pom:classifier" hbase-assembly
+%pom_change_dep org.jline:jline :jline-reader:any hbase-assembly
+%pom_add_dep org.jline:jline-terminal:any hbase-assembly
+sed -i 's|>org.jline:jline<|>org.jline:*<|g' hbase-assembly/src/main/assembly/{client,hadoop-three-compat}.xml
 
 # Mockito 5 enables the inline mock maker in mockito-core. The other
 # three modules already declare mockito-core as a test dependency.
