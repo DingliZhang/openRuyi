@@ -51,6 +51,7 @@ BuildRequires:  mvn(org.jline:jline-terminal)
 BuildRequires:  mvn(org.apiguardian:apiguardian-api)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 BuildRequires:  mvn(org.slf4j:slf4j-api:2)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 # The upstream binary distribution supplies these runtime libraries.
 # Keep the provided scopes in the installed Maven metadata.
