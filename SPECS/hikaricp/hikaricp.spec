@@ -44,6 +44,10 @@ connection validation and metrics integrations for Dropwizard and Prometheus.
 %pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :maven-failsafe-plugin
 %pom_remove_plugin :maven-javadoc-plugin
+# Javassist copies invokedynamic bootstrap methods via the default class
+# pool. Register the generated proxy classes in that same pool.
+sed -i 's/classPool = new ClassPool();/classPool = ClassPool.getDefault();/' \
+    src/main/java/com/zaxxer/hikari/util/JavassistProxyFactory.java
 
 # HikariCP's legacy provider targets Hibernate 5. The ORM source package
 # ships the supported integration as hibernate-hikaricp and requires HikariCP.
