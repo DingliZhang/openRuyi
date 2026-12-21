@@ -36,6 +36,8 @@ Patch2002:      2002-spark-thriftserver-hive4.patch
 Patch2003:      2003-spark-yarn-native.patch
 # Kafka 4 removed the millisecond poll overload.
 Patch2004:      2004-spark-kafka4-poll.patch
+# Keep ASM frame analysis bounded for the two largest SQL matches.
+Patch2005:      2005-split-spark-sql-pattern-matches.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
