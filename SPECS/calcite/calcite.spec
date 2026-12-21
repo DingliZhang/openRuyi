@@ -130,8 +130,9 @@ java -cp "$(xmvn-resolve net.java.dev.javacc:javacc)" javacc -STATIC=false -LOOK
     -OUTPUT_DIRECTORY:"$parser" core/target/generated-parser/javacc/Parser.jj
 
 # JavaCC guards returns to keep the following switch breaks reachable.
-# Use a constant condition so javac can prove the quantifier bounds are assigned.
-sed -i '/SqlNode PatternFactor() /,/^  }$/s/if ("" != null)/if (true)/g' \
+# Use constant conditions so javac can prove the quantifier bounds and
+# the result of a non-star row expression have been assigned.
+sed -i '/SqlNode \(PatternFactor\|AtomicRowExpression\)() /,/^}$/s/if ("" != null)/if (true)/g' \
     "$parser/SqlParserImpl.java"
 
 %files -f .mfiles
