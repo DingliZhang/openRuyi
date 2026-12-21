@@ -3,7 +3,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# Pig needs Hive and Parquet. Build the Thrift adapter after both.
 Name:           apache-parquet-thrift
 Version:        1.18.2
 Release:        %autorelease
@@ -34,7 +33,6 @@ BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.google.re2j:re2j)
 BuildRequires:  mvn(com.googlecode.json-simple:json-simple)
 BuildRequires:  mvn(com.twitter.elephantbird:elephant-bird-core)
-BuildRequires:  mvn(com.twitter.elephantbird:elephant-bird-pig)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-client)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-common)
 BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
@@ -42,8 +40,6 @@ BuildRequires:  mvn(org.apache.parquet:parquet-column)
 BuildRequires:  mvn(org.apache.parquet:parquet-common)
 BuildRequires:  mvn(org.apache.parquet:parquet-hadoop)
 BuildRequires:  mvn(org.apache.parquet:parquet-jackson)
-BuildRequires:  mvn(org.apache.pig:pig)
-BuildRequires:  mvn(org.apache.pig:pig::h2:)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
 BuildRequires:  mvn(org.apache:apache:pom:39)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
@@ -52,7 +48,7 @@ BuildRequires:  thrift-java
 
 %description
 Apache Parquet Thrift reads and writes Thrift objects in Parquet files
-and supports schema projection and tuple conversion for Apache Pig.
+and supports schema projection.
 
 %prep
 %autosetup -p1 -n parquet-java-apache-parquet-%{version}
@@ -65,8 +61,6 @@ thrift_version="$(rpm -q --qf '%%{VERSION}' thrift-java)"
 %pom_remove_plugin :maven-enforcer-plugin parquet-thrift
 %pom_remove_plugin :thrift-maven-plugin parquet-thrift
 %pom_remove_plugin :maven-shade-plugin parquet-thrift
-# Pig builds its Parquet adapter together with the interfaces it implements.
-%pom_change_dep org.apache.parquet:parquet-pig org.apache.pig:pig:any parquet-thrift
 
 %files -f .mfiles
 %doc README.md
