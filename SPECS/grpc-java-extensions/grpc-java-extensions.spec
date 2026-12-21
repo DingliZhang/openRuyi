@@ -48,6 +48,8 @@ BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java)
 BuildRequires:  mvn(com.google.protobuf:protobuf-java-util)
 BuildRequires:  mvn(com.google.re2j:re2j)
+BuildRequires:  mvn(dev.cel:protobuf)
+BuildRequires:  mvn(dev.cel:runtime)
 BuildRequires:  grpc-java-compiler
 BuildRequires:  mvn(io.grpc:grpc-api)
 BuildRequires:  mvn(io.grpc:grpc-context)
@@ -129,7 +131,7 @@ done
       <goals><goal>shade</goal></goals>
       <configuration>
         <createDependencyReducedPom>false</createDependencyReducedPom>
-        <artifactSet><includes><include>io.grpc:grpc-xds</include></includes></artifactSet>
+        <artifactSet><includes><include>io.grpc:grpc-xds</include><include>dev.cel:*</include></includes></artifactSet>
         <relocations>
           <relocation><pattern>com.github.udpa</pattern><shadedPattern>io.grpc.xds.shaded.com.github.udpa</shadedPattern></relocation>
           <relocation><pattern>com.github.xds</pattern><shadedPattern>io.grpc.xds.shaded.com.github.xds</shadedPattern></relocation>
@@ -175,7 +177,7 @@ protoc -I %{_includedir} -I common-protos \
     -I xds/third_party/protoc-gen-validate/src/main/proto \
     -I xds/third_party/xds/src/main/proto \
     --java_out=xds/src/main/java --grpc-java_out=xds/src/main/java \
-    $(find xds/third_party -path '*/src/main/proto/*.proto' | sort)
+    $(find xds/third_party ! -path '*/cel-spec/*' -path '*/src/main/proto/*.proto' | sort)
 mkdir protocol-licenses
 for project in xds/third_party/*; do
     cp -p "$project/LICENSE" "protocol-licenses/$(basename "$project")"
