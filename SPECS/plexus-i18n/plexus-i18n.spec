@@ -4,53 +4,49 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global upstream_version 1.0-beta-10
-
 Name:           plexus-i18n
-Version:        1.0~beta10
+Version:        1.2.1
 Release:        %autorelease
 Summary:        Internationalization component for Plexus
 License:        Apache-2.0
 URL:            https://github.com/codehaus-plexus/plexus-i18n
 VCS:            git:https://github.com/codehaus-plexus/plexus-i18n.git
-#!RemoteAsset:  sha256:bdfd72c4b0711cf210593b50c39fbf0c1f4738fa74988a0f03260919c4027f7e
-Source0:        https://github.com/codehaus-plexus/%{name}/archive/refs/tags/%{name}-%{upstream_version}.tar.gz
+#!RemoteAsset:  sha256:9373240ab75d1d76d326e9bb005208700918c9c2a0ab95bfa48c5db1da7f8cf5
+Source0:        https://codeload.github.com/codehaus-plexus/plexus-i18n/tar.gz/refs/tags/plexus-i18n-%{version}#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
 BuildArch:      noarch
 BuildSystem:    maven
 
-# Downstream: include the component declarations in the Maven resources.
-Patch2000:      2000-include-plexus-component-descriptor.patch
-
 BuildOption(build):  -j
-BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.inject:guice)
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-container-default)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
+BuildRequires:  mvn(javax.inject:javax.inject)
+BuildRequires:  mvn(org.codehaus.plexus:plexus:pom:)
+BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.inject)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
 Plexus I18N supplies locale selection, resource bundle lookup, and
 internationalized message formatting to Maven plugins.
 
 %prep
-%autosetup -n %{name}-%{name}-%{upstream_version} -p1
+%autosetup -n plexus-i18n-plexus-i18n-%{version}
 cp -p %{SOURCE1} LICENSE-2.0.txt
 
-%pom_remove_parent
-%pom_xpath_inject pom:project '<groupId>org.codehaus.plexus</groupId>'
-%pom_remove_plugin :plexus-maven-plugin
-%pom_remove_plugin :maven-compiler-plugin
-%pom_add_dep org.codehaus.plexus:plexus-container-default:2.1.0
-%pom_add_dep junit:junit:4.13.2:test
-%pom_add_dep com.google.inject:guice:5.1.0:test
+# Use the Sisu annotation processor to bootstrap the component index.
+%pom_remove_plugin :sisu-maven-plugin
+%pom_add_dep org.eclipse.sisu:org.eclipse.sisu.inject::provided
+%pom_add_plugin :maven-compiler-plugin . '
+  <configuration>
+    <annotationProcessors>
+      <annotationProcessor>org.eclipse.sisu.space.SisuIndexAPT6</annotationProcessor>
+    </annotationProcessors>
+  </configuration>'
 
 %files -f .mfiles
+%doc README.md
 %license LICENSE-2.0.txt
 
 %changelog
