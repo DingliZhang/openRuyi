@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global jpb_java_home   %{_prefix}/lib64/jvm/default-java
+%global filtering_version 3.5.1
 %global jpb_home        %{_datadir}/javapackages-bootstrap
 %global jpb_metadata    %{jpb_home}/maven-metadata
 %global jpb_bin         %{_libexecdir}/javapackages-bootstrap
@@ -170,8 +171,8 @@ Source69:       %{fedora_lookaside}/maven-dependency-plugin.tar.zst/sha512/fe3c5
 Source70:       %{fedora_lookaside}/maven-dependency-tree.tar.zst/sha512/e5cc9616c7baa826afc1a7b0fad527d918b3b493c64c902220aa2989dbbb7aba1901313e69994a13afaf6963105b991bb24d031fc1c07bba5f2381bd91f38174/maven-dependency-tree.tar.zst
 #!RemoteAsset:  sha256:7d9b56884c5084bc758d888473d25d4cfc01aed36d16c3e01f23e320e7a0cc54
 Source71:       %{fedora_lookaside}/maven-file-management.tar.zst/sha512/52cd063aa5abd3d9e918311b83cbaa2454842c043df99781ead82bf679cc626f59bde3b3f34b3ed17469e09bf1bb96ca30b604d8fec4c0a892509f4552f543d6/maven-file-management.tar.zst
-#!RemoteAsset:  sha256:12e37e6d23e6fb803bdc5969f01802f053ecc8fd4afe2a424a6ad7faa5f286fc
-Source72:       %{fedora_lookaside}/maven-filtering.tar.zst/sha512/8af4f612ddf8874dbf3241aa1182e152b7b065aa3d68144e437d384d9e5fb7db072349d0669b849a6a57a051c1c8af383445298205fdf8fd8ffe5e1dc80c9021/maven-filtering.tar.zst
+#!RemoteAsset:  sha256:3c4159ca51edee73e324bbd11ae1f9e3a3c7acf9eb8ebff43e00784311d8e10a
+Source72:       https://maven.aliyun.com/repository/central/org/apache/maven/shared/maven-filtering/%{filtering_version}/maven-filtering-%{filtering_version}-source-release.zip
 #!RemoteAsset:  sha256:6b1743f814d3e8f973c44b23a09eb2d0d6e37040b002f71ac091e3b4f980bd6b
 Source73:       %{fedora_lookaside}/maven-jar-plugin.tar.zst/sha512/286d4223640269f099a820e24a7dd1c7730c81428d2568be4a9b7dcc619cae6b34ea69020d5df72a182de47eccf9e82fe5c5accd83132d3aaef6d9887d64f4d5/maven-jar-plugin.tar.zst
 #!RemoteAsset:  sha256:9aae4b1077957ffa6189e2d55c11145ec3a975fbad3fff4e3739df8245b55674
@@ -300,6 +301,7 @@ BuildRequires:  java-devel
 BuildRequires:  jurand
 BuildRequires:  patch
 BuildRequires:  tar
+BuildRequires:  unzip
 BuildRequires:  zstd
 
 Requires:       bash
@@ -320,6 +322,13 @@ mkdir archive
 cp -p %{sources} archive/
 # Use Dola's Lua 5.4 support for the openRuyi runtime.
 rm patches/dola/0005-Switch-to-Lua-5.5.patch
+# The Resources Plugin needs ChangeDetection from Maven Filtering 3.5.
+# Give the bootstrap builder the same sources as the standalone RPM.
+unzip -q %{SOURCE72} 'maven-filtering-%{filtering_version}/src/main/*'
+tar --zstd -cf archive/maven-filtering.tar.zst \
+    --transform='s,^maven-filtering-%{filtering_version},downstream/maven-filtering,' \
+    maven-filtering-%{filtering_version}/src/main
+sed -i 's/^version=.*/version=%{filtering_version}/' project/maven-filtering.properties
 ./downstream.sh prep-from-archive
 
 # Dola loads libjvm directly from the openRuyi JDK installation.
@@ -341,6 +350,11 @@ export JAVA_HOME=%{jpb_java_home}
     -artifactsPath=%{_datadir} \
     -launchersPath=%{jpb_bin} \
     -licensesPath=%{_licensedir}/%{name}
+
+# MBI generates a minimal manifest. Plexus Java compiles its Java 9
+# descriptor against the automatic module name of javaparser-core.
+echo 'Automatic-Module-Name: com.github.javaparser.core' > javaparser.mf
+jar --update --file %{buildroot}%{jpb_home}/javaparser-core.jar --manifest javaparser.mf
 
 dola=downstream/dola
 rpm_macros=%{buildroot}%{_rpmmacrodir}
