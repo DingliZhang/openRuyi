@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           httpcomponents-client
-Version:        5.6.6
+Version:        5.7
 Release:        %autorelease
 Summary:        Apache HTTP client library for Java
 License:        Apache-2.0 AND MPL-2.0
-URL:            https://hc.apache.org/httpcomponents-client-5.6.x/
+URL:            https://hc.apache.org/httpcomponents-client-5.7.x/
 VCS:            git:https://github.com/apache/httpcomponents-client.git
-#!RemoteAsset:  sha256:1ee9dfef1efc053fedc6b9c393aa7148370ea275ddd24769e67abc1668c40c34
+#!RemoteAsset:  sha256:923a837e76d576156835f83aad945117fee2dd3fece333b1d36bc0a1ae81ea6d
 Source0:        https://archive.apache.org/dist/httpcomponents/httpclient/source/httpcomponents-client-%{version}-src.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -25,9 +25,9 @@ BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
-BuildRequires:  mvn(org.apache:apache:pom:27)
+BuildRequires:  mvn(org.apache:apache:pom:40)
 BuildRequires:  mvn(org.apache.commons:commons-compress)
-BuildRequires:  mvn(org.apache.httpcomponents:httpcomponents-parent:pom:14)
+BuildRequires:  mvn(org.apache.httpcomponents:httpcomponents-parent:pom:15)
 BuildRequires:  mvn(org.apache.httpcomponents.core5:httpcore5)
 BuildRequires:  mvn(org.apache.httpcomponents.core5:httpcore5-h2)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
