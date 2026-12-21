@@ -5,16 +5,17 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           basepom
-Version:        53
+Version:        72
 Release:        %autorelease
 Summary:        Shared Maven parent POMs for BasePOM projects
 License:        Apache-2.0
 URL:            https://github.com/basepom/basepom
 VCS:            git:https://github.com/basepom/basepom.git
-#!RemoteAsset:  sha256:8764ed97705d3cb223dee08c3e1826936312e7b0e38dcd98b4095d1fd714f7a5
+#!RemoteAsset:  sha256:8f92f814fb3edcab099a931e41aad38e6589057b79bab07741b1e74f0d29125f
 Source0:        https://codeload.github.com/basepom/basepom/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
