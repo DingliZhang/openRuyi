@@ -60,7 +60,6 @@ integrates with Jakarta Servlet 6 and HK2 4.
 %pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :jersey-doc-modulelist-maven-plugin
 %pom_remove_plugin :directory-maven-plugin
-%pom_remove_plugin :glassfish-copyright-maven-plugin bom
 %pom_remove_plugin :buildnumber-maven-plugin core-common
 %pom_remove_plugin :maven-jaxb-plugin core-server
 # Package the legal resources from the corresponding source tree.
