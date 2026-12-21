@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           asn-one
-Version:        0.6.0
+Version:        0.8.0
 Release:        %autorelease
 Summary:        ASN.1 encoder and decoder for Java
 License:        Apache-2.0
 URL:            https://github.com/hierynomus/asn-one
 VCS:            git:https://github.com/hierynomus/asn-one.git
-#!RemoteAsset:  sha256:f3e15e349d718c9fdaf1c1f0661eadf20d3c994d3d2da0e9bd4ce0dfb590be29
+#!RemoteAsset:  sha256:3010337e123ff20c725c1390f3d6e3b419f6d725c4896bbdc9217da5924c161e
 Source0:        https://codeload.github.com/hierynomus/asn-one/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:c2e7f76d229f2a35e392922a23a53a0e3110e9e9877da7e71566d3baa33d07d2
+#!RemoteAsset:  sha256:01117d104a1d98f6c00783a500aee7b7f1b60a46a5b09db183a5e3ec30bcbc27
 Source1:        https://maven.aliyun.com/repository/central/com/hierynomus/%{name}/%{version}/%{name}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
