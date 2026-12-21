@@ -15,7 +15,7 @@ SPDX-License-Identifier: MulanPSL-2.0
     <configuration>
       <target>
         <copy file="${project.build.outputDirectory}/org/mockito/internal/creation/bytebuddy/inject/MockMethodDispatcher.class"
-              tofile="${project.build.outputDirectory}/org/mockito/internal/creation/bytebuddy/inject/MockMethodDispatcher.raw" />
+              tofile="${project.build.outputDirectory}/org/mockito/internal/creation/bytebuddy/inject-MockMethodDispatcher.raw" />
       </target>
     </configuration>
   </execution>

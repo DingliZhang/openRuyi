@@ -5,73 +5,48 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           mockito
-Version:        4.11.0
+Version:        5.25.0
 Release:        %autorelease
 Summary:        Mock object library for Java tests
 License:        MIT
 URL:            https://site.mockito.org/
 VCS:            git:https://github.com/mockito/mockito.git
-#!RemoteAsset:  sha256:0c17a6016fb7cda11a42e3f938beb8f1bc7448fcc9f9d3f7c70d93f79e4d3a55
+#!RemoteAsset:  sha256:43da755a63a0067e0ed1993ed93636add690bf4bacca0c261009b3e3f039d768
 Source0:        https://github.com/mockito/mockito/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:2bc2e3c8c8b313fdac231f23822225b07831dc899d067072f49d5f8ae37e739a
+#!RemoteAsset:  sha256:3a4eb3b3935bd091d717a9a5b75e3a9c2480990747e9091dcad6f0f11cb3d7c6
 Source1:        https://maven.aliyun.com/repository/central/org/mockito/mockito-core/%{version}/mockito-core-%{version}.pom
-#!RemoteAsset:  sha256:83e63e9c1c688ad0522146b4aa77948c9973ac01829e10336462369561a80344
-Source2:        https://maven.aliyun.com/repository/central/org/mockito/mockito-inline/%{version}/mockito-inline-%{version}.pom
-#!RemoteAsset:  sha256:3553b459f032f377365d19e448a03ba9774c79ec050b0f307d1b896c5759f142
+#!RemoteAsset:  sha256:b892a4d5ef45b2b5fc542a3d5c129a416f44ee1c932f9ce5b0c168aecddd63e8
 Source3:        https://maven.aliyun.com/repository/central/org/mockito/mockito-proxy/%{version}/mockito-proxy-%{version}.pom
-#!RemoteAsset:  sha256:e6fa6b8e798d398dc9c0442041aa341e781baba4c86bfc76181ee84d77c15bba
+#!RemoteAsset:  sha256:6089ca90e59056c2b50446b9877fce904a1ebea0bc801f68c3e3de21e628d09d
 Source4:        https://maven.aliyun.com/repository/central/org/mockito/mockito-subclass/%{version}/mockito-subclass-%{version}.pom
-#!RemoteAsset:  sha256:b724ad13e3e450cb022672fe5ca6f1d38d5d7485246a3ff3d278edf9321e3417
+#!RemoteAsset:  sha256:36f37746248205e4078478fa488bcf7387bf9b36aa2931da9d76e93d7846ee1c
 Source5:        https://maven.aliyun.com/repository/central/org/mockito/mockito-junit-jupiter/%{version}/mockito-junit-jupiter-%{version}.pom
-#!RemoteAsset:  sha256:d8531a746c988f7f68ed5f188cdea945006aea993ec5df9e524e0d27d61491da
+#!RemoteAsset:  sha256:00488a59240def5f92b70430e3d9205678d22235ea35becd3d269666d5141e0e
 Source6:        https://maven.aliyun.com/repository/central/org/mockito/mockito-bom/%{version}/mockito-bom-%{version}.pom
 Source7:        mockito-reactor.pom
 Source8:        mockito-dispatcher.xml
-Source9:        mockito-core.mf
-Source10:       mockito-junit-jupiter.mf
 BuildArch:      noarch
 BuildSystem:    maven
-
 BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=11
+BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(net.bytebuddy:byte-buddy)
 BuildRequires:  mvn(net.bytebuddy:byte-buddy-agent)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
-BuildRequires:  mvn(org.assertj:assertj-core)
-BuildRequires:  mvn(org.hamcrest:hamcrest-core)
+BuildRequires:  mvn(org.hamcrest:hamcrest)
+BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
-BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
-BuildRequires:  mvn(org.objenesis:objenesis)
 BuildRequires:  mvn(org.opentest4j:opentest4j)
-
-%patchlist
-# Test both JDK reflection representations of abstract-class instantiation failure.
-2000-accept-jdk25-abstract-instantiation-failure.patch
-# https://github.com/mockito/mockito/commit/82998ff78a14b2111e07ba24c5a7fa731a5f0a82
-# https://github.com/mockito/mockito/pull/3795
-1000-select-the-mock-maker-that-created-the-handler.patch
-# Take the stubbing snapshot while holding the lock used by writers.
-# https://github.com/mockito/mockito/pull/2812
-1001-synchronize-stubbing-snapshots.patch
-# Keep test-owned Mockito state and diagnostic locations independent of the runner.
-2003-isolate-the-junit-rule-and-stack-location-tests.patch
-# Isolate JUnit listeners for concurrent Mockito sessions.
-2004-isolate-the-concurrent-junit-runners.patch
 
 %description
 Mockito provides mock objects and stubbing and verification APIs for Java
-tests.
-
-%package inline
-Summary:        Inline Mockito mock maker
-
-%description inline
-This artifact selects the inline mock maker for final classes and methods.
+tests. The inline mock maker is part of the core library.
 
 %package proxy
 Summary:        Java proxy Mockito mock maker
@@ -99,78 +74,59 @@ Summary:        Mockito bill of materials
 The Maven bill of materials manages versions of the Mockito release artifacts.
 
 %prep
-%autosetup -n mockito-%{version} -p1
-
-# Build the Linux JVM modules from the Gradle source release with local Maven.
-mkdir core installed-poms
-mv src core/
+%autosetup
+rm -rf gradle/wrapper
 sed 's/@VERSION@/%{version}/g' %{SOURCE7} > pom.xml
-cp -p %{SOURCE1} core/pom.xml
-cp -p %{SOURCE2} subprojects/inline/pom.xml
-cp -p %{SOURCE3} subprojects/proxy/pom.xml
-cp -p %{SOURCE4} subprojects/subclass/pom.xml
-cp -p %{SOURCE5} subprojects/junit-jupiter/pom.xml
-cp -p %{SOURCE6} subprojects/bom/pom.xml
-%pom_change_dep net.bytebuddy:byte-buddy net.bytebuddy:byte-buddy:1.18.12:compile core
-%pom_change_dep net.bytebuddy:byte-buddy-agent net.bytebuddy:byte-buddy-agent:1.18.12:compile core
-%pom_change_dep org.junit.jupiter:junit-jupiter-api org.junit.jupiter:junit-jupiter-api:5.14.2:runtime subprojects/junit-jupiter
+cp -p %{SOURCE1} mockito-core/pom.xml
+cp -p %{SOURCE3} mockito-extensions/mockito-proxy/pom.xml
+cp -p %{SOURCE4} mockito-extensions/mockito-subclass/pom.xml
+cp -p %{SOURCE5} mockito-extensions/mockito-junit-jupiter/pom.xml
+cp -p %{SOURCE6} mockito-bom/pom.xml
 
-# Preserve the published runtime scopes, and add the compile and test edges
-# that are local to the source build.
-for module in core subprojects/{inline,proxy,subclass,junit-jupiter,bom}; do
-    cp -p "$module/pom.xml" "installed-poms/${module##*/}.pom"
-    relative_parent=../../pom.xml
-    if [ "$module" = core ]; then
-        relative_parent=../pom.xml
-    fi
-    %pom_xpath_inject pom:project "<parent><groupId>org.openruyi.packaging</groupId><artifactId>mockito-reactor</artifactId><version>%{version}</version><relativePath>$relative_parent</relativePath></parent>" "$module"
-done
-%pom_xpath_set "pom:dependencies/pom:dependency[pom:groupId='org.objenesis' and pom:artifactId='objenesis']/pom:scope" compile core
-%pom_add_dep junit:junit:4.13.2:provided core
-%pom_add_dep org.hamcrest:hamcrest-core:3.0:provided core
-%pom_add_dep org.opentest4j:opentest4j:1.3.0:provided core
-# The core suite exercises copying the private fields of boxed arguments.
-%pom_xpath_inject pom:project '<properties><mockito.test.jvm.args>--add-opens=java.base/java.lang=ALL-UNNAMED</mockito.test.jvm.args></properties>' core
-%pom_change_dep org.junit.jupiter:junit-jupiter-api org.junit.jupiter:junit-jupiter-api:5.14.2:compile subprojects/junit-jupiter
-%pom_change_dep org.mockito:mockito-core org.mockito:mockito-core:%{version}:compile subprojects/proxy
-for module in core subprojects/{inline,proxy,subclass,junit-jupiter}; do
-    install -Dpm 0644 LICENSE "$module/src/main/resources/LICENSE"
-    %pom_add_dep org.assertj:assertj-core:3.24.2:test "$module"
-done
-for module in inline proxy subclass; do
-    %pom_add_dep junit:junit:4.13.2:test "subprojects/$module"
-    %pom_add_dep org.hamcrest:hamcrest-core:3.0:test "subprojects/$module"
-done
-%pom_add_dep org.junit.jupiter:junit-jupiter-engine:5.14.2:test subprojects/junit-jupiter
-%pom_add_dep org.junit.platform:junit-platform-launcher:1.14.2:test subprojects/junit-jupiter
+# Match the Gradle compile-only dependencies of the modular JARs.
+%pom_add_dep junit:junit:any:provided mockito-core
+%pom_add_dep org.hamcrest:hamcrest:any:provided mockito-core
+%pom_add_dep org.opentest4j:opentest4j:any:provided mockito-core
+%pom_add_dep org.jspecify:jspecify:any:provided mockito-core
+%pom_change_dep org.junit.jupiter:junit-jupiter-api ::any:compile mockito-extensions/mockito-junit-jupiter
+%pom_change_dep org.mockito:mockito-core ::%{version}:compile mockito-extensions/mockito-proxy
 
-# The inline maker loads its dispatcher into the bootstrap class loader.
-%pom_add_plugin :maven-antrun-plugin:3.1.0 core "$(cat %{SOURCE8})"
-cp -p %{SOURCE9} core/bundle.mf
-cp -p %{SOURCE10} subprojects/junit-jupiter/bundle.mf
-%pom_add_plugin :maven-jar-plugin core '<configuration><archive><manifestFile>bundle.mf</manifestFile></archive><excludes><exclude>**/inject/MockMethodDispatcher.class</exclude><exclude>**/inject/package-info.class</exclude></excludes></configuration>'
-%pom_add_plugin :maven-jar-plugin subprojects/junit-jupiter '<configuration><archive><manifestFile>bundle.mf</manifestFile></archive></configuration>'
+# Package the inline dispatcher as a class loader resource.
+%pom_add_plugin :maven-antrun-plugin mockito-core "$(cat %{SOURCE8})"
+for module in mockito-core mockito-extensions/mockito-junit-jupiter; do
+    %pom_add_plugin org.apache.felix:maven-bundle-plugin "$module" '
+      <executions><execution>
+        <phase>process-classes</phase><goals><goal>manifest</goal></goals>
+      </execution></executions>'
+    %pom_add_plugin :maven-jar-plugin "$module" '
+      <configuration>
+        <archive><manifestFile>target/classes/META-INF/MANIFEST.MF</manifestFile></archive>
+        <excludes><exclude>**/bytebuddy/inject/*.class</exclude></excludes>
+      </configuration>'
+done
+%pom_xpath_inject "pom:plugin[pom:artifactId='maven-jar-plugin']/pom:configuration/pom:archive" '
+  <manifestEntries>
+    <Premain-Class>org.mockito.internal.PremainAttach</Premain-Class>
+    <Can-Retransform-Classes>true</Can-Retransform-Classes>
+  </manifestEntries>' mockito-core
 
 %mvn_package :mockito-reactor __noinstall
-%mvn_package :mockito-inline inline
 %mvn_package :mockito-proxy proxy
 %mvn_package :mockito-subclass subclass
 %mvn_package :mockito-junit-jupiter junit-jupiter
 %mvn_package :mockito-bom bom
 
 %build -a
+# Register the published POMs with their original runtime scopes.
 rm -f .xmvn-reactor
-%mvn_artifact -Dtype=pom installed-poms/bom.pom
-%mvn_artifact -DrequiresJava=8 installed-poms/core.pom core/target/mockito-core-%{version}.jar
-for module in inline proxy subclass junit-jupiter; do
-    %mvn_artifact -DrequiresJava=8 "installed-poms/$module.pom" "subprojects/$module/target/mockito-$module-%{version}.jar"
-done
+%mvn_artifact -Dtype=pom %{SOURCE6}
+%mvn_artifact -DrequiresJava=11 %{SOURCE1} mockito-core/target/mockito-core-%{version}.jar
+%mvn_artifact -DrequiresJava=11 %{SOURCE3} mockito-extensions/mockito-proxy/target/mockito-proxy-%{version}.jar
+%mvn_artifact -DrequiresJava=11 %{SOURCE4} mockito-extensions/mockito-subclass/target/mockito-subclass-%{version}.jar
+%mvn_artifact -DrequiresJava=11 %{SOURCE5} mockito-extensions/mockito-junit-jupiter/target/mockito-junit-jupiter-%{version}.jar
 
 %files -f .mfiles
 %doc README.md
-%license LICENSE
-
-%files inline -f .mfiles-inline
 %license LICENSE
 
 %files proxy -f .mfiles-proxy
