@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           vavr
-Version:        1.0.1
+Version:        1.1.0
 Release:        %autorelease
 Summary:        Functional programming library for Java
 License:        Apache-2.0
 URL:            https://github.com/vavr-io/vavr
 VCS:            git:https://github.com/vavr-io/vavr.git
-#!RemoteAsset:  sha256:23df2c0067a7c2f8e0e2767a1c1c74a993917c3d1734a004ddff4d4c5d7bd5f1
+#!RemoteAsset:  sha256:677a62651d83d14e1da53dff7365b36d443970b2bc58b82d6db0dca4db8ad0c7
 Source0:        https://codeload.github.com/vavr-io/vavr/tar.gz/refs/tags/v%{version}#/vavr-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
