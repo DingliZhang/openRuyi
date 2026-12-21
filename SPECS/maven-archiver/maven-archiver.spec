@@ -8,15 +8,14 @@
 %bcond bootstrap 1
 
 Name:           maven-archiver
-Version:        3.6.2
+Version:        3.7.0
 Release:        %autorelease
 Summary:        Maven archive assembly library
 License:        Apache-2.0
 URL:            https://maven.apache.org/shared/maven-archiver/
 VCS:            git:https://github.com/apache/maven-archiver.git
-# Use the Aliyun mirror of Maven Central for OBS source downloads.
-#!RemoteAsset:  sha256:7afcbc38b650dda4cd07168e792f8d5137ae630fc10ea31135735e0da04aee47
-Source0:        https://maven.aliyun.com/repository/central/org/apache/maven/maven-archiver/%{version}/maven-archiver-%{version}-source-release.zip
+#!RemoteAsset:  sha256:97f33443a35d8627a5dd4a25c1157b610cdd93b6c9959a777495362741a7855a
+Source0:        https://archive.apache.org/dist/maven/shared/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 
 BuildRequires:  unzip
@@ -39,12 +38,10 @@ BuildRequires:  mvn(org.slf4j:slf4j-simple)
 Creates archives and manifests for Maven packaging plugins.
 
 %prep
-%autosetup -n maven-archiver-%{version}
-
-%pom_remove_dep :junit-bom
+%autosetup
 
 %build
-%mvn_build -j
+%mvn_build -j -f
 
 %install
 %mvn_install
