@@ -291,6 +291,8 @@ done
 %build -p
 # Generate the Hibernate grammars and the JAXB XML bindings from source.
 pushd hibernate-core/src/main
+# BasicJAXB 3 identifies its XJC extensions by URN.
+sed -i -E 's|http://jvnet.org/basicjaxb/xjc/([a-z]+)|urn:jvnet.org:basicjaxb:xjc:\1|g' xjb/*.xjb
 generated=$PWD/java
 for grammar in antlr/org/hibernate/grammars/*; do
     out="$generated/${grammar#antlr/}"
