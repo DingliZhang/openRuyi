@@ -13,6 +13,8 @@ URL:            https://felix.apache.org/
 VCS:            git:https://github.com/apache/felix-dev.git
 #!RemoteAsset:  sha256:586de2bf7bc23cd242ed5aa3560e411eee8d5fab7bfffab012187e59271a0829
 Source0:        https://codeload.github.com/apache/felix-dev/tar.gz/refs/tags/org.apache.felix.shell-%{version}#/org.apache.felix.shell-%{version}.tar.gz
+#!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -62,6 +64,8 @@ MANIFEST
 %pom_add_plugin org.apache.maven.plugins:maven-jar-plugin . \
     '<configuration><archive><manifestFile>bundle.mf</manifestFile></archive></configuration>'
 
+cp -p %{SOURCE1} LICENSE
+cp -p src/main/appended-resources/META-INF/NOTICE NOTICE
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 
