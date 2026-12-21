@@ -54,6 +54,7 @@ org.apache.commons.collections4 namespace.
 
 %pom_add_plugin :maven-enforcer-plugin . \
     '<executions><execution><id>enforce-maven-3</id><phase>none</phase></execution></executions>'
+%pom_remove_plugin :maven-site-plugin
 %pom_add_plugin :maven-site-plugin . \
     '<executions><execution><id>attach-descriptor</id><phase>none</phase></execution></executions>'
 %pom_add_plugin :maven-remote-resources-plugin . \
@@ -72,7 +73,7 @@ install -Dpm 0644 NOTICE.txt src/main/resources/META-INF/NOTICE.txt
 cat > bnd.bnd <<'EOF'
 Bundle-SymbolicName: org.apache.commons.commons-collections4
 Bundle-Name: Apache Commons Collections
-Bundle-Version: %{version}.0
+Bundle-Version: %{version}
 Bundle-Vendor: The Apache Software Foundation
 Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
 Bundle-DocURL: https://commons.apache.org/proper/commons-collections/
