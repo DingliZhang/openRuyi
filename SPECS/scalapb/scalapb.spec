@@ -82,6 +82,8 @@ SCALA
 cp -p %{SOURCE1} lenses/pom.xml
 cp -p %{SOURCE2} compiler-plugin/pom.xml
 cp -p %{SOURCE3} scalapb-runtime/pom.xml
+# The published 1.0.0 runtime POM declares protobuf-java twice.
+%pom_xpath_remove "pom:dependencies/pom:dependency[pom:artifactId='protobuf-java'][2]" scalapb-runtime
 scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:scala-compiler)')"
 for module in lenses compiler-plugin scalapb-runtime; do
     %pom_xpath_set "pom:dependency[pom:groupId='org.scala-lang']/pom:version" "$scala_version" "$module"
