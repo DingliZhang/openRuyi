@@ -39,6 +39,8 @@ Patch1:         2001-delegate-kafka-client-instance-id.patch
 Patch2:         2002-pig-system-libraries.patch
 # Use Hive's shim selection for Pig UDFs and ORC storage on Hadoop 3.
 Patch3:         2003-pig-use-hive-shim-loader.patch
+# Use the distribution HBase client and MapReduce APIs.
+Patch4:         2004-support-hbase-3.patch
 # Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
 Patch1000:      1000-support-thrift-uuid.patch
 # Backport the Calcite planner fix from HIVE-29641.

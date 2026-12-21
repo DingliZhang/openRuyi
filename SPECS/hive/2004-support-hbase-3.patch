@@ -1,0 +1,209 @@
+From 4417bd99a6023f0c3e0ac08c0f529929328e15c4 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 19:44:34 +0800
+Subject: [PATCH] Adapt the Hive HBase storage handler to HBase 3
+
+Upstream: https://downloads.apache.org/hive/hive-4.2.1/apache-hive-4.2.1-src.tar.gz
+Status: Downstream HBase 3 API compatibility.
+
+Build column families with the new descriptor API. Preserve the scan bounds
+and ship the same classes using the job configuration overload. Use HBase
+extended cells for the key-value serialization calls.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/hbase-handler/src/java/org/apache/hadoop/hive/hbase/AbstractHBaseKeyFactory.java
++++ b/hbase-handler/src/java/org/apache/hadoop/hive/hbase/AbstractHBaseKeyFactory.java
+@@ -43,7 +43,7 @@
+
+   @Override
+   public void configureJobConf(TableDesc tableDesc, JobConf jobConf) throws IOException {
+-    TableMapReduceUtil.addDependencyJars(jobConf, getClass());
++    TableMapReduceUtil.addDependencyJarsForClasses(jobConf, getClass());
+   }
+
+   @Override
+--- a/hbase-handler/src/java/org/apache/hadoop/hive/hbase/CompositeHBaseKeyFactory.java
++++ b/hbase-handler/src/java/org/apache/hadoop/hive/hbase/CompositeHBaseKeyFactory.java
+@@ -51,7 +51,7 @@
+   @Override
+   public void configureJobConf(TableDesc tableDesc, JobConf jobConf) throws IOException {
+     super.configureJobConf(tableDesc, jobConf);
+-    TableMapReduceUtil.addDependencyJars(jobConf, keyClass);
++    TableMapReduceUtil.addDependencyJarsForClasses(jobConf, keyClass);
+   }
+
+   @Override
+--- a/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HBaseMetaHook.java
++++ b/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HBaseMetaHook.java
+@@ -21,8 +21,9 @@
+ import java.util.Optional;
+ import org.apache.commons.io.IOUtils;
+ import org.apache.hadoop.conf.Configuration;
+-import org.apache.hadoop.hbase.HColumnDescriptor;
+-import org.apache.hadoop.hbase.HTableDescriptor;
++import org.apache.hadoop.hbase.client.ColumnFamilyDescriptorBuilder;
++import org.apache.hadoop.hbase.client.TableDescriptor;
++import org.apache.hadoop.hbase.client.TableDescriptorBuilder;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.client.Admin;
+ import org.apache.hadoop.hbase.client.Connection;
+@@ -144,12 +145,10 @@
+
+       ColumnMappings columnMappings = HBaseSerDe.parseColumnsMapping(hbaseColumnsMapping);
+
+-      HTableDescriptor tableDesc;
+-
+       if (!getHBaseAdmin().tableExists(TableName.valueOf(tableName))) {
+         // create table from Hive
+         // create the column descriptors
+-        tableDesc = new HTableDescriptor(TableName.valueOf(tableName));
++        TableDescriptorBuilder tableDesc = TableDescriptorBuilder.newBuilder(TableName.valueOf(tableName));
+         Set<String> uniqueColumnFamilies = new HashSet<String>();
+
+         for (ColumnMappings.ColumnMapping colMap : columnMappings) {
+@@ -159,14 +158,15 @@
+         }
+
+         for (String columnFamily : uniqueColumnFamilies) {
+-          tableDesc.addFamily(new HColumnDescriptor(Bytes.toBytes(columnFamily)));
+-        }
+-
+-        getHBaseAdmin().createTable(tableDesc);
++          tableDesc.setColumnFamily(
++              ColumnFamilyDescriptorBuilder.of(Bytes.toBytes(columnFamily)));
++        }
++
++        getHBaseAdmin().createTable(tableDesc.build());
+       } else {
+         // register table in Hive
+         // make sure the schema mapping is right
+-        tableDesc = getHBaseAdmin().getTableDescriptor(TableName.valueOf(tableName));
++        TableDescriptor tableDesc = getHBaseAdmin().getDescriptor(TableName.valueOf(tableName));
+
+         for (ColumnMappings.ColumnMapping colMap : columnMappings) {
+
+@@ -174,7 +174,7 @@
+             continue;
+           }
+
+-          if (!tableDesc.hasFamily(colMap.familyNameBytes)) {
++          if (!tableDesc.hasColumnFamily(colMap.familyNameBytes)) {
+             throw new MetaException("Column Family " + colMap.familyName
+                 + " is not defined in hbase table " + tableName);
+           }
+@@ -182,7 +182,7 @@
+       }
+
+       // ensure the table is online
+-      htable = getHBaseAdmin().getConnection().getTable(tableDesc.getTableName());
++      htable = getHBaseAdmin().getConnection().getTable(TableName.valueOf(tableName));
+     } catch (Exception se) {
+       throw new MetaException(StringUtils.stringifyException(se));
+     } finally {
+--- a/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HBaseScanRange.java
++++ b/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HBaseScanRange.java
+@@ -66,10 +66,10 @@
+     if (!filterOnly) {
+       // Set the start and stop rows only if asked to
+       if (startRow != null) {
+-        scan.setStartRow(startRow);
++        scan.withStartRow(startRow);
+       }
+       if (stopRow != null) {
+-        scan.setStopRow(stopRow);
++        scan.withStopRow(stopRow);
+       }
+     }
+
+--- a/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HBaseStorageHandler.java
++++ b/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HBaseStorageHandler.java
+@@ -388,15 +388,15 @@
+        * only need TableMapReduceUtil.addDependencyJars(jobConf) here.
+        */
+       if (counterClass != null) {
+-        TableMapReduceUtil.addDependencyJars(
++        TableMapReduceUtil.addDependencyJarsForClasses(
+           jobConf, HBaseStorageHandler.class, TableInputFormatBase.class, counterClass);
+       } else {
+-        TableMapReduceUtil.addDependencyJars(
++        TableMapReduceUtil.addDependencyJarsForClasses(
+           jobConf, HBaseStorageHandler.class, TableInputFormatBase.class);
+       }
+       if (HiveConf.getVar(jobConf, HiveConf.ConfVars.HIVE_HBASE_SNAPSHOT_NAME) != null) {
+         // There is an extra dependency on MetricsRegistry for snapshot IF.
+-        TableMapReduceUtil.addDependencyJars(jobConf, MetricRegistry.class);
++        TableMapReduceUtil.addDependencyJarsForClasses(jobConf, MetricRegistry.class);
+       }
+
+       Set<String> merged = new LinkedHashSet<String>(jobConf.getStringCollection("tmpjars"));
+--- a/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HiveHBaseInputFormatUtil.java
++++ b/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HiveHBaseInputFormatUtil.java
+@@ -251,8 +251,8 @@
+         throw new IOException(comparisonOp + " is not a supported comparison operator");
+       }
+     }
+-    scan.setStartRow(startRow);
+-    scan.setStopRow(stopRow);
++    scan.withStartRow(startRow);
++    scan.withStopRow(stopRow);
+
+     if (LOG.isDebugEnabled()) {
+       LOG.debug(Bytes.toStringBinary(startRow) + " ~ " + Bytes.toStringBinary(stopRow));
+--- a/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HiveHFileOutputFormat.java
++++ b/hbase-handler/src/java/org/apache/hadoop/hive/hbase/HiveHFileOutputFormat.java
+@@ -39,6 +39,7 @@
+ import org.apache.hadoop.hbase.CellComparatorImpl;
+ import org.apache.hadoop.hbase.KeyValue;
+ import org.apache.hadoop.hbase.KeyValueUtil;
++import org.apache.hadoop.hbase.PrivateCellUtil;
+ import org.apache.hadoop.hbase.io.ImmutableBytesWritable;
+ import org.apache.hadoop.hbase.mapreduce.HFileOutputFormat2;
+ import org.apache.hadoop.hbase.util.Bytes;
+@@ -247,7 +248,7 @@
+           Collections.sort(entry.getValue(), new CellComparatorImpl());
+           for (Cell c : entry.getValue()) {
+             try {
+-              fileWriter.write(row, KeyValueUtil.copyToNewKeyValue(c));
++              fileWriter.write(row, KeyValueUtil.copyToNewKeyValue(PrivateCellUtil.ensureExtendedCell(c)));
+             } catch (InterruptedException e) {
+               throw (InterruptedIOException) new InterruptedIOException().initCause(e);
+             }
+--- a/hbase-handler/src/java/org/apache/hadoop/hive/hbase/PutWritable.java
++++ b/hbase-handler/src/java/org/apache/hadoop/hive/hbase/PutWritable.java
+@@ -26,6 +26,7 @@
+ import org.apache.hadoop.hbase.CellUtil;
+ import org.apache.hadoop.hbase.KeyValue;
+ import org.apache.hadoop.hbase.KeyValueUtil;
++import org.apache.hadoop.hbase.PrivateCellUtil;
+ import org.apache.hadoop.hbase.client.Put;
+ import org.apache.hadoop.hbase.shaded.protobuf.ProtobufUtil;
+ import org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos;
+@@ -66,7 +67,7 @@
+     out.writeInt(put.size());
+     CellScanner scanner = put.cellScanner();
+     while(scanner.advance()) {
+-      KeyValue kv = KeyValueUtil.ensureKeyValue(scanner.current());
++      KeyValue kv = KeyValueUtil.ensureKeyValue(PrivateCellUtil.ensureExtendedCell(scanner.current()));
+       KeyValue.write(kv, out);
+     }
+   }
+--- a/hbase-handler/src/java/org/apache/hadoop/hive/hbase/ResultWritable.java
++++ b/hbase-handler/src/java/org/apache/hadoop/hive/hbase/ResultWritable.java
+@@ -25,6 +25,7 @@
+ import org.apache.hadoop.hbase.CellUtil;
+ import org.apache.hadoop.hbase.KeyValue;
+ import org.apache.hadoop.hbase.KeyValueUtil;
++import org.apache.hadoop.hbase.PrivateCellUtil;
+ import org.apache.hadoop.hbase.client.Result;
+ import org.apache.hadoop.hbase.shaded.protobuf.ProtobufUtil;
+ import org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos;
+@@ -67,7 +68,7 @@
+     ProtobufUtil.toResultNoData(result).writeDelimitedTo(DataOutputOutputStream.from(out));
+     out.writeInt(result.size());
+     for(Cell cell : result.listCells()) {
+-      KeyValue kv = KeyValueUtil.ensureKeyValue(cell);
++      KeyValue kv = KeyValueUtil.ensureKeyValue(PrivateCellUtil.ensureExtendedCell(cell));
+       KeyValue.write(kv, out);
+     }
+   }
