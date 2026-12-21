@@ -121,6 +121,7 @@ BuildRequires:  mvn(io.jsonwebtoken:jjwt-jackson)
 BuildRequires:  mvn(io.netty:netty)
 BuildRequires:  mvn(io.netty:netty-all)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-common)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-exporter-logging)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-exporter-otlp)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk)
@@ -293,6 +294,7 @@ BuildRequires:  mvn(org.jline:jline-terminal)
 BuildRequires:  mvn(org.jline:jline-terminal-jni)
 BuildRequires:  mvn(org.jodd:jodd-util)
 BuildRequires:  mvn(org.jruby:jruby-core)
+BuildRequires:  mvn(org.jooq:joou)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
 BuildRequires:  mvn(org.mariadb.jdbc:mariadb-java-client)
 BuildRequires:  mvn(org.mockito:mockito-core)
@@ -316,7 +318,9 @@ BuildRequires:  mvn(sqlline:sqlline)
 Requires:       gawk
 Requires:       hadoop
 Requires:       java-headless
+Requires:       mvn(io.opentelemetry:opentelemetry-common)
 Requires:       mvn(jakarta.el:jakarta.el-api:3)
+Requires:       mvn(org.jooq:joou)
 Requires:       procps
 Requires:       tez
 Requires:       which
@@ -582,6 +586,14 @@ find "$pyroot" -type f \( -name '*.py' -o -name '*.c' -o -name FacebookService-r
 
 find "$hive_root/lib" -name '*.pom' -delete
 %mvn_subst "$hive_root/lib" "$hive_root/hcatalog" "$hive_root/examples"
+
+# The assembly uses older POMs. Calcite needs jOOU for unsigned values
+# and OpenTelemetry loads ComponentLoader from its common artifact.
+for coord in org.jooq:joou io.opentelemetry:opentelemetry-common; do
+    if ! compgen -G "$hive_root/lib/${coord#*:}*.jar" >/dev/null; then
+        ln -s "$(find-jar "$coord")" "$hive_root/lib/"
+    fi
+done
 
 # The upstream distribution expects a separate Tez installation.
 # HiveServer2 loads the Tez DAG classes before it accepts connections.
