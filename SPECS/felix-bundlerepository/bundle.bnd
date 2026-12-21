@@ -9,11 +9,11 @@ Bundle-Activator: org.apache.felix.bundlerepository.impl.Activator
 Bundle-Description: Apache Felix OSGi Bundle Repository service
 Bundle-DocURL: https://felix.apache.org/documentation/subprojects/apache-felix-osgi-bundle-repository.html
 Bundle-Vendor: The Apache Software Foundation
-Export-Package: org.apache.felix.bundlerepository;version=2.0
+Export-Package: org.apache.felix.bundlerepository;version=2.1
 Export-Service: org.apache.felix.bundlerepository.RepositoryAdmin,org.osgi.service.obr.RepositoryAdmin
-DynamicImport-Package: org.apache.felix.shell
+DynamicImport-Package: org.apache.felix.shell,org.apache.felix.service.command
 Import-Package: \
-    !javax.xml.parsers,!org.xml.sax,!org.apache.felix.shell, \
+    !javax.xml.parsers,!org.xml.sax,org.apache.felix.shell;resolution:=optional,org.apache.felix.service.command;resolution:=optional, \
     org.osgi.service.log;resolution:=optional,org.osgi.service.obr;resolution:=optional, \
     org.osgi.service.cm;resolution:=optional,javax.xml.stream;resolution:=optional,*
 Private-Package: \
