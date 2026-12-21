@@ -7,13 +7,13 @@
 %global hive_version 4.2.1
 
 Name:           apache-orc
-Version:        2.2.2
+Version:        2.3.1
 Release:        %autorelease
 Summary:        Java libraries for Apache ORC columnar storage
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://orc.apache.org/
 VCS:            git:https://github.com/apache/orc.git
-#!RemoteAsset:  sha256:ff952b23f0a7078153ce56ef1f3fa47fefa2bbcb17a2cf305cc36fad6b0a6316
+#!RemoteAsset:  sha256:5c5fb4bf752a880da08c8a10a17e1a98a4422b25eaa2391f5286e509b1ae43fa
 Source0:        https://codeload.github.com/apache/orc/tar.gz/refs/tags/v%{version}#/orc-v%{version}.tar.gz
 #!RemoteAsset:  sha256:cdf0bf8e8c9ac056d18d6bd30e90610ce5b46d94a1a82f95061e1bb6e3434471
 Source1:        https://archive.apache.org/dist/hive/hive-%{hive_version}/apache-hive-%{hive_version}-src.tar.gz
