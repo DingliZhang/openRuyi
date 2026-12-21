@@ -5,36 +5,26 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jline
-Version:        3.30.6
+Version:        4.7.1
 Release:        %autorelease
 Summary:        Terminal handling, line editing and completion for Java applications
 License:        BSD-3-Clause AND Apache-2.0
 URL:            https://github.com/jline/jline3
-#!RemoteAsset:  sha256:6f516c6902324a21f9ee2db4b6472c71627cf44060a433c8ff4ec757427a5ece
-Source0:        https://codeload.github.com/jline/jline3/tar.gz/refs/tags/jline-%{version}#/jline3-jline-%{version}.tar.gz
+#!RemoteAsset:  sha256:24f57e718e19d3fe28c1e6c57ad2e8f2243a6157e955f9e23cc4435abaaba8b0
+Source0:        https://codeload.github.com/jline/jline3/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dnobundle
-BuildOption(build):  -Dlibrary.jline.path=$PWD
 
 BuildRequires:  gcc
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.albfernandez:juniversalchardet)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
-BuildRequires:  mvn(com.google.jimfs:jimfs)
-BuildRequires:  mvn(net.java.dev.jna:jna)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-dependency-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
-BuildRequires:  mvn(org.easymock:easymock)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
-BuildRequires:  mvn(org.junit.platform:junit-platform-launcher)
-BuildRequires:  nano
 Recommends:     mvn(com.github.albfernandez:juniversalchardet)
 
 %description
@@ -49,9 +39,10 @@ This terminal provider accesses the native platform with the foreign
 function and memory API available since Java 22.
 
 %prep
-%autosetup -n jline3-jline-%{version}
-# Njord stages releases in remote repositories.
-rm .mvn/extensions.xml
+%autosetup -n jline3-%{version}
+# Nisse normally reads the revision and timestamp from the Git checkout.
+rm .mvn/extensions.xml .mvn/maven.config
+sed -i -e 's/${nisse.jgit.dynamicVersion}/%{version}/g' -e '/<project.build.outputTimestamp>/d' pom.xml */pom.xml
 cp -p console-ui/LICENSE.txt LICENSE-APACHE.txt
 # The system library path supplies the JNI library on the target architecture.
 rm -r native/src/main/resources/org/jline/nativ/*/
@@ -60,21 +51,18 @@ find . -name '*.jar' -delete
 # Use the GraalVM configuration files shipped in native/src/main/resources.
 %pom_remove_plugin :exec-maven-plugin native
 %pom_remove_dep :picocli-codegen native
-# The distribution Jansi uses the Java fallback and lacks CLibrary.isatty.
-# Build the native JLine, JNA and FFM terminal providers.
-%pom_disable_module terminal-jansi
+%pom_disable_module picocli
 %pom_disable_module groovy
 %pom_disable_module remote-ssh
 %pom_disable_module remote-telnet
-%pom_disable_module curses
 %pom_disable_module demo
 %pom_disable_module graal
 %pom_remove_plugin :spotless-maven-plugin
 %pom_remove_plugin :native-image-maven-plugin
-%pom_remove_plugin :maven-javadoc-plugin terminal-ffm
-sed -i '/<arg>-Werror<\/arg>/d' pom.xml
+%pom_remove_plugin :maven-javadoc-plugin terminal-ffm console-provider
+%pom_remove_plugin :maven-dependency-plugin console-ui
+sed -i '/<arg>-Werror<\/arg>/d' pom.xml console-provider/pom.xml
 
-# Only the FFM provider needs Java 22. Keep the other modules usable on Java 8.
 %mvn_package :jline-terminal-ffm terminal-ffm
 
 %build -p
