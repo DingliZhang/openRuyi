@@ -48,7 +48,7 @@ includes the core and Guava modules and the release BOM and parent POMs.
 %pom_remove_plugin -r :license-maven-plugin
 %pom_remove_plugin -r :spotbugs-maven-plugin
 %pom_remove_plugin -r :jacoco-maven-plugin
-%pom_remove_plugin :flatten-maven-plugin assertj-bom
+%pom_remove_plugin -r :flatten-maven-plugin
 %pom_remove_plugin -r biz.aQute.bnd:
 
 # Mockito needs AssertJ for its tests. Keep the Guava tests in the reactor.
