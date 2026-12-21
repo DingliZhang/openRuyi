@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           aggdesigner
-Version:        6.0
+Version:        6.1
 Release:        %autorelease
 Summary:        Aggregate selection algorithms for analytical queries
 License:        Apache-2.0
 URL:            https://github.com/julianhyde/aggdesigner
 VCS:            git:https://github.com/julianhyde/aggdesigner.git
-#!RemoteAsset:  sha256:d883eae8628ab3c9b8f7714ef3c6c8fcae7f5516f2a4ed6296bd8a95b59874dc
+#!RemoteAsset:  sha256:73217aa304fc6f43431220a209d99613a927802606d87afc4b381a11cde49567
 Source0:        https://codeload.github.com/julianhyde/aggdesigner/tar.gz/refs/tags/aggdesigner-%{version}#/aggdesigner-aggdesigner-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
