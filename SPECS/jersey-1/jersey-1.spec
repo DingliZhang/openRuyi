@@ -5,14 +5,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jersey-1
-Version:        1.19.3
+Version:        1.19.4
 Release:        %autorelease
 Summary:        Jersey implementation of the JAX-RS 1 client and server APIs
 License:        CDDL-1.1 OR (GPL-2.0-only WITH Classpath-exception-2.0)
 URL:            https://github.com/javaee/jersey-1.x
 VCS:            git:https://github.com/javaee/jersey-1.x.git
-#!RemoteAsset:  sha256:74c0571848053e3c51523973aec82efd31535bd1bcf6afab028b045f5adb5dbc
-Source0:        https://codeload.github.com/javaee/jersey-1.x/tar.gz/refs/tags/%{version}#/jersey1-%{version}.tar.gz
+# The archived repository lacks a 1.19.4 tag. Its final commit matches
+# the published Java sources of all seven modules built here. Only the
+# release version and SCM tag differ in their POMs and parent POMs.
+%global commit  864a01d7be490ab93d2424da3e446ad8eb84b1e8
+#!RemoteAsset:  sha256:34a9cef9398d2f25d029e6ae9cc9f4344cc56caed2916fd80fff982ceba37f80
+Source0:        https://codeload.github.com/javaee/jersey-1.x/tar.gz/%{commit}#/jersey1-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -62,13 +66,6 @@ BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.ow2.asm:asm)
 
 %patchlist
-# 1.19.3 is the last upstream tag. Include the subsequent HTTP,
-# OSGi and CDI production fixes from the archived 1.x repository.
-1000-fix-bad-request-response.patch
-# Synchronize OsgiRegistry class-to-bundle lookups for JERSEY-3180.
-1001-synchronize-osgi-cache.patch
-# CDI Extension Fix on Master for Weld 1.1.32.Final.
-1002-fix-cdi-extension-lookup.patch
 # Use the system Jackson 2 API for Jersey JSON.
 2000-use-system-jackson.patch
 # Update JSON bindings for Jettison 1.5 and EclipseLink 2.7.
@@ -82,12 +79,13 @@ modules provide HTTP clients, servlet support, WADL, JSON and multipart
 message providers. Use the JSR 311 API with this provider.
 
 %prep
-%autosetup -N -n jersey-1.x-%{version} -p1
-# Normalize upstream line endings before applying the backports.
+%autosetup -N -n jersey-1.x-%{commit} -p1
+sed -i 's/1\.20-SNAPSHOT/%{version}/g' pom.xml \
+    jersey-{core,client,server,servlet,json}/pom.xml \
+    contribs/{,jersey-guice/,jersey-multipart/}pom.xml
+sed -i 's|<tag>HEAD</tag>|<tag>%{version}</tag>|' pom.xml
+# Normalize line endings before applying the system library patches.
 sed -i 's/\r$//;s/[ \t]*$//' \
-    jersey-server/src/main/java/com/sun/jersey/server/impl/model/HttpHelper.java \
-    jersey-core/src/main/java/com/sun/jersey/core/osgi/OsgiRegistry.java \
-    jersey-servlet/src/main/java/com/sun/jersey/server/impl/cdi/Utils.java \
     jersey-json/src/main/java/com/sun/jersey/json/impl/{MoxyXmlStructure,JSONTransformer}.java
 %autopatch -p1
 rm legal/maintenance/lib/*.jar
