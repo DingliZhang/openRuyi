@@ -102,6 +102,7 @@ BuildRequires:  mvn(org.jboss.logging:jboss-logging-annotations)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging-processor)
 BuildRequires:  mvn(org.patrodyne.jvnet:hisrc-basicjaxb-plugins)
 BuildRequires:  mvn(org.patrodyne.jvnet:hisrc-basicjaxb-runtime)
+BuildRequires:  mvn(org.patrodyne.jvnet:hisrc-basicjaxb-swixml)
 BuildRequires:  mvn(org.patrodyne.jvnet:hisrc-basicjaxb-tools)
 BuildRequires:  mvn(org.postgresql:postgresql)
 BuildRequires:  mvn(org.slf4j:slf4j-api:2)
@@ -317,6 +318,7 @@ cp=$(xmvn-resolve -c     com.github.javaparser:javaparser-core \
     org.glassfish.jaxb:xsom \
     org.patrodyne.jvnet:hisrc-basicjaxb-plugins \
     org.patrodyne.jvnet:hisrc-basicjaxb-runtime \
+    org.patrodyne.jvnet:hisrc-basicjaxb-swixml \
     org.patrodyne.jvnet:hisrc-basicjaxb-tools \
     org.slf4j:slf4j-api:2)
 compile_schema() {
