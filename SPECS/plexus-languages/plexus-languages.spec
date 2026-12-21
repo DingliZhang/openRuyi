@@ -8,12 +8,12 @@
 %bcond bootstrap 1
 
 Name:           plexus-languages
-Version:        1.2.0
+Version:        1.8.0
 Release:        %autorelease
 Summary:        Java language model for Plexus
 License:        Apache-2.0
 URL:            https://github.com/codehaus-plexus/plexus-languages
-#!RemoteAsset:  sha256:8137cb0be4da66cd1a6e2f51c4ea533befdc63027ef3faed1875863e5f995e10
+#!RemoteAsset:  sha256:95f1f3220aa57744d680505b7e8ce385ee23233a9c99e6d02f8e7fd00e9d59fb
 Source0:        https://github.com/codehaus-plexus/plexus-languages/archive/refs/tags/plexus-languages-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
@@ -40,18 +40,8 @@ Java language model for Plexus.
 cp -p %{SOURCE1} .
 %pom_remove_plugin :maven-enforcer-plugin
 
-# The integration test requires the Mockito Jupiter extension.
-%pom_remove_dep org.mockito:mockito-junit-jupiter plexus-java
-# Retain deliberately malformed class files used by the JPMS tests.
-index_executions='<executions>
-    <execution><id>generate-index</id><phase>none</phase></execution>
-    <execution><id>generate-main-index</id><goals><goal>main-index</goal></goals></execution>
-</executions>'
-%pom_xpath_inject "pom:plugin[pom:artifactId='sisu-maven-plugin']" "$index_executions" plexus-java
-rm plexus-java/src/test/java/org/codehaus/plexus/languages/java/jpms/LocationManagerIT.java
-
 %build
-%mvn_build -j
+%mvn_build -j -f
 
 %install
 %mvn_install
