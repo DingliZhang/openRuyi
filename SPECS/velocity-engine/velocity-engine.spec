@@ -40,6 +40,10 @@ engine.
 
 %prep
 %autosetup
+# Maven reads all parent BOMs before applying the engine module selection.
+# The Spring adapters are external to the Maven toolchain.
+%pom_disable_module spring5-velocity-support
+%pom_disable_module spring-velocity-support
 # Generate the parser with the installed tools, avoiding the build cycle
 # through the Maven reporting plugins.
 %pom_remove_plugin :maven-javadoc-plugin
