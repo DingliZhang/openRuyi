@@ -5,29 +5,25 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           kxml2
-Version:        2.3.0
+Version:        2.5.0
 Release:        %autorelease
 Summary:        Small XML pull parser and serializer for Java
 License:        MIT
-URL:            https://sourceforge.net/projects/kxml/
+URL:            https://github.com/kobjects/kxml2
 VCS:            git:https://github.com/kobjects/kxml2.git
-#!RemoteAsset:  sha256:f2441575236be69a460c6a54344b6ba8b8ba03fd0bab242b989f4f0976944cd8
-Source0:        https://downloads.sourceforge.net/project/kxml/kxml2/%{version}/kxml2-src-%{version}.zip
-#!RemoteAsset:  sha256:31ce606f4e9518936299bb0d27c978fa61e185fd1de7c9874fe959a53e34a685
-Source1:        https://maven.aliyun.com/repository/central/net/sf/kxml/kxml2/%{version}/kxml2-%{version}.pom
-#!RemoteAsset:  sha256:de06be3d5601c7a1559270d405ee3bccc4788932153066f05a3d752e31385e86
-Source2:        https://maven.aliyun.com/repository/central/net/sf/kxml/kxml2-min/%{version}/kxml2-min-%{version}.pom
+#!RemoteAsset:  sha256:aaa4352720858df36885770720565b6d14b9a3f5098e370461c3e2813c427621
+Source0:        https://codeload.github.com/kobjects/kxml2/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
-
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -Dmaven.compiler.release=9
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(xmlpull:xmlpull) >= 1.2.0
-BuildRequires:  unzip
 
 %description
 kXML 2 implements the XmlPull v1 API and includes an XML serializer, the
@@ -40,25 +36,27 @@ Summary:        Standalone minimal kXML 2 parser
 The kXML parser for consumers that only need the XML pull interface.
 
 %prep
-%autosetup -c -T
-unzip -q %{SOURCE0} 'src/*' 'samples/*' license.txt
-cp -p %{SOURCE1} pom.xml
-cp -p %{SOURCE2} min-pom.xml
-install -d src/main/java src/main/resources
-mv src/org src/main/java/
-mv src/META-INF src/main/resources/
+%autosetup
+# Use the module name provided by XML Pull 1.2 and expose both services.
+sed -i '/requires org.xmlpull;/c\    requires org.xmlpull.v1;\n    provides org.xmlpull.v1.XmlPullParser with org.kxml2.io.KXmlParser;\n    provides org.xmlpull.v1.XmlSerializer with org.kxml2.io.KXmlSerializer;' src/main/java/module-info.java
 services=src/main/resources/META-INF/services
 printf '%s\n' org.kxml2.io.KXmlParser > "$services/org.xmlpull.v1.XmlPullParser"
 printf '%s\n' org.kxml2.io.KXmlSerializer > "$services/org.xmlpull.v1.XmlSerializer"
 install -Dpm 0644 license.txt src/main/resources/META-INF/LICENSE
 
-%pom_add_dep xmlpull:xmlpull:1.2.0
-%pom_add_dep xmlpull:xmlpull:1.2.0 min-pom.xml
-for descriptor in pom.xml min-pom.xml; do
-    %pom_xpath_replace pom:project/pom:licenses \
-        '<licenses><license><name>MIT</name><url>https://spdx.org/licenses/MIT.html</url></license></licenses>' \
-        "$descriptor"
-done
+# Recreate the Gradle coordinates and preserve the older Maven aliases.
+cat > pom.xml <<'POM'
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.github.stefanhaustein</groupId>
+  <artifactId>kxml2</artifactId>
+  <version>%{version}</version>
+  <licenses><license><name>MIT</name></license></licenses>
+</project>
+POM
+%pom_add_dep xmlpull:xmlpull
+sed -e 's/com.github.stefanhaustein/net.sf.kxml/' -e 's/>kxml2</>kxml2-min</' pom.xml > min-pom.xml
+%mvn_alias com.github.stefanhaustein:kxml2 net.sf.kxml:kxml2
 %mvn_package :kxml2-min min
 
 %build -a
@@ -71,12 +69,13 @@ jar --create --file target/kxml2-min-%{version}.jar \
 %check
 classpath="target/kxml2-%{version}.jar:$(xmvn-resolve xmlpull:xmlpull:1.2.0)"
 install -d target/samples
-javac --release 8 -cp "$classpath" -d target/samples \
+javac --release 9 -cp "$classpath" -d target/samples \
     samples/LongStringTest.java
 java -cp "$classpath:target/samples" LongStringTest > target/long-string.out
 test "$(grep -c 'start tag: ThisIsALongTagName' target/long-string.out)" = 6
 
 %files -f .mfiles
+%doc readme.md
 %license license.txt
 
 %files min -f .mfiles-min
