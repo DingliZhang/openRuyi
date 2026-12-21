@@ -8,13 +8,13 @@
 %global __requires_exclude_from ^%{_datadir}/maven-metadata/%{name}[.]xml$
 
 Name:           jackson-parent
-Version:        2.21
+Version:        2.23
 Release:        %autorelease
 Summary:        Maven parent POMs for Jackson
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-parent
 VCS:            git:https://github.com/FasterXML/jackson-parent.git
-#!RemoteAsset:  sha256:c29fde4c5f4248683dd291218c98692c069b08c4b11ca9c747c0eee716e3c3a2
+#!RemoteAsset:  sha256:637515f7923dd4220f18bcecb3e9f1898f49e12428cca891ed92ee59044418ec
 Source0:        https://codeload.github.com/FasterXML/jackson-parent/tar.gz/refs/tags/jackson-parent-%{version}#/jackson-parent-%{version}.tar.gz
 #!RemoteAsset:  sha256:49b54de5c4f53297eb1f65cd1c4783e61c3633a583e878c90c8a8d7a622d1d19
 Source16:       https://codeload.github.com/FasterXML/jackson-parent/tar.gz/refs/tags/jackson-parent-2.16#/jackson-parent-2.16.tar.gz
