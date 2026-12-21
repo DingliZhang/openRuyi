@@ -6,7 +6,7 @@
 
 # Netty native libraries are already packaged inside the relocated JARs.
 %global debug_package %{nil}
-%global protobuf_version 36.2
+%global protobuf_version 37.1
 %global thrift_version 0.24.0
 
 Name:           hbase-thirdparty
@@ -18,8 +18,8 @@ URL:            https://hbase.apache.org/
 VCS:            git:https://github.com/apache/hbase-thirdparty.git
 #!RemoteAsset:  sha256:1b917a8c8a6554f0fb520ab1d4ce2f9e6d7563acaeb01284fe24a6a1d3d20da0
 Source0:        https://archive.apache.org/dist/hbase/hbase-thirdparty-%{version}/hbase-thirdparty-%{version}-src.tar.gz
-#!RemoteAsset:  sha256:7e7eaf580ec77f1a392ff1ab1013c13d3b04a6716f002f697f67f3c1113f0530
-Source1:        https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v%{protobuf_version}#/protobuf-v%{protobuf_version}.tar.gz
+#!RemoteAsset:  sha256:860ce50b453364b758cec7edd13d9adbb999e00eca5a535bc5bbe5c0d2e7cb61
+Source1:        https://github.com/protocolbuffers/protobuf/releases/download/v%{protobuf_version}/protobuf-%{protobuf_version}.tar.gz
 #!RemoteAsset:  sha256:d3a60676b1df3fb9850f6ce1e8a3df9a0efac036ceb4bce8ce46ee3eca735d2d
 Source2:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{thrift_version}#/thrift-v%{thrift_version}.tar.gz
 BuildSystem:    maven
