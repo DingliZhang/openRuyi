@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ap-loader
-Version:        4.0.10
+Version:        4.6.14
 Release:        %autorelease
 Summary:        Java loader for the system async-profiler
 License:        Apache-2.0
