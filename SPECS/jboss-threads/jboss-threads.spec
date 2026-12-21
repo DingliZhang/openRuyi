@@ -17,8 +17,6 @@ BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
-BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
@@ -26,7 +24,11 @@ BuildRequires:  mvn(org.jboss.logging:jboss-logging)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging-annotations)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging-processor)
 BuildRequires:  mvn(org.jboss:jboss-parent:pom:)
-BuildRequires:  mvn(org.jboss:jdk-misc)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-annotation)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-constraint)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-cpu)
+BuildRequires:  mvn(io.smallrye.common:smallrye-common-function)
+BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
 BuildRequires:  mvn(org.wildfly.common:wildfly-common)
 
 %description
@@ -36,13 +38,13 @@ for managing threads and scheduling tasks in Java applications.
 %prep
 %autosetup
 %pom_remove_plugin :maven-source-plugin
-# The Java 8 implementation uses sun.misc.Unsafe.
-%pom_add_dep org.jboss:jdk-misc:any:provided
-# Enable the JBoss message bundle generator explicitly on new JDKs.
-%pom_xpath_inject "pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-compiler-plugin']" '
-  <configuration><annotationProcessors>
+# Use the packaged processor on the compile class path.
+%pom_xpath_remove pom:annotationProcessorPaths
+%pom_xpath_inject "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" '
+  <annotationProcessors>
     <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
-  </annotationProcessors></configuration>'
+  </annotationProcessors>'
+%pom_add_dep org.jboss.logging:jboss-logging-processor:any:provided
 
 %files -f .mfiles
 %license LICENSE.txt
