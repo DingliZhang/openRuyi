@@ -29,7 +29,7 @@ BuildRequires:  mvn(io.smallrye.common:smallrye-common-constraint)
 BuildRequires:  mvn(io.smallrye.common:smallrye-common-cpu)
 BuildRequires:  mvn(io.smallrye.common:smallrye-common-function)
 BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
-BuildRequires:  mvn(org.wildfly.common:wildfly-common)
+BuildRequires:  mvn(org.wildfly.common:wildfly-common) >= 2
 
 %description
 JBoss Threads provides executor services, thread factories and utilities
@@ -38,13 +38,11 @@ for managing threads and scheduling tasks in Java applications.
 %prep
 %autosetup
 %pom_remove_plugin :maven-source-plugin
-# Use the packaged processor on the compile class path.
-%pom_xpath_remove pom:annotationProcessorPaths
+%pom_xpath_set "pom:annotationProcessorPath[pom:artifactId='jboss-logging-processor']/pom:version" any
 %pom_xpath_inject "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" '
   <annotationProcessors>
     <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
   </annotationProcessors>'
-%pom_add_dep org.jboss.logging:jboss-logging-processor:any:provided
 
 %files -f .mfiles
 %license LICENSE.txt
