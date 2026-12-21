@@ -17,6 +17,8 @@ BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -DskipSBOM
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
