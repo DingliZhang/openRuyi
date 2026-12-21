@@ -41,6 +41,7 @@ BuildRequires:  mvn(com.google.cloud:google-cloud-core-http)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(com.google.guava:guava)
+BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(com.google.http-client:google-http-client)
 BuildRequires:  mvn(com.google.http-client:google-http-client-gson)
 BuildRequires:  mvn(com.google.http-client:google-http-client-jackson2)
@@ -118,6 +119,9 @@ for module in proto-google-cloud-storage-v2 proto-google-cloud-storage-control-v
     mkdir -p "$module/src/main/resources"
     cp -a "$module/src/main/proto/." "$module/src/main/resources/"
 done
+
+# The generated sources use JSpecify annotations supplied by the upstream parent.
+%pom_add_dep org.jspecify:jspecify:any:provided proto-google-cloud-storage-v2 proto-google-cloud-storage-control-v2 gapic-google-cloud-storage-v2 google-cloud-storage-control google-cloud-storage
 
 %files -f .mfiles
 %doc README.md
