@@ -16,10 +16,10 @@ License:        Apache-2.0 AND W3C
 URL:            https://xmlresolver.org/
 VCS:            git:https://codeberg.org/XmlResolver/xmlresolver.git
 #!RemoteAsset:  sha256:3ac2d20c084582068e71f9393140b3c29bf8bbe5f0f581bce557185fcc3c5f00
-Source0:        https://codeberg.org/XmlResolver/xmlresolver/archive/%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Source0:        https://codeberg.org/api/v1/repos/XmlResolver/xmlresolver/archive/1fb63e8a597d3292ce8ffe9e7f814b9883c191ac.tar.gz#/%{name}-%{version}.tar.gz
 # Match the data submodule pinned in this release.
 #!RemoteAsset:  sha256:339762ae0ca1ca61bae05e80c28ecbc9ea7bc8a750c5e7d544d3cb5626d1dc7c
-Source1:        https://codeberg.org/XmlResolver/xmlresolverdata/archive/%{data_commit}.tar.gz#/xmlresolverdata-%{data_commit}.tar.gz
+Source1:        https://codeberg.org/api/v1/repos/XmlResolver/xmlresolverdata/archive/%{data_commit}.tar.gz#/xmlresolverdata-%{data_commit}.tar.gz
 #!RemoteAsset:  sha256:b83cb37d9d32f1e2e705fa58716b921b1fff037c70bd78e207882a05dd5133c6
 Source2:        https://maven.aliyun.com/repository/central/org/xmlresolver/xmlresolver/%{version}/xmlresolver-%{version}.pom
 # Jing needs Saxon to build and Saxon now needs this resolver.
