@@ -36,7 +36,7 @@ BuildRequires:  mvn(jakarta.inject:jakarta.inject-api)
 BuildRequires:  mvn(jakarta.interceptor:jakarta.interceptor-api)
 BuildRequires:  mvn(jakarta.transaction:jakarta.transaction-api:2)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api)
+BuildRequires:  mvn(jakarta.servlet:jakarta.servlet-api) >= 6.0
 BuildRequires:  mvn(org.apache.tomcat:tomcat-servlet-api)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
