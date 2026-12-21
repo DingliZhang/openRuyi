@@ -58,6 +58,8 @@ and the Apache XML Graphics transcoder.
 %pom_disable_module fop-transcoder-allinone
 %pom_disable_module fop-sandbox
 %pom_disable_module fop-servlet
+# The Ant task generating event metadata needs QDox during compilation.
+%pom_change_dep com.thoughtworks.qdox:qdox ::any:provided fop-core
 %pom_xpath_remove -r "pom:dependency[pom:scope='test']"
 %pom_xpath_remove -r "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-checkstyle-plugin' or pom:artifactId='spotbugs-maven-plugin' or pom:artifactId='maven-surefire-plugin']"
 %pom_xpath_remove -r '/pom:project/pom:profiles'
