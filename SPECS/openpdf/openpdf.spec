@@ -4,7 +4,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-Name:           openpdf-core-legacy
+Name:           openpdf
 Version:        2.4.1
 Release:        %autorelease
 Summary:        PDF creation and manipulation library for Java
