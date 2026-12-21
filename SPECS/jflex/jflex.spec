@@ -7,13 +7,13 @@
 %global cup_commit c35ed3ab0cde2310af9b01321c930349c7c797e2
 
 Name:           jflex
-Version:        1.7.0
+Version:        1.9.1
 Release:        %autorelease
 Summary:        Scanner generator for Java
 License:        BSD-3-Clause AND SMLNJ
 URL:            https://jflex.de/
 VCS:            git:https://github.com/jflex-de/jflex.git
-#!RemoteAsset:  sha256:81a2963adf8c28969bcdc9b1f49b562b598e00ffefe185f0ba1c5bd60898f277
+#!RemoteAsset:  sha256:9ea152c2d9feb33b51eee2a48002bad3cebfc10d0fbe4eee4097c0da3777f4d1
 Source0:        https://codeload.github.com/jflex-de/jflex/tar.gz/refs/tags/v%{version}#/jflex-v%{version}.tar.gz
 #!RemoteAsset:  sha256:ed25f020c3eedad02d7bea4ce9fd845ca312e7433ddfa6405769502c3353dab2
 Source1:        https://codeload.github.com/DrMichaelPetter/cup/tar.gz/%{cup_commit}#/cup-%{cup_commit}.tar.gz
@@ -107,7 +107,7 @@ dest=cup/cup/src/main/java/java_cup
 %{_libexecdir}/javapackages-bootstrap/cup -interface -nonterms -destdir "$dest" cup-%{cup_commit}/cup/parser.cup
 %{_libexecdir}/javapackages-bootstrap/jflex -d "$dest" cup-%{cup_commit}/flex/Lexer.jflex
 %{_libexecdir}/javapackages-bootstrap/jflex -d jflex/src/main/java/jflex --skel jflex/src/main/jflex/skeleton.nested jflex/src/main/jflex/LexScan.flex
-%mvn_build -j -- -P!error-prone,!format-java,!check-format-java -Djflex.jdk.version=1.8 -Dmaven.compiler.release=8
+%mvn_build -j -f -- -P!error-prone,!format-java,!check-format-java -Djflex.jdk.version=1.8 -Dmaven.compiler.release=8
 
 %install
 %mvn_install
