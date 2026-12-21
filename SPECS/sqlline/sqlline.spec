@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           sqlline
-Version:        1.9.0
+Version:        1.12.0
 Release:        %autorelease
 Summary:        SQL command line shell for JDBC databases
 License:        BSD-3-Clause
 URL:            https://github.com/julianhyde/sqlline
 VCS:            git:https://github.com/julianhyde/sqlline.git
-#!RemoteAsset:  sha256:06ab712071a3c3c91ffd0b8ace66974a2b9d2d23c9943f10026a3275de14080b
+#!RemoteAsset:  sha256:7eeb2bd4423f66db43fd6e6da112455a85c1231af1d73dde8d28158d92eb6355
 Source0:        https://codeload.github.com/julianhyde/sqlline/tar.gz/refs/tags/sqlline-%{version}#/sqlline-sqlline-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
