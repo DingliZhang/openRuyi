@@ -8,13 +8,13 @@
 %bcond parser_stage 1
 
 Name:           jsoup
-Version:        1.16.1
+Version:        1.24.1
 Release:        %autorelease
 Summary:        Java HTML parser
 License:        MIT
 URL:            https://jsoup.org/
 VCS:            git:https://github.com/jhy/jsoup.git
-#!RemoteAsset:  sha256:7303b4cbb757f0857ca9226c9b357d65f92b386d4a38f14fe63f44e034e4b122
+#!RemoteAsset:  sha256:a65e10cf0392bab6d90f2c8218b6eeebadcc472d09290a4a08e215de1535c1b5
 Source0:        https://github.com/jhy/jsoup/archive/refs/tags/jsoup-%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
