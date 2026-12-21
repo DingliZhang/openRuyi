@@ -20,6 +20,7 @@ BuildOption(build):  -f
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.opengis:geoapi)
 
 %description
