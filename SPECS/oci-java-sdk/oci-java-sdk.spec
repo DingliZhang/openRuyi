@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           oci-java-sdk
-Version:        3.57.0
+Version:        3.105.0
 Release:        %autorelease
 Summary:        Oracle Cloud Infrastructure SDK libraries for Java
 License:        UPL-1.0 OR Apache-2.0
 URL:            https://github.com/oracle/oci-java-sdk
 VCS:            git:https://github.com/oracle/oci-java-sdk.git
-#!RemoteAsset:  sha256:9cb1ecd236f53a841e88781bfebc63e5c956af295f9ba213addc6d65399a29be
+#!RemoteAsset:  sha256:f2a8dbcc40fad0bd240c588ac0bf426907a639287c094d7456fa5e79b6a6a291
 Source0:        https://codeload.github.com/oracle/oci-java-sdk/tar.gz/refs/tags/v%{version}#/oci-java-sdk-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
