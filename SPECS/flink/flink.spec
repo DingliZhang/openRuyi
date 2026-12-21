@@ -107,7 +107,7 @@ BuildRequires:  mvn(org.apache.arrow:arrow-memory-netty)
 BuildRequires:  mvn(org.apache.arrow:arrow-vector)
 BuildRequires:  mvn(org.apache.avro:avro)
 BuildRequires:  mvn(org.apache.beam:beam-runners-core-java)
-BuildRequires:  mvn(org.apache.beam:beam-runners-java-fn-execution)
+BuildRequires:  mvn(org.apache.beam:beam-runners-java-fn-execution) >= 2.75
 # SQL conformance and the ASOF join grammar require the newer Calcite API.
 BuildRequires:  mvn(org.apache.calcite:calcite-core) >= 1.41.0
 BuildRequires:  mvn(org.apache.commons:commons-compress)
