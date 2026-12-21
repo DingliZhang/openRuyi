@@ -28,7 +28,8 @@ provides JSON object and array implementations.
 
 %prep
 %autosetup -n JSON-java-%{version}
-%pom_remove_plugin :nexus-staging-maven-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
+%pom_remove_plugin :animal-sniffer-maven-plugin
 %pom_remove_plugin :maven-gpg-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-source-plugin
