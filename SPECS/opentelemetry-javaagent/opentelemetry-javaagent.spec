@@ -28,6 +28,10 @@ BuildArch:      noarch
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-yaml)
 BuildRequires:  mvn(com.google.auto.service:auto-service)
 BuildRequires:  mvn(com.google.auto.service:auto-service-annotations)
 BuildRequires:  mvn(com.google.auto.value:auto-value)
@@ -43,6 +47,7 @@ BuildRequires:  mvn(de.jflex:jflex)
 BuildRequires:  mvn(io.opentelemetry.semconv:opentelemetry-semconv)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api-incubator)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-common)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-context)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-exporter-common)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-exporter-logging)
@@ -53,6 +58,9 @@ BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-common)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-extension-autoconfigure)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-extension-declarative-config)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-extension-declarative-config-jackson2)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-extension-incubator)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-logs)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-metrics)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-trace)
@@ -67,6 +75,7 @@ BuildRequires:  mvn(org.ow2.asm:asm-tree)
 BuildRequires:  mvn(org.ow2.asm:asm-util)
 BuildRequires:  mvn(org.slf4j:slf4j-api:2)
 BuildRequires:  mvn(org.slf4j:slf4j-simple:2)
+BuildRequires:  mvn(org.yaml:snakeyaml)
 
 %description
 The OpenTelemetry base Java agent connects application API calls to the
@@ -105,13 +114,16 @@ cp=$(xmvn-resolve -c com.google.auto.service:auto-service com.google.auto.servic
     com.google.auto:auto-common com.google.code.findbugs:jsr305 com.google.code.findbugs:findbugs-annotations \
     com.google.errorprone:error_prone_annotations com.google.guava:guava com.google.guava:failureaccess \
     io.opentelemetry:opentelemetry-{api,api-incubator,context,sdk,sdk-logs,sdk-common,sdk-trace,sdk-metrics,sdk-extension-autoconfigure,sdk-extension-autoconfigure-spi,exporter-logging} \
+    com.fasterxml.jackson.core:jackson-{annotations,core,databind} \
+    com.fasterxml.jackson.dataformat:jackson-dataformat-yaml org.yaml:snakeyaml \
+    io.opentelemetry:opentelemetry-{common,sdk-extension-incubator,sdk-extension-declarative-config,sdk-extension-declarative-config-jackson2} \
     io.opentelemetry.semconv:opentelemetry-semconv net.bytebuddy:byte-buddy-dep \
     org.jetbrains:annotations org.jspecify:jspecify org.ow2.asm:asm{,-tree,-analysis,-util,-commons} \
     org.slf4j:slf4j-api:2 org.slf4j:slf4j-simple:2)
 find out/generated instrumentation/executors/bootstrap/src/main/java instrumentation/internal/internal-application-logger/bootstrap/src/main/java \
      javaagent-{bootstrap,extension-api,internal-logging-application,internal-logging-simple,tooling,tooling/javaagent-tooling-java9}/src/main/java \
      instrumentation-{api,api-incubator,annotations-support,annotations}/src/main/java \
-     muzzle/src/main/java sdk-autoconfigure-support/src/main/java -name '*.java' |sort >out/core.args
+     muzzle/src/main/java declarative-config-bridge/src/main/java sdk-autoconfigure-support/src/main/java -name '*.java' |sort >out/core.args
 javac --release 9 -encoding UTF-8 -cp "$cp" -proc:full -d out/core @out/core.args
 
 # The upstream Shadow tasks prefix the application API for compilation.
@@ -124,7 +136,7 @@ javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -sourcepath opentelemetr
 javac --release 11 -encoding UTF-8 -cp "$cp" -proc:none -d out/incubator42 \
     opentelemetry-java-1.42.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/{trace/ExtendedTracer,logs/ExtendedLogger}.java
 java -Dapplication.output=out/api42 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator42
-api=$(xmvn-resolve -c io.opentelemetry:opentelemetry-{api,api-incubator,context})
+api=$(xmvn-resolve -c io.opentelemetry:opentelemetry-{api,api-incubator,context,common})
 java -cp "out/tools:out/core:$cp" AgentAssembler application out/core "$api"
 java -Dapplication.output=out/api31 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator
 java -Dapplication.output=out/api37 -cp "out/tools:out/core:$cp" AgentAssembler application out/incubator37
@@ -151,6 +163,9 @@ java -cp "out/tools:out/core:out/modules:out/application:out/api31:$cp" AgentAss
 deps=$(xmvn-resolve -c \
     io.opentelemetry:opentelemetry-{api,api-incubator,context,sdk,sdk-logs,sdk-common,sdk-trace,sdk-metrics,sdk-extension-autoconfigure,sdk-extension-autoconfigure-spi} \
     io.opentelemetry:opentelemetry-exporter-{logging,common,otlp,otlp-common,sender-jdk} \
+    com.fasterxml.jackson.core:jackson-{annotations,core,databind} \
+    com.fasterxml.jackson.dataformat:jackson-dataformat-yaml org.yaml:snakeyaml \
+    io.opentelemetry:opentelemetry-{common,sdk-extension-incubator,sdk-extension-declarative-config,sdk-extension-declarative-config-jackson2} \
     io.opentelemetry.semconv:opentelemetry-semconv net.bytebuddy:byte-buddy-dep \
     org.jctools:jctools-core org.ow2.asm:asm{,-tree,-analysis,-util,-commons} \
     org.slf4j:slf4j-api:2 org.slf4j:slf4j-simple:2)
