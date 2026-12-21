@@ -4,21 +4,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           config-magic
-Version:        0.9
+Version:        0.22
 Release:        %autorelease
 Summary:        Annotation-based Java configuration library
 License:        Apache-2.0
 URL:            https://github.com/brianm/config-magic
 VCS:            git:https://github.com/brianm/config-magic.git
-#!RemoteAsset:  sha256:e3f475b6ddc7e48f679d85e57c7a0fea3b60d17309a098f2857085c122054ace
+#!RemoteAsset:  sha256:d2a597d7276cb376240d0057200be4fce5c14c30a5b3c7e615860b7710cd5c79
 Source0:        https://codeload.github.com/brianm/config-magic/tar.gz/refs/tags/config-magic-%{version}#/config-magic-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -DskipTests
-BuildOption(build):  -Dmaven.test.skip=true
 BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
@@ -43,6 +41,8 @@ and supplies configuration factories for Java applications.
 %pom_remove_plugin :maven-assembly-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
+%pom_remove_plugin :nexus-staging-maven-plugin
+%pom_remove_plugin :maven-compiler-plugin
 
 %files -f .mfiles
 %doc README.md
