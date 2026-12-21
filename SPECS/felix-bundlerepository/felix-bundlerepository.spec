@@ -62,6 +62,11 @@ handling in the OSGi framework.
 %pom_xpath_set pom:project/pom:packaging jar
 %pom_remove_plugin :maven-bundle-plugin
 %pom_remove_plugin :maven-source-plugin
+%pom_change_dep org.easymock:easymock :::test
+# Supply the Repository 1.1 expression API through Bnd's adapter.
+%pom_add_dep biz.aQute.bnd:biz.aQute.bndlib
+sed -i 's/implements Repository$/extends aQute.bnd.osgi.repository.BaseRepository/' \
+    src/main/java/org/apache/felix/bundlerepository/impl/OSGiRepositoryImpl.java
 %pom_remove_plugin :apache-rat-plugin
 %pom_remove_dep org.osgi:org.osgi.compendium
 %pom_add_dep org.osgi:org.osgi.service.log
