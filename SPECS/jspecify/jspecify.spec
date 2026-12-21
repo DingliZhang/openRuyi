@@ -5,16 +5,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jspecify
-Version:        1.0.0
+Version:        1.0.1
 Release:        %autorelease
 Summary:        Standard Java nullness annotations
 License:        Apache-2.0
 URL:            https://jspecify.dev/
 VCS:            git:https://github.com/jspecify/jspecify.git
-#!RemoteAsset:  sha256:ea6b464eb6c720362c4cc9887739108f392dde5bb7805111a892f00a921c3fa1
+#!RemoteAsset:  sha256:664956dec926660890ea03a7b154102e7775e791a17f50c7bfb8abbbb1089f99
 Source0:        https://codeload.github.com/jspecify/jspecify/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 # Use the released Maven metadata for the source project's Gradle Java module.
-#!RemoteAsset:  sha256:cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6
+#!RemoteAsset:  sha256:55b38bf1a7b1d8ea518cf2f4f3ae9aaa236e61bbf0b6bd31ffb49753a059dd5e
 Source1:        https://maven.aliyun.com/repository/central/org/jspecify/jspecify/%{version}/jspecify-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
