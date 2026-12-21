@@ -23,6 +23,7 @@ BuildOption(build):  :kubernetes-client,:kubernetes-httpclient-okhttp,:kubernete
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.squareup.okhttp3:logging-interceptor)
 BuildRequires:  mvn(com.squareup.okhttp3:okhttp)
 BuildRequires:  mvn(com.squareup.okhttp3:okhttp-bom:pom:)
@@ -60,7 +61,8 @@ model, the Volcano scheduling extension, and HTTP clients using the JDK, OkHttp 
 # Use the committed model builders and run annotation processing for the client.
 %pom_xpath_inject "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration" '<proc>full</proc>'
 %pom_remove_plugin :buildnumber-maven-plugin kubernetes-model-generator
-# Maven scans the separate Gradle plugin before narrowing the reactor.
+# Maven reads the Jackson 2 BOMs of the generator and validator and
+# loads the Gradle plugin before narrowing the reactor.
 %pom_remove_plugin :gradle-api-maven-plugin java-generator
 
 # The version string is the only templated source.
