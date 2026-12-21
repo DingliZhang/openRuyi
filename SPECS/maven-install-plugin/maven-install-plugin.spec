@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           maven-install-plugin
-Version:        3.1.4
+Version:        3.2.0
 Release:        %autorelease
 Summary:        Maven plugin for installing artifacts in the local repository
 License:        Apache-2.0
 URL:            https://maven.apache.org/plugins/maven-install-plugin/
 VCS:            git:https://github.com/apache/%{name}.git
-#!RemoteAsset:  sha256:b09860ad4ffaf676ef81beba65e5fd80c6e093735d10a463e851a4d2aa489289
+#!RemoteAsset:  sha256:05152d94992f890318b3c1a0c619fe87fc83501398f7919eb6fa4290d1cea370
 Source0:        https://codeload.github.com/apache/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
