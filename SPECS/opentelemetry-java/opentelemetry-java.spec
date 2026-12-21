@@ -162,7 +162,7 @@ done
 %pom_add_dep com.google.errorprone:error_prone_annotations:any:provided context
 %pom_add_dep com.fasterxml.jackson.core:jackson-databind:any:provided api/incubator
 %pom_add_dep org.codehaus.mojo:animal-sniffer-annotations:any:provided sdk/metrics
-for part in sdk/{trace,metrics,logs} sdk-extensions/autoconfigure{,-spi} \
+for part in sdk/{trace,metrics,logs,all} sdk-extensions/autoconfigure{,-spi} \
             exporters/{logging,common,otlp/all}; do
     %pom_add_dep io.opentelemetry:opentelemetry-api-incubator:%{version}-alpha:provided "$part"
 done
