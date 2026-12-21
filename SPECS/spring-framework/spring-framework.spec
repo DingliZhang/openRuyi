@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond bootstrap 1
-%global kotlin_version 2.3.0
+%global kotlin_version 2.5.0
 
 Name:           spring-framework
 Version:        7.1.1
@@ -60,7 +60,7 @@ Source20:       https://maven.aliyun.com/repository/central/org/springframework/
 Source21:       https://maven.aliyun.com/repository/central/org/springframework/spring-aspects/%{version}/spring-aspects-%{version}.pom
 %if %{with bootstrap}
 # This compiler is a build tool only. Use the packaged Kotlin libraries.
-#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+#!RemoteAsset:  sha256:eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
 Source50:       https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
 %endif
 Source51:       spring-kotlin.sh
