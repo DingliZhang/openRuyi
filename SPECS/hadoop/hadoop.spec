@@ -98,8 +98,8 @@ BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  mvn(org.xolstice.maven.plugins:protobuf-maven-plugin)
 %else
-# Hadoop's non-x86_64 profile selects the tagged legacy Protobuf 2.5 Java
-# sources on every architecture. Native code still uses the target CPU.
+# This profile uses the local source directory for the legacy RPC schema
+# on every architecture, keeping native code on the target CPU.
 # Compile and package the upstream test fixtures used by downstream projects.
 BuildOption(build):  -j
 BuildOption(build):  --
@@ -130,6 +130,7 @@ BuildRequires:  java-devel
 BuildRequires:  libxml2
 BuildRequires:  maven-local
 BuildRequires:  make
+BuildRequires:  protobuf-2-compiler
 BuildRequires:  protobuf-25-devel
 BuildRequires:  pkgconfig(bzip2)
 BuildRequires:  pkgconfig(libtirpc)
@@ -477,6 +478,12 @@ sed -i 's/find_package(JNI REQUIRED)/find_package(JNI REQUIRED COMPONENTS JVM)/'
 # library. The combined upstream artifact also bundles foreign binaries.
 %pom_change_dep org.wildfly.openssl:wildfly-openssl org.wildfly.openssl:wildfly-openssl-java:any \
     hadoop-tools/{hadoop-aws,hadoop-azure,hadoop-azure-datalake}
+
+# The checked-in 2.5 code calls the removed GeneratedMessage.hashLong.
+# Regenerate only this RPC binding with the matching Protobuf 2 compiler.
+common_src=hadoop-common-project/hadoop-common/src/main
+%{_libexecdir}/protobuf-2/protoc -I"$common_src/proto" \
+    --java_out="$common_src/proto2-generated" "$common_src/proto/ProtobufRpcEngine.proto"
 
 # Use protoc and the gRPC generator built for the host. The CSI build-helper
 # execution registers this directory as a source root in generate-sources.
