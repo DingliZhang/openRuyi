@@ -6,17 +6,16 @@
 
 # XMvn installs the Maven metadata and also uses this library.
 %bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
 
 Name:           apache-commons-logging
-Version:        1.3.5
+Version:        1.4.0
 Release:        %autorelease
 Summary:        Logging facade for Java libraries
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-logging/
 VCS:            git:https://github.com/apache/commons-logging.git
-#!RemoteAsset:  sha256:045d3de9a1516bff40f2918179e8c9e213261303a8cfdf734bc220221226db52
-Source0:        %{fedora_source}/commons-logging.tar.zst/sha512/1fa62117a3ef49d1647de36213b4b12a2256a0557bcb6557203b2141afb7b1d64fd8f65135af3b6bc335011f22db43b62d560d75b6bb0b3e64e75ae543ef2dc2/commons-logging.tar.zst
+#!RemoteAsset:  sha256:be9e34dbcfb42c131a749933556e2cb3be8eb06f0149e7605360039e3e715418
+Source0:        https://codeload.github.com/apache/commons-logging/tar.gz/refs/tags/rel/commons-logging-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  java-devel
@@ -31,7 +30,7 @@ BuildRequires:  xmvn
 Logging facade for Java libraries.
 
 %prep
-%autosetup -n downstream/commons-logging
+%autosetup -n commons-logging-rel-commons-logging-%{version}
 %pom_remove_parent
 
 # Build the standard Java logging implementation supported by the bootstrap toolchain.
