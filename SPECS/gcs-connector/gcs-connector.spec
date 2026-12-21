@@ -83,7 +83,7 @@ used by Hadoop applications and data processing engines.
 %pom_xpath_remove "pom:annotationProcessorPaths/pom:path[pom:artifactId='error_prone_core']"
 # Use the packaged Storage BOM and individual Google Cloud libraries.
 %pom_change_dep com.google.cloud:libraries-bom com.google.cloud:google-cloud-storage-bom:any
-%pom_xpath_inject -r -f "pom:dependencies/pom:dependency[not(pom:version) and starts-with(pom:groupId,'com.google.') and not(starts-with(pom:artifactId,'google-cloud-storage'))]" '<version>any</version>'
+%pom_xpath_inject "pom:dependencies/pom:dependency[not(pom:version) and starts-with(pom:groupId,'com.google.') and not(starts-with(pom:artifactId,'google-cloud-storage'))]" '<version>any</version>' util util-hadoop gcsio gcs
 %pom_change_dep io.grpc:grpc-netty-shaded io.grpc:grpc-netty gcsio
 %mvn_package :gcs-connector:jar:shaded: __default
 
