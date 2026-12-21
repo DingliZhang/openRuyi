@@ -60,6 +60,10 @@ find scripts -name '*.jar' -delete
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin -r :jacoco-maven-plugin
 
+# JavaCC 7 appends a fallback throw after this recovery production.
+# Use its conditional return idiom so the generated code is reachable.
+sed -i 's/return new MethodDeclaration(range(begin, token())/if (true) return new MethodDeclaration(range(begin, token())/' \
+    javaparser-core/src/main/javacc/java.jj
 # Use the distribution JavaCC plugin with the upstream grammar.
 %pom_xpath_inject 'pom:plugin[pom:artifactId="ph-javacc-maven-plugin"]' '<version>any</version>' javaparser-core
 sed -i -e 's/com[.]helger[.]maven/org.codehaus.mojo/g' \
