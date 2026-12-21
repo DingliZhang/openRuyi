@@ -96,6 +96,8 @@ find . -path '*/src/main/java/*.java' -exec sed -i \
 %pom_remove_plugin -r :animal-sniffer-maven-plugin
 %pom_remove_plugin -r :apache-rat-plugin
 %pom_remove_plugin :maven-checkstyle-plugin
+# The site archive is only unpacked in the pre-site documentation phase.
+%pom_remove_dep ::::site-source maven-failsafe-plugin
 %pom_remove_plugin :maven-assembly-plugin maven-surefire-plugin
 %pom_xpath_remove "pom:execution[starts-with(pom:id, 'junit-4.')]" surefire-providers/common-junit48
 
