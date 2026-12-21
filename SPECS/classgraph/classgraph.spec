@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           classgraph
-Version:        4.8.162
+Version:        6.0.3
 Release:        %autorelease
 Summary:        Classpath and Java module path scanner
 License:        MIT
 URL:            https://github.com/classgraph/classgraph
 VCS:            git:https://github.com/classgraph/classgraph.git
-#!RemoteAsset:  sha256:83f3c193e90b77487cfc24fb6f73e9624e7478d9be4f94e2b20a29165a1aa906
+#!RemoteAsset:  sha256:7b97c31b17d6bf21cd5f0449c0d6dacc31c7af0e235681cf1a686e4f0ed0431b
 Source0:        https://codeload.github.com/classgraph/classgraph/tar.gz/refs/tags/classgraph-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
