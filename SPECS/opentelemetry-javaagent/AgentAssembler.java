@@ -134,11 +134,13 @@ public final class AgentAssembler extends Remapper {
     // Use the upstream Byte Buddy build plugin to emit module matchers and helper metadata.
     private static void muzzle(Path classes) throws Exception {
         List<URL> urls = new ArrayList<>();
+        List<File> classpath = new ArrayList<>();
         for (String path : System.getProperty("java.class.path").split(File.pathSeparator)) {
+            classpath.add(new File(path));
             urls.add(Path.of(path).toUri().toURL());
         }
         try (URLClassLoader loader = new URLClassLoader(urls.toArray(URL[]::new));
-             MuzzleCodeGenerationPlugin plugin = new MuzzleCodeGenerationPlugin(loader)) {
+             MuzzleCodeGenerationPlugin plugin = new MuzzleCodeGenerationPlugin(classpath.toArray(File[]::new))) {
             for (String name : Files.readAllLines(classes.resolve(SERVICES
                     + "io.opentelemetry.javaagent.extension.instrumentation.InstrumentationModule"))) {
                 Class<?> type = Class.forName(name, false, loader);
