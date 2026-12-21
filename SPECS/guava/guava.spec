@@ -52,7 +52,7 @@ and concurrency interfaces.
 
 %prep
 %autosetup -n guava-%{guava_version}
-%pom_remove_plugin :central-publishing-maven-plugin
+%pom_remove_plugin -r :central-publishing-maven-plugin
 
 # Build the JRE artifacts and generate the same multi-release JAR layouts.
 %pom_disable_module guava-gwt
