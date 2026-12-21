@@ -10,17 +10,18 @@
 %global protobuf_version      3.25.5
 
 Name:           hadoop-thirdparty
-Version:        1.5.0
+Version:        1.6.0
 Release:        %autorelease
 Summary:        Relocated Java libraries for Apache Hadoop
 License:        Apache-2.0 AND BSD-3-Clause AND CC0-1.0 AND MIT
 URL:            https://hadoop.apache.org/
 VCS:            git:https://github.com/apache/hadoop-thirdparty.git
-#!RemoteAsset:  sha256:b9495bc00e17bcc4faabc77b040be81c7cd55a50c8d0eed333655e52710b19b9
+#!RemoteAsset:  sha256:dbb20254677001810413ca72a387798ecc16a705db535feb8f2aa35b7c616b98
 Source0:        https://downloads.apache.org/hadoop/thirdparty/thirdparty-%{version}/hadoop-thirdparty-%{version}-src.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
