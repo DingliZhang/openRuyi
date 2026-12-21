@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           netlib-java
-Version:        3.0.4
+Version:        3.2.0
 Release:        %autorelease
 Summary:        BLAS, LAPACK and ARPACK interfaces for the JVM
 License:        MIT
 URL:            https://github.com/luhenry/netlib
 VCS:            git:https://github.com/luhenry/netlib.git
-#!RemoteAsset:  sha256:cd5334c511a6869e43703023a416ff633b21a04687beec83d5bc8f3cf7881d84
+#!RemoteAsset:  sha256:3997c8956fd507c541d64c746f194364a3f1aab5366489f47418477ebe46efe0
 Source0:        https://codeload.github.com/luhenry/netlib/tar.gz/refs/tags/v%{version}#/netlib-java-%{version}.tar.gz
 BuildSystem:    maven
 
@@ -43,6 +43,7 @@ It falls back to Java when the native backend is unavailable.
 sed -i 's/[[:blank:]]*$//' generator.py
 %autopatch -p1
 %pom_disable_module benchmarks
+%pom_disable_module test-utils
 %pom_xpath_remove "pom:dependency[pom:scope='test']" blas lapack arpack
 %pom_remove_plugin :maven-surefire-plugin
 %pom_remove_plugin :maven-source-plugin
