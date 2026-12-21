@@ -5,19 +5,20 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           sbt-launcher-interface
-Version:        1.4.4
+Version:        1.7.1
 Release:        %autorelease
 Summary:        Java interfaces for applications launched by sbt
 License:        Apache-2.0
 URL:            https://github.com/sbt/launcher
 VCS:            git:https://github.com/sbt/launcher.git
-#!RemoteAsset:  sha256:78f2afda720faedc1aa577e5e43b3de4f013a9cc9cf1e8bdd495e9dd3d9d9b95
+#!RemoteAsset:  sha256:bd6b74508041f715ccd189d0ae997096ec6001dd4de35c907bf8387d3eaafb34
 Source0:        https://codeload.github.com/sbt/launcher/tar.gz/refs/tags/v%{version}#/launcher-v%{version}.tar.gz
-#!RemoteAsset:  sha256:e259f51112945677c3712cc701018f6f664630a493197c7d2d7b5c3b2091a2d4
+#!RemoteAsset:  sha256:7df1c71a0ad1e651c8a37f4faca607de1a86eaef9c78ac43d4f342e871764169
 Source1:        https://maven.aliyun.com/repository/central/org/scala-sbt/launcher-interface/%{version}/launcher-interface-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
