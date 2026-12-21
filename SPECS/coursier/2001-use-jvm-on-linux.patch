@@ -1,14 +1,13 @@
-From 5e9ad8cbab8e27a844b7d8387f4e02effed30526 Mon Sep 17 00:00:00 2001
+From db06463c36ac2ebfa6ecda9fc087dc6422f87cdb Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Mon, 14 Dec 2026 17:29:34 +0800
+Date: Tue, 22 Dec 2026 02:46:59 +0800
 Subject: [PATCH] Use the JVM implementations for directories and terminal access on Linux
 
+Upstream: https://github.com/coursier/coursier/tree/v2.1.27/modules
 Status: downstream adaptation for system libraries
-Upstream: https://github.com/coursier/coursier/tree/v2.1.24/modules
 
-Use the standard directories-jvm entry point instead of the Windows JNI
-extension. Retain the PowerShell fallback for Windows environment updates.
-The native-image errno formatter is unavailable on an ordinary JVM.
+Use the directories-jvm API and the POSIX terminal path. Keep the
+PowerShell fallback for Windows environment updates.
 
 Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 ---
@@ -26,7 +25,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 -          (size.getWidth, size.getHeight)
 -        }
 -        else {
--          val size = io.github.alexarchambault.windowsansi.WindowsAnsi.terminalSize()
+-          val size = io.github.alexarchambault.nativeterm.NativeTerminal.getSize()
 -          (size.getWidth, size.getHeight)
 -        }
 -      }
@@ -41,8 +40,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
          (80, 25)
 --- a/modules/env/src/main/scala/coursier/env/WindowsEnvVarUpdater.scala
 +++ b/modules/env/src/main/scala/coursier/env/WindowsEnvVarUpdater.scala
-@@ -8,21 +8,10 @@
-   @since
+@@ -19,19 +19,10 @@
    useJni: Option[Boolean] = None
  ) extends EnvVarUpdater {
 
@@ -54,7 +52,8 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 -  // https://stackoverflow.com/questions/9546324/adding-directory-to-path-environment-variable-in-windows/29109007#29109007
 -  // https://docs.microsoft.com/fr-fr/dotnet/api/system.environment.getenvironmentvariable?view=netframework-4.8#System_Environment_GetEnvironmentVariable_System_String_System_EnvironmentVariableTarget_
 -  // https://docs.microsoft.com/fr-fr/dotnet/api/system.environment.setenvironmentvariable?view=netframework-4.8#System_Environment_SetEnvironmentVariable_System_String_System_String_System_EnvironmentVariableTarget_
--
++  private val useJni0 = false
+
    private def getEnvironmentVariable(name: String): Option[String] =
 -    if (useJni0)
 -      Option(coursier.jniutils.WindowsEnvironmentVariables.get(name))
@@ -63,9 +62,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
        val output = powershellRunner
          .runScript(WindowsEnvVarUpdater.getEnvVarScript(name))
          .stripSuffix(System.lineSeparator())
-       if (output == "null") // if ever the actual value is "null", we'll miss it
-@@ -31,18 +20,12 @@
-         Some(output)
+@@ -42,16 +33,10 @@
      }
 
    private def setEnvironmentVariable(name: String, value: String): Unit =
@@ -82,37 +79,14 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 -      powershellRunner.runScript(WindowsEnvVarUpdater.clearEnvVarScript(name))
 +    powershellRunner.runScript(WindowsEnvVarUpdater.clearEnvVarScript(name))
 
-   def applyUpdate(update: EnvironmentUpdate): Boolean = {
-
-     // Beware, these are not an atomic operation overall
---- a/modules/jvm/src/main/java/coursier/jvm/ErrnoException.java
-+++ b/modules/jvm/src/main/java/coursier/jvm/ErrnoException.java
-@@ -1,8 +1,5 @@
- package coursier.jvm;
--
--import com.oracle.svm.core.posix.headers.Errno;
--import org.graalvm.nativeimage.c.type.CTypeConversion;
-
- public class ErrnoException extends Exception {
-
-     private final int errno0;
-@@ -11,9 +8,9 @@
-         this(errno, null);
-     }
-
-     public ErrnoException(int errno, Throwable cause) {
--        super("Errno " + CTypeConversion.toJavaString(Errno.strerror(errno)) + " (" + errno + ")", cause);
-+        super("Errno " + errno, cause);
-         errno0 = errno;
-     }
-
-     public int value() {
+   private def setPathLike(name: String, formerEntries: Seq[String], newEntries: Seq[String])
+     : Boolean =
 --- a/modules/paths/src/main/java/coursier/paths/CoursierPaths.java
 +++ b/modules/paths/src/main/java/coursier/paths/CoursierPaths.java
-@@ -5,11 +5,8 @@
- import java.nio.file.Files;
+@@ -6,11 +6,8 @@
  import java.nio.file.Path;
  import java.nio.file.Paths;
+ import java.util.Arrays;
 -import java.util.function.Supplier;
 
  import dev.dirs.ProjectDirectories;
@@ -121,15 +95,24 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 
  /**
   * Computes Coursier's directories according to the standard
-@@ -105,12 +102,7 @@
+@@ -164,21 +161,7 @@
      }
 
      public static ProjectDirectories directoriesInstance(String name) {
 -        Supplier<Windows> windows;
--        if (coursier.paths.Util.useJni())
--            windows = WindowsJni.getJdkAwareSupplier();
--        else
--            windows = Windows.getDefaultSupplier();
+-
+-        if (Boolean.getBoolean("coursier.windows.disable-ffm")) {
+-            if (coursier.paths.Util.useJni())
+-                windows = () -> new dev.dirs.jni.WindowsJni();
+-            else
+-                windows = () -> new dev.dirs.impl.WindowsPowerShell();
+-        }
+-        else {
+-            if (coursier.paths.Util.useJni())
+-                windows = WindowsJni.getJdkAwareSupplier();
+-            else
+-                windows = Windows.getDefaultSupplier();
+-        }
 -        return ProjectDirectories.from(null, null, name, windows);
 +        return ProjectDirectories.from(null, null, name);
      }
@@ -137,7 +120,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
      private static ProjectDirectories coursierDirectories() throws IOException {
 --- a/modules/paths/src/main/java/coursier/paths/Util.java
 +++ b/modules/paths/src/main/java/coursier/paths/Util.java
-@@ -192,7 +192,8 @@
+@@ -205,7 +205,8 @@
          // and fallback on PowerShell scripts.
          try {
              beforeJni.run();
