@@ -21,6 +21,7 @@ Source1:        https://maven.aliyun.com/repository/central/io/get-coursier/inte
 Source2:        https://codeload.github.com/coursier/dependency/tar.gz/refs/tags/v%{dependency_version}#/scala-coursier-dependency-%{dependency_version}.tar.gz
 #!RemoteAsset:  sha256:582bafae309882a9bc73518a3612f050ec37da0779407e91f41e0a2d3cd761d4
 Source3:        https://maven.aliyun.com/repository/central/io/get-coursier/dependency-interface_2.13/%{dependency_version}/dependency-interface_2.13-%{dependency_version}.pom
+Patch2001:      2001-use-unshaded-coursier-jni-check.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -47,7 +48,7 @@ manages JVM installations. The companion adapter converts parsed Scala
 dependency coordinates to the Java API.
 
 %prep
-%autosetup -n coursier-interface-v%{version}
+%autosetup -p1 -n coursier-interface-v%{version}
 mv modules/interface .
 cp -p %{SOURCE1} interface/pom.xml
 
