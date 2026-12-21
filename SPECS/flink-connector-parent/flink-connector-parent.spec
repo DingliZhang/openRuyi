@@ -26,6 +26,8 @@ testing and packaging outside the main Flink source tree.
 %autosetup -n flink-connector-shared-utils-%{version}
 # The IDE configuration has no role in the packaged parent.
 %pom_remove_plugin :maven-eclipse-plugin
+# Release audit runs during upstream verification, outside the connector build.
+%pom_remove_plugin org.apache.rat:apache-rat-plugin
 
 %files -f .mfiles
 %doc README.md
