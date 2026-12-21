@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson3-core
-Version:        3.1.9
+Version:        3.3.1
 Release:        %autorelease
 Summary:        Jackson 3 streaming JSON parser and generator
 License:        Apache-2.0 AND MIT AND BSD-2-Clause AND BSL-1.0
 URL:            https://github.com/FasterXML/jackson-core
 VCS:            git:https://github.com/FasterXML/jackson-core.git
-#!RemoteAsset:  sha256:aaa6f1fe561b689018ceeb9e75bbae4a61973e0003a7628fbc60d9685ad04e3c
+#!RemoteAsset:  sha256:34ef0f92dacde2e62a5225d9ea308561ce5b3499da7731803b12f55c95558b53
 Source0:        https://codeload.github.com/FasterXML/jackson-core/tar.gz/refs/tags/jackson-core-%{version}#/jackson-core-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
