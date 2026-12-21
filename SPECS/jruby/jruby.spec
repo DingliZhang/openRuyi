@@ -174,6 +174,8 @@ Source77:       https://rubygems.org/gems/minitest-5.15.0.gem
 Source90:       jruby-stdlib.xml
 Source91:       jruby-complete.xml
 Source92:       prepare-stdlib.rb
+# Match the generic control flow graph API in dirgra 0.6.
+Patch0:         2000-use-typed-dirgra-edges.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -210,7 +212,7 @@ BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.crac:crac)
 BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.jruby.joni:joni)
-BuildRequires:  mvn(org.jruby:dirgra)
+BuildRequires:  mvn(org.jruby:dirgra) >= 0.6
 BuildRequires:  mvn(org.jruby:jzlib)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.ow2.asm:asm)
@@ -234,7 +236,7 @@ JRuby implements the Ruby language on the Java virtual machine. It provides
 a Ruby interpreter, a compiler and integration with Java libraries.
 
 %prep
-%autosetup
+%autosetup -p1
 # The Ruby POM extension itself requires JRuby. Use the release XML POMs.
 rm -rf .mvn
 %pom_xpath_remove pom:profiles . core shaded
