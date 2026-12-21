@@ -23,8 +23,6 @@ BuildSystem:    maven
 Patch2000:      2000-delegate-osgi-6-service-methods.patch
 # Read bootstrap class resources with the system loader.
 Patch2001:      2001-load-bootstrap-class-resources.patch
-# Try the other static factories for values rejected by InetAddress.ofLiteral.
-Patch2002:      1000-try-remaining-static-factories.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
