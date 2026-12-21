@@ -4,15 +4,17 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global suite_version 1.100.1
+
 Name:           google-cloud-storage
-Version:        2.52.0
+Version:        2.82.0
 Release:        %autorelease
 Summary:        Google Cloud Storage libraries for Java
 License:        Apache-2.0
-URL:            https://github.com/googleapis/java-storage
-VCS:            git:https://github.com/googleapis/java-storage.git
-#!RemoteAsset:  sha256:77cb8a3119e62951f14f0a98ed5676b21fdb767e043b1ee19e0a950f168073b9
-Source0:        https://codeload.github.com/googleapis/java-storage/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
+URL:            https://github.com/googleapis/google-cloud-java/tree/main/java-storage
+VCS:            git:https://github.com/googleapis/google-cloud-java.git
+#!RemoteAsset:  sha256:5df169f496f8eabad5bcd18f35a375983dde79f4b160edfc56a018a9d603d83f
+Source0:        https://codeload.github.com/googleapis/google-cloud-java/tar.gz/refs/tags/v%{suite_version}#/google-cloud-java-v%{suite_version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -73,7 +75,10 @@ and storage control APIs through the HTTP and gRPC transports supported by
 Google Cloud Storage.
 
 %prep
-%autosetup -n java-storage-%{version}
+%autosetup -c -T
+archive=google-cloud-java-%{suite_version}
+tar -xf %{SOURCE0} --strip-components=1 "$archive"/{LICENSE,java-storage}
+cp -a java-storage/. .
 # Keep the upstream component POMs, including their dependency scopes
 # and versioned reactor coordinates, without the release-tool parent.
 cat > pom.xml <<'EOF'
@@ -102,11 +107,11 @@ EOF
 %pom_xpath_remove -r -f pom:build/pom:pluginManagement
 %pom_xpath_set -r -f 'pom:dependencies/pom:dependency/pom:version[starts-with(., "$")]' any
 %pom_xpath_inject 'pom:dependencies/pom:dependency[not(pom:version)]' '<version>any</version>' proto-google-cloud-storage-v2 grpc-google-cloud-storage-v2 gapic-google-cloud-storage-v2 google-cloud-storage proto-google-cloud-storage-control-v2 grpc-google-cloud-storage-control-v2 google-cloud-storage-control
-%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='gapic-google-cloud-storage-v2']/pom:version" 2.52.0
-%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='grpc-google-cloud-storage-control-v2']/pom:version" 2.52.0
-%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='grpc-google-cloud-storage-v2']/pom:version" 2.52.0
-%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='proto-google-cloud-storage-control-v2']/pom:version" 2.52.0
-%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='proto-google-cloud-storage-v2']/pom:version" 2.52.0
+%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='gapic-google-cloud-storage-v2']/pom:version" %{version}
+%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='grpc-google-cloud-storage-control-v2']/pom:version" %{version}
+%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='grpc-google-cloud-storage-v2']/pom:version" %{version}
+%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='proto-google-cloud-storage-control-v2']/pom:version" %{version}
+%pom_xpath_set -r "pom:dependencies/pom:dependency[pom:artifactId='proto-google-cloud-storage-v2']/pom:version" %{version}
 %pom_change_dep -r io.grpc:grpc-netty-shaded io.grpc:grpc-netty
 
 for module in proto-google-cloud-storage-v2 proto-google-cloud-storage-control-v2; do
