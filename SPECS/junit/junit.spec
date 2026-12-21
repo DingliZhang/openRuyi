@@ -102,9 +102,6 @@ java -cp "target/generator:$yaml" junitbuild.generator.model.JRE
 # Reuse Gradle's published artifact POMs, preserving the module dependencies.
 while read -r artifact release module_name; do
     case "$artifact" in '#'*) continue ;; esac
-    # The original descriptors target the Gradle-shaded dependencies.
-    # Publish automatic module names and link distribution libraries.
-    rm -f "$artifact/src/main/java/module-info.java"
     install -pm 0644 "%{_sourcedir}/$artifact-$release.pom" "$artifact/pom.xml"
     install -Dpm 0644 LICENSE.md "$artifact/src/main/resources/META-INF/LICENSE.md"
     %pom_xpath_inject 'pom:project' "
@@ -117,7 +114,6 @@ while read -r artifact release module_name; do
       <configuration>
         <archive>
           <manifestEntries>
-            <Automatic-Module-Name>$module_name</Automatic-Module-Name>
             <Implementation-Version>$release</Implementation-Version>
             <Specification-Version>$release</Specification-Version>
           </manifestEntries>
@@ -128,7 +124,13 @@ while read -r artifact release module_name; do
 </build>" "$artifact"
 done < %{SOURCE16}
 
+# Preserve the named modules required for cross-package sealed interfaces.
+# FastCSV is installed as a separate module on the module path.
 %pom_add_dep de.siegmar:fastcsv junit-jupiter-params
+sed -i '/^module .*{/a\    requires de.siegmar.fastcsv;' junit-jupiter-params/src/main/java/module-info.java
+%pom_add_dep org.jetbrains.kotlin:kotlin-stdlib:any:provided junit-jupiter-api
+%pom_xpath_set "pom:dependency[pom:artifactId='junit-jupiter-engine']/pom:scope" compile junit-jupiter
+%pom_xpath_set "pom:dependency[pom:artifactId='junit-platform-suite-engine']/pom:scope" compile junit-platform-suite
 %pom_xpath_set "pom:dependency[pom:artifactId='junit-platform-launcher']/pom:scope" compile junit-platform-suite-engine
 # The Kotlin integration is loaded only when the target application uses it.
 %pom_add_dep org.jetbrains.kotlin:kotlin-stdlib:any:provided junit-platform-commons
