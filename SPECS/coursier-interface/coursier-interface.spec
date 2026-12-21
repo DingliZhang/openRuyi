@@ -30,9 +30,11 @@ BuildOption(build):  -Dmaven.compiler.release=17
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
+BuildRequires:  mvn(io.get-coursier:coursier-archive-cache_2.13)
 BuildRequires:  mvn(io.get-coursier:coursier-jvm_2.13)
 BuildRequires:  mvn(io.get-coursier:coursier_2.13)
 BuildRequires:  mvn(io.get-coursier:dependency_2.13)
+BuildRequires:  mvn(io.get-coursier:versions_2.13)
 BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
 BuildRequires:  mvn(org.scala-lang:scala-compiler)
 BuildRequires:  mvn(org.scala-lang:scala-library)
@@ -77,6 +79,8 @@ scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:sc
 %pom_add_dep "org.scala-lang:scala-library:$scala_version" interface
 %pom_add_dep io.get-coursier:coursier_2.13 interface
 %pom_add_dep io.get-coursier:coursier-jvm_2.13 interface
+%pom_add_dep io.get-coursier:coursier-archive-cache_2.13 interface
+%pom_add_dep io.get-coursier:versions_2.13 interface
 %pom_change_dep org.slf4j:slf4j-api ::2 interface
 %pom_change_dep io.get-coursier:interface ::%{version} dependency-interface
 %pom_xpath_set "pom:dependency[pom:artifactId='scala-library']/pom:version" "$scala_version" dependency-interface
