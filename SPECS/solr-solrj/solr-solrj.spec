@@ -5,83 +5,79 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           solr-solrj
-Version:        8.11.4
+Version:        10.1.0
 Release:        %autorelease
-Summary:        Apache Solr client library for Java
+Summary:        Apache Solr Java client and request API
 License:        Apache-2.0
-URL:            https://github.com/apache/lucene-solr
-VCS:            git:https://github.com/apache/lucene-solr.git
-#!RemoteAsset:  sha256:33d7ae7f93c4e0b43a48f1cfd7bfb98a5346a0cde1fa9e2dbf42af8d8d61dc19
-Source0:        https://codeload.github.com/apache/lucene-solr/tar.gz/refs/tags/releases/lucene-solr/%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:74db7b23f8f9dd9466e9374334820d916b98ca7e8fabfbebe4cac1e9a82290da
-Source1:        https://maven.aliyun.com/repository/central/org/apache/solr/solr-parent/%{version}/solr-parent-%{version}.pom
-#!RemoteAsset:  sha256:6d3c2c5192c600058a92ecf2dfdbd24e99df48a307df99f9a758b08d8b667357
+URL:            https://solr.apache.org/
+VCS:            git:https://github.com/apache/solr.git
+#!RemoteAsset:  sha256:3172bf6cce65ed8cac5a928cb390239e8b8a9306d5aeeee2831753dd12c825e7
+Source0:        https://codeload.github.com/apache/solr/tar.gz/refs/tags/releases/solr/%{version}#/solr-%{version}.tar.gz
+#!RemoteAsset:  sha256:973bb8559f7dd96f87822ae5a78e86163e2bc39147adb6889ea234838db3d795
+Source1:        https://maven.aliyun.com/repository/central/org/apache/solr/solr-api/%{version}/solr-api-%{version}.pom
+#!RemoteAsset:  sha256:7faea507f857494c38d80b2c47732727ff2a0677ecfd80e8faad0991d9b1a125
 Source2:        https://maven.aliyun.com/repository/central/org/apache/solr/solr-solrj/%{version}/solr-solrj-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -Dmaven.compiler.release=21
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.fasterxml.woodstox:woodstox-core)
-BuildRequires:  mvn(commons-io:commons-io)
-BuildRequires:  mvn(commons-lang:commons-lang)
-BuildRequires:  mvn(io.netty:netty-buffer)
-BuildRequires:  mvn(io.netty:netty-codec)
-BuildRequires:  mvn(io.netty:netty-common)
-BuildRequires:  mvn(io.netty:netty-handler)
-BuildRequires:  mvn(io.netty:netty-resolver)
-BuildRequires:  mvn(io.netty:netty-transport)
-BuildRequires:  mvn(io.netty:netty-transport-classes-epoll)
-BuildRequires:  mvn(io.netty:netty-transport-native-epoll)
-BuildRequires:  mvn(io.netty:netty-transport-native-unix-common)
-BuildRequires:  mvn(org.apache.commons:commons-math3)
-BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
-BuildRequires:  mvn(org.apache.httpcomponents:httpcore)
-BuildRequires:  mvn(org.apache.httpcomponents:httpmime)
-BuildRequires:  mvn(org.apache.lucene:lucene-solr-grandparent:pom:)
-BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
-BuildRequires:  mvn(org.apache.zookeeper:zookeeper-jute)
-BuildRequires:  mvn(org.codehaus.woodstox:stax2-api)
-BuildRequires:  mvn(org.eclipse.jetty.http2:http2-client)
-BuildRequires:  mvn(org.eclipse.jetty.http2:http2-common)
-BuildRequires:  mvn(org.eclipse.jetty.http2:http2-hpack)
-BuildRequires:  mvn(org.eclipse.jetty.http2:http2-http-client-transport)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-alpn-client)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-alpn-java-client)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-client)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-http)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-io)
-BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
-BuildRequires:  mvn(org.slf4j:jcl-over-slf4j)
-BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  mvn(org.xerial.snappy:snappy-java)
+BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-annotations)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.github.stephenc.jcip:jcip-annotations)
+BuildRequires:  mvn(io.swagger.core.v3:swagger-annotations)
+BuildRequires:  mvn(jakarta.ws.rs:jakarta.ws.rs-api:4)
+BuildRequires:  mvn(org.semver4j:semver4j)
+BuildRequires:  mvn(org.slf4j:jcl-over-slf4j:2)
+BuildRequires:  mvn(org.slf4j:slf4j-api:2)
 
 %description
-SolrJ provides Java clients for querying and indexing data in Solr servers
-and SolrCloud clusters over HTTP and HTTP/2.
+SolrJ provides Java clients for querying and updating Solr collections.
+The JDK HTTP transport is included in the client library.
 
 %prep
-%autosetup -n lucene-solr-releases-lucene-solr-%{version}
-# Use the published Solr POMs with the matching Lucene grandparent.
-cp -p %{SOURCE1} pom.xml
+%autosetup -n solr-releases-solr-%{version}
+cp -p %{SOURCE1} solr/api/pom.xml
 cp -p %{SOURCE2} solr/solrj/pom.xml
-%pom_xpath_replace pom:modules '<modules><module>solr/solrj</module></modules>'
-%pom_xpath_set pom:parent/pom:relativePath ../../pom.xml solr/solrj
-%pom_xpath_inject pom:project '
-  <build>
-    <sourceDirectory>src/java</sourceDirectory>
-    <resources>
-      <resource><directory>src/resources</directory></resource>
-    </resources>
-  </build>' solr/solrj
+cat > pom.xml <<'EOF'
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.apache.solr</groupId>
+  <artifactId>solr-reactor</artifactId>
+  <version>%{version}</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>solr/api</module>
+    <module>solr/solrj</module>
+  </modules>
+</project>
+EOF
+%mvn_package :solr-reactor __noinstall
+
+# Build the Gradle production source sets with the published POMs.
+for mod in solr/api solr/solrj; do
+    %pom_xpath_inject pom:project '
+      <build>
+        <sourceDirectory>src/java</sourceDirectory>
+        <resources><resource><directory>src/resources</directory></resource></resources>
+      </build>' "$mod"
+    %pom_xpath_set "pom:dependency/pom:scope[.='runtime']" compile "$mod"
+    %pom_change_dep org.slf4j:slf4j-api ::2 "$mod"
+done
+%pom_change_dep org.slf4j:jcl-over-slf4j ::2 solr/solrj
+%pom_change_dep :swagger-annotations-jakarta :swagger-annotations:any solr/api
+%pom_change_dep jakarta.ws.rs:jakarta.ws.rs-api ::4 solr/api
+%pom_add_dep com.github.stephenc.jcip:jcip-annotations:any:provided solr/solrj
 
 %files -f .mfiles
-%doc solr/README.txt
-%license solr/LICENSE.txt solr/NOTICE.txt
+%doc README.md
+%license LICENSE.txt NOTICE.txt
 
 %changelog
 %autochangelog
