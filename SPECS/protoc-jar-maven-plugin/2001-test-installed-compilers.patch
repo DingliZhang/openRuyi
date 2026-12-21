@@ -1,28 +1,29 @@
-From e9869e673351fb7f707f9af23140f7786719f9db Mon Sep 17 00:00:00 2001
+From 14f9bd1b2db1faf6330fd2646283089f07dad973 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Tue, 15 Dec 2026 08:00:51 +0800
+Date: Tue, 22 Dec 2026 00:25:56 +0800
 Subject: [PATCH] Exercise native compiler selection in the upstream offline tests
 
 Upstream: https://github.com/os72/protoc-jar/tree/v3.11.4
-Status: openRuyi test fixtures for the system and compatibility protoc commands.
+Status: Test the installed system and compatibility compilers.
 
-Check the default compiler and the packaged 2.6 compiler, including
-standard types, artifact names, missing versions and shaded output.
+Exercise the packaged 2.6.1 compiler for direct version selection,
+artifact resolution, standard types and shaded output. Keep the
+negative test for an unavailable version.
 
 Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 ---
 --- a/protoc-jar/src/test/java/com/github/os72/protocjar/ProtocTest.java
 +++ b/protoc-jar/src/test/java/com/github/os72/protocjar/ProtocTest.java
-@@ -35,4 +34,0 @@
+@@ -35,8 +34,0 @@
 -			String[] args = {"--version", "-v2.4.1"};
 -			assertEquals(1, Protoc.runProtoc(args));
 -		}
 -		{
-@@ -40,12 +35,0 @@
+-			String[] args = {"--version", "-v2.5.0"};
 -			assertEquals(0, Protoc.runProtoc(args));
 -		}
 -		{
--			String[] args = {"--version", "-v2.6.1"};
+@@ -44,8 +35,0 @@
 -			assertEquals(0, Protoc.runProtoc(args));
 -		}
 -		{
@@ -61,7 +62,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 @@ -98 +76 @@
 -			String[] args = {"-v2.4.1", "--java_out="+outDir, sPersonSchemaFile};
 +			String[] args = {"--java_out="+outDir, sPersonSchemaFile};
-@@ -116,7 +93,0 @@
+@@ -116,14 +93,0 @@
 -			String outDir = "target/test-protoc-shaded-241";
 -			new File(outDir).mkdirs();
 -			String[] args = {"-v2.4.1", "--java_shaded_out="+outDir, sPersonSchemaFile};
@@ -69,16 +70,16 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 -			assertHasGeneratedFile(outDir);
 -		}
 -		{
-@@ -130 +101 @@
--			String outDir = "target/test-protoc-shaded-261";
-+			String outDir = "target/test-protoc-shaded-default";
-@@ -132,8 +103 @@
--			String[] args = {"-v2.6.1", "--java_shaded_out="+outDir, sPersonSchemaFile};
+-			String outDir = "target/test-protoc-shaded-250";
+-			new File(outDir).mkdirs();
+-			String[] args = {"-v2.5.0", "--java_shaded_out="+outDir, sPersonSchemaFile};
 -			assertEquals(0, Protoc.runProtoc(args));
 -			assertHasGeneratedFile(outDir);
 -		}
 -		{
+@@ -137 +101 @@
 -			String outDir = "target/test-protoc-shaded-3-11-1";
--			new File(outDir).mkdirs();
++			String outDir = "target/test-protoc-shaded-default";
+@@ -139 +103 @@
 -			String[] args = {"-v3.11.1", "--java_shaded_out="+outDir, sPersonSchemaFile};
 +			String[] args = {"--java_shaded_out="+outDir, sPersonSchemaFile};
