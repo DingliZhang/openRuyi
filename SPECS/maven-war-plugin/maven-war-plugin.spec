@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           maven-war-plugin
-Version:        3.4.0
+Version:        3.5.1
 Release:        %autorelease
 Summary:        Maven plugin for packaging web application archives
 License:        Apache-2.0
 URL:            https://maven.apache.org/plugins/maven-war-plugin/
 VCS:            git:https://github.com/apache/maven-war-plugin.git
-#!RemoteAsset:  sha256:85f9e64c50b82ec57d3c15f902839734e84dccc98264b2e4c4c41babad8a7e9b
+#!RemoteAsset:  sha256:27cbd22eb1f93b919f3ba07d61a91ffa3254d8b946665a7ad882e17eded3832c
 Source0:        https://archive.apache.org/dist/maven/plugins/%{name}-%{version}-source-release.zip
 BuildArch:      noarch
 BuildSystem:    maven
@@ -24,7 +24,7 @@ BuildRequires:  unzip
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-plugins:pom:39)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-plugins:pom:45)
 BuildRequires:  mvn(org.apache.maven.shared:maven-filtering)
 BuildRequires:  mvn(org.apache.maven.shared:maven-mapping)
 BuildRequires:  mvn(org.apache.maven.shared:maven-shared-utils)
