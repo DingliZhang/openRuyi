@@ -28,7 +28,7 @@ BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.code.findbugs:jsr305)
+BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:7)
@@ -65,12 +65,6 @@ cp -p %{SOURCE3} google/pom.xml
 # Current JDKs expose the upstream StackWalker implementation in place
 # of the Java 8 implementation built against sun.misc.SharedSecrets.
 rm api/src/main/java/com/google/common/flogger/util/JavaLangAccessStackGetter.java
-# Use the declaration annotation provided by JSR 305.
-%pom_change_dep -r org.checkerframework:checker-compat-qual com.google.code.findbugs:jsr305:any
-find api system-backend google -path '*/src/main/*.java' -exec sed -i \
-    -e 's/org\.checkerframework\.checker\.nullness\.compatqual\.NullableDecl/javax.annotation.Nullable/' \
-    -e 's/@NullableDecl/@Nullable/g' {} +
-
 %pom_add_dep com.google.errorprone:error_prone_annotations:any:provided api google
 
 %build -p
