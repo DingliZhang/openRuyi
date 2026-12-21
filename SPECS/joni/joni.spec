@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           joni
-Version:        2.2.1
+Version:        2.2.12
 Release:        %autorelease
 Summary:        Java implementation of the Oniguruma regular expression engine
 License:        MIT
 URL:            https://github.com/jruby/joni
 VCS:            git:https://github.com/jruby/joni.git
-#!RemoteAsset:  sha256:fb0406aaf1e6120ee5eec6a29de2be08cec0bb2576b0fcb1a3bb7208d1bd9844
+#!RemoteAsset:  sha256:5c2f2c5c64b98d0cc87e7211c7b6e57f97ae3e91129c1c021d9dfbfdaee0c1ea
 Source0:        https://codeload.github.com/jruby/joni/tar.gz/refs/tags/joni-%{version}#/joni-joni-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -21,7 +21,6 @@ BuildOption(build):  -f
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.jruby.jcodings:jcodings)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
 Joni matches regular expressions against byte arrays using the character
@@ -32,14 +31,12 @@ syntaxes and Unicode character properties.
 %autosetup -n %{name}-%{name}-%{version}
 # The WebDAV wagon and release attachments are for upstream publishing.
 %pom_xpath_remove pom:build/pom:extensions
+%pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_dep junit:junit
 # The checked-in manifest still contains an older implementation version.
 sed -i 's/^Implementation-Version:.*/Implementation-Version: %{version}/' MANIFEST.MF
-# JDK 25 no longer accepts the Java 7 source and target levels.
-%pom_xpath_set "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:source" 1.8
-%pom_xpath_set "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:target" 1.8
 
 %files -f .mfiles
 %doc README.md
