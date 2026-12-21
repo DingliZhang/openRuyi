@@ -27,14 +27,9 @@ BuildOption(build):  -Dmaven.compiler.release=8
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.relaxng:relaxngDatatype)
 BuildRequires:  mvn(jaxen:jaxen)
-BuildRequires:  mvn(javax.xml.bind:jaxb-api)
+BuildRequires:  mvn(jakarta.xml.bind:jakarta.xml.bind-api:4)
 BuildRequires:  mvn(net.java.dev.msv:xsdlib)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-testng)
-BuildRequires:  mvn(org.testng:testng)
 BuildRequires:  mvn(pull-parser:pull-parser)
-BuildRequires:  mvn(xalan:serializer)
-BuildRequires:  mvn(xalan:xalan)
-BuildRequires:  mvn(xerces:xercesImpl)
 BuildRequires:  mvn(xmlpull:xmlpull)
 BuildRequires:  mvn(xpp3:xpp3_min)
 
@@ -46,9 +41,7 @@ datatypes and adapters for DOM, SAX, StAX, JAXB and XML pull parsers.
 %autosetup -n dom4j-version-%{version}
 rm -r gradle gradlew gradlew.bat
 install -pm 0644 %{SOURCE1} pom.xml
-# Use the compile class path and manifest from the upstream Gradle build.
-%pom_xpath_set 'pom:dependency/pom:scope[text()="runtime"]' compile
-%pom_remove_dep javax.xml.stream:stax-api
+%pom_change_dep jakarta.xml.bind:jakarta.xml.bind-api ::4
 %pom_add_plugin :maven-jar-plugin . '
   <configuration><archive><manifestEntries>
     <Automatic-Module-Name>org.dom4j</Automatic-Module-Name>
@@ -58,12 +51,6 @@ install -pm 0644 %{SOURCE1} pom.xml
 %pom_change_dep xpp3:xpp3 xmlpull:xmlpull:any
 %pom_add_dep xpp3:xpp3_min::runtime . '<optional>true</optional>'
 %pom_add_dep com.github.relaxng:relaxngDatatype . '<optional>true</optional>'
-# Surefire rejects an unspecified TestNG version. Use the one in build.gradle.
-testng=$(grep -o 'org.testng:testng:[0-9.]*' build.gradle)
-%pom_add_dep "$testng:test"
-%pom_add_dep xalan:serializer::test
-%pom_add_dep xalan:xalan::test
-%pom_add_dep xerces:xercesImpl::test
 %mvn_alias org.dom4j:dom4j dom4j:dom4j
 
 %files -f .mfiles
