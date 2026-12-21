@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           aws-secretsmanager-caching-java
-Version:        1.0.1
+Version:        2.2.1
 Release:        %autorelease
 Summary:        In-memory cache for AWS Secrets Manager clients
 License:        Apache-2.0
 URL:            https://github.com/aws/aws-secretsmanager-caching-java
 VCS:            git:https://github.com/aws/aws-secretsmanager-caching-java.git
-#!RemoteAsset:  sha256:166a85e71f12c1b0048c12802b43563c4d945a261e0af1ff447ff7c1be836553
+#!RemoteAsset:  sha256:613463f80b107e923e2efee2cd0956926bc3cd1a5a00e0ed1a7c629b049133df
 Source0:        https://codeload.github.com/aws/aws-secretsmanager-caching-java/tar.gz/refs/tags/%{version}#/aws-secretsmanager-caching-java-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
