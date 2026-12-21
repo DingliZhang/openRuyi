@@ -5,14 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hk2
-Version:        3.0.6
+Version:        4.0.3
 Release:        %autorelease
 Summary:        HK2 dependency injection for Jakarta applications
 License:        EPL-2.0 OR (GPL-2.0-only WITH Classpath-exception-2.0)
 URL:            https://github.com/eclipse-ee4j/glassfish-hk2
 VCS:            git:https://github.com/eclipse-ee4j/glassfish-hk2.git
-#!RemoteAsset:  sha256:0aa449e6b1a197a0d0996c42e7e90ee32e3eb695fb320946960ff059eeecbaf1
-Source0:        https://codeload.github.com/eclipse-ee4j/glassfish-hk2/tar.gz/refs/tags/%{version}-RELEASE#/glassfish-hk2-%{version}-RELEASE.tar.gz
+#!RemoteAsset:  sha256:bd10d48e39b738aa2273eaaf52ff0ff400e3c49b0bb378e2c522b901f91065a7
+Source0:        https://codeload.github.com/eclipse-ee4j/glassfish-hk2/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -28,18 +28,18 @@ BuildRequires:  mvn(jakarta.inject:jakarta.inject-api)
 BuildRequires:  mvn(jakarta.validation:jakarta.validation-api:3)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.9)
+BuildRequires:  mvn(org.eclipse.ee4j:project:pom:)
 BuildRequires:  mvn(org.glassfish.hk2:osgi-resource-locator)
 BuildRequires:  mvn(org.glassfish.hk2:osgiversion-maven-plugin)
 BuildRequires:  mvn(org.javassist:javassist)
 
 %description
-HK2 3 supplies services, injection utilities and a service locator
+HK2 4 supplies services, injection utilities and a service locator
 using the jakarta.inject interfaces.
 
 %prep
-%autosetup -n glassfish-hk2-%{version}-RELEASE
-%pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='hk2-utils' or .='hk2-api' or .='hk2-locator')]"
+%autosetup -n glassfish-hk2-%{version}
+%pom_xpath_remove "pom:project/pom:modules/pom:module[not(.='project' or .='hk2-utils' or .='hk2-api' or .='hk2-locator')]"
 %pom_remove_plugin :maven-enforcer-plugin
 
 # Resolve the OSGi version plugin from the system HK2 package.
@@ -58,7 +58,7 @@ using the jakarta.inject interfaces.
 sed -i '/import org.hibernate.validator.HibernateValidator;/d; /setContextClassLoader(HibernateValidator.class/d' \
     hk2-utils/src/main/java/org/glassfish/hk2/utilities/general/ValidatorUtilities.java
 
-%mvn_compat_version org.glassfish.hk2:* 3 %{version}
+%mvn_compat_version org.glassfish.hk2:* 4 %{version}
 
 chmod a-x LICENSE.md README.md
 sed -i 's/\r$//' LICENSE.md
