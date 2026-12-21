@@ -214,7 +214,6 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-util)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util:%{jetty_version})
 BuildRequires:  mvn(org.fusesource.leveldbjni:leveldbjni-all)
 BuildRequires:  mvn(org.glassfish.jaxb:jaxb-runtime:4)
-BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet-core:4)
 BuildRequires:  mvn(org.glassfish.jersey.containers:jersey-container-servlet:4)
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-client:4)
 BuildRequires:  mvn(org.glassfish.jersey.core:jersey-common:4)
@@ -361,6 +360,9 @@ printf 'Spark %s built for Hadoop %s\n' '%{version}' "$hadoop_version" > RELEASE
 # Spark UI and MLlib use the Jakarta interfaces. Hadoop retains javax.
 %pom_xpath_set 'pom:properties/pom:jetty.version' %{jetty_version}
 %pom_xpath_set 'pom:properties/pom:jersey.version' 4
+# Jersey 4 ships ServletContainer and its support classes together in
+# jersey-container-servlet, already a direct dependency of spark-core.
+%pom_remove_dep org.glassfish.jersey.containers:jersey-container-servlet-core core
 %pom_change_dep jakarta.xml.bind:jakarta.xml.bind-api ::4
 %pom_change_dep org.glassfish.jaxb:jaxb-runtime ::4
 protobuf_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.protobuf:protobuf-java)')"
