@@ -41,6 +41,9 @@ multipart transfers for the Hadoop Huawei Cloud filesystem.
 %pom_remove_plugin :maven-assembly-plugin
 %pom_remove_plugin :maven-shade-plugin
 %pom_remove_plugin :maven-javadoc-plugin
+# Use the Java implementations already packaged for Hadoop.
+%pom_change_dep com.squareup.okhttp3:okhttp-jvm :okhttp:any
+%pom_change_dep com.squareup.okio:okio-jvm :okio:any
 # OkHttp 3 takes the media type before the request body.
 sed -i 's/RequestBody.create("", null)/RequestBody.create(null, "")/' \
     app/src/main/java/com/obs/services/internal/RestConnectionService.java
