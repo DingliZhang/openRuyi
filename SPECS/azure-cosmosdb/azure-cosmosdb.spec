@@ -46,6 +46,7 @@ BuildRequires:  mvn(io.reactivex:rxnetty)
 BuildRequires:  mvn(org.apache.commons:commons-collections4)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-text)
+BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
@@ -57,6 +58,10 @@ SQL API. The YARN Timeline Service document store uses its RxJava client.
 # Build the complete client and its transports without the sample applications.
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :maven-javadoc-plugin
+# Micrometer now uses JSpecify for nullable meter configuration keys.
+%pom_add_dep org.jspecify:jspecify:any:provided direct-impl
+sed -i 's/io.micrometer.core.lang.Nullable/org.jspecify.annotations.Nullable/' \
+    direct-impl/src/main/java/com/microsoft/azure/cosmosdb/internal/directconnectivity/rntbd/RntbdMetrics.java
 
 %files -f .mfiles
 %doc README.md
