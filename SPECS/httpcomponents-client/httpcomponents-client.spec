@@ -22,6 +22,12 @@ BuildOption(build):  -P=-animal-sniffer
 BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  java-devel
+BuildRequires:  mvn(com.github.ben-manes.caffeine:caffeine)
+BuildRequires:  mvn(io.micrometer:micrometer-core)
+BuildRequires:  mvn(io.micrometer:micrometer-observation)
+BuildRequires:  mvn(net.spy:spymemcached)
+BuildRequires:  mvn(org.apache.logging.log4j:log4j-slf4j-impl)
+BuildRequires:  mvn(org.ehcache:ehcache)
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.aayushatharva.brotli4j:brotli4j)
 BuildRequires:  mvn(com.github.luben:zstd-jni)
@@ -41,13 +47,12 @@ content compression and HTTP/2.
 
 %prep
 %autosetup -c
-%pom_disable_module httpclient5-cache
-%pom_disable_module httpclient5-fluent
-%pom_disable_module httpclient5-observation
+# The distribution packages the Ehcache API with the implementation.
+%pom_change_dep org.ehcache.modules:ehcache-api org.ehcache:ehcache:any httpclient5-cache
 %pom_disable_module httpclient5-testing
 %pom_remove_dep :opentelemetry-bom
 %pom_remove_dep :junit-bom
-%pom_xpath_remove "pom:dependency[pom:scope='test']" httpclient5
+%pom_xpath_remove "pom:dependency[pom:scope='test']" httpclient5 httpclient5-{cache,fluent,observation,websocket}
 %pom_change_dep :conscrypt-openjdk-uber org.conscrypt:conscrypt-openjdk:any httpclient5
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-checkstyle-plugin
