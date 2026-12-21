@@ -36,7 +36,7 @@ BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-model)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 BuildRequires:  mvn(org.codehaus.mojo:mojo-parent:pom:)
-BuildRequires:  mvn(org.codehaus.plexus:plexus-utils:4.0.2)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-utils:4)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-xml)
 # Standalone JJDoc reports load the default skin at runtime.
 Requires:       mvn(org.apache.maven.skins:maven-default-skin)
