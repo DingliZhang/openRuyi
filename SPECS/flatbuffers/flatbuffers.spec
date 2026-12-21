@@ -5,12 +5,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           flatbuffers
-Version:        25.12.19
+Version:        26.12.11
 Release:        %autorelease
 Summary:        Memory efficient serialization library
 License:        Apache-2.0
 URL:            https://github.com/google/flatbuffers
-#!RemoteAsset:  sha256:f81c3162b1046fe8b84b9a0dbdd383e24fdbcf88583b9cb6028f90d04d90696a
+#!RemoteAsset:  sha256:e08a67d118193cde575ad720f8c153984cfa2309971343cf7196612e689cb301
 Source0:        https://github.com/google/flatbuffers/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
