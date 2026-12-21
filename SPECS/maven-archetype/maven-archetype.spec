@@ -66,6 +66,10 @@ from these templates.
 %prep
 %autosetup -n %{name}-%{name}-%{version}
 %pom_remove_plugin -r :apache-rat-plugin
+# The annotations generate the plugin descriptor at build time. Keeping
+# them on the plugin runtime classpath breaks offline archetype creation.
+%pom_xpath_inject 'pom:dependency[pom:artifactId="maven-plugin-annotations"]' \
+    '<scope>provided</scope>' maven-archetype-plugin
 # Antrun only builds fixtures for the integration tests.
 %pom_remove_plugin :maven-antrun-plugin archetype-common
 
