@@ -9,32 +9,27 @@
 %bcond axiom 0
 
 Name:           saxon-he
-Version:        10.9
+Version:        13.1
 Release:        %autorelease
 Summary:        Saxon Home Edition XSLT, XPath and XQuery processor
 License:        MPL-2.0
 URL:            https://www.saxonica.com/
 VCS:            git:https://github.com/Saxonica/Saxon-HE.git
-#!RemoteAsset:  sha256:5d44af4dd64f76afe0c899ab4414fca9c5f4009641c544d61bc7ff31e4e49010
-Source0:        https://raw.githubusercontent.com/Saxonica/Saxon-HE/%{commit}/10/source/saxon10-9source.zip
-#!RemoteAsset:  sha256:eb4eb1533385e819a2dcbe83fa2bad8fc0c15877e7783f3e49c5a1348040b56f
+#!RemoteAsset:  sha256:2c9ff507ec9ec8b7864d3e0cdb6d60eb5d48bd7aa772153b0594063b744bc00d
+Source0:        https://raw.githubusercontent.com/Saxonica/Saxon-HE/%{commit}/13/source/saxon13-1source.zip
+#!RemoteAsset:  sha256:18d5e5ae1489b4625babf0ad24578491f0ec672e53c1023f50e8724065745fc1
 Source1:        https://maven.aliyun.com/repository/central/net/sf/saxon/Saxon-HE/%{version}/Saxon-HE-%{version}.pom
 #!RemoteAsset:  sha256:fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85
 Source2:        https://www.mozilla.org/media/MPL/2.0/index.815ca599c9df.txt#/MPL-2.0.txt
 BuildArch:      noarch
-BuildSystem:    maven
-BuildOption(build):  -j
-BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
-BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  unzip
-BuildRequires:  mvn(com.ibm.icu:icu4j)
 BuildRequires:  mvn(jline:jline)
 BuildRequires:  mvn(org.dom4j:dom4j)
 BuildRequires:  mvn(org.jdom:jdom2)
-BuildRequires:  mvn(xml-resolver:xml-resolver)
+BuildRequires:  mvn(org.xmlresolver:xmlresolver)
 BuildRequires:  mvn(xom:xom)
 %if %{with axiom}
 BuildRequires:  mvn(org.apache.ws.commons.axiom:axiom-api)
@@ -49,21 +44,33 @@ transforming and querying XML documents.
 %autosetup -c
 cp -p %{SOURCE1} pom.xml
 cp -p %{SOURCE2} MPL-2.0.txt
-# The Java source archive implements the JDOM 2 adapter only.
-%pom_remove_dep org.jdom:jdom
-%pom_change_dep dom4j:dom4j org.dom4j:dom4j
-%pom_add_dep xml-resolver:xml-resolver
-%pom_remove_dep org.apache.ws.commons.axiom:
+# These adapters ship in the HE source archive and are optional at runtime.
+%pom_add_dep org.dom4j:dom4j '<optional>true</optional>'
+%pom_add_dep org.jdom:jdom2 '<optional>true</optional>'
+%pom_add_dep xom:xom '<optional>true</optional>'
 %if %{with axiom}
 %pom_add_dep org.apache.ws.commons.axiom:axiom-api '<optional>true</optional>'
+%endif
+
+%build
+# The optional HTML parser in the published POM is not used by the Java sources.
+cp=$(xmvn-resolve -c org.xmlresolver:xmlresolver jline:jline org.dom4j:dom4j org.jdom:jdom2 xom:xom)
+%if %{with axiom}
+cp="$cp:$(xmvn-resolve org.apache.ws.commons.axiom:axiom-api)"
 %else
 rm -r net/sf/saxon/option/axiom
 %endif
-mkdir -p src/main/{java,resources/net/sf/saxon,resources/META-INF/services}
-mv net/sf/saxon/data src/main/resources/net/sf/saxon/
-mv net src/main/java/
-echo net.sf.saxon.TransformerFactoryImpl > src/main/resources/META-INF/services/javax.xml.transform.TransformerFactory
-echo net.sf.saxon.xpath.XPathFactoryImpl > src/main/resources/META-INF/services/javax.xml.xpath.XPathFactory
+find net -name '*.java' | LC_ALL=C sort > sources
+javac -J-Xmx2g --release 17 -encoding UTF-8 -cp "$cp" -d classes @sources
+mkdir -p classes/META-INF/services
+cp -a net/sf/saxon/data classes/net/sf/saxon/
+echo net.sf.saxon.TransformerFactoryImpl > classes/META-INF/services/javax.xml.transform.TransformerFactory
+echo net.sf.saxon.xpath.XPathFactoryImpl > classes/META-INF/services/javax.xml.xpath.XPathFactory
+jar --create --file Saxon-HE.jar -C classes .
+%mvn_artifact -DrequiresJava=17 pom.xml Saxon-HE.jar
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %license MPL-2.0.txt
