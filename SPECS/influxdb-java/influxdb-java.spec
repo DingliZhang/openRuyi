@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           influxdb-java
-Version:        2.17
+Version:        2.25
 Release:        %autorelease
 Summary:        Java client for InfluxDB
 License:        MIT
 URL:            https://github.com/influxdata/influxdb-java
 VCS:            git:https://github.com/influxdata/influxdb-java.git
-#!RemoteAsset:  sha256:ddd8a81a18b10355a3af538211d092a3e34d1b121fcc16abfee225e198db3c78
+#!RemoteAsset:  sha256:6ead915692abd9d65d03871b4ed6b9fa14729d20b09c49d283a36c206005e73d
 Source0:        https://codeload.github.com/influxdata/influxdb-java/tar.gz/refs/tags/influxdb-java-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
