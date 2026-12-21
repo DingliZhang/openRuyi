@@ -1,0 +1,33 @@
+From cd4e544120828d1f2fa0dd6cfa2de4985ec2de6f Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 05:25:14 +0800
+Subject: [PATCH] Use a Duration for the Tez shuffle connection timeout
+
+Upstream: https://github.com/apache/tez/tree/rel/release-0.10.5
+Status: Downstream compatibility with AsyncHttpClient 3
+
+Tez stores the shuffle connection timeout in milliseconds. Convert it
+to a Duration at the asynchronous client boundary, preserving the same
+value as the blocking HttpURLConnection path.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/tez-runtime-library/src/main/java/org/apache/tez/http/async/netty/AsyncHttpConnection.java
++++ b/tez-runtime-library/src/main/java/org/apache/tez/http/async/netty/AsyncHttpConnection.java
+@@ -45,6 +45,7 @@
+ import java.io.PipedOutputStream;
+ import java.net.HttpURLConnection;
+ import java.net.URL;
++import java.time.Duration;
+ import java.util.concurrent.TimeUnit;
+
+ public class AsyncHttpConnection extends BaseHttpConnection {
+@@ -98,7 +99,7 @@
+               //.setExecutorService(applicationThreadPool)
+               //.addRequestFilter(new ThrottleRequestFilter(1))
+               .setMaxConnectionsPerHost(1)
+-              .setConnectTimeout(httpConnParams.getConnectionTimeout())
++              .setConnectTimeout(Duration.ofMillis(httpConnParams.getConnectionTimeout()))
+               .setDisableUrlEncodingForBoundRequests(true)
+               .build();
+           DefaultAsyncHttpClientConfig config = builder.build();

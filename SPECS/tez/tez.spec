@@ -18,6 +18,7 @@ BuildSystem:    maven
 
 # Use Hadoop 3.5's Jersey 2 client and timeline JSON field names.
 Patch0:         1000-backport-jersey2-timeline-client.patch
+Patch1:         2000-preserve-shuffle-connect-timeout.patch
 
 BuildOption(build):  -j
 BuildOption(build):  -f
