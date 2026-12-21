@@ -108,7 +108,8 @@ jar --create --file okhttp-jvm.jar -C classes .
 
 cp="$cp:$platform:$base/okhttp-jvm.jar:$(xmvn-resolve -c org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm)"
 for part in okhttp-{java-net-cookiejar,urlconnection,logging-interceptor,sse,dnsoverhttps,tls,coroutines}; do
-    "${compiler[@]}" -module-name "$part" -classpath "$cp" "$part/src/main/kotlin" -d "$part.jar"
+    "${compiler[@]}" -module-name "$part" -Xfriend-paths="$base/okhttp-jvm.jar" \
+        -classpath "$cp" "$part/src/main/kotlin" -d "$part.jar"
     cp="$cp:$base/$part.jar"
 done
 %mvn_artifact %{SOURCE3} okhttp-java-net-cookiejar.jar
