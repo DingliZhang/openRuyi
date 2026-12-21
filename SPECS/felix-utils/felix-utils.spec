@@ -25,6 +25,7 @@ BuildOption(build):  utils/pom.xml
 BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(biz.aQute.bnd:biz.aQute.bndlib)
 BuildRequires:  mvn(org.apache.felix:felix-parent:pom:)
 BuildRequires:  mvn(org.osgi:org.osgi.core)
 BuildRequires:  mvn(org.osgi:org.osgi.service.cm)
@@ -40,6 +41,11 @@ parsing, configuration utilities, and service tracking helpers.
 
 %prep
 %autosetup -n felix-dev-org.apache.felix.utils-%{version}
+# Bnd implements the Repository 1.1 expression and builder APIs on top of
+# the findProviders method implemented by Felix for Repository 1.0.
+%pom_add_dep biz.aQute.bnd:biz.aQute.bndlib utils
+sed -i 's/implements Repository {/extends aQute.bnd.osgi.repository.BaseRepository {/' \
+    utils/src/main/java/org/apache/felix/utils/repository/{Base,Aggregate}Repository.java
 %pom_remove_plugin :apache-rat-plugin utils
 %pom_change_dep org.osgi:osgi.core org.osgi:org.osgi.core:any:provided utils
 # The distribution ships the Compendium APIs in individual modules.
