@@ -6,10 +6,10 @@ Bundle-ManifestVersion: 2
 Bundle-Name: WebSocket server API
 Bundle-SymbolicName: javax.websocket-api
 Bundle-Vendor: Oracle
-Bundle-Version: 1.0
+Bundle-Version: @VERSION@
 Export-Package: javax.websocket.server;uses:="javax.websocket";version
- ="1.0",javax.websocket;version="1.0"
+ ="@VERSION@",javax.websocket;version="@VERSION@"
 Extension-Name: javax.websocket
-Implementation-Version: 1.0
-Specification-Version: 1.0
+Implementation-Version: @VERSION@
+Specification-Version: @VERSION@
 Tool: Bnd-1.50.0
