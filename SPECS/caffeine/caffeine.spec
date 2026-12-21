@@ -28,6 +28,7 @@ BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
+BuildRequires:  mvn(com.github.spotbugs:spotbugs-annotations)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(com.palantir.javapoet:javapoet)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
@@ -55,7 +56,7 @@ cp -p %{SOURCE1} caffeine/pom.xml
 
 %build -p
 generator_cp=$(xmvn-resolve -c com.google.guava:guava com.palantir.javapoet:javapoet \
-    org.apache.commons:commons-lang3 org.jspecify:jspecify \
+    org.apache.commons:commons-lang3 org.jspecify:jspecify com.github.spotbugs:spotbugs-annotations \
     com.google.errorprone:error_prone_annotations)
 find caffeine/src/javaPoet/java -name '*.java' | sort > generators.list
 javac -encoding UTF-8 -cp "$generator_cp" -d generators @generators.list
