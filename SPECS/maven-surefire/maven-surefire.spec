@@ -85,6 +85,8 @@ find . -path '*/src/main/java/*.java' -exec sed -i \
 %pom_add_dep org.apache.commons:commons-lang3
 %pom_add_dep org.apache.commons:commons-compress
 %pom_add_dep org.apache.maven.shared:maven-shared-utils
+# Use the JavaCC plugin supplied by the bootstrap and system repositories.
+%pom_xpath_set "pom:plugin[pom:artifactId='javacc-maven-plugin']/pom:groupId" org.codehaus.mojo surefire-grouper
 # Test providers for JUnit Platform and TestNG are built after this
 # plugin and their frameworks. Keep JUnit 4 grouping in the base build.
 # The shipped test plugin references the previous release of the
