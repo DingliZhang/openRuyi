@@ -55,6 +55,7 @@ cp -a google-auth-library-java/. .
 mkdir shared-config
 cp -p %{SOURCE1} shared-config/pom.xml
 %pom_xpath_inject pom:parent '<relativePath>shared-config/pom.xml</relativePath>'
+%pom_xpath_inject pom:parent '<relativePath>../shared-config/pom.xml</relativePath>' bom
 %pom_xpath_replace pom:modules '<modules>
   <module>shared-config</module>
   <module>credentials</module>
