@@ -28,6 +28,7 @@ BuildRequires:  mvn(io.vertx:vertx-dependencies:pom:)
 BuildRequires:  mvn(io.vertx:vertx5-parent:pom:)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-assembly-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(tools.jackson:jackson-bom:pom:)
 
 %description
