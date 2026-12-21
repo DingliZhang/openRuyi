@@ -5,16 +5,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global upstream oauth-2.0-sdk-with-openid-connect-extensions
-%global revision bfa89440e06b
+%global revision ba0e5543d0bf
 
 Name:           oauth2-oidc-sdk
-Version:        11.28
+Version:        11.39.1
 Release:        %autorelease
 Summary:        Nimbus OAuth 2.0 and OpenID Connect SDK for Java
 License:        Apache-2.0
 URL:            https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions
 VCS:            git:https://bitbucket.org/connect2id/%{upstream}.git
-#!RemoteAsset:  sha256:e186da7a0a888706abac8fdb55734a3d1b1a085eca9855073cdd0cace0cfcb05
+#!RemoteAsset:  sha256:4001896ba7ae89b34539a51f34f4951f08fcc8826aa3d2905dd9a8b11da17acc
 Source0:        https://bitbucket.org/connect2id/%{upstream}/get/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
