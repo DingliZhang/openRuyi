@@ -55,9 +55,6 @@ BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.curator:curator-recipes)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.zookeeper:zookeeper)
-BuildRequires:  mvn(org.apache.zookeeper:zookeeper:3.5)
-BuildRequires:  mvn(org.apache.zookeeper:zookeeper:3.6)
-BuildRequires:  mvn(org.apache.zookeeper:zookeeper:3.7)
 BuildRequires:  mvn(org.codehaus.mojo:flatten-maven-plugin)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-analysis)
@@ -92,19 +89,17 @@ jackson_version=$(library_version com.fasterxml.jackson.core:jackson-core)
 %pom_xpath_set /pom:project/pom:parent/pom:version "$jackson_version-%{version}" flink-shaded-jackson-parent/flink-shaded-*
 %pom_xpath_set pom:properties/pom:asm.version "$(library_version org.ow2.asm:asm)" flink-shaded-asm-9
 %pom_xpath_set pom:properties/pom:netty.version "$(library_version io.netty:netty-all)"
-# All four upstream reactors publish the same artifact ID. Keep their
-# versions distinct and make the distribution ZooKeeper the default.
-zk=(flink-shaded-zookeeper-parent/flink-shaded-zookeeper-3{5,6,7,8})
-for series in 3.5 3.6 3.7; do
-    zkv=$(library_version "org.apache.zookeeper:zookeeper:$series")
-    %pom_xpath_set pom:properties/pom:zookeeper.version "$zkv" "flink-shaded-zookeeper-parent/flink-shaded-zookeeper-${series/./}"
-    %mvn_compat_version "org.apache.flink:flink-shaded-zookeeper-3::$zkv-%{version}" "$zkv-%{version}"
+# These variants all relocate the same client to the same namespace.
+# Build one copy from the system ZooKeeper for Flink's runtime.
+zk=flink-shaded-zookeeper-parent/flink-shaded-zookeeper-38
+for variant in 35 36 37; do
+    %pom_disable_module "flink-shaded-zookeeper-$variant" flink-shaded-zookeeper-parent
 done
-%pom_xpath_set pom:properties/pom:zookeeper.version "$(library_version org.apache.zookeeper:zookeeper)" "${zk[3]}"
+%pom_xpath_set pom:properties/pom:zookeeper.version "$(library_version org.apache.zookeeper:zookeeper)" "$zk"
 %pom_xpath_set pom:properties/pom:guava.version %{guava_version}
 
 # Keep Guava's failureaccess and annotations in both relocated namespaces.
-%pom_xpath_remove "pom:exclusion[pom:artifactId='failureaccess' or pom:artifactId='error_prone_annotations' or pom:artifactId='j2objc-annotations']" "${zk[@]}"
+%pom_xpath_remove "pom:exclusion[pom:artifactId='failureaccess' or pom:artifactId='error_prone_annotations' or pom:artifactId='j2objc-annotations']" "$zk"
 %pom_xpath_inject pom:artifactSet/pom:includes '
   <include>com.google.errorprone:error_prone_annotations</include>
   <include>com.google.j2objc:j2objc-annotations</include>' flink-shaded-guava-33
@@ -113,13 +108,13 @@ done
 # dependencies on the unrelocated copies to the XMvn package metadata.
 %pom_xpath_inject /pom:project/pom:dependencies/pom:dependency '<optional>true</optional>' \
     flink-shaded-asm-9 flink-shaded-guava-33 flink-shaded-jackson-parent/flink-shaded-* \
-    flink-shaded-netty-4 flink-shaded-netty-tcnative-{dynamic,static} flink-shaded-swagger "${zk[@]}"
+    flink-shaded-netty-4 flink-shaded-netty-tcnative-{dynamic,static} flink-shaded-swagger "$zk"
 
 # Use one relocated Jackson implementation for all consumers.
 schema=flink-shaded-jackson-parent/flink-shaded-jackson-module-jsonSchema-2
 jsonpath=flink-shaded-jackson-parent/flink-shaded-jsonpath
 %pom_xpath_inject pom:artifactSet '<excludes><exclude>com.fasterxml.jackson.core:*</exclude></excludes>' "$schema"
-%pom_add_dep "org.apache.flink:flink-shaded-jackson:$jackson_version-%{version}" "$schema" "$jsonpath" flink-shaded-swagger "${zk[@]}"
+%pom_add_dep "org.apache.flink:flink-shaded-jackson:$jackson_version-%{version}" "$schema" "$jsonpath" flink-shaded-swagger "$zk"
 
 # The reactor uses the distribution's unrelocated APIs on the class path.
 %pom_xpath_inject pom:artifactSet '<includes><include>io.swagger.core.v3:*</include></includes>' flink-shaded-swagger
@@ -130,8 +125,8 @@ jsonpath=flink-shaded-jackson-parent/flink-shaded-jsonpath
 %pom_add_dep tools.jackson.core:jackson-databind flink-shaded-swagger
 %pom_add_dep tools.jackson.dataformat:jackson-dataformat-yaml flink-shaded-swagger
 %pom_add_dep net.minidev:json-smart "$jsonpath"
-%pom_add_dep org.slf4j:slf4j-api "$jsonpath" flink-shaded-swagger flink-shaded-netty-4 "${zk[@]}"
-%pom_add_dep commons-io:commons-io "${zk[@]}"
+%pom_add_dep org.slf4j:slf4j-api "$jsonpath" flink-shaded-swagger flink-shaded-netty-4 "$zk"
+%pom_add_dep commons-io:commons-io "$zk"
 
 # Netty already carries private JCTools classes. Keep ZooKeeper's JSON
 # support on the same relocated Jackson API as the other modules.
