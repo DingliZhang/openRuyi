@@ -7,15 +7,15 @@
 %global artifact io_2.13
 
 Name:           sbt-io
-Version:        1.10.4
+Version:        1.13.6
 Release:        %autorelease
 Summary:        File system utilities for sbt and Zinc
 License:        Apache-2.0
 URL:            https://github.com/sbt/io
 VCS:            git:https://github.com/sbt/io.git
-#!RemoteAsset:  sha256:25a7e5681a8e8878884701596d0e3e1bb95130bb59d2ee984b20879bd848d5e8
+#!RemoteAsset:  sha256:9528ebf883c77b30c5a372d221a9953c32c81c3a5ad05514ebc6c0f3c900fc10
 Source0:        https://codeload.github.com/sbt/io/tar.gz/refs/tags/v%{version}#/io-v%{version}.tar.gz
-#!RemoteAsset:  sha256:108329acc16efa6c6fad62d269710513be4ed030f927cfa573881a42903c1e5c
+#!RemoteAsset:  sha256:fe65442039318a9d4cba43f9904eef8b87f586cfb34674c3d98ed425ec7d9031
 Source1:        https://maven.aliyun.com/repository/central/org/scala-sbt/%{artifact}/%{version}/%{artifact}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
