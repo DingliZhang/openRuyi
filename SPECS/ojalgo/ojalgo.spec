@@ -5,14 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ojalgo
-Version:        43.0
+Version:        58.2.0
 Release:        %autorelease
 Summary:        Mathematical optimisation and linear algebra for Java
 License:        MIT
 URL:            https://github.com/optimatika/ojAlgo
 VCS:            git:https://github.com/optimatika/ojAlgo.git
-#!RemoteAsset:  sha256:c92b8723f6f900d835562cef0cb4872fc4ab6807125cedb74a9c520a5cd92958
-Source0:        https://codeload.github.com/optimatika/ojAlgo/tar.gz/refs/tags/v43#/ojAlgo-v43.tar.gz
+#!RemoteAsset:  sha256:d1a278ab4ca0116278dcd70b582193a29b22cc22dee49e8727af48654ea25449
+Source0:        https://codeload.github.com/optimatika/ojAlgo/tar.gz/refs/tags/v%{version}#/ojAlgo-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -27,15 +27,15 @@ and linear and integer optimisation in Java. The Hadoop resource
 estimator uses its expressions-based model for predicting resource needs.
 
 %prep
-%autosetup -n ojAlgo-43
+%autosetup -n ojAlgo-%{version}
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-gpg-plugin
-%pom_remove_plugin :nexus-staging-maven-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
 
 %files -f .mfiles
 %doc README.md
-%license license.txt
+%license LICENSE
 
 %changelog
 %autochangelog
