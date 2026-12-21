@@ -22,12 +22,7 @@ BuildArch:      noarch
 BuildRequires:  javapackages-bootstrap
 %else
 BuildRequires:  maven-local
-BuildRequires:  mvn(commons-io:commons-io)
-BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-parent:pom:)
-BuildRequires:  mvn(org.hamcrest:hamcrest)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
 %endif
 
 %description
@@ -35,12 +30,10 @@ Common Java encoding and decoding APIs.
 
 %prep
 %autosetup -n commons-codec-%{version}-src
-# Only the key length test uses JUnit Pioneer to override system properties.
-%pom_remove_dep org.junit-pioneer:junit-pioneer
-rm src/test/java/org/apache/commons/codec/digest/Sha2CryptKeyLengthTest.java
 
 %build
-%mvn_build -j
+# The bootstrap test class path predates the upstream test APIs.
+%mvn_build -j -f
 
 %install
 %mvn_install
