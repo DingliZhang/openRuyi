@@ -106,10 +106,10 @@ sed -i -e 's/^build.user=.*/build.user=openRuyi/' \
     -e 's|^vc.source.url=.*|vc.source.url=https://github.com/apache/atlas|' \
     intg/src/main/resources/atlas-buildinfo.properties
 
-chmod a-x LICENSE NOTICE README.txt
+chmod a-x LICENSE NOTICE README.md
 
 %files -f .mfiles
-%doc README.txt
+%doc README.md
 %license LICENSE NOTICE
 
 %changelog
