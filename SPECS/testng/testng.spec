@@ -34,6 +34,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.beust:jcommander)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.inject:guice)
+BuildRequires:  mvn(jakarta.inject:jakarta.inject-api)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
@@ -43,6 +44,7 @@ BuildRequires:  mvn(org.yaml:snakeyaml) >= 2.5
 Requires:       java-headless
 Requires:       javapackages-tools
 Requires:       mvn(com.google.inject:guice)
+Requires:       mvn(jakarta.inject:jakarta.inject-api)
 Requires:       mvn(org.yaml:snakeyaml) >= 2.5
 Provides:       bundled(jquery) = 3.6.0
 
@@ -92,7 +94,7 @@ install -Dpm 0755 %{SOURCE3} %{buildroot}%{_bindir}/testng
 jarfile="$PWD/target/testng-%{version}.jar"
 dependency_cp=$(build-classpath beust-jcommander/jcommander slf4j-1/slf4j-api slf4j-1/slf4j-simple \
     snakeyaml/snakeyaml google-guice/guice guava-32/guava guava-32/failureaccess \
-    jakarta-inject-1/javax.inject aopalliance/aopalliance)
+    jakarta-inject-1/javax.inject jakarta-inject/jakarta.inject-api aopalliance/aopalliance)
 test_cp="$jarfile:$dependency_cp:$PWD/target/check/classes"
 mkdir -p target/check
 test_sources=testng-core/src/test/java/test
