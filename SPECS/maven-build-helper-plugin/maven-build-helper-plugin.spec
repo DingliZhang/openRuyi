@@ -39,6 +39,7 @@ artifacts, and computes properties used during the Maven build.
 
 %prep
 %autosetup -n build-helper-maven-plugin-%{version}
+%pom_remove_plugin :maven-checkstyle-plugin
 # Keep the parent release checks and formatter out of the packaging build.
 %pom_add_plugin :maven-enforcer-plugin . '
   <executions><execution><id>mojo-enforcer-rules</id><phase>none</phase></execution></executions>'
