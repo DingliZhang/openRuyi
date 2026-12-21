@@ -52,6 +52,11 @@ validation APIs for server-side web user interfaces.
 # namespace. Use the matching source tree instead of a binary dependency.
 %pom_remove_dep org.glassfish:jakarta.faces api
 cp -a ../mojarra-%{version}-RELEASE/impl/src/main/java api/src/main/
+# CDI 5 exposes EL integration only through ELAwareBeanManager. The
+# implementation-only adapter targets the removed CDI 4.0 methods.
+util=api/src/main/java/com/sun/faces/util
+rm "$util"/ELAwareBeanManagerWrapper.java
+sed -i 's/return new ELAwareBeanManagerWrapper(beanManager);/throw new IllegalStateException("CDI EL integration is unavailable");/' "$util"/Util.java
 cp -p api/src/main/module/module-info.java api/src/main/java/
 mkdir -p api/src/main/resources/META-INF
 cp -p LICENSE.md NOTICE.md api/src/main/resources/META-INF/
