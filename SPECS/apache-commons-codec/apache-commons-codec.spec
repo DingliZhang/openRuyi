@@ -6,24 +6,23 @@
 
 # Maven and XMvn need this library in the ordinary build environment.
 %bcond bootstrap 1
-%global fedora_source https://src.fedoraproject.org/repo/pkgs/javapackages-bootstrap
 
 Name:           apache-commons-codec
-Version:        1.19.0
+Version:        1.23.0
 Release:        %autorelease
 Summary:        Common Java encoding and decoding APIs
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-codec/
 VCS:            git:https://github.com/apache/commons-codec.git
-# Use the same source archive and version as the bootstrap toolchain.
-#!RemoteAsset:  sha256:e2f5437ff0a5da6ef303dec97f753c98d46afb089a21f3b5ed1e59eedb30e2c1
-Source0:        %{fedora_source}/commons-codec.tar.zst/sha512/f8ec995f4af32d9d038886225b7041f07a8261fdc6b1b0e14a0ba8d8d1519076a280ba6f12bfa5fb402283533776b950885a89f819e206c92d4e5b23d77e86c2/commons-codec.tar.zst
+#!RemoteAsset:  sha256:24283dd892485465d6988a2e8ff5d6ea36ea8d35bff4afa07dfef20b8557939c
+Source0:        https://archive.apache.org/dist/commons/codec/source/commons-codec-%{version}-src.tar.gz
 BuildArch:      noarch
 
 %if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
 %else
 BuildRequires:  maven-local
+BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.commons:commons-parent:pom:)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
@@ -35,7 +34,10 @@ BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-params)
 Common Java encoding and decoding APIs.
 
 %prep
-%autosetup -n downstream/commons-codec
+%autosetup -n commons-codec-%{version}-src
+# Only the key length test uses JUnit Pioneer to override system properties.
+%pom_remove_dep org.junit-pioneer:junit-pioneer
+rm src/test/java/org/apache/commons/codec/digest/Sha2CryptKeyLengthTest.java
 
 %build
 %mvn_build -j
