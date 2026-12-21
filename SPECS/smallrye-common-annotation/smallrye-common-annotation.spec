@@ -74,11 +74,19 @@ done
 %pom_change_dep org.jboss.logging:jboss-logging ::any constraint expression function net
 %pom_change_dep org.jboss.logging:jboss-logging-annotations ::any:provided constraint expression function net
 for module in constraint expression function net; do
-    %pom_add_dep org.jboss.logging:jboss-logging-processor:any:provided "$module"
     %pom_add_plugin :maven-compiler-plugin "$module" '
-      <configuration><annotationProcessors>
-        <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
-      </annotationProcessors></configuration>'
+      <configuration>
+        <annotationProcessorPaths>
+          <path>
+            <groupId>org.jboss.logging</groupId>
+            <artifactId>jboss-logging-processor</artifactId>
+            <version>any</version>
+          </path>
+        </annotationProcessorPaths>
+        <annotationProcessors>
+          <annotationProcessor>org.jboss.logging.processor.apt.LoggingToolsProcessor</annotationProcessor>
+        </annotationProcessors>
+      </configuration>'
 done
 
 # The FFM plug-in runs between compilation and packaging and must also
