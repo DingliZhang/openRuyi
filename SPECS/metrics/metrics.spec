@@ -79,6 +79,8 @@ install -pm 0644 %{SOURCE6} metrics-jmx/manifest.mf
 install -pm 0644 %{SOURCE7} metrics-graphite/manifest.mf
 sed -i 's/@VERSION@/%{version}/g' metrics-*/manifest.mf
 %if %{with bootstrap}
+# Only the AMQP sender needs the client. The extra RPM requires it explicitly.
+%pom_xpath_inject "pom:dependency[pom:artifactId='amqp-client']" '<optional>true</optional>' metrics-graphite
 tar -xf %{SOURCE8}
 tar -xf %{SOURCE9}
 export codegen_dir=$PWD/rabbitmq-codegen-%{codegen_commit}
