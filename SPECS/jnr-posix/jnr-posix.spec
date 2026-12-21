@@ -30,6 +30,7 @@ processes, signals, users, and groups. It uses JNR FFI for native calls.
 
 %prep
 %autosetup -n %{name}-%{name}-%{version}
+%pom_xpath_remove pom:build/pom:extensions
 %pom_remove_plugin :maven-javadoc-plugin
 
 %files -f .mfiles
