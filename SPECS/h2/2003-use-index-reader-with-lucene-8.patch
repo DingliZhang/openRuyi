@@ -1,0 +1,24 @@
+From 3fab9f172f2c91c9544342f5df3f627650248e30 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 21:42:38 +0800
+Subject: [PATCH] Use the Lucene 8 API to load stored fields
+
+Upstream: https://github.com/h2database/h2database/tree/version-2.6.260
+Status: Downstream compatibility with the Lucene 8 index used by Solr.
+
+Read the same stored document by ID through IndexReader. Lucene 8
+does not yet have the separate StoredFields accessor used in 9.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/h2/src/main/org/h2/fulltext/FullTextLucene.java
++++ b/h2/src/main/org/h2/fulltext/FullTextLucene.java
+@@ -478,7 +478,7 @@
+                 Parser p = new Parser(session);
+                 for (int i = 0, len = docs.scoreDocs.length; limit > 0 && i < len; i++) {
+                     ScoreDoc sd = docs.scoreDocs[i];
+-                    Document doc = searcher.getIndexReader().storedFields().document(sd.doc);
++                    Document doc = searcher.getIndexReader().document(sd.doc);
+                     float score = sd.score;
+                     String q = doc.get(LUCENE_FIELD_QUERY);
+                     int idx = q.indexOf(" WHERE ");
