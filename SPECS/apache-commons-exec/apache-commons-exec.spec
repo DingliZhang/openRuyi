@@ -5,55 +5,40 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           apache-commons-exec
-Version:        1.4.0
+Version:        1.6.0
 Release:        %autorelease
 Summary:        Java library for executing external processes
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-exec/
 VCS:            git:https://github.com/apache/commons-exec.git
-#!RemoteAsset:  sha256:6f97b2eda8a2a18704a197f5ab6623cb22d423480ce2b1f4a74871bb015daa60
+#!RemoteAsset:  sha256:e9d64341f1f3dec8d7a9626d64a89e9c7e07eb173d842daba363929966a068b8
 Source0:        https://archive.apache.org/dist/commons/exec/source/commons-exec-%{version}-src.tar.gz
 Source1:        commons-exec.mf
 Source2:        module-info.java
 BuildArch:      noarch
 BuildSystem:    maven
-# Exercise the Unix watchdog without ping, sudo or a terminal.
-Patch2000:      2000-use-offline-watchdog-fixtures.patch
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
-BuildOption(build):  -Dorg.apache.commons.exec.lenient=false
-BuildOption(build):  -Dorg.apache.commons.exec.debug=true
 
+BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 
 %description
 Apache Commons Exec provides command parsing, stream handling, process
 timeouts, and synchronous and asynchronous execution of external programs.
 
 %prep
-%autosetup -n commons-exec-%{version}-src -p1
+%autosetup -n commons-exec-%{version}-src
 
 # The distribution builds the release JAR and its module descriptor directly.
 %pom_remove_parent
 %pom_xpath_inject pom:project '<groupId>org.apache.commons</groupId>'
-%pom_change_dep org.junit.jupiter:junit-jupiter-api org.junit.jupiter:junit-jupiter-api:5.9.3:test
-%pom_change_dep org.junit.jupiter:junit-jupiter-engine org.junit.jupiter:junit-jupiter-engine:5.9.3:test
-%pom_remove_dep org.junit-pioneer:junit-pioneer
-# The same strict and debug properties are supplied by BuildOption.
-for test in DefaultExecutorTest LogOutputStreamTest StandAloneTest; do
-    sed -i '/^import org.junitpioneer.jupiter.SetSystemProperty;/d; /^@SetSystemProperty(/d' \
-        "src/test/java/org/apache/commons/exec/$test.java"
-done
-chmod +x src/test/bin/*.sh
-
 install -Dpm 0644 LICENSE.txt src/main/resources/META-INF/LICENSE.txt
 install -Dpm 0644 NOTICE.txt src/main/resources/META-INF/NOTICE.txt
-cp -p %{SOURCE1} bundle.mf
+sed 's/@VERSION@/%{version}/g' %{SOURCE1} > bundle.mf
 %pom_xpath_inject pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId=\"'maven-jar-plugin'\"]/pom:configuration/pom:archive \
     '<manifestFile>bundle.mf</manifestFile>'
 
