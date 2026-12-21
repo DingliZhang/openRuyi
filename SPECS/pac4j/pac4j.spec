@@ -24,10 +24,12 @@ BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.google.guava:guava)
+BuildRequires:  mvn(commons-collections:commons-collections)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(javax.annotation:javax.annotation-api)
 BuildRequires:  mvn(javax.servlet:javax.servlet-api)
 BuildRequires:  mvn(joda-time:joda-time)
+BuildRequires:  mvn(net.shibboleth.tool:xmlsectool)
 BuildRequires:  mvn(net.shibboleth.utilities:java-support)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
@@ -84,17 +86,12 @@ saml=pac4j-saml
 %pom_remove_dep :hazelcast "$saml"
 find "$saml/src/main/java" -name 'HazelcastSAMLMessageStore*.java' -delete
 %pom_xpath_remove pom:repositories "$saml"
-# OpenSAML supplies XML security. Use direct imports of the HTTP and
-# certificate libraries in place of the unused XMLSecTool dependency.
 %pom_xpath_remove pom:dependencyManagement "$saml"
-%pom_remove_dep :xmlsectool "$saml"
 %pom_add_dep org.apache.httpcomponents:httpclient "$saml"
 %pom_add_dep org.bouncycastle:bcprov-jdk18on "$saml"
 %pom_add_dep org.apache.commons:commons-lang3 "$saml"
 # Spring Core brings its own Commons Logging bridge.
 %pom_remove_dep :jcl-over-slf4j "$saml"
-# This override only applies to the retired Velocity 1.x dependency.
-%pom_remove_dep commons-collections:commons-collections "$saml"
 
 %files -f .mfiles
 %doc README.md
