@@ -56,12 +56,17 @@ compiler=(kotlinc)
 compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.2)
 classpath=$(xmvn-resolve -c org.jetbrains.kotlin:kotlin-stdlib org.jetbrains:annotations)
 pushd okio
-find src/{commonMain,nonJsMain,systemFileSystemMain,zlibMain}/kotlin -name '*.kt' | sort > common.sources
-find src/jvmMain/kotlin -name '*.kt' | sort > jvm.sources
+find src/{commonMain,nonJsMain,systemFileSystemMain,zlibMain,jvmMain}/kotlin -name '*.kt' | sort > sources
+sed -E 's|^src/([^/]+).*|-Xfragment-sources=\1:&|' sources > fragments
+# nonJsMain supplies actual implementations used by all non-JS targets.
+for part in nonJsMain systemFileSystemMain zlibMain; do
+    echo "-Xfragment-refines=$part:commonMain" >> fragments
+    echo "-Xfragment-refines=jvmMain:$part" >> fragments
+done
 "${compiler[@]}" -module-name okio -Xmulti-platform -Xexpect-actual-classes \
     -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.time.ExperimentalTime \
-    -Xcommon-sources="$(paste -sd, common.sources)" -classpath "$classpath" \
-    @common.sources @jvm.sources -d "$base/okio-jvm.jar"
+    -Xfragments=commonMain,nonJsMain,systemFileSystemMain,zlibMain,jvmMain \
+    -classpath "$classpath" @fragments @sources -d "$base/okio-jvm.jar"
 popd
 %mvn_artifact %{SOURCE2} okio-jvm.jar
 %mvn_alias com.squareup.okio:okio-jvm com.squareup.okio:okio
