@@ -29,6 +29,7 @@ BuildOption(build):  -Dmaven.compiler.release=17
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(io.smallrye:jandex)
+BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api:3)
 BuildRequires:  mvn(net.bytebuddy:byte-buddy)
 BuildRequires:  mvn(org.jboss.logging:jboss-logging)
 
@@ -40,6 +41,7 @@ indexes and Byte Buddy type descriptions.
 %prep
 %autosetup
 cp -p %{SOURCE1} hibernate-models/pom.xml
+%pom_change_dep jakarta.annotation:jakarta.annotation-api ::3 hibernate-models
 cp -p %{SOURCE2} hibernate-models-jandex/pom.xml
 cp -p %{SOURCE3} hibernate-models-bytebuddy/pom.xml
 cat > pom.xml <<'EOF'
