@@ -286,7 +286,6 @@ sed -i -e 's|^  echo revision=.*|  echo revision=98bc0212c94705434471627068f41e3
 
 # The user-defined-protoc profile uses the native tools from the build root.
 # Only the default download profile needs the OS detection extension.
-rm .mvn/extensions.xml
 sed -i '/^-Dnisse.compat.osDetector$/d' .mvn/maven.config
 %pom_xpath_remove "pom:profiles/pom:profile[pom:id='default-protoc']" sql/connect/common
 
