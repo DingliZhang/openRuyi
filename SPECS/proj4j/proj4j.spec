@@ -20,7 +20,7 @@ BuildOption(build):  -f
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.opengis:geoapi)
 
 %description
 Proj4J transforms coordinates between geographic and projected reference
@@ -29,16 +29,18 @@ reference identifiers.
 
 %prep
 %autosetup
-# The upstream release POMs already contain the tag version.
+# The v1.5.0 source tag retains the development version in all four POMs.
 rm .mvn/extensions.xml
-%pom_xpath_remove "pom:dependency[pom:scope='test']" core
-%pom_remove_plugin :maven-source-plugin core epsg
-%pom_remove_plugin :maven-javadoc-plugin core epsg
-%pom_remove_plugin :maven-surefire-plugin core epsg
+%pom_xpath_set /pom:project/pom:version %{version}
+%pom_xpath_set /pom:project/pom:parent/pom:version %{version} core epsg geoapi
+%pom_xpath_remove "pom:dependency[pom:scope='test']" core geoapi
+%pom_remove_plugin :maven-source-plugin
+%pom_remove_plugin :maven-javadoc-plugin . geoapi
+%pom_remove_plugin :maven-surefire-plugin
 
 %files -f .mfiles
 %doc README.md
-%license LICENSE LICENSE.EPSG notice.md
+%license LICENSE LICENSE.EPSG NOTICE.md
 
 %changelog
 %autochangelog
