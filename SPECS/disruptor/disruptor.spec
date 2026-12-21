@@ -49,7 +49,7 @@ cp -p %{SOURCE1} pom.xml
   </configuration>'
 
 %files -f .mfiles
-%doc README.md
+%doc README.adoc
 %license LICENCE.txt
 
 %changelog
