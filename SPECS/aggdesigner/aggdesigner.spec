@@ -33,6 +33,7 @@ Its algorithm library includes the Monte Carlo algorithm used by Calcite.
 %autosetup -n %{name}-%{name}-%{version}
 %pom_xpath_remove "pom:dependency[pom:scope='test']" pentaho-aggdesigner-algorithm
 %pom_remove_plugin :maven-dependency-plugin
+%pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_remove_plugin :maven-release-plugin
 %pom_remove_plugin :central-publishing-maven-plugin
