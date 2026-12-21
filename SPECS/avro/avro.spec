@@ -9,13 +9,13 @@
 %global debug_package %{nil}
 
 Name:           avro
-Version:        1.12.1
+Version:        1.12.2
 Release:        %autorelease
 Summary:        Apache Avro Java serialization system
 License:        Apache-2.0
 URL:            https://avro.apache.org/
 VCS:            git:https://github.com/apache/avro.git
-#!RemoteAsset:  sha256:268e47c0850df04f952ea6fdfc3b12a8d0042124354bff6c0239be0b70016d2e
+#!RemoteAsset:  sha256:449722c442ec9514d8e6933f9c7ccf2e0544cb75c951c25b804ea1d8e73d12bb
 Source0:        https://archive.apache.org/dist/avro/avro-%{version}/avro-src-%{version}.tar.gz
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -57,7 +57,7 @@ BuildRequires:  mvn(org.apache.maven.shared:file-management)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
 BuildRequires:  mvn(org.apache.velocity:velocity-engine-core)
-BuildRequires:  mvn(org.apache:apache:pom:35)
+BuildRequires:  mvn(org.apache:apache:pom:39)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-server)
