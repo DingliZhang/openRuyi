@@ -50,6 +50,8 @@ Source17:       https://maven.aliyun.com/repository/central/io/opentelemetry/ope
 Source18:       GenerateOtlpFields.java
 #!RemoteAsset:  sha256:d99765d057302ace58f39ba528c25265809ae6ea7d83538c43def5264a08b967
 Source19:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-sdk-testing/%{version}/opentelemetry-sdk-testing-%{version}.pom
+#!RemoteAsset:  sha256:b086dc79031b01006de9dc12f77bfc5a43fe8c01fbbc045de9c217eed8427ae5
+Source20:       https://maven.aliyun.com/repository/central/io/opentelemetry/opentelemetry-common/%{version}/opentelemetry-common-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -85,6 +87,7 @@ rm -f gradle/wrapper/gradle-wrapper.jar
 
 # Use the published Gradle module POMs in a single offline Maven build.
 install -Dpm 0644 %{SOURCE12} bom/pom.xml
+cp -p %{SOURCE20} common/pom.xml
 cp -p %{SOURCE1} context/pom.xml
 cp -p %{SOURCE2} api/all/pom.xml
 cp -p %{SOURCE3} api/incubator/pom.xml
@@ -112,6 +115,7 @@ cat > pom.xml <<'EOF'
   <packaging>pom</packaging>
   <modules>
     <module>bom</module>
+    <module>common</module>
     <module>context</module>
     <module>api/all</module>
     <module>api/incubator</module>
@@ -135,7 +139,7 @@ EOF
 %mvn_package :opentelemetry-reactor __noinstall
 
 # Restore Gradle compile-only dependencies and automatic module names.
-for part in context api/all api/incubator sdk/{common,trace,logs,metrics,all,testing} \
+for part in common context api/all api/incubator sdk/{common,trace,logs,metrics,all,testing} \
             sdk-extensions/autoconfigure{,-spi} exporters/{logging,common,otlp/{common,all}} \
             exporters/sender/{jdk,grpc-managed-channel}; do
     %pom_add_dep com.google.code.findbugs:jsr305:any:provided "$part"
