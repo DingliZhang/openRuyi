@@ -81,7 +81,7 @@ compiler=(java -Xmx3g -XX:ActiveProcessorCount=4 -cp "$base/kotlinc/lib/*"
 %else
 compiler=(kotlinc)
 %endif
-compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.2)
+compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.2 -opt-in=okhttp3.internal.OkHttpInternalApi)
 cp=$(xmvn-resolve -c com.squareup.okio:okio-jvm org.jetbrains.kotlin:kotlin-stdlib org.jetbrains:annotations)
 # Compile the upstream Unicode table generator before the HTTP client.
 idna=okhttp-idna-mapping-table/src/main
