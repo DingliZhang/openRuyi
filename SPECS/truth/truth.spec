@@ -42,6 +42,7 @@ collections, strings, exceptions, numeric values and custom subjects.
 %pom_add_dep com.google.j2objc:j2objc-annotations::provided core
 %pom_xpath_inject pom:testExcludes '<testExclude>**/gwt/**</testExclude>' core
 %pom_remove_dep :gwt-user core
+%pom_remove_dep org.gwtproject:gwt-dev core
 %pom_remove_dep :guava-gwt core
 %pom_remove_plugin :gwt-maven-plugin core
 %pom_remove_plugin :maven-antrun-plugin core
