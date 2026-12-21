@@ -63,6 +63,7 @@ BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.google.auto.value:auto-value)
 BuildRequires:  mvn(com.google.auto.value:auto-value-annotations)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
@@ -159,6 +160,7 @@ done
 %pom_add_dep org.assertj:assertj-core:any:provided sdk/testing
 %pom_add_dep org.junit.jupiter:junit-jupiter-api:any:provided sdk/testing
 %pom_add_dep com.google.errorprone:error_prone_annotations:any:provided context
+%pom_add_dep com.fasterxml.jackson.core:jackson-databind:any:provided api/incubator
 %pom_add_dep org.codehaus.mojo:animal-sniffer-annotations:any:provided sdk/metrics
 for part in sdk/{trace,metrics,logs} sdk-extensions/autoconfigure{,-spi} \
             exporters/{logging,common,otlp/all}; do
