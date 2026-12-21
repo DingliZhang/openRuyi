@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           parquet-format
-Version:        2.12.0
+Version:        2.14.0
 Release:        %autorelease
 Summary:        Apache Parquet file format metadata for Java
 License:        Apache-2.0
 URL:            https://github.com/apache/parquet-format
 VCS:            git:https://github.com/apache/parquet-format.git
-#!RemoteAsset:  sha256:184bc4aaa61935ed8c5d571044347610fe5f9028c842f87dd2a0953c51e0ea84
+#!RemoteAsset:  sha256:e5b28a999b58fde4f790b2c6c5a017e728c20cecdab11591acb925ef8e6573be
 Source0:        https://codeload.github.com/apache/parquet-format/tar.gz/refs/tags/apache-parquet-format-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -19,7 +19,7 @@ BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  thrift-java
-BuildRequires:  mvn(org.apache:apache:pom:35)
+BuildRequires:  mvn(org.apache:apache:pom:39)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
