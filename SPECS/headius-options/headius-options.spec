@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           headius-options
-Version:        1.6
+Version:        1.7
 Release:        %autorelease
 Summary:        JVM property configuration library
 License:        Apache-2.0
 URL:            https://github.com/headius/options
 VCS:            git:https://github.com/headius/options.git
-#!RemoteAsset:  sha256:b4f270db925d24d7bc70ac24a0c52e60ce2616a50eb5b2d49b7921639c1c288f
+#!RemoteAsset:  sha256:28dc3981039a7db87bfbb4d10b4e88772a7224ad3be95bea069a28bea34bf459
 Source0:        https://codeload.github.com/headius/options/tar.gz/refs/tags/options-%{version}#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
