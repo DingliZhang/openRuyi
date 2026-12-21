@@ -4,67 +4,60 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global codegen_commit 5df4512d1615444abc39bdc10b8701caaca9d31d
+
 Name:           rabbitmq-java-client
-Version:        3.6.6
+Version:        5.39.0
 Release:        %autorelease
-Summary:        RabbitMQ Java client for legacy Metrics reporters
+Summary:        AMQP 0-9-1 client for RabbitMQ
 License:        Apache-2.0
 URL:            https://github.com/rabbitmq/rabbitmq-java-client
 VCS:            git:https://github.com/rabbitmq/rabbitmq-java-client.git
-#!RemoteAsset:  sha256:ce05abc1818ac6e4c3e643591ca2f1eb448f0cd86cc0e1eb0a78c11f06bf5f00
-Source0:        https://codeload.github.com/rabbitmq/rabbitmq-java-client/tar.gz/refs/tags/rabbitmq_v3_6_6#/rabbitmq-java-client-%{version}.tar.gz
-#!RemoteAsset:  sha256:74e945c6a353905cadd654b789034fdde335b8b5110dce5f67f544d7b8f7a4df
-Source1:        https://codeload.github.com/rabbitmq/rabbitmq-codegen/tar.gz/refs/tags/rabbitmq_v3_6_6#/rabbitmq-codegen-%{version}.tar.gz
-Source2:        amqp-client.mf
-
+#!RemoteAsset:  sha256:176e792d7446902f22aacc99e65be8224671227cfe5110f44cb1a7b69929c9b4
+Source0:        https://codeload.github.com/rabbitmq/rabbitmq-java-client/tar.gz/refs/tags/v%{version}#/rabbitmq-java-client-%{version}.tar.gz
+#!RemoteAsset:  sha256:9362cff9d957d9c7acf0b2933962ba9d094b2fda8fe66d0471da31f51905ef34
+Source1:        https://codeload.github.com/rabbitmq/rabbitmq-codegen/tar.gz/%{codegen_commit}#/rabbitmq-codegen-%{codegen_commit}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-compiler-plugin)
-BuildRequires:  mvn(org.apache.maven.plugins:maven-jar-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  python3
+BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
+BuildRequires:  mvn(io.micrometer:micrometer-core)
+BuildRequires:  mvn(io.micrometer:micrometer-observation)
+BuildRequires:  mvn(io.netty:netty-buffer)
+BuildRequires:  mvn(io.netty:netty-codec)
+BuildRequires:  mvn(io.netty:netty-common)
+BuildRequires:  mvn(io.netty:netty-handler)
+BuildRequires:  mvn(io.netty:netty-transport)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.5)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
 
 %description
-Java implementation of the AMQP 0-9-1 client API used by Dropwizard Metrics.
+The RabbitMQ Java client implements AMQP 0-9-1 with Netty transport,
+automatic connection recovery, metrics and tracing support.
 
 %prep
-%autosetup -n rabbitmq-java-client-rabbitmq_v3_6_6 -a 1
-# Run the client's generator against the protocol specification from the same release.
-mv rabbitmq-codegen-rabbitmq_v3_6_6 codegen
-sed -i '1s|^#!.*|#!/usr/bin/python3|' codegen.py
-./codegen.py header codegen/amqp-rabbitmq-0.9.1.json src/main/java/com/rabbitmq/client/AMQP.java
-./codegen.py body codegen/amqp-rabbitmq-0.9.1.json src/main/java/com/rabbitmq/client/impl/AMQImpl.java
-sed -i 's/\${project\.version}/%{version}/' src/main/resources/version.properties
-install -pm 0644 %{SOURCE2} .
-
-%pom_xpath_set pom:project/pom:version %{version}
-%pom_xpath_remove pom:build
-%pom_xpath_remove pom:profiles
-%pom_remove_dep commons-cli:commons-cli
-%pom_change_dep junit:junit junit:junit:4.13.2:test
-%pom_add_plugin org.apache.maven.plugins:maven-jar-plugin . \
-    '<configuration><archive><manifestFile>amqp-client.mf</manifestFile></archive></configuration>'
-
-# Exercise the released wire types and URI parser without starting a broker.
-sed -i 's/class AmqpUriTest extends BrokerTestCase/class AmqpUriTest/' \
-    src/test/java/com/rabbitmq/client/test/AmqpUriTest.java
-test_configuration='<configuration><testIncludes>
-    <testInclude>**/AmqpUriTest.java</testInclude>
-    <testInclude>**/ClonePropertiesTest.java</testInclude>
-    <testInclude>**/JSONReadWriteTest.java</testInclude>
-    <testInclude>**/LongStringTest.java</testInclude>
-    <testInclude>**/TableTest.java</testInclude>
-    <testInclude>**/TruncatedInputStreamTest.java</testInclude>
-    <testInclude>**/ValueOrExceptionTest.java</testInclude>
-</testIncludes></configuration>'
-%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . "$test_configuration"
+%autosetup -a 1
+# Call the upstream generator directly instead of the Groovy launcher.
+export PYTHONPATH=$PWD/rabbitmq-codegen-%{codegen_commit}
+protocol=$PYTHONPATH/amqp-rabbitmq-0.9.1.json
+python3 codegen.py header "$protocol" src/main/java/com/rabbitmq/client/AMQP.java
+python3 codegen.py body "$protocol" src/main/java/com/rabbitmq/client/impl/AMQImpl.java
+%pom_remove_plugin :groovy-maven-plugin
+%pom_remove_plugin :build-helper-maven-plugin
+%pom_remove_plugin :maven-dependency-plugin
+%pom_remove_plugin :spotless-maven-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
+%pom_remove_plugin :maven-source-plugin
 
 %files -f .mfiles
 %doc README.md
