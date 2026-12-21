@@ -5,19 +5,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hibernate-models
-Version:        1.1.2
+Version:        1.3.5
 Release:        %autorelease
 Summary:        Metadata model for Java classes and annotations
 License:        Apache-2.0
 URL:            https://github.com/hibernate/hibernate-models
 VCS:            git:https://github.com/hibernate/hibernate-models.git
-#!RemoteAsset:  sha256:9af3b4a1e5b4848e482557ec80d892c7b937be28ff0b5715f5ba9022f4b126cc
+#!RemoteAsset:  sha256:d520f6730bb5b90bd2ff02d5085514d341c9057557dbdf49fcc146b9e61ca996
 Source0:        https://codeload.github.com/hibernate/hibernate-models/tar.gz/refs/tags/%{version}#/hibernate-models-%{version}.tar.gz
-#!RemoteAsset:  sha256:8a8be4db17088fefd00bc8f91f06de442ba47ba2761ab0c5a3a8d900cbd3c180
+#!RemoteAsset:  sha256:f1033d3ffb77450f9b9ac51c864305ae1d36ba73823cecbf34a236a42d076c19
 Source1:        https://maven.aliyun.com/repository/central/org/hibernate/models/hibernate-models/%{version}/hibernate-models-%{version}.pom
-#!RemoteAsset:  sha256:bc12cc59bff1e93f30e6c37d9adb0e97a0b5cb0320da9489bbb28eb754947f68
+#!RemoteAsset:  sha256:6cf8eb31ed5f7b6cd44806d670ac72b9afef55bb8f059d2e3604b5e4e619c496
 Source2:        https://maven.aliyun.com/repository/central/org/hibernate/models/hibernate-models-jandex/%{version}/hibernate-models-jandex-%{version}.pom
-#!RemoteAsset:  sha256:44c746c784848b15d96a4c96a61ce72cd5afa44b9617d905f4e16d5d840fd3d2
+#!RemoteAsset:  sha256:fad0726d3ac0e1d34374083d9d5821e6ed479218557f5cbc7ce2d9e144791882
 Source3:        https://maven.aliyun.com/repository/central/org/hibernate/models/hibernate-models-bytebuddy/%{version}/hibernate-models-bytebuddy-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
