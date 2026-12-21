@@ -5,17 +5,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           animal-sniffer
-Version:        1.24
+Version:        1.30.0
 Release:        %autorelease
 Summary:        Java API signature checker and build integrations
 License:        MIT
 URL:            https://www.mojohaus.org/animal-sniffer/
 VCS:            git:https://github.com/mojohaus/animal-sniffer.git
-#!RemoteAsset:  sha256:bf4f5bf5f1b1aa8189183a27182b0c1227948f8e10f7e4e14a42a469e247b192
-Source0:        https://codeload.github.com/mojohaus/animal-sniffer/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:141e25fa2a109c3ab3365b4f7d61b59abec4db826fa637d6dc298566ada3a230
+Source0:        https://codeload.github.com/mojohaus/animal-sniffer/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
@@ -48,7 +49,7 @@ Annotations used by Java libraries to mark methods and classes whose API
 requirements differ from those of the rest of the library.
 
 %prep
-%autosetup -n %{name}-%{name}-%{version}
+%autosetup -n animal-sniffer-%{version}
 # The inherited release checks require online tools and Maven metadata.
 %pom_add_plugin org.apache.maven.plugins:maven-enforcer-plugin . \
     '<executions><execution><id>mojo-enforcer-rules</id><phase>none</phase></execution></executions>'
