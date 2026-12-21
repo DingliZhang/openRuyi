@@ -38,8 +38,6 @@ cp -p %{SOURCE1} pom.xml
 mkdir -p src/main
 cp -a shared/src/main/scala src/main/
 cp -a jvm/src/main/scala/. src/main/scala/
-# Scala 2.13 requires dot syntax when calling required() without arguments.
-sed -i 's/makeDef(Arg, name) required()/makeDef[A](Arg, name).required()/' src/main/scala/scopt/options.scala
 %pom_xpath_remove "pom:dependency[pom:scope='test']"
 scala_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(org.scala-lang:scala-compiler)')"
 %pom_xpath_set "pom:dependency[pom:artifactId='scala-library']/pom:version" "$scala_version"
