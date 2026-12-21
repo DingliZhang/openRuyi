@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           java-is-terminal
-Version:        0.1.1
+Version:        0.1.2
 Release:        %autorelease
 Summary:        Terminal detection for Java applications
 License:        Apache-2.0
 URL:            https://github.com/alexarchambault/is-terminal
 VCS:            git:https://github.com/alexarchambault/is-terminal.git
-#!RemoteAsset:  sha256:cf509f36876a4aad1f005ba3e5fb7b500ddc1f80c456be3068e835f4247b0084
-Source0:        https://codeload.github.com/alexarchambault/is-terminal/tar.gz/refs/tags/%{version}#/java-is-terminal-%{version}.tar.gz
-#!RemoteAsset:  sha256:6b666c221711d8289cf2fb4f443fe728ec531348175da529056d7fcecbee6122
+#!RemoteAsset:  sha256:aa993d99e80ec8c36f9c5b8a510186f99842623b33b0a51bb1d467e46141c544
+Source0:        https://codeload.github.com/alexarchambault/is-terminal/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:a7e8c89cf339bb9933e0b5665808415da08e99b5b2d1bb9083d983cf2ebb19c1
 Source1:        https://maven.aliyun.com/repository/central/io/github/alexarchambault/is-terminal/%{version}/is-terminal-%{version}.pom
 #!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
 Source2:        https://www.apache.org/licenses/LICENSE-2.0.txt#/Apache-2.0.txt
