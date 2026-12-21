@@ -5,27 +5,26 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-annotations
-Version:        2.21
+Version:        2.23
 Release:        %autorelease
 Summary:        Core Jackson data-binding annotations
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-annotations
 VCS:            git:https://github.com/FasterXML/jackson-annotations.git
-#!RemoteAsset:  sha256:5b5147291a169c0118ed70233ff73e6c124121f0b5b3b1022073da0606ffbd57
+#!RemoteAsset:  sha256:38b4abff537410616d24825172e5684cf31e1d06c4209ab277e6a594944dea74
 Source0:        https://codeload.github.com/FasterXML/jackson-annotations/tar.gz/refs/tags/jackson-annotations-%{version}#/jackson-annotations-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
 
 %description
 Jackson annotations control property names, visibility, type information,
