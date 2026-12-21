@@ -8,14 +8,16 @@
 %bcond bootstrap 1
 
 Name:           maven-surefire
-Version:        3.2.2
+Version:        3.5.6
 Release:        %autorelease
 Summary:        Test execution framework for Maven
 License:        Apache-2.0
 URL:            https://maven.apache.org/surefire/
 VCS:            git:https://github.com/apache/maven-surefire.git
-#!RemoteAsset:  sha256:12fa2c1f9bcb3563547bb077a5e07c75ef3cd4942b23761ead395026c9f80ac3
+#!RemoteAsset:  sha256:d88607b2d4aa2c757ff4802f5b545e6730f665c13c9ae46183b84a0833427d9f
 Source0:        https://archive.apache.org/dist/maven/surefire/surefire-%{version}-source-release.zip
+Patch2003:      2003-preserve-fork-environment-exclusions.patch
+Patch2004:      2004-use-unshaded-libraries-in-the-test-classpath.patch
 BuildArch:      noarch
 
 BuildRequires:  unzip
@@ -36,6 +38,7 @@ BuildRequires:  mvn(org.apache.maven.shared:maven-shared-utils)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
+BuildRequires:  mvn(org.codehaus.mojo:javacc-maven-plugin)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-component-metadata)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-java)
 BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
@@ -45,18 +48,6 @@ BuildRequires:  mvn(org.fusesource.jansi:jansi)
 # The forked test runner uses ps to track the parent Maven process.
 Requires:       procps-ng
 
-%patchlist
-# Fedora downstream patch for running tests with an unshaded JUnit provider.
-# https://src.fedoraproject.org/rpms/maven-surefire/blob/rawhide/f/0002-Disable-JUnit-4.8-test-grouping.patch
-2001-disable-junit48-grouping.patch
-# JPB downstream patch to use the original packages of shared libraries.
-# https://github.com/fedora-java/javapackages-bootstrap/blob/1.28.0/patches/maven-surefire/0003-Unshade-dependencies.patch
-2002-unshade-dependencies.patch
-# Downstream fix for Surefire's override after unshading Maven Shared Utils.
-# https://github.com/apache/maven-shared-utils/blob/maven-shared-utils-3.4.2/src/main/java/org/apache/maven/shared/utils/cli/Commandline.java
-2003-preserve-fork-environment-exclusions.patch
-# Use the unshaded dependencies when assembling the test runtime classpath.
-2004-use-unshaded-libraries-in-the-test-classpath.patch
 
 %description
 Surefire provides the APIs and process launcher used by the Maven test
@@ -84,88 +75,24 @@ after the post-integration-test phase.
 
 %prep
 %autosetup -n surefire-%{version} -p1
-
-# maven-surefire-provider builds JUnit Platform and TestNG once their APIs are available.
-%pom_disable_module surefire-junit-platform surefire-providers
-%pom_disable_module surefire-testng surefire-providers
-%pom_disable_module surefire-testng-utils surefire-providers
-
-# Nested integration builds use separate Maven distributions and binary fixtures.
-%pom_disable_module surefire-its
-rm -r surefire-its
-
-# Use system libraries in place of private shaded copies.
-%pom_disable_module surefire-shared-utils
-%pom_disable_module surefire-shadefire
+# Use the same four libraries that the shared-utils module would shade.
+find . -path '*/src/main/java/*.java' -exec sed -i \
+    -e 's/org\.apache\.maven\.surefire\.shared\.utils/org.apache.maven.shared.utils/g' \
+    -e 's/org\.apache\.maven\.surefire\.shared\.lang3/org.apache.commons.lang3/g' \
+    -e 's/org\.apache\.maven\.surefire\.shared\.compress/org.apache.commons.compress/g' {} +
 %pom_remove_dep -r :surefire-shared-utils
-%pom_remove_dep -r :surefire-shadefire
-%pom_add_dep commons-io:commons-io:2.15.1
-%pom_add_dep org.apache.commons:commons-lang3:3.14.0
-%pom_add_dep org.apache.commons:commons-compress:1.26.0
-%pom_add_dep org.apache.maven.shared:maven-shared-utils:3.4.2
-
-%pom_remove_dep org.junit:junit-bom
-%pom_remove_dep -r org.jacoco:org.jacoco.agent
-%if %{with bootstrap}
-# This fixture requires JCIP and its thread-pool tests block under the bootstrap runner.
-%pom_remove_dep :jcip-annotations surefire-providers/surefire-junit47
-rm surefire-providers/surefire-junit47/src/test/java/org/apache/maven/surefire/junitcore/pc/ParallelComputerBuilderTest.java
-sed -i '/ParallelComputerBuilderTest/d' \
-    surefire-providers/surefire-junit47/src/test/java/org/apache/maven/surefire/junitcore/JUnit47SuiteTest.java
-%endif
-%pom_disable_module surefire-grouper
-%pom_remove_dep :surefire-grouper surefire-providers/common-junit48
-rm surefire-providers/common-junit48/src/test/java/org/apache/maven/surefire/common/junit48/{FilterFactoryTest,GroupMatcherCategoryFilter*Test}.java
-sed -i '/FilterFactoryTest/d' \
-    surefire-providers/common-junit48/src/test/java/org/apache/maven/surefire/common/junit48/JUnit4SuiteTest.java
-%pom_xpath_remove "pom:execution[starts-with(pom:id, 'junit-4.')]" surefire-providers/common-junit48
-rm surefire-providers/common-junit48/src/main/java/org/apache/maven/surefire/common/junit48/{FilterFactory,GroupMatcherCategoryFilter}.java
-
-%pom_disable_module maven-surefire-report-plugin
-%pom_disable_module surefire-report-parser
+%pom_add_dep commons-io:commons-io
+%pom_add_dep org.apache.commons:commons-lang3
+%pom_add_dep org.apache.commons:commons-compress
+%pom_add_dep org.apache.maven.shared:maven-shared-utils
+# Test providers for JUnit Platform and TestNG are built after this
+# plugin and their frameworks. Keep JUnit 4 grouping in the base build.
 %pom_remove_plugin -r :jacoco-maven-plugin
 %pom_remove_plugin -r :animal-sniffer-maven-plugin
 %pom_remove_plugin -r :apache-rat-plugin
+%pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :maven-assembly-plugin maven-surefire-plugin
-%pom_remove_dep -r ::::site-source
-sed -i 's/org\.apache\.maven\.surefire\.shared\.utils\.cli/org.apache.maven.shared.utils.cli/g' \
-    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/booterclient/ForkConfigurationTest.java
-
-# Reading one million events in 3.65 seconds depends on build host throughput.
-sed -i '/public void performanceTest()/i\    @org.junit.Ignore("Measures build host throughput")' \
-    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/extensions/EventConsumerThreadTest.java
-
-# PowerMock is unavailable. Omit its fixtures in both builds.
-%pom_remove_dep -r org.powermock:
-find . -type f -path '*/src/test/java/*.java' \
-    -exec grep -q 'org\.powermock\.' {} \; -delete
-sed -i '/AbstractStreamDecoderTest/d; /ChannelsReaderTest/d' \
-    surefire-api/src/test/java/org/apache/maven/JUnit4SuiteTest.java
-sed -i '/PpidCheckerTest/d; /SystemUtilsTest/d; /ForkedBooter.*Test/d' \
-    surefire-booter/src/test/java/org/apache/maven/surefire/booter/JUnit4SuiteTest.java
-# Run the remaining tests directly after omitting the PowerMock fixtures.
-%pom_xpath_remove "pom:include[text()='**/JUnit4SuiteTest.java']" maven-surefire-common
-rm maven-surefire-common/src/test/java/org/apache/maven/surefire/JUnit4SuiteTest.java
-
-%if %{with bootstrap}
-# These fixtures depend on Maven 3 resolver behavior.
-sed -i '/void testResolveArtifact(/i\    @org.junit.Ignore("Uses a Maven 3 resolver request mock")' \
-    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/SurefireDependencyResolverTest.java
-sed -i '/void testLocateTestClassesFromArtifactWithClassifier(/i\    @org.junit.Ignore("Uses the Maven 3 test artifact setup")' \
-    maven-surefire-common/src/test/java/org/apache/maven/plugin/surefire/util/DependenciesScannerTest.java
-
-# Retain the tests with the JUnit 4.13 API in the bootstrap repository.
-sed -i 's/Request.classes("abc", /Request.classes(/' \
-    surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/common/junit4/JUnit4RunListenerTest.java
-sed -i -e 's/org.junit.internal.runners.InitializationError/org.junit.runners.model.InitializationError/' \
-    -e 's/super(klass);/super(klass, new Class<?>[0]);/' \
-    surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/junit4/JUnit4TestCheckerTest.java
-sed -i '/public void testCreateDescription()/,/^    }/ {
-    /JUnit 4 description does not get annotations/d
-    s/assertNull(annotatedIgnore);/assertEquals(ignore, annotatedIgnore);/
-}' \
-    surefire-providers/common-junit4/src/test/java/org/apache/maven/surefire/common/junit4/JUnit4Reflector40Test.java
-%endif
+%pom_xpath_remove "pom:execution[starts-with(pom:id, 'junit-4.')]" surefire-providers/common-junit48
 
 %mvn_package ':*surefire-plugin*' surefire-plugin
 %mvn_package ':*{junit,failsafe-plugin}*' @1
@@ -173,8 +100,8 @@ sed -i '/public void testCreateDescription()/,/^    }/ {
 
 %build
 export JAVA_HOME=%{java_home}
-# Tests can run without the JaCoCo agent in the offline build.
-%mvn_build -j -- -Djacoco.agent=
+%mvn_build -j -f -- -am -pl \
+    :maven-surefire-plugin,:maven-failsafe-plugin,:surefire-junit3,:surefire-junit4,:surefire-junit47
 
 %install
 %mvn_install
