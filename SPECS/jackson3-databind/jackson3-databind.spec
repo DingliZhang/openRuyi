@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson3-databind
-Version:        3.1.9
+Version:        3.3.1
 Release:        %autorelease
 Summary:        Data binding for Jackson 3
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-databind
 VCS:            git:https://github.com/FasterXML/jackson-databind.git
-#!RemoteAsset:  sha256:0e195964d9f0f35343a2733de149878df67986fddf01eb81326b6527a3a60493
+#!RemoteAsset:  sha256:1bb3df4f9f9ab9fdbb14fb67770235e8f818d030b9dda1c042725c7886114791
 Source0:        https://codeload.github.com/FasterXML/jackson-databind/tar.gz/refs/tags/jackson-databind-%{version}#/jackson-databind-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
