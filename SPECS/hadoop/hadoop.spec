@@ -48,6 +48,8 @@ Patch3:         2003-build-timeline-hbase-separately.patch
 Patch4:         2004-support-openssl-without-engine.patch
 # Adapt both timeline clients and the region observer to HBase 3.
 Patch5:         2005-support-hbase-3.patch
+# Mockito 5 dispatches varargs according to the public matcher type.
+Patch6:         2006-match-path-varargs-with-mockito-5.patch
 
 %if "%{flavor}" == "timeline-hbase"
 BuildOption(build):  -j
@@ -380,8 +382,11 @@ applications.
 
 # Mockito 5 includes the inline mock maker in mockito-core. Keep the
 # dependency in all test fixtures and the shaded minicluster client.
-%pom_xpath_set -r "pom:project/pom:dependencies/pom:dependency[pom:groupId='org.mockito']/pom:artifactId[.='mockito-inline']" mockito-core
-%pom_xpath_set "pom:filter/pom:artifact[.='org.mockito:mockito-inline']" org.mockito:mockito-core hadoop-client-modules/hadoop-client-minicluster
+# Include the timeline modules outside the default Maven reactor. The
+# parent already manages mockito-core, so do not duplicate its entry.
+find . -name pom.xml ! -path ./hadoop-project/pom.xml -exec sed -i \
+    -e 's|<artifactId>mockito-inline</artifactId>|<artifactId>mockito-core</artifactId>|g' \
+    -e 's|<artifact>org.mockito:mockito-inline</artifact>|<artifact>org.mockito:mockito-core</artifact>|g' {} +
 
 # The examples and JDBC tests use the driver and Server from the modular
 # HyperSQL jar. Use the same artifact in dependency management and consumers.

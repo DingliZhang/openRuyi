@@ -1,0 +1,40 @@
+From ad48afaeb0066fbc5d0675effbd3cb59ad075a2a Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 22:02:29 +0800
+Subject: [PATCH] Match YARN path arrays with the Mockito 5 argument API
+
+Upstream: https://downloads.apache.org/hadoop/common/hadoop-3.5.0/hadoop-3.5.0-src.tar.gz
+Status: Downstream compatibility with Mockito 5.
+
+Mockito 5 removed the internal VarargMatcher marker. Return the array
+class from ArgumentMatcher.type() so both NodeManager matchers still
+receive all paths in a single invocation.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/test/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/localizer/TestResourceLocalizationService.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/test/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/localizer/TestResourceLocalizationService.java
+@@ -162 +161,0 @@
+-import org.mockito.internal.matchers.VarargMatcher;
+@@ -1072 +1071 @@
+-      ArgumentMatcher<Path[]>, VarargMatcher {
++      ArgumentMatcher<Path[]> {
+@@ -1078,0 +1078,5 @@
++    }
++
++    @Override
++    public Class<?> type() {
++      return Path[].class;
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/test/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/loghandler/TestNonAggregatingLogHandler.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/test/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/loghandler/TestNonAggregatingLogHandler.java
+@@ -88 +87,0 @@
+-import org.mockito.internal.matchers.VarargMatcher;
+@@ -497 +496 @@
+-      ArgumentMatcher<Path[]>, VarargMatcher {
++      ArgumentMatcher<Path[]> {
+@@ -505,0 +505,5 @@
++    }
++
++    @Override
++    public Class<?> type() {
++      return Path[].class;
