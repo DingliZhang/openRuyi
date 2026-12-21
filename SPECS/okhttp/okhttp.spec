@@ -1,62 +1,124 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+%global kotlin_version 2.3.0
+
 Name:           okhttp
-Version:        3.14.9
+Version:        5.5.1
 Release:        %autorelease
-Summary:        HTTP and HTTP/2 client for the Java platform
+Summary:        HTTP client for Java and Kotlin
 License:        Apache-2.0
 URL:            https://github.com/square/okhttp
 VCS:            git:https://github.com/square/okhttp.git
-#!RemoteAsset:  sha256:f2193d0882f99fc75234eed6db09e7e1c9cffa5305eae885f4503e8767d6594d
+#!RemoteAsset:  sha256:f51d3c5bcceb40537278d8be1d865dabe4430c097970463d96769008b5a03fc5
 Source0:        https://codeload.github.com/square/okhttp/tar.gz/refs/tags/parent-%{version}#/%{name}-%{version}.tar.gz
+%if %{with bootstrap}
+# Keep the bootstrap compiler private to the build directory.
+#!RemoteAsset:  sha256:ea16ab1cab29d419bf41b60ecc0e305d449fa661d9c05fbcc5b2a6672505456a
+Source1:        https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
+%endif
+#!RemoteAsset:  sha256:146234d3d3554709dc77e99d25dcd74c6e1dc00d9a33aa55010090b566a7bfd2
+Source2:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-jvm/%{version}/okhttp-jvm-%{version}.pom
+#!RemoteAsset:  sha256:53371e77791931d869936f4989a3e003712d1e9f3ed634a455f0881f4a217bd2
+Source3:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-java-net-cookiejar/%{version}/okhttp-java-net-cookiejar-%{version}.pom
+#!RemoteAsset:  sha256:dc9e97108c8a53552640eab887c216c4c97cbdbecb43228ef81f9c6dfdeaf282
+Source4:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-urlconnection/%{version}/okhttp-urlconnection-%{version}.pom
+#!RemoteAsset:  sha256:251cc3706022b60b7ab8248353ea7f3ecad1050a470d9fabbf4a58865333c55e
+Source5:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3/logging-interceptor/%{version}/logging-interceptor-%{version}.pom
+#!RemoteAsset:  sha256:893332160ab6e17ad2057b9aa1dcb82f7bba2b9d7a3e9bf5f43916af75c81215
+Source6:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-sse/%{version}/okhttp-sse-%{version}.pom
+#!RemoteAsset:  sha256:6a125dd925d505d2819b9ba3bda71b8e4838458f8719357f1fb1182556756188
+Source7:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-dnsoverhttps/%{version}/okhttp-dnsoverhttps-%{version}.pom
+#!RemoteAsset:  sha256:85fc3a7ef2d6e2d190fa504004ef5f42d2ff85a1169b135bc7470bf552b5a2eb
+Source8:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-tls/%{version}/okhttp-tls-%{version}.pom
+#!RemoteAsset:  sha256:33fa26b4a476dc46e595143b0a5d247e99018e6ad41601f037c0f49f00e853dc
+Source9:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-coroutines/%{version}/okhttp-coroutines-%{version}.pom
+#!RemoteAsset:  sha256:92f38971c4d53e6c56bbbd5860aeb169984b7bbfdd5a839245ae7aceeba4d3bd
+Source10:       https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-bom/%{version}/okhttp-bom-%{version}.pom
+Patch2001:      2001-load-openjsse-when-selected.patch
 BuildArch:      noarch
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.code.findbugs:jsr305)
-BuildRequires:  mvn(com.squareup.okio:okio)
+BuildRequires:  mvn(com.squareup.okio:okio-jvm)
+BuildRequires:  mvn(com.squareup:kotlinpoet-jvm)
 BuildRequires:  mvn(org.bouncycastle:bcprov-jdk18on)
+BuildRequires:  mvn(org.bouncycastle:bctls-jdk18on)
+BuildRequires:  mvn(org.bouncycastle:bcutil-jdk18on)
 BuildRequires:  mvn(org.codehaus.mojo:animal-sniffer-annotations)
 BuildRequires:  mvn(org.conscrypt:conscrypt-openjdk)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:7)
+BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
+BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-reflect)
+BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib)
+BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm)
+BuildRequires:  mvn(org.jetbrains:annotations)
+%if %{with bootstrap}
+BuildRequires:  unzip
+%else
+BuildRequires:  /usr/bin/kotlinc
+%endif
 
 %description
-OkHttp provides pooled connections, transparent compression, response
-caching and TLS for HTTP clients. This package includes the logging
-interceptor, URLConnection bridge, DNS over HTTPS, TLS and SSE helpers.
+OkHttp supports HTTP/2, connection pooling, response caching and TLS.
+The JVM modules include logging, DNS over HTTPS, server-sent events,
+URL connections, cookie handling, TLS utilities and coroutine integration.
 
 %prep
-%autosetup -n okhttp-parent-%{version}
-# openRuyi uses the upstream JVM platform selector. The Android selector
-# depends on the Dalvik runtime and the Android platform SDK.
-platform=okhttp/src/main/java/okhttp3/internal/platform
-sed -i -e '/^  private static Platform findAndroidPlatform()/,/^  }/d' \
-       -e '/^    if (isAndroid()) {$/,/^    }$/c\\    return findJvmPlatform();' \
-       "$platform/Platform.java"
-sed 's/${project.version}/%{version}/' okhttp/src/main/java-templates/okhttp3/internal/Version.java \
-    > okhttp/src/main/java/okhttp3/internal/Version.java
-%pom_change_dep org.conscrypt:conscrypt-openjdk-uber org.conscrypt:conscrypt-openjdk . okhttp
-%pom_change_dep org.bouncycastle:bcprov-jdk15on org.bouncycastle:bcprov-jdk18on . okhttp-tls
+%autosetup -p1 -n okhttp-parent-%{version}
+%if %{with bootstrap}
+unzip -q %{SOURCE1} 'kotlinc/lib/*'
+%endif
 
 %build
-classpath=$(build-classpath okio/okio jsr305/jsr305 animal-sniffer/animal-sniffer-annotations \
-    bcprov):%{_prefix}/lib/java/conscrypt/conscrypt-openjdk.jar
-%mvn_artifact -Dtype=pom pom.xml
-for module in okhttp okhttp-{logging-interceptor,urlconnection,sse,dnsoverhttps,tls}; do
-    mkdir -p "$module/classes"
-    find "$module/src/main/java" -name '*.java' \
-        ! -name AndroidPlatform.java ! -name Android10Platform.java | sort > sources
-    javac -encoding UTF-8 --release 8 -cp "$classpath" -d "$module/classes" @sources
-    if [ -d "$module/src/main/resources" ]; then
-        cp -a "$module/src/main/resources/." "$module/classes/"
-    fi
-    jar --create --file "$module.jar" -C "$module/classes" .
-    %mvn_artifact "$module/pom.xml" "$module.jar"
-    classpath="$classpath:$module.jar"
+base=$PWD
+%if %{with bootstrap}
+compiler=(java -Xmx3g -XX:ActiveProcessorCount=4 -cp "$base/kotlinc/lib/*"
+          org.jetbrains.kotlin.cli.jvm.K2JVMCompiler)
+%else
+compiler=(kotlinc)
+%endif
+compiler+=(-no-stdlib -no-reflect -jvm-target 1.8 -language-version 2.2)
+cp=$(xmvn-resolve -c com.squareup.okio:okio-jvm org.jetbrains.kotlin:kotlin-stdlib org.jetbrains:annotations)
+# Compile the upstream Unicode table generator before the HTTP client.
+idna=okhttp-idna-mapping-table/src/main
+generator="$cp:$(xmvn-resolve -c com.squareup:kotlinpoet-jvm org.jetbrains.kotlin:kotlin-reflect)"
+"${compiler[@]}" -module-name idna -classpath "$generator" "$idna/kotlin" -d generator
+java -cp "generator:$idna/resources:$generator" okhttp3.internal.idn.GenerateIdnaMappingTableCodeKt generated
+sed 's/\$projectVersion/%{version}/g' okhttp/src/commonJvmAndroid/kotlinTemplates/okhttp3/internal/-InternalVersion.kt \
+    > generated/-InternalVersion.kt
+
+# Compile the shared and JVM source sets together as in the upstream JVM target.
+platform=$(xmvn-resolve -c org.bouncycastle:bcprov-jdk18on org.bouncycastle:bctls-jdk18on \
+    org.bouncycastle:bcutil-jdk18on org.codehaus.mojo:animal-sniffer-annotations \
+    org.conscrypt:conscrypt-openjdk org.graalvm.sdk:nativeimage)
+find okhttp/src/commonJvmAndroid/kotlin generated -name '*.kt' | sort > common.sources
+find okhttp/src/jvmMain/kotlin -name '*.kt' | sort > jvm.sources
+"${compiler[@]}" -module-name okhttp -Xmulti-platform -Xexpect-actual-classes \
+    -Xcommon-sources="$(paste -sd, common.sources)" -classpath "$cp:$platform" \
+    @common.sources @jvm.sources -d classes
+cp -a okhttp/src/jvmMain/resources/. classes/
+jar --create --file okhttp-jvm.jar -C classes .
+%mvn_artifact %{SOURCE2} okhttp-jvm.jar
+%mvn_alias com.squareup.okhttp3:okhttp-jvm com.squareup.okhttp3:okhttp
+%mvn_file com.squareup.okhttp3:okhttp-jvm %{name}/okhttp-jvm %{name}/okhttp
+
+cp="$cp:$platform:$base/okhttp-jvm.jar:$(xmvn-resolve -c org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm)"
+for part in okhttp-{java-net-cookiejar,urlconnection,logging-interceptor,sse,dnsoverhttps,tls,coroutines}; do
+    "${compiler[@]}" -module-name "$part" -classpath "$cp" "$part/src/main/kotlin" -d "$part.jar"
+    cp="$cp:$base/$part.jar"
 done
+%mvn_artifact %{SOURCE3} okhttp-java-net-cookiejar.jar
+%mvn_artifact %{SOURCE4} okhttp-urlconnection.jar
+%mvn_artifact %{SOURCE5} okhttp-logging-interceptor.jar
+%mvn_artifact %{SOURCE6} okhttp-sse.jar
+%mvn_artifact %{SOURCE7} okhttp-dnsoverhttps.jar
+%mvn_artifact %{SOURCE8} okhttp-tls.jar
+%mvn_artifact %{SOURCE9} okhttp-coroutines.jar
+%mvn_artifact -Dtype=pom %{SOURCE10}
 
 %install
 %mvn_install
