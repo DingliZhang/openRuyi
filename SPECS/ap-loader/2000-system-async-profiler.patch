@@ -1,74 +1,48 @@
-From cda14a4e632758aa996e3c9e32f7fabd4349cbce Mon Sep 17 00:00:00 2001
+From a61fd841a6ba78eb782a72539118ec13dd704534 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Wed, 16 Dec 2026 19:35:23 +0800
-Subject: [PATCH] Load async-profiler from the system package
+Date: Mon, 21 Dec 2026 22:28:25 +0800
+Subject: [PATCH] Use the system async-profiler installation in AP Loader
 
-Upstream: https://github.com/jvm-profiling-tools/ap-loader/tree/4.0-10
-Status: downstream integration with the distribution profiler
+Upstream: https://github.com/jvm-profiling-tools/ap-loader/tree/4.6-14
+Status: Distribution paths for the upstream system mode.
 
-Keep the explicit library path override and use the installed native
-library and launcher. Do not unpack bundled binaries into the home directory.
+Check the configured profiler directory and the explicit library
+override before falling back to the JVM and PATH. Store the launcher
+path separately from the agent library path.
 
 Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 ---
 --- a/src/main/java/one/profiler/AsyncProfilerLoader.java
 +++ b/src/main/java/one/profiler/AsyncProfilerLoader.java
-@@ -331,11 +331,12 @@
-    * @return true if a library is available, false otherwise
+@@ -366,7 +366,11 @@
+    * @return the absolute path of the native library if found, null otherwise
     */
-   public static boolean isSupported() {
--    try {
--      return hasFileInResources(PROFILE_LIB_PROPERTY_FILE_PREFIX + getVersionAndPlatformSuffix());
--    } catch (OSNotSupportedException e) {
--      return false;
--    }
-+    return Files.isReadable(systemLibrary());
-+  }
-+
-+  private static Path systemLibrary() {
-+    return Paths.get(System.getProperty(
-+        "one.profiler.libraryPath", "@PROFILER_HOME@/lib/libasyncProfiler.so"));
-   }
- 
-   /** Copy from resources if needed */
-@@ -501,21 +502,7 @@
-    * @throws IOException if the extraction fails
-    */
-   private static Path getProfilerPath() throws IOException {
--    if (extractedProfiler == null) {
--      Path path;
--      try {
--        Path extracted = getExtractionDirectory().resolve(getExtractedProfilerFile());
--        Files.createDirectories(extracted.getParent());
--        path = copyFromResources(getProfilerFileName(), extracted);
--      } catch (OSNotSupportedException e) {
--        throw new IllegalStateException(e.getMessage());
--      }
--      if (!path.toFile().setExecutable(true)) {
--        throw new IOException("Could not make profiler.sh (" + path + ") executable");
--      }
--      extractedProfiler = path;
--    }
--    return extractedProfiler;
-+    return Paths.get("@PROFILER_HOME@/bin/asprof");
-   }
- 
-   /**
-@@ -526,16 +513,7 @@
-    * @throws IllegalStateException if OS or Arch are not supported
-    */
-   public static Path getAsyncProfilerPath() throws IOException {
--    if (extractedAsyncProfiler == null) {
--      try {
--        Path extracted = getExtractionDirectory().resolve(getExtractedAsyncProfilerFile());
--        Files.createDirectories(extracted.getParent());
--        extractedAsyncProfiler = copyFromResources(getAsyncProfilerFileName(), extracted);
--      } catch (OSNotSupportedException e) {
--        throw new IllegalStateException(e.getMessage());
--      }
--    }
--    return extractedAsyncProfiler;
-+    return systemLibrary();
-   }
- 
-   private static void ensureAsyncProfilerLoaded() throws IOException {
+   private static Path findNativeLibrary() {
+-      System.getProperty("java.home");
++      Path installed = Paths.get(System.getProperty(
++          "one.profiler.libraryPath", "@PROFILER_HOME@/lib/libasyncProfiler.so"));
++      if (Files.isReadable(installed)) {
++        return installed;
++      }
+       List<Path> locations = new ArrayList<>();
+       locations.add(Paths.get(System.getProperty("java.home"), "lib"));
+       locations.add(Paths.get(System.getProperty("java.home"), "lib", "server"));
+@@ -566,6 +570,7 @@
+     if (extractedProfiler == null) {
+       if (libraryMode == Mode.USE_SYSTEM_LIB) {
+         List<Path> locations = new ArrayList<>();
++        locations.add(Paths.get("@PROFILER_HOME@", "bin"));
+         locations.add(Paths.get(System.getProperty("java.home"), "bin"));
+         String pathEnv = System.getenv("PATH");
+         if (pathEnv != null && !pathEnv.isEmpty()) {
+@@ -577,8 +582,8 @@
+         for (Path location : locations) {
+           Path candidate = location.resolve("asprof");
+           if (candidate.toFile().exists()) {
+-            extractedAsyncProfiler = candidate;
+-            return extractedAsyncProfiler;
++            extractedProfiler = candidate;
++            return extractedProfiler;
+           }
+         }
+         throw new IllegalStateException("Could not find asprof binary in java.home/bin or PATH");
