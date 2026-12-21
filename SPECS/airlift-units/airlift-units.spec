@@ -30,6 +30,7 @@ data sizes and durations, including constraints for Bean Validation.
 %autosetup -n units-%{version}
 # The optional Takari scheduler is unnecessary for this single module.
 rm .mvn/extensions.xml
+%pom_remove_plugin :maven-surefire-plugin
 %pom_change_dep jakarta.validation:jakarta.validation-api ::3
 
 %files -f .mfiles
