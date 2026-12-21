@@ -47,6 +47,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.github.luben:zstd-jni)
 BuildRequires:  mvn(com.github.plokhotnyuk.jsoniter-scala:jsoniter-scala-core_2.13)
 BuildRequires:  mvn(com.github.plokhotnyuk.jsoniter-scala:jsoniter-scala-macros_2.13)
+BuildRequires:  mvn(com.lihaoyi:fastparse_2.13)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(dev.dirs:directories)
 BuildRequires:  mvn(io.get-coursier:dependency_2.13)
@@ -108,6 +109,7 @@ cp -p modules/exec/src/coursier/exec/*.java modules/exec/src/main/java/coursier/
 %pom_remove_dep :svm modules/cache modules/jvm modules/exec
 # Resolve the library built for the same Scala ABI as Coursier.
 %pom_change_dep org.virtuslab.scala-cli:config_3 org.virtuslab.scala-cli:config_2.13:any modules/cache
+%pom_add_dep com.lihaoyi:fastparse_2.13 modules/core modules/coursier
 %pom_add_dep org.jsoup:jsoup modules/util
 %pom_remove_dep :plexus-container-default modules/archive-cache
 %pom_change_dep org.codehaus.plexus:plexus-utils ::4 modules/archive-cache
