@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jackson-module-jsonschema
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        JSON Schema generation for Jackson
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-module-jsonSchema
 VCS:            git:https://github.com/FasterXML/jackson-module-jsonSchema.git
-#!RemoteAsset:  sha256:b59ac690fcfbe712ea2b310e42ac439bc63e96ed7eb53903715c15e1190e84fd
+#!RemoteAsset:  sha256:da56c75aa270bd8659c57fb8f3cf64f46cf0ba4e3dbfcde6f2b13d0a6bfaf0df
 Source0:        https://codeload.github.com/FasterXML/jackson-module-jsonSchema/tar.gz/refs/tags/jackson-module-jsonSchema-parent-%{version}#/jackson-module-jsonSchema-jackson-module-jsonSchema-parent-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
