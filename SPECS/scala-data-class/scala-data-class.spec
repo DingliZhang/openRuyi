@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-data-class
-Version:        0.2.6
+Version:        0.3.2
 Release:        %autorelease
 Summary:        Macro annotations for Scala value classes
 License:        Apache-2.0
 URL:            https://github.com/alexarchambault/data-class
 VCS:            git:https://github.com/alexarchambault/data-class.git
-#!RemoteAsset:  sha256:4cc2770b41c59c8e21fcd3a42878411f21e386c64eb2138a7c6a1197f8054b7e
+#!RemoteAsset:  sha256:a4c22d2991bc7895225ed8f494e8ebd7510c645f96471326689c29c21d6b778f
 Source0:        https://codeload.github.com/alexarchambault/data-class/tar.gz/refs/tags/v%{version}#/scala-data-class-%{version}.tar.gz
-#!RemoteAsset:  sha256:2e4ca63ff68a1ab6aec9dc093bd1ae3dbdf3c6b9b63b046f7ea8d441419d7e08
+#!RemoteAsset:  sha256:8834a47012cd2dd2b48731e2432f5c2e4636899473b7bb5a6e6d639390853e88
 Source1:        https://maven.aliyun.com/repository/central/io/github/alexarchambault/data-class_2.13/%{version}/data-class_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
