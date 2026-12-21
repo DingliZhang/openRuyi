@@ -7,16 +7,16 @@
 %global artifact %{name}_2.13
 
 Name:           jackson-module-scala
-Version:        2.21.2
+Version:        2.23.1
 Release:        %autorelease
 Summary:        Jackson data binding for Scala collections and case classes
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-module-scala
 VCS:            git:https://github.com/FasterXML/jackson-module-scala.git
-#!RemoteAsset:  sha256:d60dc880ecde39114c6a12f5db09c5b6f00b1dc7fb1a957fd488dc62a0a48466
+#!RemoteAsset:  sha256:be0624ccc378217210dd7c00301a47902e4c24e5ebf981fdbcd41279b7235ef7
 Source0:        https://codeload.github.com/FasterXML/%{name}/tar.gz/refs/tags/v%{version}#/%{name}-v%{version}.tar.gz
 # The upstream sbt build publishes a POM for each Scala binary interface.
-#!RemoteAsset:  sha256:5c5cf4b88f6fe4bde62c564b124ee73cb302e9b5a7ca489980695155d4814077
+#!RemoteAsset:  sha256:49e0ae278f4052a0f3d8842655bef19ecbaed4bbbdfdfce492f2faaeb1138236
 Source1:        https://maven.aliyun.com/repository/central/com/fasterxml/jackson/module/%{artifact}/%{version}/%{artifact}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
