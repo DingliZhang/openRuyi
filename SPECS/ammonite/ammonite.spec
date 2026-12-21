@@ -69,7 +69,7 @@ BuildRequires:  mvn(net.alchim31.maven:scala-maven-plugin)
 BuildRequires:  mvn(org.javassist:javassist)
 BuildRequires:  mvn(org.jline:jline-reader)
 BuildRequires:  mvn(org.jline:jline-terminal)
-BuildRequires:  mvn(org.jline:jline-terminal-jna)
+BuildRequires:  mvn(org.jline:jline-terminal-jni)
 BuildRequires:  mvn(org.scala-lang.modules:scala-collection-compat_2.13)
 BuildRequires:  mvn(org.scala-lang.modules:scala-xml_2.13)
 BuildRequires:  mvn(org.scala-lang:scala-compiler) = %{scala_version}
@@ -103,6 +103,7 @@ sed -n '2,/^ \*\//{ /^ \*\//!p; }' amm/util/src/main/java/io/github/retronym/jav
 rm -r amm/interp/src/main/scala/ammonite/interp/script
 %pom_remove_dep :bsp4j amm/interp
 %pom_remove_dep :semanticdb-shared_2.13 amm/interp
+%pom_change_dep :jline-terminal-jna :jline-terminal-jni:any amm/repl
 
 # Use the Scala 2.13.12+ source selection from customSourceDirs in build.mill.
 cp -a amm/compiler/src/main/scala-{2,2.13,2.13.12+,2.12.10-2.13.1+} amm/compiler/src/main/scala/
