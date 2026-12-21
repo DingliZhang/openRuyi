@@ -5,17 +5,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           flatten-maven-plugin
-Version:        1.6.0
+Version:        1.10.1
 Release:        %autorelease
 Summary:        Maven plugin for publishing resolved project models
 License:        Apache-2.0
 URL:            https://www.mojohaus.org/flatten-maven-plugin/
 VCS:            git:https://github.com/mojohaus/flatten-maven-plugin.git
-#!RemoteAsset:  sha256:780bcf618c1d99b8c81ca492cc8d112a53e0b3cc5fa9148dc55e18103ebce6f1
+#!RemoteAsset:  sha256:9c1d38f4a4b3432eb7451de1019429cfc77249981ba4d09a8e3da66c00cfedaf
 Source0:        https://codeload.github.com/mojohaus/flatten-maven-plugin/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
+BuildOption(build):  -f
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(javax.inject:javax.inject)
