@@ -35,6 +35,7 @@ BuildRequires:  mvn(com.google.inject:guice)
 BuildRequires:  mvn(com.thoughtworks.qdox:qdox)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(jakarta.annotation:jakarta.annotation-api)
+BuildRequires:  mvn(jakarta.inject:jakarta.inject-api)
 BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(org.apache.commons:commons-lang3)
 BuildRequires:  mvn(org.apache.httpcomponents:httpclient)
@@ -125,7 +126,7 @@ done
 # its Maven container. Loading every installed JAR can select a stale plugin.
 installed_jars=$(build-classpath \
     maven-lib maven-resolver maven-wagon maven-reporting-api maven-shared-utils \
-    sisu google-guice guava-32 aopalliance jakarta-inject-1 jakarta-annotations-api-1 \
+    sisu google-guice guava-32 aopalliance jakarta-inject-1 jakarta-inject jakarta-annotations-api-1 \
     plexus-classworlds plexus-utils-3 plexus-containers plexus-interpolation \
     plexus-archiver plexus-io plexus-languages plexus-velocity plexus-xml \
     objectweb-asm qdox jsoup jtidy velocity-engine slf4j-1/slf4j-api \
