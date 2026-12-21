@@ -1,4 +1,4 @@
-From 1a67a9b8676469417cb0477cb2185dd7c0b2ba55 Mon Sep 17 00:00:00 2001
+From e9869e673351fb7f707f9af23140f7786719f9db Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
 Date: Tue, 15 Dec 2026 08:00:51 +0800
 Subject: [PATCH] Exercise native compiler selection in the upstream offline tests
@@ -6,7 +6,7 @@ Subject: [PATCH] Exercise native compiler selection in the upstream offline test
 Upstream: https://github.com/os72/protoc-jar/tree/v3.11.4
 Status: openRuyi test fixtures for the system and compatibility protoc commands.
 
-Check the default compiler and the packaged 2.5 compiler, including
+Check the default compiler and the packaged 2.6 compiler, including
 standard types, artifact names, missing versions and shaded output.
 
 Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
@@ -54,10 +54,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 -			String[] args = {"--version", "-v:com.github.os72:protoc:3.4.0-SNAPSHOT"};
 +	public void testRunProtocArtifact() throws Exception {
 +		for (String group : new String[] {"com.google.protobuf", "com.github.os72"}) {
-+			String[] args = {"--version", "-v:" + group + ":protoc:2.5.0"};
-@@ -81 +59 @@
--			String[] args = {"-v2.6.1", "--include_std_types", "-I.", "--java_out="+outDir, sStdTypeExampleFile2};
-+			String[] args = {"-v2.5.0", "--include_std_types", "-I.", "--java_out="+outDir, sStdTypeExampleFile2};
++			String[] args = {"--version", "-v:" + group + ":protoc:2.6.1"};
 @@ -87 +65 @@
 -			String[] args = {"-v3.11.4", "--include_std_types", "-I.", "--java_out="+outDir, sStdTypeExampleFile3};
 +			String[] args = {"--include_std_types", "-I.", "--java_out="+outDir, sStdTypeExampleFile3};
