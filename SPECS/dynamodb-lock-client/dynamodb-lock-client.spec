@@ -42,6 +42,9 @@ lock management for Java applications sharing a DynamoDB table.
 %autosetup -n amazon-dynamodb-lock-client-%{commit}
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-enforcer-plugin
+%pom_remove_plugin :spotbugs-maven-plugin
+%pom_remove_plugin :maven-pmd-plugin
+%pom_remove_plugin :jacoco-maven-plugin
 %pom_remove_plugin :maven-dependency-plugin
 
 %files -f .mfiles
