@@ -27,6 +27,7 @@ BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  maven-local
+BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 %if %{with gwt_tests}
@@ -46,6 +47,7 @@ pattern matching and substitution with run time linear in the input size.
 %prep
 %autosetup -n re2j-re2j-%{version}
 cp -p %{SOURCE1} pom.xml
+%pom_change_dep org.jspecify:jspecify org.jspecify:jspecify:any:compile
 %pom_xpath_inject pom:project '
 <build>
   <sourceDirectory>java</sourceDirectory>
