@@ -93,7 +93,7 @@ done
 %pom_change_dep io.smallrye.ffm:smallrye-ffm ::%{ffm_version} net
 %pom_add_plugin io.smallrye.ffm:smallrye-ffm-maven-plugin:%{ffm_version} net '
   <executions><execution><goals><goal>transform</goal></goals></execution></executions>'
-%pom_xpath_inject pom:project/pom:properties '<maven.compiler.release>22</maven.compiler.release>' net
+%pom_xpath_inject pom:project '<properties><maven.compiler.release>22</maven.compiler.release></properties>' net
 
 %build -a
 # Preserve the Java 22 implementation selected by newer runtimes.
