@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           google-oauth-client
-Version:        1.39.0
+Version:        1.40.0
 Release:        %autorelease
 Summary:        OAuth 2.0 client library for Java
 License:        Apache-2.0
 URL:            https://github.com/googleapis/google-oauth-java-client
 VCS:            git:https://github.com/googleapis/google-oauth-java-client.git
-#!RemoteAsset:  sha256:57cb7dcb6eed7a648f4b55acb4e7a8720adbd83bd80c569cade21ff7e97f89f0
+#!RemoteAsset:  sha256:8e3dabf24f967ea4f6050c61eb45fc37dcb5b05d2328b00151cc4e5bee3c3830
 Source0:        https://codeload.github.com/googleapis/google-oauth-java-client/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
