@@ -196,6 +196,12 @@ for part in api/all sdk/{common,trace,metrics,logs,all,testing} sdk-extensions/{
       </configuration>'
 done
 
+# Reproduce copyResourceConfiguration from declarative-config/build.gradle.kts.
+config_path=src/main/java/io/opentelemetry/sdk/autoconfigure
+sed 's/^package io.opentelemetry.sdk.autoconfigure;$/package io.opentelemetry.sdk.autoconfigure.declarativeconfig;/' \
+    sdk-extensions/autoconfigure/$config_path/EnvironmentResource.java \
+    > sdk-extensions/declarative-config/$config_path/declarativeconfig/EnvironmentResource.java
+
 # Match the Gradle compile-only classpath for declarative configuration.
 %pom_add_dep io.opentelemetry:opentelemetry-sdk-extension-declarative-config:%{version}-alpha:provided sdk-extensions/autoconfigure
 %pom_add_dep io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi:%{version}:provided sdk-extensions/{incubator,declarative-config}
