@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           assertj-core
-Version:        3.24.2
+Version:        3.27.7
 Release:        %autorelease
 Summary:        Fluent assertions for Java tests
 License:        Apache-2.0
 URL:            https://assertj.github.io/doc/
 VCS:            git:https://github.com/assertj/assertj.git
-#!RemoteAsset:  sha256:72c24aecb84c355cf30ee98a0115c8a5a732633f4f7cecd39b5248a1812a2c7a
+#!RemoteAsset:  sha256:61c6b1871b10cd7c2d768a58f3853cb78ae0be586824ef47a1db174f44a0c3e1
 Source0:        https://github.com/assertj/assertj/archive/refs/tags/assertj-build-%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Source1:        assertj-core.mf
 Source2:        assertj-guava.mf
@@ -19,6 +19,7 @@ BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Djunit-jupiter.version=5.14.2
 
@@ -26,11 +27,9 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(net.bytebuddy:byte-buddy)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.hamcrest:hamcrest)
 BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.2)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter)
-BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-engine)
 BuildRequires:  mvn(org.opentest4j:opentest4j)
 
 %description
