@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           proj4j
-Version:        1.2.2
+Version:        1.5.0
 Release:        %autorelease
 Summary:        Java cartographic projections and coordinate transformations
 License:        Apache-2.0 AND LicenseRef-openRuyi-EPSG
 URL:            https://github.com/locationtech/proj4j
 VCS:            git:https://github.com/locationtech/proj4j.git
-#!RemoteAsset:  sha256:9d2467d097aa0bba3cc578f615841700ad3b35f2c86d01051a65893666f694a8
+#!RemoteAsset:  sha256:bee0b16587193af653c954e52f7c9dce650dc9e9e5813decb7ef9a31afcabd10
 Source0:        https://codeload.github.com/locationtech/proj4j/tar.gz/refs/tags/v%{version}#/proj4j-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
