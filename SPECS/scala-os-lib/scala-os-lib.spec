@@ -5,15 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scala-os-lib
-Version:        0.11.5
+Version:        0.11.10
 Release:        %autorelease
 Summary:        Scala library for files, processes and archives
 License:        MIT
 URL:            https://github.com/com-lihaoyi/os-lib
 VCS:            git:https://github.com/com-lihaoyi/os-lib.git
-#!RemoteAsset:  sha256:44cefd63eb6e9cd24c343cb110eefb40bce92ae51f52d7f4aaeb533c104011f2
+#!RemoteAsset:  sha256:6ec550d18f805318d56e03a5e618ffdf9aa8aa083560ac07ef17625ac7065cbe
 Source0:        https://codeload.github.com/com-lihaoyi/os-lib/tar.gz/refs/tags/%{version}#/scala-os-lib-%{version}.tar.gz
-#!RemoteAsset:  sha256:52ff8b74c5ac8f8fd1d2b6fa2a7be326b965d5dfc1db9b810d7568fed4afa268
+#!RemoteAsset:  sha256:f363750ccac4daf210839856c543930ef4ca0f844d170ef1511e6cad3256f5de
 Source1:        https://maven.aliyun.com/repository/central/com/lihaoyi/os-lib_2.13/%{version}/os-lib_2.13-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
