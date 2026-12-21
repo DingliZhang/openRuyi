@@ -157,7 +157,7 @@ BuildRequires:  mvn(org.apache.tomcat:tomcat-websocket)
 BuildRequires:  mvn(org.aspectj:aspectjrt)
 BuildRequires:  mvn(org.aspectj:aspectjtools)
 BuildRequires:  mvn(org.aspectj:aspectjweaver)
-BuildRequires:  mvn(org.codehaus.groovy:groovy-all)
+BuildRequires:  mvn(org.apache.groovy:groovy)
 BuildRequires:  mvn(org.crac:crac)
 BuildRequires:  mvn(org.eclipse.jetty.ee11.websocket:jetty-ee11-websocket-jetty-server)
 BuildRequires:  mvn(org.eclipse.jetty.ee11:jetty-ee11-servlet)
@@ -333,7 +333,7 @@ for dep in com.google.code.findbugs:jsr305:any \
     %pom_add_dep "$dep:provided" spring-core
 done
 for dep in jakarta.inject:jakarta.inject-api:any \
-        org.codehaus.groovy:groovy-all:any \
+        org.apache.groovy:groovy:any \
         org.jetbrains.kotlin:kotlin-reflect:any \
         org.jetbrains.kotlin:kotlin-stdlib:any \
         org.reactivestreams:reactive-streams:any \
@@ -368,7 +368,7 @@ for dep in com.google.code.findbugs:jsr305:any \
         javax.money:money-api:any \
         io.github.beanshell:bsh:any \
         org.aspectj:aspectjweaver:any \
-        org.codehaus.groovy:groovy-all:any \
+        org.apache.groovy:groovy:any \
         org.crac:crac:any \
         org.hibernate.validator:hibernate-validator:9 \
         org.jetbrains.kotlin:kotlin-reflect:any \
@@ -506,7 +506,7 @@ for dep in com.fasterxml.jackson.core:jackson-databind:any \
         org.apache.tomcat.embed:tomcat-embed-core:any \
         org.apache.tomcat:tomcat-jsp-api:any \
         org.apache.tomcat:tomcat-servlet-api:any \
-        org.codehaus.groovy:groovy-all:any \
+        org.apache.groovy:groovy:any \
         org.eclipse.jetty.ee11:jetty-ee11-servlet:any \
         org.eclipse.jetty:jetty-client:12 \
         org.eclipse.jetty:jetty-http:12 \
@@ -554,7 +554,7 @@ for dep in com.fasterxml.jackson.core:jackson-databind:any \
         org.apache.poi:poi:any \
         org.apache.tomcat:tomcat-jsp-api:any \
         org.apache.tomcat:tomcat-servlet-api:any \
-        org.codehaus.groovy:groovy-all:any \
+        org.apache.groovy:groovy:any \
         org.freemarker:freemarker:any \
         org.jetbrains.kotlin:kotlin-reflect:any \
         org.jetbrains.kotlin:kotlin-stdlib:any \
