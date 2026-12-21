@@ -65,7 +65,6 @@ for integrating source generation into a build.
 %pom_change_dep com.google.code.findbugs:annotations :findbugs-annotations:any:provided
 %pom_change_dep com.sun.codemodel:codemodel org.glassfish.jaxb:codemodel:any . jsonschema2pojo-core
 %pom_change_dep com.google.code.javaparser:javaparser com.github.javaparser:javaparser-core:any . jsonschema2pojo-core
-%pom_change_dep org.apache.maven:maven-project :maven-core:any:provided . jsonschema2pojo-maven-plugin
 
 # Validation 2 provides javax.validation and Validation 3 provides jakarta.validation.
 %pom_change_dep jakarta.validation:jakarta.validation-api ::3
