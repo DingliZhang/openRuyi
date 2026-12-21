@@ -4,15 +4,17 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global commit bacc1b15cbc13bd036e905b44da9eaa7aaa5ff5e
+
 Name:           azure-cosmosdb
-Version:        2.4.5
+Version:        2.6.16
 Release:        %autorelease
 Summary:        Asynchronous Azure Cosmos DB client for Java
 License:        MIT
 URL:            https://github.com/Azure/azure-cosmosdb-java
 VCS:            git:https://github.com/Azure/azure-cosmosdb-java.git
-#!RemoteAsset:  sha256:a6d2c7dda221ec66d682b8a846c9a93424e75c8b8338b163740852679b67a71b
-Source0:        https://codeload.github.com/Azure/azure-cosmosdb-java/tar.gz/refs/tags/%{version}#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:c2d270445c7748e75d028313371516b8c309e955e9c88adc737f571f63d8d30a
+Source0:        https://codeload.github.com/Azure/azure-cosmosdb-java/tar.gz/%{commit}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -48,7 +50,7 @@ This SDK includes gateway and direct connections for the Azure Cosmos DB
 SQL API. The YARN Timeline Service document store uses its RxJava client.
 
 %prep
-%autosetup -n azure-cosmosdb-java-%{version}
+%autosetup -n azure-cosmosdb-java-%{commit}
 # Build the complete client and its transports without the sample applications.
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :maven-javadoc-plugin
