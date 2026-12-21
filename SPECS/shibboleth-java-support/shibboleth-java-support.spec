@@ -12,7 +12,7 @@ License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://codeberg.org/Shibboleth/java-support
 VCS:            git:https://codeberg.org/Shibboleth/java-support.git
 #!RemoteAsset:  sha256:69d0cbbad99a5bec987f3baa0190ca3f879f880887e672196f423a4f01318664
-Source0:        https://codeberg.org/Shibboleth/java-support/archive/%{version}.tar.gz#/java-support-%{version}.tar.gz
+Source0:        https://codeberg.org/api/v1/repos/Shibboleth/java-support/archive/%{version}.tar.gz#/java-support-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
