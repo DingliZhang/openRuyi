@@ -8,13 +8,13 @@
 %global resources_commit 67a7aa5ac345fa46bfcb5fc1154ed14807e3f87d
 
 Name:           xmlunit
-Version:        2.11.0
+Version:        2.14.1
 Release:        %autorelease
 Summary:        Java XML comparison and validation libraries
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://www.xmlunit.org/
 VCS:            git:https://github.com/xmlunit/xmlunit.git
-#!RemoteAsset:  sha256:a38285179e533a49ea8fe4e35293dcc0f9839f3a3b8d3e96da3ac89227bc36c9
+#!RemoteAsset:  sha256:b446fef0c7e8b6649111df3691e90b34f277d9e9aa0b5da1d142f82f772bf3d4
 Source0:        https://github.com/xmlunit/xmlunit/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:635c82fb1538b4db4ef9b236317ea732ac6c166c3d64080c987883a50b123102
 Source1:        https://codeload.github.com/xmlunit/test-resources/tar.gz/%{resources_commit}#/test-resources-%{resources_commit}.tar.gz
@@ -23,6 +23,7 @@ BuildSystem:    maven
 
 # The Jakarta JAXB adapter needs JAXB 3 or later. Core uses javax.xml.bind.
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -pl
 BuildOption(build):  '!xmlunit-jakarta-jaxb-impl'
