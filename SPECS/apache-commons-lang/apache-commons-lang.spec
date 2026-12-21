@@ -8,13 +8,13 @@
 %bcond bootstrap 1
 
 Name:           apache-commons-lang
-Version:        3.19.0
+Version:        3.22.0
 Release:        %autorelease
 Summary:        Additional utilities for the Java language
 License:        Apache-2.0
 URL:            https://commons.apache.org/proper/commons-lang/
 VCS:            git:https://github.com/apache/commons-lang.git
-#!RemoteAsset:  sha256:297f62c560ca8aefefeac161003a38dde0d5a1664dbf08a9abd8994cd3c1df57
+#!RemoteAsset:  sha256:691d7bb779ff7d5fb240fba94b4987170d46f492dcc93c54518e293ceb82e1af
 Source0:        https://archive.apache.org/dist/commons/lang/source/commons-lang3-%{version}-src.tar.gz
 BuildArch:      noarch
 
