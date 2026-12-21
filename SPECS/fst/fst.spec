@@ -5,14 +5,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           fst
-Version:        2.50
+Version:        3.0.3
 Release:        %autorelease
 Summary:        Fast Serialization library for Java objects
 License:        Apache-2.0
 URL:            https://github.com/RuedigerMoeller/fast-serialization
 VCS:            git:https://github.com/RuedigerMoeller/fast-serialization.git
-#!RemoteAsset:  sha256:d948b06d5f9e8d16a056f8ad41bdc29bdec099129de3370cd2533b633d3f5c5b
-Source0:        https://codeload.github.com/RuedigerMoeller/fast-serialization/tar.gz/refs/tags/v%{version}#/fast-serialization-v%{version}.tar.gz
+# The release commit identifies version 3.0.3 in pom.xml.
+%global commit  e8da5591daa09452791dcd992ea4f83b20937be7
+#!RemoteAsset:  sha256:bdb392e9e783addbee8c340abdf1641278316fd5e8c6d3ab05080c32fe392489
+Source0:        https://codeload.github.com/RuedigerMoeller/fast-serialization/tar.gz/%{commit}#/fast-serialization-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -38,10 +40,10 @@ configurable class registration, object graph handling, JSON support
 and off-heap storage utilities.
 
 %prep
-%autosetup -n fast-serialization-%{version} -p1
+%autosetup -n fast-serialization-%{commit} -p1
 rm -rf lib
-# DeepEquals is used exclusively by the upstream tests.
-%pom_remove_dep com.cedarsoftware:java-util
+# The standard foreign memory API needs no incubator module.
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-compiler-plugin']/pom:configuration/pom:compilerArgs"
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-source-plugin
 %pom_xpath_remove pom:verbose
