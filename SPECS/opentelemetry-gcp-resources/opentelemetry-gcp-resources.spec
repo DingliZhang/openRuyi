@@ -29,6 +29,7 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-api)
+BuildRequires:  mvn(io.opentelemetry:opentelemetry-api-incubator)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk)
 BuildRequires:  mvn(io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi)
 
@@ -42,6 +43,7 @@ cp -p %{SOURCE1} ./pom.xml
 mv gcp-resources/src .
 %pom_add_dep com.google.code.findbugs:jsr305:any:provided
 %pom_xpath_set "pom:dependencies/pom:dependency/pom:scope[.='runtime']" compile
+%pom_add_dep io.opentelemetry:opentelemetry-api-incubator:any:provided
 %pom_add_dep io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi:any:provided
 
 %files -f .mfiles
