@@ -6,13 +6,13 @@
 
 
 Name:           apache-atlas-client
-Version:        2.4.0
+Version:        2.5.0
 Release:        %autorelease
 Summary:        Apache Atlas metadata model and Java REST client
 License:        Apache-2.0
 URL:            https://atlas.apache.org/
 VCS:            git:https://github.com/apache/atlas.git
-#!RemoteAsset:  sha256:8e47523d3c0d7003f3304a2ab7040b218172339c60b9b94d6a9acfafa17c47c9
+#!RemoteAsset:  sha256:efb6f913efe641a9ef5b3cc4fcd7cf0e8e769f5adc30e7821c279a2a1ff981cc
 Source0:        https://codeload.github.com/apache/atlas/tar.gz/refs/tags/release-%{version}#/apache-atlas-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
