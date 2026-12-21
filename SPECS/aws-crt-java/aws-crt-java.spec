@@ -4,44 +4,42 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           aws-crt-java
-Version:        0.38.9
+Version:        0.50.3
 Release:        %autorelease
 Summary:        Java bindings for the AWS Common Runtime
 License:        Apache-2.0
 URL:            https://github.com/awslabs/aws-crt-java
 VCS:            git:https://github.com/awslabs/aws-crt-java.git
-#!RemoteAsset:  sha256:209f86b18746715754aba245b3179acabb5cb7cb6c76d837d3320a5136afade6
+#!RemoteAsset:  sha256:e8f9f16ec355aa3be325d2bc799d99cf5b2ac9776579ab98dbc3d5b56b6a0a08
 Source0:        https://codeload.github.com/awslabs/aws-crt-java/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:38d0faa0fa1dc0165f6011a304d0976b26ce8c57f12cb335a0fbdfc56616d9d9
+#!RemoteAsset:  sha256:fe2c2ea1ae2088e8fcd350a16e3ad7ed2b360d6d2abfa846261eea122ea77666
 Source1:        https://maven.aliyun.com/repository/central/software/amazon/awssdk/crt/aws-crt/%{version}/aws-crt-%{version}.pom
-#!RemoteAsset:  sha256:d6971e9790fa4efe24e3a99f4e51c19a84e0778ed6c32c64fb6cd848edd57c5b
-Source2:        https://codeload.github.com/awslabs/aws-c-auth/tar.gz/cd9d6afcd42035d49bb2d0d3bef24b9faed57773#/aws-c-auth-cd9d6afcd420.tar.gz
-#!RemoteAsset:  sha256:42e89b8b4605c1ca61551da2a2e421aef2c8f1a405838413e54eab43d0951130
-Source3:        https://codeload.github.com/awslabs/aws-c-cal/tar.gz/8703b3e5930c9fd508025b268ab837fc9df3c4fd#/aws-c-cal-8703b3e5930c.tar.gz
-#!RemoteAsset:  sha256:57a80cadbb3fc59a5e5e28f19d72f13451992db74ddc35a8beb2017c36546ba2
-Source4:        https://codeload.github.com/awslabs/aws-c-common/tar.gz/2b67a658e461520f1de20d64342b91ddcedc7ebb#/aws-c-common-2b67a658e461.tar.gz
-#!RemoteAsset:  sha256:4ff702f774599817061eec17a8a92a00d9356e03189eede65b1f44fd3c1a1b2b
-Source5:        https://codeload.github.com/awslabs/aws-c-compression/tar.gz/f951ab2b819fc6993b6e5e6cfef64b1a1554bfc8#/aws-c-compression-f951ab2b819f.tar.gz
-#!RemoteAsset:  sha256:166e3fc5ce1b859581697b245484c06a2660682115f787e4ae01ac24a3016b3c
-Source6:        https://codeload.github.com/awslabs/aws-c-event-stream/tar.gz/2a0f7c9fe656c4789fa762a4ff04d06401abd282#/aws-c-event-stream-2a0f7c9fe656.tar.gz
-#!RemoteAsset:  sha256:67bbc5d094f0edd815f3a51b51abde9c430a1df78acc6f7b5c369bc73572d98c
-Source7:        https://codeload.github.com/awslabs/aws-c-http/tar.gz/ce0d65623bff28f03204756d9d1b3366bd0b387d#/aws-c-http-ce0d65623bff.tar.gz
-#!RemoteAsset:  sha256:812d3610f639438cd4697b2bc7f85dce51a5d370f4418bc68f4fa4b4520bf309
-Source8:        https://codeload.github.com/awslabs/aws-c-io/tar.gz/9c7f98dcb083bd705eeb323e77868b1e2c9d4e73#/aws-c-io-9c7f98dcb083.tar.gz
-#!RemoteAsset:  sha256:28c390fc365ad366ece5668b8907c966ac99c97b454a0c35cc491d7613c82cd2
-Source9:        https://codeload.github.com/awslabs/aws-c-mqtt/tar.gz/1d512d92709f60b74e2cafa018e69a2e647f28e9#/aws-c-mqtt-1d512d92709f.tar.gz
-#!RemoteAsset:  sha256:60ee8f75b13742d9601f5e33144cabb79d8591174c88cdb0c622e3aafc117278
-Source10:       https://codeload.github.com/awslabs/aws-c-s3/tar.gz/3afa5d08be95e82199a153e3abbe59bbb42638d7#/aws-c-s3-3afa5d08be95.tar.gz
-#!RemoteAsset:  sha256:5f4b9911353a979f49e0b5846a377db29df2ed2db72d9c9e85b8201c91cd3538
-Source11:       https://codeload.github.com/awslabs/aws-c-sdkutils/tar.gz/f678bda9e21f7217e4bbf35e0d1ea59540687933#/aws-c-sdkutils-f678bda9e21f.tar.gz
-#!RemoteAsset:  sha256:4dd52decebfe2a5472d4d362feb732623fee22f74f6e0c5852fffb67432ed765
-Source12:       https://codeload.github.com/awslabs/aws-checksums/tar.gz/9978ba2c33a7a259c1a6bd0f62abe26827d03b85#/aws-checksums-9978ba2c33a7.tar.gz
-#!RemoteAsset:  sha256:b8f88c9ef688e7de1d15344278245969732e1b22030dc6064b4bbe5b65b0e98b
-Source13:       https://codeload.github.com/awslabs/s2n/tar.gz/418313c274d9cb72984dcd6e5e917740bc180664#/s2n-418313c274d9.tar.gz
+#!RemoteAsset:  sha256:84d1687a6a99a9efe842c742cf48d5f7273dfe1ad0d534b724235f24de5007fe
+Source2:        https://codeload.github.com/awslabs/aws-c-auth/tar.gz/cf69fb7edf7c973524348bbcecda1b1684de4d5e#/aws-c-auth-cf69fb7edf7c.tar.gz
+#!RemoteAsset:  sha256:2b2665b51d2de9494211282eb08c0944490b9c3450622d2d480ca27cd0e8110c
+Source3:        https://codeload.github.com/awslabs/aws-c-cal/tar.gz/2441187f3bdbe0f0fe7fa5dd1736be98227ad556#/aws-c-cal-2441187f3bdb.tar.gz
+#!RemoteAsset:  sha256:2c73555467e62a4afbea79b149632c00c15878ea280e02ac28a0a55b6d0087b2
+Source4:        https://codeload.github.com/awslabs/aws-c-common/tar.gz/cbff09898fe5b41c976e76498b8bc8626e16f562#/aws-c-common-cbff09898fe5.tar.gz
+#!RemoteAsset:  sha256:af935bbddd2256655679dfeae2e3072f5d348755a04de2c037c14f8a57c984ca
+Source5:        https://codeload.github.com/awslabs/aws-c-compression/tar.gz/891312c058e69a4d55f569f79dde1ee221982532#/aws-c-compression-891312c058e6.tar.gz
+#!RemoteAsset:  sha256:51b412df1404b2045ab372156cd73c7cd75e0d7e6de610adfda59f535eda0810
+Source6:        https://codeload.github.com/awslabs/aws-c-event-stream/tar.gz/d32600bfecc6616cab0c478f96ea5a779f03e05e#/aws-c-event-stream-d32600bfecc6.tar.gz
+#!RemoteAsset:  sha256:017dfe9afe74b6a32abe181cc710c08a0af82c61d01695417e732e0f21d873de
+Source7:        https://codeload.github.com/awslabs/aws-c-http/tar.gz/677d827be6017221fe8afc736ce8d0fbf7442129#/aws-c-http-677d827be601.tar.gz
+#!RemoteAsset:  sha256:9816d82cc4f4a3eac7f35b44789315d161b3f74d5d1d5a9d953f2982e45f1c9e
+Source8:        https://codeload.github.com/awslabs/aws-c-io/tar.gz/250131216fd52930cee06f15d52463ca96d017cd#/aws-c-io-250131216fd5.tar.gz
+#!RemoteAsset:  sha256:eb0e39a7eb266cd3e2d759c8e1bf413e1fd136fa52964f1e6ffe8d2983da2b8b
+Source9:        https://codeload.github.com/awslabs/aws-c-mqtt/tar.gz/0b1f41859071c8908bae18dd1090066f4bc10e5f#/aws-c-mqtt-0b1f41859071.tar.gz
+#!RemoteAsset:  sha256:c4d92493aa327cce0874e4d34ed77b2367472de6183fe762c5442368e57e97eb
+Source10:       https://codeload.github.com/awslabs/aws-c-s3/tar.gz/801646a5ee4a7c10bf521180b8a3d588685b7cbe#/aws-c-s3-801646a5ee4a.tar.gz
+#!RemoteAsset:  sha256:3a171746712ba9207f3e0f17bd851f783a822570bf62d3b66053b981894d81d9
+Source11:       https://codeload.github.com/awslabs/aws-c-sdkutils/tar.gz/66a79c011dbe057fcc6e9620f93a52c2c29843e8#/aws-c-sdkutils-66a79c011dbe.tar.gz
+#!RemoteAsset:  sha256:29153448cec758bbaff6cb0be912d2553c59eafff233868a29d6ecb85f71f954
+Source12:       https://codeload.github.com/awslabs/aws-checksums/tar.gz/12cd22e81543b8547132762023076ab6afa25559#/aws-checksums-12cd22e81543.tar.gz
+#!RemoteAsset:  sha256:3b0a172b6d7371fe4f09c1d693671ce92e04ef0c21a23f8178d8a3cd6b496074
+Source13:       https://codeload.github.com/awslabs/s2n/tar.gz/036986196aeb7b9921943f71efccebe4219640af#/s2n-036986196aeb.tar.gz
 # Bind the TLS transport to the system OpenSSL library.
 Patch2000:      2000-system-libcrypto.patch
-# Use the public certificate accessors introduced in OpenSSL 1.1.
-Patch2001:      2001-openssl4-asn1.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc
@@ -51,18 +49,18 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(org.graalvm.sdk:nativeimage)
 BuildRequires:  openssl-devel
 Requires:       java-headless
-Provides:       bundled(aws-c-auth) = 0.cd9d6afcd420
-Provides:       bundled(aws-c-cal) = 0.8703b3e5930c
-Provides:       bundled(aws-c-common) = 0.2b67a658e461
-Provides:       bundled(aws-c-compression) = 0.f951ab2b819f
-Provides:       bundled(aws-c-event-stream) = 0.2a0f7c9fe656
-Provides:       bundled(aws-c-http) = 0.ce0d65623bff
-Provides:       bundled(aws-c-io) = 0.9c7f98dcb083
-Provides:       bundled(aws-c-mqtt) = 0.1d512d92709f
-Provides:       bundled(aws-c-s3) = 0.3afa5d08be95
-Provides:       bundled(aws-c-sdkutils) = 0.f678bda9e21f
-Provides:       bundled(aws-checksums) = 0.9978ba2c33a7
-Provides:       bundled(s2n) = 0.418313c274d9
+Provides:       bundled(aws-c-auth) = 0.cf69fb7edf7c
+Provides:       bundled(aws-c-cal) = 0.2441187f3bdb
+Provides:       bundled(aws-c-common) = 0.cbff09898fe5
+Provides:       bundled(aws-c-compression) = 0.891312c058e6
+Provides:       bundled(aws-c-event-stream) = 0.d32600bfecc6
+Provides:       bundled(aws-c-http) = 0.677d827be601
+Provides:       bundled(aws-c-io) = 0.250131216fd5
+Provides:       bundled(aws-c-mqtt) = 0.0b1f41859071
+Provides:       bundled(aws-c-s3) = 0.801646a5ee4a
+Provides:       bundled(aws-c-sdkutils) = 0.66a79c011dbe
+Provides:       bundled(aws-checksums) = 0.12cd22e81543
+Provides:       bundled(s2n) = 0.036986196aeb
 
 %description
 The AWS Common Runtime provides asynchronous networking, authentication

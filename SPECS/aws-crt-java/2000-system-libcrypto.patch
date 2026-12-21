@@ -1,22 +1,22 @@
-From 9a27bd7df2758aa2bd03cf7bfc784729f674959b Mon Sep 17 00:00:00 2001
+From ed45a490064c3c517cb39b0bd26221acbfdffad0 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Wed, 16 Dec 2026 19:35:32 +0800
-Subject: [PATCH] Use the system libcrypto for the TLS transport
+Date: Mon, 21 Dec 2026 19:58:06 +0800
+Subject: [PATCH] Use system libcrypto for the AWS CRT TLS transport
 
-Upstream: https://github.com/awslabs/aws-crt-java/tree/v0.38.9
-Status: downstream build integration
+Upstream: https://github.com/awslabs/aws-crt-java/tree/v0.50.3
+Status: Downstream integration with the distribution OpenSSL.
 
-The source release normally prebuilds an embedded AWS-LC. Link the
-non-FIPS build with the distribution OpenSSL instead.
+When USE_OPENSSL is set, let s2n resolve the system libcrypto without
+prebuilding AWS-LC. Preserve the upstream default and FIPS branches.
 
 Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 ---
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -30,47 +30,7 @@
-     set(BUILD_TESTING OFF)
-     add_subdirectory(crt/aws-c-common)
-     if (UNIX AND NOT APPLE)
+@@ -32,46 +32,50 @@
+     # Build s2n-tls and aws-lc on all Unix platforms except non-macOS Apple (iOS, tvOS).
+     # On macOS (Darwin), both Secure Transport and s2n are built; the TLS backend is selected at runtime.
+     if (UNIX AND (NOT APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Darwin"))
 -        include(AwsPrebuildDependency)
 -
 -        set(AWSLC_CMAKE_ARGUMENTS
@@ -35,7 +35,32 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 -            if (DEFINED ENV{GO_PATH})
 -                list(APPEND AWSLC_CMAKE_ARGUMENTS -DGO_EXECUTABLE=$ENV{GO_PATH}/go)
 -                message(STATUS "Overriding GO_EXECUTABLE to ${GO_EXECUTABLE}")
--            endif()
++        if (USE_OPENSSL AND NOT CRT_FIPS)
++            find_package(OpenSSL REQUIRED COMPONENTS Crypto)
++        else()
++            include(AwsPrebuildDependency)
++
++            set(AWSLC_CMAKE_ARGUMENTS
++                -DBUILD_LIBSSL=OFF
++                -DBUILD_TESTING=OFF
++            )
++
++            message("Build with FIPS: " ${CRT_FIPS})
++            if (CRT_FIPS)
++                list(APPEND AWSLC_CMAKE_ARGUMENTS -DFIPS=ON)
++                list(APPEND AWSLC_CMAKE_ARGUMENTS -DDISABLE_PERL=OFF)
++
++                # Pick up GO_PATH env-var, set by aws-crt-builder when cross-compiling, see:
++                # https://github.com/awslabs/aws-crt-builder/blob/31307c808ed9f2ea1eb16503b25a9b582f886481/builder/imports/golang.py#L84
++                # https://github.com/awslabs/aws-crt-builder/blob/31307c808ed9f2ea1eb16503b25a9b582f886481/builder/actions/cmake.py#L110
++                if (DEFINED ENV{GO_PATH})
++                    list(APPEND AWSLC_CMAKE_ARGUMENTS -DGO_EXECUTABLE=$ENV{GO_PATH}/go)
++                    message(STATUS "Overriding GO_EXECUTABLE to ${GO_EXECUTABLE}")
++                endif()
++            else()
++                list(APPEND AWSLC_CMAKE_ARGUMENTS -DDISABLE_PERL=ON)  # Disable codegen
++                list(APPEND AWSLC_CMAKE_ARGUMENTS -DDISABLE_GO=ON)  # Disable codegen
+             endif()
 -        else()
 -            list(APPEND AWSLC_CMAKE_ARGUMENTS -DDISABLE_PERL=ON)  # Disable codegen
 -            list(APPEND AWSLC_CMAKE_ARGUMENTS -DDISABLE_GO=ON)  # Disable codegen
@@ -57,8 +82,24 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 -            SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/crt/aws-lc
 -            CMAKE_ARGUMENTS ${AWSLC_CMAKE_ARGUMENTS}
 -        )
--
-+        find_package(OpenSSL REQUIRED COMPONENTS Crypto)
++
++            if(CMAKE_C_COMPILER_ID MATCHES "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_LESS "5.0")
++                # Disable AVX512 on old GCC that not supports it
++                list(APPEND AWSLC_CMAKE_ARGUMENTS -DMY_ASSEMBLER_IS_TOO_OLD_FOR_512AVX=ON)
++            endif()
++
++            if (ANDROID)
++                list(APPEND AWSLC_CMAKE_ARGUMENTS -DANDROID_DEPS_DIR=${ANDROID_DEPS_DIR})
++                list(APPEND AWSLC_CMAKE_ARGUMENTS -DAWS_LIBRARY_OUTPUT_DIR="${AWS_LIBRARY_OUTPUT_DIR}")
++            endif()
++
++            # s2n-tls uses libcrypto during its configuration, so we need to prebuild aws-lc.
++            aws_prebuild_dependency(
++                DEPENDENCY_NAME AWSLC
++                SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/crt/aws-lc
++                CMAKE_ARGUMENTS ${AWSLC_CMAKE_ARGUMENTS}
++            )
++        endif()
+
          set(UNSAFE_TREAT_WARNINGS_AS_ERRORS OFF CACHE BOOL "Disable warnings-as-errors when building S2N")
-         add_subdirectory(crt/s2n)
-     endif()
+         # On Intel Macs, Homebrew installs to /usr/local which is in the default header search path.
