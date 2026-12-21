@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           threeten-extra
-Version:        1.8.0
+Version:        1.11.0
 Release:        %autorelease
 Summary:        Additional date and time types for java.time
 License:        BSD-3-Clause
 URL:            https://www.threeten.org/threeten-extra/
 VCS:            git:https://github.com/ThreeTen/threeten-extra.git
-#!RemoteAsset:  sha256:1e9a2ba38226221cb25dbc11f85b8cc34dcaa584b5d9f9bb070d84de77136494
+#!RemoteAsset:  sha256:eca6f50eed622605a85ae7efd1910eb0c3413852614be50385fa1d34afe3e514
 Source0:        https://codeload.github.com/ThreeTen/threeten-extra/tar.gz/refs/tags/v%{version}#/threeten-extra-v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
