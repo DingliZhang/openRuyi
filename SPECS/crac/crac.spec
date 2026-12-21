@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           crac
-Version:        1.4.0
+Version:        1.5.0
 Release:        %autorelease
 Summary:        Java checkpoint and restore API
 License:        BSD-2-Clause
 URL:            https://github.com/CRaC/org.crac
 VCS:            git:https://github.com/CRaC/org.crac.git
-#!RemoteAsset:  sha256:e5d64b718a32d582b1fcbcd48741e09051f3a951d8547bb71e90155561949949
+#!RemoteAsset:  sha256:a8a98f528e1675321e540b59abc3d0976db0299631a65e552082f45858a8bd31
 Source0:        https://codeload.github.com/CRaC/org.crac/tar.gz/refs/tags/%{version}#/org.crac-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
