@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           awaitility
-Version:        4.3.0
+Version:        4.4.1
 Release:        %autorelease
 Summary:        Java DSL for coordinating asynchronous operations
 License:        Apache-2.0
 URL:            https://github.com/awaitility/awaitility
 VCS:            git:https://github.com/awaitility/awaitility.git
-#!RemoteAsset:  sha256:970936de229c235f0fd93bf717c421fdb0731698681fe67e00e426697e337083
+#!RemoteAsset:  sha256:7b53b4b94c5fadefd3abe73c5da4507ccd4d09cad07a37aa10261d88b1e5acdf
 Source0:        https://codeload.github.com/awaitility/awaitility/tar.gz/refs/tags/awaitility-%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
