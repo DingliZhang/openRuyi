@@ -20,6 +20,7 @@ Patch2000:      2000-use-system-libraries.patch
 Patch2001:      2001-druid-calcite-type-defaults.patch
 # Keep request timeouts in milliseconds with AsyncHttpClient 3.
 Patch2002:      2002-keep-emitter-timeout-in-milliseconds.patch
+Patch2003:      2003-druid-jackson-jq-1.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
