@@ -7,15 +7,15 @@
 %global artifact %{name}-core_2.12
 
 Name:           ssl-config
-Version:        0.7.1
+Version:        0.7.2
 Release:        %autorelease
 Summary:        TLS configuration for JVM applications
 License:        Apache-2.0
 URL:            https://github.com/lightbend/ssl-config
 VCS:            git:https://github.com/lightbend/ssl-config.git
-#!RemoteAsset:  sha256:b21ac2207ec9c9a9e89c2e85daca0f87e3bb0da49039d01772aaca14284dcc99
+#!RemoteAsset:  sha256:f43be6e480adb0c7f58e1102bbbc97561bf8b2d3fbe70567f4e5b45d38cb4ef3
 Source0:        https://codeload.github.com/lightbend/ssl-config/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:bdba333c63a806053ba36b5d465d52eaec21501678d44f6e014ab647b2a1d10a
+#!RemoteAsset:  sha256:7a86b42d294ea3601f3b8b98d42fadfc2db78767b398ee9dd8171521223189db
 Source1:        https://maven.aliyun.com/repository/central/com/typesafe/%{artifact}/%{version}/%{artifact}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
