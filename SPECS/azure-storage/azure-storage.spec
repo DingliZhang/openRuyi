@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           azure-storage
-Version:        7.0.1
+Version:        8.6.6
 Release:        %autorelease
 Summary:        Java client for Azure Storage
 License:        Apache-2.0
 URL:            https://github.com/Azure/azure-storage-java
 VCS:            git:https://github.com/Azure/azure-storage-java.git
-#!RemoteAsset:  sha256:c6da3ad419c86c2677e12884f0ea749e78323d3da2e2142b7485da32b1a7707a
+#!RemoteAsset:  sha256:3662b503f79a3ebba8ebca6f846eef35afbc7e111ed2fecfa37283b4084b771d
 Source0:        https://codeload.github.com/Azure/azure-storage-java/tar.gz/refs/tags/v%{version}#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
