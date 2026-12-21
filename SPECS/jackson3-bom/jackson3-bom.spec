@@ -8,13 +8,13 @@
 %global __requires_exclude_from ^%{_datadir}/maven-metadata/%{name}(-base)?[.]xml$
 
 Name:           jackson3-bom
-Version:        3.1.9
+Version:        3.3.1
 Release:        %autorelease
 Summary:        Maven dependency management for Jackson 3
 License:        Apache-2.0
 URL:            https://github.com/FasterXML/jackson-bom
 VCS:            git:https://github.com/FasterXML/jackson-bom.git
-#!RemoteAsset:  sha256:9bbbbe858dc17fb8cf94532481cd3a88bbf8b6d81188f5a6b897d51bf8426f87
+#!RemoteAsset:  sha256:ba4b88d642c6b73b845b909fee45f6f8f7653b23fc5604216f5d1b1fd97ff9e0
 Source0:        https://codeload.github.com/FasterXML/jackson-bom/tar.gz/refs/tags/jackson-bom-%{version}#/jackson-bom-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    maven
@@ -42,9 +42,9 @@ for Jackson 3 components.
 %autosetup -n jackson-bom-jackson-bom-%{version}
 # The distribution build does not deploy to the Central Portal.
 %pom_xpath_remove "pom:plugin[pom:artifactId='central-publishing-maven-plugin']" . base
-# OSS parent 75 still activates JaCoCo. Drop the inherited coverage executions.
+# Drop the inherited coverage executions.
 %pom_remove_plugin :jacoco-maven-plugin base
-# The system OSS parent predates the JUnit 6 version property.
+# Resolve the JUnit 6 import with the system BOM.
 %pom_xpath_set "pom:dependency[pom:artifactId='junit-bom']/pom:version" 6.0.0 base
 
 %build
