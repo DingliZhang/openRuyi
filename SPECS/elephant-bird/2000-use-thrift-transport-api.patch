@@ -1,0 +1,82 @@
+From a3e638e7492647905048cff902b4f23a19eb1c9a Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 01:44:06 +0800
+Subject: [PATCH] Handle transport setup and read limits with Thrift 0.18
+
+Upstream: https://github.com/twitter/elephant-bird/tree/ca329d3d7592001ed2b442c8a3ecd81c4290eab7
+Status: Distribution compatibility
+
+Initialize serializers under the Thrift error handler, set the input
+limit on the transport and inherit the current protocol decorator.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/core/src/main/java/com/twitter/elephantbird/mapreduce/io/ThriftConverter.java
++++ b/core/src/main/java/com/twitter/elephantbird/mapreduce/io/ThriftConverter.java
+@@ -63,7 +63,7 @@
+   @Override
+   public byte[] toBytes(M message) {
+-    if (serializer == null)
+-      serializer = new TSerializer();
+     try {
++      if (serializer == null)
++        serializer = new TSerializer();
+       return serializer.serialize(message);
+     } catch (TException e) {
+--- a/core/src/main/java/com/twitter/elephantbird/thrift/ThriftBinaryDeserializer.java
++++ b/core/src/main/java/com/twitter/elephantbird/thrift/ThriftBinaryDeserializer.java
+@@ -5,4 +5,5 @@
+ import org.apache.thrift.protocol.TBinaryProtocol;
+ import org.apache.thrift.transport.TMemoryInputTransport;
++import org.apache.thrift.transport.TTransportException;
+
+ /**
+@@ -27,5 +28,5 @@
+ public class ThriftBinaryDeserializer extends AbstractThriftBinaryDeserializer {
+
+-  public ThriftBinaryDeserializer() {
++  public ThriftBinaryDeserializer() throws TTransportException {
+     super(new ThriftBinaryProtocol.Factory());
+   }
+@@ -57,4 +58,5 @@
+     resetAndInitialize(protocol, len);
+     trans.reset(bytes, offset, len);
++    trans.updateKnownMessageSize(len);
+     base.read(protocol);
+   }
+--- a/core/src/main/java/com/twitter/elephantbird/thrift/ThriftProtocolWrapper.java
++++ b/core/src/main/java/com/twitter/elephantbird/thrift/ThriftProtocolWrapper.java
+@@ -7,4 +7,5 @@
+ import org.apache.thrift.protocol.TMessage;
+ import org.apache.thrift.protocol.TProtocol;
++import org.apache.thrift.protocol.TProtocolDecorator;
+ import org.apache.thrift.protocol.TSet;
+ import org.apache.thrift.protocol.TStruct;
+@@ -22,10 +23,10 @@
+  * large amounts of cpu inside TProtocolUtil.skip(). <p>
+  */
+-public class ThriftProtocolWrapper extends TProtocol {
++public class ThriftProtocolWrapper extends TProtocolDecorator {
+
+   protected final TProtocol wrapped;
+
+   public ThriftProtocolWrapper(TProtocol wrapped) {
+-    super(wrapped.getTransport());
++    super(wrapped);
+     this.wrapped = wrapped;
+   }
+--- a/core/thrift9/src/main/java/com/twitter/elephantbird/thrift/AbstractThriftBinaryDeserializer.java
++++ b/core/thrift9/src/main/java/com/twitter/elephantbird/thrift/AbstractThriftBinaryDeserializer.java
+@@ -2,4 +2,5 @@
+
+ import org.apache.thrift.TDeserializer;
++import org.apache.thrift.transport.TTransportException;
+ import org.apache.thrift.protocol.TBinaryProtocol;
+ import org.apache.thrift.protocol.TProtocolFactory;
+@@ -12,5 +13,5 @@
+  */
+ abstract class AbstractThriftBinaryDeserializer extends TDeserializer {
+-  public AbstractThriftBinaryDeserializer(TProtocolFactory protocolFactory) {
++  public AbstractThriftBinaryDeserializer(TProtocolFactory protocolFactory) throws TTransportException {
+     super(protocolFactory);
+   }
