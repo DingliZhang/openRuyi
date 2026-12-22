@@ -12,6 +12,7 @@ URL:            https://netty.io/
 VCS:            git:https://github.com/netty/netty.git
 #!RemoteAsset:  sha256:28989bdbac3b2f2954d9ed2b1406ce06afcbea41bdf48c4b20d77f67c9080e72
 Source0:        https://codeload.github.com/netty/netty/tar.gz/refs/tags/netty-%{version}#/netty-%{version}.tar.gz
+# Use the system Netty SSL providers in Netty 3.
 Patch2000:      2000-use-system-ssl-providers.patch
 BuildArch:      noarch
 BuildSystem:    maven
