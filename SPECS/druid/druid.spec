@@ -16,11 +16,6 @@ VCS:            git:https://github.com/apache/druid.git
 Source0:        https://codeload.github.com/apache/druid/tar.gz/refs/tags/druid-%{version}#/druid-%{version}.tar.gz
 #!RemoteAsset:  sha256:add6bbab0cdcad5ea7aa0fa7b1a46a4016fb04c9ad13a34b7d33baabcd7a1804
 Source1:        https://codeload.github.com/apache/curator/tar.gz/refs/tags/apache-curator-%{exhibitor_version}#/apache-curator-exhibitor-%{exhibitor_version}.tar.gz
-Patch2000:      2000-use-system-libraries.patch
-Patch2001:      2001-druid-calcite-type-defaults.patch
-# Keep request timeouts in milliseconds with AsyncHttpClient 3.
-Patch2002:      2002-keep-emitter-timeout-in-milliseconds.patch
-Patch2003:      2003-druid-jackson-jq-1.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -150,6 +145,16 @@ BuildRequires:  mvn(org.slf4j:jcl-over-slf4j)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.tukaani:xz)
 Provides:       bundled(apache-curator-exhibitor) = %{exhibitor_version}
+
+%patchlist
+# Use the distribution Java APIs in Druid's backend libraries.
+2000-use-system-libraries.patch
+# Inherit the Calcite type-system defaults in Druid.
+2001-druid-calcite-type-defaults.patch
+# Keep request timeouts in milliseconds with AsyncHttpClient 3.
+2002-keep-emitter-timeout-in-milliseconds.patch
+# Adapt the JSON field extractor to jackson-jq 1.x.
+2003-druid-jackson-jq-1.patch
 
 %description
 Apache Druid is an analytics database for interactive queries on large
