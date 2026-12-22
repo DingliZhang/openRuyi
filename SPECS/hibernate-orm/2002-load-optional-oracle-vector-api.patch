@@ -1,0 +1,306 @@
+From 0926d51ac424d8d6bf6365a2137264cb88a50458 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Fri, 18 Dec 2026 09:33:38 +0800
+Subject: [PATCH] Detect Oracle sparse vector support at runtime
+
+Upstream: https://github.com/hibernate/hibernate-orm/tree/7.4.18
+Status: Downstream, for builds without the proprietary Oracle JDBC SDK.
+
+Check for the native array class before enabling each sparse format.
+Use the existing text bindings if the driver's API is unavailable.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+diff --git a/hibernate-vector/src/main/java/org/hibernate/vector/internal/AbstractOracleSparseVectorJdbcType.java b/hibernate-vector/src/main/java/org/hibernate/vector/internal/AbstractOracleSparseVectorJdbcType.java
+--- a/hibernate-vector/src/main/java/org/hibernate/vector/internal/AbstractOracleSparseVectorJdbcType.java
++++ b/hibernate-vector/src/main/java/org/hibernate/vector/internal/AbstractOracleSparseVectorJdbcType.java
+@@ -4,6 +4,8 @@
+  */
+ package org.hibernate.vector.internal;
+ 
++import org.hibernate.HibernateException;
++import org.hibernate.internal.util.ReflectHelper;
+ import org.hibernate.type.SqlTypes;
+ import org.hibernate.type.descriptor.ValueBinder;
+ import org.hibernate.type.descriptor.WrapperOptions;
+@@ -18,6 +20,34 @@
+ import java.sql.SQLException;
+ 
+ public abstract class AbstractOracleSparseVectorJdbcType extends AbstractOracleVectorJdbcType {
++
++	protected static Class<?> sparseArrayType(String name) {
++		try {
++			return ReflectHelper.classForName( "oracle.sql.VECTOR$" + name, AbstractOracleSparseVectorJdbcType.class );
++		}
++		catch (ClassNotFoundException ex) {
++			return null;
++		}
++	}
++
++	protected Object nativeArray(AbstractSparseVector<?> vector, Object values) {
++		try {
++			return getNativeJavaType().getMethod( "of", int.class, int[].class, values.getClass() )
++					.invoke( null, vector.size(), vector.indices(), values );
++		}
++		catch (ReflectiveOperationException ex) {
++			throw new HibernateException( "Could not create Oracle sparse vector", ex );
++		}
++	}
++
++	protected Object readArray(Object array, String method) {
++		try {
++			return getNativeJavaType().getMethod( method ).invoke( array );
++		}
++		catch (ReflectiveOperationException ex) {
++			throw new HibernateException( "Could not read Oracle sparse vector", ex );
++		}
++	}
+ 
+ 	public AbstractOracleSparseVectorJdbcType(JdbcType elementJdbcType, boolean isVectorSupported) {
+ 		super( elementJdbcType, isVectorSupported );
+diff --git a/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseByteVectorJdbcType.java b/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseByteVectorJdbcType.java
+--- a/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseByteVectorJdbcType.java
++++ b/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseByteVectorJdbcType.java
+@@ -4,7 +4,6 @@
+  */
+ package org.hibernate.vector.internal;
+ 
+-import oracle.sql.VECTOR;
+ import org.hibernate.type.SqlTypes;
+ import org.hibernate.type.descriptor.ValueExtractor;
+ import org.hibernate.type.descriptor.WrapperOptions;
+@@ -22,8 +21,10 @@
+  */
+ public class OracleSparseByteVectorJdbcType extends AbstractOracleSparseVectorJdbcType {
+ 
++	private static final Class<?> NATIVE_ARRAY = sparseArrayType( "SparseByteArray" );
++
+ 	public OracleSparseByteVectorJdbcType(JdbcType elementJdbcType, boolean isVectorSupported) {
+-		super( elementJdbcType, isVectorSupported );
++		super( elementJdbcType, isVectorSupported && NATIVE_ARRAY != null );
+ 	}
+ 
+ 	@Override
+@@ -45,7 +46,7 @@
+ 	protected <X> Object getBindValue(JavaType<X> javaType, X value, WrapperOptions options) {
+ 		if ( isVectorSupported ) {
+ 			final SparseByteVector sparseVector = javaType.unwrap( value, SparseByteVector.class, options );
+-			return VECTOR.SparseByteArray.of( sparseVector.size(), sparseVector.indices(), sparseVector.bytes() );
++			return nativeArray( sparseVector, sparseVector.bytes() );
+ 		}
+ 		else {
+ 			return getStringVector( value, javaType, options );
+@@ -58,7 +59,7 @@
+ 			@Override
+ 			protected X doExtract(ResultSet rs, int paramIndex, WrapperOptions options) throws SQLException {
+ 				if ( isVectorSupported ) {
+-					return getJavaType().wrap( wrapNativeValue( rs.getObject( paramIndex, VECTOR.SparseByteArray.class ) ), options );
++					return getJavaType().wrap( wrapNativeValue( rs.getObject( paramIndex, NATIVE_ARRAY ) ), options );
+ 				}
+ 				else {
+ 					return getJavaType().wrap( wrapStringValue( rs.getString( paramIndex ) ), options );
+@@ -68,7 +69,7 @@
+ 			@Override
+ 			protected X doExtract(CallableStatement statement, int index, WrapperOptions options) throws SQLException {
+ 				if ( isVectorSupported ) {
+-					return getJavaType().wrap( wrapNativeValue( statement.getObject( index, VECTOR.SparseByteArray.class ) ), options );
++					return getJavaType().wrap( wrapNativeValue( statement.getObject( index, NATIVE_ARRAY ) ), options );
+ 				}
+ 				else {
+ 					return getJavaType().wrap( wrapStringValue( statement.getString( index ) ), options );
+@@ -79,17 +80,19 @@
+ 			protected X doExtract(CallableStatement statement, String name, WrapperOptions options)
+ 					throws SQLException {
+ 				if ( isVectorSupported ) {
+-					return getJavaType().wrap( wrapNativeValue( statement.getObject( name, VECTOR.SparseByteArray.class ) ), options );
++					return getJavaType().wrap( wrapNativeValue( statement.getObject( name, NATIVE_ARRAY ) ), options );
+ 				}
+ 				else {
+ 					return getJavaType().wrap( wrapStringValue( statement.getString( name ) ), options );
+ 				}
+ 			}
+ 
+-			private Object wrapNativeValue(VECTOR.SparseByteArray nativeValue) {
++			private Object wrapNativeValue(Object nativeValue) {
+ 				return nativeValue == null
+ 						? null
+-						: new SparseByteVector( nativeValue.length(), nativeValue.indices(), nativeValue.values() );
++						: new SparseByteVector( (int) readArray( nativeValue, "length" ),
++								(int[]) readArray( nativeValue, "indices" ),
++								(byte[]) readArray( nativeValue, "values" ) );
+ 			}
+ 
+ 			private Object wrapStringValue(String value) {
+@@ -109,7 +112,7 @@
+ 
+ 	@Override
+ 	protected Class<?> getNativeJavaType() {
+-		return VECTOR.SparseByteArray.class;
++		return NATIVE_ARRAY;
+ 	}
+ 
+ }
+diff --git a/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseDoubleVectorJdbcType.java b/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseDoubleVectorJdbcType.java
+--- a/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseDoubleVectorJdbcType.java
++++ b/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseDoubleVectorJdbcType.java
+@@ -4,7 +4,6 @@
+  */
+ package org.hibernate.vector.internal;
+ 
+-import oracle.sql.VECTOR;
+ import org.hibernate.type.SqlTypes;
+ import org.hibernate.type.descriptor.ValueExtractor;
+ import org.hibernate.type.descriptor.WrapperOptions;
+@@ -22,8 +21,10 @@
+  */
+ public class OracleSparseDoubleVectorJdbcType extends AbstractOracleSparseVectorJdbcType {
+ 
++	private static final Class<?> NATIVE_ARRAY = sparseArrayType( "SparseDoubleArray" );
++
+ 	public OracleSparseDoubleVectorJdbcType(JdbcType elementJdbcType, boolean isVectorSupported) {
+-		super( elementJdbcType, isVectorSupported );
++		super( elementJdbcType, isVectorSupported && NATIVE_ARRAY != null );
+ 	}
+ 
+ 	@Override
+@@ -45,7 +46,7 @@
+ 	protected <X> Object getBindValue(JavaType<X> javaType, X value, WrapperOptions options) {
+ 		if ( isVectorSupported ) {
+ 			final SparseDoubleVector sparseVector = javaType.unwrap( value, SparseDoubleVector.class, options );
+-			return VECTOR.SparseDoubleArray.of( sparseVector.size(), sparseVector.indices(), sparseVector.doubles() );
++			return nativeArray( sparseVector, sparseVector.doubles() );
+ 		}
+ 		else {
+ 			return getStringVector( value, javaType, options );
+@@ -58,7 +59,7 @@
+ 			@Override
+ 			protected X doExtract(ResultSet rs, int paramIndex, WrapperOptions options) throws SQLException {
+ 				if ( isVectorSupported ) {
+-					return getJavaType().wrap( wrapNativeValue( rs.getObject( paramIndex, VECTOR.SparseDoubleArray.class ) ), options );
++					return getJavaType().wrap( wrapNativeValue( rs.getObject( paramIndex, NATIVE_ARRAY ) ), options );
+ 				}
+ 				else {
+ 					return getJavaType().wrap( wrapStringValue( rs.getString( paramIndex ) ), options );
+@@ -68,7 +69,7 @@
+ 			@Override
+ 			protected X doExtract(CallableStatement statement, int index, WrapperOptions options) throws SQLException {
+ 				if ( isVectorSupported ) {
+-					return getJavaType().wrap( wrapNativeValue( statement.getObject( index, VECTOR.SparseDoubleArray.class ) ), options );
++					return getJavaType().wrap( wrapNativeValue( statement.getObject( index, NATIVE_ARRAY ) ), options );
+ 				}
+ 				else {
+ 					return getJavaType().wrap( wrapStringValue( statement.getString( index ) ), options );
+@@ -79,17 +80,19 @@
+ 			protected X doExtract(CallableStatement statement, String name, WrapperOptions options)
+ 					throws SQLException {
+ 				if ( isVectorSupported ) {
+-					return getJavaType().wrap( wrapNativeValue( statement.getObject( name, VECTOR.SparseDoubleArray.class ) ), options );
++					return getJavaType().wrap( wrapNativeValue( statement.getObject( name, NATIVE_ARRAY ) ), options );
+ 				}
+ 				else {
+ 					return getJavaType().wrap( wrapStringValue( statement.getString( name ) ), options );
+ 				}
+ 			}
+ 
+-			private Object wrapNativeValue(VECTOR.SparseDoubleArray nativeValue) {
++			private Object wrapNativeValue(Object nativeValue) {
+ 				return nativeValue == null
+ 						? null
+-						: new SparseDoubleVector( nativeValue.length(), nativeValue.indices(), nativeValue.values() );
++						: new SparseDoubleVector( (int) readArray( nativeValue, "length" ),
++								(int[]) readArray( nativeValue, "indices" ),
++								(double[]) readArray( nativeValue, "values" ) );
+ 			}
+ 
+ 			private Object wrapStringValue(String value) {
+@@ -109,7 +112,7 @@
+ 
+ 	@Override
+ 	protected Class<?> getNativeJavaType() {
+-		return VECTOR.SparseDoubleArray.class;
++		return NATIVE_ARRAY;
+ 	}
+ 
+ }
+diff --git a/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseFloatVectorJdbcType.java b/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseFloatVectorJdbcType.java
+--- a/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseFloatVectorJdbcType.java
++++ b/hibernate-vector/src/main/java/org/hibernate/vector/internal/OracleSparseFloatVectorJdbcType.java
+@@ -4,7 +4,6 @@
+  */
+ package org.hibernate.vector.internal;
+ 
+-import oracle.sql.VECTOR;
+ import org.hibernate.type.SqlTypes;
+ import org.hibernate.type.descriptor.ValueExtractor;
+ import org.hibernate.type.descriptor.WrapperOptions;
+@@ -22,8 +21,10 @@
+  */
+ public class OracleSparseFloatVectorJdbcType extends AbstractOracleSparseVectorJdbcType {
+ 
++	private static final Class<?> NATIVE_ARRAY = sparseArrayType( "SparseFloatArray" );
++
+ 	public OracleSparseFloatVectorJdbcType(JdbcType elementJdbcType, boolean isVectorSupported) {
+-		super( elementJdbcType, isVectorSupported );
++		super( elementJdbcType, isVectorSupported && NATIVE_ARRAY != null );
+ 	}
+ 
+ 	@Override
+@@ -45,7 +46,7 @@
+ 	protected <X> Object getBindValue(JavaType<X> javaType, X value, WrapperOptions options) {
+ 		if ( isVectorSupported ) {
+ 			final SparseFloatVector sparseVector = javaType.unwrap( value, SparseFloatVector.class, options );
+-			return VECTOR.SparseFloatArray.of( sparseVector.size(), sparseVector.indices(), sparseVector.floats() );
++			return nativeArray( sparseVector, sparseVector.floats() );
+ 		}
+ 		else {
+ 			return getStringVector( value, javaType, options );
+@@ -58,7 +59,7 @@
+ 			@Override
+ 			protected X doExtract(ResultSet rs, int paramIndex, WrapperOptions options) throws SQLException {
+ 				if ( isVectorSupported ) {
+-					return getJavaType().wrap( wrapNativeValue( rs.getObject( paramIndex, VECTOR.SparseFloatArray.class ) ), options );
++					return getJavaType().wrap( wrapNativeValue( rs.getObject( paramIndex, NATIVE_ARRAY ) ), options );
+ 				}
+ 				else {
+ 					return getJavaType().wrap( wrapStringValue( rs.getString( paramIndex ) ), options );
+@@ -68,7 +69,7 @@
+ 			@Override
+ 			protected X doExtract(CallableStatement statement, int index, WrapperOptions options) throws SQLException {
+ 				if ( isVectorSupported ) {
+-					return getJavaType().wrap( wrapNativeValue( statement.getObject( index, VECTOR.SparseFloatArray.class ) ), options );
++					return getJavaType().wrap( wrapNativeValue( statement.getObject( index, NATIVE_ARRAY ) ), options );
+ 				}
+ 				else {
+ 					return getJavaType().wrap( wrapStringValue( statement.getString( index ) ), options );
+@@ -79,17 +80,19 @@
+ 			protected X doExtract(CallableStatement statement, String name, WrapperOptions options)
+ 					throws SQLException {
+ 				if ( isVectorSupported ) {
+-					return getJavaType().wrap( wrapNativeValue( statement.getObject( name, VECTOR.SparseFloatArray.class ) ), options );
++					return getJavaType().wrap( wrapNativeValue( statement.getObject( name, NATIVE_ARRAY ) ), options );
+ 				}
+ 				else {
+ 					return getJavaType().wrap( wrapStringValue( statement.getString( name ) ), options );
+ 				}
+ 			}
+ 
+-			private Object wrapNativeValue(VECTOR.SparseFloatArray nativeValue) {
++			private Object wrapNativeValue(Object nativeValue) {
+ 				return nativeValue == null
+ 						? null
+-						: new SparseFloatVector( nativeValue.length(), nativeValue.indices(), nativeValue.values() );
++						: new SparseFloatVector( (int) readArray( nativeValue, "length" ),
++								(int[]) readArray( nativeValue, "indices" ),
++								(float[]) readArray( nativeValue, "values" ) );
+ 			}
+ 
+ 			private Object wrapStringValue(String value) {
+@@ -109,7 +112,7 @@
+ 
+ 	@Override
+ 	protected Class<?> getNativeJavaType() {
+-		return VECTOR.SparseFloatArray.class;
++		return NATIVE_ARRAY;
+ 	}
+ 
+ }
