@@ -22,6 +22,7 @@ BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-core)
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
+BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
@@ -47,6 +48,8 @@ rm -f .mvn/extensions.xml .mvn/wrapper/maven-wrapper.jar
 %pom_remove_plugin :spotless-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
 %pom_remove_plugin :maven-dependency-plugin
+# Guava no longer supplies javax.annotation.Nonnull transitively.
+%pom_add_dep com.google.code.findbugs:jsr305:any:provided curator-recipes
 # Keep the upstream Guava relocation. Skip the second copy of each JAR
 # attached for publication with the osgi classifier.
 %pom_remove_plugin :maven-antrun-plugin
