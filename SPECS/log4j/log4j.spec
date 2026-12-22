@@ -13,6 +13,7 @@ URL:            https://logging.apache.org/log4j/2.x/
 VCS:            git:https://github.com/apache/logging-log4j2.git
 #!RemoteAsset:  sha256:e6ed2443b84159f4e49d2ea5951e23e6d3057de2f923b69371b7b5c08875d541
 Source0:        https://codeload.github.com/apache/logging-log4j2/tar.gz/refs/tags/rel/%{version}#/logging-log4j2-rel-%{version}.tar.gz
+Patch0:         2000-use-disruptor-4-handlers.patch
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
@@ -30,7 +31,7 @@ BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-xml)
 BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-yaml)
 BuildRequires:  mvn(com.fasterxml.jackson:jackson-bom:pom:)
 BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
-BuildRequires:  mvn(com.lmax:disruptor)
+BuildRequires:  mvn(com.lmax:disruptor) >= 4
 BuildRequires:  mvn(com.sun.mail:javax.mail)
 BuildRequires:  mvn(jakarta.jms:jakarta.jms-api)
 BuildRequires:  mvn(javax.activation:javax.activation-api)
@@ -96,7 +97,7 @@ Summary:        Log4j integration for Java servlet applications
 This module manages Log4j initialization and shutdown in servlet containers.
 
 %prep
-%autosetup -n logging-log4j2-rel-%{version}
+%autosetup -n logging-log4j2-rel-%{version} -p1
 %pom_xpath_remove "pom:modules/pom:module[not(.='log4j-parent' or .='log4j-api-java9' or .='log4j-api' or .='log4j-core-java9' or .='log4j-core' or .='log4j-layout-template-json' or .='log4j-1.2-api' or .='log4j-slf4j-impl' or .='log4j-slf4j2-impl' or .='log4j-web' or .='log4j-jul')]"
 
 # Omit site generation, Gradle metadata and release-time source analysis.

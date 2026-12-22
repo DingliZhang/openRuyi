@@ -1,0 +1,103 @@
+From 19496f46fefa21de0b146c8cbf6df263abd97cd7 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 10:22:01 +0800
+Subject: [PATCH] Build both asynchronous logger paths with Disruptor 4
+
+Upstream: https://github.com/apache/logging-log4j2/tree/rel/2.26.1
+Status: Downstream adaptation to the system Disruptor 4 API.
+
+Log4j can use Disruptor 4 at runtime but builds its compatibility
+adapters against 3.x. Disruptor 4 moved the lifecycle and sequence
+callbacks to EventHandler. Select the existing 4.x implementations
+directly and retain the deprecated public handler as an alias.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/log4j-core/src/main/java/org/apache/logging/log4j/core/async/AsyncLoggerConfigDisruptor.java
++++ b/log4j-core/src/main/java/org/apache/logging/log4j/core/async/AsyncLoggerConfigDisruptor.java
+@@ -22,7 +22,6 @@
+ import com.lmax.disruptor.ExceptionHandler;
+ import com.lmax.disruptor.RingBuffer;
+ import com.lmax.disruptor.Sequence;
+-import com.lmax.disruptor.SequenceReportingEventHandler;
+ import com.lmax.disruptor.TimeoutException;
+ import com.lmax.disruptor.WaitStrategy;
+ import com.lmax.disruptor.dsl.Disruptor;
+@@ -131,17 +130,6 @@
+     }
+
+     /**
+-     * EventHandler performs the work in a separate thread.
+-     * <p>
+-     *     <strong>Warning:</strong> this implementation only works with Disruptor 3.x.
+-     * </p>
+-     */
+-    private static final class Log4jEventWrapperHandler3 extends Log4jEventWrapperHandler
+-            implements SequenceReportingEventHandler<Log4jEventWrapper> {
+-        public Log4jEventWrapperHandler3() {}
+-    }
+-
+-    /**
+      * Factory used to populate the RingBuffer with events. These event objects are then re-used during the life of the
+      * RingBuffer.
+      */
+@@ -173,16 +161,6 @@
+             };
+
+     private Log4jEventWrapperHandler createEventHandler() {
+-        if (DisruptorUtil.DISRUPTOR_MAJOR_VERSION == 3) {
+-            try {
+-                return (Log4jEventWrapperHandler) Class.forName(
+-                                "org.apache.logging.log4j.core.async.AsyncLoggerConfigDisruptor$Log4jEventWrapperHandler3")
+-                        .getConstructor()
+-                        .newInstance();
+-            } catch (final ReflectiveOperationException | LinkageError e) {
+-                LOGGER.warn("Failed to create event handler for LMAX Disruptor 3.x, trying version 4.x.", e);
+-            }
+-        }
+         return new Log4jEventWrapperHandler();
+     }
+
+--- a/log4j-core/src/main/java/org/apache/logging/log4j/core/async/AsyncLoggerDisruptor.java
++++ b/log4j-core/src/main/java/org/apache/logging/log4j/core/async/AsyncLoggerDisruptor.java
+@@ -51,17 +51,6 @@
+      * Creates an appropriate event handler for the Disruptor library used.
+      */
+     private static EventHandler<RingBufferLogEvent> createEventHandler() {
+-        if (DisruptorUtil.DISRUPTOR_MAJOR_VERSION == 3) {
+-            try {
+-                return (EventHandler<RingBufferLogEvent>)
+-                        // Avoid using `LoaderUtil`, which might choose an incorrect class loader – see #2768.
+-                        Class.forName("org.apache.logging.log4j.core.async.RingBufferLogEventHandler")
+-                                .getConstructor()
+-                                .newInstance();
+-            } catch (final ReflectiveOperationException | LinkageError e) {
+-                LOGGER.warn("Failed to create event handler for LMAX Disruptor 3.x, trying version 4.x.", e);
+-            }
+-        }
+         return new RingBufferLogEventHandler4();
+     }
+
+--- a/log4j-core/src/main/java/org/apache/logging/log4j/core/async/RingBufferLogEventHandler.java
++++ b/log4j-core/src/main/java/org/apache/logging/log4j/core/async/RingBufferLogEventHandler.java
+@@ -16,19 +16,12 @@
+  */
+ package org.apache.logging.log4j.core.async;
+
+-import com.lmax.disruptor.LifecycleAware;
+-import com.lmax.disruptor.SequenceReportingEventHandler;
+-
+ /**
+  * This event handler gets passed messages from the RingBuffer as they become
+  * available. Processing of these messages is done in a separate thread,
+  * controlled by the {@code Executor} passed to the {@code Disruptor}
+  * constructor.
+- * <p>
+- *     <strong>Warning:</strong> this class only works with Disruptor 3.x.
+- * </p>
+  * @deprecated Only used internally, will be removed in the next major version.
+  */
+ @Deprecated
+-public class RingBufferLogEventHandler extends RingBufferLogEventHandler4
+-        implements SequenceReportingEventHandler<RingBufferLogEvent>, LifecycleAware {}
++public class RingBufferLogEventHandler extends RingBufferLogEventHandler4 {}
