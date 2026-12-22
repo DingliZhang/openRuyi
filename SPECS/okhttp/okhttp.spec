@@ -39,6 +39,7 @@ Source8:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3
 Source9:        https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-coroutines/%{version}/okhttp-coroutines-%{version}.pom
 #!RemoteAsset:  sha256:92f38971c4d53e6c56bbbd5860aeb169984b7bbfdd5a839245ae7aceeba4d3bd
 Source10:       https://maven.aliyun.com/repository/central/com/squareup/okhttp3/okhttp-bom/%{version}/okhttp-bom-%{version}.pom
+# Resolve the optional OpenJSSE provider when selected.
 Patch2001:      2001-load-openjsse-when-selected.patch
 BuildArch:      noarch
 
