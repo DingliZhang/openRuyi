@@ -1,0 +1,64 @@
+From 1b13ee255ecc62e27e73f27f90493a7ccc4daeb6 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 20:47:21 +0800
+Subject: [PATCH] Use the Kafka 4 consumer poll API
+
+Upstream: https://github.com/apache/spark
+Status: Downstream compatibility with Kafka clients 4.x
+
+Kafka 4 removed the poll(long) overload. Use Duration for the
+non-blocking polls in Spark Streaming and the SQL offset reader.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/connector/kafka-0-10-sql/src/main/scala/org/apache/spark/sql/kafka010/KafkaOffsetReaderConsumer.scala
++++ b/connector/kafka-0-10-sql/src/main/scala/org/apache/spark/sql/kafka010/KafkaOffsetReaderConsumer.scala
+@@ -132,7 +132,7 @@
+     uninterruptibleThreadRunner.runUninterruptibly {
+       assert(Thread.currentThread().isInstanceOf[UninterruptibleThread])
+       // Poll to get the latest assigned partitions
+-      consumer.poll(0)
++      consumer.poll(java.time.Duration.ZERO)
+       val partitions = consumer.assignment()
+       consumer.pause(partitions)
+       partitions.asScala.toSet
+@@ -495,7 +495,7 @@
+
+     withRetriesWithoutInterrupt {
+       // Poll to get the latest assigned partitions
+-      consumer.poll(0)
++      consumer.poll(java.time.Duration.ZERO)
+       val partitions = consumer.assignment()
+
+       if (!fetchingEarliestOffset) {
+--- a/connector/kafka-0-10/src/main/scala/org/apache/spark/streaming/kafka010/ConsumerStrategy.scala
++++ b/connector/kafka-0-10/src/main/scala/org/apache/spark/streaming/kafka010/ConsumerStrategy.scala
+@@ -105,7 +105,7 @@
+       val shouldSuppress =
+         aor != null && aor.asInstanceOf[String].toUpperCase(Locale.ROOT) == "NONE"
+       try {
+-        consumer.poll(0)
++        consumer.poll(java.time.Duration.ZERO)
+       } catch {
+         case x: NoOffsetForPartitionException if shouldSuppress =>
+           logWarning(log"Catching NoOffsetForPartitionException since " +
+@@ -159,7 +159,7 @@
+       val shouldSuppress =
+         aor != null && aor.asInstanceOf[String].toUpperCase(Locale.ROOT) == "NONE"
+       try {
+-        consumer.poll(0)
++        consumer.poll(java.time.Duration.ZERO)
+       } catch {
+         case x: NoOffsetForPartitionException if shouldSuppress =>
+           logWarning(log"Catching NoOffsetForPartitionException since " +
+--- a/connector/kafka-0-10/src/main/scala/org/apache/spark/streaming/kafka010/DirectKafkaInputDStream.scala
++++ b/connector/kafka-0-10/src/main/scala/org/apache/spark/streaming/kafka010/DirectKafkaInputDStream.scala
+@@ -170,7 +170,7 @@
+   private def paranoidPoll(c: Consumer[K, V]): Unit = {
+     // don't actually want to consume any messages, so pause all partitions
+     c.pause(c.assignment())
+-    val msgs = c.poll(0)
++    val msgs = c.poll(java.time.Duration.ZERO)
+     if (!msgs.isEmpty) {
+       // position should be minimum offset per topicpartition
+       msgs.asScala.foldLeft(Map[TopicPartition, Long]()) { (acc, m) =>
