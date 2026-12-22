@@ -1,0 +1,116 @@
+From e440ed7c3bd4ff21b21af1b2e5684c6c1d0c1eaa Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 04:30:55 +0800
+Subject: [PATCH] Use pac4j 5 session stores in HiveServer2 and Metastore
+
+Upstream: https://github.com/apache/hive/tree/rel/release-4.2.1
+Status: downstream migration to the pac4j Java EE adapter
+
+Pass the servlet session store to pac4j and cast the generic credentials
+returned by the dedicated SAML and bearer extractors. Preserve the Hive
+relay state generator and group filter.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/service/src/java/org/apache/hive/service/auth/saml/HiveSaml2Client.java
++++ b/service/src/java/org/apache/hive/service/auth/saml/HiveSaml2Client.java
+@@ -32,7 +32,8 @@
+ import org.apache.hadoop.hive.conf.HiveConf;
+ import org.apache.hadoop.hive.conf.HiveConf.ConfVars;
+ import org.opensaml.saml.common.xml.SAMLConstants;
+-import org.pac4j.core.context.JEEContext;
++import org.pac4j.jee.context.JEEContext;
++import org.pac4j.jee.context.session.JEESessionStore;
+ import org.pac4j.core.exception.http.RedirectionAction;
+ import org.pac4j.core.exception.http.WithLocationAction;
+ import org.pac4j.saml.client.SAML2Client;
+@@ -150,7 +151,7 @@
+     int responsePort = HiveSamlUtils.validateSamlResponsePort(request);
+     LOG.debug("Request has response port set as {}", responsePort);
+     Optional<RedirectionAction> redirect = getRedirectionAction(
+-        new JEEContext(request, response));
++        new JEEContext(request, response), new JEESessionStore());
+     if (!redirect.isPresent()) {
+       throw new HttpSamlAuthenticationException("Could not get the redirect response");
+     }
+@@ -183,7 +184,8 @@
+       SAML2CredentialsExtractor credentialsExtractor = new SAML2CredentialsExtractor(
+           this);
+       credentials = credentialsExtractor
+-          .extract(new JEEContext(request, response));
++          .extract(new JEEContext(request, response), new JEESessionStore())
++          .map(SAML2Credentials.class::cast);
+     } catch (Exception ex) {
+       throw new HttpSamlAuthenticationException("Could not validate the SAML response",
+           ex);
+--- a/service/src/java/org/apache/hive/service/auth/saml/HiveSamlRelayStateStore.java
++++ b/service/src/java/org/apache/hive/service/auth/saml/HiveSamlRelayStateStore.java
+@@ -28,6 +28,7 @@
+ import javax.servlet.http.HttpServletRequest;
+ import javax.servlet.http.HttpServletResponse;
+ import org.pac4j.core.context.WebContext;
++import org.pac4j.core.context.session.SessionStore;
+ import org.pac4j.core.util.generator.ValueGenerator;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -67,7 +68,7 @@
+    * in the SAML authentication request redirect URL.
+    */
+   @Override
+-  public String generateValue(WebContext webContext) {
++  public String generateValue(WebContext webContext, SessionStore sessionStore) {
+     Optional<String> portNumber = webContext
+         .getRequestHeader(HiveSamlUtils.SSO_TOKEN_RESPONSE_PORT);
+     if (!portNumber.isPresent()) {
+--- a/service/src/java/org/apache/hive/service/cli/thrift/ThriftHttpServlet.java
++++ b/service/src/java/org/apache/hive/service/cli/thrift/ThriftHttpServlet.java
+@@ -81,7 +81,8 @@
+ import org.ietf.jgss.GSSManager;
+ import org.ietf.jgss.GSSName;
+ import org.ietf.jgss.Oid;
+-import org.pac4j.core.context.JEEContext;
++import org.pac4j.jee.context.JEEContext;
++import org.pac4j.jee.context.session.JEESessionStore;
+ import org.pac4j.core.credentials.TokenCredentials;
+ import org.pac4j.core.credentials.extractor.BearerAuthExtractor;
+ import org.slf4j.Logger;
+@@ -401,9 +402,10 @@
+   private String extractBearerToken(HttpServletRequest request,
+       HttpServletResponse response) {
+     BearerAuthExtractor extractor = new BearerAuthExtractor();
+-    Optional<TokenCredentials> tokenCredentials = extractor.extract(new JEEContext(
+-        request, response));
+-    return tokenCredentials.map(TokenCredentials::getToken).orElse(null);
++    return extractor.extract(new JEEContext(request, response), new JEESessionStore())
++        .map(TokenCredentials.class::cast)
++        .map(TokenCredentials::getToken)
++        .orElse(null);
+   }
+
+   /**
+--- a/standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/ServletSecurity.java
++++ b/standalone-metastore/metastore-server/src/main/java/org/apache/hadoop/hive/metastore/ServletSecurity.java
+@@ -33,7 +33,8 @@
+ import org.apache.hadoop.security.SecurityUtil;
+ import org.apache.hadoop.security.UserGroupInformation;
+ import org.eclipse.jetty.util.ssl.SslContextFactory;
+-import org.pac4j.core.context.JEEContext;
++import org.pac4j.jee.context.JEEContext;
++import org.pac4j.jee.context.session.JEESessionStore;
+ import org.pac4j.core.credentials.TokenCredentials;
+ import org.pac4j.core.credentials.extractor.BearerAuthExtractor;
+ import org.slf4j.Logger;
+@@ -306,9 +307,10 @@
+   private String extractBearerToken(HttpServletRequest request,
+                                     HttpServletResponse response) {
+     BearerAuthExtractor extractor = new BearerAuthExtractor();
+-    Optional<TokenCredentials> tokenCredentials = extractor.extract(new JEEContext(
+-        request, response));
+-    return tokenCredentials.map(TokenCredentials::getToken).orElse(null);
++    return extractor.extract(new JEEContext(request, response), new JEESessionStore())
++        .map(TokenCredentials.class::cast)
++        .map(TokenCredentials::getToken)
++        .orElse(null);
+   }
+
+   /**
