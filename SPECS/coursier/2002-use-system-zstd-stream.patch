@@ -1,0 +1,67 @@
+From de6878b08c56a1892950fbf881c54609ceaaaada Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 02:52:23 +0800
+Subject: [PATCH] Read Zstandard archives using the system zstd-jni library
+
+Upstream: https://github.com/coursier/coursier/tree/v2.1.27/modules/archive-cache
+Status: downstream adaptation for system libraries
+
+Commons Compress and Plexus Archiver bootstrap the toolchain that builds
+zstd-jni. Decode with zstd-jni in Coursier and pass the bounded tar to
+the usual Plexus extractor with its entry and link checks intact.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/modules/archive-cache/src/main/scala/coursier/cache/UnArchiver.scala
++++ b/modules/archive-cache/src/main/scala/coursier/cache/UnArchiver.scala
+@@ -5,14 +5,13 @@
+ import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+ import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
+ import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
+-import org.apache.commons.compress.compressors.zstandard.ZstdCompressorInputStream
++import com.github.luben.zstd.ZstdInputStream
+ import org.apache.commons.io.input.{BoundedInputStream, CountingInputStream}
+ import org.codehaus.plexus.archiver.{AbstractUnArchiver, ArchiverException}
+ import org.codehaus.plexus.archiver.tar.{
+   TarBZip2UnArchiver,
+   TarGZipUnArchiver,
+   TarXZUnArchiver,
+-  TarZstdUnArchiver,
+   TarUnArchiver
+ }
+ import org.codehaus.plexus.archiver.zip.ZipUnArchiver
+@@ -242,12 +241,20 @@
+               }
+             }
+           case ArchiveType.Tzst =>
+-            Right {
+-              new TarZstdUnArchiver with CheckSymbolicLinks with LimitExtraction
+-                with MaskPermissions {
+-                def checker = linkChecker
+-                def limits  = limits0
++            // Plexus in the bootstrap toolchain reads plain tar but has no Zstd codec.
++            Left { () =>
++              val tmp = Files.createTempFile("coursier-", ".tar")
++              try {
++                Using.resource(Files.newInputStream(archive.toPath)) { raw =>
++                  Using.resource(new ZstdInputStream(raw)) { decoded =>
++                    Using.resource(Files.newOutputStream(tmp)) { out =>
++                      limits0.limit(decoded).transferTo(out)
++                    }
++                  }
++                }
++                extract(ArchiveType.Tar, tmp.toFile, destDir, overwrite)
+               }
++              finally Files.deleteIfExists(tmp)
+             }
+         }
+
+@@ -308,7 +315,7 @@
+         case ArchiveType.Tgz  => new GZIPInputStream(is)
+         case ArchiveType.Tbz2 => new BZip2CompressorInputStream(is, true)
+         case ArchiveType.Txz  => new XZCompressorInputStream(is)
+-        case ArchiveType.Tzst => new ZstdCompressorInputStream(is)
++        case ArchiveType.Tzst => new ZstdInputStream(is)
+       }
+
+     // Reads the tar stream of archive, and writes it to os as it goes

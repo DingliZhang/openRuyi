@@ -1,0 +1,132 @@
+From db06463c36ac2ebfa6ecda9fc087dc6422f87cdb Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 02:46:59 +0800
+Subject: [PATCH] Use the JVM implementations for directories and terminal access on Linux
+
+Upstream: https://github.com/coursier/coursier/tree/v2.1.27/modules
+Status: downstream adaptation for system libraries
+
+Use the directories-jvm API and the POSIX terminal path. Keep the
+PowerShell fallback for Windows environment updates.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/modules/cache/jvm/src/main/scala/coursier/cache/internal/Terminal.scala
++++ b/modules/cache/jvm/src/main/scala/coursier/cache/internal/Terminal.scala
+@@ -66,24 +66,8 @@
+     else
+       None
+
+-  private def fromJLine(): Option[(Int, Int)] =
+-    if (Properties.isWin)
+-      Some {
+-        if (coursier.paths.Util.useJni()) {
+-          val size = coursier.jniutils.WindowsAnsiTerminal.terminalSize()
+-          (size.getWidth, size.getHeight)
+-        }
+-        else {
+-          val size = io.github.alexarchambault.nativeterm.NativeTerminal.getSize()
+-          (size.getWidth, size.getHeight)
+-        }
+-      }
+-    else
+-      None
+-
+   def consoleDims(): (Int, Int) =
+     consoleDimsFromTty()
+-      .orElse(fromJLine())
+       .getOrElse {
+         // throw instead?
+         (80, 25)
+--- a/modules/env/src/main/scala/coursier/env/WindowsEnvVarUpdater.scala
++++ b/modules/env/src/main/scala/coursier/env/WindowsEnvVarUpdater.scala
+@@ -19,19 +19,10 @@
+   useJni: Option[Boolean] = None
+ ) extends EnvVarUpdater {
+
+-  private lazy val useJni0 = useJni.getOrElse {
+-    // FIXME Should be coursier.paths.Util.useJni(), but it's not available from here.
+-    !System.getProperty("coursier.jni", "").equalsIgnoreCase("false")
+-  }
+-
+-  // https://stackoverflow.com/questions/9546324/adding-directory-to-path-environment-variable-in-windows/29109007#29109007
+-  // https://docs.microsoft.com/fr-fr/dotnet/api/system.environment.getenvironmentvariable?view=netframework-4.8#System_Environment_GetEnvironmentVariable_System_String_System_EnvironmentVariableTarget_
+-  // https://docs.microsoft.com/fr-fr/dotnet/api/system.environment.setenvironmentvariable?view=netframework-4.8#System_Environment_SetEnvironmentVariable_System_String_System_String_System_EnvironmentVariableTarget_
++  private val useJni0 = false
+
+   private def getEnvironmentVariable(name: String): Option[String] =
+-    if (useJni0)
+-      Option(coursier.jniutils.WindowsEnvironmentVariables.get(name))
+-    else {
++    {
+       val output = powershellRunner
+         .runScript(WindowsEnvVarUpdater.getEnvVarScript(name))
+         .stripSuffix(System.lineSeparator())
+@@ -42,16 +33,10 @@
+     }
+
+   private def setEnvironmentVariable(name: String, value: String): Unit =
+-    if (useJni0)
+-      coursier.jniutils.WindowsEnvironmentVariables.set(name, value)
+-    else
+-      powershellRunner.runScript(WindowsEnvVarUpdater.setEnvVarScript(name, value))
++    powershellRunner.runScript(WindowsEnvVarUpdater.setEnvVarScript(name, value))
+
+   private def clearEnvironmentVariable(name: String): Unit =
+-    if (useJni0)
+-      coursier.jniutils.WindowsEnvironmentVariables.delete(name)
+-    else
+-      powershellRunner.runScript(WindowsEnvVarUpdater.clearEnvVarScript(name))
++    powershellRunner.runScript(WindowsEnvVarUpdater.clearEnvVarScript(name))
+
+   private def setPathLike(name: String, formerEntries: Seq[String], newEntries: Seq[String])
+     : Boolean =
+--- a/modules/paths/src/main/java/coursier/paths/CoursierPaths.java
++++ b/modules/paths/src/main/java/coursier/paths/CoursierPaths.java
+@@ -6,11 +6,8 @@
+ import java.nio.file.Path;
+ import java.nio.file.Paths;
+ import java.util.Arrays;
+-import java.util.function.Supplier;
+
+ import dev.dirs.ProjectDirectories;
+-import dev.dirs.impl.Windows;
+-import dev.dirs.jni.WindowsJni;
+
+ /**
+  * Computes Coursier's directories according to the standard
+@@ -164,21 +161,7 @@
+     }
+
+     public static ProjectDirectories directoriesInstance(String name) {
+-        Supplier<Windows> windows;
+-
+-        if (Boolean.getBoolean("coursier.windows.disable-ffm")) {
+-            if (coursier.paths.Util.useJni())
+-                windows = () -> new dev.dirs.jni.WindowsJni();
+-            else
+-                windows = () -> new dev.dirs.impl.WindowsPowerShell();
+-        }
+-        else {
+-            if (coursier.paths.Util.useJni())
+-                windows = WindowsJni.getJdkAwareSupplier();
+-            else
+-                windows = Windows.getDefaultSupplier();
+-        }
+-        return ProjectDirectories.from(null, null, name, windows);
++        return ProjectDirectories.from(null, null, name);
+     }
+
+     private static ProjectDirectories coursierDirectories() throws IOException {
+--- a/modules/paths/src/main/java/coursier/paths/Util.java
++++ b/modules/paths/src/main/java/coursier/paths/Util.java
+@@ -205,7 +205,8 @@
+         // and fallback on PowerShell scripts.
+         try {
+             beforeJni.run();
+-            coursier.jniutils.WindowsEnvironmentVariables.get("PATH");
++            Class.forName("coursier.jniutils.WindowsEnvironmentVariables")
++                    .getMethod("get", String.class).invoke(null, "PATH");
+             useJni0 = true;
+         } catch (Throwable t) {
+             if (System.getProperty("coursier.jni.check.throw", "").equalsIgnoreCase("true"))
