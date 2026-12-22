@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 Name:           ee4j-project
 Version:        2.0.6
 Release:        %autorelease
@@ -27,9 +29,13 @@ Source9:        https://raw.githubusercontent.com/eclipse-ee4j/ee4j/1.0.9/parent
 #!RemoteAsset:  sha256:0d0c7b6e54a35eaf6c246e107eb1a8c7ac8ff0a0b84c489b07a357713adf674b
 Source8:        https://raw.githubusercontent.com/eclipse-ee4j/ee4j/1.0.8/parent/pom.xml#/ee4j-1.0.8.pom
 BuildArch:      noarch
-BuildSystem:    maven
 
+# Jakarta JSON feeds the JavaParser dependency of the compiler plugin.
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
+%endif
 
 %description
 Shared project metadata and Maven build settings for Eclipse EE4J
@@ -49,6 +55,9 @@ projects including Jakarta Messaging and XML Binding.
 %mvn_artifact -Dtype=pom %{SOURCE5}
 %mvn_artifact -Dtype=pom %{SOURCE6}
 %mvn_artifact -Dtype=pom parent/pom.xml
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %doc README.md
