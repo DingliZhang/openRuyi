@@ -16,6 +16,7 @@ VCS:            git:https://github.com/apache/thrift.git
 Source0:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{version}#/thrift-v%{version}.tar.gz
 # Backport the upstream Java UUID type ID and network byte order fixes.
 Patch0:         0001-THRIFT-5653-java-uuid-tag.patch
+# Encode Java UUID values in the byte order required by the Thrift protocol.
 Patch1:         0002-THRIFT-5925-java-uuid-data.patch
 BuildSystem:    maven
 BuildOption(build):  -j
