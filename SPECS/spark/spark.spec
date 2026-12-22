@@ -24,21 +24,6 @@ Source0:        https://archive.apache.org/dist/spark/spark-%{version}/spark-%{v
 Source1:        spark-launcher.sh
 BuildSystem:    maven
 
-# Compile Spark SQL's Hive integration against Hive 4.2.
-# https://github.com/apache/spark/pull/52099
-# https://github.com/apache/spark/pull/56337
-# https://github.com/apache/spark/pull/56390
-Patch2001:      2001-spark-hive4.patch
-# Use Hive 4.2 APIs in Spark SQL CLI and Thrift Server.
-# https://github.com/apache/spark/pull/52099
-Patch2002:      2002-spark-thriftserver-hive4.patch
-# Relocate the Linux Netty libraries present in the YARN shuffle JAR.
-Patch2003:      2003-spark-yarn-native.patch
-# Kafka 4 removed the millisecond poll overload.
-Patch2004:      2004-spark-kafka4-poll.patch
-# Keep ASM frame analysis bounded for the two largest SQL matches.
-Patch2005:      2005-split-spark-sql-pattern-matches.patch
-
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
@@ -277,6 +262,22 @@ Requires:       mvn(org.eclipse.jetty:jetty-security)
 Requires:       mvn(org.eclipse.jetty:jetty-server)
 Requires:       mvn(org.eclipse.jetty:jetty-servlet)
 Requires:       mvn(org.eclipse.jetty:jetty-util)
+
+%patchlist
+# Compile Spark SQL's Hive integration against Hive 4.2.
+# https://github.com/apache/spark/pull/52099
+# https://github.com/apache/spark/pull/56337
+# https://github.com/apache/spark/pull/56390
+2001-spark-hive4.patch
+# Use Hive 4.2 APIs in Spark SQL CLI and Thrift Server.
+# https://github.com/apache/spark/pull/52099
+2002-spark-thriftserver-hive4.patch
+# Relocate the Linux Netty libraries present in the YARN shuffle JAR.
+2003-spark-yarn-native.patch
+# Kafka 4 removed the millisecond poll overload.
+2004-spark-kafka4-poll.patch
+# Keep ASM frame analysis bounded for the two largest SQL matches.
+2005-split-spark-sql-pattern-matches.patch
 
 %description
 Apache Spark provides distributed SQL, streaming, machine learning and
