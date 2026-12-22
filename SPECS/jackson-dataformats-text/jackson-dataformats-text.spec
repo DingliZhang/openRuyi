@@ -16,9 +16,6 @@ Source0:        https://codeload.github.com/FasterXML/%{name}/tar.gz/refs/tags/%
 BuildArch:      noarch
 BuildSystem:    maven
 
-# Provide scanner state in the TOML skeleton for JFlex 1.7.
-Patch2000:      2000-adapt-toml-skeleton-to-system-jflex.patch
-
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
@@ -42,7 +39,7 @@ Jackson parsers, generators and data binding modules for CSV, Java
 properties, TOML and YAML documents.
 
 %prep
-%autosetup -p1 -n %{name}-%{name}-%{version}
+%autosetup -n %{name}-%{name}-%{version}
 %pom_remove_plugin -r :cyclonedx-maven-plugin
 %pom_remove_plugin -r :gradle-module-metadata-maven-plugin
 %pom_remove_plugin -r :moditect-maven-plugin
