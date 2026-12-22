@@ -17,14 +17,12 @@ BuildArch:      noarch
 BuildSystem:    maven
 
 BuildOption(build):  -j
+BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(junit:junit)
-BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
-BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-interpolation)
 BuildRequires:  unzip
@@ -38,7 +36,8 @@ and dependency properties.
 # The release parent wires in its publication plugins.
 %pom_remove_parent
 %pom_xpath_inject pom:project '<groupId>org.apache.maven.shared</groupId>'
-%pom_change_dep :maven-plugin-testing-harness org.apache.maven.plugin-testing:maven-plugin-testing-harness:3.3.0:test
+# The plugin test harness depends on the bundle plugin through Bnd.
+%pom_remove_dep :maven-plugin-testing-harness
 install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
 install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
 install -Dpm 0644 DEPENDENCIES src/main/resources/META-INF/DEPENDENCIES
