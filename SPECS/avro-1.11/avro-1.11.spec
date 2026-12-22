@@ -34,7 +34,6 @@ BuildRequires:  mvn(org.apache.commons:commons-compress)
 BuildRequires:  mvn(org.apache.commons:commons-text)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-harness)
-BuildRequires:  mvn(org.apache.maven.plugin-testing:maven-plugin-testing-tools)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
 BuildRequires:  mvn(org.apache.maven.shared:file-management)
@@ -77,8 +76,12 @@ rm -f .mvn/extensions.xml
 %pom_remove_plugin :spotless-maven-plugin lang/java
 %pom_remove_plugin :cyclonedx-maven-plugin lang/java
 
+# Plugin tests use AbstractMojoTestCase and MavenProjectStub from the
+# harness. Maven Plugin Testing 3.5 no longer ships the unused tools module.
+%pom_remove_dep org.apache.maven.plugin-testing:maven-plugin-testing-tools lang/java/maven-plugin
+
 # Hadoop needs this compiler before it can provide hadoop-client.
-# Hive and Spark use the MapReduce, RPC and tools modules built by avro12.
+# Hive and Spark use the MapReduce, RPC and tools modules built by avro.
 %pom_disable_module perf lang/java
 %pom_disable_module archetypes lang/java
 for module in ipc ipc-jetty ipc-netty tools mapred protobuf thrift grpc; do
