@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           maven-mapping
+Version:        3.0.0
+Release:        %autorelease
+Summary:        Maven artifact file-name mapping library
+License:        Apache-2.0
+URL:            https://maven.apache.org/shared/maven-mapping/
+VCS:            git:https://github.com/apache/maven-mapping.git
+#!RemoteAsset:  sha256:853af6b2e388dedc064ef5091c890812d4cf894e37d088b1c0666a6f62467fd5
+Source0:        https://archive.apache.org/dist/maven/shared/%{name}-%{version}-source-release.zip
+BuildArch:      noarch
+BuildSystem:    maven
+
+BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=8
+BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
+
+BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.maven:maven-core)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-interpolation)
+BuildRequires:  unzip
+
+%description
+Apache Maven Mapping interpolates artifact file names from Maven project
+and dependency properties.
+
+%prep
+%autosetup
+# The release parent wires in its publication plugins.
+%pom_remove_parent
+%pom_xpath_inject pom:project '<groupId>org.apache.maven.shared</groupId>'
+# The plugin test harness depends on the bundle plugin through Bnd.
+%pom_remove_dep :maven-plugin-testing-harness
+install -Dpm 0644 LICENSE src/main/resources/META-INF/LICENSE
+install -Dpm 0644 NOTICE src/main/resources/META-INF/NOTICE
+install -Dpm 0644 DEPENDENCIES src/main/resources/META-INF/DEPENDENCIES
+
+%files -f .mfiles
+%license LICENSE NOTICE
+
+%changelog
+%autochangelog
