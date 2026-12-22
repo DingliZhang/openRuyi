@@ -43,6 +43,9 @@ cp -a maven-replacer-plugin/tags/replacer-%{version}/trunk/. .
 %pom_remove_plugin :dashboard-maven-plugin
 %pom_remove_plugin :maven-pmd-plugin
 %pom_remove_plugin :maven-release-plugin
+# The upstream artifact ID is simply "replacer".
+%pom_xpath_inject "pom:plugin[pom:artifactId='maven-plugin-plugin']" \
+    '<configuration><goalPrefix>replacer</goalPrefix></configuration>'
 
 %pom_change_dep org.mockito:mockito-all org.mockito:mockito-core:4.11.0:test
 %pom_change_dep org.hamcrest:hamcrest-all org.hamcrest:hamcrest:3.0:test
