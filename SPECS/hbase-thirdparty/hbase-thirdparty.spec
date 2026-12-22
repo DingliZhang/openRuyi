@@ -96,7 +96,9 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-xml:12)
 %patchlist
 # Remove unused class initialization wrappers for JDK 25.
 2003-drop-unused-unsafe-initialization-methods.patch
+# Rebase the HBase ByteInput integration on Protobuf 37.
 2004-rebase-byte-input-on-protobuf-37.patch
+# Decode packed primitive fields from HBase ByteInput.
 2005-decode-packed-fields-from-byte-input.patch
 
 %description
