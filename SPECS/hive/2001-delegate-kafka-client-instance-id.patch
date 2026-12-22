@@ -1,0 +1,91 @@
+From 9d959635458018c57dc2c0ad2af5ba804d7271b4 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 20:06:10 +0800
+Subject: [PATCH] Adapt the Hive producer to Kafka 4.4
+
+Upstream: https://github.com/apache/hive/tree/rel/release-4.2.1/kafka-handler
+Status: Downstream compatibility with the packaged Kafka client.
+
+Forward instance ID and subscription metric calls. Keep the string group
+overload used by KafkaStorageHandler and construct the metadata required
+by Kafka. Respect the configured blocking time when flushing partitions.
+
+When resuming a transaction, reset the current partition map and install
+a fresh producer ID and epoch instead of mutating the shared NONE instance.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/kafka-handler/src/java/org/apache/hadoop/hive/kafka/HiveKafkaProducer.java
++++ b/kafka-handler/src/java/org/apache/hadoop/hive/kafka/HiveKafkaProducer.java
+@@ -32,7 +32,10 @@
+ import org.apache.kafka.common.MetricName;
+ import org.apache.kafka.common.PartitionInfo;
+ import org.apache.kafka.common.TopicPartition;
++import org.apache.kafka.common.Uuid;
+ import org.apache.kafka.common.errors.ProducerFencedException;
++import org.apache.kafka.common.metrics.KafkaMetric;
++import org.apache.kafka.common.utils.internals.ProducerIdAndEpoch;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+
+@@ -83,9 +86,10 @@
+     kafkaProducer.abortTransaction();
+   }
+
+-  @Override public void sendOffsetsToTransaction(Map<TopicPartition, OffsetAndMetadata> offsets, String consumerGroupId)
++  // KafkaStorageHandler also calls this overload for the dry run.
++  public void sendOffsetsToTransaction(Map<TopicPartition, OffsetAndMetadata> offsets, String consumerGroupId)
+       throws ProducerFencedException {
+-    kafkaProducer.sendOffsetsToTransaction(offsets, consumerGroupId);
++    kafkaProducer.sendOffsetsToTransaction(offsets, new ConsumerGroupMetadata(consumerGroupId));
+   }
+
+   @Override public void sendOffsetsToTransaction(Map<TopicPartition, OffsetAndMetadata> offsets, ConsumerGroupMetadata groupMetadata)
+@@ -107,6 +111,18 @@
+
+   @Override public Map<MetricName, ? extends Metric> metrics() {
+     return kafkaProducer.metrics();
++  }
++
++  @Override public void registerMetricForSubscription(KafkaMetric metric) {
++    kafkaProducer.registerMetricForSubscription(metric);
++  }
++
++  @Override public void unregisterMetricFromSubscription(KafkaMetric metric) {
++    kafkaProducer.unregisterMetricFromSubscription(metric);
++  }
++
++  @Override public Uuid clientInstanceId(Duration timeout) {
++    return kafkaProducer.clientInstanceId(timeout);
+   }
+
+   @Override public void close() {
+@@ -138,14 +154,13 @@
+
+     Object transactionManager = getValue(kafkaProducer, "transactionManager");
+
+-    Object topicPartitionBookkeeper = getValue(transactionManager, "topicPartitionBookkeeper");
++    Object txnPartitionMap = getValue(transactionManager, "txnPartitionMap");
+     invoke(transactionManager,
+         "transitionTo",
+         getEnum("org.apache.kafka.clients.producer.internals.TransactionManager$State.INITIALIZING"));
+-    invoke(topicPartitionBookkeeper, "reset");
+-    Object producerIdAndEpoch = getValue(transactionManager, "producerIdAndEpoch");
+-    setValue(producerIdAndEpoch, "producerId", producerId);
+-    setValue(producerIdAndEpoch, "epoch", epoch);
++    invoke(txnPartitionMap, "reset");
++    // Kafka initializes new producers with the shared ProducerIdAndEpoch.NONE.
++    invoke(transactionManager, "setProducerIdAndEpoch", new ProducerIdAndEpoch(producerId, epoch));
+
+     invoke(transactionManager,
+         "transitionTo",
+@@ -184,7 +199,8 @@
+     TransactionalRequestResult result = enqueueNewPartitions();
+     Object sender = getValue(kafkaProducer, "sender");
+     invoke(sender, "wakeup");
+-    result.await();
++    result.await((long) getValue(kafkaProducer, "maxBlockTimeMs"),
++        java.util.concurrent.TimeUnit.MILLISECONDS, "flushing new partitions");
+   }
+
+   private synchronized TransactionalRequestResult enqueueNewPartitions() {
