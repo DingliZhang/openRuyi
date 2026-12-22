@@ -1,0 +1,77 @@
+From 9d73d5cb5eea90af467232b14304b1c6a7748930 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 04:02:07 +0800
+Subject: [PATCH] Support both legacy and current TestNG configuration APIs
+
+Upstream: https://github.com/apache/maven-surefire/tree/surefire-3.5.6/surefire-providers/surefire-testng
+Status: downstream compatibility with the packaged TestNG
+
+Use reflection for setters specific to historical TestNG releases.
+Resolve the reporter class at either of its supported locations.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/AbstractDirectConfigurator.java
++++ b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/AbstractDirectConfigurator.java
+@@ -29,6 +29,8 @@
+ import org.testng.TestNG;
+ import org.testng.xml.XmlSuite;
+
++import static org.apache.maven.surefire.api.util.ReflectionUtils.invokeSetter;
++
+ /**
+  * Configurator that relies on reflection to set parameters in TestNG.
+  */
+@@ -56,7 +58,7 @@
+         testng.setUseDefaultListeners(false);
+         configureInstance(testng, options);
+         // TODO: we should have the Profile so that we can decide if this is needed or not
+-        testng.setListenerClasses(loadListenerClasses(listeners));
++        invokeSetter(testng, "setListenerClasses", List.class, loadListenerClasses(listeners));
+     }
+
+     @Override
+--- a/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/TestNGMapConfigurator.java
++++ b/surefire-providers/surefire-testng/src/main/java/org/apache/maven/surefire/testng/conf/TestNGMapConfigurator.java
+@@ -29,16 +29,14 @@
+
+ import static org.apache.maven.surefire.api.booter.ProviderParameterNames.PARALLEL_PROP;
+ import static org.apache.maven.surefire.api.booter.ProviderParameterNames.THREADCOUNT_PROP;
++import static org.apache.maven.surefire.api.util.ReflectionUtils.invokeSetter;
++import static org.apache.maven.surefire.api.util.ReflectionUtils.tryLoadClass;
+ import static org.apache.maven.surefire.testng.conf.AbstractDirectConfigurator.loadListenerClasses;
+
+ /**
+  * TestNG configurator for 5.3+ versions. TestNG exposes a {@link org.testng.TestNG#configure(java.util.Map)} method.
+- * All supported TestNG options are passed in String format, except
+- * {@link org.testng.TestNGCommandLineArgs#LISTENER_COMMAND_OPT} which is {@link java.util.List List&gt;Class&lt;},
+- * {@link org.testng.TestNGCommandLineArgs#JUNIT_DEF_OPT} which is a {@link Boolean},
+- * {@link org.testng.TestNGCommandLineArgs#SKIP_FAILED_INVOCATION_COUNT_OPT} which is a {@link Boolean},
+- * {@link org.testng.TestNGCommandLineArgs#OBJECT_FACTORY_COMMAND_OPT} which is a {@link Class},
+- * {@link org.testng.TestNGCommandLineArgs#REPORTERS_LIST} which is a {@link java.util.List List&gt;ReporterConfig&lt;}.
++ * Most options are strings. Listener classes, boolean options, object factory classes
++ * and reporter configurations are converted to the types expected by TestNG.
+  * <br>
+  * Test classes and/or suite files are not passed along as options parameters, but configured separately.
+  *
+@@ -71,7 +69,7 @@
+     protected void configureParallel(XmlSuite suite, Map<String, String> options) throws TestSetFailedException {
+         String parallel = options.get(PARALLEL_PROP);
+         if (parallel != null) {
+-            suite.setParallel(parallel);
++            invokeSetter(suite, "setParallel", String.class, parallel);
+         }
+     }
+
+@@ -127,7 +125,10 @@
+     // ReporterConfig only became available in later versions of TestNG
+     protected Object convertReporterConfig(Object val) {
+         try {
+-            Class<?> reporterConfig = Class.forName("org.testng.ReporterConfig");
++            Class<?> reporterConfig = tryLoadClass(TestNG.class.getClassLoader(), "org.testng.ReporterConfig");
++            if (reporterConfig == null) {
++                reporterConfig = Class.forName("org.testng.internal.ReporterConfig");
++            }
+             Method deserialize = reporterConfig.getMethod("deserialize", String.class);
+             Object rc = deserialize.invoke(null, val);
+             ArrayList<Object> reportersList = new ArrayList<>();
