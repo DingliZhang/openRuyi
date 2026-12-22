@@ -65,6 +65,14 @@ Java bindings and a native Linux library for Zstandard compression.
 %autosetup -n zstd-jni-%{upstream_version} -N
 cp -p %{SOURCE1} pom.xml
 %autopatch -p1
+
+%ifarch riscv64
+# On RISC-V the FFM stream calls can fail with "Parameter is out of bound"
+# after JIT compilation, with both heap and direct buffers. Keep the upstream
+# JNI implementation and module descriptor until both stream paths pass.
+%pom_xpath_remove "pom:execution[pom:id='compile-ffm']"
+%endif
+
 sed -i "s/@ZSTD_JNI_VERSION@/$(cat version)/" src/main/java/com/github/luben/zstd/util/ZstdVersion.java
 cp -p src/main/native/LICENSE LICENSE-Zstandard
 %mvn_alias com.github.luben:zstd-jni:jar::%{upstream_version} com.github.luben:zstd-jni:jar:linux_%{java_arch}:%{upstream_version}
