@@ -32,14 +32,6 @@ Source2:        https://maven.aliyun.com/repository/central/org/xmlresolver/xmlr
 Source3:        https://codeload.github.com/relaxng/jing-trang/tar.gz/refs/tags/V20241231#/jing-trang-V20241231.tar.gz
 #!RemoteAsset:  sha256:2c9ff507ec9ec8b7864d3e0cdb6d60eb5d48bd7aa772153b0594063b744bc00d
 Source4:        https://raw.githubusercontent.com/Saxonica/Saxon-HE/%{saxon_commit}/13/source/saxon13-1source.zip
-# https://codeberg.org/XmlResolver/xmlresolver/commit/88ef4313a278f9772297de48b11485c02e95fcc8
-Patch0:         0001-support-http-redirects.patch
-# https://codeberg.org/XmlResolver/xmlresolver/commit/7a7f3f69c2e1c9fed9b0dabc756d9e9ddf677cc3
-Patch1:         0002-update-catalog-handling.patch
-# https://codeberg.org/XmlResolver/xmlresolver/commit/d715f479d65e67b8d27ebc00e27a96fc039c8797
-Patch2:         0003-escape-utf8.patch
-# https://codeberg.org/XmlResolver/xmlresolver/commit/199f3bc80054635f1867cbbe5c6894c397d9e392
-Patch3:         0004-filter-allowed-resources.patch
 BuildArch:      noarch
 
 BuildRequires:  java-devel
@@ -53,6 +45,16 @@ BuildRequires:  mvn(jline:jline)
 BuildRequires:  mvn(net.sf.saxon:Saxon-HE)
 BuildRequires:  mvn(org.relaxng:jing)
 %endif
+
+%patchlist
+# https://codeberg.org/XmlResolver/xmlresolver/commit/88ef4313a278f9772297de48b11485c02e95fcc8
+0001-support-http-redirects.patch
+# https://codeberg.org/XmlResolver/xmlresolver/commit/7a7f3f69c2e1c9fed9b0dabc756d9e9ddf677cc3
+0002-update-catalog-handling.patch
+# https://codeberg.org/XmlResolver/xmlresolver/commit/d715f479d65e67b8d27ebc00e27a96fc039c8797
+0003-escape-utf8.patch
+# https://codeberg.org/XmlResolver/xmlresolver/commit/199f3bc80054635f1867cbbe5c6894c397d9e392
+0004-filter-allowed-resources.patch
 
 %description
 XML Resolver resolves external entities and URIs using OASIS XML catalogs.
