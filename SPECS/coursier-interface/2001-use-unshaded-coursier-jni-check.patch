@@ -1,0 +1,32 @@
+From 5c523f735f73f486bce26c7610ada3c511afd5db Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 02:57:14 +0800
+Subject: [PATCH] Use the Coursier JVM provider without the relocated JNI setup
+
+Upstream: https://github.com/coursier/coursier/tree/interface-v1.0.31/modules/interface
+Status: downstream adaptation for system libraries
+
+Only the shaded archive supplies the relocated Windows JNI wrapper.
+Use the normal Coursier configuration when loading separately packaged JARs.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/modules/interface/src/main/scala/coursier/internal/api/ApiHelper.scala
++++ b/modules/interface/src/main/scala/coursier/internal/api/ApiHelper.scala
+@@ -28,14 +28,10 @@
+ import scala.jdk.CollectionConverters._
+
+ object ApiHelper {
+
+-  // Once shaded, the native methods of the default jni-utils NativeApi implementation can't be
+-  // bound, so the interface uses its own one, ApiInternalNativeApi (whose package isn't relocated,
+-  // and whose sources come from jni-utils, see the jni-utils-sources module in build.mill). All
+-  // the interface code calling jni-utils goes through this object, and checks
+-  // coursier.paths.Util.useJni() beforehand, which caches its result.
+-  coursier.paths.Util.useJni(() => coursierapi.internal.jniutils.ApiInternalNativeApi.setup())
++  // The distribution uses unrelocated Coursier classes and its JVM provider.
++  coursier.paths.Util.useJni()
+
+   private[this] final case class ApiRepo(repo: Repository) extends coursierapi.Repository
+
+   def defaultRepositories(): Array[coursierapi.Repository] =
