@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 Name:           checker-qual
 Version:        4.5.0
 Release:        %autorelease
@@ -16,15 +18,14 @@ Source0:        https://codeload.github.com/typetools/checker-framework/tar.gz/r
 #!RemoteAsset:  sha256:1be9b79c4ea5ce9fd606ec8b9678077b8b8157b8f4c7d4305d16052a6410b382
 Source1:        https://maven.aliyun.com/repository/central/org/checkerframework/%{name}/%{version}/%{name}-%{version}.pom
 BuildArch:      noarch
-BuildSystem:    maven
-BuildOption(build):  -j
-BuildOption(build):  -f
-BuildOption(build):  --
-BuildOption(build):  -Dmaven.compiler.release=8
-BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
+# The compiler plugin needs JavaParser before Maven can build itself.
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+%endif
 
 %description
 This package contains the annotations and supporting classes used by
@@ -74,6 +75,12 @@ mv src/main/java/module-info.java src/main/moduleInfo/
       <manifestFile>${project.build.outputDirectory}/META-INF/MANIFEST.MF</manifestFile>
     </archive>
   </configuration>'
+
+%build
+%mvn_build -j -f -- -Dmaven.compiler.release=8 -Dproject.build.sourceEncoding=UTF-8
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %license LICENSE.txt
