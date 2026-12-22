@@ -30,6 +30,7 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-remote-resources-plugin)
 BuildRequires:  mvn(org.apache.maven.shared:maven-verifier)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:)
+BuildRequires:  mvn(org.apache.maven:maven-settings-builder)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-archiver)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.junit.jupiter:junit-jupiter-api)
@@ -42,6 +43,9 @@ licenses, notices, and release archives.
 
 %prep
 %autosetup
+
+# Maven Verifier 2 expects the caller to supply the Maven settings builder.
+%pom_add_dep org.apache.maven:maven-settings-builder:any:test source-release
 
 # Preserve the older group ID used by ASF parent POMs and Maven projects.
 %mvn_alias :apache-jar-resource-bundle org.apache:
