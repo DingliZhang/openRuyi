@@ -1,0 +1,40 @@
+From e1a08e3ec61708ed6ea7abdc9c4f36e424da4722 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 23:19:55 +0800
+Subject: [PATCH] Preserve the system JNI and linker settings for Zstandard
+
+Upstream: https://github.com/luben/zstd-jni/blob/v1.6.0-2/CMakeLists.txt
+Status: Downstream Linux packaging change.
+
+Use the system JDK and pthreads. Keep the RPM linker flags and apply
+the export map used by the upstream Linux build without requiring LLD.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,9 +1,10 @@
+-cmake_minimum_required(VERSION 3.5)
++cmake_minimum_required(VERSION 3.24)
+ include(CheckCCompilerFlag)
+ project(zstd-jni C ASM)
+ file(STRINGS "version" NATIVE_VERSION)
+ message("Compiling version ${NATIVE_VERSION}")
+-find_package(JNI)
++find_package(JNI REQUIRED COMPONENTS JVM)
++find_package(Threads REQUIRED)
+ include_directories("src/main/native" "src/main/native/common" "src/main/native/compress" "src/main/native/decompress" "src/main/native/dictBuilder")
+ if (JNI_FOUND)
+     include_directories(${JNI_INCLUDE_DIRS})
+@@ -12,9 +13,10 @@
+ file(GLOB_RECURSE ASM_SOURCES RELATIVE ${CMAKE_SOURCE_DIR} "src/*.S")
+ set(SOURCES ${C_SOURCES} ${ASM_SOURCES})
+ add_library(zstd-jni-${NATIVE_VERSION} SHARED ${SOURCES})
++target_link_libraries(zstd-jni-${NATIVE_VERSION} PRIVATE Threads::Threads)
+ add_definitions("-DZSTD_MULTITHREAD=1")
+ CHECK_C_COMPILER_FLAG(-Oz COMPILER_SUPPORTS_OZ)
+ if(COMPILER_SUPPORTS_OZ)
+     add_definitions("-Oz")
+ endif()
+-set (CMAKE_SHARED_LINKER_FLAGS "-fuse-ld=lld -Wl,-z,max-page-size=16384,-z,common-page-size=16384,-z,relro,-z,now")
++set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384,-z,common-page-size=16384 -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libzstd-jni.so.map -Wl,-Bsymbolic")
