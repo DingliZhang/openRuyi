@@ -31,7 +31,8 @@ Patch2000:      2000-use-system-gtest-for-runtime-tests.patch
 # source root. Remove the CMake rule and let RPM install the license.
 Patch2001:      2001-use-rpm-license-installation.patch
 
-BuildOption(conf):  -S runtime/Cpp
+BuildOption(conf):  -S
+BuildOption(conf):  runtime/Cpp
 BuildOption(conf):  -DANTLR4_INSTALL=ON
 BuildOption(conf):  -DANTLR_BUILD_CPP_TESTS=%{?with_tests:ON}%{!?with_tests:OFF}
 BuildOption(conf):  -DANTLR_BUILD_SHARED=ON
