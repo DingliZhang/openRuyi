@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           invokebinder
+Version:        1.16
+Release:        %autorelease
+Summary:        Java method handle composition library
+License:        Apache-2.0
+URL:            https://github.com/headius/invokebinder
+VCS:            git:https://github.com/headius/invokebinder.git
+#!RemoteAsset:  sha256:bb26fe796d457ed8f4c2531618483a78f208a4c952f14a2ca7c35a7482d9181a
+Source0:        https://codeload.github.com/headius/invokebinder/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
+BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j
+BuildOption(build):  -f
+
+BuildRequires:  java-devel
+BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
+
+%description
+InvokeBinder provides a fluent API for composing and adapting Java
+method handles. It supports argument conversion, filtering and binding.
+
+%prep
+%autosetup -n %{name}-%{name}-%{version}
+%pom_remove_plugin :maven-javadoc-plugin
+%pom_remove_plugin :central-publishing-maven-plugin
+%pom_remove_dep junit:junit
+
+
+%files -f .mfiles
+%doc README.markdown
+%license LICENSE
+
+%changelog
+%autochangelog
