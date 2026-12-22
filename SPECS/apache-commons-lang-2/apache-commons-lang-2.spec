@@ -5,6 +5,8 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 
+%global ecj_version 3.35
+
 Name:           apache-commons-lang-2
 Version:        2.6
 Release:        %autorelease
@@ -24,18 +26,15 @@ Patch2000:      2000-handle-modern-JDK-dates-and-class-loaders.patch
 # Reflection tests inspect private fields in java.lang.
 BuildOption(build):  -j
 BuildOption(build):  --
-BuildOption(build):  -Dmaven.compile.source=1.4
-BuildOption(build):  -Dmaven.compile.target=1.4
-BuildOption(build):  -Dcommons.compiler.fork=true
-BuildOption(build):  -Dcommons.compiler.javac=%{_bindir}/ecj-3.35
 BuildOption(build):  -DargLine=--add-opens=java.base/java.lang=ALL-UNNAMED
 
-BuildRequires:  ecj-3.35
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.commons:commons-parent:pom:17)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-antrun-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit3)
+BuildRequires:  mvn(org.eclipse.jdt:ecj:%{ecj_version})
 BuildRequires:  unzip
 BuildRequires:  util-linux
 
@@ -53,13 +52,51 @@ for part in api/*8*/*; do
     cp -a "$part"/. api8/
 done
 find api8 -name '*.sig' -exec rename .sig .class {} +
-%pom_add_plugin org.apache.maven.plugins:maven-compiler-plugin . \
-    '<configuration><compilerArgs><arg>-bootclasspath</arg><arg>${project.basedir}/api8</arg><arg>-nowarn</arg></compilerArgs></configuration>'
+# Use ECJ's Ant adapter for the original enum package. The forked javac
+# backend requires a javac version string, which ECJ does not report.
+%pom_add_plugin :maven-compiler-plugin . '
+  <executions>
+    <execution><id>default-compile</id><phase>none</phase></execution>
+    <execution><id>default-testCompile</id><phase>none</phase></execution>
+  </executions>'
+%pom_add_plugin :maven-antrun-plugin . '
+  <dependencies>
+    <dependency>
+      <groupId>org.eclipse.jdt</groupId>
+      <artifactId>ecj</artifactId>
+      <version>%{ecj_version}</version>
+    </dependency>
+  </dependencies>
+  <executions>
+    <execution><id>javadoc.resources</id><phase>none</phase></execution>
+    <execution>
+      <id>compile-with-ecj</id>
+      <phase>compile</phase>
+      <goals><goal>run</goal></goals>
+      <configuration><target>
+        <mkdir dir="target/classes"/>
+        <javac compiler="org.eclipse.jdt.core.JDTCompilerAdapter" source="1.4" target="1.4"
+               srcdir="src/main/java" destdir="target/classes" bootclasspath="api8"
+               classpathref="maven.compile.classpath" includeantruntime="false"
+               encoding="UTF-8" debug="true" nowarn="true"/>
+      </target></configuration>
+    </execution>
+    <execution>
+      <id>compile-tests-with-ecj</id>
+      <phase>test-compile</phase>
+      <goals><goal>run</goal></goals>
+      <configuration><target>
+        <mkdir dir="target/test-classes"/>
+        <javac compiler="org.eclipse.jdt.core.JDTCompilerAdapter" source="1.4" target="1.4"
+               srcdir="src/test/java" destdir="target/test-classes" bootclasspath="api8"
+               classpathref="maven.test.classpath" includeantruntime="false"
+               encoding="UTF-8" debug="true" nowarn="true"/>
+      </target></configuration>
+    </execution>
+  </executions>'
 # Install the distribution license resources without the publishing goals.
-%pom_add_plugin org.apache.maven.plugins:maven-remote-resources-plugin . \
+%pom_add_plugin :maven-remote-resources-plugin . \
     '<executions><execution><id>default</id><phase>none</phase></execution></executions>'
-%pom_add_plugin org.apache.maven.plugins:maven-antrun-plugin . \
-    '<executions><execution><id>javadoc.resources</id><phase>none</phase></execution></executions>'
 install -Dpm 0644 LICENSE.txt src/main/resources/META-INF/LICENSE.txt
 install -Dpm 0644 NOTICE.txt src/main/resources/META-INF/NOTICE.txt
 
