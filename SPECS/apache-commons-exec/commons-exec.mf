@@ -1,0 +1,15 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Apache Commons Exec
+Bundle-SymbolicName: org.apache.commons.commons-exec
+Bundle-Version: @VERSION@
+Bundle-Vendor: The Apache Software Foundation
+Bundle-DocURL: https://commons.apache.org/proper/commons-exec/
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
+Export-Package: org.apache.commons.exec;version="@VERSION@",
+ org.apache.commons.exec.environment;version="@VERSION@",
+ org.apache.commons.exec.launcher;version="@VERSION@",
+ org.apache.commons.exec.util;version="@VERSION@"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: The Apache Software Foundation
