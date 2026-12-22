@@ -36,6 +36,7 @@ BuildSystem:    maven
 
 # Use the JVM implementations for directories and terminal access on Linux.
 Patch2001:      2001-use-jvm-on-linux.patch
+# Read Zstandard archives using the system zstd-jni library.
 Patch2002:      2002-use-system-zstd-stream.patch
 
 BuildOption(build):  -j
