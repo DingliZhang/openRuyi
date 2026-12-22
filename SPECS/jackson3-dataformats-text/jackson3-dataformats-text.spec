@@ -20,9 +20,6 @@ BuildOption(build):  -f
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=17
 
-# Provide scanner state in the TOML skeleton for the packaged JFlex.
-Patch2000:      2000-adapt-toml-skeleton-to-system-jflex.patch
-
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
@@ -40,7 +37,7 @@ This package provides Jackson 3 parsers and generators for CSV,
 Java properties, TOML and YAML. The YAML module uses SnakeYAML Engine.
 
 %prep
-%autosetup -n jackson-dataformats-text-jackson-dataformats-text-%{version} -p1
+%autosetup -n jackson-dataformats-text-jackson-dataformats-text-%{version}
 cp -p toml/LICENSE LICENSE.toml
 # The distribution build does not publish SBOMs or Gradle metadata.
 %pom_remove_plugin -r :cyclonedx-maven-plugin
