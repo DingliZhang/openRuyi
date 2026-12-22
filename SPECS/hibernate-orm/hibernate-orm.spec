@@ -41,7 +41,9 @@ Source11:       https://maven.aliyun.com/repository/central/org/hibernate/orm/hi
 Source12:       https://maven.aliyun.com/repository/central/org/hibernate/orm/hibernate-vector/%{version}/hibernate-vector-%{version}.pom
 #!RemoteAsset:  sha256:40837e44677f5b8c0820b2c8b1581bd4b451bcec5f56b4a6e22dfc246e414c9b
 Source13:       https://maven.aliyun.com/repository/central/org/hibernate/orm/hibernate-graalvm/%{version}/hibernate-graalvm-%{version}.pom
+# Load the Oracle JDBC and OSON integrations at runtime.
 Patch2001:      2001-load-optional-oracle-jdbc-extensions.patch
+# Detect Oracle sparse vector support at runtime.
 Patch2002:      2002-load-optional-oracle-vector-api.patch
 BuildArch:      noarch
 BuildSystem:    maven
