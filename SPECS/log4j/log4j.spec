@@ -13,6 +13,7 @@ URL:            https://logging.apache.org/log4j/2.x/
 VCS:            git:https://github.com/apache/logging-log4j2.git
 #!RemoteAsset:  sha256:e6ed2443b84159f4e49d2ea5951e23e6d3057de2f923b69371b7b5c08875d541
 Source0:        https://codeload.github.com/apache/logging-log4j2/tar.gz/refs/tags/rel/%{version}#/logging-log4j2-rel-%{version}.tar.gz
+# Use the system Disruptor 4 handlers for async loggers and logger configs.
 Patch0:         2000-use-disruptor-4-handlers.patch
 BuildArch:      noarch
 BuildSystem:    maven
