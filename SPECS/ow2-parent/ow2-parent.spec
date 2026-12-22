@@ -36,6 +36,8 @@ install -pm 0644 %{SOURCE0} pom.xml
 install -pm 0644 %{SOURCE1} LICENSE
 # The release build pins a single Maven distribution in the enforcer rules.
 %pom_remove_plugin :maven-enforcer-plugin
+# The validate phase checks for newer plugin versions on remote repositories.
+%pom_remove_plugin :versions-maven-plugin
 
 %build
 %mvn_artifact -Dtype=pom pom.xml
