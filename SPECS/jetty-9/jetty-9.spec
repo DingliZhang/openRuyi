@@ -15,6 +15,7 @@ VCS:            git:https://github.com/jetty/jetty.project.git
 Source0:        https://codeload.github.com/jetty/jetty.project/tar.gz/refs/tags/jetty-%{version}#/jetty.project-jetty-%{version}.tar.gz
 #!RemoteAsset:  sha256:2ff71bb69655c15257b64a8f60fafa03afdcddc63c427e5cc9bad6f013ae0728
 Source1:        https://codeload.github.com/jetty/jetty.toolchain/tar.gz/refs/tags/jetty-artifact-remote-resources-1.2#/jetty.toolchain-jetty-artifact-remote-resources-1.2.tar.gz
+# Handle explicitly typed WebSocket 1.1 message handlers.
 Patch2000:      2000-support-typed-websocket-message-handlers.patch
 BuildArch:      noarch
 BuildSystem:    maven
