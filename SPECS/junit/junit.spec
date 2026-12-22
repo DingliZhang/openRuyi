@@ -59,6 +59,9 @@ BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
+%if %{with bootstrap}
+BuildOption(build):  -Dmaven.repo.local=$PWD/bootstrap-repo
+%endif
 BuildOption(build):  -Dmaven.compiler.release=17
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 BuildRequires:  java-devel
@@ -68,7 +71,6 @@ BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apiguardian:apiguardian-api)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-reflect)
 BuildRequires:  mvn(org.jetbrains.kotlin:kotlin-stdlib)
-BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm)
 BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(org.junit:junit-bom:pom:%{version})
 BuildRequires:  mvn(org.opentest4j:opentest4j)
@@ -77,6 +79,7 @@ BuildRequires:  mvn(org.yaml:snakeyaml)
 BuildRequires:  unzip
 %else
 BuildRequires:  /usr/bin/kotlinc
+BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm)
 %endif
 
 %description
@@ -87,6 +90,15 @@ and launches tests, and JUnit Vintage executes existing JUnit 4 suites.
 %autosetup -n junit-framework-r%{version}
 %if %{with bootstrap}
 unzip -q %{SOURCE19} 'kotlinc/lib/*'
+# Coroutines needs JUnit to build. Use the compiler's own copy solely
+# for the optional Kotlin entry points in junit-platform-commons.
+coroutines=kotlinc/lib/kotlinx-coroutines-core-jvm.jar
+coroutines_version=$(unzip -p "$coroutines" META-INF/kotlinx_coroutines_core.version)
+test -n "$coroutines_version"
+install -Dpm 0644 "$coroutines" \
+    "bootstrap-repo/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/$coroutines_version/kotlinx-coroutines-core-jvm-$coroutines_version.jar"
+%else
+coroutines_version=any
 %endif
 install -pm 0644 %{SOURCE15} pom.xml
 
@@ -135,7 +147,7 @@ sed -i '/^module .*{/a\    requires de.siegmar.fastcsv;' junit-jupiter-params/sr
 # The Kotlin integration is loaded only when the target application uses it.
 %pom_add_dep org.jetbrains.kotlin:kotlin-stdlib:any:provided junit-platform-commons
 %pom_add_dep org.jetbrains.kotlin:kotlin-reflect:any:provided junit-platform-commons
-%pom_add_dep org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:any:provided junit-platform-commons
+%pom_add_dep org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:${coroutines_version}:provided junit-platform-commons
 %mvn_package :junit-reactor __noinstall
 
 %build -a
