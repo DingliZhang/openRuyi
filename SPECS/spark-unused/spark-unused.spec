@@ -9,6 +9,7 @@ Release:        %autorelease
 Summary:        Maven dependency marker used by Apache Spark
 License:        Apache-2.0
 URL:            https://spark.apache.org/
+VCS:            git:https://github.com/apache/spark.git
 #!RemoteAsset:  sha256:4f0bcc57995c466e871e9ff03940188f2a66aa5ed36076d66e81886635c79824
 Source0:        https://maven.aliyun.com/repository/central/org/spark-project/spark/unused/%{version}/unused-%{version}.pom
 # Unmodified source from org.spark-project.spark:unused:jar:sources:1.0.0
