@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 Name:           spec-version-maven-plugin
 Version:        2.2
 Release:        %autorelease
@@ -14,18 +16,18 @@ VCS:            git:https://github.com/eclipse-ee4j/glassfish-spec-version-maven
 #!RemoteAsset:  sha256:53c9a72d4e4e792d72dc39195783094eb92e9558d550958ffc68f9a91bcd0430
 Source0:        https://codeload.github.com/eclipse-ee4j/glassfish-spec-version-maven-plugin/tar.gz/refs/tags/%{version}#/glassfish-spec-version-maven-plugin-%{version}.tar.gz
 BuildArch:      noarch
-BuildSystem:    maven
-BuildOption(build):  -j
-BuildOption(build):  -f
-BuildOption(build):  --
-BuildOption(build):  -DskipSBOM
 
 BuildRequires:  java-devel
+# Jakarta JSON feeds the JavaParser dependency of the compiler plugin.
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
+%endif
 BuildRequires:  mvn(org.eclipse.ee4j:project:pom:1.0.9)
 
 %description
@@ -38,8 +40,18 @@ Java and Jakarta API modules and validates the resulting manifest entries.
 %pom_remove_plugin :glassfish-copyright-maven-plugin
 %pom_remove_plugin :build-helper-maven-plugin
 %pom_remove_plugin :maven-invoker-plugin
+%if %{with bootstrap}
+# The enforcer plugin is itself built with the system Maven toolchain.
+%pom_remove_plugin :maven-enforcer-plugin
+%endif
 
 chmod a-x LICENSE.md NOTICE.md
+
+%build
+%mvn_build -j -f -- -DskipSBOM
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %doc README.md
