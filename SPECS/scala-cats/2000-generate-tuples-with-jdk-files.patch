@@ -1,0 +1,66 @@
+From 01bac257e4ccee48513bb4e1d665837ff1514751 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 22:10:00 +0800
+Subject: [PATCH] Generate Cats tuple sources without loading sbt
+
+Upstream: https://github.com/typelevel/cats/tree/v2.13.0
+Status: Refresh the openRuyi patch for the new generator layout.
+
+Use java.nio.file for paths and output while keeping the upstream tuple generators.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/project/AlgebraBoilerplate.scala
++++ b/project/AlgebraBoilerplate.scala
+@@ -1,4 +1,4 @@
+-import sbt._
++import java.nio.file.{Files, Path => File}
+
+ /**
+  * Generate a range of boilerplate classes that would be tedious to write and maintain by hand.
+@@ -35,7 +35,8 @@
+    */
+   def gen(dir: File): Seq[File] = templates.map { template =>
+     val tgtFile = template.filename(dir)
+-    IO.write(tgtFile, template.body)
++    Files.createDirectories(tgtFile.getParent)
++    Files.writeString(tgtFile, template.body)
+     tgtFile
+   }
+
+@@ -78,7 +79,7 @@
+   object GenTupleInstances extends Template {
+     override def range: IndexedSeq[Int] = 1 to maxArity
+
+-    def filename(root: File): File = root / "algebra" / "instances" / "TupleAlgebra.scala"
++    def filename(root: File): File = root.resolve("algebra/instances/TupleAlgebra.scala")
+
+     def content(tv: TemplateVals): String = {
+       import tv._
+--- a/project/KernelBoiler.scala
++++ b/project/KernelBoiler.scala
+@@ -1,4 +1,4 @@
+-import sbt._
++import java.nio.file.{Files, Path => File}
+
+ /**
+  * Generate a range of boilerplate classes that would be tedious to write and maintain by hand.
+@@ -34,7 +34,8 @@
+   def gen(dir: File): Seq[File] =
+     templates.map { template =>
+       val tgtFile = template.filename(dir)
+-      IO.write(tgtFile, template.body)
++      Files.createDirectories(tgtFile.getParent)
++      Files.writeString(tgtFile, template.body)
+       tgtFile
+     }
+
+@@ -124,7 +125,7 @@
+   object GenTupleInstances extends Template {
+     override def range: IndexedSeq[Int] = 1 to maxArity
+
+-    def filename(root: File): File = root / "cats" / "kernel" / "instances" / "TupleInstances.scala"
++    def filename(root: File): File = root.resolve("cats/kernel/instances/TupleInstances.scala")
+
+     val preBody: String =
+       block"""
