@@ -46,6 +46,9 @@ source Javadoc tags, compiled class annotations, and existing XML descriptors.
 %prep
 %autosetup -n plexus-containers-plexus-containers-%{version} -p1
 cp -p %{SOURCE1} LICENSE
+# The artifact name does not follow Maven's plugin naming conventions.
+%pom_xpath_inject "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-plugin-plugin']" \
+    '<configuration><goalPrefix>%{name}</goalPrefix></configuration>' %{name}
 
 %files -f .mfiles
 %doc README.md ReleaseNotes.md
