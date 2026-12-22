@@ -70,6 +70,12 @@ cp -p %{SOURCE1} shared-config/pom.xml
 %pom_remove_plugin :fmt-maven-plugin
 %pom_remove_plugin -r :nexus-staging-maven-plugin
 
+# Match the annotation APIs used by Guava while keeping RequireUpperBoundDeps.
+error_prone_version=$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.errorprone:error_prone_annotations)')
+%pom_xpath_set "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:artifactId='error_prone_annotations']/pom:version" "$error_prone_version"
+j2objc_version=$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.j2objc:j2objc-annotations)')
+%pom_xpath_set "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:artifactId='j2objc-annotations']/pom:version" "$j2objc_version"
+
 # Use the platform BOM for the direct context dependency and for OpenCensus.
 %pom_xpath_remove "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:artifactId='grpc-context']"
 %pom_add_dep_mgmt io.grpc:grpc-bom:any:import . '<type>pom</type>'
