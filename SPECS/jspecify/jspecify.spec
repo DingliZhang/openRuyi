@@ -19,10 +19,6 @@ Source0:        https://codeload.github.com/jspecify/jspecify/tar.gz/refs/tags/v
 #!RemoteAsset:  sha256:55b38bf1a7b1d8ea518cf2f4f3ae9aaa236e61bbf0b6bd31ffb49753a059dd5e
 Source1:        https://maven.aliyun.com/repository/central/org/jspecify/jspecify/%{version}/jspecify-%{version}.pom
 BuildArch:      noarch
-BuildSystem:    maven
-BuildOption(build):  -j
-BuildOption(build):  --
-BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
 # Guava needs this package before the system Maven build is available.
 %if %{with bootstrap}
@@ -70,6 +66,12 @@ cp -p %{SOURCE1} pom.xml
     </manifestEntries>
   </archive>
 </configuration>'
+
+%build
+%mvn_build -j -- -Dproject.build.sourceEncoding=UTF-8
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %doc README.md
