@@ -18,10 +18,6 @@ VCS:            git:https://github.com/google/guava.git
 #!RemoteAsset:  sha256:051b81386baa644dab1a88555f74c301f271f8f496a5f6ff9530ca6bb7fe181f
 Source0:        https://codeload.github.com/google/guava/tar.gz/refs/tags/v%{version}#/guava-%{version}.tar.gz
 BuildArch:      noarch
-BuildSystem:    maven
-# Guava's full upstream test suite requires Truth, Jimfs, and Caliper.
-BuildOption(build):  -j
-BuildOption(build):  -f
 
 # Maven and XMvn use Guava at runtime. The bootstrap toolchain
 # supplies the bundle plugin and JUnit needed by the test library.
@@ -89,7 +85,7 @@ sed -i '/<arg>-Xplugin:ErrorProne /d' pom.xml
 %pom_remove_plugin :build-helper-maven-plugin guava
 %pom_xpath_remove "pom:execution[pom:id='gradle-module-metadata']" guava
 
-%build -p
+%build
 %mvn_compat_version :guava %{guava_version}-jre 33.4.8-jre
 %mvn_compat_version :guava-bom %{guava_version}-jre
 %mvn_compat_version :guava-parent %{guava_version}-jre
@@ -97,6 +93,10 @@ sed -i '/<arg>-Xplugin:ErrorProne /d' pom.xml
 %mvn_compat_version :failureaccess %{failureaccess_version}
 %mvn_package :failureaccess failureaccess
 %mvn_package :guava-testlib testlib
+%mvn_build -j -f
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %doc README.md
