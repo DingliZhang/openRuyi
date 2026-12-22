@@ -37,6 +37,7 @@ Source9:        https://maven.aliyun.com/repository/central/org/apache/beam/beam
 Source10:       https://maven.aliyun.com/repository/central/org/apache/beam/beam-sdks-java-harness/%{version}/beam-sdks-java-harness-%{version}.pom
 #!RemoteAsset:  sha256:07ca01cbec7ded1232704b9c1d80f86e726feb4833189d2ec467711033b8151b
 Source11:       https://maven.aliyun.com/repository/central/org/apache/beam/beam-runners-java-fn-execution/%{version}/beam-runners-java-fn-execution-%{version}.pom
+# Keep runtime classpath scanning with ClassGraph 6.
 Patch2000:      2000-beam-classgraph6.patch
 BuildSystem:    maven
 BuildOption(build):  -j
