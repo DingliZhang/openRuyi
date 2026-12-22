@@ -14,6 +14,7 @@ URL:            https://github.com/hyperic/sigar
 VCS:            git:https://github.com/hyperic/sigar.git
 #!RemoteAsset:  sha256:179b04c1eb7e10e50632e1f8c8d25c1bc4d35259f2976bc72686ecfa79a0052e
 Source0:        https://codeload.github.com/hyperic/sigar/tar.gz/refs/tags/sigar-%{version}#/sigar-%{version}.tar.gz
+# Handle RISC-V CPU descriptions in the Linux SIGAR backend.
 Patch2001:      2001-linux-cpuinfo-riscv.patch
 
 BuildRequires:  gcc
