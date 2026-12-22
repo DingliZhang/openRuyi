@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 Name:           sonatype-oss-parent
 Version:        9
 Release:        %autorelease
@@ -20,7 +22,12 @@ Source7:        https://codeload.github.com/sonatype/oss-parents/tar.gz/refs/tag
 BuildArch:      noarch
 BuildSystem:    maven
 
+# Guava needs this package before the system Maven build is available.
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
+%endif
 
 %description
 These parent POMs supply build and release settings inherited by Java
