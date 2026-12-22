@@ -106,7 +106,7 @@ done
   <executions><execution><id>rat-check</id><phase>none</phase></execution></executions>'
 %pom_remove_plugin :maven-source-plugin
 %pom_add_plugin :maven-source-plugin . '
-  <executions><execution><id>create-source-jar</id><phase>none</phase></execution></executions>'
+  <executions><execution><id>attach-sources</id><phase>none</phase></execution></executions>'
 # These attachments belong to the Apache source and binary distributions.
 %pom_add_plugin org.cyclonedx:cyclonedx-maven-plugin . '
   <executions><execution><id>build-sbom-cyclonedx</id><phase>none</phase></execution></executions>'
