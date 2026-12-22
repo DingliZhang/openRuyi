@@ -1,16 +1,21 @@
-From 0dabd633ed43d6d888953d6884716f4970b81b19 Mon Sep 17 00:00:00 2001
+From 52590ae12461679d63d9917e12be7f6e09a18c5e Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Tue, 15 Dec 2026 08:00:41 +0800
-Subject: [PATCH] Adapt BCEL tests to distribution libraries and module flags
+Date: Tue, 22 Dec 2026 10:16:07 +0800
+Subject: [PATCH] Adapt BCEL tests to distribution libraries and JUnit 6 modules
 
-Upstream: https://archive.apache.org/dist/commons/bcel/source/bcel-6.12.0-src.tar.gz
-Status: openRuyi test settings for the system Commons libraries and JDK.
+Upstream: https://archive.apache.org/dist/commons/bcel/source/bcel-6.14.1-src.tar.gz
+Status: Downstream tests for openRuyi module descriptors and class fixtures.
+
+Match the JUnit 6 module exports, qualified opens and static dependencies.
+JUnit 6 needs Java 17 or later, so the test for VarHandle signatures can
+run without the obsolete Java 8 range condition. Keep the distribution
+fixtures for legacy bytecode, optional Kotlin linkage and module flags.
 
 Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 ---
 --- a/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleAccessTest.java
 +++ b/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleAccessTest.java
-@@ -58,13 +58,16 @@
+@@ -56,13 +56,16 @@
                  @Override
                  public void visitModule(final Module obj) {
                      final String urlPath = url.getPath();
@@ -29,9 +34,42 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
                          assertEquals(1, usedClassNames.length);
                          assertEquals("org.junit.jupiter.api.extension.Extension", usedClassNames[0]);
                      } else if (urlPath.contains("junit-platform-launcher")) {
+@@ -338,15 +341,12 @@
+                         expected.add("org.junit.platform.engine");
+                         expected.add("org.junit.platform.launcher");
+                         expected.add("org.junit.platform.reporting");
+-                        expected.add("org.junit.platform.runner");
+                         expected.add("org.junit.platform.suite.api");
+                         switch (packageName) {
+                         case "org.junit.platform.commons.util":
+-                            expected.add("org.junit.platform.suite.commons");
+                             expected.add("org.junit.platform.suite.engine");
+                             expected.add("org.junit.platform.testkit");
+                             expected.add("org.junit.vintage.engine");
+-                            expected.add("org.junit.platform.jfr");
+                             assertEquals(expected, new TreeSet<>(Arrays.asList(toModuleNames)));
+                             break;
+                         case "org.junit.platform.commons.logging":
+@@ -374,7 +374,7 @@
+                         assertEquals(1, toModuleNames.length);
+                         assertEquals("org.junit.platform.commons", toModuleNames[0]);
+                     } else if (urlPath.contains("junit-jupiter-api")) {
+-                        assertEquals("org.junit.jupiter.api.condition", packageName);
++                        assertTrue(Arrays.asList("org.junit.jupiter.api.condition", "org.junit.jupiter.api.util").contains(packageName), packageName);
+                         assertEquals(1, toModuleNames.length);
+                         assertEquals("org.junit.platform.commons", toModuleNames[0]);
+                     }
+@@ -405,6 +405,7 @@
+                         final Map<String, Integer> expected = new HashMap<>();
+                         expected.put("java.base", 32768);
+                         expected.put("org.apiguardian.api", 64);
++                        expected.put("org.jspecify", 0x0060);
+                         expected.put("org.junit.jupiter.api", 0);
+                         expected.put("org.junit.platform.commons", 0);
+                         expected.put("org.junit.platform.engine", 0);
 --- a/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleToStringTest.java
 +++ b/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleToStringTest.java
-@@ -391,6 +391,10 @@
+@@ -391,6 +391,13 @@
              final boolean condition = Strings.CS.startsWithAny(s,
                      "jdk.",
                      "java.",
@@ -39,10 +77,13 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 +                    "org.objectweb.asm",
 +                    "org.tukaani.xz",
 +                    "com.github.spotbugs.annotations",
++                    "kotlin.stdlib",
++                    "kotlin.reflect",
++                    "kotlinx.coroutines.core",
                      "org.junit",
                      "org.apiguardian.api",
                      "org.opentest4j",
-@@ -516,7 +520,7 @@
+@@ -519,7 +526,7 @@
          "org.apache.bcel.Const",                                // contains attributes MethodParameters
          "java.io.StringBufferInputStream",                      // contains attributes Deprecated, StackMap
          "java.nio.file.Files",                                  // contains attributes ConstantValue, ExceptionTable, NestMembers
@@ -51,32 +92,6 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
          "javax.annotation.ManagedBean",                         // contains attribute AnnotationDefault
          "javax.management.remote.rmi.RMIConnectionImpl_Stub"})  // contains attribute Synthetic
      // @formatter:on
---- a/src/test/java/org/apache/bcel/generic/MethodGenTest.java
-+++ b/src/test/java/org/apache/bcel/generic/MethodGenTest.java
-@@ -83,7 +83,10 @@
-     }
-
-     private void testInvalidNullMethodBody(final String className) throws ClassNotFoundException {
--        final JavaClass jc = Repository.lookupClass(className);
-+        testInvalidNullMethodBody(Repository.lookupClass(className));
-+    }
-+
-+    private void testInvalidNullMethodBody(final JavaClass jc) {
-         final ClassGen classGen = new ClassGen(jc);
-         for (final Method method : jc.getMethods()) {
-             new MethodGen(method, jc.getClassName(), classGen.getConstantPool());
-@@ -96,8 +99,9 @@
-     }
-
-     @Test
--    void testInvalidNullMethodBody_MailDateFormat() {
--        assertThrows(IllegalStateException.class, () -> testInvalidNullMethodBody("javax.mail.internet.MailDateFormat"));
-+    void testInvalidNullMethodBody_JdkSignature() throws Exception {
-+        final JavaClass signature = new org.apache.bcel.classfile.ClassParser("src/test/resources/Exception.sig").parse();
-+        assertThrows(IllegalStateException.class, () -> testInvalidNullMethodBody(signature));
-     }
-
-     @Test
 --- a/src/test/java/org/apache/bcel/classfile/InvalidMethodSigantureTest.java
 +++ b/src/test/java/org/apache/bcel/classfile/InvalidMethodSigantureTest.java
 @@ -68,6 +68,8 @@
@@ -88,3 +103,48 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
              Class.forName(CLASS_NAME, false, cl);
          }
      }
+--- a/src/test/java/org/apache/bcel/generic/MethodGenTest.java
++++ b/src/test/java/org/apache/bcel/generic/MethodGenTest.java
+@@ -84,7 +84,10 @@
+     }
+
+     private void testInvalidNullMethodBody(final String className) throws ClassNotFoundException {
+-        final JavaClass jc = Repository.lookupClass(className);
++        testInvalidNullMethodBody(Repository.lookupClass(className));
++    }
++
++    private void testInvalidNullMethodBody(final JavaClass jc) {
+         final ClassGen classGen = new ClassGen(jc);
+         for (final Method method : jc.getMethods()) {
+             new MethodGen(method, jc.getClassName(), classGen.getConstantPool());
+@@ -97,8 +100,9 @@
+     }
+
+     @Test
+-    void testInvalidNullMethodBody_MailDateFormat() {
+-        assertThrows(IllegalStateException.class, () -> testInvalidNullMethodBody("javax.mail.internet.MailDateFormat"));
++    void testInvalidNullMethodBody_JdkSignature() throws Exception {
++        final JavaClass signature = new org.apache.bcel.classfile.ClassParser("src/test/resources/Exception.sig").parse();
++        assertThrows(IllegalStateException.class, () -> testInvalidNullMethodBody(signature));
+     }
+
+     @Test
+--- a/src/test/java/org/apache/bcel/verifier/VerifierInvokeTest.java
++++ b/src/test/java/org/apache/bcel/verifier/VerifierInvokeTest.java
+@@ -32,8 +32,6 @@
+ import org.apache.bcel.generic.ObjectType;
+ import org.apache.bcel.generic.Type;
+ import org.junit.jupiter.api.Test;
+-import org.junit.jupiter.api.condition.DisabledForJreRange;
+-import org.junit.jupiter.api.condition.JRE;
+
+ class VerifierInvokeTest extends AbstractVerifierTest {
+
+@@ -117,7 +115,6 @@
+     }
+
+     @Test
+-    @DisabledForJreRange(max = JRE.JAVA_8)
+     void testVarHandleSignatures() throws ClassNotFoundException {
+         assertInvokeVirtual("java.lang.invoke.VarHandle", "get", Type.INT, new Type[] { Type.OBJECT }, true);
+         assertInvokeVirtual("java.lang.invoke.VarHandle", "set", Type.VOID, new Type[] { Type.OBJECT, Type.INT }, true);
