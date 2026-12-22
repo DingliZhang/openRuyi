@@ -1,0 +1,51 @@
+From c1b8102db28db5bff0814b503f552cf66a1ca253 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 20:52:35 +0800
+Subject: [PATCH] Preserve Hive decimal precision and scale with Calcite 1.42
+
+Upstream: https://github.com/apache/hive
+Status: Downstream compatibility with Calcite 1.42
+
+Return the Hive limits for DECIMAL directly. Calcite now delegates
+its final getMaxNumeric methods to those type-specific methods, so
+calling back to them for DECIMAL would cause unbounded recursion.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/ql/src/java/org/apache/hadoop/hive/ql/optimizer/calcite/HiveTypeSystemImpl.java
++++ b/ql/src/java/org/apache/hadoop/hive/ql/optimizer/calcite/HiveTypeSystemImpl.java
+@@ -53,7 +53,7 @@
+   public int getMaxScale(SqlTypeName typeName) {
+     switch (typeName) {
+     case DECIMAL:
+-      return getMaxNumericScale();
++      return MAX_DECIMAL_SCALE;
+     case INTERVAL_YEAR:
+     case INTERVAL_MONTH:
+     case INTERVAL_YEAR_MONTH:
+@@ -126,7 +126,7 @@
+   public int getMaxPrecision(SqlTypeName typeName) {
+     switch (typeName) {
+     case DECIMAL:
+-      return getMaxNumericPrecision();
++      return MAX_DECIMAL_PRECISION;
+     case VARCHAR:
+     case CHAR:
+       return MAX_CHAR_PRECISION;
+@@ -158,16 +158,6 @@
+   }
+
+   @Override
+-  public int getMaxNumericScale() {
+-    return MAX_DECIMAL_SCALE;
+-  }
+-
+-  @Override
+-  public int getMaxNumericPrecision() {
+-    return MAX_DECIMAL_PRECISION;
+-  }
+-
+-  @Override
+   public boolean isSchemaCaseSensitive() {
+     return false;
+   }

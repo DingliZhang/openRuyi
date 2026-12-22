@@ -1,0 +1,23 @@
+From 62a01374a31bee4985e8dce1014a40a9ae473792 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 01:15:41 +0800
+Subject: [PATCH] Pass typed metastore keys to the Caffeine cache
+
+Upstream: https://github.com/apache/hive/tree/rel/release-4.2.1
+Status: Distribution compatibility with Caffeine 3
+
+CacheI.get accepts Object but Caffeine now requires the declared key type.
+Retain cache misses for unrelated keys and use getIfPresent for cache hits
+so that they are still reflected in access statistics.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/ql/src/java/org/apache/hadoop/hive/ql/metadata/client/MetaStoreClientCacheUtils.java
++++ b/ql/src/java/org/apache/hadoop/hive/ql/metadata/client/MetaStoreClientCacheUtils.java
+@@ -241,5 +241,5 @@
+     @Override
+     public Object get(Object k) {
+-      return c.getIfPresent(k);
++      return k instanceof CacheKey ? c.getIfPresent((CacheKey) k) : null;
+     }
+   }

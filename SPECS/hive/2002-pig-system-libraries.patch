@@ -1,0 +1,862 @@
+Build Pig against the system JLine, Guava, Hadoop, Hive and ORC APIs
+
+Status: downstream integration of the Hive-compatible Pig release
+Upstream: https://github.com/apache/pig/tree/release-0.16.0
+Backport: https://github.com/apache/pig/blob/release-0.18.0/src/org/apache/pig/tools/grunt/ConsoleReaderInputStream.java
+
+Retain the Hive UDFs and storage adapters, pass column types to ORC
+predicates and use JLine 2 for Grunt and the Pig script parser.
+
+--- a/pig-release-0.16.0/src/org/apache/pig/Main.java
++++ b/pig-release-0.16.0/src/org/apache/pig/Main.java
+@@ -45,9 +45,9 @@
+ import java.util.jar.JarFile;
+ import java.util.jar.Manifest;
+ 
+-import jline.ConsoleReader;
+-import jline.ConsoleReaderInputStream;
+-import jline.History;
++import jline.console.ConsoleReader;
++import org.apache.pig.tools.grunt.ConsoleReaderInputStream;
++import jline.console.history.FileHistory;
+ 
+ import org.antlr.runtime.RecognitionException;
+ import org.apache.commons.logging.Log;
+@@ -552,11 +552,11 @@
+                 // Interactive
+                 mode = ExecMode.SHELL;
+               //Reader is created by first loading "pig.load.default.statements" or .pigbootup file if available
+-                ConsoleReader reader = new ConsoleReader(Utils.getCompositeStream(System.in, properties), new OutputStreamWriter(System.out));
+-                reader.setDefaultPrompt("grunt> ");
++                ConsoleReader reader = new ConsoleReader(Utils.getCompositeStream(System.in, properties), System.out);
++                reader.setPrompt("grunt> ");
+                 final String HISTORYFILE = ".pig_history";
+                 String historyFile = System.getProperty("user.home") + File.separator  + HISTORYFILE;
+-                reader.setHistory(new History(new File(historyFile)));
++                reader.setHistory(new FileHistory(new File(historyFile)));
+                 ConsoleReaderInputStream inputStream = new ConsoleReaderInputStream(reader);
+                 grunt = new Grunt(new BufferedReader(new InputStreamReader(inputStream)), pigContext);
+                 grunt.setConsoleReader(reader);
+--- a/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/accumulo/AbstractAccumuloStorage.java
++++ b/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/accumulo/AbstractAccumuloStorage.java
+@@ -183,9 +183,9 @@
+         }
+ 
+         this.start = cli.getOptionValue(
+-                AccumuloStorageOptions.START_ROW_OPTION.getOpt(), null);
++                AccumuloStorageOptions.START_ROW_OPTION.getOpt());
+         this.end = cli.getOptionValue(
+-                AccumuloStorageOptions.END_ROW_OPTION.getOpt(), null);
++                AccumuloStorageOptions.END_ROW_OPTION.getOpt());
+ 
+         if (cli.hasOption(AccumuloStorageOptions.MAX_LATENCY_OPTION.getOpt())) {
+             this.maxLatency = opts.getInt(cli,
+--- a/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/accumulo/AccumuloBinaryConverter.java
++++ b/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/accumulo/AccumuloBinaryConverter.java
+@@ -83,7 +83,7 @@
+ 
+     @Override
+     public String bytesToCharArray(byte[] b) throws IOException {
+-        return new String(b, Constants.UTF8);
++        return new String(b, java.nio.charset.StandardCharsets.UTF_8);
+     }
+ 
+     /**
+@@ -91,7 +91,7 @@
+      */
+     @Override
+     public DateTime bytesToDateTime(byte[] b) throws IOException {
+-        String s = new String(b, Constants.UTF8);
++        String s = new String(b, java.nio.charset.StandardCharsets.UTF_8);
+         return DateTime.parse(s);
+     }
+ 
+@@ -202,7 +202,7 @@
+ 
+     @Override
+     public byte[] toBytes(DateTime dt) throws IOException {
+-        return dt.toString().getBytes(Constants.UTF8);
++        return dt.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+     }
+ 
+     @Override
+@@ -249,7 +249,7 @@
+ 
+     @Override
+     public byte[] toBytes(String s) throws IOException {
+-        return s.getBytes(Constants.UTF8);
++        return s.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+     }
+ 
+     /**
+--- a/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/executionengine/physicalLayer/util/MonitoredUDFExecutor.java
++++ b/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/executionengine/physicalLayer/util/MonitoredUDFExecutor.java
+@@ -34,8 +34,7 @@
+ import org.apache.pig.tools.pigstats.PigStatusReporter;
+ 
+ import com.google.common.base.Function;
+-import com.google.common.util.concurrent.CheckedFuture;
+-import com.google.common.util.concurrent.Futures;
++import java.util.concurrent.Future;
+ import com.google.common.util.concurrent.ListeningExecutorService;
+ import com.google.common.util.concurrent.MoreExecutors;
+ 
+@@ -152,25 +151,7 @@
+     }
+ 
+     public Object monitorExec(final Tuple input) throws IOException {
+-        CheckedFuture<Object, Exception> f =
+-            Futures.makeChecked(
+-                    // the Future whose exceptions we want to catch
+-                    exec.submit(new Callable<Object>() {
+-                        @Override
+-                        public Object call() throws Exception {
+-                            return closure.apply(input);
+-                        }
+-                    }),
+-                    // How to map those exceptions; we simply rethrow them.
+-                    // Theoretically we could do some handling of
+-                    // CancellationException, ExecutionException  and InterruptedException here
+-                    // and do something special for UDF IOExceptions as opposed to thread exceptions.
+-                    new Function<Exception, Exception>() {
+-                        @Override
+-                        public Exception apply(Exception e) {
+-                            return e;
+-                        }
+-                    });
++        Future<Object> f = exec.submit(() -> closure.apply(input));
+ 
+         Object result = defaultValue;
+ 
+--- a/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/hbase/HBaseStorage.java
++++ b/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/hbase/HBaseStorage.java
+@@ -1013,7 +1013,7 @@
+             }
+ 
+             if (!columnInfo.isColumnMap()) {
+-                put.add(columnInfo.getColumnFamily(), columnInfo.getColumnName(),
++                put.addColumn(columnInfo.getColumnFamily(), columnInfo.getColumnName(),
+                         ts, objToBytes(t.get(i), (fieldSchemas == null) ?
+                         DataType.findType(t.get(i)) : fieldSchemas[i].getType()));
+             } else {
+@@ -1026,7 +1026,7 @@
+                         }
+                         // TODO deal with the fact that maps can have types now. Currently we detect types at
+                         // runtime in the case of storing to a cf, which is suboptimal.
+-                        put.add(columnInfo.getColumnFamily(), Bytes.toBytes(colName.toString()), ts,
++                        put.addColumn(columnInfo.getColumnFamily(), Bytes.toBytes(colName.toString()), ts,
+                                 objToBytes(cfMap.get(colName), DataType.findType(cfMap.get(colName))));
+                     }
+                 }
+@@ -1056,7 +1056,7 @@
+         delete.setTimestamp(timestamp);
+ 
+         if(noWAL_) {
+-            delete.setWriteToWAL(false);
++            delete.setDurability(org.apache.hadoop.hbase.client.Durability.SKIP_WAL);
+         }
+ 
+         return delete;
+@@ -1075,7 +1075,7 @@
+         Put put = new Put(objToBytes(key, type));
+ 
+         if(noWAL_) {
+-            put.setWriteToWAL(false);
++            put.setDurability(org.apache.hadoop.hbase.client.Durability.SKIP_WAL);
+         }
+ 
+         return put;
+--- a/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/hbase/HBaseTableInputFormat.java
++++ b/pig-release-0.16.0/src/org/apache/pig/backend/hadoop/hbase/HBaseTableInputFormat.java
+@@ -101,7 +101,7 @@
+         return splits;
+     }
+ 
+-    private boolean skipRegion(CompareOp op, byte[] key, byte[] option ) {
++    private boolean skipRegion(CompareOp op, byte[] key, byte[] option) throws IOException {
+ 
+         if (key.length == 0 || option == null) 
+             return false;
+--- a/pig-release-0.16.0/src/org/apache/pig/builtin/AvroStorage.java
++++ b/pig-release-0.16.0/src/org/apache/pig/builtin/AvroStorage.java
+@@ -168,7 +168,7 @@
+             "Option to translate Pig schema names with double colons "
+             + "to names with double underscores (default is false)");
+         CommandLine configuredOptions = parser.parse(validOptions, optsArr);
+-        schemaNameSpace = configuredOptions.getOptionValue("namespace", null);
++        schemaNameSpace = configuredOptions.getOptionValue("namespace");
+         allowRecursive = configuredOptions.hasOption('r');
+         doubleColonsToDoubleUnderscores = configuredOptions.hasOption('d');
+ 
+--- a/pig-release-0.16.0/src/org/apache/pig/builtin/HiveUDAF.java
++++ b/pig-release-0.16.0/src/org/apache/pig/builtin/HiveUDAF.java
+@@ -106,7 +106,7 @@
+                 if (udaf instanceof GenericUDAFResolver2) {
+                     GenericUDAFParameterInfo paramInfo =
+                             new SimpleGenericUDAFParameterInfo(
+-                                    arguments, false, false);
++                                    arguments, false, false, false);
+                     evaluator = ((GenericUDAFResolver2)udaf).getEvaluator(paramInfo);
+                 } else {
+                     TypeInfo[] params = ((StructTypeInfo)inputTypeInfo)
+--- a/pig-release-0.16.0/src/org/apache/pig/builtin/OrcStorage.java
++++ b/pig-release-0.16.0/src/org/apache/pig/builtin/OrcStorage.java
+@@ -46,7 +46,10 @@
+ import org.apache.hadoop.hive.ql.io.orc.OrcSerde;
+ import org.apache.hadoop.hive.ql.io.orc.OrcStruct;
+ import org.apache.hadoop.hive.ql.io.orc.Reader;
+-import org.apache.hadoop.hive.ql.io.orc.OrcFile.Version;
++import org.apache.orc.OrcFile.Version;
++import org.apache.orc.OrcConf;
++import org.apache.hadoop.hive.ql.io.sarg.PredicateLeaf;
++import org.apache.hadoop.hive.serde2.typeinfo.PrimitiveTypeInfo;
+ import org.apache.hadoop.hive.ql.io.sarg.SearchArgument;
+ import org.apache.hadoop.hive.ql.io.sarg.SearchArgument.Builder;
+ import org.apache.hadoop.hive.ql.io.sarg.SearchArgumentFactory;
+@@ -206,27 +209,27 @@
+     public void setStoreLocation(String location, Job job) throws IOException {
+         if (!UDFContext.getUDFContext().isFrontend()) {
+             if (stripeSize!=null) {
+-                job.getConfiguration().setLong(HiveConf.ConfVars.HIVE_ORC_DEFAULT_STRIPE_SIZE.varname,
++                job.getConfiguration().setLong(OrcConf.STRIPE_SIZE.getAttribute(),
+                         stripeSize);
+             }
+             if (rowIndexStride!=null) {
+-                job.getConfiguration().setInt(HiveConf.ConfVars.HIVE_ORC_DEFAULT_ROW_INDEX_STRIDE.varname,
++                job.getConfiguration().setInt(OrcConf.ROW_INDEX_STRIDE.getAttribute(),
+                         rowIndexStride);
+             }
+             if (bufferSize!=null) {
+-                job.getConfiguration().setInt(HiveConf.ConfVars.HIVE_ORC_DEFAULT_BUFFER_SIZE.varname,
++                job.getConfiguration().setInt(OrcConf.BUFFER_SIZE.getAttribute(),
+                         bufferSize);
+             }
+             if (blockPadding!=null) {
+-                job.getConfiguration().setBoolean(HiveConf.ConfVars.HIVE_ORC_DEFAULT_BLOCK_PADDING.varname,
++                job.getConfiguration().setBoolean(OrcConf.BLOCK_PADDING.getAttribute(),
+                         blockPadding);
+             }
+             if (compress!=null) {
+-                job.getConfiguration().set(HiveConf.ConfVars.HIVE_ORC_DEFAULT_COMPRESS.varname,
++                job.getConfiguration().set(OrcConf.COMPRESS.getAttribute(),
+                         compress.toString());
+             }
+             if (version!=null) {
+-                job.getConfiguration().set(HiveConf.ConfVars.HIVE_ORC_WRITE_FORMAT.varname,
++                job.getConfiguration().set(OrcConf.WRITE_FORMAT.getAttribute(),
+                         version.getName());
+             }
+         }
+@@ -587,7 +590,7 @@
+             log.info("Pushdown predicate SearchArgument is:\n" + sArg);
+             Properties p = UDFContext.getUDFContext().getUDFProperties(this.getClass());
+             try {
+-                p.setProperty(signature + SearchArgsSuffix, sArg.toKryo());
++                p.setProperty(signature + SearchArgsSuffix, org.apache.hadoop.hive.ql.io.sarg.ConvertAstToSearchArg.sargToKryo(sArg));
+             } catch (Exception e) {
+                 throw new IOException("Cannot serialize SearchArgument: " + sArg);
+             }
+@@ -630,35 +633,35 @@
+                 builder.end();
+                 break;
+             case OP_EQ:
+-                builder.equals(getColumnName(lhs), getExpressionValue(rhs));
++                builder.equals(getColumnName(lhs), getColumnType(lhs), getExpressionValue(rhs));
+                 break;
+             case OP_NE:
+                 builder.startNot();
+-                builder.equals(getColumnName(lhs), getExpressionValue(rhs));
++                builder.equals(getColumnName(lhs), getColumnType(lhs), getExpressionValue(rhs));
+                 builder.end();
+                 break;
+             case OP_LT:
+-                builder.lessThan(getColumnName(lhs), getExpressionValue(rhs));
++                builder.lessThan(getColumnName(lhs), getColumnType(lhs), getExpressionValue(rhs));
+                 break;
+             case OP_LE:
+-                builder.lessThanEquals(getColumnName(lhs), getExpressionValue(rhs));
++                builder.lessThanEquals(getColumnName(lhs), getColumnType(lhs), getExpressionValue(rhs));
+                 break;
+             case OP_GT:
+                 builder.startNot();
+-                builder.lessThanEquals(getColumnName(lhs), getExpressionValue(rhs));
++                builder.lessThanEquals(getColumnName(lhs), getColumnType(lhs), getExpressionValue(rhs));
+                 builder.end();
+                 break;
+             case OP_GE:
+                 builder.startNot();
+-                builder.lessThan(getColumnName(lhs), getExpressionValue(rhs));
++                builder.lessThan(getColumnName(lhs), getColumnType(lhs), getExpressionValue(rhs));
+                 builder.end();
+                 break;
+             case OP_BETWEEN:
+                 BetweenExpression between = (BetweenExpression) rhs;
+-                builder.between(getColumnName(lhs), getSearchArgObjValue(between.getLower()),  getSearchArgObjValue(between.getUpper()));
++                builder.between(getColumnName(lhs), getColumnType(lhs), getSearchArgObjValue(between.getLower()),  getSearchArgObjValue(between.getUpper()));
+             case OP_IN:
+                 InExpression in = (InExpression) rhs;
+-                builder.in(getColumnName(lhs), getSearchArgObjValues(in.getValues()).toArray());
++                builder.in(getColumnName(lhs), getColumnType(lhs), getSearchArgObjValues(in.getValues()).toArray());
+             default:
+                 throw new RuntimeException("Unsupported binary expression type: " + expr.getOpType() + " in " + expr);
+             }
+@@ -666,7 +669,7 @@
+             Expression unaryExpr = ((UnaryExpression) expr).getExpression();
+             switch (expr.getOpType()) {
+             case OP_NULL:
+-                builder.isNull(getColumnName(unaryExpr));
++                builder.isNull(getColumnName(unaryExpr), getColumnType(unaryExpr));
+                 break;
+             case OP_NOT:
+                 builder.startNot();
+@@ -680,6 +683,38 @@
+         } else {
+             throw new RuntimeException("Unsupported expression type: " + expr.getOpType() + " in " + expr);
+         }
++    }
++
++    private PredicateLeaf.Type getColumnType(Expression expr) {
++        String name = getColumnName(expr);
++        TypeInfo field = ((StructTypeInfo)typeInfo).getStructFieldTypeInfo(name);
++        if (field instanceof PrimitiveTypeInfo) {
++            switch (((PrimitiveTypeInfo)field).getPrimitiveCategory()) {
++            case BYTE:
++            case SHORT:
++            case INT:
++            case LONG:
++                return PredicateLeaf.Type.LONG;
++            case DOUBLE:
++            case FLOAT:
++                return PredicateLeaf.Type.FLOAT;
++            case CHAR:
++            case VARCHAR:
++            case STRING:
++                return PredicateLeaf.Type.STRING;
++            case TIMESTAMP:
++                return PredicateLeaf.Type.TIMESTAMP;
++            case DATE:
++                return PredicateLeaf.Type.DATE;
++            case DECIMAL:
++                return PredicateLeaf.Type.DECIMAL;
++            case BOOLEAN:
++                return PredicateLeaf.Type.BOOLEAN;
++            default:
++                break;
++            }
++        }
++        throw new IllegalArgumentException("Unsupported ORC predicate column " + name + ": " + field);
+     }
+ 
+     private String getColumnName(Expression expr) {
+@@ -703,9 +738,6 @@
+     }
+ 
+     private List<Object> getSearchArgObjValues(List<Object> values) {
+-        if (!(values.get(0) instanceof BigInteger || values.get(0) instanceof BigDecimal || values.get(0) instanceof DateTime)) {
+-            return values;
+-        }
+         List<Object> newValues = new ArrayList<Object>(values.size());
+         for (Object value : values) {
+             newValues.add(getSearchArgObjValue(value));
+@@ -714,10 +746,13 @@
+     }
+ 
+     private Object getSearchArgObjValue(Object value) {
+-        if (value instanceof BigInteger) {
+-            return new BigDecimal((BigInteger)value);
+-        } else if (value instanceof BigDecimal) {
+-            return value;
++        if (value instanceof Integer || value instanceof Short || value instanceof Byte) {
++            return ((Number)value).longValue();
++        } else if (value instanceof Float) {
++            return ((Float)value).doubleValue();
++        } else if (value instanceof BigInteger || value instanceof BigDecimal) {
++            return new org.apache.hadoop.hive.serde2.io.HiveDecimalWritable(
++                    org.apache.hadoop.hive.common.type.HiveDecimal.create(value.toString()));
+         } else if (value instanceof DateTime) {
+             return new Timestamp(((DateTime)value).getMillis());
+         } else {
+--- a/pig-release-0.16.0/src/org/apache/pig/builtin/ParquetLoader.java
++++ b/pig-release-0.16.0/src/org/apache/pig/builtin/ParquetLoader.java
+@@ -27,7 +27,7 @@
+ import org.apache.pig.impl.util.JarManager;
+ 
+ /**
+- * Wrapper class which will delegate calls to parquet.pig.ParquetLoader
++ * Wrapper class which will delegate calls to org.apache.parquet.pig.ParquetLoader
+  */
+ public class ParquetLoader extends LoadFuncMetadataWrapper implements LoadPushDown {
+ 
+@@ -37,12 +37,12 @@
+     
+     public ParquetLoader(String requestedSchemaStr) throws FrontendException {
+         try {
+-            init(new parquet.pig.ParquetLoader(requestedSchemaStr));
++            init(new org.apache.parquet.pig.ParquetLoader(requestedSchemaStr));
+         }
+         // if compile time dependency not found at runtime
+         catch (NoClassDefFoundError e) {
+             throw new FrontendException(String.format("Cannot instantiate class %s (%s)",
+-                    getClass().getName(), "parquet.pig.ParquetLoader"), 2259, e);
++                    getClass().getName(), "org.apache.parquet.pig.ParquetLoader"), 2259, e);
+         }
+     }
+     
+@@ -52,7 +52,7 @@
+     
+     @Override
+     public void setLocation(String location, Job job) throws IOException {
+-        JarManager.addDependencyJars(job, parquet.Version.class);
++        JarManager.addDependencyJars(job, org.apache.parquet.Version.class);
+         super.setLocation(location, job);
+     }
+ 
+--- a/pig-release-0.16.0/src/org/apache/pig/builtin/ParquetStorer.java
++++ b/pig-release-0.16.0/src/org/apache/pig/builtin/ParquetStorer.java
+@@ -25,18 +25,18 @@
+ import org.apache.pig.impl.util.JarManager;
+ 
+ /**
+- * Wrapper class which will delegate calls to parquet.pig.ParquetStorer
++ * Wrapper class which will delegate calls to org.apache.parquet.pig.ParquetStorer
+  */
+ public class ParquetStorer extends StoreFuncMetadataWrapper {
+ 
+     public ParquetStorer() throws FrontendException {
+         try {
+-            init(new parquet.pig.ParquetStorer());
++            init(new org.apache.parquet.pig.ParquetStorer());
+         }
+         // if compile time dependency not found at runtime
+         catch (NoClassDefFoundError e) {
+             throw new FrontendException(String.format("Cannot instantiate class %s (%s)",
+-                    getClass().getName(), "parquet.pig.ParquetStorer"), 2259, e);
++                    getClass().getName(), "org.apache.parquet.pig.ParquetStorer"), 2259, e);
+         }
+     }
+     
+@@ -49,7 +49,7 @@
+      */
+     @Override
+     public void setStoreLocation(String location, Job job) throws IOException {
+-        JarManager.addDependencyJars(job, parquet.Version.class);
++        JarManager.addDependencyJars(job, org.apache.parquet.Version.class);
+         super.setStoreLocation(location, job);
+     }
+     
+--- a/pig-release-0.16.0/src/org/apache/pig/builtin/TrevniStorage.java
++++ b/pig-release-0.16.0/src/org/apache/pig/builtin/TrevniStorage.java
+@@ -239,7 +239,7 @@
+           if (e.getKey().startsWith(
+               org.apache.trevni.avro.AvroTrevniOutputFormat.META_PREFIX)) {
+             meta.put(e.getKey().substring(AvroJob.TEXT_PREFIX.length()), 
+-                e.getValue().getBytes(MetaData.UTF8));
++                e.getValue().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+           }
+         }
+         
+--- a/pig-release-0.16.0/src/org/apache/pig/impl/util/avro/AvroRecordWriter.java
++++ b/pig-release-0.16.0/src/org/apache/pig/impl/util/avro/AvroRecordWriter.java
+@@ -20,7 +20,7 @@
+ 
+ import static org.apache.avro.file.DataFileConstants.DEFAULT_SYNC_INTERVAL;
+ import static org.apache.avro.file.DataFileConstants.DEFLATE_CODEC;
+-import static org.apache.avro.mapred.AvroOutputFormat.DEFAULT_DEFLATE_LEVEL;
++import static java.util.zip.Deflater.DEFAULT_COMPRESSION;
+ import static org.apache.avro.mapred.AvroOutputFormat.DEFLATE_LEVEL_KEY;
+ import static org.apache.avro.mapred.AvroOutputFormat.SYNC_INTERVAL_KEY;
+ 
+@@ -73,7 +73,7 @@
+       JobConf job) throws UnsupportedEncodingException {
+     if (FileOutputFormat.getCompressOutput(job)) {
+       int level = job.getInt(DEFLATE_LEVEL_KEY,
+-          DEFAULT_DEFLATE_LEVEL);
++          DEFAULT_COMPRESSION);
+       String codecName = job.get(AvroJob.OUTPUT_CODEC, DEFLATE_CODEC);
+       CodecFactory factory = codecName.equals(DEFLATE_CODEC)
+         ? CodecFactory.deflateCodec(level)
+--- a/pig-release-0.16.0/src/org/apache/pig/impl/util/avro/AvroStorageSchemaConversionUtilities.java
++++ b/pig-release-0.16.0/src/org/apache/pig/impl/util/avro/AvroStorageSchemaConversionUtilities.java
+@@ -613,7 +613,7 @@
+         }
+         if (rf.getSubFields() == null) {
+           fields.add(
+-              new Schema.Field(f.name(), f.schema(), f.doc(), f.defaultValue()));
++              new Schema.Field(f.name(), f.schema(), f.doc(), f.defaultVal()));
+         } else {
+           Schema innerSchema =
+               newSchemaFromRequiredFieldList(f.schema(), rf.getSubFields());
+@@ -622,7 +622,7 @@
+           } else {
+             fields.add(
+                 new Schema.Field(
+-                    f.name(), innerSchema, f.doc(), f.defaultValue()));
++                    f.name(), innerSchema, f.doc(), f.defaultVal()));
+           }
+         }
+       }
+--- a/pig-release-0.16.0/src/org/apache/pig/impl/util/hive/HiveUtils.java
++++ b/pig-release-0.16.0/src/org/apache/pig/impl/util/hive/HiveUtils.java
+@@ -20,7 +20,7 @@
+ import java.io.IOException;
+ import java.math.BigDecimal;
+ import java.math.BigInteger;
+-import java.sql.Timestamp;
++import org.apache.hadoop.hive.common.type.Timestamp;
+ import java.util.ArrayList;
+ import java.util.HashMap;
+ import java.util.Iterator;
+@@ -31,7 +31,7 @@
+ import org.apache.hadoop.hive.common.type.HiveDecimal;
+ import org.apache.hadoop.hive.common.type.HiveVarchar;
+ import org.apache.hadoop.hive.serde2.io.HiveDecimalWritable;
+-import org.apache.hadoop.hive.serde2.io.TimestampWritable;
++import org.apache.hadoop.hive.serde2.io.TimestampWritableV2;
+ import org.apache.hadoop.hive.serde2.objectinspector.ConstantObjectInspector;
+ import org.apache.hadoop.hive.serde2.objectinspector.ListObjectInspector;
+ import org.apache.hadoop.hive.serde2.objectinspector.MapObjectInspector;
+@@ -179,8 +179,8 @@
+             result = new DataByteArray(b, 0, b.length);
+             break;
+         case TIMESTAMP:
+-            java.sql.Timestamp origTimeStamp = (java.sql.Timestamp)poi.getPrimitiveJavaObject(obj);
+-            result = new DateTime(origTimeStamp.getTime());
++            Timestamp origTimeStamp = (Timestamp)poi.getPrimitiveJavaObject(obj);
++            result = new DateTime(origTimeStamp.toEpochMilli());
+             break;
+         case DATE:
+             java.sql.Date origDate = (java.sql.Date)poi.getPrimitiveJavaObject(obj);
+@@ -413,8 +413,8 @@
+         private List<StructField> fields;
+ 
+         PigStructInspector(StructTypeInfo info) {
+-            ArrayList<String> fieldNames = info.getAllStructFieldNames();
+-            ArrayList<TypeInfo> fieldTypes = info.getAllStructFieldTypeInfos();
++            List<String> fieldNames = info.getAllStructFieldNames();
++            List<TypeInfo> fieldTypes = info.getAllStructFieldTypeInfos();
+             fields = new ArrayList<StructField>(fieldNames.size());
+             for (int i = 0; i < fieldNames.size(); ++i) {
+                 fields.add(new Field(fieldNames.get(i),
+@@ -678,13 +678,13 @@
+         }
+ 
+         @Override
+-        public TimestampWritable getPrimitiveWritableObject(Object o) {
+-            return o == null ? null : new TimestampWritable(new Timestamp(((DateTime)o).getMillis()));
++        public TimestampWritableV2 getPrimitiveWritableObject(Object o) {
++            return o == null ? null : new TimestampWritableV2(Timestamp.ofEpochMilli(((DateTime)o).getMillis()));
+         }
+ 
+         @Override
+         public Timestamp getPrimitiveJavaObject(Object o) {
+-            return o == null ? null : new Timestamp(((DateTime)o).getMillis());
++            return o == null ? null : Timestamp.ofEpochMilli(((DateTime)o).getMillis());
+         }
+     }
+ 
+--- a/pig-release-0.16.0/src/org/apache/pig/parser/DryRunGruntParser.java
++++ b/pig-release-0.16.0/src/org/apache/pig/parser/DryRunGruntParser.java
+@@ -293,7 +293,9 @@
+         }
+  
+         CommonTree dup = (CommonTree)parserTree.dupNode();
+-        dup.addChildren(((CommonTree)parserTree).getChildren());
++        for (int index = 0; index < parserTree.getChildCount(); index++) {
++            dup.addChild(parserTree.getChild(index));
++        }
+ 
+         QueryParserDriver driver = new QueryParserDriver(context, "0",
+                 new HashMap<String, String>());
+--- a/pig-release-0.16.0/src/org/apache/pig/parser/QueryParser.g
++++ b/pig-release-0.16.0/src/org/apache/pig/parser/QueryParser.g
+@@ -705,7 +705,9 @@
+                 }
+                 if(canBeOptimised) {
+                     retval.tree = adaptor.create(func, func.toString());
+-                    ((BaseTree)retval.tree).addChildren(tree.getChildren());
++                    for (int index = 0; index < tree.getChildCount(); index++) {
++                        ((BaseTree)retval.tree).addChild(tree.getChild(index));
++                    }
+                     ((BaseTree)retval.tree).deleteChild(0); // the (e.g.) TOBAG token
+                     adaptor.setTokenBoundaries(retval.tree, retval.start, retval.stop);
+                 }
+--- a/pig-release-0.16.0/src/org/apache/pig/scripting/jython/JythonScriptEngine.java
++++ b/pig-release-0.16.0/src/org/apache/pig/scripting/jython/JythonScriptEngine.java
+@@ -83,12 +83,12 @@
+             //  - from some.package import *
+             //  - import non.jvm.package
+             try {
+-                String skip = System.getProperty(PySystemState.PYTHON_CACHEDIR_SKIP, "false");
++                String skip = System.getProperty(org.python.core.RegistryKey.PYTHON_CACHEDIR_SKIP, "false");
+                 if (skip.equalsIgnoreCase("true")) {
+                     LOG.warn("jython cachedir skipped, jython may not work");
+                 } else {
+                     File tmp = null;
+-                    String cdir = System.getProperty(PySystemState.PYTHON_CACHEDIR);
++                    String cdir = System.getProperty(org.python.core.RegistryKey.PYTHON_CACHEDIR);
+                     if (cdir != null) {
+                         tmp = new File(cdir);
+                         if (tmp.canWrite() == false) {
+@@ -103,7 +103,7 @@
+                             LOG.warn("unable to create a tmp dir for the cache, jython may not work");
+                         } else {
+                             LOG.info("created tmp python.cachedir=" + tmp);
+-                            System.setProperty(PySystemState.PYTHON_CACHEDIR, tmp.getAbsolutePath());
++                            System.setProperty(org.python.core.RegistryKey.PYTHON_CACHEDIR, tmp.getAbsolutePath());
+                         }
+                         Runtime.getRuntime().addShutdownHook(new DirDeleter(tmp));
+                     }
+@@ -392,8 +392,8 @@
+     @Override
+     protected Map<String, List<PigStats>> main(PigContext pigContext, String scriptFile)
+             throws IOException {
+-        if (System.getProperty(PySystemState.PYTHON_CACHEDIR_SKIP)==null)
+-            System.setProperty(PySystemState.PYTHON_CACHEDIR_SKIP, "false");
++        if (System.getProperty(org.python.core.RegistryKey.PYTHON_CACHEDIR_SKIP)==null)
++            System.setProperty(org.python.core.RegistryKey.PYTHON_CACHEDIR_SKIP, "false");
+         
+         PigServer pigServer = new PigServer(pigContext, false);
+ 
+--- a/pig-release-0.16.0/src/org/apache/pig/tools/grunt/Grunt.java
++++ b/pig-release-0.16.0/src/org/apache/pig/tools/grunt/Grunt.java
+@@ -20,7 +20,7 @@
+ import java.io.BufferedReader;
+ import java.util.ArrayList;
+ 
+-import jline.ConsoleReader;
++import jline.console.ConsoleReader;
+ 
+ import org.apache.commons.logging.Log;
+ import org.apache.commons.logging.LogFactory;
+@@ -52,8 +52,8 @@
+ 
+     public void setConsoleReader(ConsoleReader c)
+     {
+-        c.addCompletor(new PigCompletorAliases(pig));
+-        c.addCompletor(new PigCompletor());
++        c.addCompleter(new PigCompletorAliases(pig));
++        c.addCompleter(new PigCompletor());
+         parser.setConsoleReader(c);
+     }
+ 
+--- a/pig-release-0.16.0/src/org/apache/pig/tools/grunt/GruntParser.java
++++ b/pig-release-0.16.0/src/org/apache/pig/tools/grunt/GruntParser.java
+@@ -42,8 +42,7 @@
+ import java.util.Properties;
+ import java.util.Set;
+ 
+-import jline.ConsoleReader;
+-import jline.ConsoleReaderInputStream;
++import jline.console.ConsoleReader;
+ 
+ import org.apache.commons.io.output.NullOutputStream;
+ import org.apache.commons.logging.Log;
+@@ -264,7 +263,7 @@
+     public void prompt()
+     {
+         if (mInteractive) {
+-            mConsoleReader.setDefaultPrompt("grunt> ");
++            mConsoleReader.setPrompt("grunt> ");
+         }
+     }
+ 
+@@ -528,7 +527,7 @@
+                 cmds = cmds.replaceAll("\t","    ");
+ 
+                 reader = new ConsoleReader(new ByteArrayInputStream(cmds.getBytes()),
+-                                           new OutputStreamWriter(System.out));
++                                           System.out);
+                 reader.setHistory(mConsoleReader.getHistory());
+                 InputStream in = new ConsoleReaderInputStream(reader);
+                 inputReader = new BufferedReader(new InputStreamReader(in));
+--- a/pig-release-0.16.0/src/org/apache/pig/tools/grunt/PigCompletor.java
++++ b/pig-release-0.16.0/src/org/apache/pig/tools/grunt/PigCompletor.java
+@@ -33,9 +33,9 @@
+ import org.apache.commons.logging.Log;
+ import org.apache.commons.logging.LogFactory;
+ 
+-import jline.Completor;
++import jline.console.completer.Completer;
+ 
+-public class PigCompletor implements Completor {
++public class PigCompletor implements Completer {
+     private final Log log = LogFactory.getLog(getClass());
+     Set<String> candidates;
+     static final String AUTOCOMPLETE_FILENAME = "autocomplete";
+--- a/pig-release-0.16.0/src/org/apache/pig/tools/grunt/PigCompletorAliases.java
++++ b/pig-release-0.16.0/src/org/apache/pig/tools/grunt/PigCompletorAliases.java
+@@ -29,9 +29,9 @@
+ 
+ import org.apache.pig.PigServer;
+ 
+-import jline.Completor;
++import jline.console.completer.Completer;
+ 
+-public class PigCompletorAliases implements Completor {
++public class PigCompletorAliases implements Completer {
+     private final Log log = LogFactory.getLog(getClass());
+     Set<String> keywords;
+     PigServer pig;
+--- a/pig-release-0.16.0/src/org/apache/pig/tools/parameters/PreprocessorContext.java
++++ b/pig-release-0.16.0/src/org/apache/pig/tools/parameters/PreprocessorContext.java
+@@ -40,7 +40,7 @@
+ import org.apache.pig.impl.logicalLayer.FrontendException;
+ import org.apache.pig.validator.BlackAndWhitelistFilter;
+ import org.apache.pig.validator.PigCommandFilter;
+-import org.python.google.common.base.Preconditions;
++import com.google.common.base.Preconditions;
+ 
+ public class PreprocessorContext {
+ 
+--- a/pig-release-0.16.0/src/org/apache/pig/tools/pigscript/parser/PigScriptParser.jj
++++ b/pig-release-0.16.0/src/org/apache/pig/tools/pigscript/parser/PigScriptParser.jj
+@@ -37,7 +37,7 @@
+ import java.util.ArrayList;
+ import org.apache.pig.impl.util.StringUtils;
+ 
+-import jline.ConsoleReader;
++import jline.console.ConsoleReader;
+ 
+ public abstract class PigScriptParser
+ {
+@@ -218,7 +218,7 @@
+ 		{
+ 			/*System.err.print(">> ");
+ 			System.err.flush();*/
+-		    consoleReader.setDefaultPrompt(">> ");
++		    consoleReader.setPrompt(">> ");
+ 		}
+ 	}
+ 
+--- /dev/null
++++ b/pig-release-0.16.0/src/org/apache/pig/tools/grunt/ConsoleReaderInputStream.java
+@@ -0,0 +1,129 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one
++ * or more contributor license agreements.  See the NOTICE file
++ * distributed with this work for additional information
++ * regarding copyright ownership.  The ASF licenses this file
++ * to you under the Apache License, Version 2.0 (the
++ * "License"); you may not use this file except in compliance
++ * with the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.pig.tools.grunt;
++
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.SequenceInputStream;
++import java.util.Enumeration;
++import jline.console.ConsoleReader;
++import jline.console.history.FileHistory;
++
++/** Borrowed from jline.console.internal.ConsoleReaderInputStream. However,
++ *  we cannot use ConsoleReaderInputStream directly since:
++ *  1. ConsoleReaderInputStream is not public
++ *  2. ConsoleReaderInputStream has a bug which does not deal with UTF-8 correctly
++ */
++public class ConsoleReaderInputStream extends SequenceInputStream {
++    private static InputStream systemIn = System.in;
++
++    public static void setIn() throws IOException {
++        setIn(new ConsoleReader());
++    }
++
++    public static void setIn(final ConsoleReader reader) {
++        System.setIn(new ConsoleReaderInputStream(reader));
++    }
++
++    /**
++     * Restore the original {@link System#in} input stream.
++     */
++    public static void restoreIn() {
++        System.setIn(systemIn);
++    }
++
++    public ConsoleReaderInputStream(final ConsoleReader reader) {
++        super(new ConsoleEnumeration(reader));
++    }
++
++    private static class ConsoleEnumeration implements Enumeration {
++        private final ConsoleReader reader;
++        private ConsoleLineInputStream next = null;
++        private ConsoleLineInputStream prev = null;
++
++        public ConsoleEnumeration(final ConsoleReader reader) {
++            this.reader = reader;
++        }
++
++        public Object nextElement() {
++            if (next != null) {
++                InputStream n = next;
++                prev = next;
++                next = null;
++
++                return n;
++            }
++
++            return new ConsoleLineInputStream(reader);
++        }
++
++        public boolean hasMoreElements() {
++            // the last line was null
++            if ((prev != null) && (prev.wasNull == true)) {
++                return false;
++            }
++
++            if (next == null) {
++                next = (ConsoleLineInputStream) nextElement();
++            }
++
++            return next != null;
++        }
++    }
++
++    private static class ConsoleLineInputStream extends InputStream {
++        private final ConsoleReader reader;
++        private byte[] buffer = null;
++        private int index = 0;
++        private boolean eol = false;
++        protected boolean wasNull = false;
++
++        public ConsoleLineInputStream(final ConsoleReader reader) {
++            this.reader = reader;
++        }
++
++        public int read() throws IOException {
++            if (eol) {
++                return -1;
++            }
++
++            if (buffer == null) {
++                //buffer = reader.readLine().getBytes();
++            	String buff = reader.readLine();
++            	if (buff == null){
++            		buff = "quit";}
++            	buffer = buff.getBytes();
++
++                //Write current grunt buffer to pig history file
++                ((FileHistory)reader.getHistory()).flush();
++            }
++
++            if (buffer == null) {
++                wasNull = true;
++                return -1;
++            }
++
++            if (index >= buffer.length) {
++                eol = true;
++                return '\n'; // lines are ended with a newline
++            }
++
++            return buffer[index++];
++        }
++    }
++}
