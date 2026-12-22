@@ -33,6 +33,7 @@ BuildRequires:  mvn(com.fasterxml.uuid:java-uuid-generator)
 BuildRequires:  mvn(io.dropwizard.metrics:metrics-core)
 BuildRequires:  mvn(io.micrometer:micrometer-core)
 BuildRequires:  mvn(com.github.davidmoten:rxjava-extras)
+BuildRequires:  mvn(com.google.code.findbugs:jsr305)
 BuildRequires:  mvn(com.google.guava:guava)
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(commons-validator:commons-validator)
@@ -58,6 +59,8 @@ SQL API. The YARN Timeline Service document store uses its RxJava client.
 # Build the complete client and its transports without the sample applications.
 %pom_remove_plugin -r :maven-source-plugin
 %pom_remove_plugin -r :maven-javadoc-plugin
+# Guava no longer supplies javax.annotation.Nonnull transitively.
+%pom_add_dep com.google.code.findbugs:jsr305:any:provided direct-impl
 # Micrometer now uses JSpecify for nullable meter configuration keys.
 %pom_add_dep org.jspecify:jspecify:any:provided direct-impl
 sed -i 's/io.micrometer.core.lang.Nullable/org.jspecify.annotations.Nullable/' \
