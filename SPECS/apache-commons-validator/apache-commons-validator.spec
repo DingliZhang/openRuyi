@@ -48,7 +48,7 @@ apply rules declared in XML to JavaBeans.
 %pom_add_plugin :maven-antrun-plugin . '
   <executions><execution><id>javadoc.resources</id><phase>none</phase></execution></executions>'
 %pom_add_plugin :maven-source-plugin . '
-  <executions><execution><id>create-source-jar</id><phase>none</phase></execution></executions>'
+  <executions><execution><id>attach-sources</id><phase>none</phase></execution></executions>'
 %pom_add_plugin :maven-jar-plugin . '
   <executions><execution><id>default</id><phase>none</phase></execution></executions>'
 
