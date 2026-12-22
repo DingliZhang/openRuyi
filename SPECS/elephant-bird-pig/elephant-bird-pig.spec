@@ -25,7 +25,8 @@ BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -f pig/pom.xml
+BuildOption(build):  -f
+BuildOption(build):  pig/pom.xml
 BuildOption(build):  -Phadoop2
 BuildOption(build):  -Dmaven.compiler.release=8
 
