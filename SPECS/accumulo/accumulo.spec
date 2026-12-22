@@ -12,6 +12,7 @@ URL:            https://accumulo.apache.org/
 VCS:            git:https://github.com/apache/accumulo.git
 #!RemoteAsset:  sha256:4bb0d9dbe8febd812a7c9c0f907bdafdcf213f71e9935e38d8873e807d02c3fd
 Source0:        https://codeload.github.com/apache/accumulo/tar.gz/refs/tags/rel/%{version}#/accumulo-%{version}.tar.gz
+# Adapt the Accumulo client to the distribution Thrift Java API.
 Patch0:         2000-adapt-thrift-transport-api.patch
 BuildArch:      noarch
 BuildSystem:    maven
