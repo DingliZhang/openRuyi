@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 Name:           j2objc-annotations
 Version:        3.1
 Release:        %autorelease
@@ -20,7 +22,12 @@ BuildOption(build):  --
 BuildOption(build):  -f
 BuildOption(build):  annotations/pom.xml
 
+# Guava needs this package before the system Maven build is available.
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
+%endif
 
 %description
 Java annotations that provide information to the J2ObjC translator about
