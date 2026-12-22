@@ -14,7 +14,7 @@ Name:           flink
 Version:        2.4.0
 Release:        %autorelease
 Summary:        Distributed stream and batch processing engine
-License:        Apache-2.0 AND BSD-3-Clause AND MIT
+License:        Apache-2.0 AND BSD-3-Clause AND 0BSD AND ISC AND MIT
 URL:            https://flink.apache.org/
 VCS:            git:https://github.com/apache/flink.git
 #!RemoteAsset:  sha256:ca8c42a19284e10e85f2cc1db793fee776843a9b2ef3fe82ff85a5abf0abf42f
@@ -26,12 +26,15 @@ Source2:        https://codeload.github.com/apache/flink-connector-kafka/tar.gz/
 # Rebase Flink's private planner overrides on the matching Calcite sources.
 #!RemoteAsset:  sha256:51f1f4332ab7be1684ca7fdf1062406d18480ffdd18ac48b494043b27205aea2
 Source3:        https://codeload.github.com/apache/calcite/tar.gz/refs/tags/calcite-%{calcite_version}#/calcite-calcite-%{calcite_version}.tar.gz
+# Locked npm tarballs for Linux x86_64 and riscv64. The vendor build.sh
+# selects the production graph from this release's package-lock.json.
+#!RemoteAsset:  sha256:5c62a63aff65890ba899405b1b5f16d7ea4d99de3b381f5b7013cc0b3dd8cdaa
+Source4:        https://github.com/DingliZhang/flink-dashboard-npm-vendor/releases/download/v%{version}/flink-dashboard-npm-vendor-%{version}.tar
 BuildSystem:    maven
 
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -Pskip-webui-build
 BuildOption(build):  -DskipITs=true
 BuildOption(build):  -DrecompileMode=all
 
@@ -198,7 +201,10 @@ BuildRequires:  mvn(software.amazon.awssdk:s3-transfer-manager)
 BuildRequires:  mvn(software.amazon.awssdk:sts)
 BuildRequires:  mvn(tools.jackson.core:jackson-databind)
 BuildRequires:  mvn(tools.profiler:async-profiler)
+BuildRequires:  nodejs
+BuildRequires:  npm
 BuildRequires:  protobuf-devel
+BuildRequires:  tar
 
 Requires:       bash
 Requires:       hostname
@@ -231,8 +237,8 @@ Requires:       mvn(org.openjdk.jol:jol-core)
 Apache Flink runs stateful computations on bounded and unbounded data
 streams. The distribution includes the local cluster, YARN, Kubernetes,
 SQL and Python support, cloud file systems, native state backends,
-metrics reporters, model integrations, the REST API and examples.
-The browser dashboard is omitted.
+metrics reporters, model integrations, the REST API, the monitoring
+dashboard and examples.
 
 %prep
 %autosetup -n flink-%{version} -N -a 2
@@ -389,8 +395,7 @@ protoc -I flink-python/pyflink/proto --java_out=flink-python/src/main/java \
 sed -i '/^git\./d' flink-runtime/src/main/resources-filtered/.flink-runtime.version.properties
 %pom_remove_plugin :directory-maven-plugin . "$kafka"
 %pom_xpath_inject pom:project/pom:properties '<rootDir>${maven.multiModuleProjectDirectory}</rootDir>'
-# The skip-webui-build profile still resolves the frontend plugin offline.
-# Keep the REST backend and omit only the browser dashboard.
+# Use the distribution Node.js and npm instead of downloading toolchains.
 %pom_remove_plugin :frontend-maven-plugin flink-runtime-web
 
 # Service attributes moved into the stable semantic conventions artifact.
@@ -452,6 +457,22 @@ mkdir -p "$planner"
 test -s "$planner/$provider"
 
 %build -p
+# Flink's Maven resources include web/** from the Angular output directory.
+tar -xf %{SOURCE4}
+(
+    export npm_config_cache="$PWD/npm-cache"
+    export npm_config_offline=true
+    export npm_config_update_notifier=false
+    export NG_CLI_ANALYTICS=false
+    export NG_BUILD_MAX_WORKERS=4
+    cd flink-runtime-web/web-dashboard
+    cp "$npm_config_cache"/package{,-lock}.json .
+    npm ci --offline --ignore-scripts --no-audit --no-fund
+    npm run build
+    test -s web/index.html
+    test -s web/3rdpartylicenses.txt
+)
+
 export JAVA_HOME=%{java_home}
 sql=flink-table/flink-sql-parser
 codegen=$PWD/$sql/src/main/codegen
@@ -468,6 +489,9 @@ sed -i '/SqlNode PatternFactor() /,/^  }$/s/if ("" != null)/if (true)/g' \
 
 %install -a
 distribution=flink-dist/target/flink-%{version}-bin/flink-%{version}
+jar tf "$distribution/lib/flink-dist-%{version}.jar" > flink-dist.files
+grep -Fx web/index.html flink-dist.files
+grep -Fx web/3rdpartylicenses.txt flink-dist.files
 flink_root="%{buildroot}%{flink_home}"
 install -d "$flink_root" "%{buildroot}%{_sysconfdir}/flink" "%{buildroot}%{_bindir}"
 cp -a "$distribution/bin" "$distribution/lib" "$distribution/opt" \
@@ -520,6 +544,7 @@ done
 %doc README.md
 %license LICENSE NOTICE licenses/
 %license LICENSE-kafka NOTICE-kafka
+%license flink-runtime-web/web-dashboard/web/3rdpartylicenses.txt
 %config(noreplace) %{_sysconfdir}/flink/
 %{_bindir}/flink
 %{_bindir}/flink-start-cluster
