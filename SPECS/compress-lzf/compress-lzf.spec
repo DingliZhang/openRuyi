@@ -22,7 +22,6 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml:oss-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
-BuildRequires:  mvn(org.junit:junit-bom:pom:5.14.1)
 
 %description
 This library implements the LZF compression format, parallel LZF output
@@ -32,6 +31,9 @@ streams and GZIP input and output streams for Java.
 %autosetup -n compress-%{name}-%{version}
 %pom_remove_plugin :central-publishing-maven-plugin
 %pom_remove_plugin :maven-javadoc-plugin
+# The JUnit BOM only manages the skipped tests.
+%pom_remove_dep org.junit:junit-bom
+%pom_remove_dep org.junit.jupiter:junit-jupiter
 %pom_remove_dep com.code-intelligence:jazzer-junit
 
 # Compile the supplied descriptor directly with the modular JDK.
