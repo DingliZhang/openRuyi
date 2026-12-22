@@ -18,15 +18,6 @@ Source1:        https://codeload.github.com/os72/protoc-jar/tar.gz/refs/tags/v%{
 BuildArch:      noarch
 BuildSystem:    maven
 
-# Recognize the architecture reported by the RISC-V JDK.
-Patch1000:      1000-detect-riscv64.patch
-# Use installed protobuf compilers and their standard includes.
-Patch2000:      2000-use-installed-protoc.patch
-# Exercise native compiler selection in the upstream offline tests.
-Patch2001:      2001-test-installed-compilers.patch
-# Match the actual classifiers in the upstream snapshot metadata.
-Patch2002:      2002-test-snapshot-classifiers.patch
-
 BuildOption(build):  -j
 BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
@@ -54,6 +45,16 @@ BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
 BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
+
+%patchlist
+# Recognize the architecture reported by the RISC-V JDK.
+1000-detect-riscv64.patch
+# Use installed protobuf compilers and their standard includes.
+2000-use-installed-protoc.patch
+# Exercise native compiler selection in the upstream offline tests.
+2001-test-installed-compilers.patch
+# Match the actual classifiers in the upstream snapshot metadata.
+2002-test-snapshot-classifiers.patch
 
 %description
 This Maven plugin invokes protoc to generate source files and descriptors
