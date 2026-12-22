@@ -31,29 +31,6 @@ Source4:        https://codeload.github.com/apache/parquet-java/tar.gz/refs/tags
 Source5:        pig-pom.xml
 BuildSystem:    maven
 
-# Oracle users supply the optional JDBC driver at runtime.
-Patch0:         2000-metastore-optional-oracle-jdbc.patch
-# Adapt transaction recovery and metric subscriptions to the Kafka 4 client.
-Patch1:         2001-delegate-kafka-client-instance-id.patch
-# Adapt Pig to the packaged Java APIs and backport its JLine 2 input reader.
-Patch2:         2002-pig-system-libraries.patch
-# Use Hive's shim selection for Pig UDFs and ORC storage on Hadoop 3.
-Patch3:         2003-pig-use-hive-shim-loader.patch
-# Use the distribution HBase client and MapReduce APIs.
-Patch4:         2004-support-hbase-3.patch
-Patch5:         2005-hive-calcite-decimal.patch
-Patch6:         2006-hive-calcite-visitors.patch
-# Keep the query and task attributes independent of SDK internals.
-Patch7:         2007-hive-use-public-opentelemetry-attributes.patch
-# Caffeine 3 requires a CacheKey in getIfPresent.
-Patch8:         2008-type-metastore-cache-lookups.patch
-# Use the pac4j 5 Java EE adapter with the existing javax.servlet stack.
-Patch9:         2009-use-pac4j-javaee-session-store.patch
-# Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
-Patch1000:      1000-support-thrift-uuid.patch
-# Backport the Calcite planner fix from HIVE-29641.
-Patch1001:      1001-strip-hep-vertices.patch
-
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
@@ -332,6 +309,32 @@ Requires:       procps
 Requires:       tez
 Requires:       which
 Provides:       bundled(datasketches-hive) = %{sketches_version}
+
+%patchlist
+# Oracle users supply the optional JDBC driver at runtime.
+2000-metastore-optional-oracle-jdbc.patch
+# Adapt transaction recovery and metric subscriptions to the Kafka 4 client.
+2001-delegate-kafka-client-instance-id.patch
+# Adapt Pig to the packaged Java APIs and backport its JLine 2 input reader.
+2002-pig-system-libraries.patch
+# Use Hive's shim selection for Pig UDFs and ORC storage on Hadoop 3.
+2003-pig-use-hive-shim-loader.patch
+# Use the distribution HBase client and MapReduce APIs.
+2004-support-hbase-3.patch
+# Preserve Hive decimal precision and scale with Calcite 1.42.
+2005-hive-calcite-decimal.patch
+# Handle the additional Calcite 1.42 visitor methods in Hive.
+2006-hive-calcite-visitors.patch
+# Keep the query and task attributes independent of SDK internals.
+2007-hive-use-public-opentelemetry-attributes.patch
+# Caffeine 3 requires a CacheKey in getIfPresent.
+2008-type-metastore-cache-lookups.patch
+# Use the pac4j 5 Java EE adapter with the existing javax.servlet stack.
+2009-use-pac4j-javaee-session-store.patch
+# Backport HIVE-30041 UUID support for the two Hive SerDe protocols.
+1000-support-thrift-uuid.patch
+# Backport the Calcite planner fix from HIVE-29641.
+1001-strip-hep-vertices.patch
 
 %description
 Apache Hive provides a SQL interface for data stored in distributed
