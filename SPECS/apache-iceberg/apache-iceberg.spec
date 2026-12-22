@@ -55,6 +55,7 @@ BuildRequires:  mvn(org.apache.parquet:parquet-avro)
 BuildRequires:  mvn(org.immutables:value)
 BuildRequires:  mvn(org.roaringbitmap:RoaringBitmap)
 BuildRequires:  mvn(org.slf4j:slf4j-api:2)
+Provides:       bundled(guava)
 
 %description
 Apache Iceberg is a table format for large analytic data sets. These
@@ -90,6 +91,11 @@ cat > pom.xml <<'POM'
 </project>
 POM
 %mvn_package :iceberg-reactor __noinstall
+
+# Keep Queues in the minimized JAR. Partition stats and BaseCommitService
+# use it directly, but Guava 33.8 no longer pulls it in via the other classes.
+sed -i '/^    Ordering\.class\.getName();$/a\    com.google.common.collect.Queues.class.getName();' \
+    bundled-guava/src/main/java/org/apache/iceberg/GuavaClasses.java
 
 # Iceberg and Hive use the relocated Guava namespace in their Java sources.
 %pom_add_dep com.google.guava:guava bundled-guava '<optional>true</optional>'
