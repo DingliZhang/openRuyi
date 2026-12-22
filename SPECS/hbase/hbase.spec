@@ -197,10 +197,14 @@ their own Hadoop libraries.
 
 # zkcli uses the same reader and terminal as the system ZooKeeper.
 # Keep them in lib/zkcli so the JRuby shell can continue using JLine 2.
-%pom_xpath_remove "pom:dependency[pom:groupId='org.jline' and pom:artifactId='jline']/pom:classifier" hbase-assembly
-%pom_change_dep org.jline:jline :jline-reader:any hbase-assembly
-%pom_add_dep org.jline:jline-terminal:any hbase-assembly
-sed -i 's|>org.jline:jline<|>org.jline:*<|g' hbase-assembly/src/main/assembly/{client,hadoop-three-compat}.xml
+for module in hbase-assembly hbase-assembly-byo-hadoop hbase-dev-generate-classpath; do
+    %pom_xpath_remove "pom:dependency[pom:groupId='org.jline' and pom:artifactId='jline']/pom:classifier" "$module"
+    %pom_change_dep org.jline:jline :jline-reader:any "$module"
+    %pom_add_dep org.jline:jline-terminal:any "$module"
+done
+sed -i 's|>org.jline:jline<|>org.jline:*<|g' \
+    hbase-assembly/src/main/assembly/{client,hadoop-three-compat}.xml \
+    hbase-assembly-byo-hadoop/src/main/assembly/hadoop-three-compat.xml
 
 # Mockito 5 enables the inline mock maker in mockito-core. The other
 # three modules already declare mockito-core as a test dependency.
