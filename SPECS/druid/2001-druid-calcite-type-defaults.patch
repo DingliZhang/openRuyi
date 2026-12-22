@@ -1,0 +1,47 @@
+From 144267ca2969e487c328845ec78ee079bdfe00c4 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 20:52:35 +0800
+Subject: [PATCH] Inherit the Calcite type-system defaults in Druid
+
+Upstream: https://github.com/apache/druid
+Status: Downstream compatibility with Calcite 1.42
+
+Use Calcite's implementation for rounding and the minimum precision
+and scale methods. Its final numeric methods delegate to the type
+specific methods that Druid already implements.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/sql/src/main/java/org/apache/druid/sql/calcite/planner/DruidTypeSystem.java
++++ b/sql/src/main/java/org/apache/druid/sql/calcite/planner/DruidTypeSystem.java
+@@ -22,9 +22,10 @@
+ import org.apache.calcite.rel.type.RelDataType;
+ import org.apache.calcite.rel.type.RelDataTypeFactory;
+ import org.apache.calcite.rel.type.RelDataTypeSystem;
++import org.apache.calcite.rel.type.RelDataTypeSystemImpl;
+ import org.apache.calcite.sql.type.SqlTypeName;
+
+-public class DruidTypeSystem implements RelDataTypeSystem
++public class DruidTypeSystem extends RelDataTypeSystemImpl
+ {
+   public static final DruidTypeSystem INSTANCE = new DruidTypeSystem();
+
+@@ -49,18 +50,6 @@
+   public int getMaxPrecision(final SqlTypeName typeName)
+   {
+     return RelDataTypeSystem.DEFAULT.getMaxPrecision(typeName);
+-  }
+-
+-  @Override
+-  public int getMaxNumericScale()
+-  {
+-    return RelDataTypeSystem.DEFAULT.getMaxNumericScale();
+-  }
+-
+-  @Override
+-  public int getMaxNumericPrecision()
+-  {
+-    return RelDataTypeSystem.DEFAULT.getMaxNumericPrecision();
+   }
+
+   @Override
