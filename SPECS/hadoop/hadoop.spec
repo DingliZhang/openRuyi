@@ -36,25 +36,6 @@ BuildArch:      noarch
 %endif
 BuildSystem:    maven
 
-# Downstream: build the native clients without the GoogleTest harness.
-Patch0:         2000-skip-hdfs-native-tests.patch
-# Downstream: embed the RPM source timestamp in Hadoop's version information.
-Patch1:         2001-honor-source-date-epoch.patch
-# Downstream: use the Boost.Asio APIs available in the distribution.
-Patch2:         2002-update-libhdfspp-for-boost-asio.patch
-# Downstream: the HBase-backed timeline server needs the finished Hadoop client.
-Patch3:         2003-build-timeline-hbase-separately.patch
-# Use the OpenSSL runtime library for native ciphers and secure random.
-Patch4:         2004-support-openssl-without-engine.patch
-# Adapt both timeline clients and the region observer to HBase 3.
-Patch5:         2005-support-hbase-3.patch
-# Mockito 5 dispatches varargs according to the public matcher type.
-Patch6:         2006-match-path-varargs-with-mockito-5.patch
-# Keep resource allocation indices stable with model-owned variables.
-Patch7:         2007-register-solver-variables-with-the-model.patch
-Patch8:         2008-use-solrj-jdk-client.patch
-Patch9:         2009-use-junit-method-name-ordering.patch
-
 %if "%{flavor}" == "timeline-hbase"
 BuildOption(build):  -j
 BuildOption(build):  --
@@ -354,6 +335,28 @@ Requires:       java-headless
 Requires:       mvn(com.google.protobuf:protobuf-java:2.5.0)
 Requires:       procps
 %endif
+
+%patchlist
+# Downstream: build the native clients without the GoogleTest harness.
+2000-skip-hdfs-native-tests.patch
+# Downstream: embed the RPM source timestamp in Hadoop's version information.
+2001-honor-source-date-epoch.patch
+# Downstream: use the Boost.Asio APIs available in the distribution.
+2002-update-libhdfspp-for-boost-asio.patch
+# Downstream: the HBase-backed timeline server needs the finished Hadoop client.
+2003-build-timeline-hbase-separately.patch
+# Use the OpenSSL runtime library for native ciphers and secure random.
+2004-support-openssl-without-engine.patch
+# Adapt both timeline clients and the region observer to HBase 3.
+2005-support-hbase-3.patch
+# Mockito 5 dispatches varargs according to the public matcher type.
+2006-match-path-varargs-with-mockito-5.patch
+# Keep resource allocation indices stable with model-owned variables.
+2007-register-solver-variables-with-the-model.patch
+# Use the SolrJ 10 query and JDK transport APIs.
+2008-use-solrj-jdk-client.patch
+# Use MethodOrderer.MethodName for the Hadoop test artifacts.
+2009-use-junit-method-name-ordering.patch
 
 %description
 Apache Hadoop provides the Hadoop Distributed File System, the YARN resource
