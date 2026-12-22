@@ -28,7 +28,6 @@ BuildRequires:  mvn(org.apache.felix:felix-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.bundlerepository)
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.utils)
 BuildRequires:  mvn(org.apache.maven.doxia:doxia-sink-api)
-BuildRequires:  mvn(org.apache.maven.doxia:doxia-site-renderer)
 BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
 BuildRequires:  mvn(org.apache.maven.reporting:maven-reporting-api)
@@ -56,6 +55,8 @@ manifests and baseline reports, and maintains bundle repositories.
 %pom_remove_plugin org.apache.rat:apache-rat-plugin
 # The invoker suite starts separate Maven projects with a test repository.
 %pom_remove_plugin :maven-invoker-plugin
+# BaselineReport uses the sink API. Maven Site supplies the renderer.
+%pom_remove_dep org.apache.maven.doxia:doxia-site-renderer
 %pom_change_dep org.osgi:osgi.core org.osgi:org.osgi.core:any
 # The manifest generator uses the OSGi MetaTypeService API.
 %pom_change_dep org.apache.felix:org.apache.felix.metatype org.osgi:org.osgi.service.metatype:any
