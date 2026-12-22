@@ -1,0 +1,53 @@
+From 67632a8c088c78d215ab8bb309f34d90640b613e Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 07:52:34 +0800
+Subject: [PATCH] Initialize Jasper before starting the HBase info server
+
+Upstream: https://github.com/apache/hbase/blob/rel/3.0.1/hbase-http/src/main/java/org/apache/hadoop/hbase/http/InfoServer.java
+Status: Downstream compatibility with the system JSP API and Tomcat 9.
+
+Initialize Jasper before a precompiled JSP servlet caches the default
+factory. The embedded Jetty server does not run the Jasper initializer
+from the servlet container.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/hbase-http/src/main/java/org/apache/hadoop/hbase/http/InfoServer.java
++++ b/hbase-http/src/main/java/org/apache/hadoop/hbase/http/InfoServer.java
+@@ -28,8 +28,10 @@
+ import org.apache.hadoop.hbase.HBaseConfiguration;
+ import org.apache.hadoop.hbase.io.crypto.tls.X509Util;
+ import org.apache.hadoop.security.authorize.AccessControlList;
+ import org.apache.yetus.audience.InterfaceAudience;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+
+ import org.apache.hbase.thirdparty.com.google.common.net.HostAndPort;
+ import org.apache.hbase.thirdparty.org.eclipse.jetty.ee8.servlet.ServletHolder;
+
+@@ -40,8 +42,9 @@
+  * server code from (src/hbase-webapps/&lt;name&gt;)
+  */
+ @InterfaceAudience.Private
+ public class InfoServer {
++  private static final Logger LOG = LoggerFactory.getLogger(InfoServer.class);
+   private static final String HBASE_APP_DIR = "hbase-webapps";
+   private final org.apache.hadoop.hbase.http.HttpServer httpServer;
+
+   private static final String HADOOP_WEB_TLS_CONFIG_PREFIX = "ssl.server.";
+@@ -236,8 +239,15 @@
+     this.httpServer.setAttribute(name, value);
+   }
+
+   public void start() throws IOException {
++    // Embedded Jetty skips Jasper's servlet initializer. Precompiled JSPs cache
++    // the default JspFactory when their servlet classes are initialized.
++    try {
++      Class.forName("org.apache.jasper.servlet.JasperInitializer");
++    } catch (ClassNotFoundException e) {
++      LOG.warn("Jasper is unavailable. HBase JSP pages will not work.", e);
++    }
+     this.httpServer.start();
+   }
+
+   /**
