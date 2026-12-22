@@ -71,6 +71,8 @@ cp -p %{SOURCE1} contrib/exemplar_util/pom.xml
 cp -p %{SOURCE2} contrib/resource_util/pom.xml
 cp -p %{SOURCE3} exporters/metrics/util/pom.xml
 cp -p %{SOURCE4} exporters/stats/stackdriver/pom.xml
+# Declare the JSR 305 annotations used by the two utility modules.
+%pom_add_dep com.google.code.findbugs:jsr305:any:provided contrib/exemplar_util exporters/metrics/util
 %pom_add_dep com.google.cloud:google-cloud-core exporters/stats/stackdriver
 %pom_change_dep io.grpc:grpc-netty-shaded io.grpc:grpc-netty exporters/stats/stackdriver
 for part in contrib/exemplar_util exporters/metrics/util exporters/stats/stackdriver; do
