@@ -1,0 +1,50 @@
+From 3b712ec2c3c85bdaada424527aab77726014ad27 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 03:43:50 +0800
+Subject: [PATCH] Use system libraries for both Surefire launch paths
+
+Upstream: https://archive.apache.org/dist/maven/surefire/surefire-3.5.6-source-release.zip
+Status: openRuyi unbundling of surefire-shared-utils
+
+Both launch paths use the system libraries on the plugin class path.
+Use their actual coordinates to populate the in-process class path.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/AbstractSurefireMojo.java
++++ b/maven-surefire-common/src/main/java/org/apache/maven/plugin/surefire/AbstractSurefireMojo.java
+@@ -1897,7 +1897,10 @@
+             getApiArtifact(),
+             getSpiArtifact(),
+             getLoggerApiArtifact(),
+-            getSurefireSharedUtilsArtifact()
++            getPluginArtifactMap().get("org.apache.maven.shared:maven-shared-utils"),
++            getPluginArtifactMap().get("commons-io:commons-io"),
++            getPluginArtifactMap().get("org.apache.commons:commons-lang3"),
++            getPluginArtifactMap().get("org.apache.commons:commons-compress")
+         };
+         Set<Artifact> inProcArtifacts = retainInProcArtifactsUnique(providerArtifacts, additionalInProcArtifacts);
+         Classpath inProcClasspath = createInProcClasspath(providerClasspath, inProcArtifacts);
+@@ -2021,7 +2024,10 @@
+             getApiArtifact(),
+             getSpiArtifact(),
+             getLoggerApiArtifact(),
+-            getSurefireSharedUtilsArtifact()
++            getPluginArtifactMap().get("org.apache.maven.shared:maven-shared-utils"),
++            getPluginArtifactMap().get("commons-io:commons-io"),
++            getPluginArtifactMap().get("org.apache.commons:commons-lang3"),
++            getPluginArtifactMap().get("org.apache.commons:commons-compress")
+         };
+         Set<Artifact> inProcArtifacts = retainInProcArtifactsUnique(providerArtifacts, additionalInProcArtifacts);
+         Classpath inProcClasspath = createInProcClasspath(providerClasspath, inProcArtifacts);
+@@ -2063,10 +2069,6 @@
+
+     private Artifact getApiArtifact() {
+         return getPluginArtifactMap().get("org.apache.maven.surefire:surefire-api");
+-    }
+-
+-    private Artifact getSurefireSharedUtilsArtifact() {
+-        return getPluginArtifactMap().get("org.apache.maven.surefire:surefire-shared-utils");
+     }
+
+     private Artifact getLoggerApiArtifact() {
