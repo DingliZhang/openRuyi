@@ -1,6 +1,6 @@
-From 52590ae12461679d63d9917e12be7f6e09a18c5e Mon Sep 17 00:00:00 2001
+From 3774b6f9ef2cc5cd6e125d70df6c36499aa1d5c5 Mon Sep 17 00:00:00 2001
 From: Dingli Zhang <dingli@iscas.ac.cn>
-Date: Tue, 22 Dec 2026 10:16:07 +0800
+Date: Tue, 22 Dec 2026 10:20:43 +0800
 Subject: [PATCH] Adapt BCEL tests to distribution libraries and JUnit 6 modules
 
 Upstream: https://archive.apache.org/dist/commons/bcel/source/bcel-6.14.1-src.tar.gz
@@ -69,7 +69,7 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
                          expected.put("org.junit.platform.engine", 0);
 --- a/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleToStringTest.java
 +++ b/src/test/java/org/apache/bcel/classfile/ConstantPoolModuleToStringTest.java
-@@ -391,6 +391,13 @@
+@@ -391,6 +391,14 @@
              final boolean condition = Strings.CS.startsWithAny(s,
                      "jdk.",
                      "java.",
@@ -77,13 +77,14 @@ Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 +                    "org.objectweb.asm",
 +                    "org.tukaani.xz",
 +                    "com.github.spotbugs.annotations",
++                    "de.siegmar.fastcsv",
 +                    "kotlin.stdlib",
 +                    "kotlin.reflect",
 +                    "kotlinx.coroutines.core",
                      "org.junit",
                      "org.apiguardian.api",
                      "org.opentest4j",
-@@ -519,7 +526,7 @@
+@@ -519,7 +527,7 @@
          "org.apache.bcel.Const",                                // contains attributes MethodParameters
          "java.io.StringBufferInputStream",                      // contains attributes Deprecated, StackMap
          "java.nio.file.Files",                                  // contains attributes ConstantValue, ExceptionTable, NestMembers
