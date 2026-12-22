@@ -16,7 +16,9 @@ URL:            https://maven.apache.org/surefire/
 VCS:            git:https://github.com/apache/maven-surefire.git
 #!RemoteAsset:  sha256:d88607b2d4aa2c757ff4802f5b545e6730f665c13c9ae46183b84a0833427d9f
 Source0:        https://archive.apache.org/dist/maven/surefire/surefire-%{version}-source-release.zip
+# Preserve Surefire fork environment exclusions with Maven Shared Utils.
 Patch2003:      2003-preserve-fork-environment-exclusions.patch
+# Use system libraries for both Surefire launch paths.
 Patch2004:      2004-use-unshaded-libraries-in-the-test-classpath.patch
 BuildArch:      noarch
 
