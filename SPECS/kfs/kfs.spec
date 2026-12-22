@@ -11,6 +11,7 @@ Release:        %autorelease
 Summary:        Java bindings for the Kosmos file system
 License:        Apache-2.0
 URL:            https://sourceforge.net/projects/kosmosfs/
+# VCS: No VCS link available
 #!RemoteAsset:  sha256:c753786c60b4974de1fb4fd31a6122a4851ed1b237ca6f05bdcd96bac65f24ed
 Source0:        https://downloads.sourceforge.net/project/kosmosfs/kosmosfs/kfs-%{version}/kfs-%{version}.tar.gz
 BuildArch:      noarch
