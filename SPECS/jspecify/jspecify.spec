@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 Name:           jspecify
 Version:        1.0.1
 Release:        %autorelease
@@ -22,7 +24,12 @@ BuildOption(build):  -j
 BuildOption(build):  --
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
+# Guava needs this package before the system Maven build is available.
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
+%endif
 
 %description
 JSpecify provides annotations for describing the nullness of Java types.
