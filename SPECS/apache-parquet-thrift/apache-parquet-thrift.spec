@@ -21,7 +21,8 @@ BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 BuildOption(build):  --
-BuildOption(build):  -f parquet-thrift/pom.xml
+BuildOption(build):  -f
+BuildOption(build):  parquet-thrift/pom.xml
 BuildOption(build):  -Dmaven.compiler.release=11
 
 BuildRequires:  java-devel
