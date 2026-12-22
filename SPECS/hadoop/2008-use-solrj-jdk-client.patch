@@ -1,0 +1,38 @@
+From dcb58e96a13d1f17a3090963c5ebf00a4cc6a18a Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 02:23:17 +0800
+Subject: [PATCH] Use the SolrJ 10 query and JDK transport APIs
+
+Upstream: https://github.com/apache/hadoop
+Status: Downstream compatibility with SolrJ 10
+
+Use the HTTP transport bundled with SolrJ for the configured catalog
+collection. Import SolrQuery from its new request package.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications/hadoop-yarn-applications-catalog/hadoop-yarn-applications-catalog-webapp/src/main/java/org/apache/hadoop/yarn/appcatalog/application/AppCatalogSolrClient.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-applications/hadoop-yarn-applications-catalog/hadoop-yarn-applications-catalog-webapp/src/main/java/org/apache/hadoop/yarn/appcatalog/application/AppCatalogSolrClient.java
+@@ -35,10 +35,10 @@
+ import org.apache.hadoop.yarn.appcatalog.utils.WordLengthException;
+ import org.apache.hadoop.yarn.service.api.records.Service;
+ import org.apache.solr.client.solrj.SolrClient;
+-import org.apache.solr.client.solrj.SolrQuery;
+-import org.apache.solr.client.solrj.SolrQuery.ORDER;
++import org.apache.solr.client.solrj.request.SolrQuery;
++import org.apache.solr.client.solrj.request.SolrQuery.ORDER;
+ import org.apache.solr.client.solrj.SolrServerException;
+-import org.apache.solr.client.solrj.impl.HttpSolrClient;
++import org.apache.solr.client.solrj.impl.HttpJdkSolrClient;
+ import org.apache.solr.client.solrj.response.QueryResponse;
+ import org.apache.solr.client.solrj.response.UpdateResponse;
+ import org.apache.solr.common.SolrDocument;
+@@ -76,7 +76,7 @@
+   }
+
+   public SolrClient getSolrClient() {
+-    return new HttpSolrClient.Builder(urlString).build();
++    return new HttpJdkSolrClient.Builder(urlString).build();
+   }
+
+   public List<AppStoreEntry> getRecommendedApps() {
