@@ -1,0 +1,148 @@
+From 254e702b7c763349de389dbfec28f87a8f62476a Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 22:49:35 +0800
+Subject: [PATCH] Align the Flink planner subquery rules with Calcite 1.42
+
+Upstream: https://github.com/apache/calcite/tree/calcite-1.42.0/core
+Status: Downstream integration with the system Calcite version
+
+Use the Calcite mark join configurations required by CoreRules.
+Keep Flink's projection of the true indicator outside the aggregate
+because the runtime does not implement LITERAL_AGG. Preserve the
+indicator position for the partial-null row path as well.
+
+Support filtered correlation lookup and the opt-in decorrelation
+setting in the classes supplied by the Flink planner loader.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/rules/SubQueryRemoveRule.java
++++ b/flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/rules/SubQueryRemoveRule.java
+@@ -358,8 +358,8 @@
+             .aggregate(builder.groupKey(),
+                 builder.aggregateCall(minMax, builder.field(0)).as("m"),
+                 builder.count(false, "c"),
+-                builder.count(false, "d", builder.field(0)),
+-                builder.literalAgg(true, indicator));
++                builder.count(false, "d", builder.field(0)))
++            .projectPlus(builder.alias(literalTrue, indicator));
+         builder.as(qAlias);
+         builder.join(JoinRelType.LEFT, literalTrue, variablesSet);
+         caseRexNode =
+@@ -418,8 +418,8 @@
+                 builder.count(false, "c"),
+                 builder.count(false, "d", builder.field(0)),
+                 builder.count(true, "dd", builder.field(0)),
+-                builder.max(builder.field(0)).as("m"),
+-                builder.literalAgg(true, indicator));
++                builder.max(builder.field(0)).as("m"))
++            .projectPlus(builder.alias(literalTrue, indicator));
+         builder.as(qAlias);
+         builder.join(JoinRelType.LEFT, literalTrue, variablesSet);
+         caseRexNode =
+@@ -810,12 +810,14 @@
+           builder.filter(builder.or(anyFieldNotNull));
+           RexNode allNotNull =
+               builder.and(fields.stream().map(builder::isNotNull).collect(Collectors.toList()));
+-          builder.aggregate(builder.groupKey(fields),
+-              builder.literalAgg(true).as("i"),
+-              builder.max(allNotNull).as("em"));
++          builder.aggregate(builder.groupKey(fields), builder.max(allNotNull).as("em"));
++          List<RexNode> withIndicator = new ArrayList<>(builder.fields());
++          withIndicator.add(fields.size(), builder.alias(trueLiteral, "i"));
++          builder.project(withIndicator);
+         } else {
+-          builder.aggregate(builder.groupKey(fields),
+-              builder.literalAgg(true).as("i"));
++          fields.add(builder.alias(trueLiteral, "i"));
++          builder.project(fields);
++          builder.distinct();
+         }
+       }
+     }
+--- a/flink-table/flink-table-planner/src/main/java/org/apache/calcite/rex/RexUtil.java
++++ b/flink-table/flink-table-planner/src/main/java/org/apache/calcite/rex/RexUtil.java
+@@ -2375,8 +2375,17 @@
+
+     /** Returns whether an expression contains a {@link RexCorrelVariable}. */
+     public static boolean containsCorrelation(RexNode condition) {
++        return hasCorrelation(condition, CorrelationFinder.INSTANCE);
++    }
++
++    /** Also consider references in the inner plan of a subquery. */
++    public static boolean containsCorrelation(RexNode condition, Set<CorrelationId> ids) {
++        return !ids.isEmpty() && hasCorrelation(condition, new CorrelationFinder(ids));
++    }
++
++    private static boolean hasCorrelation(RexNode condition, CorrelationFinder finder) {
+         try {
+-            condition.accept(CorrelationFinder.INSTANCE);
++            condition.accept(finder);
+             return false;
+         } catch (Util.FoundOne e) {
+             return true;
+@@ -3094,15 +3103,20 @@
+      * that contains a {@link RexCorrelVariable}.
+      */
+     private static class CorrelationFinder extends RexVisitorImpl<Void> {
+-        static final CorrelationFinder INSTANCE = new CorrelationFinder();
+-
+-        private CorrelationFinder() {
++        static final CorrelationFinder INSTANCE = new CorrelationFinder(null);
++        private final @Nullable Set<CorrelationId> ids;
++
++        private CorrelationFinder(@Nullable Set<CorrelationId> ids) {
+             super(true);
++            this.ids = ids;
+         }
+
+         @Override
+         public Void visitCorrelVariable(RexCorrelVariable var) {
+-            throw Util.FoundOne.NULL;
++            if (ids == null || ids.contains(var.id)) {
++                throw Util.FoundOne.NULL;
++            }
++            return null;
+         }
+
+         @Override
+@@ -3115,8 +3129,10 @@
+                 operand.accept(this);
+             }
+
+-            if (!RelOptUtil.getVariablesUsed(subQuery.rel).isEmpty()) {
+-                throw Util.FoundOne.NULL;
++            for (CorrelationId id : RelOptUtil.getVariablesUsed(subQuery.rel)) {
++                if (ids == null || ids.contains(id)) {
++                    throw Util.FoundOne.NULL;
++                }
+             }
+             return null;
+         }
+--- a/flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql2rel/SqlToRelConverter.java
++++ b/flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql2rel/SqlToRelConverter.java
+@@ -4214,6 +4214,9 @@
+     }
+
+     protected RelNode decorrelateQuery(RelNode rootRel) {
++        if (config.isTopDownGeneralDecorrelationEnabled()) {
++            return TopDownGeneralDecorrelator.decorrelateQuery(rootRel, relBuilder);
++        }
+         return RelDecorrelator.decorrelateQuery(rootRel, relBuilder);
+     }
+
+@@ -6855,6 +6858,14 @@
+         /** Sets {@link #isDecorrelationEnabled()}. */
+         Config withDecorrelationEnabled(boolean decorrelationEnabled);
+
++        /** Opt in to Calcite's top-down approach to removing correlated references. */
++        @Value.Default
++        default boolean isTopDownGeneralDecorrelationEnabled() {
++            return false;
++        }
++
++        Config withTopDownGeneralDecorrelationEnabled(boolean enabled);
++
+         /**
+          * Returns the {@code trimUnusedFields} option. Controls whether to trim unused fields as
+          * part of the conversion process.
