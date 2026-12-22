@@ -1,0 +1,246 @@
+From 0188d26a48d2068b750895753e8542bc081e0e25 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 04:46:10 +0800
+Subject: [PATCH] Use typed control flow edges with dirgra 0.6
+
+Upstream: https://github.com/jruby/jruby/tree/10.1.3.1/core/src/main/java/org/jruby/ir
+Status: adapted for the 9.4 series
+
+Use the CFG edge type for the second dirgra type parameter throughout the
+control flow graph, as in JRuby 10. Preserve the graph operations.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/core/src/main/java/org/jruby/ir/dataflow/FlowGraphNode.java
++++ b/core/src/main/java/org/jruby/ir/dataflow/FlowGraphNode.java
+@@ -119,5 +119,5 @@
+
+     public void computeDataFlowInfoBackward(List<U> workList, BitSet bbSet) {
+-        for (Edge<BasicBlock> e: getCFG().getOutgoingEdges(basicBlock)) {
++        for (Edge<BasicBlock, CFG.EdgeType> e: getCFG().getOutgoingEdges(basicBlock)) {
+             compute_MEET(e, problem.getFlowGraphNode(e.getDestination().getData()));
+         }
+@@ -146,5 +146,5 @@
+
+     public void computeDataFlowInfoForward(List<U> workList, BitSet bbSet) {
+-        for (Edge<BasicBlock> e: getCFG().getIncomingEdges(basicBlock)) {
++        for (Edge<BasicBlock, CFG.EdgeType> e: getCFG().getIncomingEdges(basicBlock)) {
+             compute_MEET(e, problem.getFlowGraphNode(e.getSource().getData()));
+         }
+--- a/core/src/main/java/org/jruby/ir/persistence/IRDumper.java
++++ b/core/src/main/java/org/jruby/ir/persistence/IRDumper.java
+@@ -173,5 +173,5 @@
+                 printAnsi(BLOCK_COLOR, "\nblock #" + bb.getID());
+
+-                Iterable<Edge<BasicBlock>> outs;
++                Iterable<Edge<BasicBlock, CFG.EdgeType>> outs;
+                 if ((outs = ic.getCFG().getOutgoingEdges(bb)) != null && outs.iterator().hasNext()) {
+
+@@ -179,5 +179,5 @@
+
+                     boolean first = true;
+-                    for (Edge<BasicBlock> out : outs) {
++                    for (Edge<BasicBlock, CFG.EdgeType> out : outs) {
+                         if (!first) printAnsi(BLOCK_COLOR, ", ");
+                         first = false;
+--- a/core/src/main/java/org/jruby/ir/representations/BasicBlock.java
++++ b/core/src/main/java/org/jruby/ir/representations/BasicBlock.java
+@@ -264,7 +264,7 @@
+         StringBuilder buf = new StringBuilder(toString());
+
+-        Collection<Edge<BasicBlock>> outs = cfg.getOutgoingEdges(this);
++        Collection<Edge<BasicBlock, CFG.EdgeType>> outs = cfg.getOutgoingEdges(this);
+         if (!outs.isEmpty()) {
+-            for (Edge<BasicBlock> edge : outs) {
++            for (Edge<BasicBlock, CFG.EdgeType> edge : outs) {
+                 buf.append(" -").append(edge.getType()).append("->").append(edge.getDestination().getID());
+             }
+--- a/core/src/main/java/org/jruby/ir/representations/CFG.java
++++ b/core/src/main/java/org/jruby/ir/representations/CFG.java
+@@ -51,5 +51,5 @@
+
+     /** The graph itself */
+-    private final DirectedGraph<BasicBlock> graph;
++    private final DirectedGraph<BasicBlock, EdgeType> graph;
+
+     private int nextBBId;       // Next available basic block id
+@@ -140,5 +140,5 @@
+     }
+
+-    public void addEdge(BasicBlock source, BasicBlock destination, Object type) {
++    public void addEdge(BasicBlock source, BasicBlock destination, EdgeType type) {
+         graph.findOrCreateVertexFor(source).addEdgeTo(destination, type);
+     }
+@@ -156,13 +156,13 @@
+     }
+
+-    public Iterable<Edge<BasicBlock>> getIncomingEdges(BasicBlock block) {
++    public Iterable<Edge<BasicBlock, EdgeType>> getIncomingEdges(BasicBlock block) {
+         return graph.findVertexFor(block).getIncomingEdges();
+     }
+
+-    public BasicBlock getIncomingSourceOfType(BasicBlock block, Object type) {
++    public BasicBlock getIncomingSourceOfType(BasicBlock block, EdgeType type) {
+         return graph.findVertexFor(block).getIncomingSourceDataOfType(type);
+     }
+
+-    public BasicBlock getOutgoingDestinationOfType(BasicBlock block, Object type) {
++    public BasicBlock getOutgoingDestinationOfType(BasicBlock block, EdgeType type) {
+         return graph.findVertexFor(block).getOutgoingDestinationDataOfType(type);
+     }
+@@ -172,13 +172,13 @@
+     }
+
+-    public Iterable<BasicBlock> getOutgoingDestinationsOfType(BasicBlock block, Object type) {
++    public Iterable<BasicBlock> getOutgoingDestinationsOfType(BasicBlock block, EdgeType type) {
+         return graph.findVertexFor(block).getOutgoingDestinationsDataOfType(type);
+     }
+
+-    public Iterable<BasicBlock> getOutgoingDestinationsNotOfType(BasicBlock block, Object type) {
++    public Iterable<BasicBlock> getOutgoingDestinationsNotOfType(BasicBlock block, EdgeType type) {
+         return graph.findVertexFor(block).getOutgoingDestinationsDataNotOfType(type);
+     }
+
+-    public Collection<Edge<BasicBlock>> getOutgoingEdges(BasicBlock block) {
++    public Collection<Edge<BasicBlock, EdgeType>> getOutgoingEdges(BasicBlock block) {
+         return graph.findVertexFor(block).getOutgoingEdges();
+     }
+@@ -212,5 +212,5 @@
+      *  Build the Control Flow Graph
+      */
+-    public DirectedGraph<BasicBlock> build(Instr[] instrs) {
++    public DirectedGraph<BasicBlock, EdgeType> build(Instr[] instrs) {
+         // Map of label & basic blocks which are waiting for a bb with that label
+         Map<Label, List<BasicBlock>> forwardRefs = new HashMap<>();
+@@ -347,9 +347,9 @@
+             // We assume branches will not turn into other branches so we ignore this
+         } else if (bb.getLastInstr() instanceof JumpTargetInstr) { // this is really a jump branch already covered
+-            for (Edge<BasicBlock> edge: getOutgoingEdges(bb)) {
++            for (Edge<BasicBlock, EdgeType> edge: getOutgoingEdges(bb)) {
+                 if (edge.getType() == EdgeType.FALL_THROUGH) graph.removeEdge(edge);
+             }
+         } else {
+-            for (Edge<BasicBlock> edge: getOutgoingEdges(bb)) {
++            for (Edge<BasicBlock, EdgeType> edge: getOutgoingEdges(bb)) {
+                 if (edge.getType() == EdgeType.REGULAR) graph.removeEdge(edge);
+             }
+@@ -433,5 +433,5 @@
+     }
+
+-    private void deleteOrphanedBlocks(DirectedGraph<BasicBlock> graph) {
++    private void deleteOrphanedBlocks(DirectedGraph<BasicBlock, EdgeType> graph) {
+         // System.out.println("\nGraph:\n" + toStringGraph());
+         // System.out.println("\nInstructions:\n" + toStringInstrs());
+@@ -488,10 +488,10 @@
+             // Fixup edges
+             removeEdge(a, b);
+-            for (Edge<BasicBlock> e : getOutgoingEdges(b)) {
++            for (Edge<BasicBlock, EdgeType> e : getOutgoingEdges(b)) {
+                 addEdge(a, e.getDestination().getData(), e.getType());
+             }
+
+             // Move all incoming edges of b to be incoming edges of a.
+-            for (Edge<BasicBlock> e : getIncomingEdges(b)) {
++            for (Edge<BasicBlock, EdgeType> e : getIncomingEdges(b)) {
+                 BasicBlock fixupBB = e.getSource().getData();
+                 removeEdge(fixupBB, b);
+@@ -555,5 +555,5 @@
+         for (BasicBlock b: cfgBBs) {
+             if (!mergedBBs.contains(b) && outDegree(b) == 1) {
+-                for (Edge<BasicBlock> e : getOutgoingEdges(b)) {
++                for (Edge<BasicBlock, EdgeType> e : getOutgoingEdges(b)) {
+                     BasicBlock outB = e.getDestination().getData();
+
+@@ -583,5 +583,5 @@
+         // If a jump intervenes in 'x', skip over it and if merge succeeds,
+         // delete the jump.
+-        List<Edge<BasicBlock>> toRemove = new ArrayList<>();
++        List<Edge<BasicBlock, EdgeType>> toRemove = new ArrayList<>();
+         for (BasicBlock retBB: returnBBs) {
+             List<Instr> rbInstrs = retBB.getInstrs();
+@@ -590,5 +590,5 @@
+                 Operand rv = ((ReturnInstr)first).getReturnValue();
+                 if (rv instanceof Variable) {
+-                    for (Edge<BasicBlock> e : getIncomingEdges(retBB)) {
++                    for (Edge<BasicBlock, EdgeType> e : getIncomingEdges(retBB)) {
+                         BasicBlock srcBB = e.getSource().getData();
+                         List<Instr> srcInstrs = srcBB.getInstrs();
+@@ -620,5 +620,5 @@
+             }
+         }
+-        for (Edge<BasicBlock> edge: toRemove) {
++        for (Edge<BasicBlock, EdgeType> edge: toRemove) {
+             graph.removeEdge(edge);
+         }
+@@ -734,5 +734,5 @@
+         for (BasicBlock bb: getBasicBlocks()) {
+             BasicBlock newSource = cloneBBMap.get(bb);
+-            for (Edge<BasicBlock> edge : getOutgoingEdges(bb)) {
++            for (Edge<BasicBlock, EdgeType> edge : getOutgoingEdges(bb)) {
+                 BasicBlock newDestination = cloneBBMap.get(edge.getDestination().getData());
+                 newCFG.addEdge(newSource, newDestination, edge.getType());
+--- a/core/src/main/java/org/jruby/ir/transformations/inlining/CFGInliner.java
++++ b/core/src/main/java/org/jruby/ir/transformations/inlining/CFGInliner.java
+@@ -54,5 +54,5 @@
+
+             BasicBlock rb = ii.getRenamedBB(b);
+-            for (Edge<BasicBlock> e : cfg.getOutgoingEdges(b)) {
++            for (Edge<BasicBlock, EdgeType> e : cfg.getOutgoingEdges(b)) {
+                 BasicBlock destination = e.getDestination().getData();
+                 if (!destination.isExitBB()) selfClone.addEdge(rb, ii.getRenamedBB(destination), e.getType());
+@@ -179,5 +179,5 @@
+             for (BasicBlock b : selfClone.getBasicBlocks()) {
+                 cfg.addBasicBlock(b);
+-                for (Edge<BasicBlock> e : selfClone.getOutgoingEdges(b)) {
++                for (Edge<BasicBlock, EdgeType> e : selfClone.getOutgoingEdges(b)) {
+                     cfg.addEdge(b, e.getDestination().getData(), e.getType());
+                 }
+@@ -192,5 +192,5 @@
+
+                 BasicBlock rx = ii.getRenamedBB(x);
+-                for (Edge<BasicBlock> e : methodToInline.getOutgoingEdges(x)) {
++                for (Edge<BasicBlock, EdgeType> e : methodToInline.getOutgoingEdges(x)) {
+                     BasicBlock b = e.getDestination().getData();
+                     if (!b.isExitBB()) cfg.addEdge(rx, ii.getRenamedBB(b), e.getType());
+@@ -231,5 +231,5 @@
+
+         // Hook up exit edges
+-        for (Edge<BasicBlock> e : methodToInline.getIncomingEdges(methodToInline.getExitBB())) {
++        for (Edge<BasicBlock, EdgeType> e : methodToInline.getIncomingEdges(methodToInline.getExitBB())) {
+             BasicBlock source = e.getSource().getData();
+             if (source.isEntryBB()) continue;
+@@ -340,5 +340,5 @@
+             Label jumpLabel = null;
+
+-            for (Edge<BasicBlock> edge : cfg.getOutgoingEdges(bb)) {
++            for (Edge<BasicBlock, EdgeType> edge : cfg.getOutgoingEdges(bb)) {
+                 if (edge.getType() == EdgeType.FALL_THROUGH) {           // Assume next BB will be correct
+                     fallThrough = true;
+@@ -363,5 +363,5 @@
+     private void connectOuterEdges(BasicBlock beforeInlineBB, BasicBlock afterInlineBB) {
+         cfg.addBasicBlock(afterInlineBB);
+-        for (Edge<BasicBlock> e : cfg.getOutgoingEdges(beforeInlineBB)) {
++        for (Edge<BasicBlock, EdgeType> e : cfg.getOutgoingEdges(beforeInlineBB)) {
+             cfg.addEdge(afterInlineBB, e.getDestination().getData(), e.getType());
+         }
+@@ -392,5 +392,5 @@
+
+             BasicBlock bClone = ii.getRenamedBB(b);
+-            for (Edge<BasicBlock> e : closureCFG.getOutgoingEdges(b)) {
++            for (Edge<BasicBlock, EdgeType> e : closureCFG.getOutgoingEdges(b)) {
+                 BasicBlock edst = e.getDestination().getData();
+                 if (!edst.isExitBB() && edst != closureGEB) cfg.addEdge(bClone, ii.getRenamedBB(edst), e.getType());
+@@ -399,5 +399,5 @@
+
+         // Hook up entry edges
+-        for (Edge<BasicBlock> e : closureCFG.getOutgoingEdges(closureCFG.getEntryBB())) {
++        for (Edge<BasicBlock, EdgeType> e : closureCFG.getOutgoingEdges(closureCFG.getEntryBB())) {
+             BasicBlock destination = e.getDestination().getData();
+             if (!destination.isExitBB() && destination != closureGEB) {
+@@ -407,5 +407,5 @@
+
+         // Hook up exit edges
+-        for (Edge<BasicBlock> e : closureCFG.getIncomingEdges(closureCFG.getExitBB())) {
++        for (Edge<BasicBlock, EdgeType> e : closureCFG.getIncomingEdges(closureCFG.getExitBB())) {
+             BasicBlock source = e.getSource().getData();
+             if (source.isEntryBB()) continue;
