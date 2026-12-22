@@ -21,6 +21,7 @@ Source1:        https://maven.aliyun.com/repository/central/io/get-coursier/inte
 Source2:        https://codeload.github.com/coursier/dependency/tar.gz/refs/tags/v%{dependency_version}#/scala-coursier-dependency-%{dependency_version}.tar.gz
 #!RemoteAsset:  sha256:582bafae309882a9bc73518a3612f050ec37da0779407e91f41e0a2d3cd761d4
 Source3:        https://maven.aliyun.com/repository/central/io/get-coursier/dependency-interface_2.13/%{dependency_version}/dependency-interface_2.13-%{dependency_version}.pom
+# Use the Coursier JVM provider without the relocated JNI setup.
 Patch2001:      2001-use-unshaded-coursier-jni-check.patch
 BuildArch:      noarch
 BuildSystem:    maven
