@@ -16,11 +16,6 @@ VCS:            git:https://github.com/google/j2objc.git
 #!RemoteAsset:  sha256:f19e77e8a83113323f1701139701978ceb579e6f997bcb5638d15faee3e192b4
 Source0:        https://codeload.github.com/google/j2objc/tar.gz/refs/tags/%{version}#/j2objc-%{version}.tar.gz
 BuildArch:      noarch
-BuildSystem:    maven
-BuildOption(build):  -j
-BuildOption(build):  --
-BuildOption(build):  -f
-BuildOption(build):  annotations/pom.xml
 
 # Guava needs this package before the system Maven build is available.
 %if %{with bootstrap}
@@ -40,6 +35,12 @@ how to generate Objective-C from Java code.
 %pom_remove_plugin :maven-gpg-plugin annotations
 %pom_remove_plugin :maven-javadoc-plugin annotations
 %pom_remove_plugin :maven-source-plugin annotations
+
+%build
+%mvn_build -j -- -f annotations/pom.xml
+
+%install
+%mvn_install
 
 %files -f .mfiles
 %doc README.md
