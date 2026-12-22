@@ -36,6 +36,9 @@ Java and Jakarta API modules and validates the resulting manifest entries.
 
 %prep
 %autosetup -n glassfish-%{name}-%{version}
+# Mojo and Parameter are CLASS-retained annotations. They generate
+# descriptors at build time and do not belong on the plugin class path.
+%pom_xpath_inject 'pom:dependency[pom:artifactId="maven-plugin-annotations"]' '<scope>provided</scope>'
 %pom_remove_plugin :maven-checkstyle-plugin
 %pom_remove_plugin :glassfish-copyright-maven-plugin
 %pom_remove_plugin :build-helper-maven-plugin
