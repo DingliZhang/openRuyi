@@ -27,10 +27,10 @@ BuildOption(build):  -j
 %endif
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(com.google.re2j:re2j)
 BuildRequires:  mvn(org.jspecify:jspecify)
 %if %{without parser_stage}
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
 BuildRequires:  mvn(com.google.code.gson:gson)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit-platform)
@@ -54,6 +54,8 @@ sanitizing documents.
 %pom_remove_plugin :maven-failsafe-plugin
 %if %{with parser_stage}
 # The Netty BOM only manages test server dependencies.
+# The build helper only registers Java 11 test sources.
+%pom_remove_plugin :build-helper-maven-plugin
 %pom_remove_dep io.netty:netty-bom
 %pom_remove_plugin :maven-bundle-plugin
 %pom_xpath_remove -f pom:manifestFile
