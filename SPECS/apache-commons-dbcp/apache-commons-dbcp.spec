@@ -44,7 +44,7 @@ and support for connections managed by a JTA transaction manager.
 %pom_add_plugin :maven-antrun-plugin . '
   <executions><execution><id>javadoc.resources</id><phase>none</phase></execution></executions>'
 %pom_add_plugin :maven-source-plugin . '
-  <executions><execution><id>create-source-jar</id><phase>none</phase></execution></executions>'
+  <executions><execution><id>attach-sources</id><phase>none</phase></execution></executions>'
 
 # Exclude site publication metadata and upstream release reports.
 %pom_add_plugin :maven-site-plugin . '
