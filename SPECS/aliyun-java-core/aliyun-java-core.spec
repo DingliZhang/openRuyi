@@ -12,7 +12,7 @@ Release:        %autorelease
 Summary:        Core utilities and tracing API for the Alibaba Cloud Java SDK
 License:        Apache-2.0
 URL:            https://central.sonatype.com/artifact/com.aliyun/aliyun-java-core
-# VCS: No public VCS link available
+# VCS: No VCS link available
 # The core-service POM points to Alibaba's internal GitLab. Only these
 # two modules are needed by the OSS SDK. Use their Maven Central source
 # archives and compile the Java files locally, without any binary JARs.
