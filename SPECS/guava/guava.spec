@@ -6,6 +6,8 @@
 
 %global failureaccess_version 1.0.3
 
+%bcond bootstrap 1
+
 Name:           guava
 Version:        33.8.0
 Release:        %autorelease
@@ -21,11 +23,17 @@ BuildSystem:    maven
 BuildOption(build):  -j
 BuildOption(build):  -f
 
+# Maven and XMvn use Guava at runtime. The bootstrap toolchain
+# supplies the bundle plugin and JUnit needed by the test library.
+%if %{with bootstrap}
+BuildRequires:  javapackages-bootstrap
+%else
 BuildRequires:  maven-local
-BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
-BuildRequires:  mvn(com.google.j2objc:j2objc-annotations)
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+%endif
+BuildRequires:  mvn(com.google.errorprone:error_prone_annotations)
+BuildRequires:  mvn(com.google.j2objc:j2objc-annotations)
 BuildRequires:  mvn(org.jspecify:jspecify)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
