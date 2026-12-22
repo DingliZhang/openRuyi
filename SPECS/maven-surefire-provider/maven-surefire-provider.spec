@@ -13,6 +13,7 @@ URL:            https://maven.apache.org/surefire/
 VCS:            git:https://github.com/apache/maven-surefire.git
 #!RemoteAsset:  sha256:d88607b2d4aa2c757ff4802f5b545e6730f665c13c9ae46183b84a0833427d9f
 Source0:        https://archive.apache.org/dist/maven/surefire/surefire-%{version}-source-release.zip
+# Support both legacy and current TestNG configuration APIs.
 Patch2006:      2006-use-compatible-testng-configurators.patch
 BuildArch:      noarch
 BuildSystem:    maven
