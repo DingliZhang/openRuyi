@@ -58,9 +58,10 @@ cp -p %{SOURCE17} commons-parent-17.pom
 cp -p %{SOURCE39} commons-parent-39.pom
 cp -p %{SOURCE48} commons-parent-48.pom
 cp -p %{SOURCE65} commons-parent-65.pom
-# Upstream checks its release build plan during validate. Keep this
-# release-only goal out of the offline build lifecycle inherited by libraries.
-%pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-artifact-plugin']/pom:executions/pom:execution[pom:id='check-buildplan']"
+# Do not bind upstream release checks to every library build. Keep plugin
+# management available to projects that explicitly request the reports.
+%pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-artifact-plugin']"
+%pom_xpath_remove "pom:project/pom:build/pom:plugins/pom:plugin[pom:artifactId='maven-changes-plugin']"
 cp -p pom.xml commons-parent-%{version}.pom
 
 %build
