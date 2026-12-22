@@ -1,0 +1,48 @@
+From a61fd841a6ba78eb782a72539118ec13dd704534 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 22:28:25 +0800
+Subject: [PATCH] Use the system async-profiler installation in AP Loader
+
+Upstream: https://github.com/jvm-profiling-tools/ap-loader/tree/4.6-14
+Status: Distribution paths for the upstream system mode.
+
+Check the configured profiler directory and the explicit library
+override before falling back to the JVM and PATH. Store the launcher
+path separately from the agent library path.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/src/main/java/one/profiler/AsyncProfilerLoader.java
++++ b/src/main/java/one/profiler/AsyncProfilerLoader.java
+@@ -366,7 +366,11 @@
+    * @return the absolute path of the native library if found, null otherwise
+    */
+   private static Path findNativeLibrary() {
+-      System.getProperty("java.home");
++      Path installed = Paths.get(System.getProperty(
++          "one.profiler.libraryPath", "@PROFILER_HOME@/lib/libasyncProfiler.so"));
++      if (Files.isReadable(installed)) {
++        return installed;
++      }
+       List<Path> locations = new ArrayList<>();
+       locations.add(Paths.get(System.getProperty("java.home"), "lib"));
+       locations.add(Paths.get(System.getProperty("java.home"), "lib", "server"));
+@@ -566,6 +570,7 @@
+     if (extractedProfiler == null) {
+       if (libraryMode == Mode.USE_SYSTEM_LIB) {
+         List<Path> locations = new ArrayList<>();
++        locations.add(Paths.get("@PROFILER_HOME@", "bin"));
+         locations.add(Paths.get(System.getProperty("java.home"), "bin"));
+         String pathEnv = System.getenv("PATH");
+         if (pathEnv != null && !pathEnv.isEmpty()) {
+@@ -577,8 +582,8 @@
+         for (Path location : locations) {
+           Path candidate = location.resolve("asprof");
+           if (candidate.toFile().exists()) {
+-            extractedAsyncProfiler = candidate;
+-            return extractedAsyncProfiler;
++            extractedProfiler = candidate;
++            return extractedProfiler;
+           }
+         }
+         throw new IllegalStateException("Could not find asprof binary in java.home/bin or PATH");
