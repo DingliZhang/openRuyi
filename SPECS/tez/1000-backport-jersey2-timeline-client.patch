@@ -1,0 +1,186 @@
+From: Mahesh Raju Somalaraju <maheshraju.onos@gmail.com>
+Subject: [PATCH] TEZ-4688 TEZ-4648 Use Jersey 2 and Hadoop 3.5 timeline JSON
+Upstream: https://github.com/apache/tez/commit/5766cdabfd7a184f4a00254a1c3ce0ee961341db
+Status: Backported with adaptations for Tez 0.10.5
+
+Keep the existing names for Tez constants and the AuthenticatedURL types
+used by Hadoop's delegation-token implementation. The client consumes the
+response as a string using Jettison directly, so it needs no JSON provider.
+
+--- a/tez-api/src/main/java/org/apache/tez/common/ATSConstants.java
++++ b/tez-api/src/main/java/org/apache/tez/common/ATSConstants.java
+@@ -27,15 +27,15 @@
+
+   /* Top level keys */
+   public static final String ENTITIES = "entities";
+-  public static final String ENTITY = "entity";
+-  public static final String ENTITY_TYPE = "entitytype";
++  public static final String ENTITY = "entityId";
++  public static final String ENTITY_TYPE = "entityType";
+   public static final String EVENTS = "events";
+-  public static final String EVENT_TYPE = "eventtype";
++  public static final String EVENT_TYPE = "eventType";
+   public static final String TIMESTAMP = "ts";
+-  public static final String EVENT_INFO = "eventinfo";
++  public static final String EVENT_INFO = "eventInfo";
+   public static final String RELATED_ENTITIES = "relatedEntities";
+-  public static final String PRIMARY_FILTERS = "primaryfilters";
+-  public static final String OTHER_INFO = "otherinfo";
++  public static final String PRIMARY_FILTERS = "primaryFilters";
++  public static final String OTHER_INFO = "otherInfo";
+
+   /* Section for related entities */
+   public static final String APPLICATION_ID = "applicationId";
+--- a/tez-api/src/main/java/org/apache/tez/dag/api/client/DAGClientTimelineImpl.java
++++ b/tez-api/src/main/java/org/apache/tez/dag/api/client/DAGClientTimelineImpl.java
+@@ -19,6 +19,8 @@
+ package org.apache.tez.dag.api.client;
+
+ import javax.annotation.Nullable;
++import javax.ws.rs.client.Client;
++import javax.ws.rs.client.WebTarget;
+ import javax.ws.rs.core.MediaType;
+ import java.io.IOException;
+ import java.lang.reflect.InvocationTargetException;
+@@ -32,11 +34,6 @@
+
+ import com.google.common.annotations.VisibleForTesting;
+ import com.google.common.base.Joiner;
+-import com.sun.jersey.api.client.Client;
+-import com.sun.jersey.api.client.ClientHandlerException;
+-import com.sun.jersey.api.client.ClientResponse;
+-import com.sun.jersey.api.client.UniformInterfaceException;
+-import com.sun.jersey.api.client.WebResource;
+
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -210,7 +207,7 @@
+  @Override
+   public void close() throws IOException {
+     if (httpClient != null) {
+-      httpClient.destroy();
++      httpClient.close();
+       httpClient = null;
+     }
+     if (timelineReaderStrategy != null) {
+@@ -424,26 +421,14 @@
+   @VisibleForTesting
+   protected JSONObject getJsonRootEntity(String url) throws TezException {
+     try {
+-      WebResource wr = getCachedHttpClient().resource(url);
+-      ClientResponse response = wr.accept(MediaType.APPLICATION_JSON_TYPE)
+-          .type(MediaType.APPLICATION_JSON_TYPE)
+-          .get(ClientResponse.class);
+-
+-      final ClientResponse.Status clientResponseStatus = response.getClientResponseStatus();
+-      if (clientResponseStatus != ClientResponse.Status.OK) {
+-        throw new TezException("Failed to get response from YARN Timeline:" +
+-            " errorCode:" + clientResponseStatus + ", url:" + url);
+-      }
+-
+-      return response.getEntity(JSONObject.class);
+-    } catch (ClientHandlerException e) {
++      Client client = getCachedHttpClient();
++      WebTarget target = client.target(url);
++      String json = target.request(MediaType.APPLICATION_JSON_TYPE)
++          .accept(MediaType.APPLICATION_JSON_TYPE)
++          .get(String.class);
++      return new JSONObject(json);
++    } catch (Exception e) {
+       throw new TezException("Error processing response from YARN Timeline", e);
+-    } catch (UniformInterfaceException e) {
+-      throw new TezException("Error accessing content from YARN Timeline - unexpected response", e);
+-    } catch (IllegalArgumentException e) {
+-      throw new TezException("Error accessing content from YARN Timeline - invalid url", e);
+-    } catch (IOException e) {
+-      throw new TezException("Error failed to get http client", e);
+     }
+   }
+
+--- a/tez-api/src/main/java/org/apache/tez/dag/api/client/TimelineReaderFactory.java
++++ b/tez-api/src/main/java/org/apache/tez/dag/api/client/TimelineReaderFactory.java
+@@ -24,4 +24,6 @@
+ import javax.net.ssl.HttpsURLConnection;
+ import javax.net.ssl.SSLSocketFactory;
++import javax.ws.rs.client.Client;
++import javax.ws.rs.client.ClientBuilder;
+ import java.io.IOException;
+ import java.lang.reflect.Method;
+@@ -32,10 +34,4 @@
+
+ import com.google.common.annotations.VisibleForTesting;
+-import com.sun.jersey.api.client.Client;
+-import com.sun.jersey.api.client.config.ClientConfig;
+-import com.sun.jersey.api.client.config.DefaultClientConfig;
+-import com.sun.jersey.client.urlconnection.HttpURLConnectionFactory;
+-import com.sun.jersey.client.urlconnection.URLConnectionClientHandler;
+-import com.sun.jersey.json.impl.provider.entity.JSONRootElementProvider;
+ import org.apache.hadoop.classification.InterfaceAudience;
+ import org.apache.hadoop.conf.Configuration;
+@@ -47,4 +43,6 @@
+ import org.apache.tez.common.ReflectionUtils;
+ import org.apache.tez.dag.api.TezException;
++import org.glassfish.jersey.client.ClientConfig;
++import org.glassfish.jersey.client.HttpUrlConnectorProvider;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -162,5 +160,5 @@
+       UserGroupInformation realUgi = ugi.getRealUser();
+       String doAsUser;
+-      ClientConfig clientConfig = new DefaultClientConfig(JSONRootElementProvider.App.class);
++      ClientConfig clientConfig = new ClientConfig();
+       ConnectionConfigurator connectionConfigurator = getNewConnectionConf(useHttps,
+               connTimeout, sslFactory);
+@@ -179,5 +177,5 @@
+       }
+
+-      HttpURLConnectionFactory connectionFactory;
++      HttpUrlConnectorProvider.ConnectionFactory connectionFactory;
+       try {
+         connectionFactory = new TokenAuthenticatedURLConnectionFactory(connectionConfigurator, authenticator,
+@@ -186,5 +184,6 @@
+         throw new IOException("Fail to create TokenAuthenticatedURLConnectionFactory", e);
+       }
+-      return new Client(new URLConnectionClientHandler(connectionFactory), clientConfig);
++      clientConfig.connectorProvider(new HttpUrlConnectorProvider().connectionFactory(connectionFactory));
++      return ClientBuilder.newClient(clientConfig);
+     }
+
+@@ -201,5 +200,5 @@
+     }
+
+-    private static class TokenAuthenticatedURLConnectionFactory implements HttpURLConnectionFactory {
++    private static class TokenAuthenticatedURLConnectionFactory implements HttpUrlConnectorProvider.ConnectionFactory {
+
+       private final Authenticator authenticator;
+@@ -219,5 +218,5 @@
+
+       @Override
+-      public HttpURLConnection getHttpURLConnection(URL url) throws IOException {
++      public HttpURLConnection getConnection(URL url) throws IOException {
+         try {
+           AuthenticatedURL authenticatedURL= ReflectionUtils.createClazzInstance(
+@@ -263,11 +262,12 @@
+     @Override
+     public Client getHttpClient() {
+-      ClientConfig config = new DefaultClientConfig(JSONRootElementProvider.App.class);
+-      HttpURLConnectionFactory urlFactory = new PseudoAuthenticatedURLConnectionFactory(connectionConf);
+-      return new Client(new URLConnectionClientHandler(urlFactory), config);
++      ClientConfig config = new ClientConfig();
++      HttpUrlConnectorProvider.ConnectionFactory urlFactory = new PseudoAuthenticatedURLConnectionFactory(connectionConf);
++      config.connectorProvider(new HttpUrlConnectorProvider().connectionFactory(urlFactory));
++      return ClientBuilder.newClient(config);
+     }
+
+     @VisibleForTesting
+-    protected static class PseudoAuthenticatedURLConnectionFactory implements HttpURLConnectionFactory {
++    protected static class PseudoAuthenticatedURLConnectionFactory implements HttpUrlConnectorProvider.ConnectionFactory {
+       private final ConnectionConfigurator connectionConf;
+
+@@ -277,5 +277,5 @@
+
+       @Override
+-      public HttpURLConnection getHttpURLConnection(URL url) throws IOException {
++      public HttpURLConnection getConnection(URL url) throws IOException {
+         String tokenString = (url.getQuery() == null ? "?" : "&") + "user.name=" +
+             URLEncoder.encode(UserGroupInformation.getCurrentUser().getShortUserName(), "UTF8");
