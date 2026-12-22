@@ -15,6 +15,7 @@ URL:            https://github.com/googleapis/google-cloud-java/tree/main/sdk-pl
 VCS:            git:https://github.com/googleapis/google-cloud-java.git
 #!RemoteAsset:  sha256:5df169f496f8eabad5bcd18f35a375983dde79f4b160edfc56a018a9d603d83f
 Source0:        https://codeload.github.com/googleapis/google-cloud-java/tar.gz/refs/tags/v%{suite_version}#/google-cloud-java-v%{suite_version}.tar.gz
+# Load the legacy App Engine URL Fetch transport from its container.
 Patch2001:      2001-load-appengine-transport-in-container.patch
 BuildArch:      noarch
 BuildSystem:    maven
