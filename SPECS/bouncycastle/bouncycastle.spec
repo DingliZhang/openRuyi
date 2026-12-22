@@ -89,8 +89,11 @@ cp -p %{SOURCE9} multi-release.xml
 # The provider includes the lightweight API and the versioned Pack class.
 cp -pr core/src/main/{java,jdk23} prov/src/main/
 cp -pr tls/src/main/jdk1.5/. tls/src/main/java/
-# Use the installed JavaMail and Activation module names.
-sed -i -e '/requires static mail;/d' -e '/requires static activation;/d' mail/src/main/jdk1.9/module-info.java
+# JavaMail 1.6 and Activation 1.2 export javax.* from jakarta.* modules.
+sed -i -e '/requires static mail;/d' -e '/requires static activation;/d' \
+    -e 's/requires static java\.mail;/requires static jakarta.mail;/' \
+    -e 's/requires static java\.activation;/requires static jakarta.activation;/' \
+    mail/src/main/jdk1.9/module-info.java
 cp -p %{SOURCE1} prov/pom.xml
 cp -p %{SOURCE2} util/pom.xml
 cp -p %{SOURCE3} pkix/pom.xml
