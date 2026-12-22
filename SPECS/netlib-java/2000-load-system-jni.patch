@@ -1,0 +1,200 @@
+From cc68134f58208eea470e1996bce3fcc550f0e9a3 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 00:34:23 +0800
+Subject: [PATCH] Load the distribution Netlib JNI libraries
+
+Upstream: https://github.com/luhenry/netlib/tree/v3.2.0
+Status: Use shared libraries compiled for the target architecture.
+
+The RPM places each JNI bridge on the system library path.
+Load it directly instead of extracting a shared object from the
+Java archive into the temporary directory.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/arpack/src/main/java/dev/ludovic/netlib/arpack/JNIARPACK.java
++++ b/arpack/src/main/java/dev/ludovic/netlib/arpack/JNIARPACK.java
+@@ -25,57 +25,12 @@
+
+ package dev.ludovic.netlib.arpack;
+
+-import java.io.IOException;
+-import java.io.InputStream;
+-import java.io.UncheckedIOException;
+-import java.nio.file.FileSystems;
+-import java.nio.file.Files;
+-import java.nio.file.Path;
+-import java.nio.file.StandardCopyOption;
+-import java.nio.file.attribute.FileAttribute;
+-import java.nio.file.attribute.PosixFilePermissions;
+-
+ final class JNIARPACK extends AbstractARPACK implements NativeARPACK {
+
+   private static final JNIARPACK instance = new JNIARPACK();
+
+   protected JNIARPACK() {
+-    String osName = System.getProperty("os.name");
+-    if (osName == null || osName.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-    boolean isWindows = osName.startsWith("Windows");
+-    if (osName.equals("Mac OS X")) {
+-        osName = "macos";
+-    } else if (isWindows) {
+-        osName = "windows";
+-    }
+-    String osArch = System.getProperty("os.arch");
+-    if (osArch == null || osArch.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-
+-    String libPrefix = "libnetlibarpackjni";
+-    String libExtension = osName.equals("macos") ? ".dylib" : isWindows ? ".dll" : ".so";
+-    String libName = libPrefix + libExtension;
+-
+-    FileAttribute<?>[] attrs = FileSystems.getDefault()
+-        .supportedFileAttributeViews().contains("posix")
+-        ? new FileAttribute<?>[]{ PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwxr-x---")) }
+-        : new FileAttribute<?>[0];
+-
+-    Path temp;
+-    try (InputStream resource = this.getClass().getClassLoader().getResourceAsStream(
+-            String.format("resources/native/%s-%s/%s", osName, osArch, libName))) {
+-      assert resource != null;
+-      Files.copy(resource, temp = Files.createTempFile(libPrefix, libExtension, attrs),
+-                  StandardCopyOption.REPLACE_EXISTING);
+-      temp.toFile().deleteOnExit();
+-    } catch (IOException e) {
+-      throw new UncheckedIOException("Unable to load native implementation", e);
+-    }
+-
+-    System.load(temp.toString());
++    System.loadLibrary("netlibarpackjni");
+   }
+
+   public static NativeARPACK getInstance() {
+--- a/blas/src/main/java/dev/ludovic/netlib/blas/JNIBLAS.java
++++ b/blas/src/main/java/dev/ludovic/netlib/blas/JNIBLAS.java
+@@ -25,60 +25,12 @@
+
+ package dev.ludovic.netlib.blas;
+
+-import java.io.IOException;
+-import java.io.InputStream;
+-import java.io.UncheckedIOException;
+-import java.nio.file.FileSystems;
+-import java.nio.file.Files;
+-import java.nio.file.Path;
+-import java.nio.file.StandardCopyOption;
+-import java.nio.file.attribute.FileAttribute;
+-import java.nio.file.attribute.PosixFilePermissions;
+-import java.util.logging.Logger;
+-
+ final class JNIBLAS extends AbstractBLAS implements NativeBLAS {
+-
+-  private static final Logger log = Logger.getLogger(JNIBLAS.class.getName());
+
+   private static final JNIBLAS instance = new JNIBLAS();
+
+   protected JNIBLAS() {
+-    String osName = System.getProperty("os.name");
+-    if (osName == null || osName.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-    boolean isWindows = osName.startsWith("Windows");
+-    if (osName.equals("Mac OS X")) {
+-        osName = "macos";
+-    } else if (isWindows) {
+-        osName = "windows";
+-    }
+-    String osArch = System.getProperty("os.arch");
+-    if (osArch == null || osArch.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-
+-    String libPrefix = "libnetlibblasjni";
+-    String libExtension = osName.equals("macos") ? ".dylib" : isWindows ? ".dll" : ".so";
+-    String libName = libPrefix + libExtension;
+-
+-    log.fine(String.format("Trying to load native implementation from resource: resources/native/%s-%s/%s", osName, osArch, libName));
+-    FileAttribute<?>[] attrs = FileSystems.getDefault()
+-     .supportedFileAttributeViews().contains("posix")
+-     ? new FileAttribute<?>[]{ PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwxr-x---")) }
+-     : new FileAttribute<?>[0];
+-
+-    Path temp;
+-    try (InputStream resource = this.getClass().getClassLoader().getResourceAsStream(
+-            String.format("resources/native/%s-%s/%s", osName, osArch, libName))) {
+-      assert resource != null;
+-      Files.copy(resource, temp = Files.createTempFile(libPrefix, libExtension, attrs), StandardCopyOption.REPLACE_EXISTING);
+-      temp.toFile().deleteOnExit();
+-    } catch (IOException e) {
+-      throw new UncheckedIOException("Unable to load native implementation", e);
+-    }
+-
+-    System.load(temp.toString());
++    System.loadLibrary("netlibblasjni");
+   }
+
+   public static NativeBLAS getInstance() {
+--- a/lapack/src/main/java/dev/ludovic/netlib/lapack/JNILAPACK.java
++++ b/lapack/src/main/java/dev/ludovic/netlib/lapack/JNILAPACK.java
+@@ -25,57 +25,12 @@
+
+ package dev.ludovic.netlib.lapack;
+
+-import java.io.InputStream;
+-import java.io.UncheckedIOException;
+-import java.io.IOException;
+-import java.nio.file.FileSystems;
+-import java.nio.file.Files;
+-import java.nio.file.Path;
+-import java.nio.file.StandardCopyOption;
+-import java.nio.file.attribute.FileAttribute;
+-import java.nio.file.attribute.PosixFilePermissions;
+-
+ final class JNILAPACK extends AbstractLAPACK implements NativeLAPACK {
+
+   private static final JNILAPACK instance = new JNILAPACK();
+
+   protected JNILAPACK() {
+-    String osName = System.getProperty("os.name");
+-    if (osName == null || osName.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-    boolean isWindows = osName.startsWith("Windows");
+-    if (osName.equals("Mac OS X")) {
+-        osName = "macos";
+-    } else if (isWindows) {
+-        osName = "windows";
+-    }
+-    String osArch = System.getProperty("os.arch");
+-    if (osArch == null || osArch.isEmpty()) {
+-        throw new RuntimeException("Unable to load native implementation");
+-    }
+-
+-    String libPrefix = "libnetliblapackjni";
+-    String libExtension = osName.equals("macos") ? ".dylib" : isWindows ? ".dll" : ".so";
+-    String libName = libPrefix + libExtension;
+-
+-    FileAttribute<?>[] attrs = FileSystems.getDefault()
+-        .supportedFileAttributeViews().contains("posix")
+-        ? new FileAttribute<?>[]{ PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwxr-x---")) }
+-        : new FileAttribute<?>[0];
+-
+-    Path temp;
+-    try (InputStream resource = this.getClass().getClassLoader().getResourceAsStream(
+-            String.format("resources/native/%s-%s/%s", osName, osArch, libName))) {
+-      assert resource != null;
+-      Files.copy(resource, temp = Files.createTempFile(libPrefix, libExtension, attrs),
+-                  StandardCopyOption.REPLACE_EXISTING);
+-      temp.toFile().deleteOnExit();
+-    } catch (IOException e) {
+-      throw new UncheckedIOException("Unable to load native implementation", e);
+-    }
+-
+-    System.load(temp.toString());
++    System.loadLibrary("netliblapackjni");
+   }
+
+   public static NativeLAPACK getInstance() {
