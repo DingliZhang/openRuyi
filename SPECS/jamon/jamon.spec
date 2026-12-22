@@ -93,6 +93,9 @@ POM
 %pom_remove_plugin :maven-invoker-plugin jamon-maven-plugin
 %pom_xpath_remove pom:reporting jamon-runtime jamon-maven-plugin
 
+# Maven Plugin Tools cannot infer a prefix from jamon-nodegen-plugin.
+%pom_add_plugin :maven-plugin-plugin jamon-nodegen-plugin '<configuration><goalPrefix>jamon-nodegen</goalPrefix></configuration>'
+
 # Maven 3 provides MavenProject in maven-core.
 %pom_change_dep org.apache.maven:maven-project :maven-core:any:provided jamon-nodegen-plugin jamon-maven-plugin
 %pom_change_dep org.apache.maven:maven-plugin-api ::any:provided jamon-nodegen-plugin jamon-maven-plugin
