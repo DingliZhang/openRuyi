@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           maven-assembly-plugin
+Version:        3.8.0
+Release:        %autorelease
+Summary:        Maven plugin for assembling project distributions
+License:        Apache-2.0
+URL:            https://maven.apache.org/plugins/maven-assembly-plugin/
+VCS:            git:https://github.com/apache/maven-assembly-plugin.git
+#!RemoteAsset:  sha256:92b1052bb5219102ea3cf053bf9fcd35a720e21ad4f18010645ba6ff33b5c421
+Source0:        https://codeload.github.com/apache/maven-assembly-plugin/tar.gz/refs/tags/maven-assembly-plugin-%{version}#/maven-assembly-plugin-%{version}.tar.gz
+#!RemoteAsset:  sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+Source1:        https://www.apache.org/licenses/LICENSE-2.0.txt
+BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j
+BuildOption(build):  -f
+
+BuildRequires:  maven-local
+BuildRequires:  mvn(commons-io:commons-io)
+BuildRequires:  mvn(javax.inject:javax.inject)
+BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-plugins:pom:)
+BuildRequires:  mvn(org.apache.maven.resolver:maven-resolver-util)
+BuildRequires:  mvn(org.apache.maven.shared:maven-common-artifact-filters)
+BuildRequires:  mvn(org.apache.maven.shared:maven-filtering)
+BuildRequires:  mvn(org.apache.maven:maven-archiver)
+BuildRequires:  mvn(org.apache.maven:maven-artifact)
+BuildRequires:  mvn(org.apache.maven:maven-core)
+BuildRequires:  mvn(org.apache.maven:maven-model)
+BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
+BuildRequires:  mvn(org.codehaus.modello:modello-maven-plugin)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-archiver)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-interpolation)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-io)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-xml)
+BuildRequires:  mvn(org.eclipse.sisu:org.eclipse.sisu.plexus)
+BuildRequires:  mvn(org.eclipse.sisu:sisu-maven-plugin)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
+
+%description
+The Maven Assembly plugin creates distributable archives from project files,
+dependencies, and module outputs using assembly descriptors.
+
+%prep
+%autosetup -n maven-assembly-plugin-maven-assembly-plugin-%{version}
+cp -p %{SOURCE1} LICENSE
+
+%files -f .mfiles
+%license LICENSE
+
+%changelog
+%autochangelog
