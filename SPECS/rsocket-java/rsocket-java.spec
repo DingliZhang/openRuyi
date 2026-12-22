@@ -28,6 +28,7 @@ Source6:        https://maven.aliyun.com/repository/central/io/rsocket/rsocket-b
 BuildArch:      noarch
 BuildSystem:    maven
 
+# Use public Java and Micrometer APIs in RSocket.
 Patch1000:      1000-use-public-java-and-micrometer-apis.patch
 
 BuildOption(build):  -j
