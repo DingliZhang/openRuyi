@@ -17,6 +17,7 @@ URL:            https://github.com/ververica/frocksdb
 VCS:            git:https://github.com/ververica/frocksdb.git
 #!RemoteAsset:  sha256:5323d6005d0d81699bd68cd2856a9a08b7d17bb5413ce0529e68460df706fb76
 Source0:        https://codeload.github.com/ververica/frocksdb/tar.gz/%{commit}#/%{name}-%{version}.tar.gz
+# Keep FRocksDB JNI distinct from the system RocksDB library.
 Patch2001:      2001-use-private-frocksdb-jni-name.patch
 
 BuildRequires:  cmake
