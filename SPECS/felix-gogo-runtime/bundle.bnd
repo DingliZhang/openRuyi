@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Bundle-Name: Apache Felix Gogo Runtime
+Bundle-SymbolicName: org.apache.felix.gogo.runtime
+Bundle-Activator: org.apache.felix.gogo.runtime.activator.Activator
+Bundle-Vendor: The Apache Software Foundation
+Export-Package: \
+    !org.apache.felix.gogo.runtime.util.function,org.apache.felix.gogo.runtime.*, \
+    org.apache.felix.service.command,org.apache.felix.service.command.annotations, \
+    org.apache.felix.service.threadio
+Import-Package: org.osgi.service.event.*;resolution:=optional,*
+Private-Package: org.apache.felix.gogo.runtime.util.function
+-includeresource: \
+    META-INF/LICENSE=LICENSE,META-INF/NOTICE=NOTICE,META-INF/DEPENDENCIES=DEPENDENCIES, \
+    META-INF/maven=target/bundle-resources/META-INF/maven
+-reproducible: true
