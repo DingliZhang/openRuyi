@@ -103,7 +103,7 @@ sed -i -e 's/provider\.http\.HttpFileNameParser/provider.http5.Http5FileNamePars
 
 # Keep the automatic module name and skip release and reporting artifacts.
 %pom_add_plugin :maven-source-plugin . '
-  <executions><execution><id>create-source-jar</id><phase>none</phase></execution></executions>'
+  <executions><execution><id>attach-sources</id><phase>none</phase></execution></executions>'
 %pom_add_plugin :maven-site-plugin . '
   <executions><execution><id>attach-descriptor</id><phase>none</phase></execution></executions>'
 %pom_add_plugin org.apache.rat:apache-rat-plugin . '
