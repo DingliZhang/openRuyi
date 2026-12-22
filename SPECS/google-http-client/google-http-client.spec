@@ -70,6 +70,10 @@ cp -p %{SOURCE1} shared-config/pom.xml
 %pom_remove_plugin :fmt-maven-plugin
 %pom_remove_plugin -r :nexus-staging-maven-plugin
 
+# The packaged bundle plugin omits Doxia site rendering. Its Plexus I18N
+# override for Google's Airlock repository only applies to the old renderer.
+%pom_xpath_remove "pom:plugin[pom:artifactId='maven-bundle-plugin']/pom:dependencies/pom:dependency[pom:artifactId='plexus-i18n']"
+
 # Match the annotation APIs used by Guava while keeping RequireUpperBoundDeps.
 error_prone_version=$(rpm -q --qf '%%{VERSION}' --whatprovides 'mvn(com.google.errorprone:error_prone_annotations)')
 %pom_xpath_set "pom:dependencyManagement/pom:dependencies/pom:dependency[pom:artifactId='error_prone_annotations']/pom:version" "$error_prone_version"
