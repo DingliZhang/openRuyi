@@ -4,9 +4,6 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%bcond bootstrap 1
-%global kotlin_version 2.5.0
-
 Name:           spring-framework
 Version:        7.1.1
 Release:        %autorelease
@@ -58,12 +55,7 @@ Source19:       https://maven.aliyun.com/repository/central/org/springframework/
 Source20:       https://maven.aliyun.com/repository/central/org/springframework/spring-orm/%{version}/spring-orm-%{version}.pom
 #!RemoteAsset:  sha256:dba27b595780c4e6a27584b29ab7bedbcabc39f49e1a93049ecf09f92865be7e
 Source21:       https://maven.aliyun.com/repository/central/org/springframework/spring-aspects/%{version}/spring-aspects-%{version}.pom
-%if %{with bootstrap}
-# This compiler is a build tool only. Use the packaged Kotlin libraries.
-#!RemoteAsset:  sha256:eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
-Source50:       https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
-%endif
-Source51:       spring-kotlin.sh
+Source22:       spring-kotlin.sh
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -77,6 +69,7 @@ BuildOption(build):  -Dmaven.compiler.release=17
 BuildOption(build):  -Dmaven.compiler.parameters=true
 
 BuildRequires:  java-devel
+BuildRequires:  kotlin-compiler
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.fasterxml.jackson.core:jackson-databind)
 BuildRequires:  mvn(com.fasterxml.jackson.dataformat:jackson-dataformat-cbor)
@@ -197,11 +190,6 @@ BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-cbor)
 BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-smile)
 BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-xml)
 BuildRequires:  mvn(tools.jackson.dataformat:jackson-dataformat-yaml)
-%if %{with bootstrap}
-BuildRequires:  unzip
-%else
-BuildRequires:  /usr/bin/kotlinc
-%endif
 
 %description
 Spring Framework supplies dependency injection, expression evaluation,
@@ -219,10 +207,7 @@ and transactions.
 # BeanShell 3 consolidated the proxy implementation in bsh.This.
 sed -i 's/\bXThis\b/This/g' \
     spring-context/src/main/java/org/springframework/scripting/bsh/BshScriptUtils.java
-%if %{with bootstrap}
-unzip -q %{SOURCE50} 'kotlinc/lib/*'
-%endif
-cp -p %{SOURCE51} spring-kotlin.sh
+cp -p %{SOURCE22} spring-kotlin.sh
 
 # Use the published module metadata with the distribution Maven build.
 mkdir spring-framework-bom

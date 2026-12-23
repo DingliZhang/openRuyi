@@ -9,12 +9,6 @@ set -euo pipefail
 
 module=$1
 classpath=$2
-if test -d ../kotlinc/lib; then
-    compiler=(java -Xmx2g -XX:ActiveProcessorCount=4 -cp "../kotlinc/lib/*"
-              org.jetbrains.kotlin.cli.jvm.K2JVMCompiler)
-else
-    compiler=(kotlinc)
-fi
 find src/main/kotlin -name '*.kt' | sort > target/kotlin.sources
-"${compiler[@]}" -no-stdlib -no-reflect -jvm-target 17 -java-parameters \
+kotlinc -J-Xmx2g -J-XX:ActiveProcessorCount=4 -no-stdlib -no-reflect -jvm-target 17 -java-parameters \
     -module-name "org.springframework_$module" -classpath "$classpath" -d target/classes @target/kotlin.sources
