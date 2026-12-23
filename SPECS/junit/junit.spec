@@ -4,7 +4,6 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond bootstrap 1
-%global kotlin_version 2.5.0
 %global jte_version 3.2.4
 
 Name:           junit
@@ -40,17 +39,12 @@ Source10:       https://maven.aliyun.com/repository/central/org/junit/jupiter/ju
 Source11:       https://maven.aliyun.com/repository/central/org/junit/vintage/junit-vintage-engine/%{version}/junit-vintage-engine-%{version}.pom
 #!RemoteAsset:  sha256:ebfffb41861ab1ccc989de2c9c2d11924e5ddded2728b053f5f2fddc8409c0e1
 Source12:       https://maven.aliyun.com/repository/central/org/junit/jupiter/junit-jupiter/%{version}/junit-jupiter-%{version}.pom
-Source15:       reactor-pom.xml
-Source16:       modules.list
+Source13:       reactor-pom.xml
+Source14:       modules.list
 # The upstream generator uses JTE. Its own unit tests require JUnit Jupiter.
 #!RemoteAsset:  sha256:e806d2945ea46b7b2cf9fa94c3f29676d488750094567ad114a13d4ea69c7b9b
-Source17:       https://codeload.github.com/casid/jte/tar.gz/refs/tags/%{jte_version}#/jte-%{jte_version}.tar.gz
-Source18:       JRE.java
-%if %{with bootstrap}
-# Keep the bootstrap compiler private to the build directory.
-#!RemoteAsset:  sha256:eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
-Source19:       https://github.com/JetBrains/kotlin/releases/download/v%{kotlin_version}/kotlin-compiler-%{kotlin_version}.zip
-%endif
+Source15:       https://codeload.github.com/casid/jte/tar.gz/refs/tags/%{jte_version}#/jte-%{jte_version}.tar.gz
+Source16:       JRE.java
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -65,6 +59,7 @@ BuildOption(build):  -Dmaven.repo.local=$PWD/bootstrap-repo
 BuildOption(build):  -Dmaven.compiler.release=17
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 BuildRequires:  java-devel
+BuildRequires:  kotlin-compiler
 BuildRequires:  maven-local
 BuildRequires:  mvn(de.siegmar:fastcsv)
 BuildRequires:  mvn(junit:junit)
@@ -78,7 +73,6 @@ BuildRequires:  mvn(org.yaml:snakeyaml)
 %if %{with bootstrap}
 BuildRequires:  unzip
 %else
-BuildRequires:  /usr/bin/kotlinc
 BuildRequires:  mvn(org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm)
 %endif
 
@@ -89,10 +83,9 @@ and launches tests, and JUnit Vintage executes existing JUnit 4 suites.
 %prep
 %autosetup -n junit-framework-r%{version}
 %if %{with bootstrap}
-unzip -q %{SOURCE19} 'kotlinc/lib/*'
 # Coroutines needs JUnit to build. Use the compiler's own copy solely
 # for the optional Kotlin entry points in junit-platform-commons.
-coroutines=kotlinc/lib/kotlinx-coroutines-core-jvm.jar
+coroutines=%{_datadir}/kotlin/lib/kotlinx-coroutines-core-jvm.jar
 coroutines_version=$(unzip -p "$coroutines" META-INF/kotlinx_coroutines_core.version)
 test -n "$coroutines_version"
 install -Dpm 0644 "$coroutines" \
@@ -100,15 +93,15 @@ install -Dpm 0644 "$coroutines" \
 %else
 coroutines_version=any
 %endif
-install -pm 0644 %{SOURCE15} pom.xml
+install -pm 0644 %{SOURCE13} pom.xml
 
 # Generate the public enum from the same template and YAML as Gradle.
 # The generator stays outside the Maven reactor and the installed JARs.
-tar -xf %{SOURCE17} jte-%{jte_version}/{jte,jte-extension-api,jte-runtime}/src/main/java
+tar -xf %{SOURCE15} jte-%{jte_version}/{jte,jte-extension-api,jte-runtime}/src/main/java
 mkdir -p target/generator
 find jte-%{jte_version} -name '*.java' > target/jte-sources
 yaml=$(build-classpath snakeyaml)
-javac -proc:none -cp "$yaml" -d target/generator @target/jte-sources %{SOURCE18}
+javac -proc:none -cp "$yaml" -d target/generator @target/jte-sources %{SOURCE16}
 java -cp "target/generator:$yaml" junitbuild.generator.model.JRE
 
 # Reuse Gradle's published artifact POMs, preserving the module dependencies.
@@ -134,7 +127,7 @@ while read -r artifact release module_name; do
     </plugin>
   </plugins>
 </build>" "$artifact"
-done < %{SOURCE16}
+done < %{SOURCE14}
 
 # Preserve the named modules required for cross-package sealed interfaces.
 # FastCSV is installed as a separate module on the module path.
@@ -151,17 +144,11 @@ sed -i '/^module .*{/a\    requires de.siegmar.fastcsv;' junit-jupiter-params/sr
 %mvn_package :junit-reactor __noinstall
 
 %build -a
-%if %{with bootstrap}
-compiler=(java -Xmx2g -XX:ActiveProcessorCount=4 -cp "$PWD/kotlinc/lib/*"
-          org.jetbrains.kotlin.cli.jvm.K2JVMCompiler)
-%else
-compiler=(kotlinc)
-%endif
 cp=$(xmvn-resolve -c org.jetbrains.kotlin:kotlin-stdlib org.jetbrains.kotlin:kotlin-reflect \
     org.apiguardian:apiguardian-api org.opentest4j:opentest4j org.jspecify:jspecify)
 cp="$cp:junit-platform-commons/target/classes:junit-jupiter-api/target/classes"
 for part in junit-jupiter-api junit-jupiter-params; do
-    "${compiler[@]}" -no-stdlib -no-reflect -jvm-target 17 -module-name "$part" \
+    kotlinc -J-Xmx2g -J-XX:ActiveProcessorCount=4 -no-stdlib -no-reflect -jvm-target 17 -module-name "$part" \
         -cp "$cp:$part/target/classes" -d "$part/target/kotlin" "$part/src/main/kotlin"
     jar --update --file "$part/target/$part-%{version}.jar" -C "$part/target/kotlin" .
 done
