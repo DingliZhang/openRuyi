@@ -12,8 +12,10 @@ Summary:        Kotlin JVM libraries and command-line compiler
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://kotlinlang.org/
 VCS:            git:https://github.com/JetBrains/kotlin.git
-#!RemoteAsset:  sha256:1b0bb1abfb6cb3591ac17a23d0c4189088a9993906d2f78eddee5f25be8fa7cb
-Source0:        https://github.com/JetBrains/kotlin/archive/refs/tags/v%{version}.tar.gz
+# Use the upstream v2.5.0 commit to generate the release archive.
+#!RemoteAsset:  git+https://github.com/JetBrains/kotlin.git#9e595e8c8769c928d75875e38cf9daa27f10105e
+#!CreateArchive
+Source0:        %{name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:2667b7cda4a6bc8a09e5463adf3b5984e08d94e72338277affa8594d8b6e5cd1
 Source1:        https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v2.6.1#/protobuf-2.6.1.tar.gz
 %if %{with bootstrap}
