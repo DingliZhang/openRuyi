@@ -238,8 +238,8 @@ mv cli/lib/annotations.jar cli/lib/annotations-13.0.jar
 # Use the IntelliJ parser bundled by JetBrains until it is packaged separately.
 # OpenTelemetry and coroutines depend on JUnit which needs kotlinc first.
 # Extract only the private runtime. Never include upstream Kotlin compiler classes.
-mkdir -p idea
-unzip -q kotlinc/lib/kotlin-compiler.jar -d idea \
+mkdir idea-classes
+unzip -q kotlinc/lib/kotlin-compiler.jar -d idea-classes \
     'com/intellij/*' 'io/opentelemetry/*' 'org/jetbrains/concurrency/*' 'org/picocontainer/*' \
     'META-INF/intellij.*' 'META-INF/services/com.intellij.*' 'messages/*' \
     -x 'com/intellij/openapi/fileTypes/BinaryFileTypeDecompilers.class'
@@ -265,9 +265,9 @@ class Unshade {
     }
 }
 JAVA
-grep -ralZ --include='*.class' 'org/jetbrains/org/objectweb/asm/' idea/com/intellij |
+grep -ralZ --include='*.class' 'org/jetbrains/org/objectweb/asm/' idea-classes/com/intellij |
     xargs -0 java -cp "$resolved" Unshade.java
-jar cf idea-core.jar -C idea .
+jar cf idea-core.jar -C idea-classes .
 cp -p kotlinc/lib/kotlinx-coroutines-core-jvm.jar .
 %else
 cp -p %{_datadir}/kotlin/lib/{idea-core,kotlinx-coroutines-core-jvm}.jar .
