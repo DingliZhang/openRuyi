@@ -23,13 +23,13 @@ BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 
 BuildRequires:  apr-devel
-BuildRequires:  boringssl
+BuildRequires:  boringssl-devel
 BuildRequires:  gcc-c++
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
-BuildRequires:  netty-jni-util
+BuildRequires:  netty-jni-util-devel
 BuildRequires:  openssl-devel
 BuildRequires:  pkg-config
 Requires:       apr%{?_isa}
@@ -57,8 +57,8 @@ It uses the same Java API as the system OpenSSL implementation.
 
 %prep
 %autosetup -n netty-tcnative-netty-tcnative-parent-%{version}
-cp -p %{_licensedir}/boringssl/LICENSE LICENSE.boringssl
-cp -p %{_licensedir}/netty-jni-util/NOTICE.txt NOTICE.jni-util
+cp -p %{_licensedir}/boringssl-devel/LICENSE LICENSE.boringssl
+cp -p %{_licensedir}/netty-jni-util-devel/NOTICE.txt NOTICE.jni-util
 
 # Upstream profiles download and build APR, JNI helpers and TLS libraries.
 # Use both distribution TLS implementations in a single offline reactor.
