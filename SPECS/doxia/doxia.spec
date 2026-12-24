@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 Name:           doxia
 Version:        2.2.0
 Release:        %autorelease
@@ -14,7 +16,12 @@ VCS:            git:https://github.com/apache/maven-doxia.git
 #!RemoteAsset:  sha256:d235483f09a6db6b60f24b78e969b921720f81d00a34c94d4d9b15500fee9334
 Source0:        https://archive.apache.org/dist/maven/doxia/doxia-%{version}-source-release.zip
 BuildArch:      noarch
+# Modello builds its own documentation with Doxia.
+%if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
+%else
+BuildRequires:  mvn(org.codehaus.modello:modello-maven-plugin)
+%endif
 BuildRequires:  maven-local
 BuildRequires:  mvn(javax.inject:javax.inject)
 BuildRequires:  mvn(org.apache.maven:maven-parent:pom:)
@@ -61,7 +68,9 @@ fml=doxia-modules/doxia-module-fml
 %{?jpb_env} xmvn -B -o -pl :doxia-module-fml -am -Dmaven.consumer.pom=false generate-sources
 %pom_remove_plugin :modello-maven-plugin "$fml"
 cp -pr "$fml/target/generated-sources/modello/." "$fml/src/main/java/"
+%if %{with bootstrap}
 %undefine jpb_env
+%endif
 modules=:doxia-core,:doxia-module-apt,:doxia-module-fml,:doxia-module-xdoc,:doxia-module-xhtml5
 %mvn_build -j -f -- -pl "$modules" -am -Dmaven.consumer.pom=false
 test -s doxia-core/target/classes/META-INF/sisu/javax.inject.Named
