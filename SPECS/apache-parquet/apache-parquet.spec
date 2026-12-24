@@ -70,7 +70,7 @@ BuildRequires:  mvn(org.slf4j:slf4j-reload4j)
 BuildRequires:  mvn(org.tukaani:xz)
 BuildRequires:  mvn(org.xerial.snappy:snappy-java)
 BuildRequires:  tar
-BuildRequires:  thrift-java
+BuildRequires:  thrift-java-compiler
 # InterningProtocol calls TProtocol.readUuid and writeUuid directly.
 Requires:       mvn(org.apache.thrift:libthrift) >= 0.18.1
 
