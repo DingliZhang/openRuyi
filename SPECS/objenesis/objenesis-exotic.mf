@@ -1,0 +1,23 @@
+Manifest-Version: 1.0
+Specification-Title: Objenesis Exotic
+Specification-Version: 3.6
+Specification-Vendor: Joe Walnes, Henri Tremblay, Leonardo Mesquita
+Implementation-Title: Objenesis Exotic
+Implementation-Version: 3.6
+Implementation-Vendor: Joe Walnes, Henri Tremblay, Leonardo Mesquita
+Automatic-Module-Name: org.objenesis.exotic
+Bundle-Description: Instantiators that are not used by the standard st
+ rategies
+Bundle-License: http://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-ManifestVersion: 2
+Bundle-Name: Objenesis Exotic
+Bundle-SymbolicName: org.objenesis.exotic
+Bundle-Vendor: Joe Walnes, Henri Tremblay, Leonardo Mesquita
+Bundle-Version: 3.6.0
+Export-Package: org.objenesis.instantiator.exotic;version="3.6.0",org.
+ objenesis.instantiator.exotic.util;version="3.6.0"
+Import-Package: sun.misc;resolution:=optional,sun.reflect;resolution:=
+ optional
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: The original author or authors of Objenesis
