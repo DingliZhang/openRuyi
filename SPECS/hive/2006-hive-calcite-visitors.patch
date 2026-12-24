@@ -1,0 +1,104 @@
+From 9f8ce04fa57dab512ec45898a093e6200fb7b831 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 21:15:36 +0800
+Subject: [PATCH] Handle the additional Calcite 1.42 visitor methods in Hive
+
+Upstream: https://github.com/apache/hive
+Status: Downstream compatibility with Calcite 1.42
+
+Traverse the inputs of ASOF joins and repeat unions. Treat lambda
+and field references conservatively during constant detection. Give
+rel() an explicit type to disambiguate the new shuttle constructor.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/ql/src/java/org/apache/hadoop/hive/ql/optimizer/calcite/HiveCalciteUtil.java
++++ b/ql/src/java/org/apache/hadoop/hive/ql/optimizer/calcite/HiveCalciteUtil.java
+@@ -50,7 +50,10 @@
+ import org.apache.calcite.rex.RexInputRef;
+ import org.apache.calcite.rex.RexLiteral;
+ import org.apache.calcite.rex.RexLocalRef;
++import org.apache.calcite.rex.RexLambda;
++import org.apache.calcite.rex.RexLambdaRef;
+ import org.apache.calcite.rex.RexNode;
++import org.apache.calcite.rex.RexNodeAndFieldIndex;
+ import org.apache.calcite.rex.RexOver;
+ import org.apache.calcite.rex.RexPatternFieldRef;
+ import org.apache.calcite.rex.RexShuttle;
+@@ -1076,6 +1079,21 @@
+   public static class ConstantFinder implements RexVisitor<Boolean> {
+
+     @Override
++    public Boolean visitLambda(RexLambda lambda) {
++      return false;
++    }
++
++    @Override
++    public Boolean visitLambdaRef(RexLambdaRef lambdaRef) {
++      return false;
++    }
++
++    @Override
++    public Boolean visitNodeAndFieldIndex(RexNodeAndFieldIndex nodeAndFieldIndex) {
++      return false;
++    }
++
++    @Override
+     public Boolean visitLiteral(RexLiteral literal) {
+       return true;
+     }
+--- a/ql/src/java/org/apache/hadoop/hive/ql/optimizer/calcite/HiveRelShuttleImpl.java
++++ b/ql/src/java/org/apache/hadoop/hive/ql/optimizer/calcite/HiveRelShuttleImpl.java
+@@ -24,6 +24,7 @@
+ import org.apache.calcite.rel.core.TableFunctionScan;
+ import org.apache.calcite.rel.core.TableScan;
+ import org.apache.calcite.rel.logical.LogicalAggregate;
++import org.apache.calcite.rel.logical.LogicalAsofJoin;
+ import org.apache.calcite.rel.logical.LogicalCalc;
+ import org.apache.calcite.rel.logical.LogicalCorrelate;
+ import org.apache.calcite.rel.logical.LogicalExchange;
+@@ -33,6 +34,7 @@
+ import org.apache.calcite.rel.logical.LogicalMatch;
+ import org.apache.calcite.rel.logical.LogicalMinus;
+ import org.apache.calcite.rel.logical.LogicalProject;
++import org.apache.calcite.rel.logical.LogicalRepeatUnion;
+ import org.apache.calcite.rel.logical.LogicalSort;
+ import org.apache.calcite.rel.logical.LogicalTableModify;
+ import org.apache.calcite.rel.logical.LogicalUnion;
+@@ -130,6 +132,16 @@
+         return visitChildren(correlate);
+     }
+
++    public RelNode visit(LogicalAsofJoin join) {
++        return visitChildren(join);
++    }
++
++    @Override
++    public RelNode visit(LogicalRepeatUnion union) {
++        return visitChildren(union);
++    }
++
++    @Override
+     public RelNode visit(LogicalUnion union) {
+         return visitChildren(union);
+     }
+--- a/ql/src/java/org/apache/hadoop/hive/ql/optimizer/calcite/rules/HiveJoinConstraintsRule.java
++++ b/ql/src/java/org/apache/hadoop/hive/ql/optimizer/calcite/rules/HiveJoinConstraintsRule.java
+@@ -163,7 +163,7 @@
+         }
+         // Then, we start by trying to reference only left side in top projections
+         List<RexNode> swappedTopProjExprs = topProjExprs.stream()
+-            .map(projExpr -> projExpr.accept(new RexPermuteInputsShuttle(mappingRL, call.rel(1))))
++            .map(projExpr -> projExpr.accept(new RexPermuteInputsShuttle(mappingRL, call.<RelNode>rel(1))))
+             .collect(Collectors.toList());
+         rightInputPotentialFK = RelOptUtil.InputFinder.bits(swappedTopProjExprs, null).intersects(rightBits);
+         if (!rightInputPotentialFK) {
+@@ -171,7 +171,7 @@
+         } else {
+           // If it did not work, we try to reference only right side in top projections
+           swappedTopProjExprs = topProjExprs.stream()
+-              .map(projExpr -> projExpr.accept(new RexPermuteInputsShuttle(mappingLR, call.rel(1))))
++              .map(projExpr -> projExpr.accept(new RexPermuteInputsShuttle(mappingLR, call.<RelNode>rel(1))))
+               .collect(Collectors.toList());
+           leftInputPotentialFK = RelOptUtil.InputFinder.bits(swappedTopProjExprs, null).intersects(leftBits);
+           if (!leftInputPotentialFK) {
