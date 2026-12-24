@@ -1,0 +1,43 @@
+From d3eefff0389631cb0e5d778ea359c5dd93fd8f83 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 02:07:56 +0800
+Subject: [PATCH] Adapt the JSON field extractor to jackson-jq 1.x
+
+Upstream: https://github.com/apache/druid
+Status: Downstream compatibility with the system jackson-jq
+
+Load the built-in operators when creating the extractor. Keep the
+first result for each row, as required by this version of the handler.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/core/src/main/java/org/apache/druid/java/util/common/parsers/JSONFlattenerMaker.java
++++ b/core/src/main/java/org/apache/druid/java/util/common/parsers/JSONFlattenerMaker.java
+@@ -26,7 +26,10 @@
+ import com.jayway.jsonpath.Option;
+ import com.jayway.jsonpath.spi.json.JsonProvider;
+ import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider;
++import net.thisptr.jackson.jq.BuiltinFunctionLoader;
+ import net.thisptr.jackson.jq.JsonQuery;
++import net.thisptr.jackson.jq.Scope;
++import net.thisptr.jackson.jq.Versions;
+ import net.thisptr.jackson.jq.exception.JsonQueryException;
+ import org.apache.druid.data.input.impl.FastJacksonJsonNodeJsonProvider;
+ import org.apache.druid.java.util.common.StringUtils;
+@@ -85,10 +88,14 @@
+   public Function<JsonNode, Object> makeJsonQueryExtractor(final String expr)
+   {
+     try {
+-      final JsonQuery jsonQuery = JsonQuery.compile(expr);
++      final JsonQuery jsonQuery = JsonQuery.compile(expr, Versions.JQ_1_6);
++      final Scope scope = Scope.newEmptyScope();
++      BuiltinFunctionLoader.getInstance().loadFunctions(Versions.JQ_1_6, scope);
+       return jsonNode -> {
+         try {
+-          return valueConversionFunction(jsonQuery.apply(jsonNode).get(0));
++          final List<JsonNode> results = new ArrayList<>();
++          jsonQuery.apply(scope, jsonNode, results::add);
++          return valueConversionFunction(results.get(0));
+         }
+         catch (JsonQueryException e) {
+           throw new RuntimeException(e);
