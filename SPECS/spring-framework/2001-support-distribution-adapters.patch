@@ -1,0 +1,76 @@
+From aeaa106dbd1d9e6d879da29b93079bcfa751f45d Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Fri, 18 Dec 2026 06:02:11 +0800
+Subject: [PATCH] Support the distribution versions of Mutiny, Caffeine and
+ Groovy
+
+Upstream: https://github.com/spring-projects/spring-framework/tree/v7.1.0
+Status: Downstream integration for openRuyi.
+
+Compile the legacy Mutiny registration path without linking its removed
+Publisher methods when building with Mutiny 3. Resolve them only when
+running on a legacy implementation. Match Caffeine 2's invariant future
+type without changing the returned future. With Groovy 2, create a fresh
+loader for an explicit compiler configuration since compatibility cannot
+be checked on an existing loader.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+diff --git a/spring-context-support/src/main/java/org/springframework/cache/caffeine/CaffeineCache.java b/spring-context-support/src/main/java/org/springframework/cache/caffeine/CaffeineCache.java
+index 33f77e5..8f11482 100644
+--- a/spring-context-support/src/main/java/org/springframework/cache/caffeine/CaffeineCache.java
++++ b/spring-context-support/src/main/java/org/springframework/cache/caffeine/CaffeineCache.java
+@@ -151,7 +151,8 @@ public class CaffeineCache extends AbstractValueAdaptingCache {
+ 					.thenApply(this::fromStoreValue);
+ 		}
+ 		else {
+-			return (CompletableFuture<T>) getAsyncCache().get(key, (k, e) -> valueLoader.get());
++			return (CompletableFuture<T>) getAsyncCache().get(key,
++					(k, e) -> (CompletableFuture<Object>) (CompletableFuture<?>) valueLoader.get());
+ 		}
+ 	}
+ 
+diff --git a/spring-context/src/main/java/org/springframework/scripting/groovy/GroovyScriptFactory.java b/spring-context/src/main/java/org/springframework/scripting/groovy/GroovyScriptFactory.java
+index 43ec959..01ae5c4 100644
+--- a/spring-context/src/main/java/org/springframework/scripting/groovy/GroovyScriptFactory.java
++++ b/spring-context/src/main/java/org/springframework/scripting/groovy/GroovyScriptFactory.java
+@@ -153,8 +153,7 @@ public class GroovyScriptFactory implements ScriptFactory, BeanFactoryAware, Bea
+ 
+ 	@Override
+ 	public void setBeanClassLoader(ClassLoader classLoader) {
+-		if (classLoader instanceof GroovyClassLoader gcl && (this.compilerConfiguration == null ||
+-				gcl.hasCompatibleConfiguration(this.compilerConfiguration))) {
++		if (classLoader instanceof GroovyClassLoader gcl && this.compilerConfiguration == null) {
+ 			this.groovyClassLoader = gcl;
+ 		}
+ 		else {
+diff --git a/spring-core/src/main/java/org/springframework/core/ReactiveAdapterRegistry.java b/spring-core/src/main/java/org/springframework/core/ReactiveAdapterRegistry.java
+index e629fb3..2257db9 100644
+--- a/spring-core/src/main/java/org/springframework/core/ReactiveAdapterRegistry.java
++++ b/spring-core/src/main/java/org/springframework/core/ReactiveAdapterRegistry.java
+@@ -397,13 +397,20 @@ public class ReactiveAdapterRegistry {
+ 								FlowAdapters.toFlowPublisher(publisher))));
+ 			}
+ 			else {
+-				// Mutiny 1 based on Reactive Streams
++				// Resolve the legacy Reactive Streams signatures only with Mutiny 1.
++				Method uniPublisher = ClassUtils.getMethod(
++						io.smallrye.mutiny.groups.UniCreate.class, "publisher", Publisher.class);
++				Method multiPublisher = ClassUtils.getMethod(
++						io.smallrye.mutiny.groups.MultiCreate.class, "publisher", Publisher.class);
+ 				registry.registerReactiveType(uniDesc,
+-						uni -> ((io.smallrye.mutiny.Uni<?>) uni).convert().toPublisher(),
+-						publisher -> io.smallrye.mutiny.Uni.createFrom().publisher(publisher));
++						uni -> (Publisher<?>) Objects.requireNonNull(
++								ReflectionUtils.invokeMethod(uniToPublisher, ((Uni<?>) uni).convert())),
++						publisher -> Objects.requireNonNull(
++								ReflectionUtils.invokeMethod(uniPublisher, Uni.createFrom(), publisher)));
+ 				registry.registerReactiveType(multiDesc,
+-						multi -> (io.smallrye.mutiny.Multi<?>) multi,
+-						publisher -> io.smallrye.mutiny.Multi.createFrom().publisher(publisher));
++						multi -> (Publisher<?>) multi,
++						publisher -> Objects.requireNonNull(
++								ReflectionUtils.invokeMethod(multiPublisher, Multi.createFrom(), publisher)));
+ 			}
+ 		}
+ 	}
