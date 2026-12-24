@@ -26,6 +26,13 @@ BoringSSL is an implementation of TLS and cryptographic primitives.
 Its headers and static libraries are installed in private directories
 for applications that support the corresponding BoringSSL revision.
 
+%package devel
+Summary:        Development files for BoringSSL
+
+%description devel
+BoringSSL headers and position-independent static libraries for applications
+that support this BoringSSL revision.
+
 %prep
 %autosetup -n boringssl-%{version}
 
@@ -48,7 +55,7 @@ for archive in %{buildroot}%{_libdir}/boringssl/*.a; do
     objcopy --remove-section='.gnu.lto_*' "$archive"
 done
 
-%files
+%files devel
 %doc README.md INCORPORATING.md
 %license LICENSE
 %{_includedir}/boringssl/
