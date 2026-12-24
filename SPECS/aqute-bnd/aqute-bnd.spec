@@ -21,35 +21,31 @@ URL:            https://bnd.bndtools.org/
 VCS:            git:https://github.com/bndtools/bnd.git
 #!RemoteAsset:  sha256:bdfab226f5aa1052f3cf375082c807ed0bc07694429b6bcc4bc05a05c6b3c6a1
 Source0:        https://codeload.github.com/bndtools/bnd/tar.gz/refs/tags/%{version}#/bnd-%{version}.tar.gz
-#!RemoteAsset:  sha256:05e22101086ecb01acfa5a48ca039d2f5d7010c3d3750b7fc19d12166fda5f17
-Source1:        https://tukaani.org/xz/xz-java-1.13.zip
-#!RemoteAsset:  sha256:7b40a3d04e40cfc8fc6b23f507bfe64618725978831c05a3395a77b48a256dff
-Source2:        https://archive.apache.org/dist/felix/org.apache.felix.resolver-2.0.4-source-release.zip
-Source3:        bnd-reactor.pom
-Source4:        components.xml
+Source1:        bnd-reactor.pom
+Source2:        components.xml
 #!RemoteAsset:  sha256:3789251553248c6a8779b183c27a6f0dfe50591743718482a590192ccae47951
-Source6:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{libg}/%{version}/%{libg}-%{version}.pom
-Source7:        %{libg}.mf
+Source3:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{libg}/%{version}/%{libg}-%{version}.pom
+Source4:        %{libg}.mf
 #!RemoteAsset:  sha256:34a24734d62516397d6f3c8532660909ddb38d764b6f972b5091e58505d54046
-Source9:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndutil}/%{version}/%{bndutil}-%{version}.pom
-Source10:       %{bndutil}.mf
+Source5:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndutil}/%{version}/%{bndutil}-%{version}.pom
+Source6:        %{bndutil}.mf
 #!RemoteAsset:  sha256:d37156a5348615764335d88f4a340f0b54038e1d86d4f18d0cbcdd78b73d5a36
-Source12:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndlib}/%{version}/%{bndlib}-%{version}.pom
-Source13:       %{bndlib}.mf
+Source7:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndlib}/%{version}/%{bndlib}-%{version}.pom
+Source8:        %{bndlib}.mf
 #!RemoteAsset:  sha256:2e25d2a3ac57bdc4863a1a4c56720e535d02fdcea741daf59195098d622c8be3
-Source15:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{repository}/%{version}/%{repository}-%{version}.pom
-Source16:       %{repository}.mf
+Source9:        https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{repository}/%{version}/%{repository}-%{version}.pom
+Source10:       %{repository}.mf
 #!RemoteAsset:  sha256:40dd0fecb1a5827214263b423402478a6cf214c55208a05724443d5598165548
-Source18:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{resolver}/%{version}/%{resolver}-%{version}.pom
-Source19:       %{resolver}.mf
+Source11:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{resolver}/%{version}/%{resolver}-%{version}.pom
+Source12:       %{resolver}.mf
 #!RemoteAsset:  sha256:7e9dfe092f340e013720b0171972b6567259d88624792a778dfda7376f35e55d
-Source21:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{mavenlib}/%{version}/%{mavenlib}-%{version}.pom
-Source22:       %{mavenlib}.mf
+Source13:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{mavenlib}/%{version}/%{mavenlib}-%{version}.pom
+Source14:       %{mavenlib}.mf
 #!RemoteAsset:  sha256:11c526adfdb78e1f3175734c24108e2959d8d31b2596379dae176d8d310b54e7
-Source24:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/bnd-maven-plugin/%{version}/bnd-maven-plugin-%{version}.pom
-Source25:       bnd-maven-plugin.mf
+Source15:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/bnd-maven-plugin/%{version}/bnd-maven-plugin-%{version}.pom
+Source16:       bnd-maven-plugin.mf
 #!RemoteAsset:  sha256:17ee4c705e04d18415703777dd4924360853251a835a33ac7d56dea5ea1f7bf7
-Source26:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndant}/%{version}/%{bndant}-%{version}.pom
+Source17:       https://maven.aliyun.com/repository/central/biz/aQute/bnd/%{bndant}/%{version}/%{bndant}-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 
@@ -94,6 +90,7 @@ BuildRequires:  mvn(org.osgi:org.osgi.util.tracker)
 BuildRequires:  mvn(org.osgi:osgi.annotation)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
+BuildRequires:  mvn(org.tukaani:xz)
 BuildRequires:  tar
 BuildRequires:  unzip
 
@@ -137,7 +134,7 @@ generate OSGi bundle metadata and package main and test bundles.
 
 %package -n bnd-maven-plugin-runtime
 Summary:        Bnd libraries used by the Bnd Maven Plugin
-License:        (Apache-2.0 OR EPL-2.0) AND Apache-2.0 AND 0BSD
+License:        (Apache-2.0 OR EPL-2.0) AND Apache-2.0
 
 %description -n bnd-maven-plugin-runtime
 Bnd libraries for repository management,
@@ -183,7 +180,7 @@ done
 
 install -d %{bndant}/src/main/resources
 cp -a upstream/%{bndant}/src %{bndant}/src/main/java
-cp -p %{SOURCE26} %{bndant}/pom.xml
+cp -p %{SOURCE17} %{bndant}/pom.xml
 (
     cd upstream/%{bndant}/src
     find . -type f ! -name '*.java' -exec cp --parents -t ../../../%{bndant}/src/main/resources {} +
@@ -198,10 +195,14 @@ for module in %{libg} %{bndutil} %{bndlib} %{repository} %{resolver} %{mavenlib}
     %pom_add_plugin :maven-jar-plugin "$module" '<configuration><archive><manifestFile>bundle.mf</manifestFile></archive></configuration>'
 done
 
-# Build the private resolver implementation from its Apache source release.
-unzip -q %{SOURCE2} '*/LICENSE' '*/NOTICE' '*/src/main/java/org/apache/*' \
-    '*/src/main/resources/org/apache/felix/resolver/reason/packageinfo' -d felix-upstream
-cp -a felix-upstream/org.apache.felix.resolver-2.0.4/src/main/java/org %{resolver}/src/main/java/
+# Felix does not export its resolver implementation to other OSGi bundles.
+# Build the private packages from the sources shipped by felix-resolver.
+felix=$(find-jar org.apache.felix:org.apache.felix.resolver)
+unzip -q "$felix" 'OSGI-OPT/src/org/apache/felix/resolver/*' \
+    META-INF/LICENSE META-INF/NOTICE -d felix
+cp -a felix/OSGI-OPT/src/org %{resolver}/src/main/java/
+cp -p felix/META-INF/LICENSE FELIX-LICENSE
+cp -p felix/META-INF/NOTICE FELIX-NOTICE
 
 for module in %{libg} %{bndlib}; do
     resources="$PWD/$module/src/main/resources"
@@ -226,15 +227,8 @@ for module in %{libg} %{bndutil} %{bndlib} %{repository} %{resolver} %{mavenlib}
     )
 done
 
-# Build the private XZ classes from the same source as xz-java.
-unzip -q %{SOURCE1} COPYING 'src/org/tukaani/xz/*' -d xz-upstream
-cp -pr xz-upstream/src/org %{repository}/src/main/java/
-
-install -Dpm 0644 felix-upstream/org.apache.felix.resolver-2.0.4/src/main/resources/org/apache/felix/resolver/reason/packageinfo \
-    %{resolver}/src/main/resources/org/apache/felix/resolver/reason/packageinfo
-
-cp -p felix-upstream/org.apache.felix.resolver-2.0.4/LICENSE felix-upstream/FELIX-LICENSE
-cp -p felix-upstream/org.apache.felix.resolver-2.0.4/NOTICE felix-upstream/FELIX-NOTICE
+# The XZ bundle exports the public package used by the repository plugin.
+%pom_add_dep org.tukaani:xz %{repository}
 
 # Compile the inlined Libg constants and the released Bndlib annotations.
 %pom_add_dep org.eclipse.jdt:org.eclipse.jdt.annotation::provided %{libg} %{bndlib}
@@ -245,11 +239,11 @@ done
 
 # Keep the lifecycle participant registered for <extensions>true</extensions>.
 cp -pr upstream/maven-plugins/bnd-maven-plugin/src/main/resources/. bnd-maven-plugin/src/main/resources/
-install -Dpm 0644 %{SOURCE4} bnd-maven-plugin/src/main/resources/META-INF/plexus/components.xml
+install -Dpm 0644 %{SOURCE2} bnd-maven-plugin/src/main/resources/META-INF/plexus/components.xml
 %pom_add_dep org.codehaus.plexus:plexus-component-annotations::provided bnd-maven-plugin
 %pom_add_plugin :maven-plugin-plugin bnd-maven-plugin '<configuration><goalPrefix>bnd</goalPrefix></configuration><executions><execution><id>generate-helpmojo</id><goals><goal>helpmojo</goal></goals></execution></executions>'
 
-cp -p %{SOURCE3} pom.xml
+cp -p %{SOURCE1} pom.xml
 %mvn_package :bnd-reactor __noinstall
 %mvn_package :%{bndant} ant
 %mvn_file :%{bndant} aqute-bnd-ant/%{bndant}
@@ -283,9 +277,9 @@ done
 %license upstream/LICENSE
 
 %files -n bnd-maven-plugin-runtime -f .mfiles-runtime
-%license upstream/LICENSE xz-upstream/COPYING
-%license felix-upstream/FELIX-LICENSE
-%license felix-upstream/FELIX-NOTICE
+%license upstream/LICENSE
+%license FELIX-LICENSE
+%license FELIX-NOTICE
 
 %changelog
 %autochangelog

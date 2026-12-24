@@ -101,7 +101,7 @@ Import-Package: aQute.bnd.annotation.plugin;version="[1.1,2)",aQute.bn
  r;version="[1.0,2)",org.osgi.service.log;version="[1.3,2)",org.osgi.s
  ervice.repository;version="[1.1,1.2)",org.osgi.util.function;version=
  "[1.2,2)",org.osgi.util.promise;version="[1.3,2)",org.slf4j;version="
- [1.7,2)",org.w3c.dom,org.xml.sax
+ [1.7,2)",org.tukaani.xz,org.w3c.dom,org.xml.sax
 Private-Package: aQute.bnd.repository.maven.util,aQute.p2.packed,aQute
  .lib.collections;version="4.3.0",aQute.lib.converter;version="2.5.0",
  aQute.lib.date;version="1.0.0",aQute.lib.filter;version="1.2.0",aQute
@@ -112,15 +112,12 @@ Private-Package: aQute.bnd.repository.maven.util,aQute.p2.packed,aQute
  "1.3.0",aQute.libg.command;version="3.3.0",aQute.libg.cryptography;ve
  rsion="1.3.0",aQute.libg.generics;version="1.0.1",aQute.libg.glob;ver
  sion="1.6.0",aQute.libg.gzip;version="1.0.0",aQute.libg.reporter.slf4
- j;version="1.6.0",aQute.libg.uri;version="3.5.0",org.tukaani.xz,aQute
+ j;version="1.6.0",aQute.libg.uri;version="3.5.0",aQute
  .configurable;version="2.0.0",aQute.lib.base64;version="1.3.0",aQute.
  lib.fileset;version="3.3.0",aQute.lib.hierarchy;version="1.0.0",aQute
  .lib.markdown;version="3.3.0",aQute.lib.stringrover;version="1.2.0",a
  Qute.libg.qtokens;version="1.3.0",aQute.libg.reporter;version="1.5.1"
- ,aQute.libg.tuple;version="1.0",org.tukaani.xz.check,org.tukaani.xz.c
- ommon,org.tukaani.xz.delta,org.tukaani.xz.index,org.tukaani.xz.lz,org
- .tukaani.xz.lzma,org.tukaani.xz.rangecoder,org.tukaani.xz.simple,aQut
- e.libg.ints;version="1.0.0"
+ ,aQute.libg.tuple;version="1.0",aQute.libg.ints;version="1.0.0"
 Provide-Capability: bnd.external.plugin;bnd.external.plugin=LocalIndex
  edRepo;implementation="aQute.bnd.deployer.repository.LocalIndexedRepo
  ";parameters="aQute.bnd.deployer.repository.LocalIndexedRepo$Config",
