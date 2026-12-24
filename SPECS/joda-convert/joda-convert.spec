@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           joda-convert
+Version:        3.0.1
+Release:        %autorelease
+Summary:        Conversion between Java objects and strings
+License:        Apache-2.0
+URL:            https://www.joda.org/joda-convert/
+VCS:            git:https://github.com/JodaOrg/joda-convert.git
+#!RemoteAsset:  sha256:2c6ffacb0f21d7287925afa720fb4a4f1fe8b29acb4b86538e7552b04bb479d5
+Source0:        https://codeload.github.com/JodaOrg/%{name}/tar.gz/refs/tags/v%{version}#/%{name}-v%{version}.tar.gz
+BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j
+BuildOption(build):  -f
+
+BuildRequires:  maven-local
+BuildRequires:  mvn(com.google.guava:guava)
+BuildRequires:  mvn(org.threeten:threetenbp)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+
+%description
+Joda-Convert converts objects to and from strings through annotations
+and a registry of built-in and custom converters.
+
+%prep
+%autosetup
+%pom_remove_plugin :maven-enforcer-plugin
+%pom_remove_plugin :maven-javadoc-plugin
+%pom_remove_plugin :maven-source-plugin
+%pom_remove_plugin :maven-site-plugin
+%pom_remove_plugin :maven-dependency-plugin
+%pom_remove_plugin :maven-checkstyle-plugin
+%pom_remove_plugin :jacoco-maven-plugin
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE.txt NOTICE.txt
+
+%changelog
+%autochangelog
