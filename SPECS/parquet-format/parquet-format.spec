@@ -18,7 +18,7 @@ BuildOption(build):  -j
 BuildOption(build):  -f
 
 BuildRequires:  maven-local
-BuildRequires:  thrift-java
+BuildRequires:  thrift-java-compiler
 BuildRequires:  mvn(org.apache:apache:pom:39)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.apache.thrift:libthrift)
@@ -33,7 +33,7 @@ the canonical Thrift schema independently of Hadoop.
 %autosetup -n parquet-format-apache-parquet-format-%{version}
 # Use the compiler built with the same Thrift Java runtime.
 %pom_xpath_set pom:properties/pom:thrift.executable %{_libexecdir}/thrift-java/thrift
-thrift_version="$(rpm -q --qf '%%{VERSION}' thrift-java)"
+thrift_version="$(rpm -q --qf '%%{VERSION}' thrift-java-compiler)"
 %pom_xpath_set pom:properties/pom:thrift.version "$thrift_version"
 mkdir -p src/main/java
 %{_libexecdir}/thrift-java/thrift --gen java:generated_annotations=suppress -out src/main/java src/main/thrift/parquet.thrift
