@@ -598,6 +598,13 @@ sed -i '1{/^#!/d;}' "$pyroot"/fb303/{FacebookBase.py,FacebookService-remote} \
 find "$pyroot" -type f \( -name '*.py' -o -name '*.c' -o -name FacebookService-remote \) \
     -exec chmod 0644 {} +
 
+# These are sources for optional Thrift accelerators. The clients load
+# compiled PHP or Python extensions when available.
+install -d thrift-sources/php thrift-sources/python
+mv "$hive_root/lib/php/ext/thrift_protocol" thrift-sources/php/
+rmdir "$hive_root/lib/php/ext"
+mv "$pyroot/thrift/protocol/fastbinary.c" thrift-sources/python/
+
 find "$hive_root/lib" -name '*.pom' -delete
 %mvn_subst "$hive_root/lib" "$hive_root/hcatalog" "$hive_root/examples"
 
@@ -637,7 +644,7 @@ for command in hiveserver2 schematool hplsql metatool; do
 done
 
 %files -f .mfiles
-%doc README.md RELEASE_NOTES.txt
+%doc README.md RELEASE_NOTES.txt thrift-sources
 %license LICENSE NOTICE
 %license LICENSE-datasketches NOTICE-datasketches
 %dir %{_sysconfdir}/hive
