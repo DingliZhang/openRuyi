@@ -6,7 +6,7 @@
 
 # Netty native libraries are already packaged inside the relocated JARs.
 %global debug_package %{nil}
-%global protobuf_version 37.1
+%global protobuf_version 36.2
 %global thrift_version 0.24.0
 
 Name:           hbase-thirdparty
@@ -18,11 +18,14 @@ URL:            https://hbase.apache.org/
 VCS:            git:https://github.com/apache/hbase-thirdparty.git
 #!RemoteAsset:  sha256:1b917a8c8a6554f0fb520ab1d4ce2f9e6d7563acaeb01284fe24a6a1d3d20da0
 Source0:        https://archive.apache.org/dist/hbase/hbase-thirdparty-%{version}/hbase-thirdparty-%{version}-src.tar.gz
-#!RemoteAsset:  sha256:860ce50b453364b758cec7edd13d9adbb999e00eca5a535bc5bbe5c0d2e7cb61
+#!RemoteAsset:  sha256:3d9642a662d10e68ebae5e53f14dcce5105684212d5078f8e0d47d1ab3ae6b64
 Source1:        https://github.com/protocolbuffers/protobuf/releases/download/v%{protobuf_version}/protobuf-%{protobuf_version}.tar.gz
 #!RemoteAsset:  sha256:d3a60676b1df3fb9850f6ce1e8a3df9a0efac036ceb4bce8ce46ee3eca735d2d
 Source2:        https://codeload.github.com/apache/thrift/tar.gz/refs/tags/v%{thrift_version}#/thrift-v%{thrift_version}.tar.gz
 BuildSystem:    maven
+
+# Remove unused class initialization wrappers for JDK 25.
+Patch0:         2003-drop-unused-unsafe-initialization-methods.patch
 BuildOption(build):  -j
 # The hbase-noop-htrace integration tests require hbase-shaded-testing-util,
 # which is built from HBase after this package. Build all library modules.
@@ -93,14 +96,6 @@ BuildRequires:  mvn(org.eclipse.jetty:jetty-util:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-util-ajax:12)
 BuildRequires:  mvn(org.eclipse.jetty:jetty-xml:12)
 
-%patchlist
-# Remove unused class initialization wrappers for JDK 25.
-2003-drop-unused-unsafe-initialization-methods.patch
-# Rebase the HBase ByteInput integration on Protobuf 37.
-2004-rebase-byte-input-on-protobuf-37.patch
-# Decode packed primitive fields from HBase ByteInput.
-2005-decode-packed-fields-from-byte-input.patch
-
 %description
 Apache HBase uses these relocated libraries to isolate their classes from
 applications that use the same dependencies.
@@ -117,7 +112,6 @@ applications that use a different servlet container.
 %prep
 %setup -q -n hbase-thirdparty-%{version} -a 1 -a 2
 %patch -P 0 -p1
-%patch -P 1 -p1
 
 # Prepare the two upstream source trees directly for HBase's relocation patches.
 %pom_remove_plugin -r :maven-source-plugin
@@ -150,9 +144,6 @@ for module in hbase-shaded-protobuf hbase-shaded-thrift; do
         patch -d "$module" -p1 < "$change"
     done
 done
-
-# ByteInputDecoder is introduced by the HBase patches above.
-%patch -P 2 -p1
 
 # Use the installed JDK and skip upstream release validation and formatting.
 %pom_remove_plugin :maven-enforcer-plugin
