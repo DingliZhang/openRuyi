@@ -55,6 +55,9 @@ BuildRequires:  mvn(org.jruby.jcodings:jcodings)
 BuildRequires:  mvn(org.ow2.asm:asm)
 BuildRequires:  mvn(org.ow2.asm:asm-commons)
 
+# The JVM loads this library from the package's private directory.
+%global __provides_exclude_from ^%{_libdir}/%{name}/libtruffleattach[.]so$
+
 %description
 The GraalVM SDK supplies Java APIs for Native Image features, machine
 words, collections and polyglot applications. This package contains the
