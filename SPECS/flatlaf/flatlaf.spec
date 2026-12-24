@@ -26,6 +26,9 @@ BuildRequires:  mvn(com.github.weisj:jsvg)
 BuildRequires:  pkgconfig(gtk+-3.0)
 BuildRequires:  pkgconfig(x11)
 
+# The JVM loads this library from the package's private directory.
+%global __provides_exclude_from ^%{_libdir}/flatlaf/libflatlaf-linux-.*[.]so$
+
 %description
 FlatLaf provides light and dark themes and high DPI support for Swing.
 The extras module supplies SVG icons and additional components.
