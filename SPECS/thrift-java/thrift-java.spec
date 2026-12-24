@@ -43,8 +43,15 @@ BuildRequires:  mvn(org.slf4j:slf4j-api)
 %description
 The Thrift Java library provides protocols, transports, client and server
 implementations for applications using the Apache Thrift interface
-definition language. The Java-only compiler is installed privately
-so that generated service classes match this runtime.
+definition language.
+
+%package compiler
+Summary:        Thrift code generator for the Java runtime
+
+%description compiler
+This compiler generates Java bindings for the matching Thrift runtime.
+It provides only the Java backend and can coexist with the system Thrift
+compiler.
 
 %package fb303
 BuildArch:      noarch
@@ -140,6 +147,9 @@ install -Dpm 0755 native/compiler/cpp/bin/thrift %{buildroot}%{_libexecdir}/thri
 
 %files -f .mfiles
 %doc lib/java/README.md
+%license LICENSE NOTICE
+
+%files compiler
 %license LICENSE NOTICE
 %{_libexecdir}/thrift-java/
 
