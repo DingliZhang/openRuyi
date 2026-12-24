@@ -1,0 +1,101 @@
+From 7a5dfb7cbda2cbb9725c22a74e49ab86ecd64795 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 20:07:41 +0800
+Subject: [PATCH] Invoke the HPPC template processor without the console launcher
+
+Upstream: https://github.com/carrotsearch/hppc/tree/0.13.0
+Status: Downstream build-only launcher for the offline source build.
+
+Accept input and output directories directly, use the SLF4J logger and
+let exceptions propagate to the build. Keep the upstream ANTLR parser,
+Velocity templates and transformation code intact.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/hppc-template-processor/src/main/java/com/carrotsearch/hppc/generator/TemplateProcessor.java
++++ b/hppc-template-processor/src/main/java/com/carrotsearch/hppc/generator/TemplateProcessor.java
+@@ -9,12 +9,6 @@
+  */
+ package com.carrotsearch.hppc.generator;
+
+-import com.carrotsearch.console.jcommander.Parameter;
+-import com.carrotsearch.console.launcher.Command;
+-import com.carrotsearch.console.launcher.ExitCode;
+-import com.carrotsearch.console.launcher.ExitCodes;
+-import com.carrotsearch.console.launcher.Launcher;
+-import com.carrotsearch.console.launcher.Loggers;
+ import com.carrotsearch.hppc.generator.intrinsics.Add;
+ import com.carrotsearch.hppc.generator.intrinsics.Cast;
+ import com.carrotsearch.hppc.generator.intrinsics.Empty;
+@@ -48,7 +42,7 @@
+ import org.slf4j.Logger;
+
+ /** Template processor. */
+-public class TemplateProcessor extends Command<ExitCode> {
++public class TemplateProcessor {
+   private final HashMap<String, IntrinsicMethod> intrinsics;
+
+   {
+@@ -62,41 +56,24 @@
+     intrinsics.put("numeric", new Numeric());
+   }
+
+-  @Parameter(names = {"--incremental"})
+-  public boolean incremental;
+-
+-  @Parameter(
+-      names = {"--templates"},
+-      required = true)
+-  public Path templatesDir;
+-
+-  @Parameter(
+-      names = {"--output"},
+-      required = true)
+-  public Path outputDir;
++  private boolean incremental;
++  private Path templatesDir;
++  private Path outputDir;
+
+   private RuntimeInstance velocity;
+   private Path templatesPath;
+   private Path outputPath;
+   private Logger logger;
+
+-  public static void main(String[] args) {
+-    ExitCode exitCode = new Launcher().runCommand(new TemplateProcessor(), args);
+-    System.exit(exitCode.processReturnValue());
+-  }
+-
+-  @Override
+-  protected ExitCode run() {
+-    try {
+-      logger = Loggers.CONSOLE;
+-      return execute();
+-    } catch (IOException e) {
+-      logger.error("I/O exception occurred.", e);
+-      return ExitCodes.ERROR_INTERNAL;
+-    }
+-  }
+-
+-  private ExitCode execute() throws IOException {
++  public static void main(String[] args) throws IOException {
++    TemplateProcessor processor = new TemplateProcessor();
++    processor.templatesDir = Path.of(args[0]);
++    processor.outputDir = Path.of(args[1]);
++    processor.logger = org.slf4j.LoggerFactory.getLogger(TemplateProcessor.class);
++    processor.execute();
++  }
++
++  private void execute() throws IOException {
+     velocity = new RuntimeInstance();
+     final ExtProperties p = new ExtProperties();
+     velocity.setConfiguration(p);
+@@ -127,8 +104,6 @@
+             generated.size(),
+             updated,
+             removed.size()));
+-
+-    return ExitCodes.SUCCESS;
+   }
+
+   private List<Path> removeOtherFiles(Path outputPath, List<OutputFile> keep) throws IOException {
