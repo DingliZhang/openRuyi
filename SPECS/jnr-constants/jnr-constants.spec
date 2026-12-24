@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           jnr-constants
+Version:        0.11.4
+Release:        %autorelease
+Summary:        Platform constants for the Java Native Runtime
+License:        Apache-2.0 OR LGPL-3.0-or-later
+URL:            https://github.com/jnr/jnr-constants
+VCS:            git:https://github.com/jnr/jnr-constants.git
+#!RemoteAsset:  sha256:62b84b343568044723a3ddbcbf2a88879d595e8192a88283014ffd60c8099c2d
+Source0:        https://codeload.github.com/jnr/%{name}/tar.gz/refs/tags/%{name}-%{version}#/%{name}-%{version}.tar.gz
+BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j
+
+BuildRequires:  maven-local
+BuildRequires:  mvn(junit:junit)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.maven.surefire:surefire-junit4)
+BuildRequires:  mvn(com.github.jnr:jnr-parent:pom:)
+
+%description
+JNR Constants provides Java access to operating system constants, including
+error numbers, socket options, and file flags.
+
+%prep
+%autosetup -n %{name}-%{name}-%{version}
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE
+
+%changelog
+%autochangelog
