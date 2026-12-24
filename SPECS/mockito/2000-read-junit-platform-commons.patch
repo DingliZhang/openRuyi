@@ -1,0 +1,24 @@
+From 009130d89128355678b50e06496a9e1eaca2e87e Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 21:39:51 +0800
+Subject: [PATCH] Declare the dependency on JUnit Platform Commons
+
+Upstream: https://github.com/mockito/mockito/tree/v5.25.0
+Status: Downstream for the packaged JUnit automatic modules.
+
+MockitoExtension uses AnnotationSupport directly. The distribution's
+JUnit Jupiter API is an automatic module and does not re-export
+Platform Commons to modular clients. Require it explicitly.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/mockito-extensions/mockito-junit-jupiter/src/main/java/module-info.java
++++ b/mockito-extensions/mockito-junit-jupiter/src/main/java/module-info.java
+@@ -5,6 +5,7 @@
+ module org.mockito.junit.jupiter {
+     requires transitive org.mockito;
+     requires transitive org.junit.jupiter.api;
++    requires org.junit.platform.commons;
+
+     exports org.mockito.junit.jupiter;
+     exports org.mockito.junit.jupiter.resolver;
