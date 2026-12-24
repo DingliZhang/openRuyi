@@ -45,7 +45,7 @@ BuildRequires:  mvn(org.apache.thrift:libthrift)
 BuildRequires:  mvn(org.apache:apache:pom:39)
 BuildRequires:  mvn(org.codehaus.mojo:exec-maven-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
-BuildRequires:  thrift-java
+BuildRequires:  thrift-java-compiler
 
 %description
 Apache Parquet Thrift reads and writes Thrift objects in Parquet files
@@ -54,7 +54,7 @@ and supports schema projection.
 %prep
 %autosetup -p1 -n parquet-java-apache-parquet-%{version}
 %pom_xpath_set pom:properties/pom:thrift.executable %{_libexecdir}/thrift-java/thrift
-thrift_version="$(rpm -q --qf '%%{VERSION}' thrift-java)"
+thrift_version="$(rpm -q --qf '%%{VERSION}' thrift-java-compiler)"
 %pom_xpath_set pom:properties/pom:thrift.version "$thrift_version"
 %pom_xpath_remove pom:build/pom:plugins
 %pom_xpath_remove pom:profiles
