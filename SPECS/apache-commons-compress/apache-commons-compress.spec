@@ -115,10 +115,8 @@ sed -i '/void testDeleteFromZip(/,/^    }/ s/getFile("bla.zip")/getFile("changes
 %if %{with bootstrap}
 %mvn_build -j
 %else
-# Use the reactor classes before the copy of Commons Compress in Surefire's
-# plugin dependencies. The latter can be the bootstrap build without Zstd.
-%mvn_build -j -- -Pmodule-name,!jacoco,!japicmp -Dmaven.compiler.release=8 \
-    -DbuildNumber.skip=true -Dsurefire.useSystemClassLoader=false
+# Skip site coverage and comparisons with a previous release from Central.
+%mvn_build -j -- -Pmodule-name,!jacoco,!japicmp -Dmaven.compiler.release=8 -DbuildNumber.skip=true
 %endif
 
 %install
