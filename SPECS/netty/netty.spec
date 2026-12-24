@@ -79,7 +79,7 @@ BuildRequires:  mvn(org.lz4:lz4-java)
 BuildRequires:  mvn(org.rxtx:rxtx)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
-BuildRequires:  netty-jni-util
+BuildRequires:  netty-jni-util-devel
 
 %description
 Netty provides asynchronous transports, buffers and protocol implementations
@@ -108,7 +108,7 @@ corresponding Linux JNI implementation backed by the system Brotli library.
 sed -i '/$(AR) rcs/i\	cp %{_libdir}/libnetty_jni_util.a $@' transport-native-unix-common/Makefile
 install -Dpm 0644 %{_includedir}/netty_jni_util.h \
     transport-native-unix-common/target/netty-jni-util/netty_jni_util.h
-cp -p %{_licensedir}/netty-jni-util/NOTICE.txt NOTICE.jni-util
+cp -p %{_licensedir}/netty-jni-util-devel/NOTICE.txt NOTICE.jni-util
 
 # The distribution OpenJDK provider loads its JNI library from the system.
 %pom_xpath_set pom:properties/pom:conscrypt.artifactId conscrypt-openjdk
