@@ -28,7 +28,7 @@ BuildOption(build):  :accumulo-project,:accumulo-core,:accumulo-start,:accumulo-
 
 BuildRequires:  java-devel
 BuildRequires:  maven-local
-BuildRequires:  thrift-java
+BuildRequires:  thrift-java-compiler
 BuildRequires:  mvn(ch.qos.reload4j:reload4j)
 BuildRequires:  mvn(com.beust:jcommander)
 BuildRequires:  mvn(com.google.auto.service:auto-service)
