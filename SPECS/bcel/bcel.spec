@@ -7,7 +7,7 @@
 # The verifier needs Java 1.1 class files and Java 1.4 SWAP bytecode.
 %global ecj_version 3.35
 
-# Enable the additional JVM linkage test once kotlin-stdlib is packaged.
+# The optional JVM linkage test uses the Kotlin standard library.
 %bcond kotlin_tests 0
 
 Name:           bcel
