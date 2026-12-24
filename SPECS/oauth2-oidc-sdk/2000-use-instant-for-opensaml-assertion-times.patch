@@ -1,0 +1,45 @@
+From f3d5257a1aa3e75bd87d165bf3748224b9191164 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 04:21:45 +0800
+Subject: [PATCH] Use Instant for OpenSAML assertion timestamps
+
+Upstream: https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/src/ba0e5543d0bf/
+Status: downstream adaptation to OpenSAML 4
+
+Keep the public Date accessors and convert at the SAML API boundary.
+OpenSAML 4 uses java.time.Instant in place of Joda-Time.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/src/main/java/com/nimbusds/oauth2/sdk/assertions/saml2/SAML2AssertionDetails.java
++++ b/src/main/java/com/nimbusds/oauth2/sdk/assertions/saml2/SAML2AssertionDetails.java
+@@ -32 +31,0 @@
+-import org.joda.time.DateTime;
+@@ -293 +292 @@
+-		a.setIssueInstant(new DateTime(getIssueTime()));
++		a.setIssueInstant(getIssueTime().toInstant());
+@@ -329,2 +328,2 @@
+-		subCmData.setNotOnOrAfter(new DateTime(getExpirationTime()));
+-		subCmData.setNotBefore(getNotBeforeTime() != null ? new DateTime(getNotBeforeTime()) : null);
++		subCmData.setNotOnOrAfter(getExpirationTime().toInstant());
++		subCmData.setNotBefore(getNotBeforeTime() != null ? getNotBeforeTime().toInstant() : null);
+@@ -349 +348 @@
+-				authnStmt.setAuthnInstant(new DateTime(subjectAuthTime));
++				authnStmt.setAuthnInstant(subjectAuthTime.toInstant());
+@@ -442 +441 @@
+-					subjectAuthTime = authStmt.getAuthnInstant().toDate();
++					subjectAuthTime = Date.from(authStmt.getAuthnInstant());
+@@ -513,2 +512,2 @@
+-		Date exp = conditions.getNotOnOrAfter() != null ? conditions.getNotOnOrAfter().toDate() : null;
+-		Date nbf = conditions.getNotBefore() != null ? conditions.getNotBefore().toDate() : null;
++		Date exp = conditions.getNotOnOrAfter() != null ? Date.from(conditions.getNotOnOrAfter()) : null;
++		Date nbf = conditions.getNotBefore() != null ? Date.from(conditions.getNotBefore()) : null;
+@@ -523 +522 @@
+-					subCm.getSubjectConfirmationData().getNotOnOrAfter().toDate()
++					Date.from(subCm.getSubjectConfirmationData().getNotOnOrAfter())
+@@ -527 +526 @@
+-					subCm.getSubjectConfirmationData().getNotBefore().toDate()
++					Date.from(subCm.getSubjectConfirmationData().getNotBefore())
+@@ -544 +543 @@
+-		final Date iat = assertion.getIssueInstant().toDate();
++		final Date iat = Date.from(assertion.getIssueInstant());
