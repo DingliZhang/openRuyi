@@ -1,0 +1,24 @@
+From 74c71d01859c094f3d50df2cf62c7afa1885a535 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 02:16:47 +0800
+Subject: [PATCH] Preserve completion bounds with JLine 4
+
+Upstream: https://github.com/com-lihaoyi/Ammonite
+Status: Downstream adaptation for the system JLine
+
+Pass the same quote and raw word bounds as the five-argument
+constructor in JLine 3.30.6. JLine 4 only provides the full form.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/amm/repl/src/main/scala/ammonite/repl/FrontEnds.scala
++++ b/amm/repl/src/main/scala/ammonite/repl/FrontEnds.scala
+@@ -140,5 +140,7 @@
+       cursor: Int,
+       val stmts: Seq[String] = Seq.empty // needed for interpreter
+-  ) extends defaultParser.ArgumentList(line, words, wordIndex, wordCursor, cursor)
++  ) extends defaultParser.ArgumentList(
++        line, words, wordIndex, wordCursor, cursor, null, wordCursor, words.get(wordIndex).length
++      )
+
+   var addHistory: String => Unit = x => ()
