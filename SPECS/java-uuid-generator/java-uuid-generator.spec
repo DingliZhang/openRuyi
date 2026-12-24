@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+#
+# SPDX-License-Identifier: MulanPSL-2.0
+
+Name:           java-uuid-generator
+Version:        5.2.0
+Release:        %autorelease
+Summary:        Java library for generating UUIDs
+License:        Apache-2.0
+URL:            https://github.com/cowtowncoder/java-uuid-generator
+VCS:            git:https://github.com/cowtowncoder/java-uuid-generator.git
+#!RemoteAsset:  sha256:d96f42b5e2d69144c3abd37680f00d00d0941757ef2e093c2f0d10bd9b8b9a75
+Source0:        https://codeload.github.com/cowtowncoder/java-uuid-generator/tar.gz/refs/tags/java-uuid-generator-%{version}#/%{name}-%{version}.tar.gz
+BuildArch:      noarch
+BuildSystem:    maven
+BuildOption(build):  -j
+BuildOption(build):  -f
+BuildOption(build):  --
+BuildOption(build):  -Dmaven.compiler.release=8
+
+BuildRequires:  java-devel
+BuildRequires:  maven-local
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(com.fasterxml:oss-parent:pom:)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.slf4j:slf4j-simple)
+
+%description
+Java UUID Generator creates time-based, name-based and random identifiers
+and provides a command line tool for generating them.
+
+%prep
+%autosetup -n java-uuid-generator-java-uuid-generator-%{version}
+%pom_remove_plugin :central-publishing-maven-plugin
+%pom_remove_plugin :moditect-maven-plugin
+%pom_remove_plugin :jacoco-maven-plugin
+%pom_remove_plugin :maven-javadoc-plugin
+
+%files -f .mfiles
+%doc README.md
+%license LICENSE
+
+%changelog
+%autochangelog
