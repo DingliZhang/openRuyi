@@ -1,0 +1,42 @@
+From 3fcd611d21771f194ec2c9c2b5dc4ad89d20d382 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 15 Dec 2026 08:00:30 +0800
+Subject: [PATCH] Do not load Central Portal publishing when building downstream
+
+Upstream: https://github.com/FasterXML/jackson-bom/tree/jackson-bom-2.21.2
+Status: openRuyi parent POM adjustment for offline Jackson builds.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/base/pom.xml
++++ b/base/pom.xml
+@@ -311,10 +311,2 @@
+       <!-- 13-May-2025: config defaults for Sonatype Central Portal publishing -->
+-      <plugin>
+-          <groupId>org.sonatype.central</groupId>
+-          <artifactId>central-publishing-maven-plugin</artifactId>
+-          <extensions>true</extensions>
+-          <configuration>
+-            <publishingServerId>central</publishingServerId>
+-          </configuration>
+-      </plugin>
+     </plugins>
+@@ -326,18 +318,5 @@
+    <plugins>
+-      <plugin>
+-        <artifactId>maven-enforcer-plugin</artifactId>
+-        <executions>
+-          <execution>
+-            <id>enforce-properties</id>
+-            <phase>none</phase>
+-          </execution>
+-        </executions>
+-      </plugin>
+
+       <!-- 26-May-2025: Enable Sonatype Central Portal publishing -->
+-      <plugin>
+-        <groupId>org.sonatype.central</groupId>
+-        <artifactId>central-publishing-maven-plugin</artifactId>
+-      </plugin>
+
+       <!-- 12-Oct-2019, tatu: Copied from
