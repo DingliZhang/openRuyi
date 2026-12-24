@@ -1,0 +1,46 @@
+From 838e33b4324252e41c7efccc247037cfc297484d Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 14 Dec 2026 15:53:14 +0800
+Subject: [PATCH] Keep live file metadata as values returned by RocksDB
+
+Status: downstream
+Upstream: https://github.com/facebook/rocksdb/blob/v10.5.1/java/rocksjni/portal.h
+
+RocksDB implements the conversion from live file metadata to Java.
+It has no reverse conversion, owner or release operation for a raw
+metadata pointer. Omit the unimplemented Java handle factory. All
+fields, accessors and the native-to-Java constructor are unchanged.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/java/rocksjni/export_import_files_metadatajni.cc
++++ b/java/rocksjni/export_import_files_metadatajni.cc
+@@ -5,7 +5,6 @@
+ //  (found in the LICENSE.Apache file in the root directory).
+
+ #include "include/org_rocksdb_ExportImportFilesMetaData.h"
+-#include "include/org_rocksdb_LiveFileMetaData.h"
+ #include "rocksjni/portal.h"
+
+ /*
+--- a/java/src/main/java/org/rocksdb/LiveFileMetaData.java
++++ b/java/src/main/java/org/rocksdb/LiveFileMetaData.java
+@@ -45,18 +45,4 @@
+   public int level() {
+     return level;
+   }
+-
+-  public long newLiveFileMetaDataHandle() {
+-    return newLiveFileMetaDataHandle(columnFamilyName(), columnFamilyName().length, level(),
+-        fileName(), path(), size(), smallestSeqno(), largestSeqno(), smallestKey(),
+-        smallestKey().length, largestKey(), largestKey().length, numReadsSampled(),
+-        beingCompacted(), numEntries(), numDeletions());
+-  }
+-
+-  private native long newLiveFileMetaDataHandle(final byte[] columnFamilyName,
+-      final int columnFamilyNameLength, final int level, final String fileName, final String path,
+-      final long size, final long smallestSeqno, final long largestSeqno, final byte[] smallestKey,
+-      final int smallestKeyLength, final byte[] largestKey, final int largestKeyLength,
+-      final long numReadsSampled, final boolean beingCompacted, final long numEntries,
+-      final long numDeletions);
+ }
