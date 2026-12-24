@@ -1,0 +1,43 @@
+From 4ebf3cd1a336832ee49e195f1700645cc2ce6c13 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 15 Dec 2026 08:00:28 +0800
+Subject: [PATCH] Build with Linux userspace headers and export the legacy version method
+
+Upstream: https://github.com/rxtx/rxtx/tree/v2.2.0
+Status: Compatibility fixes for Linux userspace headers and RXTX JNI entry points.
+
+Only compare kernel releases when the build headers identify a kernel.
+Keep RXTXCommDriver version queries consistent with RXTXVersion.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/src/RawImp.c
++++ b/src/RawImp.c
+@@ -279,0 +280 @@
++#ifdef UTS_RELEASE
+@@ -284,0 +286 @@
++#endif
+--- a/src/I2CImp.c
++++ b/src/I2CImp.c
+@@ -134,0 +135 @@
++#ifdef UTS_RELEASE
+@@ -139,0 +141 @@
++#endif
+--- a/src/RS485Imp.c
++++ b/src/RS485Imp.c
+@@ -134,0 +135 @@
++#ifdef UTS_RELEASE
+@@ -139,0 +141 @@
++#endif
+--- a/src/SerialImp.c
++++ b/src/SerialImp.c
+@@ -4275,4 +4275,9 @@
+ }
+
++JNIEXPORT jstring JNICALL RXTXCommDriver(nativeGetVersion)(JNIEnv *env, jclass cls)
++{
++	return RXTXVersion(nativeGetVersion)(env, cls);
++}
++
+ /*----------------------------------------------------------
+ RXTXCommDriver.testRead
