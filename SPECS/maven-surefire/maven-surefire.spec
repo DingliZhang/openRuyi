@@ -77,6 +77,11 @@ after the post-integration-test phase.
 
 %prep
 %autosetup -n surefire-%{version} -p1
+%if %{without bootstrap}
+# Only JUnit 4 providers are built here. Inherit the JUnit Platform BOM
+# already supplied by maven-parent for the rest of the reactor.
+%pom_xpath_remove pom:properties/pom:versions.junit5
+%endif
 # Use the system libraries that surefire-shared-utils would shade.
 find . -path '*/src/main/java/*.java' -exec sed -i \
     -e 's/org\.apache\.maven\.surefire\.shared\.utils/org.apache.maven.shared.utils/g' \
