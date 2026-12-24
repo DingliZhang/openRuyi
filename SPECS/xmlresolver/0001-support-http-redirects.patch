@@ -1,0 +1,23 @@
+From 88ef4313a278f9772297de48b11485c02e95fcc8 Mon Sep 17 00:00:00 2001
+From: Norman Walsh <ndw@nwalsh.com>
+Date: Mon, 4 May 2026 07:49:56 +0100
+Subject: [PATCH] Support redirect codes 307/308 not in
+ java.net.HttpURLConnection
+
+Upstream: https://codeberg.org/XmlResolver/xmlresolver/commit/88ef4313a278f9772297de48b11485c02e95fcc8
+Status: Applied upstream, restricted to production sources.
+---
+diff --git a/src/main/java/org/xmlresolver/ResourceConnection.java b/src/main/java/org/xmlresolver/ResourceConnection.java
+index dea6600..a86fce9 100644
+--- a/src/main/java/org/xmlresolver/ResourceConnection.java
++++ b/src/main/java/org/xmlresolver/ResourceConnection.java
+@@ -95,7 +95,8 @@ public class ResourceConnection {
+                     httpConnection.connect();
+
+                     statusCode = httpConnection.getResponseCode();
+-                    tryAgain = statusCode == HttpURLConnection.HTTP_MOVED_PERM || statusCode == HttpURLConnection.HTTP_MOVED_TEMP;
++                    tryAgain = statusCode == HttpURLConnection.HTTP_MOVED_PERM || statusCode == HttpURLConnection.HTTP_MOVED_TEMP
++                            || statusCode == 307 /* TEMPORARY REDIRECT */ || statusCode == 308 /* PERMANENT REDIRECT */;
+
+                     if (tryAgain) {
+                         if (!headOnly) {
