@@ -328,6 +328,8 @@ BuildRequires:  mvn(software.amazon.s3.analyticsaccelerator:analyticsaccelerator
 # The headless JDK supplies the private libjvm.so via the default-java
 # alternative. Its unversioned symlink is not an RPM file provide.
 %global __requires_exclude ^libjvm[.]so[(]
+# Hadoop loads the native libraries from its own installation directory.
+%global __provides_exclude_from ^%{hadoop_home}/lib/native/.*[.]so([.].*)?$
 Requires:       gawk
 Requires:       hostname
 Requires:       java-headless
@@ -368,12 +370,22 @@ and native libraries.
 
 %package        timeline-hbase
 Summary:        HBase storage for the YARN Timeline Service
-Requires:       %{name} = %{version}
+# The two OBS flavors have independent release counters. Match the installed
+# Hadoop build when producing the binary package.
+%global hadoop_evr %(v=$(rpm -q --qf '%%{VERSION}-%%{RELEASE}' hadoop) && echo "$v" || echo %{version})
+Requires:       %{name} = %{hadoop_evr}
 
 %description    timeline-hbase
 HBase client and server integrations and coprocessor artifacts for the YARN
 Timeline Service.
 %else
+
+%package        devel
+Summary:        Native development files for Apache Hadoop
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+
+%description    devel
+Headers and static libraries for building native Hadoop and HDFS clients.
 
 %package        client-libs
 Summary:        Shaded Apache Hadoop Java client API and runtime
@@ -741,6 +753,13 @@ done
 %{_bindir}/mapred
 %{_bindir}/yarn
 %{hadoop_home}/
+%exclude %{hadoop_home}/include/
+%exclude %{hadoop_home}/lib/native/*.a
+
+%files devel
+%license LICENSE.txt NOTICE.txt
+%{hadoop_home}/include/
+%{hadoop_home}/lib/native/*.a
 
 %files client-libs -f .mfiles-client-libs
 %license LICENSE-binary NOTICE-binary licenses-binary/
