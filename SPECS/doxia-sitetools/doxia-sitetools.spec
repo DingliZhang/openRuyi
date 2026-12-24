@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 Name:           doxia-sitetools
 Version:        2.2.0
 Release:        %autorelease
@@ -15,8 +17,12 @@ VCS:            git:https://github.com/apache/maven-doxia-sitetools.git
 Source0:        https://archive.apache.org/dist/maven/doxia/doxia-sitetools-%{version}-source-release.zip
 BuildArch:      noarch
 
-# The Modello plugin requires the dependency plugin and its site renderer.
+# Modello builds its own documentation with Doxia.
+%if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
+%else
+BuildRequires:  mvn(org.codehaus.modello:modello-maven-plugin)
+%endif
 BuildRequires:  maven-local
 BuildRequires:  mvn(commons-io:commons-io)
 BuildRequires:  mvn(javax.inject:javax.inject)
@@ -84,7 +90,9 @@ for module in doxia-site-model doxia-skin-model; do
 done
 
 # Compile the site modules with the distribution plugins.
+%if %{with bootstrap}
 %undefine jpb_env
+%endif
 %mvn_build -j -f -- -pl :doxia-site-model,:doxia-skin-model,:doxia-site-renderer,:doxia-integration-tools \
     -am -Dmaven.consumer.pom=false
 
