@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Thu, 24 Dec 2026 10:22:58 +0800
+Subject: [PATCH] Populate the test process resident set before reading RSS
+
+Status: downstream
+Upstream: https://github.com/async-profiler/async-profiler/blob/v4.6/test/native/processInfoTest.cpp
+
+The Linux kernel batches RSS accounting. A small test process can read
+zero from field 24 of /proc/self/stat on a large build host. Fault in
+pages before taking the sample and keep the positive RSS assertion.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+diff --git a/test/native/processInfoTest.cpp b/test/native/processInfoTest.cpp
+--- a/test/native/processInfoTest.cpp
++++ b/test/native/processInfoTest.cpp
+@@ -62,2 +62,9 @@
+ TEST_CASE(GetBasicProcessInfo_self_process) {
++    // Linux batches RSS updates. Touch enough pages for a small test
++    // process to have a visible resident set in /proc/self/stat.
++    static volatile unsigned char resident[8 * 1024 * 1024];
++    for (size_t i = 0; i < sizeof(resident); i += OS::page_size) {
++        resident[i] = 1;
++    }
++
+     ProcessInfo info;

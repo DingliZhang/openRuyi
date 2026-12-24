@@ -37,6 +37,8 @@ Requires:       java-headless
 2002-Enable-DWARF-unwinding-on-RISC-V.patch
 # Fall back to dynamic symbols when .symtab has no usable entries.
 2003-Fall-back-to-dynsym-for-empty-ELF-symbol-tables.patch
+# Give the self-process test a measurable resident set on large Linux hosts.
+2004-populate-rss-for-self-process-test.patch
 
 %description
 Async-profiler is a sampling profiler for JVM applications. It can profile
