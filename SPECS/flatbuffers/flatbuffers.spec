@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond java 1
+
 Name:           flatbuffers
 Version:        25.12.19
 Release:        %autorelease
@@ -21,6 +23,11 @@ BuildOption(conf):  -DFLATBUFFERS_BUILD_TESTS=ON
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
+%if %{with java}
+BuildRequires:  java-devel
+BuildRequires:  maven-local
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+%endif
 BuildRequires:  pkgconfig(python3)
 BuildRequires:  python3dist(pip)
 BuildRequires:  python3dist(setuptools)
@@ -37,6 +44,16 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 %description    devel
 Development headers and libraries for flatbuffers.
 
+%if %{with java}
+%package        java
+Summary:        FlatBuffers runtime library for Java
+BuildArch:      noarch
+
+%description    java
+Java classes for reading and building FlatBuffers, including the reflection
+schema used by the FlatBuffers compiler.
+%endif
+
 %package     -n python-flatbuffers
 Summary:        FlatBuffers serialization format for Python
 BuildArch:      noarch
@@ -48,16 +65,40 @@ Provides:       python3-%{name}
 Python runtime library for Flatbuffers.
 
 %prep -a
+%if %{with java}
+%pom_remove_plugin :maven-source-plugin java
+%pom_remove_plugin :maven-javadoc-plugin java
+%pom_remove_plugin :nexus-staging-maven-plugin java
+%pom_remove_plugin :maven-gpg-plugin java
+%pom_remove_plugin :maven-release-plugin java
+%endif
+
 %generate_buildrequires
 cd python
 %pyproject_buildrequires
 
 %build -a
+%if %{with java}
+# Generate the Java reflection classes with the compiler from this build.
+rm -r java/src/main/java/com/google/flatbuffers/reflection
+%{__cmake_builddir}/flatc --no-prefix --java --java-package-prefix com.google.flatbuffers \
+    -o java/src/main/java reflection/reflection.fbs
+pushd java
+%mvn_build -j -f
+popd
+%endif
+
 export VERSION='%{version}'
 cd python
 %pyproject_wheel
 
 %install -a
+%if %{with java}
+pushd java
+%mvn_install
+popd
+%endif
+
 cd python
 %pyproject_install
 %pyproject_save_files flatbuffers
@@ -73,8 +114,13 @@ cd python
 %{_libdir}/cmake/flatbuffers/
 %{_libdir}/pkgconfig/flatbuffers.pc
 
+%if %{with java}
+%files java -f java/.mfiles
+%license LICENSE
+%endif
+
 %files -n python-flatbuffers -f %{pyproject_files}
 %license LICENSE
 
 %changelog
-%{?autochangelog}
+%autochangelog
