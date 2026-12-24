@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors -->
+<!-- SPDX-License-Identifier: MulanPSL-2.0 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.freemarker</groupId>
+  <artifactId>freemarker</artifactId>
+  <version>@VERSION@</version>
+  <name>Apache FreeMarker</name>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>8</maven.compiler.release>
+  </properties>
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>multi-release</id>
+            <phase>process-classes</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <target>
+                <property name="versions" value="${project.build.outputDirectory}/META-INF/versions"/>
+                <mkdir dir="${versions}/9"/>
+                <mkdir dir="${versions}/16"/>
+                <javac srcdir="freemarker-core9/src/main/java" destdir="${versions}/9"
+                       includeantruntime="false" classpathref="maven.compile.classpath" release="9"/>
+                <javac srcdir="freemarker-core16/src/main/java" destdir="${versions}/16"
+                       includeantruntime="false" classpathref="maven.compile.classpath" release="16"/>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <Multi-Release>true</Multi-Release>
+              <Automatic-Module-Name>freemarker</Automatic-Module-Name>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
