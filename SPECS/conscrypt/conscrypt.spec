@@ -22,7 +22,7 @@ BuildOption(build):  --
 BuildOption(build):  -Dmaven.compiler.release=8
 BuildOption(build):  -Dproject.build.sourceEncoding=UTF-8
 
-BuildRequires:  boringssl
+BuildRequires:  boringssl-devel
 BuildRequires:  gawk
 BuildRequires:  gcc-c++
 BuildRequires:  java-devel
@@ -35,7 +35,7 @@ OpenJDK provider and its native JNI library are installed together.
 
 %prep
 %autosetup
-cp -p %{_licensedir}/boringssl/LICENSE LICENSE.boringssl
+cp -p %{_licensedir}/boringssl-devel/LICENSE LICENSE.boringssl
 cp -p %{SOURCE1} pom.xml
 # The published POM aggregates native classifiers. Build the Linux
 # provider against the distribution library for the current architecture.
@@ -43,7 +43,7 @@ cp -p %{SOURCE1} pom.xml
 mkdir -p src/main/java
 cp -a {common,openjdk}/src/main/java/. src/main/java/
 
-ssl_version=$(rpm -q --qf '%%{VERSION}' boringssl)
+ssl_version=$(rpm -q --qf '%%{VERSION}' boringssl-devel)
 mkdir -p src/main/resources/org/conscrypt
 IFS=. read -r major minor patch <<< "%{version}"
 cat > src/main/resources/org/conscrypt/conscrypt.properties <<PROPERTIES
