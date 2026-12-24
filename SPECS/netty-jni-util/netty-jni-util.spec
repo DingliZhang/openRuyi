@@ -24,6 +24,13 @@ BuildRequires:  ninja
 JNI registration and class lookup support for Netty native libraries.
 Consumers link the position-independent archive into their JNI libraries.
 
+%package devel
+Summary:        Development files for Netty JNI utilities
+
+%description devel
+Headers and a position-independent static archive for linking the Netty JNI
+utility functions directly into native transports.
+
 %prep
 %autosetup -n netty-jni-util-netty-jni-util-%{version}
 # parsePackagePrefix uses dladdr on a private function to identify the
@@ -42,7 +49,7 @@ install -Dpm 0644 %{_vpath_builddir}/out/libnetty_jni_util.a %{buildroot}%{_libd
 # Keep the native members of the fat LTO archives for downstream linkers.
 objcopy --remove-section='.gnu.lto_*' %{buildroot}%{_libdir}/libnetty_jni_util.a
 
-%files
+%files devel
 %doc README.md
 %license LICENSE.txt NOTICE.txt
 %{_includedir}/netty_jni_util.h
