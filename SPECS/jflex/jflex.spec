@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond bootstrap 1
+
 %global cup_commit c35ed3ab0cde2310af9b01321c930349c7c797e2
 
 Name:           jflex
@@ -17,15 +19,21 @@ VCS:            git:https://github.com/jflex-de/jflex.git
 Source0:        https://codeload.github.com/jflex-de/jflex/tar.gz/refs/tags/v%{version}#/jflex-v%{version}.tar.gz
 #!RemoteAsset:  sha256:ed25f020c3eedad02d7bea4ce9fd845ca312e7433ddfa6405769502c3353dab2
 Source1:        https://codeload.github.com/DrMichaelPetter/cup/tar.gz/%{cup_commit}#/cup-%{cup_commit}.tar.gz
+%if %{with bootstrap}
 # The bootstrap scanner generator uses the 1.7 template substitution order.
 # The generated scanner reads the current LexScan grammar.
 #!RemoteAsset:  sha256:f0711163c66a0de3a1f5fd8dd664cef48db641ab2224bb7341844645110506f4
 Source2:        https://raw.githubusercontent.com/jflex-de/jflex/v1.7.0/jflex/src/main/jflex/skeleton.nested
+%endif
 BuildArch:      noarch
 
-# JFlex and CUP generate one another's parsers. Use only their generators
-# from bootstrap, and build the release with the distribution Maven stack.
+# JFlex and CUP generate one another's parsers.
+%if %{with bootstrap}
 BuildRequires:  javapackages-bootstrap
+%else
+BuildRequires:  java-cup
+BuildRequires:  jflex
+%endif
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.auto.value:auto-value)
 BuildRequires:  mvn(com.google.auto.value:auto-value-annotations)
@@ -39,9 +47,11 @@ BuildRequires:  mvn(org.apache.maven:maven-compat)
 BuildRequires:  mvn(org.apache.maven:maven-core)
 BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
 
+%if %{with bootstrap}
 # Bootstrap also overrides the maven build system. Keep the regular
 # distribution macros for the entire reactor.
 %undefine jpb_env
+%endif
 
 %description
 JFlex generates Java lexical analyzers from regular expressions. It
@@ -109,9 +119,16 @@ done
 # Seed only the mutually dependent grammars. The reactor builds CUP and
 # runs its own Maven plugin to generate JFlex's LexParse parser.
 dest=cup/cup/src/main/java/java_cup
-%{_libexecdir}/javapackages-bootstrap/cup -interface -nonterms -destdir "$dest" cup-%{cup_commit}/cup/parser.cup
-%{_libexecdir}/javapackages-bootstrap/jflex -d "$dest" cup-%{cup_commit}/flex/Lexer.jflex
-%{_libexecdir}/javapackages-bootstrap/jflex -d jflex/src/main/java/jflex --skel %{SOURCE2} jflex/src/main/jflex/LexScan.flex
+%if %{with bootstrap}
+generators=%{_libexecdir}/javapackages-bootstrap
+skeleton=%{SOURCE2}
+%else
+generators=%{_bindir}
+skeleton=jflex/src/main/jflex/skeleton.nested
+%endif
+"$generators/cup" -interface -nonterms -destdir "$dest" cup-%{cup_commit}/cup/parser.cup
+"$generators/jflex" -d "$dest" cup-%{cup_commit}/flex/Lexer.jflex
+"$generators/jflex" -d jflex/src/main/java/jflex --skel "$skeleton" jflex/src/main/jflex/LexScan.flex
 %mvn_build -j -f -- -P!error-prone,!format-java -Dmaven.compiler.release=8
 
 %install
