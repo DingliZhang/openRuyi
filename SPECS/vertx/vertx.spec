@@ -70,8 +70,8 @@ filesystem access, JSON codecs and event bus used by Vert.x applications.
 %pom_remove_plugin :exec-maven-plugin vertx-core-logging
 %pom_remove_plugin :maven-failsafe-plugin vertx-core
 %pom_xpath_remove "pom:execution[pom:id='test-service-helper' or pom:id='copy-service-helper']" vertx-core
-# Netty provides the QUIC Java classes and HTTP/3 API. Its optional native
-# transport needs quiche and BoringSSL, which are not in the distribution.
+# Netty provides the QUIC classes and HTTP/3 API. The optional native
+# transport also needs quiche, which is not packaged.
 %pom_xpath_remove "/pom:project/pom:dependencies/pom:dependency[pom:artifactId='netty-codec-native-quic' and pom:optional='true']" vertx-core
 %pom_change_dep -r org.slf4j:slf4j-api ::2
 
