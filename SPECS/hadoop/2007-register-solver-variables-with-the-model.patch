@@ -1,0 +1,50 @@
+From 0014f7d9d36287c2302f7038b71854d648c21348 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 01:16:34 +0800
+Subject: [PATCH] Create solver variables through the ojAlgo model
+
+Upstream: https://github.com/apache/hadoop/tree/rel/release-3.5.0
+Status: Downstream compatibility with ojAlgo 58
+
+Newer ojAlgo releases construct variables in the owning model. Add x,
+oa, ua, uaPredict and epsilon in the original order so that solution
+indices still refer to the same resource allocations.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/hadoop-tools/hadoop-resourceestimator/src/main/java/org/apache/hadoop/resourceestimator/solver/impl/LpSolver.java
++++ b/hadoop-tools/hadoop-resourceestimator/src/main/java/org/apache/hadoop/resourceestimator/solver/impl/LpSolver.java
+@@ -227,20 +227,20 @@
+     Variable[] ua = new Variable[jobLen * numJobs];
+     Variable[] uaPredict = new Variable[jobLen * numJobs];
+     Variable[] x = new Variable[jobLen];
+-    for (int i = 0; i < jobLen * numJobs; i++) {
+-      oa[i] = new Variable("oa" + i).lower(BigDecimal.valueOf(0));
+-      ua[i] = new Variable("ua" + i).lower(BigDecimal.valueOf(0));
+-      uaPredict[i] = new Variable("uaPredict" + i).lower(BigDecimal.valueOf(0));
+-    }
++    // The solver reads the first jobLen result entries as allocations.
+     for (int i = 0; i < jobLen; i++) {
+-      x[i] = new Variable("x").lower(BigDecimal.valueOf(0));
+-    }
+-    lpModel.addVariables(x);
+-    lpModel.addVariables(oa);
+-    lpModel.addVariables(ua);
+-    lpModel.addVariables(uaPredict);
+-    Variable eps = new Variable("epsilon").lower(BigDecimal.valueOf(0));
+-    lpModel.addVariable(eps);
++      x[i] = lpModel.newVariable("x" + i).lower(BigDecimal.ZERO);
++    }
++    for (int i = 0; i < oa.length; i++) {
++      oa[i] = lpModel.newVariable("oa" + i).lower(BigDecimal.ZERO);
++    }
++    for (int i = 0; i < ua.length; i++) {
++      ua[i] = lpModel.newVariable("ua" + i).lower(BigDecimal.ZERO);
++    }
++    for (int i = 0; i < uaPredict.length; i++) {
++      uaPredict[i] = lpModel.newVariable("uaPredict" + i).lower(BigDecimal.ZERO);
++    }
++    Variable eps = lpModel.newVariable("epsilon").lower(BigDecimal.ZERO);
+
+     /** Set constraints. */
+     int indexJobITimeK = 0;
