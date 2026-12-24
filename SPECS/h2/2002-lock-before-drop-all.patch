@@ -1,0 +1,28 @@
+From d73f8c66d283c266ba01b5d290e35a3665d763ec Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 15 Dec 2026 08:00:44 +0800
+Subject: [PATCH] Lock tables before DROP ALL OBJECTS removes persistent maps
+
+Upstream: https://github.com/h2database/h2database/tree/version-2.2.224
+Status: H2 2.2.224 fix carried to protect undo records during DROP ALL OBJECTS.
+
+Match DROP TABLE by taking exclusive locks before any tables are removed.
+Otherwise a concurrent session can leave an undo record for a missing map
+and prevent recovery after a checkpoint.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/h2/src/main/org/h2/command/ddl/DropDatabase.java
++++ b/h2/src/main/org/h2/command/ddl/DropDatabase.java
+@@ -85,6 +85,11 @@
+                     toRemove.add(t);
+                 }
+             }
++            // As in DROP TABLE, wait for uncommitted changes before removing
++            // any maps that may still be referenced by an undo log.
++            for (Table t : toRemove) {
++                t.lock(session, Table.EXCLUSIVE_LOCK);
++            }
+             runLoopAgain = false;
+             for (Table t : toRemove) {
+                 if (t.getName() == null) {
