@@ -1,0 +1,16 @@
+Manifest-Version: 1.0
+Bundle-License: http://www.apache.org/licenses/LICENSE-2.0.html
+Bundle-ManifestVersion: 2
+Bundle-Version: 3.2.6
+Bundle-Description: Application health checks for Dropwizard Metrics
+Bundle-Name: Metrics Health Checks
+Bundle-SymbolicName: io.dropwizard.metrics.healthchecks
+Export-Package: com.codahale.metrics.health;
+ uses:="com.codahale.metrics.health.annotation,org.slf4j";version="3.2.6",
+ com.codahale.metrics.health.annotation;version="3.2.6",
+ com.codahale.metrics.health.jvm;
+ uses:="com.codahale.metrics.jvm,com.codahale.metrics.health";version="3.2.6"
+Import-Package: com.codahale.metrics.jvm;version="[3.2,4)";resolution:=optional,
+ org.slf4j;version="[1.6.0,2.0.0)"
+Implementation-Title: Metrics Health Checks
+Implementation-Version: 3.2.6
