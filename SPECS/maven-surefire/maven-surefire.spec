@@ -77,7 +77,7 @@ after the post-integration-test phase.
 
 %prep
 %autosetup -n surefire-%{version} -p1
-# Use the same four libraries that the shared-utils module would shade.
+# Use the system libraries that surefire-shared-utils would shade.
 find . -path '*/src/main/java/*.java' -exec sed -i \
     -e 's/org\.apache\.maven\.surefire\.shared\.utils/org.apache.maven.shared.utils/g' \
     -e 's/org\.apache\.maven\.surefire\.shared\.lang3/org.apache.commons.lang3/g' \
@@ -85,7 +85,9 @@ find . -path '*/src/main/java/*.java' -exec sed -i \
 %pom_remove_dep -r :surefire-shared-utils
 %pom_add_dep commons-io:commons-io
 %pom_add_dep org.apache.commons:commons-lang3
-%pom_add_dep org.apache.commons:commons-compress
+# Only JarManifestForkConfiguration uses Commons Compress. Putting it in
+# surefire-booter shadows the classes under test when building the library.
+%pom_add_dep org.apache.commons:commons-compress maven-surefire-common
 %pom_add_dep org.apache.maven.shared:maven-shared-utils
 # Use the JavaCC plugin supplied by the bootstrap and system repositories.
 %pom_xpath_set "pom:plugin[pom:artifactId='javacc-maven-plugin']/pom:groupId" org.codehaus.mojo surefire-grouper
