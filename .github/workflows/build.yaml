@@ -23,28 +23,32 @@ concurrency:
 jobs:
   build:
     runs-on: [ubuntu-latest]
+    outputs:
+      has_jobs: ${{ steps.select.outputs.has_jobs }}
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v6
       with:
         fetch-depth: 0
-    - name: get changed files
-      id: changed-files
-      uses: tj-actions/changed-files@e0021407031f5be11a464abee9a0776171c79891 # v47.0.1
-      with:
-        files_yaml: |
-          specs:
-            - SPECS/**
-    - name: cache
-      id:   cache
+    - name: Select build jobs
+      id: select
+      env:
+        BASE: ${{ github.event.pull_request.base.sha }}
+      run: |
+        python3 scripts/ci-build-jobs.py "$BASE" > "$RUNNER_TEMP/jobs"
+        if [[ -s "$RUNNER_TEMP/jobs" ]]; then
+          echo 'has_jobs=true' >> "$GITHUB_OUTPUT"
+        fi
+    - name: Cache pbuild downloads
+      if: steps.select.outputs.has_jobs == 'true'
       uses: actions/cache@v4
       with:
-        path: |
-          SPECS/.pbuild
-          SPECS/_build.x86_64
-        key: ${{ runner.os }}-${{ hashFiles('.github/build/_config') }}
+        # A selected job must produce its own RPMs in this run.
+        path: SPECS/.pbuild
+        key: ${{ runner.os }}-pbuild-${{ hashFiles('.github/build/_config') }}
         restore-keys: |
-          ${{ runner.os }}-
+          ${{ runner.os }}-pbuild-
     - name: Install tools
+      if: steps.select.outputs.has_jobs == 'true'
       run: |
         . /etc/os-release
         obs_repo="https://download.opensuse.org/repositories/openSUSE:/Tools/xUbuntu_${VERSION_ID}"
@@ -55,41 +59,41 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y osc obs-build libwww-perl libxml-parser-perl
     - name: apply pbuild patch
+      if: steps.select.outputs.has_jobs == 'true'
       run: |
-        sudo patch --directory=/ --strip=1 -i $(pwd)/.github/build/pbuild.patch
-    - name: Limit the number of compilations
-      if: steps.changed-files.outputs.specs_any_changed == 'true'
-      run: |
-        set -x
-        all_file="${{ steps.changed-files.outputs.specs_all_changed_files }}"
-        for i in $all_file; do
-         p=$(basename $(dirname $i))
-         echo $p
-         echo "BuildFlags: onlybuild:$p" >> ./.github/build/_config
-        done
+        sudo patch --directory=/ --strip=1 -i "$PWD/.github/build/pbuild.patch"
     - name: Build package(s)
-      run: (cp .github/build/* SPECS && cd SPECS && (sudo pbuild --vm-type=chroot --preset x86_64 --showlog --root=/tmp/b || (sudo pbuild --preset x86_64 --result && exit 1)))
-    - name: get result
-      id: result
-      if: steps.changed-files.outputs.specs_any_changed == 'true'
+      if: steps.select.outputs.has_jobs == 'true'
       run: |
-        set -x
-        all_file="${{ steps.changed-files.outputs.specs_all_changed_files }}"
-        {
-          echo 'paths<<EOF'
-          for i in $all_file; do
-           p=$(basename $(dirname $i))
-           echo "SPECS/_build.x86_64/$p"
-          done
-          echo 'EOF'
-        } >> "$GITHUB_OUTPUT"
+        cp .github/build/* SPECS/
+        cd SPECS || exit 1
+        sed 's/^/BuildFlags: onlybuild:/' "$RUNNER_TEMP/jobs" >> _config
+        if ! sudo pbuild --vm-type=chroot --preset x86_64 --showlog --root=/tmp/b; then
+          sudo pbuild --preset x86_64 --result
+          exit 1
+        fi
+    - name: Collect build results
+      if: steps.select.outputs.has_jobs == 'true'
+      run: |
+        # Artifact paths cannot contain the colon in pbuild flavor names.
+        mkdir "$RUNNER_TEMP/packages"
+        while read -r job; do
+          src="SPECS/_build.x86_64/$job"
+          dst="$RUNNER_TEMP/packages/${job/:/-}"
+          mkdir "$dst"
+          cp "$src"/*.rpm "$dst/"
+          if [[ -f "$src/_log" ]]; then cp "$src/_log" "$dst/"; fi
+        done < "$RUNNER_TEMP/jobs"
+        cp "$RUNNER_TEMP/jobs" "$RUNNER_TEMP/packages/"
     - uses: actions/upload-artifact@v4
+      if: steps.select.outputs.has_jobs == 'true'
       with:
-       name: PR${{ github.event.pull_request.number }}-build-packages-results
-       path: ${{ steps.result.outputs.paths }}
-       if-no-files-found: error
+        name: PR${{ github.event.pull_request.number }}-build-packages-results
+        path: ${{ runner.temp }}/packages
+        if-no-files-found: error
   install:
     needs: build
+    if: needs.build.outputs.has_jobs == 'true'
     runs-on: [ubuntu-latest]
     container:
       image: ghcr.io/openruyi-project/creek-x86_64:latest
@@ -102,8 +106,41 @@ jobs:
       run: |
         dnf update --assumeyes
     - name: Install all
+      shell: bash
       run: |
-        rpms=$(find . -name '*.rpm' ! -name '*.src.rpm')
-        [ -n "$rpms" ]
-        ls -lah $rpms
-        dnf install --assumeyes $rpms
+        shopt -s nullglob
+        rpms=()
+        while read -r job; do
+          dir="./${job/:/-}"
+          count=${#rpms[@]}
+          for rpm in "$dir"/*.rpm; do
+            [[ $rpm == *.src.rpm || $rpm == *.nosrc.rpm ]] || rpms+=("$rpm")
+          done
+          if (( ${#rpms[@]} == count )); then
+            echo "Missing binary RPMs for $job" >&2
+            exit 1
+          fi
+        done < ./jobs
+        dnf install --assumeyes "${rpms[@]}"
+
+        # A repository copy with the same version must not mask a missing PR build.
+        for name in hadoop hbase hadoop-timeline-hbase; do
+          [[ -d $name ]] || continue
+          found=false
+          for rpm in "./$name"/*.rpm; do
+            [[ $rpm == *.src.rpm || $rpm == *.nosrc.rpm ]] && continue
+            [[ $(rpm -qp --qf '%{NAME}' "$rpm") == "$name" ]] || continue
+            built=$(rpm -qp --qf '%{SHA256HEADER}' "$rpm")
+            installed=$(rpm -q --qf '%{SHA256HEADER}' "$name")
+            if [[ ! $built =~ ^[[:xdigit:]]{64}$ || $installed != "$built" ]]; then
+              echo "Installed $name does not match $rpm" >&2
+              exit 1
+            fi
+            echo "Verified $name from $rpm"
+            found=true
+          done
+          if [[ $found != true ]]; then
+            echo "Missing $name RPM" >&2
+            exit 1
+          fi
+        done
