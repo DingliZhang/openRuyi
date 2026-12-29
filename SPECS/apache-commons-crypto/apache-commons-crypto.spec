@@ -43,6 +43,9 @@ BuildRequires:  openssl-devel >= 4
 # The JNI loader opens libcrypto at runtime.
 Requires:       openssl%{?_isa} >= 4
 
+# Commons Crypto loads its OpenSSL bridge through NativeCodeLoader.
+%global __provides_exclude_from ^%{_libdir}/libcommons-crypto[.]so$
+
 %description
 Apache Commons Crypto provides Java cipher, random number and stream APIs.
 It can use the JCE implementation or access OpenSSL through JNI and JNA.
