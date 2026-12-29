@@ -26,6 +26,9 @@ BuildRequires:  mvn(ch.qos.reload4j:reload4j)
 
 Requires:       mvn(ch.qos.reload4j:reload4j)
 
+# SigarLoader loads the platform-specific library for the Java API.
+%global __provides_exclude_from ^%{_libdir}/libsigar-%{sigar_arch}[.]so$
+
 %description
 The Hyperic SIGAR Java API and Linux native library provide access to
 process, network, CPU and system resource statistics.
