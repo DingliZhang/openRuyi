@@ -1,8 +1,11 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
+
+%bcond java 1
 
 Name:           antlr4-cpp-runtime
 Version:        4.13.2
@@ -37,6 +40,29 @@ BuildOption(conf):  -DANTLR_BUILD_STATIC=OFF
 BuildRequires:  cmake
 BuildRequires:  cmake(GTest)
 BuildRequires:  gcc-c++
+%if %{with java}
+BuildRequires:  maven-local
+BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
+BuildRequires:  mvn(com.ibm.icu:icu4j)
+BuildRequires:  mvn(com.webguys:string-template-maven-plugin)
+BuildRequires:  mvn(org.abego.treelayout:org.abego.treelayout.core)
+BuildRequires:  mvn(org.antlr:ST4)
+BuildRequires:  mvn(org.antlr:antlr-runtime)
+BuildRequires:  mvn(org.antlr:antlr3-maven-plugin)
+BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
+BuildRequires:  mvn(org.apache.maven.plugin-tools:maven-plugin-annotations)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-plugin-plugin)
+BuildRequires:  mvn(org.apache.maven.plugins:maven-shade-plugin)
+BuildRequires:  mvn(org.apache.maven:maven-core)
+BuildRequires:  mvn(org.apache.maven:maven-plugin-api)
+BuildRequires:  mvn(org.codehaus.mojo:build-helper-maven-plugin)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-compiler-api)
+BuildRequires:  mvn(org.codehaus.plexus:plexus-utils)
+BuildRequires:  mvn(org.slf4j:slf4j-api)
+BuildRequires:  mvn(org.slf4j:slf4j-simple)
+BuildRequires:  mvn(org.sonatype.plexus:plexus-build-api)
+BuildRequires:  mvn(org.twdata.maven:mojo-executor)
+%endif
 
 %description
 The ANTLR C++ runtime provides token streams, error handling and parse
@@ -49,6 +75,73 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 %description    devel
 Development files for compiling generated parsers and lexers against
 the ANTLR C++ runtime.
+
+%if %{with java}
+%package -n     antlr4
+Summary:        ANTLR 4 parser generator
+BuildArch:      noarch
+Requires:       antlr4-runtime = %{version}-%{release}
+Requires:       javapackages-tools
+
+%description -n antlr4
+ANTLR generates lexers and parsers from grammars. The Java tool produces
+recognizers, parse tree listeners and visitors for multiple target languages.
+
+%package -n     antlr4-runtime
+Summary:        Java runtime for ANTLR 4 parsers
+BuildArch:      noarch
+
+%description -n antlr4-runtime
+Runtime classes used by parsers generated for Java and the ANTLR parent POM.
+
+%package -n     antlr4-maven-plugin
+Summary:        Generate parsers from ANTLR 4 grammars in Maven projects
+BuildArch:      noarch
+Requires:       antlr4 = %{version}-%{release}
+
+%description -n antlr4-maven-plugin
+The Maven plugin runs the ANTLR tool during the generate-sources phase.
+
+%prep -a
+rm runtime/Java/lib/org.abego.treelayout.core.jar
+
+# The Sonatype publishing parent and documentation goals are not needed.
+%pom_remove_parent
+%pom_remove_plugin -r :maven-javadoc-plugin
+%pom_remove_plugin :maven-source-plugin runtime/Java tool
+%pom_remove_plugin :graphviz-maven-plugin runtime/Java
+
+%pom_disable_module runtime-testsuite
+%pom_disable_module tool-testsuite
+%pom_remove_plugin :takari-lifecycle-plugin antlr4-maven-plugin
+%pom_remove_dep :takari-plugin-testing antlr4-maven-plugin
+
+%mvn_package :antlr4-master runtime
+%mvn_package :antlr4-runtime runtime
+%mvn_package :antlr4 __default
+%mvn_package :antlr4-maven-plugin maven-plugin
+%mvn_compat_version org.antlr:antlr4-master "" %{version}
+%mvn_compat_version org.antlr:antlr4-runtime "" %{version}
+
+%build -a
+%mvn_build -j -f
+
+%install -a
+# Keep the Java classpath and launcher settings under antlr4.
+xmvn-install -R .xmvn-reactor -n antlr4 -d "%{buildroot}"
+%jpackage_script -c antlr4 org.antlr.v4.Tool "" "" antlr4/antlr4-complete antlr4 true
+
+%files -n antlr4 -f .mfiles
+%doc README.md
+%license LICENSE.txt
+%{_bindir}/antlr4
+
+%files -n antlr4-runtime -f .mfiles-runtime
+%license LICENSE.txt
+
+%files -n antlr4-maven-plugin -f .mfiles-maven-plugin
+%license LICENSE.txt
+%endif
 
 %files
 %license LICENSE.txt
