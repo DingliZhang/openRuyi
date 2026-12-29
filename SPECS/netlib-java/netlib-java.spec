@@ -33,6 +33,9 @@ BuildRequires:  python3
 Recommends:     arpack-ng%{?_isa}
 Recommends:     lapack%{?_isa}
 
+# These JNI bridges belong to the Java backends for ARPACK, BLAS and LAPACK.
+%global __provides_exclude_from ^%{_libdir}/libnetlib(arpack|blas|lapack)jni[.]so$
+
 %description
 Netlib provides Java implementations of the BLAS, LAPACK and ARPACK
 numerical routines and JNI bridges for the corresponding system libraries.
