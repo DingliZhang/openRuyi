@@ -1,0 +1,86 @@
+From a5a045509ebaad4d0eff5bb0a2fcb495b94ffa61 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 05:02:14 +0800
+Subject: [PATCH] Use MethodOrderer.MethodName for the Hadoop test artifacts
+
+Upstream: https://github.com/apache/hadoop/tree/rel/release-3.5.0
+Status: Downstream compatibility with JUnit Jupiter 6
+
+JUnit Jupiter 6 removed the deprecated Alphanumeric orderer. Use its
+MethodName replacement to retain name ordering in MapReduce and S3A
+tests compiled for the Hadoop test JARs.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/test/java/org/apache/hadoop/mapreduce/lib/output/committer/manifest/TestJobThroughManifestCommitter.java
++++ b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/test/java/org/apache/hadoop/mapreduce/lib/output/committer/manifest/TestJobThroughManifestCommitter.java
+@@ -85,5 +85,5 @@
+  * The last test case MUST perform the cleanup.
+  */
+-@TestMethodOrder(MethodOrderer.Alphanumeric.class)
++@TestMethodOrder(MethodOrderer.MethodName.class)
+ public class TestJobThroughManifestCommitter
+     extends AbstractManifestCommitterTest {
+--- a/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/commit/integration/ITestS3ACommitterMRJob.java
++++ b/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/commit/integration/ITestS3ACommitterMRJob.java
+@@ -144,5 +144,5 @@
+  * instance.
+  */
+-@TestMethodOrder(MethodOrderer.Alphanumeric.class)
++@TestMethodOrder(MethodOrderer.MethodName.class)
+ @ParameterizedClass(name="binding={0}")
+ @MethodSource("params")
+--- a/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/commit/magic/ITestS3AHugeMagicCommits.java
++++ b/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/commit/magic/ITestS3AHugeMagicCommits.java
+@@ -62,5 +62,5 @@
+  */
+ @ScaleTest
+-@TestMethodOrder(MethodOrderer.Alphanumeric.class)
++@TestMethodOrder(MethodOrderer.MethodName.class)
+ public class ITestS3AHugeMagicCommits extends AbstractSTestS3AHugeFiles {
+   private static final Logger LOG = LoggerFactory.getLogger(
+--- a/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/commit/terasort/ITestTerasortOnS3A.java
++++ b/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/commit/terasort/ITestTerasortOnS3A.java
+@@ -80,5 +80,5 @@
+ @ScaleTest
+ @ParameterizedClass(name="-{0}")
+-@TestMethodOrder(MethodOrderer.Alphanumeric.class)
++@TestMethodOrder(MethodOrderer.MethodName.class)
+ @MethodSource("params")
+ @SuppressWarnings("StaticNonFinalField")
+--- a/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/scale/AbstractSTestS3AHugeFiles.java
++++ b/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/scale/AbstractSTestS3AHugeFiles.java
+@@ -84,5 +84,5 @@
+  * check at the start, in case an individual test is executed.
+  */
+-@TestMethodOrder(MethodOrderer.Alphanumeric.class)
++@TestMethodOrder(MethodOrderer.MethodName.class)
+ public abstract class AbstractSTestS3AHugeFiles extends S3AScaleTestBase {
+
+--- a/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/scale/ILoadTestS3ABulkDeleteThrottling.java
++++ b/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/scale/ILoadTestS3ABulkDeleteThrottling.java
+@@ -78,5 +78,5 @@
+ @ParameterizedClass(name="bulk-delete-aws-retry={0}-requests={2}-size={1}")
+ @MethodSource("params")
+-@TestMethodOrder(MethodOrderer.Alphanumeric.class)
++@TestMethodOrder(MethodOrderer.MethodName.class)
+ public class ILoadTestS3ABulkDeleteThrottling extends S3AScaleTestBase {
+
+--- a/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/scale/ITestS3AHugeFilesStorageClass.java
++++ b/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/scale/ITestS3AHugeFilesStorageClass.java
+@@ -48,5 +48,5 @@
+  */
+ @ScaleTest
+-@TestMethodOrder(MethodOrderer.Alphanumeric.class)
++@TestMethodOrder(MethodOrderer.MethodName.class)
+ public class ITestS3AHugeFilesStorageClass extends AbstractSTestS3AHugeFiles {
+
+--- a/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/tools/ITestMarkerToolRootOperations.java
++++ b/hadoop-tools/hadoop-aws/src/test/java/org/apache/hadoop/fs/s3a/tools/ITestMarkerToolRootOperations.java
+@@ -39,5 +39,5 @@
+  */
+ @RootFilesystemTest
+-@TestMethodOrder(MethodOrderer.Alphanumeric.class)
++@TestMethodOrder(MethodOrderer.MethodName.class)
+
+ public class ITestMarkerToolRootOperations extends AbstractMarkerToolTest {
