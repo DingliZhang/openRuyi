@@ -12,7 +12,6 @@
 %endif
 
 %bcond java 1
-%bcond tests 0
 
 Name:           rocksdb
 Version:        10.5.1
@@ -36,7 +35,7 @@ BuildOption(conf):  -DWITH_TOOLS=ON
 BuildOption(conf):  -DUSE_RTTI=ON
 BuildOption(conf):  -DPORTABLE=1
 BuildOption(conf):  -DFAIL_ON_WARNINGS=OFF
-BuildOption(conf):  -DWITH_TESTS=%{?with_tests:ON}%{!?with_tests:OFF}
+BuildOption(conf):  -DWITH_TESTS=ON
 
 BuildRequires:  gcc-c++
 BuildRequires:  cmake
@@ -89,6 +88,9 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Development files for RocksDB.
 
 %if %{with java}
+# RocksJava loads this JNI binding privately. Keep the native RocksDB ABI public.
+%global __provides_exclude_from ^%{_libdir}/librocksdbjni[.]so$
+
 %package -n     rocksdbjni
 Summary:        Java bindings for the system RocksDB library
 License:        (GPL-2.0-only OR Apache-2.0) AND BSD-3-Clause
