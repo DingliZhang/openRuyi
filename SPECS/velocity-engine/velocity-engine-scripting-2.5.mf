@@ -1,0 +1,18 @@
+Manifest-Version: 1.0
+Bundle-Description: Apache Velocity is a general purpose template engine
+ .
+Bundle-DocURL: https://www.apache.org/
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-ManifestVersion: 2
+Bundle-Name: Apache Velocity - JSR 223 Scripting
+Bundle-SymbolicName: org.apache.velocity.engine-scripting
+Bundle-Vendor: The Apache Software Foundation
+Bundle-Version: 2.5.0
+Export-Package: org.apache.velocity.script;uses:="javax.script,org.apach
+ e.velocity,org.apache.velocity.exception,org.apache.velocity.runtime,or
+ g.apache.velocity.runtime.resource.loader";version="2.5.0"
+Import-Package: javax.script,org.apache.velocity;version="[2.5,3)",org.a
+ pache.velocity.context;version="[2.5,3)",org.apache.velocity.exception;
+ version="[2.5,3)",org.apache.velocity.runtime;version="[2.5,3)",org.apa
+ che.velocity.runtime.resource.loader;version="[2.5,3)"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
