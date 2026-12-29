@@ -1,0 +1,24 @@
+From d4a6de6fe46054e63eb96f5c0e5ddfee5fd1bdb7 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Wed, 16 Dec 2026 21:39:19 +0800
+Subject: [PATCH] Recognize the Java-only Thrift enum type during metadata lookup
+
+Status: downstream compatibility for THRIFT-5653
+Upstream: https://github.com/apache/parquet-java/blob/apache-parquet-1.17.1/parquet-thrift/src/main/java/org/apache/parquet/thrift/struct/ThriftTypeID.java
+
+The static initializer accounts for Java enum metadata using -1. Map
+that value to ENUM before indexing the table of wire type identifiers.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/parquet-thrift/src/main/java/org/apache/parquet/thrift/struct/ThriftTypeID.java
++++ b/parquet-thrift/src/main/java/org/apache/parquet/thrift/struct/ThriftTypeID.java
+@@ -111,7 +111,7 @@
+   }
+ 
+   public static ThriftTypeID fromByte(byte type) {
+-    return types[type];
++    return type == TType.ENUM ? ENUM : types[type];
+   }
+ 
+   public byte getSerializedThriftType() {
