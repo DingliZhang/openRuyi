@@ -1,0 +1,113 @@
+From 27c3d81968a32d9da88b65a0c2fe7d4c4d65f610 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Fri, 18 Dec 2026 09:44:25 +0800
+Subject: [PATCH] Collect event producer metadata with QDox 2
+
+Upstream: https://xmlgraphics.apache.org/fop/
+Status: Distribution-specific
+
+Use the QDox 2 project builder and typed collections. Keep the tag
+factory, declared parameter types and first-exception convention used
+by FOP to generate its event models.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/fop-events/src/main/java/org/apache/fop/eventtools/EventProducerCollector.java
++++ b/fop-events/src/main/java/org/apache/fop/eventtools/EventProducerCollector.java
+@@ -32,6 +32,8 @@
+ import org.apache.fop.events.model.EventSeverity;
+
+-import com.thoughtworks.qdox.JavaDocBuilder;
+-import com.thoughtworks.qdox.model.DefaultDocletTagFactory;
++import com.thoughtworks.qdox.JavaProjectBuilder;
++import com.thoughtworks.qdox.builder.impl.ModelBuilder;
++import com.thoughtworks.qdox.library.SortedClassLibraryBuilder;
++import com.thoughtworks.qdox.model.impl.DefaultDocletTagFactory;
+ import com.thoughtworks.qdox.model.DocletTag;
+ import com.thoughtworks.qdox.model.DocletTagFactory;
+@@ -39,5 +41,4 @@
+ import com.thoughtworks.qdox.model.JavaMethod;
+ import com.thoughtworks.qdox.model.JavaParameter;
+-import com.thoughtworks.qdox.model.Type;
+
+ /**
+@@ -90,7 +91,10 @@
+     public boolean scanFile(File src)
+             throws IOException, EventConventionException, ClassNotFoundException {
+-        JavaDocBuilder builder = new JavaDocBuilder(this.tagFactory);
++        SortedClassLibraryBuilder library = new SortedClassLibraryBuilder();
++        library.appendDefaultClassLoaders();
++        library.setModelBuilderFactory(classes -> new ModelBuilder(classes, tagFactory));
++        JavaProjectBuilder builder = new JavaProjectBuilder(library);
+         builder.addSource(src);
+-        JavaClass[] classes = builder.getClasses();
++        java.util.Collection<JavaClass> classes = builder.getClasses();
+         boolean eventProducerFound = false;
+         for (JavaClass clazz : classes) {
+@@ -104,5 +108,5 @@
+
+     private boolean implementsInterface(JavaClass clazz, String intf) {
+-        JavaClass[] classes = clazz.getImplementedInterfaces();
++        List<JavaClass> classes = clazz.getInterfaces();
+         for (JavaClass cl : classes) {
+             if (cl.getFullyQualifiedName().equals(intf)) {
+@@ -122,5 +126,5 @@
+                 throws EventConventionException, ClassNotFoundException {
+         EventProducerModel prodMeta = new EventProducerModel(clazz.getFullyQualifiedName());
+-        JavaMethod[] methods = clazz.getMethods(true);
++        List<JavaMethod> methods = clazz.getMethods(true);
+         for (JavaMethod method : methods) {
+             EventMethodModel methodMeta = createMethodModel(method);
+@@ -134,18 +138,18 @@
+     private EventMethodModel createMethodModel(JavaMethod method)
+             throws EventConventionException, ClassNotFoundException {
+-        JavaClass clazz = method.getParentClass();
++        JavaClass clazz = method.getDeclaringClass();
+         //Check EventProducer conventions
+-        if (!method.getReturnType().isVoid()) {
++        if (!method.getReturns().isVoid()) {
+             throw new EventConventionException("All methods of interface "
+                     + clazz.getFullyQualifiedName() + " must have return type 'void'!");
+         }
+         String methodSig = clazz.getFullyQualifiedName() + "." + method.getCallSignature();
+-        JavaParameter[] params = method.getParameters();
+-        if (params.length < 1) {
++        List<JavaParameter> params = method.getParameters();
++        if (params.isEmpty()) {
+             throw new EventConventionException("The method " + methodSig
+                     + " must have at least one parameter: 'Object source'!");
+         }
+-        Type firstType = params[0].getType();
+-        if (firstType.isPrimitive() || !"source".equals(params[0].getName())) {
++        JavaClass firstType = params.get(0).getJavaClass();
++        if (firstType.isPrimitive() || !"source".equals(params.get(0).getName())) {
+             throw new EventConventionException("The first parameter of the method " + methodSig
+                     + " must be: 'Object source'!");
+@@ -162,10 +166,10 @@
+         EventMethodModel methodMeta = new EventMethodModel(
+                 method.getName(), severity);
+-        if (params.length > 1) {
+-            for (int j = 1, cj = params.length; j < cj; j++) {
+-                JavaParameter p = params[j];
++        if (params.size() > 1) {
++            for (int j = 1, cj = params.size(); j < cj; j++) {
++                JavaParameter p = params.get(j);
+                 Class<?> type;
+-                JavaClass pClass = p.getType().getJavaClass();
+-                if (p.getType().isPrimitive()) {
++                JavaClass pClass = p.getJavaClass();
++                if (pClass.isPrimitive()) {
+                     type = PRIMITIVE_MAP.get(pClass.getName());
+                     if (type == null) {
+@@ -180,8 +184,8 @@
+             }
+         }
+-        Type[] exceptions = method.getExceptions();
+-        if (exceptions != null && exceptions.length > 0) {
++        List<JavaClass> exceptions = method.getExceptions();
++        if (!exceptions.isEmpty()) {
+             //We only use the first declared exception because that is always thrown
+-            JavaClass cl = exceptions[0].getJavaClass();
++            JavaClass cl = exceptions.get(0);
+             methodMeta.setExceptionClass(cl.getFullyQualifiedName());
+             methodMeta.setSeverity(EventSeverity.FATAL); //In case it's not set in the comments
