@@ -27,6 +27,9 @@ BuildRequires:  mvn(org.wildfly.common:wildfly-common)
 # wfssl opens libssl and libcrypto with dlopen.
 Requires:       openssl%{?_isa}
 
+# The WildFly SSL provider loads this JNI bridge to OpenSSL.
+%global __provides_exclude_from ^%{_libdir}/libwfssl[.]so$
+
 %description
 WildFly OpenSSL provides a Java Secure Socket Extension provider backed by
 the system OpenSSL libraries. The native interface is built from the
