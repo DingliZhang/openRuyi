@@ -7,7 +7,6 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond java 1
-%bcond tests 0
 
 Name:           protobuf
 Version:        36.2
@@ -30,16 +29,14 @@ Source3:        https://maven.aliyun.com/repository/central/com/google/protobuf/
 %endif
 BuildSystem:    cmake
 
-BuildOption(conf):  -Dprotobuf_BUILD_TESTS=%{?with_tests:ON}%{!?with_tests:OFF}
+BuildOption(conf):  -Dprotobuf_BUILD_TESTS=ON
 BuildOption(conf):  -Dprotobuf_LOCAL_DEPENDENCIES_ONLY=ON
 
 BuildRequires:  cmake
 BuildRequires:  fdupes
 BuildRequires:  gcc-c++
-%if %{with tests}
 BuildRequires:  pkgconfig(gmock)
 BuildRequires:  pkgconfig(gtest)
-%endif
 BuildRequires:  pkgconfig
 BuildRequires:  python-rpm-macros
 BuildRequires:  pkgconfig(absl_absl_check)
