@@ -1,0 +1,13 @@
+<!-- SPDX-License-Identifier: MulanPSL-2.0 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.openruyi.build</groupId>
+  <artifactId>hamcrest-reactor</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>hamcrest</module>
+    <module>hamcrest-core</module>
+    <module>hamcrest-library</module>
+  </modules>
+</project>
