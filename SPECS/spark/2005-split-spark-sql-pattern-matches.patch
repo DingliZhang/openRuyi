@@ -1,0 +1,53 @@
+From 38ae6da2917a7dcf6335f814f684520c384a331e Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 01:19:42 +0800
+Subject: [PATCH] Split large SQL pattern matches for the Scala ASM backend
+
+Upstream: https://github.com/apache/spark/tree/v4.3.0
+Status: Downstream build compatibility with scala-asm 9.11.1
+
+The generated SQL methods exceed the frame computation budget. Split
+the match expressions while preserving their original order and fallback.
+Compose the catalog rules before walking the plan to retain one traversal.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/sql/core/src/main/scala/org/apache/spark/sql/catalyst/analysis/ResolveSessionCatalog.scala
++++ b/sql/core/src/main/scala/org/apache/spark/sql/catalyst/analysis/ResolveSessionCatalog.scala
+@@ -52,7 +52,11 @@
+   import org.apache.spark.sql.connector.catalog.CatalogV2Util._
+   import org.apache.spark.sql.execution.datasources.v2.DataSourceV2Implicits._
+
+-  override def apply(plan: LogicalPlan): LogicalPlan = plan.resolveOperatorsUp {
++  override def apply(plan: LogicalPlan): LogicalPlan = {
++    plan.resolveOperatorsUp(tableChanges.orElse(otherCommands))
++  }
++
++  private def tableChanges: PartialFunction[LogicalPlan, LogicalPlan] = {
+     case a @ AddColumns(ResolvedV1TableIdentifier(ident), cols)
+         if a.resolved && cols.forall(_.isDefaultValueTypeCoerced) =>
+       cols.foreach { c =>
+@@ -340,7 +344,9 @@
+       } else {
+         c
+       }
+-
++  }
++
++  private def otherCommands: PartialFunction[LogicalPlan, LogicalPlan] = {
+     // For CREATE TABLE LIKE, use the v1 command if both the target and source are in the session
+     // catalog (or a V1-compatible catalog extension). If source is in a different catalog, fall
+     // through to the V2 execution path (CreateTableLikeExec via DataSourceV2Strategy).
+--- a/sql/core/src/main/scala/org/apache/spark/sql/execution/datasources/v2/DataSourceV2Strategy.scala
++++ b/sql/core/src/main/scala/org/apache/spark/sql/execution/datasources/v2/DataSourceV2Strategy.scala
+@@ -454,6 +454,10 @@
+       DescribeV2ViewColumnExec(
+         output, rpv.info, DescribeColumn.extractColumnNameParts(column), isExtended) :: Nil
+
++    case _ => planRemainingCommands(plan)
++  }
++
++  private def planRemainingCommands(plan: LogicalPlan): Seq[SparkPlan] = plan match {
+     // Plans that resolve through `UnresolvedTableOrView` reach here with a
+     // `ResolvedPersistentView` child for non-session v2 views (the v1 rewrite in
+     // `ResolveSessionCatalog` no longer matches them because `ResolvedViewIdentifier` is gated
