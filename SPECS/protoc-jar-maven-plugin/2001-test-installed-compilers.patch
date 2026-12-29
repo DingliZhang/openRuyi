@@ -1,0 +1,85 @@
+From 14f9bd1b2db1faf6330fd2646283089f07dad973 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 00:25:56 +0800
+Subject: [PATCH] Exercise native compiler selection in the upstream offline tests
+
+Upstream: https://github.com/os72/protoc-jar/tree/v3.11.4
+Status: Test the installed system and compatibility compilers.
+
+Exercise the packaged 2.6.1 compiler for direct version selection,
+artifact resolution, standard types and shaded output. Keep the
+negative test for an unavailable version.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/protoc-jar/src/test/java/com/github/os72/protocjar/ProtocTest.java
++++ b/protoc-jar/src/test/java/com/github/os72/protocjar/ProtocTest.java
+@@ -35,8 +34,0 @@
+-			String[] args = {"--version", "-v2.4.1"};
+-			assertEquals(1, Protoc.runProtoc(args));
+-		}
+-		{
+-			String[] args = {"--version", "-v2.5.0"};
+-			assertEquals(0, Protoc.runProtoc(args));
+-		}
+-		{
+@@ -44,8 +35,0 @@
+-			assertEquals(0, Protoc.runProtoc(args));
+-		}
+-		{
+-			String[] args = {"--version", "-v3.11.4"};
+-			assertEquals(0, Protoc.runProtoc(args));
+-		}
+-		{
+-			String[] args = {"--version", "-v3.5.0-SNAPSHOT"}; // not embedded, should trigger download
+@@ -55,0 +40,5 @@
++	@Test(expected = java.io.FileNotFoundException.class)
++	public void testMissingProtoc() throws Exception {
++		Protoc.runProtoc(new String[] {"--version", "-v2.4.1"});
++	}
++
+@@ -57,14 +46,3 @@
+-	public void testRunProtocDownloadArtifact() throws Exception { // download by artifact id
+-		log("testRunProtocDownloadArtifact");
+-		String cls = Protoc.getPlatformClassifier();
+-		if (cls.startsWith("linux-x86") || cls.startsWith("osx-x86") || cls.startsWith("windows-x86"))
+-		{
+-			String[] args = {"--version", "-v:com.google.protobuf:protoc:3.1.0"}; // should automatically pick up 3.1.0-build2
+-			assertEquals(0, Protoc.runProtoc(args));
+-		}
+-		{
+-			String[] args = {"--version", "-v:com.github.os72:protoc:3.4.0"};
+-			assertEquals(0, Protoc.runProtoc(args));
+-		}
+-		{
+-			String[] args = {"--version", "-v:com.github.os72:protoc:3.4.0-SNAPSHOT"};
++	public void testRunProtocArtifact() throws Exception {
++		for (String group : new String[] {"com.google.protobuf", "com.github.os72"}) {
++			String[] args = {"--version", "-v:" + group + ":protoc:2.6.1"};
+@@ -87 +65 @@
+-			String[] args = {"-v3.11.4", "--include_std_types", "-I.", "--java_out="+outDir, sStdTypeExampleFile3};
++			String[] args = {"--include_std_types", "-I.", "--java_out="+outDir, sStdTypeExampleFile3};
+@@ -98 +76 @@
+-			String[] args = {"-v2.4.1", "--java_out="+outDir, sPersonSchemaFile};
++			String[] args = {"--java_out="+outDir, sPersonSchemaFile};
+@@ -116,14 +93,0 @@
+-			String outDir = "target/test-protoc-shaded-241";
+-			new File(outDir).mkdirs();
+-			String[] args = {"-v2.4.1", "--java_shaded_out="+outDir, sPersonSchemaFile};
+-			assertEquals(0, Protoc.runProtoc(args));
+-			assertHasGeneratedFile(outDir);
+-		}
+-		{
+-			String outDir = "target/test-protoc-shaded-250";
+-			new File(outDir).mkdirs();
+-			String[] args = {"-v2.5.0", "--java_shaded_out="+outDir, sPersonSchemaFile};
+-			assertEquals(0, Protoc.runProtoc(args));
+-			assertHasGeneratedFile(outDir);
+-		}
+-		{
+@@ -137 +101 @@
+-			String outDir = "target/test-protoc-shaded-3-11-1";
++			String outDir = "target/test-protoc-shaded-default";
+@@ -139 +103 @@
+-			String[] args = {"-v3.11.1", "--java_shaded_out="+outDir, sPersonSchemaFile};
++			String[] args = {"--java_shaded_out="+outDir, sPersonSchemaFile};
