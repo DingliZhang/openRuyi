@@ -1,0 +1,31 @@
+From 59b4df6ae39dae83649413c1a8f6205a8d9fd840 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 21:15:36 +0800
+Subject: [PATCH] Keep runtime classpath scanning with ClassGraph 6
+
+Upstream: https://github.com/apache/beam
+Status: Downstream compatibility with ClassGraph 6
+
+The ClassGraph 6 API selects explicit scan sources. Keep the runtime
+classpath and include the caller-supplied class loader when present.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/sdks/java/core/src/main/java/org/apache/beam/sdk/util/construction/resources/ClasspathScanningResourcesDetector.java
++++ b/sdks/java/core/src/main/java/org/apache/beam/sdk/util/construction/resources/ClasspathScanningResourcesDetector.java
+@@ -85,9 +85,13 @@
+       List<File> classpathContents;
+       if (classLoader != null) {
+         classpathContents =
+-            classGraph.disableNestedJarScanning().addClassLoader(classLoader).getClasspathFiles();
++            classGraph
++                .disableNestedJarScanning()
++                .enableClasspath()
++                .enableClassLoaders(classLoader)
++                .getClasspathFiles();
+       } else {
+-        classpathContents = classGraph.disableNestedJarScanning().getClasspathFiles();
++        classpathContents = classGraph.disableNestedJarScanning().enableClasspath().getClasspathFiles();
+       }
+
+       List<String> result =
