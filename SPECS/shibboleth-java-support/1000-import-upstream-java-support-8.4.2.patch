@@ -1,0 +1,1577 @@
+From c91b190d360a651f2b56ed261d55ae2fccf71655 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 04:17:10 +0800
+Subject: [PATCH] Import upstream Java support changes from 8.3.1 to 8.4.2
+
+Upstream: https://codeberg.org/Shibboleth/java-support/compare/8.3.1...8.4.2
+Status: consolidated upstream changes for the 8.4.2 release
+
+Apply the upstream delta to the last mirrored release. Include pom.xml,
+src and doc, omitting only IDE metadata and ignoring trailing whitespace.
+The resulting files match the 8.4.2 tag after whitespace normalization.
+
+Base: 0c823c09ba8a3590d91094a0e01ddf27ff1a503d
+Target: 700f5002d1abbfed7a0af8761e4e22ba7fede4ce
+Original authors: Brent Putman, Ian Young, Phil Smart, Rod Widdowson,
+Scott Cantor and Tom Zeller.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/pom.xml
++++ b/pom.xml
+@@ -8,5 +8,5 @@
+         <groupId>net.shibboleth</groupId>
+         <artifactId>parent</artifactId>
+-        <version>11.3.1</version>
++        <version>11.3.7</version>
+     </parent>
+
+@@ -14,38 +14,12 @@
+     <groupId>net.shibboleth.utilities</groupId>
+     <artifactId>java-support</artifactId>
+-    <!-- If you change the version you *MUST* provoke a jenkins 'site'
+-         build (to populate the javadoc, which is consumed by the
+-         Jenkins 'nightly' builds).
+-    -->
+-    <version>8.3.1</version>
++    <version>8.4.2</version>
+     <packaging>jar</packaging>
+
+     <properties>
++        <shibboleth.projectName>java-support</shibboleth.projectName>
+         <automatic.module.name>net.shibboleth.utilities.java.support</automatic.module.name>
+     </properties>
+
+-    <repositories>
+-        <repository>
+-            <id>shib-release</id>
+-            <url>https://build.shibboleth.net/nexus/content/groups/public</url>
+-            <snapshots>
+-                <enabled>false</enabled>
+-            </snapshots>
+-        </repository>
+-        <repository>
+-            <id>shib-snapshot</id>
+-            <url>https://build.shibboleth.net/nexus/content/repositories/snapshots</url>
+-            <releases>
+-                <enabled>false</enabled>
+-            </releases>
+-        </repository>
+-    </repositories>
+-
+-    <scm>
+-        <connection>scm:git:https://git.shibboleth.net/git/${project.artifactId}</connection>
+-        <developerConnection>scm:git:git@git.shibboleth.net:${project.artifactId}</developerConnection>
+-        <url>https://git.shibboleth.net/view/?p=${project.artifactId}.git</url>
+-    </scm>
+-
+     <dependencies>
+         <!-- Compile Dependencies -->
+@@ -115,5 +89,5 @@
+             <!--  Required if you're using classes from the security package. -->
+             <groupId>org.bouncycastle</groupId>
+-            <artifactId>bcprov-jdk15on</artifactId>
++            <artifactId>bcprov-jdk18on</artifactId>
+             <optional>true</optional>
+         </dependency>
+@@ -121,5 +95,5 @@
+             <!--  Required if you're using classes from the security package. -->
+             <groupId>org.bouncycastle</groupId>
+-            <artifactId>bcpkix-jdk15on</artifactId>
++            <artifactId>bcpkix-jdk18on</artifactId>
+             <optional>true</optional>
+         </dependency>
+@@ -179,11 +153,4 @@
+     </profiles>
+
+-    <distributionManagement>
+-        <site>
+-            <id>site</id>
+-            <url>scp:${shibboleth.site.deploy.url}${project.artifactId}/${project.version}/</url>
+-        </site>
+-    </distributionManagement>
+-
+     <build>
+         <plugins>
+--- a/src/main/java/net/shibboleth/utilities/java/support/net/CookieManager.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/net/CookieManager.java
+@@ -24,4 +24,7 @@
+ import javax.servlet.http.HttpServletResponse;
+
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
+ import net.shibboleth.utilities.java.support.annotation.constraint.NonnullAfterInit;
+ import net.shibboleth.utilities.java.support.annotation.constraint.NotEmpty;
+@@ -30,4 +33,7 @@
+ import net.shibboleth.utilities.java.support.component.ComponentSupport;
+ import net.shibboleth.utilities.java.support.logic.Constraint;
++import net.shibboleth.utilities.java.support.primitive.DeprecationSupport;
++import net.shibboleth.utilities.java.support.primitive.DeprecationSupport.ObjectType;
++import net.shibboleth.utilities.java.support.primitive.NonnullSupplier;
+ import net.shibboleth.utilities.java.support.primitive.StringSupport;
+
+@@ -41,4 +47,7 @@
+ public final class CookieManager extends AbstractInitializableComponent {
+
++    /** Log. */
++    private final Logger log = LoggerFactory.getLogger(CookieManager.class);
++
+     /** Path of cookie. */
+     @Nullable private String cookiePath;
+@@ -47,9 +56,9 @@
+     @Nullable private String cookieDomain;
+
+-    /** Servlet request to read from. */
+-    @NonnullAfterInit private HttpServletRequest httpRequest;
++    /** Supplier for the servlet request to read from. */
++    @NonnullAfterInit private NonnullSupplier<HttpServletRequest> httpRequestSupplier;
+
+-    /** Servlet response to write to. */
+-    @NonnullAfterInit private HttpServletResponse httpResponse;
++    /** Supplier for the servlet response to write to. */
++    @NonnullAfterInit private NonnullSupplier<HttpServletResponse> httpResponseSupplier;
+
+     /** Is cookie secure? */
+@@ -96,28 +105,94 @@
+
+     /**
+-     * Set the servlet request to read from.
++     * Set the Supplier for the servlet request to read from.
+      *
+-     * @param request servlet request
++     * @param requestSupplier servlet request supplier
+      */
+-    public void setHttpServletRequest(@Nonnull final HttpServletRequest request) {
++    public void setHttpServletRequestSupplier(@Nonnull final NonnullSupplier<HttpServletRequest> requestSupplier) {
+         ComponentSupport.ifInitializedThrowUnmodifiabledComponentException(this);
+         ComponentSupport.ifDestroyedThrowDestroyedComponentException(this);
+
+-        httpRequest = Constraint.isNotNull(request, "HttpServletRequest cannot be null");
++        httpRequestSupplier = Constraint.isNotNull(requestSupplier, "HttpServletRequest cannot be null");
+     }
+
+     /**
+-     * Set the servlet response to write to.
++     * Set the current HTTP request.
++     *
++     * @param request current HTTP request
++     */
++    @Deprecated(since = "4.3", forRemoval = true)
++    public void setHttpServletRequest(@Nullable final HttpServletRequest request) {
++        ComponentSupport.ifInitializedThrowUnmodifiabledComponentException(this);
++        DeprecationSupport.warnOnce(ObjectType.METHOD, "setHttpServletReqest",
++                "CookieManager", "setHttpServletRequestSupplier");
++        if (request != null && !(request instanceof ThreadLocalHttpServletRequestProxy)) {
++            log.warn("Unsafe HttpServletRequest injected");
++        }
++        httpRequestSupplier = new NonnullSupplier<>() {
++            public HttpServletRequest get() {
++                return request;
++            };
++        };
++    }
++
++    /**
++     * Get the current HTTP request if available.
++     *
++     * @return current HTTP request
++     */
++    @NonnullAfterInit private HttpServletRequest getHttpServletRequest() {
++        if (httpRequestSupplier == null) {
++            return null;
++        }
++        return httpRequestSupplier.get();
++    }
++
++    /**
++     * Set the supplier for the servlet response to write to.
+      *
+-     * @param response servlet response
++     * @param responseSupplier servlet response
+      */
+-    public void setHttpServletResponse(@Nonnull final HttpServletResponse response) {
++    public void setHttpServletResponseSupplier(@Nonnull final NonnullSupplier<HttpServletResponse> responseSupplier) {
+         ComponentSupport.ifInitializedThrowUnmodifiabledComponentException(this);
+         ComponentSupport.ifDestroyedThrowDestroyedComponentException(this);
+
+-        httpResponse = Constraint.isNotNull(response, "HttpServletResponse cannot be null");
++        httpResponseSupplier = Constraint.isNotNull(responseSupplier, "HttpServletResponse cannot be null");
+     }
+
+     /**
++     * Set the servlet response to write to.
++     *
++     * @param response current HTTP response
++     */
++    @Deprecated(since = "4.3", forRemoval = true)
++    public void setHttpServletResponse(@Nullable final HttpServletResponse response) {
++        ComponentSupport.ifInitializedThrowUnmodifiabledComponentException(this);
++
++        DeprecationSupport.warnOnce(ObjectType.METHOD, "setHttpServletResponse",
++                "CookieManager", "setHttpServletResponseSupplier");
++        if (response != null && !(response instanceof ThreadLocalHttpServletResponseProxy)) {
++            log.warn("Unsafe HttpServletRequest injected");
++        }
++        httpResponseSupplier = new NonnullSupplier<>() {
++            public HttpServletResponse get() {
++                return response;
++            };
++        };
++    }
++
++    /**
++     * Get the current HTTP response if available.
++     *
++     * @return current HTTP response or null
++     */
++    @NonnullAfterInit private HttpServletResponse getHttpServletResponse() {
++        if (httpResponseSupplier == null) {
++            return null;
++        }
++        return httpResponseSupplier.get();
++    }
++
++
++    /**
+      * Set the SSL-only flag.
+      *
+@@ -160,5 +235,5 @@
+         super.doInitialize();
+
+-        if (httpRequest == null || httpResponse == null) {
++        if (httpRequestSupplier == null || httpResponseSupplier == null) {
+             throw new ComponentInitializationException("Servlet request and response must be set");
+         }
+@@ -184,5 +259,5 @@
+         cookie.setMaxAge(maxAge);
+
+-        httpResponse.addCookie(cookie);
++        getHttpServletResponse().addCookie(cookie);
+     }
+
+@@ -205,5 +280,5 @@
+         cookie.setMaxAge(0);
+
+-        httpResponse.addCookie(cookie);
++        getHttpServletResponse().addCookie(cookie);
+     }
+
+@@ -238,5 +313,5 @@
+         ComponentSupport.ifDestroyedThrowDestroyedComponentException(this);
+
+-        final Cookie[] cookies = httpRequest.getCookies();
++        final Cookie[] cookies = getHttpServletRequest().getCookies();
+         if (cookies != null) {
+             for (final Cookie cookie : cookies) {
+@@ -256,4 +331,5 @@
+      */
+     @Nonnull @NotEmpty private String contextPathToCookiePath() {
++        final  HttpServletRequest httpRequest = getHttpServletRequest();
+         return "".equals(httpRequest.getContextPath()) ? "/" : httpRequest.getContextPath();
+     }
+--- a/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletRequestProxy.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletRequestProxy.java
+@@ -47,5 +47,11 @@
+  * An implementation of {@link HttpServletRequest} which serves as a proxy for the
+  * current thread-local servlet request obtained from {@link HttpServletRequestResponseContext}.
++ *
++ * <p>This should be avoided in place of {@link ThreadLocalHttpServletRequestSupplier} which
++ * indirects the access to the interface.</p>
++ *
++ * @deprecated
+  */
++@Deprecated(since="8.4.0", forRemoval=true)
+ public class ThreadLocalHttpServletRequestProxy implements HttpServletRequest {
+
+@@ -171,5 +177,4 @@
+
+     /** {@inheritDoc} */
+-    @SuppressWarnings("deprecation")
+     public String getRealPath(final String path) {
+         return getCurrent().getRealPath(path);
+@@ -317,5 +322,4 @@
+
+     /** {@inheritDoc} */
+-    @SuppressWarnings("deprecation")
+     public boolean isRequestedSessionIdFromUrl() {
+         return getCurrent().isRequestedSessionIdFromUrl();
+--- /dev/null
++++ b/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletRequestSupplier.java
+@@ -0,0 +1,43 @@
++/*
++ * Licensed to the University Corporation for Advanced Internet Development,
++ * Inc. (UCAID) under one or more contributor license agreements.  See the
++ * NOTICE file distributed with this work for additional information regarding
++ * copyright ownership. The UCAID licenses this file to You under the Apache
++ * License, Version 2.0 (the "License"); you may not use this file except in
++ * compliance with the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package net.shibboleth.utilities.java.support.net;
++
++import javax.annotation.Nonnull;
++import javax.servlet.http.HttpServletRequest;
++
++import net.shibboleth.utilities.java.support.logic.Constraint;
++import net.shibboleth.utilities.java.support.primitive.NonnullSupplier;
++
++/**
++ * An implementation of {@link NonnullSupplier} of {@link HttpServletRequest}s which looks up the current thread-local
++ * servlet request obtained from {@link HttpServletRequestResponseContext}.
++ */
++public class ThreadLocalHttpServletRequestSupplier implements NonnullSupplier<HttpServletRequest> {
++
++    /**
++     * {@inheritDoc}
++     * Get the current HttpServletRequest from ThreadLocal storage.
++     *
++     * @return the current request
++     */
++    @Nonnull
++    public HttpServletRequest get() {
++        return Constraint.isNotNull(HttpServletRequestResponseContext.getRequest(),
++                "Current HttpServletRequest has not been loaded via HttpServletRequestResponseContext");
++    }
++}
+--- a/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletResponseProxy.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletResponseProxy.java
+@@ -32,5 +32,11 @@
+  * An implementation of {@link HttpServletResponse} which serves as a proxy for the
+  * current thread-local servlet response obtained from {@link HttpServletRequestResponseContext}.
++ *
++ * <p>This should be avoided in place of {@link ThreadLocalHttpServletResponseSupplier} which
++ * indirects the access to the interface.</p>
++ *
++ * @deprecated
+  */
++@Deprecated(since="8.4.0", forRemoval=true)
+ public class ThreadLocalHttpServletResponseProxy implements HttpServletResponse {
+
+@@ -131,5 +137,4 @@
+
+     /** {@inheritDoc} */
+-    @SuppressWarnings("deprecation")
+     public String encodeUrl(final String url) {
+         return getCurrent().encodeUrl(url);
+@@ -137,5 +142,4 @@
+
+     /** {@inheritDoc} */
+-    @SuppressWarnings("deprecation")
+     public String encodeRedirectUrl(final String url) {
+         return getCurrent().encodeRedirectUrl(url);
+@@ -193,5 +197,4 @@
+
+     /** {@inheritDoc} */
+-    @SuppressWarnings("deprecation")
+     public void setStatus(final int sc, final String sm) {
+         getCurrent().setStatus(sc, sm);
+@@ -232,4 +235,3 @@
+                 "Current HttpServletResponse has not been loaded via HttpServletRequestResponseContext");
+     }
+-
+ }
+--- /dev/null
++++ b/src/main/java/net/shibboleth/utilities/java/support/net/ThreadLocalHttpServletResponseSupplier.java
+@@ -0,0 +1,43 @@
++/*
++ * Licensed to the University Corporation for Advanced Internet Development,
++ * Inc. (UCAID) under one or more contributor license agreements.  See the
++ * NOTICE file distributed with this work for additional information regarding
++ * copyright ownership. The UCAID licenses this file to You under the Apache
++ * License, Version 2.0 (the "License"); you may not use this file except in
++ * compliance with the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package net.shibboleth.utilities.java.support.net;
++
++import javax.annotation.Nonnull;
++import javax.servlet.http.HttpServletResponse;
++
++import net.shibboleth.utilities.java.support.logic.Constraint;
++import net.shibboleth.utilities.java.support.primitive.NonnullSupplier;
++
++/**
++ * An implementation of  {@link NonnullSupplier} of {@link HttpServletResponse}s which looks up the current thread-local
++ * servlet response obtained from {@link HttpServletRequestResponseContext}.
++ */
++public class ThreadLocalHttpServletResponseSupplier implements NonnullSupplier<HttpServletResponse> {
++
++    /**
++     * {@inheritDoc}
++     * Get the current HttpServletResponse from ThreadLocal storage.
++     *
++     * @return the current response
++     */
++    @Nonnull
++    public HttpServletResponse get() {
++        return Constraint.isNotNull(HttpServletRequestResponseContext.getResponse(),
++                "Current HttpServletResponse has not been loaded via HttpServletRequestResponseContext");
++    }
++}
+--- /dev/null
++++ b/src/main/java/net/shibboleth/utilities/java/support/net/impl/ThreadLocalHttpServletRequestProxy.java
+@@ -0,0 +1,422 @@
++/*
++ * Licensed to the University Corporation for Advanced Internet Development,
++ * Inc. (UCAID) under one or more contributor license agreements.  See the
++ * NOTICE file distributed with this work for additional information regarding
++ * copyright ownership. The UCAID licenses this file to You under the Apache
++ * License, Version 2.0 (the "License"); you may not use this file except in
++ * compliance with the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package net.shibboleth.utilities.java.support.net.impl;
++
++import java.io.BufferedReader;
++import java.io.IOException;
++import java.io.UnsupportedEncodingException;
++import java.security.Principal;
++import java.util.Collection;
++import java.util.Enumeration;
++import java.util.Locale;
++import java.util.Map;
++
++import javax.servlet.AsyncContext;
++import javax.servlet.DispatcherType;
++import javax.servlet.RequestDispatcher;
++import javax.servlet.ServletContext;
++import javax.servlet.ServletException;
++import javax.servlet.ServletInputStream;
++import javax.servlet.ServletRequest;
++import javax.servlet.ServletResponse;
++import javax.servlet.http.Cookie;
++import javax.servlet.http.HttpServletRequest;
++import javax.servlet.http.HttpServletResponse;
++import javax.servlet.http.HttpSession;
++import javax.servlet.http.HttpUpgradeHandler;
++import javax.servlet.http.Part;
++
++import net.shibboleth.utilities.java.support.logic.Constraint;
++import net.shibboleth.utilities.java.support.net.HttpServletRequestResponseContext;
++import net.shibboleth.utilities.java.support.net.ThreadLocalHttpServletRequestSupplier;
++import net.shibboleth.utilities.java.support.primitive.DeprecationSupport;
++import net.shibboleth.utilities.java.support.primitive.DeprecationSupport.ObjectType;
++
++/**
++ * An implementation of {@link HttpServletRequest} which serves as a proxy for the
++ * current thread-local servlet request obtained from {@link HttpServletRequestResponseContext}.
++ *
++ * <p>This should be avoided in place of {@link ThreadLocalHttpServletRequestSupplier} which
++ * indirects the access to the interface.</p>
++ *
++ * <p>This copy of the class contains the deprecation warning and will be used within Shibboleth
++ * software so deployers note it. The original classes do not warn and prevent any of our
++ * deployed code using the original classes from emitting the warnings.</p>
++ *
++ * @deprecated
++ */
++@Deprecated(since="8.4.0", forRemoval=true)
++public class ThreadLocalHttpServletRequestProxy implements HttpServletRequest {
++
++    /** {@inheritDoc} */
++    public Object getAttribute(final String name) {
++        return getCurrent().getAttribute(name);
++    }
++
++    /** {@inheritDoc} */
++    public Enumeration<String> getAttributeNames() {
++        return getCurrent().getAttributeNames();
++    }
++
++    /** {@inheritDoc} */
++    public String getCharacterEncoding() {
++        return getCurrent().getCharacterEncoding();
++    }
++
++    /** {@inheritDoc} */
++    public void setCharacterEncoding(final String env) throws UnsupportedEncodingException {
++        getCurrent().setCharacterEncoding(env);
++    }
++
++    /** {@inheritDoc} */
++    public int getContentLength() {
++        return getCurrent().getContentLength();
++    }
++
++    /** {@inheritDoc} */
++    public String getContentType() {
++        return getCurrent().getContentType();
++    }
++
++    /** {@inheritDoc} */
++    public ServletInputStream getInputStream() throws IOException {
++        return getCurrent().getInputStream();
++    }
++
++    /** {@inheritDoc} */
++    public String getParameter(final String name) {
++        return getCurrent().getParameter(name);
++    }
++
++    /** {@inheritDoc} */
++    public Enumeration<String> getParameterNames() {
++        return getCurrent().getParameterNames();
++    }
++
++    /** {@inheritDoc} */
++    public String[] getParameterValues(final String name) {
++        return getCurrent().getParameterValues(name);
++    }
++
++    /** {@inheritDoc} */
++    public Map<String,String[]> getParameterMap() {
++        return getCurrent().getParameterMap();
++    }
++
++    /** {@inheritDoc} */
++    public String getProtocol() {
++        return getCurrent().getProtocol();
++    }
++
++    /** {@inheritDoc} */
++    public String getScheme() {
++        return getCurrent().getScheme();
++    }
++
++    /** {@inheritDoc} */
++    public String getServerName() {
++        return getCurrent().getServerName();
++    }
++
++    /** {@inheritDoc} */
++    public int getServerPort() {
++        return getCurrent().getServerPort();
++    }
++
++    /** {@inheritDoc} */
++    public BufferedReader getReader() throws IOException {
++        return getCurrent().getReader();
++    }
++
++    /** {@inheritDoc} */
++    public String getRemoteAddr() {
++        return getCurrent().getRemoteAddr();
++    }
++
++    /** {@inheritDoc} */
++    public String getRemoteHost() {
++        return getCurrent().getRemoteHost();
++    }
++
++    /** {@inheritDoc} */
++    public void setAttribute(final String name, final Object o) {
++        getCurrent().setAttribute(name, o);
++    }
++
++    /** {@inheritDoc} */
++    public void removeAttribute(final String name) {
++        getCurrent().removeAttribute(name);
++    }
++
++    /** {@inheritDoc} */
++    public Locale getLocale() {
++        return getCurrent().getLocale();
++    }
++
++    /** {@inheritDoc} */
++    public Enumeration<Locale> getLocales() {
++        return getCurrent().getLocales();
++    }
++
++    /** {@inheritDoc} */
++    public boolean isSecure() {
++        return getCurrent().isSecure();
++    }
++
++    /** {@inheritDoc} */
++    public RequestDispatcher getRequestDispatcher(final String path) {
++        return getCurrent().getRequestDispatcher(path);
++    }
++
++    /** {@inheritDoc} */
++    public String getRealPath(final String path) {
++        return getCurrent().getRealPath(path);
++    }
++
++    /** {@inheritDoc} */
++    public int getRemotePort() {
++        return getCurrent().getRemotePort();
++    }
++
++    /** {@inheritDoc} */
++    public String getLocalName() {
++        return getCurrent().getLocalName();
++    }
++
++    /** {@inheritDoc} */
++    public String getLocalAddr() {
++        return getCurrent().getLocalAddr();
++    }
++
++    /** {@inheritDoc} */
++    public int getLocalPort() {
++        return getCurrent().getLocalPort();
++    }
++
++    /** {@inheritDoc} */
++    public String getAuthType() {
++        return getCurrent().getAuthType();
++    }
++
++    /** {@inheritDoc} */
++    public Cookie[] getCookies() {
++        return getCurrent().getCookies();
++    }
++
++    /** {@inheritDoc} */
++    public long getDateHeader(final String name) {
++        return getCurrent().getDateHeader(name);
++    }
++
++    /** {@inheritDoc} */
++    public String getHeader(final String name) {
++        return getCurrent().getHeader(name);
++    }
++
++    /** {@inheritDoc} */
++    public Enumeration<String> getHeaders(final String name) {
++        return getCurrent().getHeaders(name);
++    }
++
++    /** {@inheritDoc} */
++    public Enumeration<String> getHeaderNames() {
++        return getCurrent().getHeaderNames();
++    }
++
++    /** {@inheritDoc} */
++    public int getIntHeader(final String name) {
++        return getCurrent().getIntHeader(name);
++    }
++
++    /** {@inheritDoc} */
++    public String getMethod() {
++        return getCurrent().getMethod();
++    }
++
++    /** {@inheritDoc} */
++    public String getPathInfo() {
++        return getCurrent().getPathInfo();
++    }
++
++    /** {@inheritDoc} */
++    public String getPathTranslated() {
++        return getCurrent().getPathTranslated();
++    }
++
++    /** {@inheritDoc} */
++    public String getContextPath() {
++        return getCurrent().getContextPath();
++    }
++
++    /** {@inheritDoc} */
++    public String getQueryString() {
++        return getCurrent().getQueryString();
++    }
++
++    /** {@inheritDoc} */
++    public String getRemoteUser() {
++        return getCurrent().getRemoteUser();
++    }
++
++    /** {@inheritDoc} */
++    public boolean isUserInRole(final String role) {
++        return getCurrent().isUserInRole(role);
++    }
++
++    /** {@inheritDoc} */
++    public Principal getUserPrincipal() {
++        return getCurrent().getUserPrincipal();
++    }
++
++    /** {@inheritDoc} */
++    public String getRequestedSessionId() {
++        return getCurrent().getRequestedSessionId();
++    }
++
++    /** {@inheritDoc} */
++    public String getRequestURI() {
++        return getCurrent().getRequestURI();
++    }
++
++    /** {@inheritDoc} */
++    public StringBuffer getRequestURL() {
++        return getCurrent().getRequestURL();
++    }
++
++    /** {@inheritDoc} */
++    public String getServletPath() {
++        return getCurrent().getServletPath();
++    }
++
++    /** {@inheritDoc} */
++    public HttpSession getSession(final boolean create) {
++        return getCurrent().getSession(create);
++    }
++
++    /** {@inheritDoc} */
++    public HttpSession getSession() {
++        return getCurrent().getSession();
++    }
++
++    /** {@inheritDoc} */
++    public boolean isRequestedSessionIdValid() {
++        return getCurrent().isRequestedSessionIdValid();
++    }
++
++    /** {@inheritDoc} */
++    public boolean isRequestedSessionIdFromCookie() {
++        return getCurrent().isRequestedSessionIdFromCookie();
++    }
++
++    /** {@inheritDoc} */
++    public boolean isRequestedSessionIdFromURL() {
++        return getCurrent().isRequestedSessionIdFromURL();
++    }
++
++    /** {@inheritDoc} */
++    public boolean isRequestedSessionIdFromUrl() {
++        return getCurrent().isRequestedSessionIdFromUrl();
++    }
++
++    /** {@inheritDoc} */
++    public ServletContext getServletContext() {
++        return getCurrent().getServletContext();
++    }
++
++    /** {@inheritDoc} */
++    public AsyncContext startAsync() {
++        return getCurrent().startAsync();
++    }
++
++    /** {@inheritDoc} */
++    public AsyncContext startAsync(final ServletRequest servletRequest, final ServletResponse servletResponse) {
++        return getCurrent().startAsync(servletRequest, servletResponse);
++    }
++
++    /** {@inheritDoc} */
++    public boolean isAsyncStarted() {
++        return getCurrent().isAsyncStarted();
++    }
++
++    /** {@inheritDoc} */
++    public boolean isAsyncSupported() {
++        return getCurrent().isAsyncSupported();
++    }
++
++    /** {@inheritDoc} */
++    public AsyncContext getAsyncContext() {
++        return getCurrent().getAsyncContext();
++    }
++
++    /** {@inheritDoc} */
++    public DispatcherType getDispatcherType() {
++        return getCurrent().getDispatcherType();
++    }
++
++    /** {@inheritDoc} */
++    public boolean authenticate(final HttpServletResponse response) throws IOException, ServletException {
++        return getCurrent().authenticate(response);
++    }
++
++    /** {@inheritDoc} */
++    public void login(final String username, final String password) throws ServletException {
++        getCurrent().login(username, password);
++    }
++
++    /** {@inheritDoc} */
++    public void logout() throws ServletException {
++        getCurrent().logout();
++    }
++
++    /** {@inheritDoc} */
++    public Collection<Part> getParts() throws IOException, ServletException {
++        return getCurrent().getParts();
++    }
++
++    /** {@inheritDoc} */
++    public Part getPart(final String name) throws IOException, ServletException {
++        return getCurrent().getPart(name);
++    }
++
++    /** {@inheritDoc} */
++    public long getContentLengthLong() {
++        return getCurrent().getContentLengthLong();
++    }
++
++    /** {@inheritDoc} */
++    public String changeSessionId() {
++        return getCurrent().changeSessionId();
++    }
++
++    /** {@inheritDoc} */
++    public <T extends HttpUpgradeHandler> T upgrade(final Class<T> handlerClass) throws IOException, ServletException {
++        return getCurrent().upgrade(handlerClass);
++    }
++
++    /**
++     * Get the current HttpServletRequest from ThreadLocal storage.
++     *
++     * @return the current request
++     */
++    protected HttpServletRequest getCurrent() {
++        DeprecationSupport.warn(ObjectType.BEAN, "shibboleth.HttpServletRequest", null, "shibboleth.HttpServletRequestSupplier");
++        return Constraint.isNotNull(HttpServletRequestResponseContext.getRequest(),
++                "Current HttpServletRequest has not been loaded via HttpServletRequestResponseContext");
++    }
++
++}
+--- /dev/null
++++ b/src/main/java/net/shibboleth/utilities/java/support/net/impl/ThreadLocalHttpServletResponseProxy.java
+@@ -0,0 +1,246 @@
++/*
++ * Licensed to the University Corporation for Advanced Internet Development,
++ * Inc. (UCAID) under one or more contributor license agreements.  See the
++ * NOTICE file distributed with this work for additional information regarding
++ * copyright ownership. The UCAID licenses this file to You under the Apache
++ * License, Version 2.0 (the "License"); you may not use this file except in
++ * compliance with the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package net.shibboleth.utilities.java.support.net.impl;
++
++import java.io.IOException;
++import java.io.PrintWriter;
++import java.util.Collection;
++import java.util.Locale;
++
++import javax.servlet.ServletOutputStream;
++import javax.servlet.http.Cookie;
++import javax.servlet.http.HttpServletResponse;
++
++import net.shibboleth.utilities.java.support.logic.Constraint;
++import net.shibboleth.utilities.java.support.net.HttpServletRequestResponseContext;
++import net.shibboleth.utilities.java.support.net.ThreadLocalHttpServletResponseSupplier;
++import net.shibboleth.utilities.java.support.primitive.DeprecationSupport;
++import net.shibboleth.utilities.java.support.primitive.DeprecationSupport.ObjectType;
++
++/**
++ * An implementation of {@link HttpServletResponse} which serves as a proxy for the
++ * current thread-local servlet response obtained from {@link HttpServletRequestResponseContext}.
++ *
++ * <p>This should be avoided in place of {@link ThreadLocalHttpServletResponseSupplier} which
++ * indirects the access to the interface.</p>
++ *
++ * <p>This copy of the class contains the deprecation warning and will be used within Shibboleth
++ * software so deployers note it. The original classes do not warn and prevent any of our
++ * deployed code using the original classes from emitting the warnings.</p>
++ *
++ * @deprecated
++ */
++@Deprecated(since="8.4.0", forRemoval=true)
++public class ThreadLocalHttpServletResponseProxy implements HttpServletResponse {
++
++    /** {@inheritDoc} */
++    public String getCharacterEncoding() {
++        return getCurrent().getCharacterEncoding();
++    }
++
++    /** {@inheritDoc} */
++    public String getContentType() {
++        return getCurrent().getContentType();
++    }
++
++    /** {@inheritDoc} */
++    public ServletOutputStream getOutputStream() throws IOException {
++        return getCurrent().getOutputStream();
++    }
++
++    /** {@inheritDoc} */
++    public PrintWriter getWriter() throws IOException {
++        return getCurrent().getWriter();
++    }
++
++    /** {@inheritDoc} */
++    public void setCharacterEncoding(final String charset) {
++        getCurrent().setCharacterEncoding(charset);
++    }
++
++    /** {@inheritDoc} */
++    public void setContentLength(final int len) {
++        getCurrent().setContentLength(len);
++    }
++
++    /** {@inheritDoc} */
++    public void setContentType(final String type) {
++        getCurrent().setContentType(type);
++    }
++
++    /** {@inheritDoc} */
++    public void setBufferSize(final int size) {
++        getCurrent().setBufferSize(size);
++    }
++
++    /** {@inheritDoc} */
++    public int getBufferSize() {
++        return getCurrent().getBufferSize();
++    }
++
++    /** {@inheritDoc} */
++    public void flushBuffer() throws IOException {
++        getCurrent().flushBuffer();
++    }
++
++    /** {@inheritDoc} */
++    public void resetBuffer() {
++        getCurrent().resetBuffer();
++    }
++
++    /** {@inheritDoc} */
++    public boolean isCommitted() {
++        return getCurrent().isCommitted();
++    }
++
++    /** {@inheritDoc} */
++    public void reset() {
++        getCurrent().reset();
++    }
++
++    /** {@inheritDoc} */
++    public void setLocale(final Locale loc) {
++        getCurrent().setLocale(loc);
++    }
++
++    /** {@inheritDoc} */
++    public Locale getLocale() {
++        return getCurrent().getLocale();
++    }
++
++    /** {@inheritDoc} */
++    public void addCookie(final Cookie cookie) {
++        getCurrent().addCookie(cookie);
++    }
++
++    /** {@inheritDoc} */
++    public boolean containsHeader(final String name) {
++        return getCurrent().containsHeader(name);
++    }
++
++    /** {@inheritDoc} */
++    public String encodeURL(final String url) {
++        return getCurrent().encodeURL(url);
++    }
++
++    /** {@inheritDoc} */
++    public String encodeRedirectURL(final String url) {
++        return getCurrent().encodeRedirectURL(url);
++    }
++
++    /** {@inheritDoc} */
++    public String encodeUrl(final String url) {
++        return getCurrent().encodeUrl(url);
++    }
++
++    /** {@inheritDoc} */
++    public String encodeRedirectUrl(final String url) {
++        return getCurrent().encodeRedirectUrl(url);
++    }
++
++    /** {@inheritDoc} */
++    public void sendError(final int sc, final String msg) throws IOException {
++        getCurrent().sendError(sc, msg);
++    }
++
++    /** {@inheritDoc} */
++    public void sendError(final int sc) throws IOException {
++        getCurrent().sendError(sc);
++    }
++
++    /** {@inheritDoc} */
++    public void sendRedirect(final String location) throws IOException {
++        getCurrent().sendRedirect(location);
++    }
++
++    /** {@inheritDoc} */
++    public void setDateHeader(final String name, final long date) {
++        getCurrent().setDateHeader(name, date);
++    }
++
++    /** {@inheritDoc} */
++    public void addDateHeader(final String name, final long date) {
++        getCurrent().addDateHeader(name, date);
++    }
++
++    /** {@inheritDoc} */
++    public void setHeader(final String name, final String value) {
++        getCurrent().setHeader(name, value);
++    }
++
++    /** {@inheritDoc} */
++    public void addHeader(final String name, final String value) {
++        getCurrent().addHeader(name, value);
++    }
++
++    /** {@inheritDoc} */
++    public void setIntHeader(final String name, final int value) {
++        getCurrent().setIntHeader(name, value);
++    }
++
++    /** {@inheritDoc} */
++    public void addIntHeader(final String name, final int value) {
++        getCurrent().addIntHeader(name, value);
++    }
++
++    /** {@inheritDoc} */
++    public void setStatus(final int sc) {
++        getCurrent().setStatus(sc);
++    }
++
++    /** {@inheritDoc} */
++    public void setStatus(final int sc, final String sm) {
++        getCurrent().setStatus(sc, sm);
++    }
++
++    /** {@inheritDoc} */
++    public int getStatus() {
++        return getCurrent().getStatus();
++    }
++
++    /** {@inheritDoc} */
++    public String getHeader(final String name) {
++        return getCurrent().getHeader(name);
++    }
++
++    /** {@inheritDoc} */
++    public Collection<String> getHeaders(final String name) {
++        return getCurrent().getHeaders(name);
++    }
++
++    /** {@inheritDoc} */
++    public Collection<String> getHeaderNames() {
++        return getCurrent().getHeaderNames();
++    }
++
++    /** {@inheritDoc} */
++    public void setContentLengthLong(final long len) {
++        getCurrent().setContentLengthLong(len);
++    }
++
++    /**
++     * Get the current HttpServletResponse from ThreadLocal storage.
++     *
++     * @return the current response
++     */
++    protected HttpServletResponse getCurrent() {
++        DeprecationSupport.warn(ObjectType.BEAN, "shibboleth.HttpServletResponse", null, "shibboleth.HttpServletRespoonseSupplier");
++        return Constraint.isNotNull(HttpServletRequestResponseContext.getResponse(),
++                "Current HttpServletResponse has not been loaded via HttpServletRequestResponseContext");
++    }
++}
+--- a/src/main/java/net/shibboleth/utilities/java/support/primitive/DeprecationSupport.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/primitive/DeprecationSupport.java
+@@ -43,4 +43,7 @@
+     @Nonnull @NonnullElements private static final Set<String> WARNED_SET = new HashSet<>();
+
++    /** Tracks issued at-risks. */
++    @Nonnull @NonnullElements private static final Set<String> AT_RISK_SET = new HashSet<>();
++
+     /** Constructor. */
+     private DeprecationSupport() {
+@@ -128,11 +131,11 @@
+         } else if (context != null) {
+             LOG.warn("{} '{}', ({}): This will be removed in the next major version of this software",
+-                type, name, context);
++                    type, name, context);
+         } else if (replacement != null) {
+             LOG.warn("{} '{}':"
+                     + " This will be removed in the next major version of this software; replacement is {}",
+-                type, name, replacement);
++                    type, name, replacement);
+         } else {
+-            LOG.warn("{} '{}': This will be removed in the next major version of this software.",
++            LOG.warn("{} '{}': This will be removed in the next major version of this software",
+                     type, name);
+         }
+@@ -161,4 +164,47 @@
+
+     /**
++     * Emit an at-risk warning for an object or feature of the system.
++     *
++     * @param type type of object or feature
++     * @param name name of object or feature
++     * @param context surrounding context for at-risk warning
++     *
++     * @since 4.3.0
++     */
++    public static void atRisk(@Nonnull final ObjectType type, @Nonnull @NotEmpty final String name,
++            @Nullable final String context) {
++
++        if (context != null) {
++            LOG.warn("{} '{}', ({}): This feature is at-risk for removal in a future version",
++                    type, name, context);
++        } else {
++            LOG.warn("{} '{}': This feature is at-risk for removal in a future version",
++                    type, name);
++        }
++    }
++
++    /**
++     * Emit a deprecation warning for an object or feature of the system but limit to a single warning
++     * for the life of the process or until state is cleared.
++     *
++     * @param type type of object or feature
++     * @param name name of object or feature
++     * @param context surrounding context for deprecation warning
++     *
++     * @since 4.3.0
++     */
++    public static void atRiskOnce(@Nonnull final ObjectType type, @Nonnull @NotEmpty final String name,
++            @Nullable final String context) {
++
++        synchronized(AT_RISK_SET) {
++            if (!AT_RISK_SET.add(type.toString() + ':' + name)) {
++                return;
++            }
++        }
++
++        atRisk(type, name, context);
++    }
++
++    /**
+      * Clear the previously warned state.
+      */
+@@ -169,4 +215,17 @@
+         }
+     }
++
++
++    /**
++     * Clear the previously at-risk state.
++     *
++     * @since 4.3.0
++     */
++    public static void clearAtRiskState() {
++
++        synchronized(AT_RISK_SET) {
++            AT_RISK_SET.clear();
++        }
++    }
+
+ }
+\ No newline at end of file
+--- a/src/main/java/net/shibboleth/utilities/java/support/primitive/LazilyFormattedString.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/primitive/LazilyFormattedString.java
+@@ -27,5 +27,8 @@
+  * {@link #toString()} is called the format string is filled in with the given values. This allows for lazy evaluation
+  * of the value objects formatting function which may be expensive.
++ *
++ * @deprecated
+  */
++@Deprecated(since="8.3.0", forRemoval=true)
+ public class LazilyFormattedString {
+
+--- /dev/null
++++ b/src/main/java/net/shibboleth/utilities/java/support/primitive/NonnullSupplier.java
+@@ -0,0 +1,56 @@
++/*
++ * Licensed to the University Corporation for Advanced Internet Development,
++ * Inc. (UCAID) under one or more contributor license agreements.  See the
++ * NOTICE file distributed with this work for additional information regarding
++ * copyright ownership. The UCAID licenses this file to You under the Apache
++ * License, Version 2.0 (the "License"); you may not use this file except in
++ * compliance with the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package net.shibboleth.utilities.java.support.primitive;
++
++import java.util.function.Supplier;
++
++import javax.annotation.Nonnull;
++
++/**
++ * Implementation of {@link Supplier} that carries the nonnull annotation
++ * on the {@link #get()} method.
++ *
++ * @param <T> type of supplier output
++ *
++ * @since 8.4.0
++ */
++public interface NonnullSupplier<T> extends Supplier<T> {
++
++    /** {@inheritDoc} */
++    @Nonnull T get();
++
++
++    /**
++     * Return a {@link NonnullSupplier} that returns the input argument.
++     *
++     * @param <T> argument type
++     * @param input input argument to return
++     *
++     * @return the input argument
++     */
++    @Nonnull static public <T> NonnullSupplier<T> of(@Nonnull final T input) {
++
++        return new NonnullSupplier<T>() {
++            @Override
++            @Nonnull public T get() {
++                return input;
++            }
++        };
++    }
++
++}
+\ No newline at end of file
+--- a/src/main/java/net/shibboleth/utilities/java/support/resource/Resource.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/resource/Resource.java
+@@ -140,5 +140,4 @@
+     /**
+      * Determine a filename for this resource, i.e. typically the last part of the path: for example, "myfile.txt".
+-     * <p>
+      *
+      * @return {@code null} if this type of resource does not have a filename, otherwise the file name.
+--- a/src/main/java/net/shibboleth/utilities/java/support/security/DataSealer.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/security/DataSealer.java
+@@ -285,9 +285,8 @@
+
+                 final byte[] plaintext = new byte[cipher.getOutputSize(dataSize)];
+-                final int outputLen = cipher.update(data, 0, dataSize, plaintext, 0);
+-                cipher.doFinal(plaintext, outputLen);
++                final int outputLen = cipher.doFinal(data, 0, dataSize, plaintext);
+
+                 // Pass the plaintext into the subroutine for processing.
+-                return extractAndCheckDecryptedData(plaintext);
++                return extractAndCheckDecryptedData(plaintext, 0, outputLen);
+             }
+
+@@ -312,13 +311,18 @@
+      *
+      * @param decryptedBytes the data we are looking at
++     * @param decryptedOffset offset into the buffer
++     * @param decryptedLen length of data in the buffer
+      *
+      * @return the decoded data if it is valid and unexpired
+      * @throws DataSealerException if the data cannot be unwrapped and verified
+      */
+-    @Nonnull private String extractAndCheckDecryptedData(@Nonnull @NotEmpty final byte[] decryptedBytes)
++    @Nonnull private String extractAndCheckDecryptedData(@Nonnull @NotEmpty final byte[] decryptedBytes,
++            final int decryptedOffset, final int decryptedLen)
+             throws DataSealerException {
+
+         try (final DataInputStream dataInputStream =
+-                new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(decryptedBytes)))) {
++                new DataInputStream(
++                        new GZIPInputStream(
++                                new ByteArrayInputStream(decryptedBytes, decryptedOffset, decryptedLen)))) {
+
+             final long decodedExpirationTime = dataInputStream.readLong();
+@@ -421,6 +425,5 @@
+
+                 final byte[] encryptedData = new byte[cipher.getOutputSize(plaintext.length)];
+-                int outputLen = cipher.update(plaintext, 0, plaintext.length, encryptedData, 0);
+-                outputLen += cipher.doFinal(encryptedData, outputLen);
++                final int outputLen = cipher.doFinal(plaintext, 0, plaintext.length, encryptedData);
+
+                 try (final ByteArrayOutputStream finalByteStream = new ByteArrayOutputStream();
+@@ -480,6 +483,5 @@
+
+             final byte[] encryptedData = new byte[cipher.getOutputSize(plaintext.length)];
+-            int outputLen = cipher.update(plaintext, 0, plaintext.length, encryptedData, 0);
+-            cipher.doFinal(encryptedData, outputLen);
++            int outputLen = cipher.doFinal(plaintext, 0, plaintext.length, encryptedData);
+
+             cipher.init(Cipher.DECRYPT_MODE, key, params);
+@@ -487,8 +489,7 @@
+
+             plaintext = new byte[cipher.getOutputSize(encryptedData.length)];
+-            outputLen = cipher.update(encryptedData, 0, encryptedData.length, plaintext, 0);
+-            cipher.doFinal(plaintext, outputLen);
++            outputLen = cipher.doFinal(encryptedData, 0, encryptedData.length, plaintext);
+
+-            decrypted = new String(plaintext, StandardCharsets.UTF_8);
++            decrypted = new String(plaintext, 0, outputLen, StandardCharsets.UTF_8);
+
+         } catch (final IllegalStateException | GeneralSecurityException e) {
+@@ -503,3 +504,3 @@
+     }
+
+-}
+\ No newline at end of file
++}
+--- a/src/main/java/net/shibboleth/utilities/java/support/security/impl/FixedStringIdentifierGenerationStrategy.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/security/impl/FixedStringIdentifierGenerationStrategy.java
+@@ -29,5 +29,8 @@
+  * This can be used in circumstances where there is no requirement that identifiers be
+  * different from each other.
++ *
++ * @deprecated
+  */
++@Deprecated(since="8.4.0", forRemoval=true)
+ public class FixedStringIdentifierGenerationStrategy implements IdentifierGenerationStrategy {
+
+--- a/src/main/java/net/shibboleth/utilities/java/support/security/impl/RandomIdentifierGenerationStrategy.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/security/impl/RandomIdentifierGenerationStrategy.java
+@@ -18,5 +18,4 @@
+ package net.shibboleth.utilities.java.support.security.impl;
+
+-import java.security.NoSuchAlgorithmException;
+ import java.security.SecureRandom;
+ import java.util.Random;
+@@ -53,11 +52,5 @@
+      */
+     public RandomIdentifierGenerationStrategy() {
+-        try {
+-            random = SecureRandom.getInstance("SHA1PRNG");
+-            sizeOfIdentifier = 16;
+-            encoder = new Hex();
+-        } catch (final NoSuchAlgorithmException e) {
+-            throw new RuntimeException("SHA1PRNG is required to be supported by the JVM but is not", e);
+-        }
++        this(16);
+     }
+
+@@ -69,13 +62,9 @@
+      */
+     public RandomIdentifierGenerationStrategy(final int identifierSize) {
+-        try {
+-            random = SecureRandom.getInstance("SHA1PRNG");
+-            sizeOfIdentifier =
+-                    Constraint.isGreaterThan(0, identifierSize,
+-                            "Number of bytes in the identifier must be greater than 0");
+-            encoder = new Hex();
+-        } catch (final NoSuchAlgorithmException e) {
+-            throw new RuntimeException("SHA1PRNG is required to be supported by the JVM but is not", e);
+-        }
++        random = new SecureRandom();
++        sizeOfIdentifier =
++                Constraint.isGreaterThan(0, identifierSize,
++                        "Number of bytes in the identifier must be greater than 0");
++        encoder = new Hex();
+     }
+
+--- a/src/main/java/net/shibboleth/utilities/java/support/service/AbstractReloadableService.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/service/AbstractReloadableService.java
+@@ -181,4 +181,5 @@
+             }
+             log.error("{} Initial load failed", getLogPrefix(), e);
++            reloadFailureCause = e;
+
+             if (reloadCheckDelay.isNegative() || reloadCheckDelay.isZero()) {
+--- a/src/main/java/net/shibboleth/utilities/java/support/xml/AttributeSupport.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/xml/AttributeSupport.java
+@@ -347,4 +347,9 @@
+             return QNameSupport.constructQName(attribute.lookupNamespaceURI(null), valueComponents[0], null);
+         }
++
++        if (valueComponents.length > 2) {
++            throw new IllegalStateException("Attribute value contained multiple colons");
++        }
++
+         return QNameSupport.constructQName(attribute.lookupNamespaceURI(valueComponents[0]), valueComponents[1],
+                 valueComponents[0]);
+--- a/src/main/java/net/shibboleth/utilities/java/support/xml/SimpleNamespaceContext.java
++++ b/src/main/java/net/shibboleth/utilities/java/support/xml/SimpleNamespaceContext.java
+@@ -37,5 +37,8 @@
+  * implementation only supports a single mapping for a given prefix, that is {@link #getPrefixes(String)} will always
+  * contain at most 1 element.
++ *
++ * @deprecated
+  */
++@Deprecated(since="8.3.0",forRemoval=true)
+ @ThreadSafe
+ public class SimpleNamespaceContext implements NamespaceContext {
+--- /dev/null
++++ b/src/main/java/net/shibboleth/utilities/java/support/xml/ThrowingEntityResolver.java
+@@ -0,0 +1,39 @@
++/*
++ * Licensed to the University Corporation for Advanced Internet Development,
++ * Inc. (UCAID) under one or more contributor license agreements.  See the
++ * NOTICE file distributed with this work for additional information regarding
++ * copyright ownership. The UCAID licenses this file to You under the Apache
++ * License, Version 2.0 (the "License"); you may not use this file except in
++ * compliance with the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package net.shibboleth.utilities.java.support.xml;
++
++import java.io.IOException;
++
++import javax.annotation.Nullable;
++
++import org.xml.sax.EntityResolver;
++import org.xml.sax.InputSource;
++import org.xml.sax.SAXException;
++
++/**
++ * An implementation of {@link EntityResolver} that always throws an exception.
++ */
++public class ThrowingEntityResolver implements EntityResolver {
++
++    /** {@inheritDoc} */
++    @Nullable public InputSource resolveEntity(@Nullable final String publicId, @Nullable final String systemId)
++            throws SAXException, IOException {
++        throw new IOException("Blocked access to external entity: " + (systemId != null ? systemId : "(null)"));
++    }
++
++}
+\ No newline at end of file
+--- a/src/test/java/net/shibboleth/utilities/java/support/net/CookieManagerTest.java
++++ b/src/test/java/net/shibboleth/utilities/java/support/net/CookieManagerTest.java
+@@ -19,6 +19,6 @@
+
+ import javax.servlet.http.Cookie;
+-
+-import net.shibboleth.utilities.java.support.component.ComponentInitializationException;
++import javax.servlet.http.HttpServletRequest;
++import javax.servlet.http.HttpServletResponse;
+
+ import org.springframework.mock.web.MockHttpServletRequest;
+@@ -27,4 +27,7 @@
+ import org.testng.annotations.Test;
+
++import net.shibboleth.utilities.java.support.component.ComponentInitializationException;
++import net.shibboleth.utilities.java.support.primitive.NonnullSupplier;
++
+ /** {@link CookieManager} unit test. */
+ public class CookieManagerTest {
+@@ -45,6 +48,6 @@
+
+         CookieManager cm = new CookieManager();
+-        cm.setHttpServletRequest(request);
+-        cm.setHttpServletResponse(response);
++        cm.setHttpServletRequestSupplier(new NonnullSupplier<>() { public HttpServletRequest get() {return request;}});
++        cm.setHttpServletResponseSupplier(new NonnullSupplier<>() { public HttpServletResponse get() {return response;}});
+         cm.initialize();
+     }
+@@ -55,4 +58,25 @@
+
+         CookieManager cm = new CookieManager();
++        cm.setHttpServletRequestSupplier(new NonnullSupplier<>() { public HttpServletRequest get() {return request;}});
++        cm.setHttpServletResponseSupplier(new NonnullSupplier<>() { public HttpServletResponse get() {return response;}});
++        cm.setCookiePath("/idp");
++        cm.initialize();
++
++        cm.addCookie("foo", "bar");
++
++        Cookie cookie = response.getCookie("foo");
++        Assert.assertNotNull(cookie);
++        Assert.assertEquals(cookie.getValue(), "bar");
++        Assert.assertEquals(cookie.getPath(), "/idp");
++        Assert.assertNull(cookie.getDomain());
++        Assert.assertTrue(cookie.getSecure());
++        Assert.assertEquals(cookie.getMaxAge(), -1);
++    }
++
++    @Test public void testCookieWithPathOldSetters() throws ComponentInitializationException {
++        MockHttpServletRequest request = new MockHttpServletRequest();
++        MockHttpServletResponse response = new MockHttpServletResponse();
++
++        CookieManager cm = new CookieManager();
+         cm.setHttpServletRequest(request);
+         cm.setHttpServletResponse(response);
+@@ -71,4 +95,5 @@
+     }
+
++
+     @Test public void testCookieNoPath() throws ComponentInitializationException {
+         MockHttpServletRequest request = new MockHttpServletRequest();
+@@ -77,6 +102,6 @@
+
+         CookieManager cm = new CookieManager();
+-        cm.setHttpServletRequest(request);
+-        cm.setHttpServletResponse(response);
++        cm.setHttpServletRequestSupplier(new NonnullSupplier<>() { public HttpServletRequest get() {return request;}});
++        cm.setHttpServletResponseSupplier(new NonnullSupplier<>() { public HttpServletResponse get() {return response;}});
+         cm.initialize();
+
+@@ -99,6 +124,6 @@
+
+         CookieManager cm = new CookieManager();
+-        cm.setHttpServletRequest(request);
+-        cm.setHttpServletResponse(response);
++        cm.setHttpServletRequestSupplier(new NonnullSupplier<>() { public HttpServletRequest get() {return request;}});
++        cm.setHttpServletResponseSupplier(new NonnullSupplier<>() { public HttpServletResponse get() {return response;}});
+         cm.initialize();
+
+--- a/src/test/java/net/shibboleth/utilities/java/support/xml/AttributeSupportTest.java
++++ b/src/test/java/net/shibboleth/utilities/java/support/xml/AttributeSupportTest.java
+@@ -649,4 +649,31 @@
+     }
+
++    @Test
++    public void testQNameContent() throws XMLParserException {
++        final DocumentBuilder builder = parserPool.getBuilder();
++        final Document doc = builder.newDocument();
++        final Attr attr = doc.createAttributeNS("https://example", "foo");
++        attr.setNodeValue("foo");
++
++        QName qname = AttributeSupport.getAttributeValueAsQName(attr);
++        Assert.assertEquals(qname.getLocalPart(), "foo");
++        Assert.assertEquals(qname.getNamespaceURI(), "");
++        Assert.assertEquals(qname.getPrefix(), "");
++
++        attr.setNodeValue("bar:foo");
++        qname = AttributeSupport.getAttributeValueAsQName(attr);
++        Assert.assertEquals(qname.getLocalPart(), "foo");
++        Assert.assertEquals(qname.getNamespaceURI(), "");
++        Assert.assertEquals(qname.getPrefix(), "bar");
++
++        attr.setNodeValue("bar:foo:baz");
++        try {
++            qname = AttributeSupport.getAttributeValueAsQName(attr);
++            Assert.fail("Expected IllegalStateException");
++        } catch (final IllegalStateException e) {
++            // expected
++        }
++    }
++
+     private <T> T nullValue() {
+         return null;
