@@ -35,6 +35,9 @@ BuildRequires:  maven-local
 BuildRequires:  mvn(commons-logging:commons-logging)
 BuildRequires:  pam-devel
 
+# The Pam class loads this JNI bridge to the system PAM library.
+%global __provides_exclude_from ^%{_libdir}/libjpam[.]so$
+
 %description
 JPam provides Java and JAAS bindings for Pluggable Authentication
 Modules. The JNI library uses the system PAM service configuration.
