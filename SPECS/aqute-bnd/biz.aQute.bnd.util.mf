@@ -1,0 +1,47 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: biz.aQute.bnd.util
+Bundle-Copyright: Copyright (c) aQute SARL (2000, 2026) and others. Al
+ l Rights Reserved.
+Bundle-Description: Util classes
+Bundle-Developers: pkriens;email="Peter.Kriens@aQute.biz";name="Peter
+ Kriens";organization=Bndtools;organizationUrl="https://github.com/bnd
+ tools";roles="architect,developer";timezone=1,bjhargrave;email="bj@ha
+ rgrave.dev";name="BJ Hargrave";organization=IBM;organizationUrl="http
+ s://developer.ibm.com";roles=developer;timezone="America/New_York";ur
+ l="https://github.com/bjhargrave",rotty3000;email="raymond.auge@lifer
+ ay.com";name="Ray Augé";organization="Liferay Inc.";organizationUrl=
+ "https://www.liferay.com";roles=developer;timezone="America/New_York"
+ ;url="https://rotty3000.github.io",chrisrueger;email="chrisrueger@gma
+ il.com";name="Christoph Rueger";organization="Synesty GmbH";organizat
+ ionUrl="https://synesty.com/";roles=developer;timezone="Europe/Berlin
+ ",peterkir;email="peter@klib.io";name="Peter Kirschner";organization=
+ "Kirschners GmbH";organizationUrl="https://peterkir.github.io/";roles
+ =developer;timezone="Europe/Berlin";url="https://peterkir.github.io"
+Bundle-DocURL: https://bnd.bndtools.org/
+Bundle-License: (Apache-2.0 OR EPL-2.0);description="This program and
+ the accompanying materials are made available under the terms of the
+ Apache License, Version 2.0, or the Eclipse Public License 2.0.";link
+ ="https://opensource.org/licenses/Apache-2.0,https://opensource.org/l
+ icenses/EPL-2.0"
+Bundle-ManifestVersion: 2
+Bundle-Name: biz.aQute.bnd.util
+Bundle-SCM: url=https://github.com/bndtools/bnd,connection=scm:git:htt
+ ps://github.com/bndtools/bnd.git,developerConnection=scm:git:git@gith
+ ub.com:bndtools/bnd.git,tag=7.5.0
+Bundle-SymbolicName: biz.aQute.bnd.util
+Bundle-Vendor: Bndtools https://bndtools.org/
+Bundle-Version: 7.5.0.202611121014
+Export-Package: aQute.bnd.classfile;version="1.612.0",aQute.bnd.classf
+ ile.builder;version="1.611.0";uses:="aQute.bnd.classfile",aQute.bnd.c
+ lassfile.preview;version="0.610.0",aQute.bnd.exceptions;version="3.0.
+ 0",aQute.bnd.memoize;version="2.0.1",aQute.bnd.result;version="2.0.0"
+ ;uses:="aQute.bnd.exceptions",aQute.bnd.signatures;version="1.1.0",aQ
+ ute.bnd.stream;version="1.4.0",aQute.bnd.unmodifiable;version="2.1.0"
+Git-Descriptor: 7.5.0
+Git-SHA: b76aa6b08cf87ca16373fec2ff593a7e7aa6770f
+Import-Package: aQute.bnd.exceptions;version="[3.0,4)"
+Private-Package: aQute.lib.io;version="4.5.0",aQute.lib.stringrover;ve
+ rsion="1.2.0",aQute.libg.glob;version="1.6.0"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=17))"
+SPDX-License-Identifier: Apache-2.0 OR EPL-2.0
+SPDX-FileCopyrightText: aQute SARL and contributors
