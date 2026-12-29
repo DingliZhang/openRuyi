@@ -14,7 +14,7 @@ VCS:            git:https://github.com/real-logic/agrona.git
 #!RemoteAsset:  sha256:98995dcb74450f3e21958d0001208e0ea03c064a8576b735b755c3e88993f015
 Source0:        https://codeload.github.com/real-logic/agrona/tar.gz/refs/tags/%{version}#/agrona-%{version}.tar.gz
 #!RemoteAsset:  sha256:77b39c8c87b6c120a1e43d0a157894f20b3df7315c3f819b51aad295d202ebdc
-Source1:        https://maven.aliyun.com/repository/central/org/agrona/agrona/%{version}/agrona-%{version}.pom
+Source1:        https://repo1.maven.org/maven2/org/agrona/agrona/%{version}/agrona-%{version}.pom
 BuildArch:      noarch
 BuildSystem:    maven
 BuildOption(build):  -j
