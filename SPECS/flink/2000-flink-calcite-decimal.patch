@@ -1,0 +1,44 @@
+From 7d8987d024aa6700ca076dcf7dc255c70714fb1f Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Mon, 21 Dec 2026 20:48:34 +0800
+Subject: [PATCH] Keep Flink decimal limits with Calcite 1.42
+
+Upstream: https://github.com/apache/flink
+Status: Downstream compatibility with Calcite 1.42
+
+Calcite now makes getMaxNumericPrecision and getMaxNumericScale final
+and delegates both to the type-specific methods for DECIMAL. Override
+the target methods so both APIs still enforce Flink's limits.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/flink-table/flink-table-planner/src/main/java/org/apache/flink/table/planner/calcite/FlinkTypeSystem.java
++++ b/flink-table/flink-table-planner/src/main/java/org/apache/flink/table/planner/calcite/FlinkTypeSystem.java
+@@ -49,15 +49,8 @@
+     private FlinkTypeSystem() {}
+
+     @Override
+-    public int getMaxNumericPrecision() {
+-        // set the maximum precision of a NUMERIC or DECIMAL type to DecimalType.MAX_PRECISION.
+-        return DecimalType.MAX_PRECISION;
+-    }
+-
+-    @Override
+-    public int getMaxNumericScale() {
+-        // the max scale can't be greater than precision
+-        return DecimalType.MAX_PRECISION;
++    public int getMaxScale(SqlTypeName typeName) {
++        return typeName == DECIMAL ? DecimalType.MAX_PRECISION : super.getMaxScale(typeName);
+     }
+
+     @Override
+@@ -81,6 +74,9 @@
+     @Override
+     public int getMaxPrecision(SqlTypeName typeName) {
+         switch (typeName) {
++            case DECIMAL:
++                return DecimalType.MAX_PRECISION;
++
+             case VARCHAR:
+             case CHAR:
+             case VARBINARY:
