@@ -1,0 +1,24 @@
+From 4ff969d932426085b07b4271364f3f8fb5ce0789 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 01:41:59 +0800
+Subject: [PATCH] Keep the emitter request timeout in milliseconds
+
+Upstream: https://github.com/apache/druid/tree/druid-0.17.1
+Status: Distribution compatibility
+
+AsyncHttpClient 3 accepts a Duration. Preserve the original upper bound
+and use the same millisecond time unit for the request timeout.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/core/src/main/java/org/apache/druid/java/util/emitter/core/HttpPostEmitter.java
++++ b/core/src/main/java/org/apache/druid/java/util/emitter/core/HttpPostEmitter.java
+@@ -749,7 +749,7 @@
+         request.setHeader(HttpHeaders.Names.AUTHORIZATION, "Basic " + encoded);
+       }
+
+-      request.setRequestTimeout(Ints.saturatedCast(timeoutMillis));
++      request.setRequestTimeout(java.time.Duration.ofMillis(Ints.saturatedCast(timeoutMillis)));
+
+       ListenableFuture<Response> future = client.executeRequest(request);
+       Response response;
