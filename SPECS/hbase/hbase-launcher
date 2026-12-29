@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-License-Identifier: MulanPSL-2.0
+
+export JAVA_HOME="${JAVA_HOME:-@JAVA_HOME@}"
+export HBASE_DISABLE_HADOOP_CLASSPATH_LOOKUP="${HBASE_DISABLE_HADOOP_CLASSPATH_LOOKUP:-true}"
+exec @HBASE_HOME@/bin/hbase "$@"
