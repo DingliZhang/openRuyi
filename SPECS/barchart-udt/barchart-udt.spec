@@ -33,6 +33,9 @@ BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.slf4j:slf4j-api)
 Provides:       bundled(udt) = 4.10
 
+# LibraryLoaderUDT loads the UDT implementation for Java.
+%global __provides_exclude_from ^%{_libdir}/libbarchart-udt[.]so$
+
 %description
 Barchart UDT provides Java sockets and NIO channels for the UDT protocol.
 It includes the Java API and a native implementation built from the UDT
