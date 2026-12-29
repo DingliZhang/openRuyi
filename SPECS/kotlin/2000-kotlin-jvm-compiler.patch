@@ -1,0 +1,532 @@
+From 4c7fd7f8bcd723082c63c89394fc230155d79b75 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Wed, 23 Dec 2026 20:57:03 +0800
+Subject: [PATCH] Build the Kotlin JVM CLI as a single offline module
+
+Upstream: https://github.com/JetBrains/kotlin/tree/v2.5.0
+Status: Downstream integration with the distribution JVM toolchain.
+
+Compile the JVM front end and backend together. Resolve duplicate
+declarations and update calls to internal symbols for the joint module.
+Use the public PSI methods retained in the compiler's IntelliJ runtime.
+Keep the array elements of unreachable ASM frames nullable and limit
+the larger frame computation budget to compiler self-hosting.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+diff --git a/compiler/backend/src/org/jetbrains/kotlin/codegen/ClassBuilder.java b/compiler/backend/src/org/jetbrains/kotlin/codegen/ClassBuilder.java
+--- a/compiler/backend/src/org/jetbrains/kotlin/codegen/ClassBuilder.java
++++ b/compiler/backend/src/org/jetbrains/kotlin/codegen/ClassBuilder.java
+@@ -41,7 +41,7 @@
+             @NotNull String name,
+             @NotNull String desc,
+             @Nullable String signature,
+-            @Nullable String[] exceptions
++            String @Nullable [] exceptions
+     );
+
+     @NotNull RecordComponentVisitor newRecordComponent(
+diff --git a/compiler/backend/src/org/jetbrains/kotlin/codegen/ClassBuilderFactories.java b/compiler/backend/src/org/jetbrains/kotlin/codegen/ClassBuilderFactories.java
+--- a/compiler/backend/src/org/jetbrains/kotlin/codegen/ClassBuilderFactories.java
++++ b/compiler/backend/src/org/jetbrains/kotlin/codegen/ClassBuilderFactories.java
+@@ -89,6 +89,10 @@
+     private static class BinaryClassWriter extends ClassWriter {
+         public BinaryClassWriter() {
+             super(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
++            // FIR's convertClass exceeds ASM's default frame computation budget.
++            if (Boolean.getBoolean("kotlin.build.compiler")) {
++                setComputeLimits(10 * 1024 * 1024, 400_000_000L);
++            }
+         }
+
+         @Override
+diff --git a/compiler/backend/src/org/jetbrains/kotlin/codegen/DelegatingClassBuilder.java b/compiler/backend/src/org/jetbrains/kotlin/codegen/DelegatingClassBuilder.java
+--- a/compiler/backend/src/org/jetbrains/kotlin/codegen/DelegatingClassBuilder.java
++++ b/compiler/backend/src/org/jetbrains/kotlin/codegen/DelegatingClassBuilder.java
+@@ -48,7 +48,7 @@
+             @NotNull String name,
+             @NotNull String desc,
+             @Nullable String signature,
+-            @Nullable String[] exceptions
++            String @Nullable [] exceptions
+     ) {
+         return getDelegate().newMethod(origin, access, name, desc, signature, exceptions);
+     }
+diff --git a/compiler/backend/src/org/jetbrains/kotlin/codegen/optimization/transformer/MethodTransformer.java b/compiler/backend/src/org/jetbrains/kotlin/codegen/optimization/transformer/MethodTransformer.java
+--- a/compiler/backend/src/org/jetbrains/kotlin/codegen/optimization/transformer/MethodTransformer.java
++++ b/compiler/backend/src/org/jetbrains/kotlin/codegen/optimization/transformer/MethodTransformer.java
+@@ -25,8 +25,7 @@
+ import org.jetbrains.org.objectweb.asm.tree.analysis.Value;
+
+ public abstract class MethodTransformer {
+-    @NotNull
+-    public static <V extends Value> Frame<V>[] analyze(
++    public static <V extends Value> Frame<V> @NotNull [] analyze(
+             @NotNull String internalClassName,
+             @NotNull MethodNode node,
+             @NotNull Interpreter<V> interpreter
+diff --git a/compiler/backend.common.jvm/src/org/jetbrains/kotlin/codegen/coroutines/coroutineConstants.kt b/compiler/backend.common.jvm/src/org/jetbrains/kotlin/codegen/coroutines/coroutineConstants.kt
+--- a/compiler/backend.common.jvm/src/org/jetbrains/kotlin/codegen/coroutines/coroutineConstants.kt
++++ b/compiler/backend.common.jvm/src/org/jetbrains/kotlin/codegen/coroutines/coroutineConstants.kt
+@@ -5,7 +5,7 @@
+
+ package org.jetbrains.kotlin.codegen.coroutines
+
+-const val CONTINUATION_VARIABLE_NAME = "\$continuation"
++
+ const val SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME = "\$completion"
+ const val SUSPEND_CALL_RESULT_NAME = "\$result"
+ const val ILLEGAL_STATE_ERROR_MESSAGE = "call to 'resume' before 'invoke' with coroutine"
+diff --git a/compiler/cli/cli-base/src/org/jetbrains/kotlin/cli/jvm/index/SingleJavaFileRootsIndex.kt b/compiler/cli/cli-base/src/org/jetbrains/kotlin/cli/jvm/index/SingleJavaFileRootsIndex.kt
+--- a/compiler/cli/cli-base/src/org/jetbrains/kotlin/cli/jvm/index/SingleJavaFileRootsIndex.kt
++++ b/compiler/cli/cli-base/src/org/jetbrains/kotlin/cli/jvm/index/SingleJavaFileRootsIndex.kt
+@@ -18,7 +18,6 @@
+
+ import com.intellij.java.syntax.JavaSyntaxDefinition
+ import com.intellij.java.syntax.element.JavaSyntaxTokenType
+-import com.intellij.java.syntax.parser.JavaKeywords
+ import com.intellij.openapi.vfs.VirtualFile
+ import com.intellij.platform.syntax.SyntaxElementType
+ import com.intellij.platform.syntax.syntaxElementTypeSetOf
+@@ -93,7 +92,7 @@
+         private fun atRecord(): Boolean {
+             // Note that the soft keyword "record" is lexed as IDENTIFIER instead of RECORD_KEYWORD.
+             // This is kind of a sloppy way to parse a soft keyword, but we only do it at the top level, where it seems to work fine.
+-            return at(JavaSyntaxTokenType.IDENTIFIER) && tokenText() == JavaKeywords.RECORD
++            return at(JavaSyntaxTokenType.IDENTIFIER) && tokenText() == "record"
+         }
+
+         fun readClassIds(): List<ClassId> {
+diff --git a/compiler/cli/src/org/jetbrains/kotlin/cli/common/utils.kt b/compiler/cli/src/org/jetbrains/kotlin/cli/common/utils.kt
+--- a/compiler/cli/src/org/jetbrains/kotlin/cli/common/utils.kt
++++ b/compiler/cli/src/org/jetbrains/kotlin/cli/common/utils.kt
+@@ -112,9 +112,9 @@
+
+ fun disposeRootInWriteAction(disposable: Disposable) {
+     if (ApplicationManager.getApplication() != null) {
+-        runWriteAction {
++        ApplicationManager.getApplication().runWriteAction(Runnable {
+             Disposer.dispose(disposable)
+-        }
++        })
+     } else {
+         Disposer.dispose(disposable)
+     }
+diff --git a/compiler/fir/raw-fir/light-tree2fir/src/org/jetbrains/kotlin/fir/analysis/Traversals.kt b/compiler/fir/raw-fir/light-tree2fir/src/org/jetbrains/kotlin/fir/analysis/Traversals.kt
+--- a/compiler/fir/raw-fir/light-tree2fir/src/org/jetbrains/kotlin/fir/analysis/Traversals.kt
++++ b/compiler/fir/raw-fir/light-tree2fir/src/org/jetbrains/kotlin/fir/analysis/Traversals.kt
+@@ -3,6 +3,7 @@
+  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+  */
+
++@file:JvmName("LightTreeTraversalsKt")
+ package org.jetbrains.kotlin.fir.analysis
+
+ import org.jetbrains.kotlin.kmp.lexer.KtTokens
+diff --git a/compiler/fir/raw-fir/psi2fir/src/org/jetbrains/kotlin/fir/builder/PsiRawFirBuilder.kt b/compiler/fir/raw-fir/psi2fir/src/org/jetbrains/kotlin/fir/builder/PsiRawFirBuilder.kt
+--- a/compiler/fir/raw-fir/psi2fir/src/org/jetbrains/kotlin/fir/builder/PsiRawFirBuilder.kt
++++ b/compiler/fir/raw-fir/psi2fir/src/org/jetbrains/kotlin/fir/builder/PsiRawFirBuilder.kt
+@@ -3828,8 +3828,8 @@
+          */
+         private val KtCallableReferenceExpression.errorValueArgumentList: KtValueArgumentList?
+             get() {
+-                for (errorElement in childrenOfType<PsiErrorElement>()) {
+-                    errorElement.childrenOfType<KtValueArgumentList>().firstOrNull()?.let {
++                for (errorElement in com.intellij.psi.util.PsiTreeUtil.getChildrenOfTypeAsList(this, PsiErrorElement::class.java)) {
++                    com.intellij.psi.util.PsiTreeUtil.getChildrenOfTypeAsList(errorElement, KtValueArgumentList::class.java).firstOrNull()?.let {
+                         return it
+                     }
+                 }
+diff --git a/compiler/fir/resolve/src/org/jetbrains/kotlin/fir/resolve/ResolveUtils.kt b/compiler/fir/resolve/src/org/jetbrains/kotlin/fir/resolve/ResolveUtils.kt
+--- a/compiler/fir/resolve/src/org/jetbrains/kotlin/fir/resolve/ResolveUtils.kt
++++ b/compiler/fir/resolve/src/org/jetbrains/kotlin/fir/resolve/ResolveUtils.kt
+@@ -685,16 +685,6 @@
+     return resultingSubstitutor.safeSubstitute(system, candidate.substitutor.substituteOrSelf(this)).asCone()
+ }
+
+-/**
+- * The containing symbol is resolved using the declaration-site session.
+- * The semantics is similar to [FirBasedSymbol<*>.getContainingClassSymbol][org.jetbrains.kotlin.fir.analysis.checkers.getContainingClassSymbol],
+- * see its KDoc for an example.
+- */
+-fun FirCallableDeclaration.getContainingClass(): FirRegularClass? =
+-    this.containingClassLookupTag()?.let { lookupTag ->
+-        lookupTag.toRegularClassSymbol(moduleData.session)?.fir
+-    }
+-
+ internal fun FirFunction.areNamedArgumentsForbiddenIgnoringOverridden(): Boolean =
+     forbiddenNamedArgumentsTargetOrNullIgnoringOverridden() != null
+
+diff --git a/compiler/frontend/src/org/jetbrains/kotlin/resolve/QualifiedExpressionResolver.kt b/compiler/frontend/src/org/jetbrains/kotlin/resolve/QualifiedExpressionResolver.kt
+--- a/compiler/frontend/src/org/jetbrains/kotlin/resolve/QualifiedExpressionResolver.kt
++++ b/compiler/frontend/src/org/jetbrains/kotlin/resolve/QualifiedExpressionResolver.kt
+@@ -5,7 +5,6 @@
+
+ package org.jetbrains.kotlin.resolve
+
+-import com.intellij.codeInsight.completion.CompletionUtilCore
+ import com.intellij.psi.impl.source.DummyHolder
+ import com.intellij.util.SmartList
+ import org.jetbrains.kotlin.K1Deprecation
+@@ -567,7 +566,7 @@
+         context: ExpressionTypingContext
+     ): Qualifier? {
+         val name = expression.getReferencedNameAsName()
+-        if (!expression.isPhysical && !name.isSpecial && name.asString().endsWith(CompletionUtilCore.DUMMY_IDENTIFIER_TRIMMED)) {
++        if (!expression.isPhysical && !name.isSpecial && name.asString().endsWith("IntellijIdeaRulezzz")) {
+             return null
+         }
+
+diff --git a/compiler/incremental-compilation-impl/src/org/jetbrains/kotlin/incremental/javaInterop/JavaInteropCoordinator.kt b/compiler/incremental-compilation-impl/src/org/jetbrains/kotlin/incremental/javaInterop/JavaInteropCoordinator.kt
+--- a/compiler/incremental-compilation-impl/src/org/jetbrains/kotlin/incremental/javaInterop/JavaInteropCoordinator.kt
++++ b/compiler/incremental-compilation-impl/src/org/jetbrains/kotlin/incremental/javaInterop/JavaInteropCoordinator.kt
+@@ -213,7 +213,7 @@
+     @OptIn(CoreEnvironmentDeprecation::class)
+     private val psiFileFactory: PsiFileFactory by lazy {
+         val rootDisposable =
+-            Disposer.newDisposable("Disposable for PSI file factory of ${IncrementalJvmCompilerRunner::class.simpleName}")
++            Disposer.newDisposable("Disposable for PSI file factory of IncrementalJvmCompilerRunner")
+                 .also { this.rootDisposableForPsiFileFactory = it }
+         val configuration = compilerConfiguration
+         val environment =
+diff --git a/compiler/ir/ir.tree/src/org/jetbrains/kotlin/ir/util/RenderIrElement.kt b/compiler/ir/ir.tree/src/org/jetbrains/kotlin/ir/util/RenderIrElement.kt
+--- a/compiler/ir/ir.tree/src/org/jetbrains/kotlin/ir/util/RenderIrElement.kt
++++ b/compiler/ir/ir.tree/src/org/jetbrains/kotlin/ir/util/RenderIrElement.kt
+@@ -6,7 +6,6 @@
+ package org.jetbrains.kotlin.ir.util
+
+ import com.intellij.openapi.util.text.StringUtil
+-import com.intellij.util.applyIf
+ import org.jetbrains.kotlin.DeprecatedCompilerApi
+ import org.jetbrains.kotlin.descriptors.DeclarationDescriptor
+ import org.jetbrains.kotlin.descriptors.ReceiverParameterDescriptor
+@@ -993,7 +992,7 @@
+
+ @OptIn(DeprecatedCompilerApi::class)
+ internal fun List<IrAnnotation>.filterOutSourceRetentions(options: DumpIrTreeOptions): List<IrAnnotation> =
+-    applyIf(!options.printAnnotationsWithSourceRetention) {
++    if (options.printAnnotationsWithSourceRetention) this else {
+         filterNot { it: IrConstructorCall ->
+             if (!it.symbol.isBound) return@filterNot false
+             val annotationClass = it.symbol.owner.returnType.classifierOrNull?.owner as? IrClass ?: return@filterNot false
+diff --git a/compiler/ir/serialization.common/src/org/jetbrains/kotlin/backend/common/serialization/mangle/BaseKotlinMangleComputer.kt b/compiler/ir/serialization.common/src/org/jetbrains/kotlin/backend/common/serialization/mangle/BaseKotlinMangleComputer.kt
+--- a/compiler/ir/serialization.common/src/org/jetbrains/kotlin/backend/common/serialization/mangle/BaseKotlinMangleComputer.kt
++++ b/compiler/ir/serialization.common/src/org/jetbrains/kotlin/backend/common/serialization/mangle/BaseKotlinMangleComputer.kt
+@@ -280,7 +280,7 @@
+     protected fun mangleTypeArguments(tBuilder: StringBuilder, type: Type, declarationSiteSession: Session) =
+         with(getTypeSystemContext(declarationSiteSession)) {
+             val typeArguments = type.getArguments()
+-            if (typeArguments.isEmpty()) return
++            if (typeArguments.isEmpty()) return@with
+
+             val typeParameters = if (useEffectiveTypeVariances) type.typeConstructor().getParameters() else null
+             @Suppress("UNUSED_DESTRUCTURED_PARAMETER_ENTRY")
+diff --git a/compiler/java-direct/src/org/jetbrains/kotlin/java/direct/util/JavaSourceIndex.kt b/compiler/java-direct/src/org/jetbrains/kotlin/java/direct/util/JavaSourceIndex.kt
+--- a/compiler/java-direct/src/org/jetbrains/kotlin/java/direct/util/JavaSourceIndex.kt
++++ b/compiler/java-direct/src/org/jetbrains/kotlin/java/direct/util/JavaSourceIndex.kt
+@@ -9,7 +9,6 @@
+
+ import com.intellij.java.syntax.JavaSyntaxDefinition
+ import com.intellij.java.syntax.element.JavaSyntaxTokenType
+-import com.intellij.java.syntax.parser.JavaKeywords
+ import com.intellij.platform.syntax.SyntaxElementType
+ import com.intellij.platform.syntax.element.SyntaxTokenTypes
+ import com.intellij.platform.syntax.syntaxElementTypeSetOf
+@@ -52,7 +51,7 @@
+     }
+
+     // "record" is a soft keyword (IDENTIFIER); treat as a type only at top level.
+-    fun atRecord(): Boolean = at(JavaSyntaxTokenType.IDENTIFIER) && lexer.getTokenText() == JavaKeywords.RECORD
++    fun atRecord(): Boolean = at(JavaSyntaxTokenType.IDENTIFIER) && lexer.getTokenText() == "record"
+
+     fun atTypeDeclaration(): Boolean =
+         braceBalance == 0 && parenthesisBalance == 0 && (lexer.getTokenType() in TOP_LEVEL_TYPE_KEYWORDS || atRecord())
+diff --git a/compiler/multiplatform-parsing/common/src/org/jetbrains/kotlin/kmp/utils/SyntaxElementTypesWithIds.kt b/compiler/multiplatform-parsing/common/src/org/jetbrains/kotlin/kmp/utils/SyntaxElementTypesWithIds.kt
+--- a/compiler/multiplatform-parsing/common/src/org/jetbrains/kotlin/kmp/utils/SyntaxElementTypesWithIds.kt
++++ b/compiler/multiplatform-parsing/common/src/org/jetbrains/kotlin/kmp/utils/SyntaxElementTypesWithIds.kt
+@@ -8,7 +8,7 @@
+ import com.intellij.platform.syntax.SyntaxElementType
+
+ @Suppress("DEPRECATION")
+-typealias Int2IntOpenHashMap = fleet.com.intellij.multiplatform.util.fastutil.ints.Int2IntOpenHashMap
++typealias Int2IntOpenHashMap = it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap
+
+ abstract class SyntaxElementTypesWithIds {
+     companion object {
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/konan/KlibMetaFileType.kt b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/konan/KlibMetaFileType.kt
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/konan/KlibMetaFileType.kt
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/konan/KlibMetaFileType.kt
+@@ -23,10 +23,10 @@
+             ?: DEFAULT_DESCRIPTION
+     }
+
+-    override fun getDefaultExtension(): String = KLIB_METADATA_FILE_EXTENSION
++    fun getDefaultExtension(): String = KLIB_METADATA_FILE_EXTENSION
+     override fun getIcon(): Icon? = null
+     override fun isBinary(): Boolean = true
+-    override fun isReadOnly(): Boolean = true
++    fun isReadOnly(): Boolean = true
+     override fun getCharset(file: VirtualFile, content: ByteArray): String? = null
+
+     private const val DEFAULT_DESCRIPTION = "Klib Metadata"
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/BuiltinsVirtualFileProvider.kt b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/BuiltinsVirtualFileProvider.kt
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/BuiltinsVirtualFileProvider.kt
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/BuiltinsVirtualFileProvider.kt
+@@ -46,6 +46,6 @@
+         /**
+          * Returns the [BuiltinsVirtualFileProvider] registered by the current platform.
+          */
+-        fun getInstance(): BuiltinsVirtualFileProvider = ApplicationManager.getApplication().service()
++        fun getInstance(): BuiltinsVirtualFileProvider = ApplicationManager.getApplication().getService(BuiltinsVirtualFileProvider::class.java)
+     }
+ }
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/BuiltinsVirtualFileProviderBaseImpl.kt b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/BuiltinsVirtualFileProviderBaseImpl.kt
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/BuiltinsVirtualFileProviderBaseImpl.kt
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/BuiltinsVirtualFileProviderBaseImpl.kt
+@@ -74,7 +74,7 @@
+     override fun getBuiltinVirtualFiles(): Set<VirtualFile> = builtInUrls.mapNotNullTo(mutableSetOf()) { url ->
+         val file = findVirtualFile(url)
+         if (file == null) {
+-            logger<BuiltinsVirtualFileProvider>().warn("VirtualFile not found for builtin $url")
++            com.intellij.openapi.diagnostic.Logger.getInstance(BuiltinsVirtualFileProvider::class.java).warn("VirtualFile not found for builtin $url")
+         }
+         file
+     }
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/KotlinBuiltInFileType.kt b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/KotlinBuiltInFileType.kt
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/KotlinBuiltInFileType.kt
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/KotlinBuiltInFileType.kt
+@@ -23,13 +23,13 @@
+         KotlinLabelProviderService.getService()?.getLabelForBuiltInFileType()
+             ?: DEFAULT_DESCRIPTION
+
+-    override fun getDefaultExtension(): String = BuiltInSerializerProtocol.BUILTINS_FILE_EXTENSION
++    fun getDefaultExtension(): String = BuiltInSerializerProtocol.BUILTINS_FILE_EXTENSION
+
+     override fun getIcon(): Icon = KotlinIconProviderService.getInstance().builtInFileIcon
+
+     override fun isBinary(): Boolean = true
+
+-    override fun isReadOnly(): Boolean = true
++    fun isReadOnly(): Boolean = true
+
+     override fun getCharset(file: VirtualFile, content: ByteArray): String? = null
+
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/KotlinLabelProviderService.kt b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/KotlinLabelProviderService.kt
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/KotlinLabelProviderService.kt
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/analysis/decompiler/psi/KotlinLabelProviderService.kt
+@@ -35,6 +35,6 @@
+         /**
+          * Returns the [KotlinLabelProviderService] registered by the current platform, or `null` if the platform provides none.
+          */
+-        fun getService(): KotlinLabelProviderService? = ApplicationManager.getApplication().serviceOrNull()
++        fun getService(): KotlinLabelProviderService? = ApplicationManager.getApplication().getService(KotlinLabelProviderService::class.java)
+     }
+ }
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/idea/KotlinFileType.java b/compiler/psi/psi-api/src/org/jetbrains/kotlin/idea/KotlinFileType.java
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/idea/KotlinFileType.java
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/idea/KotlinFileType.java
+@@ -38,7 +38,6 @@
+         return getName();
+     }
+
+-    @Override
+     @NotNull
+     public String getDefaultExtension() {
+         return EXTENSION;
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/idea/KotlinModuleFileType.java b/compiler/psi/psi-api/src/org/jetbrains/kotlin/idea/KotlinModuleFileType.java
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/idea/KotlinModuleFileType.java
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/idea/KotlinModuleFileType.java
+@@ -44,7 +44,6 @@
+         return "Kotlin module info: contains package part mappings";
+     }
+
+-    @Override
+     @NotNull
+     public String getDefaultExtension() {
+         return EXTENSION;
+@@ -60,7 +59,6 @@
+         return true;
+     }
+
+-    @Override
+     public boolean isReadOnly() {
+         return true;
+     }
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtBinaryExpression.java b/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtBinaryExpression.java
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtBinaryExpression.java
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtBinaryExpression.java
+@@ -49,7 +49,7 @@
+     @Nullable @IfNotParsed
+     public KtExpression getLeft() {
+         KtOperationReferenceExpression operationReference = getOperationReference();
+-        KtExpression stubBasedOperand = operationReference.getStubBasedOperandBefore$org_jetbrains_kotlin_psi_api();
++        KtExpression stubBasedOperand = operationReference.getStubBasedOperandBefore$kotlin_compiler();
+         if (stubBasedOperand != null) {
+             return stubBasedOperand;
+         }
+@@ -70,7 +70,7 @@
+     @Nullable @IfNotParsed
+     public KtExpression getRight() {
+         KtOperationReferenceExpression operationReference = getOperationReference();
+-        KtExpression stubBasedOperand = operationReference.getStubBasedOperandAfter$org_jetbrains_kotlin_psi_api();
++        KtExpression stubBasedOperand = operationReference.getStubBasedOperandAfter$kotlin_compiler();
+         if (stubBasedOperand != null) {
+             return stubBasedOperand;
+         }
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtPostfixExpression.java b/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtPostfixExpression.java
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtPostfixExpression.java
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtPostfixExpression.java
+@@ -39,7 +39,7 @@
+     @Nullable @IfNotParsed
+     public KtExpression getBaseExpression() {
+         KtOperationReferenceExpression operationReference = getOperationReference();
+-        KtExpression stubBasedOperand = operationReference.getStubBasedOperandBefore$org_jetbrains_kotlin_psi_api();
++        KtExpression stubBasedOperand = operationReference.getStubBasedOperandBefore$kotlin_compiler();
+         if (stubBasedOperand != null) {
+             return stubBasedOperand;
+         }
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtPrefixExpression.java b/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtPrefixExpression.java
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtPrefixExpression.java
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/KtPrefixExpression.java
+@@ -43,7 +43,7 @@
+     @Nullable @IfNotParsed
+     public KtExpression getBaseExpression() {
+         KtOperationReferenceExpression operationReference = getOperationReference();
+-        KtExpression stubBasedOperand = operationReference.getStubBasedOperandAfter$org_jetbrains_kotlin_psi_api();
++        KtExpression stubBasedOperand = operationReference.getStubBasedOperandAfter$kotlin_compiler();
+         if (stubBasedOperand != null) {
+             return stubBasedOperand;
+         }
+diff --git a/compiler/psi/psi-api/src/org/jetbrains/kotlin/references/utils/KotlinKDocResolutionStrategyProviderService.kt b/compiler/psi/psi-api/src/org/jetbrains/kotlin/references/utils/KotlinKDocResolutionStrategyProviderService.kt
+--- a/compiler/psi/psi-api/src/org/jetbrains/kotlin/references/utils/KotlinKDocResolutionStrategyProviderService.kt
++++ b/compiler/psi/psi-api/src/org/jetbrains/kotlin/references/utils/KotlinKDocResolutionStrategyProviderService.kt
+@@ -20,6 +20,6 @@
+     @KtImplementationDetail
+     companion object {
+         fun getService(project: Project): KotlinKDocResolutionStrategyProviderService? =
+-            project.serviceOrNull()
++            project.getService(KotlinKDocResolutionStrategyProviderService::class.java)
+     }
+ }
+diff --git a/compiler/psi/psi-impl/src/org/jetbrains/kotlin/psi/stubs/elements/StubIndexService.kt b/compiler/psi/psi-impl/src/org/jetbrains/kotlin/psi/stubs/elements/StubIndexService.kt
+--- a/compiler/psi/psi-impl/src/org/jetbrains/kotlin/psi/stubs/elements/StubIndexService.kt
++++ b/compiler/psi/psi-impl/src/org/jetbrains/kotlin/psi/stubs/elements/StubIndexService.kt
+@@ -5,7 +5,7 @@
+
+ package org.jetbrains.kotlin.psi.stubs.elements
+
+-import com.intellij.openapi.components.serviceOrNull
++import com.intellij.openapi.application.ApplicationManager
+ import com.intellij.psi.stubs.IndexSink
+ import org.jetbrains.kotlin.psi.KtIdeApi
+ import org.jetbrains.kotlin.psi.KtImplementationDetail
+@@ -42,6 +42,6 @@
+
+     companion object {
+         @KtImplementationDetail
+-        fun getInstance(): StubIndexService? = serviceOrNull()
++        fun getInstance(): StubIndexService? = ApplicationManager.getApplication().getService(StubIndexService::class.java)
+     }
+ }
+diff --git a/compiler/psi/psi-impl/src/org/jetbrains/kotlin/psi/stubs/factories/KtBlockStringTemplateEntryStubSerializingElementFactory.kt b/compiler/psi/psi-impl/src/org/jetbrains/kotlin/psi/stubs/factories/KtBlockStringTemplateEntryStubSerializingElementFactory.kt
+--- a/compiler/psi/psi-impl/src/org/jetbrains/kotlin/psi/stubs/factories/KtBlockStringTemplateEntryStubSerializingElementFactory.kt
++++ b/compiler/psi/psi-impl/src/org/jetbrains/kotlin/psi/stubs/factories/KtBlockStringTemplateEntryStubSerializingElementFactory.kt
+@@ -28,7 +28,7 @@
+         parentStub: StubElement<*>?,
+     ): KotlinBlockStringTemplateEntryStubImpl = KotlinBlockStringTemplateEntryStubImpl(
+         parent = parentStub,
+-        hasMultipleExpressions = psi.childrenOfType<KtExpression>().size > 1,
++        hasMultipleExpressions = com.intellij.psi.util.PsiTreeUtil.getChildrenOfTypeAsList(psi, KtExpression::class.java).size > 1,
+         text = psi.text,
+     )
+
+diff --git a/compiler/util-io/src/org/jetbrains/kotlin/io/PropertyFileUtils.kt b/compiler/util-io/src/org/jetbrains/kotlin/io/PropertyFileUtils.kt
+--- a/compiler/util-io/src/org/jetbrains/kotlin/io/PropertyFileUtils.kt
++++ b/compiler/util-io/src/org/jetbrains/kotlin/io/PropertyFileUtils.kt
+@@ -100,7 +100,7 @@
+             val prefix = substring(0, sigil)
+             val afterSigil = substring(sigil + 1)
+
+-            val (property, rest) = if (afterSigil.startsWith('{')) {
++            val [property, rest] = if (afterSigil.startsWith('{')) {
+                 val endBrace = afterSigil.indexOf('}')
+                 require(endBrace != -1) { "Unclosed '{' in: $this" }
+                 Pair(afterSigil.substring(1, endBrace), afterSigil.substring(endBrace + 1))
+diff --git a/compiler/util-klib/src/org/jetbrains/kotlin/library/impl/KlibMetadataComponentImpl.kt b/compiler/util-klib/src/org/jetbrains/kotlin/library/impl/KlibMetadataComponentImpl.kt
+--- a/compiler/util-klib/src/org/jetbrains/kotlin/library/impl/KlibMetadataComponentImpl.kt
++++ b/compiler/util-klib/src/org/jetbrains/kotlin/library/impl/KlibMetadataComponentImpl.kt
+@@ -35,7 +35,7 @@
+
+         fileList.toSortedSet().also { fileSet ->
+             check(fileSet.size == fileList.size) {
+-                "Duplicated names: ${fileList.groupingBy { it }.eachCount().filter { (_, count) -> count > 1 }}"
++                "Duplicated names: ${fileList.groupingBy { it }.eachCount().filter { [_, count] -> count > 1 }}"
+             }
+         }
+     }
+diff --git a/native/utils/src/org/jetbrains/kotlin/konan/library/SerializedKlibDAG.kt b/native/utils/src/org/jetbrains/kotlin/konan/library/SerializedKlibDAG.kt
+--- a/native/utils/src/org/jetbrains/kotlin/konan/library/SerializedKlibDAG.kt
++++ b/native/utils/src/org/jetbrains/kotlin/konan/library/SerializedKlibDAG.kt
+@@ -23,7 +23,7 @@
+ data class SerializedKlibDAG(val dag: Map<Path, Set<Path>>) {
+     init {
+         // Sanity check.
+-        for ((libraryPath: Path, directDependencyPaths: Set<Path>) in dag.entries) {
++        for ([libraryPath: Path, directDependencyPaths: Set<Path>] in dag.entries) {
+             for (directDependency in directDependencyPaths) {
+                 check(directDependency in dag) {
+                     "There is a direct dependency $directDependency of library $libraryPath that is not in DAG"
+diff --git a/native/utils/src/org/jetbrains/kotlin/konan/util/DefFile.kt b/native/utils/src/org/jetbrains/kotlin/konan/util/DefFile.kt
+--- a/native/utils/src/org/jetbrains/kotlin/konan/util/DefFile.kt
++++ b/native/utils/src/org/jetbrains/kotlin/konan/util/DefFile.kt
+@@ -123,7 +123,7 @@
+ private fun Properties.duplicate() = Properties().apply { putAll(this@duplicate) }
+
+ fun DefFile(file: File?, target: KonanTarget): DefFile {
+-    val (substitutedProperties, originalProperties, headerLines) = parseDefFile(file, target)
++    val [substitutedProperties, originalProperties, headerLines] = parseDefFile(file, target)
+
+     return DefFile(file, DefFileConfig(substitutedProperties), originalProperties, headerLines)
+ }
+diff --git a/native/utils/src/org/jetbrains/kotlin/konan/util/DefFilePropertySubstitution.kt b/native/utils/src/org/jetbrains/kotlin/konan/util/DefFilePropertySubstitution.kt
+--- a/native/utils/src/org/jetbrains/kotlin/konan/util/DefFilePropertySubstitution.kt
++++ b/native/utils/src/org/jetbrains/kotlin/konan/util/DefFilePropertySubstitution.kt
+@@ -31,7 +31,7 @@
+         }
+     }
+
+-    for ((basePropertyName, substitutions) in substitutionMap) {
++    for ([basePropertyName, substitutions] in substitutionMap) {
+         result[basePropertyName] = listOfNotNull(
+             result.getProperty(basePropertyName),
+             substitutions.targetValue,
+diff --git a/native/utils/src/org/jetbrains/kotlin/konan/util/DependencyProcessor.kt b/native/utils/src/org/jetbrains/kotlin/konan/util/DependencyProcessor.kt
+--- a/native/utils/src/org/jetbrains/kotlin/konan/util/DependencyProcessor.kt
++++ b/native/utils/src/org/jetbrains/kotlin/konan/util/DependencyProcessor.kt
+@@ -233,7 +233,7 @@
+             get() = InternalServer.isAvailable
+     }
+
+-    private val resolvedDependencies = dependencyToCandidates.map { (dependency, candidates) ->
++    private val resolvedDependencies = dependencyToCandidates.map { [dependency, candidates] ->
+         val candidate = candidates.asSequence().mapNotNull { candidate ->
+             when (candidate) {
+                 is DependencySource.Local -> candidate.takeIf { it.path.exists() }
+@@ -295,7 +295,7 @@
+             java.lang.String("lock")
+         }
+
+-        val remoteDependencies = resolvedDependencies.mapNotNull { (dependency, candidate) ->
++        val remoteDependencies = resolvedDependencies.mapNotNull { [dependency, candidate] ->
+             when (candidate) {
+                 is DependencySource.Local -> null
+                 is DependencySource.Remote -> dependency to candidate
+@@ -306,7 +306,7 @@
+         synchronized(lock) {
+             RandomAccessFile(lockFile, "rw").use {
+                 it.channel.lock().use {
+-                    remoteDependencies.forEach { (dependency, candidate) ->
++                    remoteDependencies.forEach { [dependency, candidate] ->
+                         val fileName = "$dependency.${archiveType.fileExtension}"
+                         val url = when (candidate) {
+                             is DependencySource.Remote.Public -> if (candidate.subDirectory != null) {
