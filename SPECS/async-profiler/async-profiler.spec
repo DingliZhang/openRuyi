@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond java 1
+
 %global profiler_home %{_libdir}/async-profiler
 %global __provides_exclude_from ^%{profiler_home}/lib/libasyncProfiler[.]so$
 
@@ -21,6 +23,9 @@ BuildRequires:  binutils
 BuildRequires:  gcc-c++
 BuildRequires:  java-devel
 BuildRequires:  make
+%if %{with java}
+BuildRequires:  maven-local
+%endif
 Requires:       java-headless
 
 %patchlist
@@ -32,6 +37,8 @@ Requires:       java-headless
 2002-Enable-DWARF-unwinding-on-RISC-V.patch
 # Fall back to dynamic symbols when .symtab has no usable entries.
 2003-Fall-back-to-dynsym-for-empty-ELF-symbol-tables.patch
+# Give the self-process test a measurable resident set on large Linux hosts.
+2004-populate-rss-for-self-process-test.patch
 
 %description
 Async-profiler is a sampling profiler for JVM applications. It can profile
@@ -47,8 +54,26 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 %description    devel
 This package contains the header for the async-profiler C API.
 
+%if %{with java}
+%package        java
+Summary:        Java interface to the async-profiler agent
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+
+%description    java
+The Java API allows applications to start, stop and control a recording
+using the matching system profiler library.
+%endif
+
 %prep
 %autosetup -p1
+%if %{with java}
+# The build uses JAVA_HOME directly. Discard the precompiled locator.
+rm JavaHome.class
+# Keep an explicit library path or a preloaded agent in preference to
+# the system default. The API JAR does not embed any native libraries.
+sed -i 's|System.getProperty("one.profiler.libraryPath")|System.getProperty("one.profiler.libraryPath", "%{profiler_home}/lib/libasyncProfiler.so")|' \
+    src/api/one/profiler/AsyncProfiler.java
+%endif
 
 %build
 %set_build_flags
@@ -63,6 +88,11 @@ install -Dpm 0755 build/lib/libasyncProfiler.so %{buildroot}%{profiler_home}/lib
 install -Dpm 0755 build/bin/jfrconv %{buildroot}%{_bindir}/jfrconv
 install -Dpm 0644 build/include/asprof.h %{buildroot}%{_includedir}/asprof.h
 ln -rs %{buildroot}%{profiler_home}/bin/asprof %{buildroot}%{_bindir}/asprof
+
+%if %{with java}
+%mvn_artifact pom.xml build/jar/async-profiler.jar
+%mvn_install
+%endif
 
 %check
 %set_build_flags
@@ -82,6 +112,11 @@ export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")
 
 %files devel
 %{_includedir}/asprof.h
+
+%if %{with java}
+%files java -f .mfiles
+%license LICENSE
+%endif
 
 %changelog
 %autochangelog
