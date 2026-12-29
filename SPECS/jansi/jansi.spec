@@ -28,6 +28,9 @@ BuildRequires:  mvn(org.apache.maven.plugins:maven-source-plugin)
 BuildRequires:  mvn(org.fusesource:fusesource-pom:pom:)
 %endif
 
+# JansiLoader loads this library for the Java terminal API.
+%global __provides_exclude_from ^%{_libdir}/libjansi[.]so$
+
 %description
 ANSI terminal output for Java applications.
 
