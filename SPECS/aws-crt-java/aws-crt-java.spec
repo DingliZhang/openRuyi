@@ -62,6 +62,9 @@ Provides:       bundled(aws-c-sdkutils) = 0.66a79c011dbe
 Provides:       bundled(aws-checksums) = 0.12cd22e81543
 Provides:       bundled(s2n) = 0.036986196aeb
 
+# The CRT class loads this JNI library for the Java bindings.
+%global __provides_exclude_from ^%{_libdir}/libaws-crt-jni[.]so$
+
 %description
 The AWS Common Runtime provides asynchronous networking, authentication
 and transfer services for Java applications. This package ships the Java
