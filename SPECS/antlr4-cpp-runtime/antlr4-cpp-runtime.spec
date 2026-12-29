@@ -127,9 +127,9 @@ rm runtime/Java/lib/org.abego.treelayout.core.jar
 %mvn_build -j -f
 
 %install -a
-# Keep the Java classpath independent of the C++ source package name.
+# Keep the Java classpath and launcher settings under antlr4.
 xmvn-install -R .xmvn-reactor -n antlr4 -d "%{buildroot}"
-%jpackage_script org.antlr.v4.Tool "" "" antlr4/antlr4-complete antlr4 true
+%jpackage_script -c antlr4 org.antlr.v4.Tool "" "" antlr4/antlr4-complete antlr4 true
 
 %files -n antlr4 -f .mfiles
 %doc README.md
