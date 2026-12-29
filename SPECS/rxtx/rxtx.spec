@@ -26,6 +26,9 @@ BuildRequires:  gcc
 BuildRequires:  java-devel
 BuildRequires:  maven-local
 
+# The gnu.io port drivers load these libraries through JNI.
+%global __provides_exclude_from ^%{_libdir}/librxtx(I2C|Parallel|RS485|Raw|Serial)[.]so$
+
 %description
 RXTX provides the gnu.io Java communications API with Linux JNI
 libraries for serial, parallel, I2C, raw I/O and RS485 ports.
