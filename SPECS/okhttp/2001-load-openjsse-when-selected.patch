@@ -1,0 +1,54 @@
+From 618797fb5e7400f5ccab4bbd5ff980c38bdfb70f Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 03:09:11 +0800
+Subject: [PATCH] Resolve the optional OpenJSSE provider when selected
+
+Upstream: https://github.com/square/okhttp/tree/parent-5.5.1/okhttp
+Status: downstream adaptation for the system JDK
+
+The JDK has the ALPN methods used by the provider. Keep the upstream
+provider check and socket type checks while allowing builds without
+the optional OpenJSSE backport on the compiler class path.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/okhttp/src/jvmMain/kotlin/okhttp3/internal/platform/OpenJSSEPlatform.kt
++++ b/okhttp/src/jvmMain/kotlin/okhttp3/internal/platform/OpenJSSEPlatform.kt
+@@ -33,8 +33,13 @@
+  */
+ class OpenJSSEPlatform private constructor() : Platform() {
+   private val provider: Provider =
+-    org.openjsse.net.ssl
+-      .OpenJSSE()
++    Class.forName("org.openjsse.net.ssl.OpenJSSE")
++      .asSubclass(Provider::class.java)
++      .getDeclaredConstructor()
++      .newInstance()
++
++  private val socketType = Class.forName("org.openjsse.javax.net.ssl.SSLSocket")
++  private val parametersType = Class.forName("org.openjsse.javax.net.ssl.SSLParameters")
+
+   // Selects TLSv1.3 so we are specific about our intended version ranges (not just 1.3)
+   // and because it's a common pattern for VMs to have differences between supported and
+@@ -66,10 +71,10 @@
+     protocols: List<@JvmSuppressWildcards Protocol>,
+     echConfigList: ByteString?,
+   ) {
+-    if (sslSocket is org.openjsse.javax.net.ssl.SSLSocket) {
++    if (socketType.isInstance(sslSocket)) {
+       val sslParameters = sslSocket.sslParameters
+
+-      if (sslParameters is org.openjsse.javax.net.ssl.SSLParameters) {
++      if (parametersType.isInstance(sslParameters)) {
+         // Enable ALPN.
+         val names = alpnProtocolNames(protocols)
+         sslParameters.applicationProtocols = names.toTypedArray()
+@@ -82,7 +87,7 @@
+   }
+
+   override fun getSelectedProtocol(sslSocket: SSLSocket): String? =
+-    if (sslSocket is org.openjsse.javax.net.ssl.SSLSocket) {
++    if (socketType.isInstance(sslSocket)) {
+       when (val protocol = sslSocket.applicationProtocol) {
+         // Handles both un-configured and none selected.
+         null, "" -> null
