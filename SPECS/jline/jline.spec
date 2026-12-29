@@ -27,6 +27,9 @@ BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.maven.plugins:maven-enforcer-plugin)
 Recommends:     mvn(com.github.albfernandez:juniversalchardet)
 
+# JLineNativeLoader loads the JNI terminal backend.
+%global __provides_exclude_from ^%{_libdir}/libjlinenative[.]so$
+
 %description
 JLine provides Java libraries for reading and editing command lines,
 terminal I/O, syntax highlighting and interactive consoles.
