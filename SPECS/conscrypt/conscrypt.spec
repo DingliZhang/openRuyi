@@ -29,6 +29,9 @@ BuildRequires:  java-devel
 BuildRequires:  maven-local
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 
+# This JNI library belongs to the Conscrypt OpenJDK provider.
+%global __provides_exclude_from ^%{_libdir}/libconscrypt_openjdk_jni[.]so$
+
 %description
 Conscrypt implements Java security and TLS APIs using BoringSSL. The
 OpenJDK provider and its native JNI library are installed together.
