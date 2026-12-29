@@ -1,0 +1,105 @@
+From 7a7f3f69c2e1c9fed9b0dabc756d9e9ddf677cc3 Mon Sep 17 00:00:00 2001
+From: Norman Walsh <ndw@nwalsh.com>
+Date: Mon, 4 May 2026 15:15:24 +0100
+Subject: [PATCH] Updates for the new CI build system and a few bug fixes.
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+* Converted build script to Kotlin
+* Converted to Woodpecker CI
+  * Also updated the localhost URIs used during testing for use in Docker
+* Added @Deprecated annotations on several classes and interfaces
+* Fixed a bug where an attempt to load a catalog would sometimes try twice
+* Disabled the ~issue117~ test in CI; there’s some odd encoding issue that I couldn’t work out
+  * Also moved some of the test data because ~processTestResources~ was also failing
+
+Upstream: https://codeberg.org/XmlResolver/xmlresolver/commit/7a7f3f69c2e1c9fed9b0dabc756d9e9ddf677cc3
+Status: Applied upstream, restricted to production sources.
+---
+diff --git a/src/main/java/org/xmlresolver/CatalogResolver.java b/src/main/java/org/xmlresolver/CatalogResolver.java
+index 5cecdd9..20db5f6 100644
+--- a/src/main/java/org/xmlresolver/CatalogResolver.java
++++ b/src/main/java/org/xmlresolver/CatalogResolver.java
+@@ -6,6 +6,7 @@ import org.xmlresolver.logging.ResolverLogger;
+  * This class is a shim that provides a degree of compatibility with XML Resolver 5.0.
+  * @deprecated 6.0.0
+  */
++@Deprecated
+ public class CatalogResolver {
+     private final ResolverLogger logger;
+     private final XMLResolverConfiguration config;
+diff --git a/src/main/java/org/xmlresolver/NamespaceResolver.java b/src/main/java/org/xmlresolver/NamespaceResolver.java
+index b87cd7a..bd9678e 100644
+--- a/src/main/java/org/xmlresolver/NamespaceResolver.java
++++ b/src/main/java/org/xmlresolver/NamespaceResolver.java
+@@ -35,6 +35,7 @@ import javax.xml.transform.TransformerException;
+  *
+  * @deprecated 6.0.0
+  */
++@Deprecated
+ public interface NamespaceResolver {
+     /** Resolve a namespace URI into a Source.
+      *
+diff --git a/src/main/java/org/xmlresolver/ResolvedResource.java b/src/main/java/org/xmlresolver/ResolvedResource.java
+index 6408baa..e6d6684 100644
+--- a/src/main/java/org/xmlresolver/ResolvedResource.java
++++ b/src/main/java/org/xmlresolver/ResolvedResource.java
+@@ -9,6 +9,7 @@ import java.util.Map;
+  * This class is a shim that provides a degree of compatibility with XML Resolver 5.0.
+  * @deprecated 6.0.0
+  */
++@Deprecated
+ public class ResolvedResource {
+     private final ResourceResponse response;
+
+diff --git a/src/main/java/org/xmlresolver/Resolver.java b/src/main/java/org/xmlresolver/Resolver.java
+index 5df76b7..91a0b1a 100644
+--- a/src/main/java/org/xmlresolver/Resolver.java
++++ b/src/main/java/org/xmlresolver/Resolver.java
+@@ -23,6 +23,7 @@ import java.net.URISyntaxException;
+  * to call the zero-argument constructor. This class is an attempt to provide that API.</p>
+  * @deprecated 6.0.0
+  */
++@Deprecated
+ public class Resolver implements URIResolver, LSResourceResolver, EntityResolver, EntityResolver2, NamespaceResolver {
+     // I'm keeping these here because they're part of the public API.
+
+diff --git a/src/main/java/org/xmlresolver/adapters/SAXAdapter.java b/src/main/java/org/xmlresolver/adapters/SAXAdapter.java
+index 934ba32..cb97891 100644
+--- a/src/main/java/org/xmlresolver/adapters/SAXAdapter.java
++++ b/src/main/java/org/xmlresolver/adapters/SAXAdapter.java
+@@ -26,6 +26,7 @@ import java.io.IOException;
+  * @see SAX2Adapter
+  */
+
++@Deprecated
+ public class SAXAdapter implements EntityResolver, EntityResolver2 {
+     private final XMLResolver resolver;
+
+diff --git a/src/main/java/org/xmlresolver/loaders/XmlLoader.java b/src/main/java/org/xmlresolver/loaders/XmlLoader.java
+index 5be5135..c62082f 100644
+--- a/src/main/java/org/xmlresolver/loaders/XmlLoader.java
++++ b/src/main/java/org/xmlresolver/loaders/XmlLoader.java
+@@ -122,11 +122,16 @@ public class XmlLoader implements CatalogLoader {
+               request.setOpenStream(true);
+               ResourceResponse resp = config.getResource(request);
+               try(InputStream is = resp.getInputStream()) {
+-                InputSource source = new InputSource(is);
+-                source.setSystemId(catalog.toString());
+-                EntryCatalog entries = loadCatalog(catalog, source);
+-                logger.debug("Loaded catalog: %s", catalog);
+-                return entries;
++                  if (is != null) {
++                      InputSource source = new InputSource(is);
++                      source.setSystemId(catalog.toString());
++                      EntryCatalog entries = loadCatalog(catalog, source);
++                      logger.debug("Loaded catalog: %s", catalog);
++                      return entries;
++                  }
++                  logger.debug("Failed to load catalog: %s: not found", catalog);
++                  catalogMap.put(catalog, new EntryCatalog(config, catalog, null, false));
++                  return catalogMap.get(catalog);
+               }
+           } catch (CatalogUnavailableException ex) {
+               if (ex.getCause() instanceof FileNotFoundException) {
