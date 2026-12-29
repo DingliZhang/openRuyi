@@ -1,0 +1,93 @@
+From cf899bbfe6f74e787a3a3a9d7349b323cb6fdfd7 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 00:17:57 +0800
+Subject: [PATCH] Handle explicitly typed WebSocket 1.1 message handlers
+
+Upstream: https://github.com/jetty/jetty.project/tree/jetty-9.4.58.v20250814
+Status: Use the packaged javax.websocket 1.1 API with Jetty 9.
+
+Pass the caller's type to the same decoder and duplicate checks as
+the original reflection-based overload. Remove handlers by identity
+so lambdas do not require reflective generic type information.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/jetty-websocket/javax-websocket-client-impl/src/main/java/org/eclipse/jetty/websocket/jsr356/JsrSession.java
++++ b/jetty-websocket/javax-websocket-client-impl/src/main/java/org/eclipse/jetty/websocket/jsr356/JsrSession.java
+@@ -39,6 +39,4 @@
+ import javax.websocket.WebSocketContainer;
+
+-import org.eclipse.jetty.util.log.Log;
+-import org.eclipse.jetty.util.log.Logger;
+ import org.eclipse.jetty.websocket.api.BatchMode;
+ import org.eclipse.jetty.websocket.common.LogicalConnection;
+@@ -46,5 +44,4 @@
+ import org.eclipse.jetty.websocket.common.events.EventDriver;
+ import org.eclipse.jetty.websocket.jsr356.endpoints.AbstractJsrEventDriver;
+-import org.eclipse.jetty.websocket.jsr356.metadata.DecoderMetadata;
+ import org.eclipse.jetty.websocket.jsr356.metadata.EndpointMetadata;
+ import org.eclipse.jetty.websocket.jsr356.metadata.MessageHandlerMetadata;
+@@ -55,5 +52,4 @@
+ public class JsrSession extends WebSocketSession implements javax.websocket.Session, Configurable
+ {
+-    private static final Logger LOG = Log.getLogger(JsrSession.class);
+     private final ClientContainer container;
+     private final String id;
+@@ -100,7 +96,32 @@
+         Objects.requireNonNull(handler, "MessageHandler cannot be null");
+
++        registerHandlers(handler, messageHandlerFactory.getMetadata(handler.getClass()));
++    }
++
++    @Override
++    public <T> void addMessageHandler(Class<T> type, MessageHandler.Whole<T> handler)
++    {
++        registerHandler(type, handler, false);
++    }
++
++    @Override
++    public <T> void addMessageHandler(Class<T> type, MessageHandler.Partial<T> handler)
++    {
++        registerHandler(type, handler, true);
++    }
++
++    private void registerHandler(Class<?> type, MessageHandler handler, boolean partial)
++    {
++        Objects.requireNonNull(type, "Message type cannot be null");
++        Objects.requireNonNull(handler, "MessageHandler cannot be null");
++        MessageHandlerMetadata metadata = new MessageHandlerMetadata(handler.getClass(), type, partial);
++        registerHandlers(handler, Collections.singletonList(metadata));
++    }
++
++    private void registerHandlers(MessageHandler handler, List<MessageHandlerMetadata> handlers)
++    {
+         synchronized (wrappers)
+         {
+-            for (MessageHandlerMetadata metadata : messageHandlerFactory.getMetadata(handler.getClass()))
++            for (MessageHandlerMetadata metadata : handlers)
+             {
+                 DecoderFactory.Wrapper wrapper = decoderFactory.getWrapperFor(metadata.getMessageClass());
+@@ -319,18 +340,11 @@
+         synchronized (wrappers)
+         {
+-            try
++            // A lambda does not retain its generic argument. Use the registered instance.
++            for (int i = 0; i < wrappers.length; i++)
+             {
+-                for (MessageHandlerMetadata metadata : messageHandlerFactory.getMetadata(handler.getClass()))
+-                {
+-                    DecoderMetadata decoder = decoderFactory.getMetadataFor(metadata.getMessageClass());
+-                    MessageType key = decoder.getMessageType();
+-                    wrappers[key.ordinal()] = null;
+-                }
+-                updateMessageHandlerSet();
++                if (wrappers[i] != null && wrappers[i].getHandler() == handler)
++                    wrappers[i] = null;
+             }
+-            catch (IllegalStateException e)
+-            {
+-                LOG.warn("Unable to identify MessageHandler: " + handler.getClass().getName(), e);
+-            }
++            updateMessageHandlerSet();
+         }
+     }
