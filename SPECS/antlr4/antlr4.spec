@@ -6,7 +6,6 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond java 1
-%bcond tests 0
 
 Name:           antlr4
 Version:        4.13.2
@@ -34,15 +33,13 @@ Patch2001:      2001-use-rpm-license-installation.patch
 BuildOption(conf):  -S
 BuildOption(conf):  runtime/Cpp
 BuildOption(conf):  -DANTLR4_INSTALL=ON
-BuildOption(conf):  -DANTLR_BUILD_CPP_TESTS=%{?with_tests:ON}%{!?with_tests:OFF}
+BuildOption(conf):  -DANTLR_BUILD_CPP_TESTS=ON
 BuildOption(conf):  -DANTLR_BUILD_SHARED=ON
 BuildOption(conf):  -DANTLR_BUILD_STATIC=OFF
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
-%if %{with tests}
 BuildRequires:  cmake(GTest)
-%endif
 %if %{with java}
 BuildRequires:  maven-local
 BuildRequires:  mvn(com.google.code.maven-replacer-plugin:replacer)
