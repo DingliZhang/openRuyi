@@ -37,6 +37,9 @@ BuildRequires:  mvn(org.fusesource.hawtjni:hawtjni-runtime)
 BuildRequires:  mvn(org.fusesource:fusesource-pom:pom:)
 BuildRequires:  mvn(org.iq80.leveldb:leveldb-api)
 
+# HawtJNI loads this bridge for the Java LevelDB API.
+%global __provides_exclude_from ^%{_libdir}/libleveldbjni[.]so$
+
 %description
 LevelDB JNI provides the LevelDB Java API and native bindings in a single
 Java bundle. The native library links against the system LevelDB.
