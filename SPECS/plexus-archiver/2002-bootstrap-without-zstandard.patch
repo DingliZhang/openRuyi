@@ -1,0 +1,117 @@
+From f5928893d2dd60120d9b7d9799caf9a049280cbe Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 00:55:22 +0800
+Subject: [PATCH] Exclude Zstandard providers during the initial bootstrap
+
+Upstream: https://github.com/codehaus-plexus/plexus-archiver/tree/plexus-archiver-4.16.1
+Status: Distribution bootstrap only
+
+The initial Commons Compress build has no zstd-jni support. Omit the
+unsupported tar formats and their service entries together. Snappy uses
+Commons Compress directly and is available even during bootstrap.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/src/main/java/org/codehaus/plexus/archiver/tar/TarArchiver.java
++++ b/src/main/java/org/codehaus/plexus/archiver/tar/TarArchiver.java
+@@ -29,7 +29,6 @@
+ import org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream;
+ import org.apache.commons.compress.compressors.snappy.FramedSnappyCompressorOutputStream;
+ import org.apache.commons.compress.compressors.xz.XZCompressorOutputStream;
+-import org.apache.commons.compress.compressors.zstandard.ZstdCompressorOutputStream;
+ import org.codehaus.plexus.archiver.AbstractArchiver;
+ import org.codehaus.plexus.archiver.ArchiveEntry;
+ import org.codehaus.plexus.archiver.ArchiverException;
+@@ -400,8 +399,7 @@
+         gzip,
+         bzip2,
+         snappy,
+-        xz,
+-        zstd
++        xz
+     }
+
+     private OutputStream compress(TarCompressionMethod tarCompressionMethod, final OutputStream ostream)
+@@ -414,8 +412,6 @@
+             return new FramedSnappyCompressorOutputStream(bufferedOutputStream(ostream));
+         } else if (TarCompressionMethod.xz.equals(tarCompressionMethod)) {
+             return new XZCompressorOutputStream(bufferedOutputStream(ostream));
+-        } else if (TarCompressionMethod.zstd.equals(tarCompressionMethod)) {
+-            return new ZstdCompressorOutputStream(bufferedOutputStream(ostream));
+         }
+
+         return bufferedOutputStream(ostream);
+--- a/src/main/java/org/codehaus/plexus/archiver/tar/TarUnArchiver.java
++++ b/src/main/java/org/codehaus/plexus/archiver/tar/TarUnArchiver.java
+@@ -28,7 +28,6 @@
+ import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream;
+ import org.apache.commons.compress.compressors.snappy.FramedSnappyCompressorInputStream;
+ import org.apache.commons.compress.compressors.xz.XZCompressorInputStream;
+-import org.apache.commons.compress.compressors.zstandard.ZstdCompressorInputStream;
+ import org.codehaus.plexus.archiver.AbstractUnArchiver;
+ import org.codehaus.plexus.archiver.ArchiverException;
+ import org.codehaus.plexus.archiver.util.Streams;
+@@ -140,8 +139,6 @@
+             return new FramedSnappyCompressorInputStream(istream);
+         } else if (compression == UntarCompressionMethod.XZ) {
+             return new XZCompressorInputStream(istream);
+-        } else if (compression == UntarCompressionMethod.ZSTD) {
+-            return new ZstdCompressorInputStream(istream);
+         }
+         return istream;
+     }
+@@ -154,8 +151,7 @@
+         GZIP("gzip"),
+         BZIP2("bzip2"),
+         SNAPPY("snappy"),
+-        XZ("xz"),
+-        ZSTD("zstd");
++        XZ("xz");
+
+         final String value;
+
+--- a/src/main/resources/META-INF/services/org.codehaus.plexus.archivers.spi.ArchiverProvider
++++ b/src/main/resources/META-INF/services/org.codehaus.plexus.archivers.spi.ArchiverProvider
+@@ -11,12 +11,9 @@
+ org.codehaus.plexus.archiver.tar.TarGZipArchiverProvider
+ org.codehaus.plexus.archiver.tar.TarSnappyArchiverProvider
+ org.codehaus.plexus.archiver.tar.TarXZArchiverProvider
+-org.codehaus.plexus.archiver.tar.TarZstdArchiverProvider
+ org.codehaus.plexus.archiver.tar.TBZ2ArchiverProvider
+ org.codehaus.plexus.archiver.tar.TGZArchiverProvider
+ org.codehaus.plexus.archiver.tar.TXZArchiverProvider
+-org.codehaus.plexus.archiver.tar.TZstdArchiverProvider
+ org.codehaus.plexus.archiver.war.WarArchiverProvider
+ org.codehaus.plexus.archiver.xz.XZArchiverProvider
+ org.codehaus.plexus.archiver.zip.ZipArchiverProvider
+-org.codehaus.plexus.archiver.zstd.ZstdArchiverProvider
+--- a/src/main/resources/META-INF/services/org.codehaus.plexus.archivers.spi.PlexusIoResourceCollectionProvider
++++ b/src/main/resources/META-INF/services/org.codehaus.plexus.archivers.spi.PlexusIoResourceCollectionProvider
+@@ -19,12 +19,9 @@
+ org.codehaus.plexus.archiver.tar.PlexusIoTarGZipFileResourceCollectionProvider
+ org.codehaus.plexus.archiver.tar.PlexusIoTarSnappyFileResourceCollectionProvider
+ org.codehaus.plexus.archiver.tar.PlexusIoTarXZFileResourceCollectionProvider
+-org.codehaus.plexus.archiver.tar.PlexusIoTarZstdFileResourceCollectionProvider
+ org.codehaus.plexus.archiver.tar.PlexusIoTBZ2FileResourceCollectionProvider
+ org.codehaus.plexus.archiver.tar.PlexusIoTGZFileResourceCollectionProvider
+ org.codehaus.plexus.archiver.tar.PlexusIoTXZFileResourceCollectionProvider
+-org.codehaus.plexus.archiver.tar.PlexusIoTZstdFileResourceCollectionProvider
+ org.codehaus.plexus.archiver.war.PlexusIoWarFileResourceCollectionProvider
+ org.codehaus.plexus.archiver.xz.PlexusIoXZResourceCollectionProvider
+ org.codehaus.plexus.archiver.zip.PlexusArchiverZipFileResourceCollectionProvider
+-org.codehaus.plexus.archiver.zstd.PlexusIoZstdResourceCollectionProvider
+--- a/src/main/resources/META-INF/services/org.codehaus.plexus.archivers.spi.UnArchiverProvider
++++ b/src/main/resources/META-INF/services/org.codehaus.plexus.archivers.spi.UnArchiverProvider
+@@ -15,12 +15,9 @@
+ org.codehaus.plexus.archiver.tar.TarGZipUnArchiverProvider
+ org.codehaus.plexus.archiver.tar.TarSnappyUnArchiverProvider
+ org.codehaus.plexus.archiver.tar.TarXZUnArchiverProvider
+-org.codehaus.plexus.archiver.tar.TarZstdUnArchiverProvider
+ org.codehaus.plexus.archiver.tar.TBZ2UnArchiverProvider
+ org.codehaus.plexus.archiver.tar.TGZUnArchiverProvider
+ org.codehaus.plexus.archiver.tar.TXZUnArchiverProvider
+-org.codehaus.plexus.archiver.tar.TZstdUnArchiverProvider
+ org.codehaus.plexus.archiver.war.WarUnArchiverProvider
+ org.codehaus.plexus.archiver.xz.XZUnArchiverProvider
+ org.codehaus.plexus.archiver.zip.ZipUnArchiverProvider
+-org.codehaus.plexus.archiver.zstd.ZstdUnArchiverProvider
