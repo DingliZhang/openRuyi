@@ -1,0 +1,69 @@
+From 80af2ec7c15ef22f940949731721bdc15f8b3b33 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 22 Dec 2026 02:31:12 +0800
+Subject: [PATCH] Use JavaBeans for design-time property discovery on EL 6
+
+Upstream: https://github.com/patrodyne/hisrc-basicjaxb
+Status: Downstream support for Jakarta Expression Language 6
+
+Use the configured ExpressionFactory provider. Preserve the design-time
+property metadata through JavaBeans introspection now that ELResolver
+no longer exposes feature descriptors or their attribute constants.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+--- a/swixml/src/main/java/org/jdesktop/beansbinding/BeanAdapterELResolver.java
++++ b/swixml/src/main/java/org/jdesktop/beansbinding/BeanAdapterELResolver.java
+@@ -7,0 +8,2 @@
++import java.beans.IntrospectionException;
++import java.beans.Introspector;
+@@ -8,0 +11 @@
++import java.util.ArrayList;
+@@ -15,0 +19 @@
++import jakarta.el.ELException;
+@@ -28 +31,0 @@
+-	@Override
+@@ -31 +34,18 @@
+-		Iterator<FeatureDescriptor> superDescriptors = super.getFeatureDescriptors(context, base);
++		List<FeatureDescriptor> descriptors = new ArrayList<>();
++		if (base != null)
++		{
++			try
++			{
++				for (PropertyDescriptor pd : Introspector.getBeanInfo(base.getClass()).getPropertyDescriptors())
++				{
++					if (pd.getPropertyType() != null) pd.setValue("type", pd.getPropertyType());
++					pd.setValue("resolvableAtDesignTime", TRUE);
++					descriptors.add(pd);
++				}
++			}
++			catch (IntrospectionException e)
++			{
++				throw new ELException(e);
++			}
++		}
++		Iterator<FeatureDescriptor> superDescriptors = descriptors.iterator();
+@@ -47,2 +67,2 @@
+-						pd.setValue(TYPE, pd.getPropertyType());
+-						pd.setValue(RESOLVABLE_AT_DESIGN_TIME, TRUE);
++						pd.setValue("type", pd.getPropertyType());
++						pd.setValue("resolvableAtDesignTime", TRUE);
+--- a/swixml/src/main/java/org/jdesktop/beansbinding/ELProperty.java
++++ b/swixml/src/main/java/org/jdesktop/beansbinding/ELProperty.java
+@@ -24 +24 @@
+-import com.sun.el.ExpressionFactoryImpl;
++import jakarta.el.ExpressionFactory;
+@@ -213 +213 @@
+-			ValueExpression ve = new ExpressionFactoryImpl().createValueExpression(elContext, expression, Object.class);
++			ValueExpression ve = ExpressionFactory.newInstance().createValueExpression(elContext, expression, Object.class);
+--- a/swixml/src/main/java/org/jdesktop/beansbinding/ext/BeanAdapterFactory.java
++++ b/swixml/src/main/java/org/jdesktop/beansbinding/ext/BeanAdapterFactory.java
+@@ -3,2 +2,0 @@
+-import static jakarta.el.ELResolver.RESOLVABLE_AT_DESIGN_TIME;
+-import static jakarta.el.ELResolver.TYPE;
+@@ -203 +201 @@
+-				pd.setValue(TYPE, pd.getPropertyType());
++				pd.setValue("type", pd.getPropertyType());
+@@ -205 +203 @@
+-			pd.setValue(RESOLVABLE_AT_DESIGN_TIME, TRUE);
++			pd.setValue("resolvableAtDesignTime", TRUE);
