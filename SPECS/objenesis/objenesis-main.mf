@@ -1,0 +1,35 @@
+Manifest-Version: 1.0
+Specification-Title: Objenesis
+Specification-Version: 3.6
+Specification-Vendor: Joe Walnes, Henri Tremblay, Leonardo Mesquita
+Implementation-Title: Objenesis
+Implementation-Version: 3.6
+Implementation-Vendor: Joe Walnes, Henri Tremblay, Leonardo Mesquita
+Automatic-Module-Name: org.objenesis
+Bundle-Description: A library for instantiating Java objects
+Bundle-License: http://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-ManifestVersion: 2
+Bundle-Name: Objenesis
+Bundle-SymbolicName: org.objenesis
+Bundle-Vendor: Joe Walnes, Henri Tremblay, Leonardo Mesquita
+Bundle-Version: 3.6.0
+Export-Package: org.objenesis;version="3.6.0";uses:="org.objenesis.ins
+ tantiator,org.objenesis.strategy",org.objenesis.instantiator;version=
+ "3.6.0",org.objenesis.instantiator.android;version="3.6.0";uses:="org
+ .objenesis.instantiator,org.objenesis.instantiator.annotations",org.o
+ bjenesis.instantiator.annotations;version="3.6.0",org.objenesis.insta
+ ntiator.basic;version="3.6.0";uses:="org.objenesis.instantiator,org.o
+ bjenesis.instantiator.annotations",org.objenesis.instantiator.gcj;ver
+ sion="3.6.0";uses:="org.objenesis.instantiator,org.objenesis.instanti
+ ator.annotations",org.objenesis.instantiator.perc;version="3.6.0";use
+ s:="org.objenesis.instantiator,org.objenesis.instantiator.annotations
+ ",org.objenesis.instantiator.sun;version="3.6.0";uses:="org.objenesis
+ .instantiator,org.objenesis.instantiator.annotations,org.objenesis.in
+ stantiator.basic",org.objenesis.instantiator.util;version="3.6.0";use
+ s:="sun.misc",org.objenesis.strategy;version="3.6.0";uses:="org.objen
+ esis.instantiator"
+Import-Package: COM.newmonics.PercClassLoader;resolution:=optional,sun
+ .misc;resolution:=optional,sun.reflect;resolution:=optional
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: The original author or authors of Objenesis
