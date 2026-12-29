@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+  SPDX-License-Identifier: MulanPSL-2.0
+-->
+<project name="bouncycastle">
+  <property name="classes" location="target/classes"/>
+  <property name="versions" location="${classes}/META-INF/versions"/>
+  <loadfile property="module.name" srcFile="src/main/jdk1.9/module-info.java">
+    <filterchain>
+      <linecontainsregexp><regexp pattern="^module "/></linecontainsregexp>
+      <tokenfilter><replaceregex pattern="^module (.*)$" replace="\1"/></tokenfilter>
+      <striplinebreaks/>
+    </filterchain>
+  </loadfile>
+  <target name="descriptor">
+    <mkdir dir="${versions}/9"/>
+    <javac srcdir="src/main/jdk1.9" destdir="${versions}/9" release="9"
+           encoding="UTF-8" includeantruntime="false" debug="true">
+      <compilerarg value="--module-path"/>
+      <compilerarg value="${module.path}"/>
+      <compilerarg value="--patch-module"/>
+      <compilerarg value="${module.name}=${classes}"/>
+    </javac>
+  </target>
+  <target name="compile" depends="descriptor">
+    <overlay release="11" dir="jdk1.11"/>
+    <overlay release="15" dir="jdk1.15"/>
+    <!-- Upstream compiles the Java 17 layer against the host KEM API. -->
+    <overlay release="17" dir="jdk17" hostapi="true"/>
+    <overlay release="23" dir="jdk23"/>
+    <overlay release="25" dir="jdk25"/>
+  </target>
+  <macrodef name="overlay" xmlns:if="ant:if" xmlns:unless="ant:unless">
+    <attribute name="release"/>
+    <attribute name="dir"/>
+    <attribute name="hostapi" default="false"/>
+    <sequential>
+      <available property="have.@{dir}" file="src/main/@{dir}" type="dir"/>
+      <mkdir if:set="have.@{dir}" dir="${versions}/@{release}"/>
+      <javac if:set="have.@{dir}" srcdir="src/main/@{dir}" destdir="${versions}/@{release}"
+             encoding="UTF-8" includeantruntime="false" debug="true">
+        <compilerarg unless:true="@{hostapi}" line="--release @{release}"/>
+        <compilerarg if:true="@{hostapi}" line="-source @{release} -target @{release}"/>
+        <classpath>
+          <pathelement location="${versions}/23"/>
+          <pathelement location="${versions}/17"/>
+          <pathelement location="${versions}/15"/>
+          <pathelement location="${versions}/11"/>
+          <pathelement location="${versions}/9"/>
+          <pathelement path="${module.path}"/>
+        </classpath>
+      </javac>
+    </sequential>
+  </macrodef>
+</project>
