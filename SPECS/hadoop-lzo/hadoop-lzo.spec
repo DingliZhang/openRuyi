@@ -29,6 +29,9 @@ BuildRequires:  mvn(org.apache.hadoop:hadoop-mapreduce-client-core)
 # The JNI code resolves liblzo2 through dlopen.
 Requires:       lzo%{?_isa}
 
+# GPLNativeCodeLoader loads the private Hadoop codec bridge.
+%global __provides_exclude_from ^%{_libdir}/libgplcompression[.]so$
+
 %description
 Hadoop LZO provides splittable input formats, indexing utilities and
 compression codecs for Hadoop. The JNI library uses the system LZO
