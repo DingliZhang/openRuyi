@@ -1,0 +1,41 @@
+From 96e0563cb0586d01e7a79949b61a66f26f3f7e2a Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Fri, 18 Dec 2026 09:11:16 +0800
+Subject: [PATCH] Use public Java and Micrometer APIs in RSocket
+
+Upstream: https://github.com/rsocket/rsocket-java/tree/1.1.5
+Status: Downstream, for current JDKs and Micrometer 1.18.
+
+Replace the exception from a non-exported JDK implementation package
+with UnsupportedOperationException. Use the same Nullable annotation
+as RSocketContext since Micrometer removed the core.lang alias.
+
+Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
+---
+diff --git a/rsocket-core/src/main/java/io/rsocket/core/RSocketClient.java b/rsocket-core/src/main/java/io/rsocket/core/RSocketClient.java
+index 32e3c22..e65c5df 100644
+--- a/rsocket-core/src/main/java/io/rsocket/core/RSocketClient.java
++++ b/rsocket-core/src/main/java/io/rsocket/core/RSocketClient.java
+@@ -23,3 +23,2 @@ import reactor.core.publisher.Flux;
+ import reactor.core.publisher.Mono;
+-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
+
+@@ -87,3 +86,3 @@ public interface RSocketClient extends Closeable {
+   default boolean connect() {
+-    throw new NotImplementedException();
++    throw new UnsupportedOperationException();
+   }
+@@ -91,3 +90,3 @@ public interface RSocketClient extends Closeable {
+   default Mono<Void> onClose() {
+-    return Mono.error(new NotImplementedException());
++    return Mono.error(new UnsupportedOperationException());
+   }
+diff --git a/rsocket-micrometer/src/main/java/io/rsocket/micrometer/observation/CompositeMetadataUtils.java b/rsocket-micrometer/src/main/java/io/rsocket/micrometer/observation/CompositeMetadataUtils.java
+index 357be8f..0c1ddfb 100644
+--- a/rsocket-micrometer/src/main/java/io/rsocket/micrometer/observation/CompositeMetadataUtils.java
++++ b/rsocket-micrometer/src/main/java/io/rsocket/micrometer/observation/CompositeMetadataUtils.java
+@@ -18,3 +18,3 @@ package io.rsocket.micrometer.observation;
+
+-import io.micrometer.core.lang.Nullable;
++import io.micrometer.common.lang.Nullable;
+ import io.netty.buffer.ByteBuf;
